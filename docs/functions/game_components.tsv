@@ -50,6 +50,9 @@ rva	implementation	test	status	limits
 0x2be2e50	c6::components::EconomicRules::Initialize	tests/c6/components/game_components.cpp rules	implemented	Reset the unsigned last read version.
 0x2be2e60	c6::components::EconomicRules::InitializePostLoad	tests/c6/components/game_components.cpp rules	implemented	Empty native body.
 0x2be51e0	c6::components::EconomicRules::GetGoldPerPlayerForEmergency	tests/c6/eras/eras.cpp TestEmergencyGold	implemented	Live world era and supplied whole gold rate. Returns signed Q8.
+0x2be52f0	c6::components::EconomicRules::GetFavorForEmergency	tests/c6/components/game_components.cpp emergency_favor	implemented	Requires loaded global parameters.
+0x2be5300	c6::components::EconomicRules::GetPlayerFavorForMemberSucceedEmergency	tests/c6/components/game_components.cpp emergency_favor	implemented	Bound Congress player required when a manager exists. No direct XP2 payout caller found.
+0x2be5350	c6::components::EconomicRules::GetPlayerFavorForTargetSucceedEmergency	tests/c6/components/game_components.cpp emergency_favor	implemented	Target -1 returns zero. Otherwise requires a bound Congress player when a manager exists. No direct XP2 payout caller found.
 0x2bea8b0	c6::components::ImprovementRules::Get	tests/c6/components/game_components.cpp rules	implemented	Game-scoped rule instance.
 0x2bec2c0	c6::components::RuleManager::Initialize	tests/c6/components/game_components.cpp rules	implemented	-
 0x2bec2e0	c6::components::RuleManager::Uninitialize	tests/c6/components/game_components.cpp rules	implemented	-

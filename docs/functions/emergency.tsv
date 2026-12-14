@@ -13,13 +13,14 @@ rva	implementation	test	status	limits
 0x272eb70	c6::congress::Emergency::GetStringData	tests/c6/emergency/emergency.cpp test_instance	implemented	-
 0x292a390	c6::emergency::Manager::Get	tests/c6/emergency/emergency.cpp test_manager_access	implemented	Per-game registry, missing or mismatched slots return null.
 0x292a4c0	c6::emergency::Manager::Manager	tests/c6/emergency/emergency.cpp test_manager_access	implemented	Supplied Congress and diplomacy managers. Engine logging excluded.
-0x292a6a0	c6::emergency::Manager::Initialize	tests/c6/emergency/emergency.cpp test_listeners	implemented	Supplied synchronous events and definition rows, trigger 0xf4a7407b uses external start
+0x292a6a0	c6::emergency::Manager::Initialize	tests/c6/emergency/emergency.cpp test_listeners	implemented	Supplied synchronous events and definition rows
 0x292b2c0	c6::emergency::Manager::EditParent	tests/c6/emergency/emergency.cpp test_manager_access	implemented	Parent represented by the bound game events.
 0x292b4b0	c6::emergency::Manager::AttachScoreListeners	tests/c6/emergency/emergency.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
 0x292c000	c6::emergency::Manager::Uninitialize	tests/c6/emergency/emergency.cpp test_listeners	implemented	Bound synchronous signals
 0x292c1b0	c6::emergency::Manager::DetachScoreListeners	tests/c6/emergency/emergency.cpp test_listeners	implemented	Bound synchronous signals
-0x292c440	c6::emergency::Manager::Reset	tests/c6/emergency/emergency.cpp test_listeners	implemented	Supplied synchronous events and definition rows, trigger 0xf4a7407b uses external start
+0x292c440	c6::emergency::Manager::Reset	tests/c6/emergency/emergency.cpp test_listeners	implemented	Supplied synchronous events and definition rows
 0x292c470	c6::emergency::Manager::DoTurn	tests/c6/emergency/emergency.cpp test_turn	implemented	Initialized definitions, ordered emergency records, supplied player and city state, external subscribers
+0x292d0c0	c6::emergency::Manager::GetParent	tests/c6/emergency/emergency.cpp test_loyalty	implemented	Parent represented by the bound game events.
 0x292d0d0	c6::emergency::Manager::ConfirmEmergency	tests/c6/emergency/emergency.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
 0x292d280	c6::emergency::Manager::ApplyEmergency	tests/c6/emergency/emergency.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
 0x292db40	c6::emergency::Manager::RemoveEmergency	tests/c6/emergency/emergency.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
@@ -66,6 +67,7 @@ rva	implementation	test	status	limits
 0x29310f0	c6::emergency::Manager::CheckCityStateStart	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x29311c0	c6::emergency::Manager::CheckReligiousStart	tests/c6/emergency/emergency.cpp test_triggers	implemented	Supplied holy city and founder queries, previous majority models last real religion
 0x2931380	c6::emergency::Manager::CheckSpyingStart	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931400	c6::emergency::Manager::CheckNuclearStart	tests/c6/emergency/emergency.cpp test_nuclear_start	implemented	Signal producer supplied. Definition reference represented by its collection index.
 0x2931470	c6::emergency::Manager::CheckBackstabStart	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2931520	c6::emergency::Manager::CheckAidRequestStart	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player manager, configured aid damage minimum
 0x2931630	c6::emergency::Manager::CheckMilitaryAidStart	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound diplomatic relations and configured minimum grievances
@@ -74,6 +76,7 @@ rva	implementation	test	status	limits
 0x2931800	c6::emergency::Manager::CheckCityStateGoal	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2931880	c6::emergency::Manager::CheckReligiousGoal	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2931930	c6::emergency::Manager::CheckNewReligiousGoal	tests/c6/emergency/emergency.cpp test_religious	implemented	Supplied event and founded religion query
+0x29319a0	c6::emergency::Manager::GetLowestLoyaltyCities	tests/c6/emergency/emergency.cpp test_loyalty	implemented	Requires initialized player, activation roster and valid city plots. No direct XP2 caller found.
 0x2931b70	c6::emergency::Manager::OnPlayerTurnStarted	tests/c6/emergency/emergency.cpp test_effects	implemented	Reporting via callback
 0x2931cb0	c6::emergency::Manager::OnPlayerDestroyed	tests/c6/emergency/emergency.cpp test_history	implemented	Member removal signal via callback
 0x2931de0	c6::emergency::Manager::ChangePlayerScore	tests/c6/emergency/emergency.cpp test_scores	implemented	Resolved emergency collection index
@@ -112,6 +115,7 @@ rva	implementation	test	status	limits
 0x2935d00	c6::emergency::Manager::SetCityStateData	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2935e60	c6::emergency::Manager::SetReligiousData	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2936000	c6::emergency::Manager::SetSpyingData	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x29360d0	c6::emergency::Manager::SetNuclearData	tests/c6/emergency/emergency.cpp test_nuclear_start	implemented	Start data initializer closure.
 0x29361c0	c6::emergency::Manager::SetBackstabData	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2936330	c6::emergency::Manager::SetAidData	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2936450	c6::emergency::Manager::SetMilitaryAidData	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
@@ -120,6 +124,7 @@ rva	implementation	test	status	limits
 0x2936790	c6::emergency::Manager::MarkCityStateGoal	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x29368d0	c6::emergency::Manager::MarkReligiousGoal	tests/c6/emergency/emergency.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2936a50	c6::emergency::Manager::CheckReligiousProgress	tests/c6/emergency/emergency.cpp test_religious	implemented	Supplied event and founded religion query
+0x2937080	c6::emergency::Manager::LowerLoyalty	tests/c6/emergency/emergency.cpp test_loyalty	implemented	City comparator closure. Signed Q8 loyalty then signed population.
 0x29379b0	c6::congress::Emergency::HigherTopScore	tests/c6/emergency/emergency.cpp test_instance	implemented	-
 0x2938290	c6::congress::Emergency::HigherBottomScore	tests/c6/emergency/emergency.cpp test_instance	implemented	-
 0x2938820	c6::emergency::Manager::GetCount	tests/c6/emergency/emergency.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.

@@ -1,3 +1,5 @@
+#include "construction_fixture.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
 #include "c6/emergency/emergency.hpp"
 
 #include "c6/found_city/found_city.hpp"
@@ -64,6 +66,95 @@ struct Fixture {
         return e;
     }
 };
+
+void test_loyalty() {
+    c6::test::ConstructionFixture world;
+    c6::city_transfer::World transfers{world.cities};
+    c6::city_transfer::Player owner{transfers, 2};
+    c6::city_transfer::Roster roster{owner};
+    world.processor.players[2].valid = true;
+    world.gameplay.Initialize(91);
+    Events events;
+    events.game = &world.game;
+    Fixture f;
+    auto& m = f.m;
+    check(!m.GetParent(), "no parent before initialization");
+    m.Initialize(&events);
+    check(m.GetParent() == &events && m.GetParent() == m.EditParent(), "same game event view");
+    constexpr auto player = GameCore::PlayerTypes(2);
+    std::vector<Hash> plots{999};
+    m.GetLowestLoyaltyCities(plots, 4, player);
+    check(plots == std::vector<Hash>{999}, "empty player retains output despite other player's city");
+
+    auto& cities = *world.game.players[2].EditCities();
+    const auto add = [&](Hash id, Int plot, Int loyalty, Int population) {
+        auto* city = cities.AddAt(id, world.grants.State(2).religion);
+        city->identity.location = world.map.GetPlot(plot)->location;
+        city->identity.loyalty_q8 = loyalty;
+        city->city.population = population;
+        return city;
+    };
+    auto* a = add(0x10003, 11, 4096, 4);
+    auto* b = add(0x80001, 71, 4096, 4);
+    auto* c = add(0x20005, 42, 4096, 3);
+    auto* d = add(0x30002, 14, 4095, 9);
+    check(!m.LowerLoyalty(a, b) && !m.LowerLoyalty(b, a) &&
+          m.LowerLoyalty(c, b) && m.LowerLoyalty(d, c), "Q8 loyalty then population, no ID comparison");
+    m.GetLowestLoyaltyCities(plots, 0, player);
+    m.GetLowestLoyaltyCities(plots, 3, player);
+    check(plots == std::vector<Hash>{999, 14, 42, 71}, "append capped selection in recycled slot tie order");
+    a->identity.loyalty_q8 = -1;
+    plots.clear();
+    m.GetLowestLoyaltyCities(plots, UINT32_MAX, player);
+    check(plots == std::vector<Hash>{11, 14, 42, 71}, "live loyalty, unsigned request clamped to city count");
+
+    cities.Destroy();
+    for (Int i = 0; i < 32; ++i) add(0x10000 + i, i, i == 0 || i == 25 ? 5 : 10, 1);
+    plots.clear();
+    m.GetLowestLoyaltyCities(plots, 4, player);
+    check(plots == std::vector<Hash>{0, 25, 1, 2}, "32 cities retain tied input order");
+    add(0x10020, 32, 20, 1);
+    plots.clear();
+    m.GetLowestLoyaltyCities(plots, 4, player);
+    check(plots == std::vector<Hash>{0, 25, 2, 3}, "partition moves a tied city at 33");
+    check(world.gameplay.seed == 91 && !world.gameplay.calls && cities.GetList().size() == 33,
+          "sorting only copies city pointers");
+    m.Uninitialize();
+}
+
+void test_nuclear_start() {
+    Events events;
+    Fixture f;
+    auto& m = f.m;
+    f.d.trigger = 0xf4a7407b;
+    f.d.target_requirements = "target";
+    f.session.current_turn = 17;
+    c6::initialization::Player target;
+    target.id = 2;
+    auto& entries = f.session.emergencies.entries;
+    Instance data;
+    data.data_type = 0;
+    data.data = {9};
+    data.strings = {"retained"};
+    m.SetNuclearData(data);
+    check(data.data_type == -1 && data.data.empty() && data.strings.size() == 1, "clear typed plot data only");
+    bool allow = false;
+    m.effects.requirements = [&](const Instance& candidate, Int, const std::string&) {
+        check(candidate.data_type == -1 && candidate.data.empty() && candidate.target == 2, "provisional target data");
+        return allow;
+    };
+    m.Initialize(&events);
+    m.CheckNuclearStart(nullptr, {1, 2}, 7);
+    m.CheckNuclearStart(&target, {3, 4}, 7);
+    check(entries.empty() && f.session.emergencies.evaluating.empty(), "missing or rejected target");
+    allow = true;
+    events.nuclear.Emit(&target, {4, 5}, GameCore::WMDTypes(1));
+    m.CheckNuclearStart(&target, {9, 9}, 7);
+    check(entries.size() == 1 && entries.front().target == 2 && entries.front().start == 17 &&
+          entries.front().data_type == -1 && entries.front().data.empty(), "signal starts once without plot data");
+    m.Uninitialize();
+    check(events.nuclear.Empty(), "disconnect start event");
+}
 
 void test_manager_access() {
     namespace cc = c6::components;
@@ -463,7 +554,7 @@ void test_listeners() {
     }
     m.Initialize(&events);
     check(!events.built.Empty() && !events.captured.Empty() && !events.converted.Empty() &&
-          !events.spying.Empty() && !events.external_start.Empty() && !events.declaration.Empty() &&
+          !events.spying.Empty() && !events.nuclear.Empty() && !events.declaration.Empty() &&
           !events.congress.Empty() && !events.turn.Empty() && !events.liberated.Empty(),
           "remaining trigger and goal channels");
     events.built.Emit(&f.city, true);
@@ -989,6 +1080,8 @@ void test_sources() {
 
 int main() {
     try {
+        test_loyalty();
+        test_nuclear_start();
         test_manager_access();
         test_definition_access();
         test_instance();
@@ -1016,6 +1109,3 @@ int main() {
 // XP2 test 0x292a450 Manager::CreateComponent
 // XP2 test 0x292a620 Manager::~Manager
 // XP2 test 0x292a680 Manager::~Manager
-// XP2 test 0x292d0c0 Manager::GetParent
-// XP2 test 0x2931400 Manager::CheckNuclearStart
-// XP2 test 0x29319a0 Manager::GetLowestLoyaltyCities

@@ -1,6 +1,6 @@
 # Emergency alliances and competitions
 
-The [manager and instance records](functions/emergency.tsv) cover 128 Linux
+The [manager and instance records](functions/emergency.tsv) cover 133 Linux
 XP2 addresses. Another [20 records](functions/emergency_requirements.tsv)
 cover membership and score requirements. The [manager tests](../tests/c6/emergency/emergency.cpp)
 and [requirement tests](../tests/c6/requirements/emergency.cpp) use synthetic
@@ -45,7 +45,10 @@ the records. `Reset` calls both in order with the same parent. Keep the
 event source and subscribed score rows alive and stable until disconnect.
 Emit the signals synchronously at the original boundaries and keep
 `congress.current_turn` current. The host supplies the event producers.
-Trigger 0xf4a7407b calls a supplied handler.
+Trigger 0xf4a7407b subscribes to the nuclear event at signal offset 0xf18.
+The listener at 0x2933e80 forwards the player and coordinates. The start
+check ignores coordinates, skips a null target and clears the data vector
+and type during both provisional and accepted setup.
 
 The occupation listener passes the previous and current city owners. A
 completed emergency targeting the previous owner can block a reverse
@@ -73,6 +76,26 @@ and shared visibility then unwind. The completion flag and end turn
 (current turn minus one) change after the notification requests and
 before the end signal. The human event queue is newest first.
 `OnPlayerTurnStarted` replays matching entries without removing them.
+
+## City selection and favor queries
+
+For `GetLowestLoyaltyCities`, bind `Events::game` to the initializer with
+the live map and player activation roster. The query copies city pointers
+in recycled slot order. It appends up to the requested number of plot
+indices without clearing existing output. The comparator at 0x2937080
+uses ascending signed Q8 loyalty, then ascending signed population.
+The ASL sort at 0x2931b60 uses insertion sort through 32 cities. Larger
+ranges can move exact ties during partitioning, with nine pivot samples
+above 41 cities. The same sort is used for scores and luxury allocation.
+
+The [economic rules](functions/game_components.tsv) read `EMERGENCY_FAVOR`
+from the current global parameters. With an installed player manager,
+the member and target queries use the registered Congress player, wrap
+the product to 32 bits and divide by 100 toward zero. An absent target
+(-1) returns zero before any lookups. No direct XP2 calls to these two
+queries or the city selector were found. The separate AddFavor effect
+at 0x23cc8d0 uses its own amount and the member modifier. These queries
+do not grant favor or draw RNG. The tests use synthetic state.
 
 ## Scoring and remaining dependencies
 

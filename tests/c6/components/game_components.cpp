@@ -1,3 +1,6 @@
+#include "definition_context.hpp"
+#include "c6/congress/congress.hpp"
+#include "c6/rules/rules_catalog.hpp"
 #include "c6/components/game_components.hpp"
 #include "c6/initialization/game_instance.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -45,6 +48,48 @@ struct Fixture {
         return [&, text = std::string(name)] { return std::make_unique<Recorder>(log,text); };
     };
 };
+
+void emergency_favor() {
+    using GameCore::Context::Globals;
+    using GameCore::PlayerTypes;
+    constexpr auto player = PlayerTypes(3);
+    EconomicRules rules;
+    check(!Globals::GetParameters() && rules.GetPlayerFavorForTargetSucceedEmergency(PlayerTypes(-1)) == 0,
+          "absent target exits before reading global parameters");
+    c6::test::DefinitionContext context;
+    GameCore::Game::GlobalParameters parameters;
+    Globals::ms_pkParameters = &parameters;
+    Context parent;
+    Game game(parent, {});
+    context.game.components = &game;
+    context.gameplay.Initialize(77);
+    check(rules.GetFavorForEmergency() == 50 &&
+          rules.GetPlayerFavorForMemberSucceedEmergency(PlayerTypes(-1)) == 50 &&
+          rules.GetPlayerFavorForTargetSucceedEmergency(player) == 50, "base favor without player manager");
+
+    c6::congress::Manager session;
+    game.players.SetInstance(new PlayerManager);
+    auto& roster = *game.players.Edit();
+    c6::congress::Player::Register(roster, "Congress", [&] {
+        return std::make_unique<c6::congress::PlayerBinding>(session);
+    });
+    auto& owner = roster.roster[3];
+    owner.AddComponent(roster.entries.at(roster.congress_index).create());
+    owner.EditComponentByIndex(roster.congress_index)->InitializePlayer(3);
+    auto& ballot = session.players.at(3);
+    ballot.ChangeEmergencyMemberFavorModifier(15);
+    ballot.ChangeEmergencyTargetFavorModifier(-125);
+    check(rules.GetPlayerFavorForMemberSucceedEmergency(player) == 57 &&
+          rules.GetPlayerFavorForTargetSucceedEmergency(player) == -12,
+          "separate live modifiers truncate toward zero");
+    ballot.ChangeEmergencyMemberFavorModifier(0x40000000 - 115);
+    check(rules.GetPlayerFavorForMemberSucceedEmergency(player) == -21474836 &&
+          rules.GetPlayerFavorForTargetSucceedEmergency(PlayerTypes(-1)) == 0 &&
+          !ballot.favor && context.gameplay.seed == 77 && !context.gameplay.calls,
+          "32-bit product wraps before signed division, queries do not pay favor or draw");
+    Globals::ms_pkParameters = nullptr;
+    context.game.components = nullptr;
+}
 
 void registry_copies() {
     Fixture f;
@@ -501,6 +546,7 @@ void expansion() {
 
 int main() {
     try {
+        emergency_favor();
         registry_copies();
         rules();
         game_container();
@@ -536,9 +582,6 @@ int main() {
 // XP2 test 0x2be2e70 Instance::Uninitialize
 // XP2 test 0x2be36f0 Instance::IsPopulationDistrict
 // XP2 test 0x2be3930 Instance::AdjustForGameSpeedInverted
-// XP2 test 0x2be52f0 Instance::GetFavorForEmergency
-// XP2 test 0x2be5300 Instance::GetPlayerFavorForMemberSucceedEmergency
-// XP2 test 0x2be5350 Instance::GetPlayerFavorForTargetSucceedEmergency
 // XP2 test 0x2be5c70 Instance::~Instance
 // XP2 test 0x2be5c90 Instance::GetID
 

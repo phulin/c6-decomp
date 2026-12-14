@@ -175,11 +175,8 @@ public:
     bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
     // XP2 declaration 0x2be3930
     int AdjustForGameSpeedInverted(int iStandardSpeedValue);
-    // XP2 declaration 0x2be52f0
     int GetFavorForEmergency();
-    // XP2 declaration 0x2be5300
     int GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2be5350
     int GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2be5c70
     void Destruct();

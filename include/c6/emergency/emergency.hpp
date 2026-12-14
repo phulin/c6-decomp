@@ -105,7 +105,8 @@ struct Events {
     requirements::Signal<const City*, bool> built;
     requirements::Signal<const City*, Int, Int> converted;
     requirements::Signal<Int, Int> spying;
-    requirements::Signal<Int> external_start, destroyed, player_turn;
+    requirements::Signal<const initialization::Player*, const PlotCoord&, GameCore::WMDTypes> nuclear;
+    requirements::Signal<Int> destroyed, player_turn;
     requirements::Signal<Int, Int, Hash, bool> declaration;
     requirements::Signal<Hash, Int, Hash, Hash, Hash> damage;
     requirements::Signal<> congress;
@@ -117,6 +118,7 @@ struct Events {
     requirements::Signal<Int, std::optional<Hash>, Int, Int> points;
     requirements::Signal<const combat::MeleeUnit&> sacrificed;
     requirements::Signal<Int, Int, Int> started, ended;
+    const initialization::Initializer* game = nullptr; // Live roster and map for city selection.
 };
 
 struct Manager {
@@ -149,7 +151,6 @@ struct Manager {
     std::function<const City*(PlotCoord)> owning_city{};
     std::function<Int()> worst_last_turn{};
     std::function<void(Hash, Int, Int)> project_report{};
-    std::function<void(Int player, Int type)> external_start{};
     std::vector<requirements::Unsubscribe> triggers{}, score_handles{};
     requirements::Unsubscribe destroyed{}, player_turn{};
 
@@ -261,13 +262,11 @@ public:
     // XP2 declaration 0x292a620
     // XP2 declaration 0x292a680
     void Destruct();
-    // XP2 declaration 0x292d0c0
-    const GameCore::Game::Instance * GetParent() const;
-    // XP2 declaration 0x2931400
-    void CheckNuclearStart(const GameCore::Player::Instance * pTarget, const GameCore::PlotCoord &, const GameCore::Definition::EmergencyAllianceReference & kEmergency);
-    // XP2 declaration 0x29319a0
-    // DWARF: void GetLowestLoyaltyCities(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & sortedCities, uint numCities, GameCore::PlayerTypes ePlayer) const;
-    void GetLowestLoyaltyCities(std::vector<unsigned int> & sortedCities, unsigned int numCities, GameCore::PlayerTypes ePlayer) const;
+    [[nodiscard]] const Events* GetParent() const;
+    void CheckNuclearStart(const initialization::Player*, const PlotCoord&, Int type);
+    static void SetNuclearData(Instance&);
+    static bool LowerLoyalty(const City*, const City*);
+    void GetLowestLoyaltyCities(std::vector<Hash>& sortedCities, Hash numCities, GameCore::PlayerTypes player) const;
 };
 
 } // namespace c6::emergency

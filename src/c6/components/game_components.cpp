@@ -1,3 +1,6 @@
+#include "GameCore/Context/Globals.hpp"
+#include "c6/initialization/game_stream.hpp"
+#include "c6/rules/rules_catalog.hpp"
 #include "c6/components/game_components.hpp"
 #include "c6/initialization/game_instance.hpp"
 #include <cstring>
@@ -931,86 +934,39 @@ int EconomicRules::AdjustForGameSpeedInverted(int iStandardSpeedValue) {
     ::xp2::unimplemented(0x2be3930);
 }
 
-// XP2 pending 0x2be52f0
+// Linux XP2 RVA 0x2be52f0
 int EconomicRules::GetFavorForEmergency() {
-    /* XP2 assembly
-    0x2be52f0: push   rax
-    0x2be52f1: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x2be52f6: mov    rdi,rax
-    0x2be52f9: pop    rax
-    0x2be52fa: jmp    1e68c70 <GameCore::Game::GlobalParameters::EMERGENCY_FAVOR() const@plt>
-    */
-    ::xp2::unimplemented(0x2be52f0);
+    return GameCore::Context::Globals::GetParameters()->EMERGENCY_FAVOR();
 }
 
-// XP2 pending 0x2be5300
-int EconomicRules::GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2be5300: push   rbp
-    0x2be5301: push   rbx
-    0x2be5302: push   rax
-    0x2be5303: mov    ebp,esi
-    0x2be5305: call   1f10820 <GameCore::Rules::Economic::Instance::GetFavorForEmergency()@plt>
-    0x2be530a: mov    ebx,eax
-    0x2be530c: call   1f32080 <GameCore::Player::Manager::HasInstance()@plt>
-    0x2be5311: test   al,al
-    0x2be5313: je     2be5340
-    0x2be5315: mov    edi,ebp
-    0x2be5317: call   1f57ce0 <GameCore::Player::Congress::Get(GameCore::PlayerTypes)@plt>
-    0x2be531c: mov    rdi,rax
-    0x2be531f: call   1eb9ea0 <GameCore::Player::Congress::GetEmergencyMemberFavorModifier() const@plt>
-    0x2be5324: add    eax,0x64
-    0x2be5327: imul   eax,ebx
-    0x2be532a: cdqe
-    0x2be532c: imul   rbx,rax,0x51eb851f
-    0x2be5333: mov    rax,rbx
-    0x2be5336: shr    rax,0x3f
-    0x2be533a: sar    rbx,0x25
-    0x2be533e: add    ebx,eax
-    0x2be5340: mov    eax,ebx
-    0x2be5342: add    rsp,0x8
-    0x2be5346: pop    rbx
-    0x2be5347: pop    rbp
-    0x2be5348: ret
-    */
-    ::xp2::unimplemented(0x2be5300);
+namespace {
+const PlayerManager* emergency_players() {
+    const auto* context = GameCore::Context::Globals::GetContext();
+    const auto* game = context ? context->stream.game.components : nullptr;
+    return game && game->players.HasInstance() ? game->players.Get() : nullptr;
 }
 
-// XP2 pending 0x2be5350
-int EconomicRules::GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2be5350: push   rbp
-    0x2be5351: push   rbx
-    0x2be5352: push   rax
-    0x2be5353: mov    ebp,esi
-    0x2be5355: cmp    ebp,0xffffffff
-    0x2be5358: je     2be5397
-    0x2be535a: call   1f10820 <GameCore::Rules::Economic::Instance::GetFavorForEmergency()@plt>
-    0x2be535f: mov    ebx,eax
-    0x2be5361: call   1f32080 <GameCore::Player::Manager::HasInstance()@plt>
-    0x2be5366: test   al,al
-    0x2be5368: je     2be5399
-    0x2be536a: mov    edi,ebp
-    0x2be536c: call   1f57ce0 <GameCore::Player::Congress::Get(GameCore::PlayerTypes)@plt>
-    0x2be5371: mov    rdi,rax
-    0x2be5374: call   1f72480 <GameCore::Player::Congress::GetEmergencyTargetFavorModifier() const@plt>
-    0x2be5379: add    eax,0x64
-    0x2be537c: imul   eax,ebx
-    0x2be537f: cdqe
-    0x2be5381: imul   rbx,rax,0x51eb851f
-    0x2be5388: mov    rax,rbx
-    0x2be538b: shr    rax,0x3f
-    0x2be538f: sar    rbx,0x25
-    0x2be5393: add    ebx,eax
-    0x2be5395: jmp    2be5399
-    0x2be5397: xor    ebx,ebx
-    0x2be5399: mov    eax,ebx
-    0x2be539b: add    rsp,0x8
-    0x2be539f: pop    rbx
-    0x2be53a0: pop    rbp
-    0x2be53a1: ret
-    */
-    ::xp2::unimplemented(0x2be5350);
+Id scaled_favor(Id base, Id modifier) {
+    // XP2 truncates the product to EAX before signed division.
+    return static_cast<Id>(Hash(base) * (100u + Hash(modifier))) / 100;
+}
+}
+
+// Linux XP2 RVA 0x2be5300
+int EconomicRules::GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes player) {
+    const auto base = GetFavorForEmergency();
+    const auto* players = emergency_players();
+    if (!players) return base;
+    return scaled_favor(base, congress::Player::Get(*players, Id(player))->GetEmergencyMemberFavorModifier());
+}
+
+// Linux XP2 RVA 0x2be5350
+int EconomicRules::GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes player) {
+    if (Id(player) == -1) return 0;
+    const auto base = GetFavorForEmergency();
+    const auto* players = emergency_players();
+    if (!players) return base;
+    return scaled_favor(base, congress::Player::Get(*players, Id(player))->GetEmergencyTargetFavorModifier());
 }
 
 // XP2 pending 0x2be5c70
