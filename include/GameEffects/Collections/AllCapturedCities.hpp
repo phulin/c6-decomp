@@ -1,33 +1,25 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/collections/roster.hpp"
+
+namespace c6::found_city { struct Record; }
 
 namespace GameEffects::Collections {
 
-class AllCapturedCities : public GameEffects::Collections::SimpleCollection {
+class AllCapturedCities final : public c6::modifiers::collections::RosterCollection {
 public:
-    // XP2 declaration 0x233e560
-    // XP2 declaration 0x233e5c0
-    virtual ~AllCapturedCities();
+    explicit AllCapturedCities(c6::modifiers::collections::Roster&);
+    AllCapturedCities(const AllCapturedCities&) = delete;
+    AllCapturedCities& operator=(const AllCapturedCities&) = delete;
+    ~AllCapturedCities() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x233e600
-    virtual bool IsStreamingCollection() const;
-protected:
-    // XP2 declaration 0x233e610
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    bool IsStreamingCollection() const override;
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+
 private:
-    // XP2 declaration 0x233e620
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    // XP2 declaration 0x233e6e0
-    void OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance * pCity);
-public:
-    // XP2 declaration 0x24588e0
-    AllCapturedCities();
-private:
-    GameCore::Message::Handle m_OnCityConqueredEventHandle;  // 0x58
+    void OnCityConquered(c6::modifiers::Id, const c6::found_city::Record*);
 };
 
 } // namespace GameEffects::Collections

@@ -1,3 +1,8 @@
+#include "GameEffects/Collections/AllTeams.hpp"
+#include "GameEffects/Collections/MajorOpposingTeams.hpp"
+#include "GameEffects/Collections/AllCapturedCities.hpp"
+#include "GameEffects/Collections/TeamCapturedCities.hpp"
+#include "GameEffects/Collections/PlayerCapturedCities.hpp"
 #include "c6/modifiers/collections/roster.hpp"
 #include "GameEffects/type_info.hpp"
 #include "c6/modifiers/events/external_types.hpp"
@@ -626,6 +631,18 @@ CollectionFactory MakeFactory(Roster& data, std::uint32_t type) {
 }
 
 std::optional<CollectionFactory> Roster::Factory(std::uint32_t type, std::string_view name) {
+    if (team_objects) {
+        if (name == GameEffects::Collections::AllTeams::GetTypeName())
+            return MakeFactory<GameEffects::Collections::AllTeams>(*this, type);
+        if (name == GameEffects::Collections::MajorOpposingTeams::GetTypeName())
+            return MakeFactory<GameEffects::Collections::MajorOpposingTeams>(*this, type);
+        if (name == GameEffects::Collections::AllCapturedCities::GetTypeName())
+            return MakeFactory<GameEffects::Collections::AllCapturedCities>(*this, type);
+        if (name == GameEffects::Collections::TeamCapturedCities::GetTypeName())
+            return MakeFactory<GameEffects::Collections::TeamCapturedCities>(*this, type);
+        if (name == GameEffects::Collections::PlayerCapturedCities::GetTypeName())
+            return MakeFactory<GameEffects::Collections::PlayerCapturedCities>(*this, type);
+    }
     if (name == UnitNearestOwnerCity::GetTypeName() && nearest_owner_city)
         return MakeFactory<UnitNearestOwnerCity>(*this, type);
     if (name == AllPlayers::GetTypeName()) return MakeFactory<AllPlayers>(*this, type);

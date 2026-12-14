@@ -1,0 +1,37 @@
+rva	implementation	test	status	limits
+0x233e560	GameEffects::Collections::AllCapturedCities::~AllCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x233e5c0	GameEffects::Collections::AllCapturedCities::~AllCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x233e600	GameEffects::Collections::AllCapturedCities::IsStreamingCollection	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233e610	GameEffects::Collections::AllCapturedCities::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233e620	GameEffects::Collections::AllCapturedCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233e6e0	GameEffects::Collections::AllCapturedCities::OnCityConquered	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233ed60	GameEffects::Collections::AllTeams::~AllTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x233ee00	GameEffects::Collections::AllTeams::~AllTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x233ee40	GameEffects::Collections::AllTeams::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233ef60	GameEffects::Collections::AllTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233f100	GameEffects::Collections::AllTeams::OnPlayerRemovedFromOrAddedToGame	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2340060	GameEffects::Collections::MajorOpposingTeams::~MajorOpposingTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x2340100	GameEffects::Collections::MajorOpposingTeams::~MajorOpposingTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x2340160	GameEffects::Collections::MajorOpposingTeams::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2340280	GameEffects::Collections::MajorOpposingTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2340480	GameEffects::Collections::MajorOpposingTeams::OnPlayerRemovedFromOrAddedToGame	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2342990	GameEffects::Collections::TeamCapturedCities::~TeamCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x23429f0	GameEffects::Collections::TeamCapturedCities::~TeamCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x2342a30	GameEffects::Collections::TeamCapturedCities::IsStreamingCollection	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2342a40	GameEffects::Collections::TeamCapturedCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp and tests/c6/melee_operations/melee_operations.cpp conquest_decisions	implemented	Factory zeroes team at offset 0x58. No owner query in XP2.
+0x2342b00	GameEffects::Collections::TeamCapturedCities::OnCityConquered	tests/c6/modifiers/events/external_types.cpp and tests/c6/melee_operations/melee_operations.cpp conquest_decisions	implemented	-
+0x2342b80	GameEffects::Collections::TeamCapturedCities::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x239e6d0	GameEffects::Collections::PlayerCapturedCities::~PlayerCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x239e770	GameEffects::Collections::PlayerCapturedCities::~PlayerCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x239e7b0	GameEffects::Collections::PlayerCapturedCities::IsStreamingCollection	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x239e7c0	GameEffects::Collections::PlayerCapturedCities::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x239e7d0	GameEffects::Collections::PlayerCapturedCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x239e9f0	GameEffects::Collections::PlayerCapturedCities::OnCityConquered	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x239ea70	GameEffects::Collections::PlayerCapturedCities::OnCityOccupied	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23fa580	GameEffects::Collections::AllTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	Player destruction signal already carries the player ID.
+0x23fb060	GameEffects::Collections::MajorOpposingTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	Player destruction signal already carries the player ID.
+0x24588e0	GameEffects::Collections::AllCapturedCities::AllCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x245a630	GameEffects::Collections::AllTeams::AllTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x245dee0	GameEffects::Collections::MajorOpposingTeams::MajorOpposingTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x24663e0	GameEffects::Collections::TeamCapturedCities::TeamCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x256c2d0	GameEffects::Collections::PlayerCapturedCities::PlayerCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.

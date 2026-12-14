@@ -1,34 +1,26 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/collections/roster.hpp"
+
+namespace c6::found_city { struct Record; }
 
 namespace GameEffects::Collections {
 
-class TeamCapturedCities : public GameEffects::Collections::SimpleCollection {
+class TeamCapturedCities final : public c6::modifiers::collections::RosterCollection {
 public:
-    // XP2 declaration 0x2342990
-    // XP2 declaration 0x23429f0
-    virtual ~TeamCapturedCities();
+    explicit TeamCapturedCities(c6::modifiers::collections::Roster&);
+    TeamCapturedCities(const TeamCapturedCities&) = delete;
+    TeamCapturedCities& operator=(const TeamCapturedCities&) = delete;
+    ~TeamCapturedCities() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2342a30
-    virtual bool IsStreamingCollection() const;
+    bool IsStreamingCollection() const override;
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+
 private:
-    // XP2 declaration 0x2342a40
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    // XP2 declaration 0x2342b00
-    void OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance * pCity);
-protected:
-    // XP2 declaration 0x2342b80
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
-public:
-    // XP2 declaration 0x24663e0
-    TeamCapturedCities();
-private:
-    GameCore::TeamTypes m_TeamId;  // 0x58
-    GameCore::Message::Handle m_OnCityConqueredEventHandle;  // 0x60
+    void OnCityConquered(c6::modifiers::Id, const c6::found_city::Record*);
+    c6::modifiers::Id team_{};
 };
 
 } // namespace GameEffects::Collections

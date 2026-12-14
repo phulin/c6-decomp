@@ -7,6 +7,8 @@
 #include "c6/teleport_operations/teleport_operations.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/heroes.hpp"
+#include "c6/modifiers/collections/roster.hpp"
+#include "c6/modifiers/events/external_types.hpp"
 #include "c6/religion/combat_strength.hpp"
 #include "c6/combat/combat_effects.hpp"
 #include "c6/eras/eras.hpp"
@@ -872,6 +874,18 @@ void conquest_decisions() {
         heroes.classes[0] = {};
         heroes.valid = {false};
         f.grants.hero_manager = &heroes;
+        f.config.slots[0].team = kind == 3 ? 7 : 0;
+        f.game.player_to_index[0] = 0;
+        modifiers::events::Objects objects{f.cities, f.tiles, {}};
+        modifiers::collections::Roster roster;
+        roster.team_objects = &objects;
+        auto collection = roster.Factory(1, "COLLECTION_TEAM_CAPTURED_CITIES")->create(
+            modifiers::events::MakeObject(objects, 7));
+        modifiers::Objects captured;
+        collection->GetOnItemsAddedOrRemoved().Subscribe([&](const auto& subject, bool added) {
+            check(added, "team capture is add only");
+            captured.push_back(subject);
+        });
         Id announced = 0;
         f.game.GetSignals().city_conquered.Subscribe([&](Id from, const auto* gained) {
             check(from == 1 && gained->GetOwner() == 0 && f.transfers.Find(gained->key) == gained &&
@@ -901,12 +915,15 @@ void conquest_decisions() {
         check(c.Capture(f.combat_world, f.district, 0, &f.a.actor) == (kind ? &f.district : nullptr),
               "capture returns the surviving district");
         check(!f.transfers.Find(key) && announced == (kind != 0), "only a transferred city signals conquest");
+        check(captured.size() == (kind != 0 && kind != 3), "only transfers to team zero stream");
         check(heroes.valid[0] == (kind != 0 && kind != 2), "active Heroes refreshes after conquest");
         if (!kind) {
             check(f.game.players[0].city_order.empty(), "non-major destroys city");
             continue;
         }
         auto* gained = f.transfers.Find(*f.cities.plots.at(f.grid.GetPlotIndex(center)).purchased);
+        if (!captured.empty())
+            check(captured.front() == objects.MakeObject(gained), "stream receives the replacement city object");
         check(gained && f.transfers.state(*gained).activation.GetJustConqueredFrom() == (kind == 3 ? 1 : -1)
               && occupied == (kind == 2 || kind == 4), "recapture, keep-all or external decision");
     }

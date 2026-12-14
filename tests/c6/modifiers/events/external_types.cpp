@@ -1,3 +1,4 @@
+#include "c6/initialization/player_events.hpp"
 #include "c6/modifiers/events/external_types.hpp"
 #include "c6/requirements/collection.hpp"
 #include "c6/modifiers/collections/roster.hpp"
@@ -33,6 +34,135 @@ struct VictoryRoster : OwnerFixture {
         roster.majors = {&second, &dead, &rival, &first};
     }
 };
+
+void live_teams() {
+    VictoryRoster f;
+    auto& roster = f.roster;
+    auto& signals = f.game.GetSignals();
+    const auto calls = f.gameplay.GetCallCount();
+    check(!roster.Factory(1, "COLLECTION_ALL_TEAMS"), "require a live object pool");
+    roster.team_objects = &f.objects;
+    f.game.lists.alive = {0, 1, 2, 3, 4};
+    f.game.lists.majors = {0, 1, 2, 4};
+    for (int id : f.game.lists.alive) {
+        f.game.players[id].id = id;
+        f.processor.players[id].valid = true;
+        f.processor.players[id].alive = id != 4;
+        f.config.slots[id].level = id == 3 ? init::free_cities : init::major;
+        f.config.slots[id].team = id == 2 ? 2 : 5;
+    }
+    f.config.slots[4].team = 7;
+    {
+        auto all = roster.Factory(1, "COLLECTION_ALL_TEAMS")->create(f.home);
+        auto factory = roster.Factory(2, "COLLECTION_MAJOR_OPPOSING_TEAMS").value();
+        check(!factory.create({}) && !factory.create(f.first.object), "reject missing team interface");
+        auto opponents = factory.create(f.player_owner);
+        check(all && opponents && all->OnInitialize() && opponents->OnInitialize(), "rebind team signals");
+        modifiers::Objects out{f.away, f.away};
+        check(all->GetItems(out) && out == modifiers::Objects{f.away, f.home, f.away, f.home},
+              "append and remove adjacent duplicates only, including earlier output");
+        f.config.slots[0].team = 2;
+        check(opponents->Items(out) && out == modifiers::Objects{f.away}, "cached owner and live major teams");
+        out = {f.away, f.home, f.away};
+        modifiers::Objects expected{f.home, f.away};
+        std::sort(expected.begin(), expected.end());
+        check(opponents->GetItems(out) && out == expected, "sort and deduplicate entire output");
+        int changes = 0, opposing = 0;
+        all->GetOnChanged().Subscribe([&] { ++changes; });
+        opponents->GetOnChanged().Subscribe([&] { ++opposing; });
+        signals.player_destroyed.Emit(4);
+        signals.player_initialized.Emit(&f.game.players[1]);
+        signals.player_revived.Emit(&f.game.players[3]);
+        signals.player_initialized.Emit(&f.game.players[0]);
+        signals.player_revived.Emit(&f.game.players[2]);
+        check(changes == 5 && opposing == 3, "major opposing events include defeated players");
+    }
+    check(signals.player_initialized.Empty() && signals.player_destroyed.Empty() &&
+          signals.player_revived.Empty() && f.gameplay.GetCallCount() == calls, "team teardown without RNG");
+}
+
+void capture_streams() {
+    VictoryRoster f;
+    auto& signals = f.game.GetSignals();
+    const auto calls = f.gameplay.GetCallCount();
+    f.roster.team_objects = &f.objects;
+    for (int id : {0, 1, 2}) {
+        f.game.player_to_index[id] = id;
+        f.game.players[id].id = id;
+        f.processor.players[id].valid = true;
+        f.config.slots[id].level = id == 2 ? init::free_cities : init::major;
+    }
+    f.config.slots[1].team = 0;
+    const auto new_owner = f.objects.MakeObject(&f.game.players[1]);
+    const WorkerCityID key{1, 0x10001};
+    auto& transferred = f.cities.players[1].cities.try_emplace(key.id, key, f.religion).first->second;
+    const auto first = f.objects.MakeObject(&f.city);
+    const auto second = f.objects.MakeObject(&transferred);
+    {
+        auto all = f.roster.Factory(1, "COLLECTION_ALL_CAPTURED_CITIES")->create(f.home);
+        auto team = f.roster.Factory(2, "COLLECTION_TEAM_CAPTURED_CITIES")->create(f.home);
+        auto player_factory = f.roster.Factory(3, "COLLECTION_PLAYER_CAPTURED_CITIES").value();
+        auto player = player_factory.create(new_owner);
+        auto fallback = player_factory.create(f.first.object);
+        for (const auto& collection : {all, team, player, fallback}) {
+            modifiers::Objects out{f.home};
+            check(collection && collection->OnInitialize() && collection->IsStreamingCollection() &&
+                  !collection->GetItems(out) && out == modifiers::Objects{f.home}, "stream has no snapshot");
+        }
+        modifiers::Objects captures, team_captures, fallback_captures;
+        auto listen = [](auto& stream, auto& log) {
+            stream->GetOnItemsAddedOrRemoved().Subscribe([&log](const auto& object, bool added) {
+                check(added, "capture stream add");
+                log.push_back(object);
+            });
+        };
+        listen(all, captures);
+        listen(team, team_captures);
+        fallback->GetOnItemsAddedOrRemoved().Subscribe([&](const auto& item, bool add) {
+            check(item == first, "fallback subject");
+            fallback_captures.push_back(add ? item : nullptr);
+        });
+        std::vector<bool> applications;
+        modifiers::Effect effect;
+        effect.apply = [&](const auto& subject, auto) {
+            applications.push_back(true);
+            check(subject == second, "current city receives effect");
+            return true;
+        };
+        effect.remove = [&](const auto& subject, auto) {
+            applications.push_back(false);
+            check(subject == second, "same city loses effect");
+            return true;
+        };
+        modifiers::DynamicModifier modifier(new_owner, std::make_shared<modifiers::SimpleModifierDefinition>(),
+                                            effect, {}, {}, player);
+        modifier.Activate();
+        signals.city_conquered.Emit(1, &f.city);
+        signals.city_conquered.Emit(2, &transferred);
+        check(modifier.GetSubjects().empty() && fallback_captures == modifiers::Objects{first},
+              "missing interface defaults to player zero, Free Cities origin skipped");
+        signals.city_conquered.Emit(0, &transferred);
+        signals.city_occupied.Emit(2, &transferred);
+        signals.last_occupied.Emit(0, &f.city);
+        check(modifier.GetSubjects() == modifiers::Objects{second}, "ignore other owners and Free Cities removals");
+        signals.city_occupied.Emit(0, &transferred);
+        check(modifier.GetSubjects().empty(), "occupation removes modifier subject");
+        f.game.player_to_index[1] = -1;
+        signals.city_conquered.Emit(0, &transferred);
+        signals.last_occupied.Emit(0, &transferred);
+        check(modifier.GetSubjects().empty(), "last occupation also removes subject");
+        f.game.player_to_index[1] = 1;
+        f.config.slots[1].team = 5;
+        signals.city_conquered.Emit(0, &transferred);
+        check(fallback_captures == modifiers::Objects{first, nullptr}, "fallback occupation removal");
+        check(applications == std::vector<bool>{true, false, true, false, true}, "ordered modifier changes");
+        check(captures == modifiers::Objects{first, second, second, second, second} &&
+              team_captures == modifiers::Objects{second, second},
+              "factory team remains zero for nonzero owner, current team and valid slot required");
+    }
+    check(signals.city_conquered.Empty() && signals.city_occupied.Empty() && signals.last_occupied.Empty() &&
+          f.gameplay.GetCallCount() == calls, "capture signal teardown without RNG");
+}
 
 void team_players() {
     VictoryRoster f;
@@ -253,6 +383,8 @@ void resolution_prices() {
 } // namespace
 
 int main() {
+    live_teams();
+    capture_streams();
     team_players();
     opposing_players();
     major_teams();

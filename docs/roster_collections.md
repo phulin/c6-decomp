@@ -42,3 +42,35 @@ exercise those collection shapes through the shared requirement system,
 using a synthetic unmet opponent condition. They cover elimination,
 revival and unchanged gameplay RNG for the team count. The caller still
 supplies rule bindings and events. No native outcome comparison was run.
+
+## Live team and capture collections
+
+Bind `Roster::team_objects` before creating these five [collections](functions/team_collections.tsv)
+and keep the registry and game alive until teardown. They read the registry's
+game and subscribe directly to its player and city signals. They do not
+require forwarding into the roster views.
+
+* `AllTeams` walks living players in manager order. XP2 calls unique without
+  sorting, so a team can appear again after an intervening team.
+* `MajorOpposingTeams` caches the owner's team, sorts and deduplicates the
+  entire output, and invalidates only for major opponents.
+* `AllCapturedCities` streams every conquest. `PlayerCapturedCities` filters
+  by current owner and excludes Free Cities as the prior owner. Occupation
+  and last occupation remove the same subject under those filters.
+* `TeamCapturedCities` checks the current owner's team against **zero** even
+  for a nonzero collection owner. The factory at `0x2465dd0` calls
+  `allocate_shared` at `0x2466110`. Its zero store at `0x246617e` covers
+  the team field at object offset `0x58` after the control block. Neither
+  the constructor nor initialization writes the field. The player stream
+  likewise starts at zero and updates its ID only with a player interface.
+
+Run `python3 tools/team_collection_assembly.py` after configuring CMake to
+check the pinned DWARF, factory and lifetime instructions, destructor slots
+and Clang callers. The standalone classes use a roster reference and signal
+unsubscribe functions, so their layouts and base dispatch offsets differ.
+The roster factory creates fresh collections and does not model XP2's weak
+collection cache. The [modifier checks](../tests/c6/modifiers/events/external_types.cpp)
+and [conquest tests](../tests/c6/melee_operations/melee_operations.cpp) use
+synthetic game state. They establish event delivery through the transfer
+path, without a native outcome comparison or evidence of active stock rules
+selecting the team capture collection.

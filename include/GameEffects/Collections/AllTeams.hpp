@@ -1,33 +1,22 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/collections/roster.hpp"
 
 namespace GameEffects::Collections {
 
-class AllTeams : public GameEffects::Collections::SimpleCollection {
+class AllTeams final : public c6::modifiers::collections::RosterCollection {
 public:
-    // XP2 declaration 0x233ed60
-    // XP2 declaration 0x233ee00
-    virtual ~AllTeams();
+    explicit AllTeams(c6::modifiers::collections::Roster&);
+    AllTeams(const AllTeams&) = delete;
+    AllTeams& operator=(const AllTeams&) = delete;
+    ~AllTeams() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-protected:
-    // XP2 declaration 0x233ee40
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+
 private:
-    // XP2 declaration 0x233ef60
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    // XP2 declaration 0x233f100
     void OnPlayerRemovedFromOrAddedToGame();
-public:
-    // XP2 declaration 0x245a630
-    AllTeams();
-private:
-    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;  // 0x58
-    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;  // 0x68
-    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;  // 0x78
 };
 
 } // namespace GameEffects::Collections

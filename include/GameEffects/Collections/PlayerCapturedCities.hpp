@@ -1,38 +1,27 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/collections/roster.hpp"
+
+namespace c6::found_city { struct Record; }
 
 namespace GameEffects::Collections {
 
-class PlayerCapturedCities : public GameEffects::Collections::SimpleCollection {
+class PlayerCapturedCities final : public c6::modifiers::collections::RosterCollection {
 public:
-    // XP2 declaration 0x239e6d0
-    // XP2 declaration 0x239e770
-    virtual ~PlayerCapturedCities();
+    explicit PlayerCapturedCities(c6::modifiers::collections::Roster&);
+    PlayerCapturedCities(const PlayerCapturedCities&) = delete;
+    PlayerCapturedCities& operator=(const PlayerCapturedCities&) = delete;
+    ~PlayerCapturedCities() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x239e7b0
-    virtual bool IsStreamingCollection() const;
-protected:
-    // XP2 declaration 0x239e7c0
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    bool IsStreamingCollection() const override;
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+
 private:
-    // XP2 declaration 0x239e7d0
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    // XP2 declaration 0x239e9f0
-    void OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance * pCity);
-    // XP2 declaration 0x239ea70
-    void OnCityOccupied(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance * pCity);
-public:
-    // XP2 declaration 0x256c2d0
-    PlayerCapturedCities();
-private:
-    GameCore::PlayerTypes m_PlayerId;  // 0x58
-    GameCore::Message::Handle m_OnCityConqueredEventHandle;  // 0x60
-    GameCore::Message::Handle m_OnCityOccupiedEventHandle;  // 0x70
-    GameCore::Message::Handle m_OnLastCityOccupiedEventHandle;  // 0x80
+    void OnCityConquered(c6::modifiers::Id, const c6::found_city::Record*);
+    void OnCityOccupied(c6::modifiers::Id, const c6::found_city::Record*);
+    c6::modifiers::Id player_{};
 };
 
 } // namespace GameEffects::Collections
