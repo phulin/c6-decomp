@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/collections.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -112,76 +114,12 @@ GameCore::AI::BehaviorTree::Factory * Factory::CreateComponent() {
     xp2::unimplemented(0x26e02e0);
 }
 
-// XP2 pending 0x26e0350
-Factory::Factory() {
-    /* XP2 assembly
-    0x26e0350: push   r14
-    0x26e0352: push   rbx
-    0x26e0353: push   rax
-    0x26e0354: mov    rbx,rdi
-    0x26e0357: call   1f9d0c0 <GameCore::Game::Component::IInstance::IInstance()@plt>
-    0x26e035c: mov    rax,QWORD PTR [rip+0x1427b2d]        # 3b07e90 <vtable for GameCore::AI::BehaviorTree::Factory+0x54000>
-    0x26e0363: add    rax,0x10
-    0x26e0367: mov    QWORD PTR [rbx],rax
-    0x26e036a: mov    QWORD PTR [rbx+0x18],0x0
-    0x26e0372: lea    rdi,[rbx+0x20]
-    0x26e0376: call   1f00b80 <GameCore::AI::BehaviorTree::Manager::Manager()@plt>
-    0x26e037b: xorps  xmm0,xmm0
-    0x26e037e: movups XMMWORD PTR [rbx+0x3c0],xmm0
-    0x26e0385: mov    QWORD PTR [rbx+0x3d0],0x0
-    0x26e0390: add    rsp,0x8
-    0x26e0394: pop    rbx
-    0x26e0395: pop    r14
-    0x26e0397: ret
-    0x26e0398: mov    r14,rax
-    0x26e039b: mov    rdi,rbx
-    0x26e039e: call   1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    0x26e03a3: mov    rdi,r14
-    0x26e03a6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26e0350);
-}
+// Linux XP2 RVA 0x26e0350
+Factory::Factory() = default;
 
-// XP2 pending 0x26e03b0
-// XP2 pending 0x26e0430
-Factory::~Factory() {
-    /* XP2 assembly
-    0x26e03b0: push   rbx
-    0x26e03b1: mov    rbx,rdi
-    0x26e03b4: mov    rax,QWORD PTR [rip+0x1427ad5]        # 3b07e90 <vtable for GameCore::AI::BehaviorTree::Factory+0x54000>
-    0x26e03bb: add    rax,0x10
-    0x26e03bf: mov    QWORD PTR [rbx],rax
-    0x26e03c2: mov    rdi,QWORD PTR [rbx+0x3d0]
-    0x26e03c9: mov    QWORD PTR [rbx+0x3d0],0x0
-    0x26e03d4: test   rdi,rdi
-    0x26e03d7: je     26e03de
-    0x26e03d9: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x26e03de: mov    rdi,QWORD PTR [rbx+0x3c8]
-    0x26e03e5: mov    QWORD PTR [rbx+0x3c8],0x0
-    0x26e03f0: test   rdi,rdi
-    0x26e03f3: je     26e03fa
-    0x26e03f5: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x26e03fa: mov    rdi,QWORD PTR [rbx+0x3c0]
-    0x26e0401: mov    QWORD PTR [rbx+0x3c0],0x0
-    0x26e040c: test   rdi,rdi
-    0x26e040f: je     26e0416
-    0x26e0411: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x26e0416: lea    rdi,[rbx+0x20]
-    0x26e041a: call   1f63340 <GameCore::AI::BehaviorTree::Manager::~Manager()@plt>
-    0x26e041f: mov    rdi,rbx
-    0x26e0422: pop    rbx
-    0x26e0423: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x26e0430: push   rbx
-    0x26e0431: mov    rbx,rdi
-    0x26e0434: call   1f24300 <GameCore::AI::BehaviorTree::Factory::~Factory()@plt>
-    0x26e0439: mov    rdi,rbx
-    0x26e043c: pop    rbx
-    0x26e043d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x26e03b0);
-}
+// Linux XP2 RVA 0x26e03b0
+// Linux XP2 RVA 0x26e0430
+Factory::~Factory() = default;
 
 // XP2 pending 0x26e0450
 void Factory::Initialize(GameCore::Game::IInstance * pkParent) {
@@ -748,71 +686,73 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
     xp2::unimplemented(0x26e0750);
 }
 
-// XP2 pending 0x26e0d00
+// Linux XP2 RVA 0x26e0d00
 void Factory::Uninitialize() {
-    /* XP2 assembly
-    0x26e0d00: mov    rax,QWORD PTR [rdi]
-    0x26e0d03: jmp    QWORD PTR [rax+0x20]
-    */
-    xp2::unimplemented(0x26e0d00);
+    Reset();
 }
 
-// XP2 pending 0x26e0d10
+// Linux XP2 RVA 0x26e0d10
 void Factory::Reset() {
-    /* XP2 assembly
-    0x26e0d10: push   r15
-    0x26e0d12: push   r14
-    0x26e0d14: push   r12
-    0x26e0d16: push   rbx
-    0x26e0d17: push   rax
-    0x26e0d18: mov    r15,rdi
-    0x26e0d1b: mov    rdi,QWORD PTR [r15+0x3c0]
-    0x26e0d22: mov    QWORD PTR [r15+0x3c0],0x0
-    0x26e0d2d: test   rdi,rdi
-    0x26e0d30: je     26e0d37
-    0x26e0d32: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x26e0d37: mov    rdi,QWORD PTR [r15+0x3c8]
-    0x26e0d3e: mov    QWORD PTR [r15+0x3c8],0x0
-    0x26e0d49: test   rdi,rdi
-    0x26e0d4c: je     26e0d53
-    0x26e0d4e: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x26e0d53: mov    rdi,QWORD PTR [r15+0x3d0]
-    0x26e0d5a: mov    QWORD PTR [r15+0x3d0],0x0
-    0x26e0d65: test   rdi,rdi
-    0x26e0d68: je     26e0d6f
-    0x26e0d6a: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x26e0d6f: mov    rax,QWORD PTR [r15+0x18]
-    0x26e0d73: test   rax,rax
-    0x26e0d76: je     26e0dc0
-    0x26e0d78: lea    r14,[rax-0x8]
-    0x26e0d7c: mov    rcx,QWORD PTR [rax-0x8]
-    0x26e0d80: test   rcx,rcx
-    0x26e0d83: je     26e0db8
-    0x26e0d85: imul   r12,rcx,0xfffffffffffffc58
-    0x26e0d8c: imul   rcx,rcx,0x3a8
-    0x26e0d93: lea    rbx,[rax+rcx*1]
-    0x26e0d97: add    rbx,0xfffffffffffffc58
-    0x26e0d9e: xchg   ax,ax
-    0x26e0da0: mov    rdi,rbx
-    0x26e0da3: call   1e32700 <GameCore::AI::BehaviorTree::BehaviorTree::~BehaviorTree()@plt>
-    0x26e0da8: add    rbx,0xfffffffffffffc58
-    0x26e0daf: add    r12,0x3a8
-    0x26e0db6: jne    26e0da0
-    0x26e0db8: mov    rdi,r14
-    0x26e0dbb: call   1ed8620 <operator delete[](void*)@plt>
-    0x26e0dc0: mov    QWORD PTR [r15+0x18],0x0
-    0x26e0dc8: add    rsp,0x8
-    0x26e0dcc: pop    rbx
-    0x26e0dcd: pop    r12
-    0x26e0dcf: pop    r14
-    0x26e0dd1: pop    r15
-    0x26e0dd3: ret
-    */
-    xp2::unimplemented(0x26e0d10);
+    m_treeCountQuery.reset();
+    m_treeNodesQuery.reset();
+    m_treeNodeDataQuery.reset();
+    m_protoypeBehaviorTrees.reset();
+    definitions = nullptr;
 }
 
-// XP2 pending 0x26e0de0
-void Factory::CopyBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & newTree, const String::Basic & treeName, const String::Basic & ownerName, GameCore::AI::BehaviorTree::Manager & newTreeManager) const {
+std::span<BehaviorTree> Factory::configure(const Definition::BehaviorTreeCollection& rows) {
+    Reset();
+    m_protoypeBehaviorTrees = std::make_unique<BehaviorTree[]>(rows.size());
+    definitions = &rows;
+    return {m_protoypeBehaviorTrees.get(), rows.size()};
+}
+
+namespace {
+// Visit the SharedData members of the supported union arms in native slot order.
+// Runtime counters following them are plain data, never handles.
+template<class F>
+void visitHandles(NodeData& node, F visit) {
+    std::visit([&]<class T>(T& d) {
+        if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
+            visit(d.MaxFailures);
+            visit(d.ExitOnSuccess);
+        } else if constexpr (std::is_same_v<T, SequenceNodeData>) {
+            visit(d.Looping);
+        } else if constexpr (std::is_same_v<T, InDifficultyData>) {
+            visit(d.LowEndDifficulty);
+            visit(d.HighEndDifficulty);
+            visit(d.ApplyToOpponent);
+            visit(d.FailIfOutside);
+        } else if constexpr (std::is_same_v<T, TurnLimitData>) {
+            visit(d.TurnLimit);
+            visit(d.FailAtLimit);
+            visit(d.TurnLimitIsMinimum);
+        } else if constexpr (std::is_same_v<T, IntervalData>) {
+            visit(d.IntervalDuration);
+        } else if constexpr (std::is_same_v<T, NotifyOwnerData>) {
+            visit(d.ExtraData);
+        } else if constexpr (std::is_same_v<T, BarbarianRecruitData>) {
+            visit(d.TribeNumber);
+            visit(d.NumMelee);
+            visit(d.NumRanged);
+            visit(d.NumSiege);
+            visit(d.NumSupport);
+            visit(d.RaidingParty);
+        } else if constexpr (std::is_same_v<T, BarbarianSpawnRateData>) {
+            visit(d.TribeNumber);
+            visit(d.NewRate);
+            visit(d.RaidingForce);
+        } else if constexpr (std::is_same_v<T, BarbarianRaidingScoreData>) {
+            visit(d.TribeNumber);
+            visit(d.NeededScore);
+            visit(d.SignalAtStart);
+        } else static_assert(std::is_same_v<T, std::monostate>);
+    }, node.value);
+}
+} // namespace
+
+// Linux XP2 RVA 0x26e0de0
+void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeName, const std::string& ownerName, Manager& newTreeManager) const {
     /* XP2 assembly
     0x26e0de0: push   rbp
     0x26e0de1: push   r15
@@ -1528,7 +1468,42 @@ void Factory::CopyBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & newTre
     0x26e18c2: mov    rdi,r14
     0x26e18c5: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26e0de0);
+    if (!definitions) return;
+    const auto hash = c6::initialization::MakeHash(treeName.c_str());
+    const auto row = std::ranges::find_if(*definitions, [hash](const auto& def) {
+        return def->GetTreeNameHash() == hash;
+    });
+    if (row == definitions->end()) return;
+    const auto index = (*row)->GetCollectionIndex();
+    if (index >= definitions->size()) throw std::out_of_range("behavior tree prototype");
+    const auto& prototype = m_protoypeBehaviorTrees[index];
+    newTree.Initialize(prototype.m_numNodes, newTreeManager, false);
+    newTree.m_ownerName = ownerName;
+    newTree.m_name = treeName;
+    newTree.m_decisionStates = prototype.m_decisionStates;
+    newTree.m_actionStates = prototype.m_actionStates;
+    struct Mapping { unsigned original, local; };
+    std::array<std::vector<Mapping>, dataTypeCount> mappings;
+    newTree.m_definitions = prototype.m_definitions;
+    for (auto& def : newTree.m_definitions) {
+        visitHandles(def.Data, [&]<class T>(SharedData<T>& handle) {
+            if (!handle.Get()) return;
+            const int type = handle.DataType();
+            const auto kind = static_cast<DataTypes>(type);
+            const auto original = handle.Index();
+            auto& table = mappings.at(type);
+            const auto found = std::ranges::find(table, original, &Mapping::original);
+            auto* list = newTreeManager.EditBlackboard().GetList<T>(kind);
+            if (found != table.end()) {
+                handle.Initialize(list, type, found->local);
+                return;
+            }
+            const auto* source = m_prototypeManager.GetBlackboard().GetList<T>(kind);
+            const unsigned local = list->emplace((*source)[original]);
+            handle.Initialize(list, type, local);
+            table.push_back({original, local});
+        });
+    }
 }
 
 // XP2 pending 0x26e19a0

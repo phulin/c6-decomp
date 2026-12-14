@@ -2,6 +2,7 @@
 
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "c6/growth.hpp"
+#include <deque>
 #include <map>
 
 namespace c6::initialization { struct StartingGrants; }
@@ -39,10 +40,9 @@ public:
     void InitializePostLoad();
     void Uninitialize();
     void Reset();
-    // XP2 declaration 0x26e4ae0
-    GameCore::AI::BehaviorTree::BehaviorTree * CreateBehaviorTree(const String::Basic & treeName, const String::Basic & ownerName, GameCore::AI::BehaviorTree::BehaviorTree * parentTree, const char * parentTag);
-    // XP2 declaration 0x26e4bf0
-    GameCore::AI::BehaviorTree::BehaviorTree * CreateOneUseBehaviorTree(const String::Basic & treeName, const String::Basic & ownerName);
+    BehaviorTree* CreateBehaviorTree(const std::string& treeName, const std::string& ownerName,
+                                          BehaviorTree* parentTree, const char* parentTag);
+    BehaviorTree* CreateOneUseBehaviorTree(const std::string& treeName, const std::string& ownerName);
     void DestroyTree(unsigned id, unsigned operationId);
     void RemoveTree(unsigned id);
     GameCore::AI::BehaviorTree::BehaviorTree * FindById(unsigned id);
@@ -79,10 +79,14 @@ private:
     GameCore::Player::Instance* m_player{};  // 0x338
     GameCore::AI::TriggeredTreeVector m_triggeredTrees;  // 0x340
     std::map<unsigned, BehaviorTree> m_behaviorTrees;
+    unsigned capacity{}, generation{};
+    std::deque<unsigned> freeSlots;
+    void recycle(unsigned slot);
     std::shared_ptr<int> connection;
     void sweep(Control::ControlPriority);
 public:
     // Borrowed game data for the configured paths. Owners outlive this manager.
+    const Factory* factory{};
     c6::initialization::StartingGrants* grants{};
     c6::BarbarianManager* barbarians{};
     std::span<const Definition::Difficulty> difficulties;

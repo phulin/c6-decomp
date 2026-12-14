@@ -1,6 +1,7 @@
 #include "GameCore/AI/Control/Handle.hpp"
 #include "c6/blocking.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -427,7 +428,11 @@ void CityBuild::DoTurnActivate(Int at_priority, bool first, Random& gameplay) {
         const auto& power = city().turn.power;
         power_surplus_q8 = sub(power.GetFreePower(), power.GetRequiredPower());
         for (auto& tree : trees) {
-            if (tree != none && !manager.tree_exists(tree)) tree = none;
+            if (tree == none) continue;
+            const auto& player = game.players.at(city().key.owner);
+            if (&tree == &trees[1] && player.behavior_trees) {
+                if (!player.GetBehaviorTreeManager().FindById(tree)) tree = none;
+            } else if (!manager.tree_exists(tree)) tree = none;
         }
         run(Step::district_values, *this);
         threat = manager.calculate_threat(*this);
@@ -648,18 +653,33 @@ void trigger_tree(CityBuild& build, const std::string& event, Id slot, const Tri
 // Linux XP2 RVA 0x1fdbe10
 void CityBuild::CheckForUnitOrBuilding() {
     if (trees.at(1) != none || production_event.empty()) return;
+    auto& game = manager.roster.player.world.cities.grants.game;
+    auto& record = city();
+    auto& player = game.players.at(record.key.owner);
+    if (!game.GetConfiguration(record.key.owner).IsMinor() || owner(manager).human || !player.behavior_trees)
+        return;
     Int bv = 0, uv = 0;
     const auto building = GetBestBuilding(bv, false, false);
     const auto unit = GetBestUnit(uv, false, true);
-    auto& queue = city().queue;
+    Trigger choice;
     if (building != -1 && bv >= uv) {
-        Trigger trigger{ProductionItem{Kind::building, building}};
-        missing(trigger, *queue.effects.buildings);
-        trigger_tree(*this, production_event, 1, trigger);
+        choice.item = ProductionItem{Kind::building, building};
+        missing(choice, *record.queue.effects.buildings);
     } else if (unit != -1) {
-        Trigger trigger{ProductionItem{Kind::unit, unit}};
-        missing(trigger, *queue.effects.units);
-        trigger_tree(*this, production_event, 1, trigger);
+        choice.item = ProductionItem{Kind::unit, unit};
+        missing(choice, *record.queue.effects.units);
+    } else return;
+    GameCore::AI::GameModifierAnalysis trigger;
+    if (choice.item->kind == Kind::building) trigger.Building = GameCore::BuildingTypes{building};
+    else trigger.Unit1 = GameCore::UnitTypes{unit};
+    trigger.City = &record;
+    trigger.Civic = GameCore::CivicTypes{choice.civic};
+    trigger.Technology = GameCore::TechTypes{choice.technology};
+    auto& treesManager = player.GetBehaviorTreeManager();
+    if (auto* tree = treesManager.CreateOneUseBehaviorTree(production_event, "City " + record.name)) {
+        tree->AddToAiControl(player, GameCore::AI::Control::ControlPriority{priority});
+        trees[1] = tree->GetTreeId();
+        tree->AssignTrigger(trigger);
     }
 }
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Database/interfaces.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 
@@ -10,6 +10,9 @@ namespace GameCore::AI::BehaviorTree {
 
 class Factory : public GameCore::Game::Component::IInstance {
 public:
+    // Bind resolved prototypes in collection-index order until database loading lands.
+    Manager& prototypeManager() { return m_prototypeManager; }
+    std::span<BehaviorTree> configure(const Definition::BehaviorTreeCollection& rows);
     class FactoryNodeData;
     class FactoryNodeDefinition;
     // XP2 declaration 0x26e0220
@@ -20,31 +23,26 @@ public:
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x26e02e0
     static GameCore::AI::BehaviorTree::Factory * CreateComponent();
-    // XP2 declaration 0x26e0350
     Factory();
-    // XP2 declaration 0x26e03b0
-    // XP2 declaration 0x26e0430
-    virtual ~Factory();
+    ~Factory() override;
     // XP2 declaration 0x26e0450
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
 private:
     // XP2 declaration 0x26e0750
     void CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree, const String::Basic & treeName, const String::Basic & ownerName, const String::Basic & parentTreeName, GameCore::AI::BehaviorTree::Manager & treeManager, const char * parentTag, const char * dataTag);
 public:
-    // XP2 declaration 0x26e0d00
-    virtual void Uninitialize();
-    // XP2 declaration 0x26e0d10
+    void Uninitialize() override;
     virtual void Reset();
-    // XP2 declaration 0x26e0de0
-    void CopyBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & newTree, const String::Basic & treeName, const String::Basic & ownerName, GameCore::AI::BehaviorTree::Manager & newTreeManager) const;
+    void CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeName,
+                               const std::string& ownerName, Manager& newTreeManager) const;
 private:
     // XP2 declaration 0x26e19a0
     // DWARF: void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
     void InitializeData(xp2::Type<"GameCore::AI::BehaviorTree::Factory::FactoryNodeData"> & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
-    unsigned int ms_uiComponentIndex;
-    unsigned int ms_uiComponentID;
-    GameCore::AI::BehaviorTree::BehaviorTree * m_protoypeBehaviorTrees;  // 0x18
-    xp2::Type<"GameCore::AI::BehaviorTree::Manager"> m_prototypeManager;  // 0x20
+    const Definition::BehaviorTreeCollection* definitions{};
+    Manager m_prototypeManager;  // 0x20
+    // Destroy the array before the manager that owns its shared data.
+    std::unique_ptr<BehaviorTree[]> m_protoypeBehaviorTrees;  // 0x18
     std::unique_ptr<Database::IDatabaseQuery1> m_treeCountQuery;  // 0x3c0
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodesQuery;  // 0x3c8
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodeDataQuery;  // 0x3d0

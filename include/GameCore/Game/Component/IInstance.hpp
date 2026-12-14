@@ -1,17 +1,14 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "c6/components/game_components.hpp"
 
 namespace GameCore::Game::Component {
 
 // Native base: public CoreComponent<GameCore::Game::IInstance>
-class IInstance {
+class IInstance : public c6::components::CoreComponent<GameCore::Game::IInstance> {
 public:
-    // XP2 declaration 0x2976d30
     IInstance();
-    // XP2 declaration 0x2976d50
-    // XP2 declaration 0x2976d60
-    virtual ~IInstance();
+    ~IInstance() override = 0;
     // XP2 declaration 0x2976d90
     virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x2976da0

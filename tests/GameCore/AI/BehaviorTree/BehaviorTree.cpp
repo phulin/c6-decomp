@@ -26,6 +26,9 @@
 #include "GameCore/AI/BehaviorTree/DifficultyDecorator.hpp"
 #include "GameCore/AI/BehaviorTree/IntervalDecorator.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/collections.hpp"
 #include "GameCore/AI/BehaviorTree/NotNode.hpp"
 #include "GameCore/AI/BehaviorTree/NotifyOwnerNode.hpp"
 #include "GameCore/AI/BehaviorTree/PriorityNode.hpp"
@@ -84,6 +87,80 @@ static_assert(sizeof(DecisionState) == 20);
 static_assert(sizeof(ConcurrentNodeData) == 40);
 static_assert(sizeof(InDifficultyData) == 72);
 static_assert(sizeof(GameCore::AI::GameModifierAnalysis) == 224);
+
+void Creation(World& w) {
+    GameCore::Definition::BehaviorTreeCollection rows;
+    for (const auto [name, index] : {std::pair{"notify", 2u}, {"empty", 1u}, {"notify", 0u}}) {
+        auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+        row->SetTreeName(name);
+        row->SetCollectionIndex(index);
+        rows.push_back(std::move(row));
+    }
+    auto factory = std::make_unique<Factory>();
+    check(factory->active && !factory->parent);
+    auto& manager = w.trees;
+    manager.factory = factory.get();
+    auto& slot = w.config.slots[0];
+    slot.level = c6::initialization::barbarian;
+    auto prototypes = factory->configure(rows);
+    auto& source = prototypes[2];
+    source.Initialize(3, factory->prototypeManager(), true);
+    source.m_definitions[0] = {NS_PARENT, NT_CONCURRENT, {ConcurrentNodeData{}}};
+    source.m_definitions[1] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    source.m_definitions[2] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    auto& data = source.m_definitions[0].Data.get<ConcurrentNodeData>();
+    auto& board = source.EditBlackboard();
+    auto* ints = board.GetList<int>(INT_DATA);
+    auto* flags = board.GetList<bool>(BOOL_DATA);
+    data.MaxFailures.Initialize(ints, int(INT_DATA), ints->emplace(7));
+    data.ExitOnSuccess.Initialize(flags, int(BOOL_DATA), flags->emplace(false));
+    for (int i : {1, 2}) source.m_definitions[i].Data.get<NotifyOwnerData>().ExtraData.Initialize(ints, int(INT_DATA), 0);
+    source.m_decisionStates = {{0, 3, 1, 2, 1}, {0, 2}, {0, 3}};
+    source.m_actionStates[2] = BT_FAILURE;
+    auto* local = manager.EditBlackboard().GetList<int>(INT_DATA);
+    local->emplace(22);
+    {
+        BehaviorTree copy;
+        factory->CopyBehaviorTree(copy, "notify", "Camp", manager);
+        auto& first = copy.m_definitions[0].Data.get<ConcurrentNodeData>();
+        check(copy.GetTreeName() == "notify" && copy.m_ownerName == "Camp" &&
+              copy.m_actionStates[2] == BT_FAILURE && copy.m_decisionStates[0].LastChild == 2);
+        check(local->size() == 2 && first.MaxFailures.Index() == 1 && first.ExitOnSuccess.Index() == 0 &&
+              !*first.ExitOnSuccess.Get() && first.ExitOnSuccess.Get() != data.ExitOnSuccess.Get());
+        *first.MaxFailures.Get() = 9;
+        check(*data.MaxFailures.Get() == 7 &&
+              *copy.m_definitions[1].Data.get<NotifyOwnerData>().ExtraData.Get() == 9 &&
+              *copy.m_definitions[2].Data.get<NotifyOwnerData>().ExtraData.Get() == 9);
+    }
+    check(!manager.CreateBehaviorTree("notify", "", &source, "ignored"));
+    slot.status = 3;
+    check(!manager.CreateOneUseBehaviorTree("notify", ""));
+    slot.status = 1;
+    slot.level = c6::initialization::major;
+    check(!manager.CreateOneUseBehaviorTree("notify", ""));
+    slot.level = c6::religion::minor_level;
+    check(!manager.CreateOneUseBehaviorTree("missing", "") && !manager.CreateOneUseBehaviorTree("empty", ""));
+    check(!w.signals.request_units.count && w.control.controllers.empty());
+    auto* permanent = manager.CreateBehaviorTree("notify", "City", nullptr, nullptr);
+    check(permanent && !permanent->m_isTemporary && permanent->GetTreeId() == 0x30000);
+    auto* tree = manager.CreateOneUseBehaviorTree("notify", "City");
+    check(tree && tree->GetTreeId() == 0x40001 && tree->m_isTemporary && !manager.FindById(0x10000));
+    check(tree->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get() !=
+          permanent->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get());
+    manager.DestroyTree(permanent->GetTreeId(), UINT32_MAX);
+    factory->Uninitialize();
+    check(!manager.CreateOneUseBehaviorTree("notify", ""));
+    tree->AddToAiControl(w.player, normal);
+    std::vector<int> values;
+    auto disconnect = w.signals.behavior_tree_notification.Subscribe([&](unsigned id, int extra) {
+        check(manager.FindById(id) == tree);
+        values.push_back(extra);
+    });
+    manager.DoTurnActivate(normal, true);
+    check(manager.DoTurn(normal) && values == std::vector<int>{7, 7} && !manager.FindById(0x40001) &&
+          !w.signals.request_units.count && w.control.controllers.empty() && !w.gameplay.calls);
+    disconnect();
+}
 
 void Trigger() {
     GameCore::AI::CollectionIndexData cursor;
@@ -536,6 +613,7 @@ void Turns(World& w) {
 
 int main() {
     auto world = std::make_unique<World>();
+    Creation(*std::make_unique<World>());
     Trigger();
     Operations(*std::make_unique<World>());
     Control(*world);

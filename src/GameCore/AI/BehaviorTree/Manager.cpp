@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "c6/npc.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/recycled_id_container.hpp"
@@ -9,12 +10,21 @@ int Manager::currentTurn() const { return m_player->game->GetCurrentGameTurn(); 
 
 int Manager::adjustTurns(int turns) const { return grants->AdjustForGameSpeed(turns); }
 
-// Install a resolved tree in its native slot. The definition factory and
-// generation allocation are separate from executing these configured nodes.
+using TreeSlots = c6::RecycledIDContainer<BehaviorTree>;
+
+void Manager::recycle(unsigned slot) {
+    if (m_behaviorTrees.erase(slot)) freeSlots.push_front(slot);
+}
+
+// Install an already resolved tree in its native slot.
 BehaviorTree& Manager::install(unsigned id, std::string name, unsigned count, Control::ControlPriority priority) {
     if (id == UINT32_MAX) throw std::invalid_argument("invalid tree ID");
-    auto [it, inserted] = m_behaviorTrees.try_emplace(c6::RecycledIDContainer<BehaviorTree>::Slot(id));
+    const auto slot = TreeSlots::Slot(id);
+    while (capacity <= slot) TreeSlots::AddBlock(capacity, freeSlots);
+    auto [it, inserted] = m_behaviorTrees.try_emplace(slot);
     if (!inserted) throw std::logic_error("occupied tree slot");
+    std::erase(freeSlots, slot);
+    generation = std::max(generation, id - slot);
     auto& tree = it->second;
     tree.Initialize(count, *this, false);
     tree.InitializeTreeId(id);
@@ -508,14 +518,16 @@ void Manager::Reset() {
     */
     EditBlackboard().Clear();
     m_behaviorTrees.clear();
+    TreeSlots::ClearFreeSlots(freeSlots, capacity);
+    generation = 0;
     m_treeCountQuery.reset();
     m_treeNodesQuery.reset();
     m_treeNodeDataQuery.reset();
     connection.reset();
 }
 
-// XP2 pending 0x26e4ae0
-GameCore::AI::BehaviorTree::BehaviorTree * Manager::CreateBehaviorTree(const String::Basic & treeName, const String::Basic & ownerName, GameCore::AI::BehaviorTree::BehaviorTree * parentTree, const char * parentTag) {
+// Linux XP2 RVA 0x26e4ae0
+BehaviorTree* Manager::CreateBehaviorTree(const std::string& treeName, const std::string& ownerName, BehaviorTree* parentTree, const char* parentTag) {
     /* XP2 assembly
     0x26e4ae0: push   rbp
     0x26e4ae1: push   r15
@@ -589,25 +601,30 @@ GameCore::AI::BehaviorTree::BehaviorTree * Manager::CreateBehaviorTree(const Str
     0x26e4bdc: mov    rdi,rbx
     0x26e4bdf: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26e4ae0);
+    if (parentTree) return nullptr;
+    const auto& actor = m_player->game->config.GetPlayerConfiguration(m_player->id);
+    if (actor.IsHuman() || (!actor.IsMinor() && actor.level != c6::initialization::barbarian)) return nullptr;
+    if (freeSlots.empty()) TreeSlots::AddBlock(capacity, freeSlots);
+    if (freeSlots.empty()) return nullptr;
+    const unsigned slot = freeSlots.front();
+    freeSlots.pop_front();
+    auto& tree = m_behaviorTrees.try_emplace(slot).first->second;
+    generation += TreeSlots::limit;
+    const unsigned id = generation | slot;
+    if (factory) factory->CopyBehaviorTree(tree, treeName, ownerName, *this);
+    if (!tree.IsInitialized()) {
+        recycle(slot);
+        return nullptr;
+    }
+    tree.InitializeTreeId(id);
+    return &tree;
 }
 
-// XP2 pending 0x26e4bf0
-GameCore::AI::BehaviorTree::BehaviorTree * Manager::CreateOneUseBehaviorTree(const String::Basic & treeName, const String::Basic & ownerName) {
-    /* XP2 assembly
-    0x26e4bf0: push   rbx
-    0x26e4bf1: xor    ecx,ecx
-    0x26e4bf3: call   1f58360 <GameCore::AI::BehaviorTree::Manager::CreateBehaviorTree(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&, GameCore::AI::BehaviorTree::BehaviorTree*, char const*)@plt>
-    0x26e4bf8: mov    rbx,rax
-    0x26e4bfb: test   rbx,rbx
-    0x26e4bfe: je     26e4c08
-    0x26e4c00: mov    rdi,rbx
-    0x26e4c03: call   1ea30e0 <GameCore::AI::BehaviorTree::BehaviorTree::MakeTemporary()@plt>
-    0x26e4c08: mov    rax,rbx
-    0x26e4c0b: pop    rbx
-    0x26e4c0c: ret
-    */
-    xp2::unimplemented(0x26e4bf0);
+// Linux XP2 RVA 0x26e4bf0
+BehaviorTree* Manager::CreateOneUseBehaviorTree(const std::string& treeName, const std::string& ownerName) {
+    auto* tree = CreateBehaviorTree(treeName, ownerName, nullptr, nullptr);
+    if (tree) tree->MakeTemporary();
+    return tree;
 }
 
 // Linux XP2 RVA 0x26e4c10
@@ -635,7 +652,7 @@ void Manager::DestroyTree(unsigned id, unsigned operationId) {
     0x26e4c4a: pop    rbp
     0x26e4c4b: ret
     */
-    if (id != UINT32_MAX) m_behaviorTrees.erase(c6::RecycledIDContainer<BehaviorTree>::Slot(id));
+    if (id != UINT32_MAX) recycle(TreeSlots::Slot(id));
     if (operationId != UINT32_MAX) throw std::logic_error("military operation end is pending");
 }
 

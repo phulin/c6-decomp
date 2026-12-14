@@ -593,9 +593,8 @@ struct BarbarianManager : components::Component {
     std::function<void(BarbarianTribe&, std::uint32_t)> tree_notice{};
     AIControl* control = nullptr;
     std::function<const plot_yield::CityState*(std::uint32_t)> notice_city{};
-    // Caller supplies the controller ID or UINT32_MAX. No strategy runs here.
-    std::function<std::uint32_t(std::string_view, std::int32_t priority, const BarbarianTribe&,
-        const NpcUnit&, const plot_yield::CityState&, std::int32_t difficulty)> scouting_order{};
+    // Stable views of the camp plots used by live scouting triggers.
+    std::span<const plot_views::Instance> campPlots{};
     std::function<void(std::int32_t name, const plot_yield::CityState&)> spotted_signal{};
     std::function<void(std::uint32_t, WorkerCityID, const initialization::StartingUnit&)> spotted_report{};
     std::int32_t max_throttle_per_raid = 0, lower_throttle_per_difficulty = 0;

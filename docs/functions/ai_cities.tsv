@@ -29,8 +29,8 @@ rva	implementation	test	status	limits
 0x1fdb460	c6::ai_cities::CityBuild::DistrictValue	tests/c6/ai_cities/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
 0x1fdb5c0	c6::ai_cities::CityBuild::ProjectValue	tests/c6/ai_cities/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
 0x1fdb640	c6::ai_cities::CityBuild::CheckForThreat	tests/c6/ai_cities/ai_cities.cpp threats	implemented	Start, knowledge value and behavior tree effects supplied. Diagnostic owner name omitted.
-0x1fdbe10	c6::ai_cities::CityBuild::CheckForUnitOrBuilding	tests/c6/ai_cities/ai_cities.cpp trees	implemented	Bound definition catalogs, prerequisite lookups and one-use tree creation and registration.
-0x1fdc1b0	c6::ai_cities::CityBuild::CheckForDistrict	tests/c6/ai_cities/ai_cities.cpp trees	implemented	Bound definition catalogs, prerequisite lookups and one-use tree creation and registration.
+0x1fdbe10	c6::ai_cities::CityBuild::CheckForUnitOrBuilding	tests/c6/ai_cities/ai_cities.cpp trees	implemented	City-state only. Bound catalogs and prerequisite checks, one-use manager tree at city priority, ID before live trigger.
+0x1fdc1b0	c6::ai_cities::CityBuild::CheckForDistrict	tests/c6/ai_cities/ai_cities.cpp trees	implemented	City-state only. Bound catalogs and prerequisite checks, one-use manager tree at city priority, ID before live trigger.
 0x1fdc450	c6::ai_cities::CityBuild::GetBestDistrict	tests/c6/ai_cities/ai_cities.cpp trees	implemented	Resolved plot values and controller IDs. Ties use the supplied gameplay stream.
 0x1fdc610	c6::ai_cities::CityBuild::CheckForImprovement	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
 0x1fdc860	c6::ai_cities::CityBuild::GetBestLocationFor	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.

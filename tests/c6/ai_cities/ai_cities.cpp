@@ -1,5 +1,9 @@
 #include "c6/ai_cities/ai_cities.hpp"
 
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "c6/initialization/player_events.hpp"
 #include <iostream>
 #include <stdexcept>
 
@@ -439,27 +443,59 @@ void trees() {
     auto& a = f.ai();
     auto& m = f.manager;
     std::vector<Trigger> triggers;
-    m.create_tree = [&](CityBuild& src, const std::string& name, Int priority) {
-        check(&src == &a && priority == 2, "register tree at city priority");
-        return name == "build" ? 10u : 11u;
-    };
-    m.assign_trigger = [&](Id tree, const Trigger& trigger) {
-        check(a.trees[tree - 9] == tree, "store tree ID before trigger assignment");
-        triggers.push_back(trigger);
-    };
+    GameCore::Definition::BehaviorTreeCollection rows;
+    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+    row->SetTreeName("build");
+    row->SetCollectionIndex(0);
+    rows.push_back(std::move(row));
+    GameCore::AI::BehaviorTree::Factory factory;
+    factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
+    GameCore::AI::BehaviorTree::Manager manager;
+    auto& player = f.game.players[0];
+    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.id = 0;
+    player.game = &f.game;
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    player.behavior_trees = &manager;
+    manager.factory = &factory;
+    manager.Initialize(&player);
+    f.record.name = "Geneva";
     a.production_event = "build";
     a.units_q8 = {7, 0, 0, 0, 0};
     a.buildings_q8 = {7, 0, 0};
     f.building_defs[0].technology = 3;
     a.CheckForUnitOrBuilding();
+    check(a.trees[1] == none, "major decisions remain external");
+    f.config.slots[0].level = religion::minor_level;
+    f.turns.players[0].major = false;
     a.CheckForUnitOrBuilding();
-    check(triggers.size() == 1 && triggers[0].item == building && triggers[0].technology == 3,
+    a.CheckForUnitOrBuilding();
+    auto* firstTree = manager.FindById(a.trees[1]);
+    check(firstTree && firstTree->m_isTemporary && firstTree->m_ownerName == "City Geneva" &&
+          firstTree->GetRequestPriority() == GameCore::AI::Control::ControlPriority{2} &&
+          firstTree->GetTrigger().City == &f.record && firstTree->GetTrigger().Building == GameCore::BuildingTypes{0} &&
+          firstTree->GetTrigger().Technology == GameCore::TechTypes{3} &&
+          firstTree->GetTrigger().Unit1 == GameCore::UnitTypes{-1} && f.control.controllers.size() == 1,
           "speculative building wins tie and event deduplicates");
+    manager.DestroyTree(a.trees[1], none);
     a.trees[1] = none;
     a.units_q8[0] = 8;
     f.unit_defs[0].civic = 9;
     a.CheckForUnitOrBuilding();
-    check(triggers.back().item == unit && triggers.back().civic == 9, "missing unit civic");
+    auto* next = manager.FindById(a.trees[1]);
+    check(next && next->GetTrigger().Unit1 == GameCore::UnitTypes{0} &&
+          next->GetTrigger().Building == GameCore::BuildingTypes{-1} &&
+          next->GetTrigger().Civic == GameCore::CivicTypes{9} && !f.gameplay.calls, "missing unit civic");
+    manager.DestroyTree(a.trees[1], none);
+    m.create_tree = [&](CityBuild& src, const std::string& name, Int priority) {
+        check(&src == &a && priority == 2 && name == "zone", "district tree at city priority");
+        return 11u;
+    };
+    m.assign_trigger = [&](Id tree, const Trigger& trigger) {
+        check(a.trees[2] == tree, "store district tree ID before trigger assignment");
+        triggers.push_back(trigger);
+    };
     f.control.controllers.push_back({5});
     check(a.IsValidReservation({5, 80}) && !a.IsValidReservation({6, 80}) &&
           !a.IsValidReservation({}), "only live control IDs hold reservations");
@@ -477,7 +513,7 @@ void trees() {
     a.district_event = "zone";
     a.CheckForDistrict(f.gameplay);
     a.CheckForDistrict(f.gameplay);
-    check(triggers.size() == 3 && triggers.back().item == ProductionItem{Kind::district, 1} &&
+    check(triggers.size() == 1 && triggers.back().item == ProductionItem{Kind::district, 1} &&
           triggers.back().plot == f.map.GetPlot(14, 8) && triggers.back().technology == 12 &&
           f.gameplay.calls == 4 && f.gameplay.seed == 3596950572u, "district trigger draws once per tie");
 }

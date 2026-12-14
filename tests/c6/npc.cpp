@@ -759,13 +759,6 @@ void external_city_orders() {
     check(ids == std::vector<unsigned>{u.id}, "full unit IDs exclude delayed death");
     std::string trace;
     m.types[0].scouting_request = "type";
-    m.scouting_order = [&](std::string_view request, int priority, const auto& tribe, const auto& unit,
-                           const auto& target, int difficulty) {
-        check(priority == 3 && &tribe == &t && &target == city && unit.record == &u &&
-              difficulty == (request == "name" ? 3 : 2), "scout order inputs");
-        trace += request;
-        return request == "name" ? 41u : none;
-    };
     m.spotted_signal = [&](int name, const auto& target) {
         check(u.barbarian_target == 1 && &target == city && !name, "live target before signal");
         trace += 'S';
@@ -780,12 +773,12 @@ void external_city_orders() {
     check(trace.empty(), "missing and minor city");
     city->key.owner = 1;
     t.OnCitySpotted(m, scout, city);
-    check(trace == "typeSR" && t.scouting_tree == none, "unaccepted order still reports");
+    check(trace == "SR" && t.scouting_tree == none, "unaccepted order still reports");
     m.names[0].scouting_request = "name";
     m.alive_majors[0].human = false;
+    t.scouting_tree = 41;
     t.OnCitySpotted(m, scout, city);
-    t.OnCitySpotted(m, scout, city);
-    check(trace == "typeSRnameSR" && t.scouting_tree == 41, "name override and active scout gate");
+    check(trace == "SR", "active scout gate");
     dying.barbarian_target = other.barbarian_target = 1;
     m.notice_city = [&](unsigned id) { return id == 99 ? nullptr : city; };
     m.handicap = [](int owner) { check(owner == 1, "notice target"); return 5; };

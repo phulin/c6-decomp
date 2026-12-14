@@ -6,6 +6,8 @@
 #include "GameCore/Definitions/functions.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
 #include "c6/npc.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "c6/plot_yield/plot_views.hpp"
 #include "c6/tribe_conversion.hpp"
 #include "c6/turn.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -860,6 +862,15 @@ void BarbarianManager::UnitSawPlot(const initialization::StartingUnit& unit, con
     OnCitySpotted(**view, tile);
 }
 
+static initialization::Player* scoutingPlayer(const BarbarianManager& m) {
+    if (!m.build || !m.player) return nullptr;
+    auto& game = m.build->game.grants.game;
+    auto& actor = game.players.at(m.player->id);
+    if (game.GetConfiguration(m.player->id).level != initialization::barbarian || !actor.behavior_trees)
+        return nullptr;
+    return &actor;
+}
+
 // Linux XP2 RVA 0x2827260
 void BarbarianTribe::OnCitySpotted(BarbarianManager& m, const NpcUnit& unit, const plot_yield::CityState* city) {
     if (!city || scouting_tree != none) return;
@@ -868,7 +879,23 @@ void BarbarianTribe::OnCitySpotted(BarbarianManager& m, const NpcUnit& unit, con
     const auto difficulty = owner->human ? owner->handicap : 3;
     const auto& row = m.names.at(name);
     const auto& request = row.scouting_request ? *row.scouting_request : m.types.at(row.type).scouting_request;
-    if (m.scouting_order) scouting_tree = m.scouting_order(request, 3, *this, unit, *city, difficulty);
+    if (auto* player = scoutingPlayer(m)) {
+        GameCore::AI::GameModifierAnalysis trigger;
+        trigger.Unit = unit.record;
+        trigger.City = &m.build->game.players.at(city->key.owner).cities.at(city->key.id);
+        trigger.Count = index;
+        trigger.Handicap = GameCore::HandicapTypes{difficulty};
+        const auto* tile = m.player->world.map.GetPlot(camp);
+        const auto plot = std::ranges::find_if(m.campPlots, [tile](const auto& view) { return &view.plot == tile; });
+        if (plot != m.campPlots.end()) trigger.Plot = &*plot;
+        trigger.UnitList.push_back(unit.record->GetID());
+        auto& manager = player->GetBehaviorTreeManager();
+        if (auto* tree = manager.CreateOneUseBehaviorTree(request, "Barbarian Behavior")) {
+            tree->AssignTrigger(trigger);
+            tree->AddToAiControl(*player, GameCore::AI::Control::ControlPriority{3});
+            scouting_tree = tree->GetTreeId();
+        }
+    }
     // Both the target and notifications are written even if the request failed.
     unit.record->SetBarbarianTargetPlayer(city->key.owner);
     if (m.spotted_signal) m.spotted_signal(name, *city);
@@ -877,8 +904,15 @@ void BarbarianTribe::OnCitySpotted(BarbarianManager& m, const NpcUnit& unit, con
 
 // Linux XP2 RVA 0x2826f00
 void BarbarianTribe::OnBehaviorTreeNotice(BarbarianManager& m, UInt tree) {
-    // The host resolves the original trigger, including a missing tree or city.
-    const auto* city = m.notice_city(tree);
+    const plot_yield::CityState* city = nullptr;
+    if (auto* player = scoutingPlayer(m); player && tree == scouting_tree) {
+        const auto* source = player->GetBehaviorTreeManager().FindById(tree);
+        if (!source || !source->GetTrigger().City) return;
+        const auto key = source->GetTrigger().City->key;
+        city = m.player->world.FindCity(key.owner, key.id);
+    } else if (m.notice_city) {
+        city = m.notice_city(tree);
+    }
     if (!city) return;
     const TribeTarget target{m.player->world.map.GetPlotXY(city->center), city->key.owner,
                              m.handicap(city->key.owner)};
@@ -1314,7 +1348,9 @@ void BarbarianTribe::OnTurnActivate(BarbarianManager& m, Random& gameplay) {
             turns_since_scout_death = 0;
         }
     }
-    refresh_tree(*m.player, scouting_tree);
+    if (auto* player = scoutingPlayer(m)) {
+        if (!player->GetBehaviorTreeManager().FindById(scouting_tree)) scouting_tree = none;
+    } else refresh_tree(*m.player, scouting_tree);
     refresh_tree(*m.player, raiding_tree);
     refresh_tree(*m.player, attack_tree);
     boldness = add(boldness, m.boldness_per_turn);

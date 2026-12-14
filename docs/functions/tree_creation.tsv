@@ -1,0 +1,12 @@
+rva	implementation	test	status	limits	assembly
+0x2976d30	GameCore::Game::Component::IInstance::IInstance	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	implemented	CoreComponent<GameCore::Game::IInstance> initializes null parent and active state.	-
+0x2976d50	GameCore::Game::Component::IInstance::~IInstance	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	implemented	Abstract base cleanup.	-
+0x2976d60	GameCore::Game::Component::IInstance::~IInstance	tools/tree_creation.py	implemented	Unreachable abstract deleting entry traps in XP2 and Clang.	-
+0x26e0350	GameCore::AI::BehaviorTree::Factory::Factory	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	implemented	Null prototypes and queries, live prototype manager.	-
+0x26e03b0	GameCore::AI::BehaviorTree::Factory::~Factory	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	implemented	Reverse query cleanup, manager and base. Unique array also guards teardown without explicit Uninitialize.	-
+0x26e0430	GameCore::AI::BehaviorTree::Factory::~Factory	tools/tree_creation.py	implemented	Complete cleanup before scalar delete.	-
+0x26e0d00	GameCore::AI::BehaviorTree::Factory::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	implemented	Virtual Reset.	-
+0x26e0d10	GameCore::AI::BehaviorTree::Factory::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	implemented	Three query resets in declaration order and reverse destruction of the prototype array.	-
+0x26e0de0	GameCore::AI::BehaviorTree::Factory::CopyBehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	partial	Resolved definitions and prototypes only. Native 12 per-type remaps over typed handles of configured union arms. Unrepresented payloads and auto-variable dirty tracking pending.	inline
+0x26e4ae0	GameCore::AI::BehaviorTree::Manager::CreateBehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	partial	Barbarian and city-state configuration only. Borrowed game factory, standard strings, logical slots. Omits unused formatted ID and platform allocation failure.	inline
+0x26e4bf0	GameCore::AI::BehaviorTree::Manager::CreateOneUseBehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Creation	implemented	Parentless request, MakeTemporary only after success.	-

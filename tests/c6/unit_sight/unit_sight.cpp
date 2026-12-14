@@ -1,9 +1,15 @@
 #include "c6/unit_sight/unit_sight.hpp"
 #include "c6/initialization/discovery.hpp"
 #include "c6/npc.hpp"
+#include "c6/plot_yield/plot_views.hpp"
+#include "construction_fixture.hpp"
 #include "c6/espionage.hpp"
 
 #include <algorithm>
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "c6/initialization/player_events.hpp"
 #include <iostream>
 #include <stdexcept>
 
@@ -307,18 +313,55 @@ void scout_discovery() {
     std::string trace;
     f.sight.visibility_changed = [&](const auto&, auto...) { trace += 'V'; };
     f.sight.unit_saw_plot = [&](const Unit& u, const Map::Plot& p) { m.UnitSawPlot(u, p); };
-    m.scouting_order = [&](auto, int priority, const auto& t, const auto& source, const auto& city, int level) {
-        check(priority == 3 && t.camp == PlotCoord{4,4} && source.record == &unit &&
-              city.center == 62 && level == 2, "external scouting request resolves the owning city");
-        trace += 'O';
-        return 24u;
+    auto effects = std::make_unique<test::ConstructionFixture>();
+    religion::GameReligion religion{f.map, *effects};
+    found_city::World cities{f.units, religion};
+    auto& target = cities.players[1].cities.try_emplace(21, WorkerCityID{1, 21}, state.religion).first->second;
+    builder::World build{cities, f.tiles};
+    wonders::World land{build};
+    harvest::World harvest{build, f.visibility};
+    terrain::Builder terrain{harvest, land};
+    const plot_views::Instance camp{terrain, *f.map.GetPlot(tribe.camp)};
+    m.build = &build;
+    m.campPlots = {&camp, 1};
+    GameCore::Definition::BehaviorTreeCollection rows;
+    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+    row->SetTreeName("scout");
+    row->SetCollectionIndex(0);
+    rows.push_back(std::move(row));
+    GameCore::AI::BehaviorTree::Factory factory;
+    factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
+    AIControl control;
+    control.initialized = true;
+    GameCore::AI::BehaviorTree::Manager trees;
+    auto& player = f.game.players[0];
+    f.config.slots[0].level = init::barbarian;
+    player.game = &f.game;
+    player.id = 0;
+    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.ai_control = &control;
+    player.behavior_trees = &trees;
+    trees.factory = &factory;
+    trees.Initialize(&player);
+    m.types[0].scouting_request = "missing";
+    m.names[0].scouting_request = "scout";
+    m.spotted_signal = [&](Id, const auto&) {
+        auto* tree = trees.FindById(tribe.scouting_tree);
+        check(tree && tree->m_isTemporary && tree->m_ownerName == "Barbarian Behavior" &&
+              tree->GetRequestPriority() == GameCore::AI::Control::ControlPriority{3} &&
+              control.Find(tree->GetControlId()) && unit.barbarian_target == 1,
+              "registered name override before signal");
+        const auto& trigger = tree->GetTrigger();
+        check(trigger.Count == 0 && trigger.Unit == &unit && trigger.City == &target &&
+              trigger.Plot == &camp && trigger.Handicap == GameCore::HandicapTypes{2} &&
+              trigger.UnitList == std::vector<unsigned>{unit.id}, "scouting trigger identity");
+        trace += 'S';
     };
-    m.spotted_signal = [&](Id, const auto&) { trace += 'S'; };
     const std::vector<PlotEntry> entries{{61,1}};
     f.sight.DoUpdateMap(unit, {5,5}, entries, true);
     f.sight.DoUpdateMap(unit, {5,5}, entries, false);
     f.sight.DoUpdateMap(unit, {5,5}, entries, true);
-    check(trace == "VOSV" && tribe.scouting_tree == 24 && unit.barbarian_target == 1 &&
+    check(trace == "VSV" && tribe.scouting_tree == 65536 && unit.barbarian_target == 1 &&
           m.allowed_raid_turn[1] == 14 && !f.gameplay.calls, "visibility before notice and repeat cooldown");
 }
 
