@@ -5005,8 +5005,8 @@ void GlobalAi::Initialize() {
     */
     if (IsInitialized() || !Context::Globals::GetGame() || !Context::Globals::GetContext() ||
         !Context::Globals::GetDefinitions()) return;
-    s_barbarianLeader = -1;
     m_eState = InitializationState::INITIALIZING;
+    m_barbarianLeader = -1;
     try {
         // TurnEffects may predate the active game and its definition repository.
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
@@ -6585,15 +6585,20 @@ LeaderTypes GlobalAi::GetLeaderType(const Player::Instance* player) {
         const auto& slot = (config ? *config : player->game->config).GetPlayerConfiguration(player->GetID());
         return Types::GetIndex(static_cast<LeaderTypes>(slot.GetLeaderTypeID()));
     }
-    if (s_barbarianLeader < 0) {
+    // Each active game owns its definition indices, including on nested turns.
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return LeaderTypes{-1};
+    auto* game = Context::Globals::GetGame();
+    int uncached = -1;
+    int& index = game && game->HasGlobalAi() ? game->GetGlobalAi().m_barbarianLeader : uncached;
+    if (index < 0) {
         for (const auto& leader : Definitions::GetLeaderDefinitions()) {
             if (leader->IsIsBarbarianLeader()) {
-                s_barbarianLeader = static_cast<int>(leader->GetCollectionIndex());
+                index = static_cast<int>(leader->GetCollectionIndex());
                 break;
             }
         }
     }
-    return LeaderTypes{s_barbarianLeader};
+    return LeaderTypes{index};
 }
 
 // XP2 pending 0x20fb190

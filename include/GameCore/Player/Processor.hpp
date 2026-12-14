@@ -735,7 +735,7 @@ public:
     void RunJobs();
     bool AreJobsRunning() const;
 private:
-    inline static int s_barbarianLeader = -1;
+    int m_barbarianLeader = -1;
 public:
     static bool HasAiPersonality(const GameCore::Player::Instance * player);
     static GameCore::LeaderTypes GetLeaderType(const GameCore::Player::Instance * player);

@@ -18,6 +18,9 @@
 #include "GameCore/Player/Stats.hpp"
 
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Repository.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameEffects/Effects/CityOwner.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -4642,6 +4645,8 @@ void test_hotseat_contexts() {
         second.units().game.players.at(62).GetAiControlManager().update.emplace_back([&](Id priority) {
             if (priority != 4) return true;
             checkOwners(second);
+            check(GlobalAi::GetLeaderType(&second.units().game.players.at(63)) == GameCore::LeaderTypes{-1},
+                  "nested game inherited the outer barbarian leader");
             const auto& efficiencies = GlobalAi::Get().GetUnitEfficiencyManager();
             check(&efficiencies == &second.game.GetGlobalAi().GetUnitEfficiencyManager() &&
                   &efficiencies != &first.game.GetGlobalAi().GetUnitEfficiencyManager(),
@@ -4697,7 +4702,21 @@ void test_hotseat_contexts() {
             } catch (const std::invalid_argument&) {}
             check(Globals::GetGame() == &first.game && Globals::GetContext() == bound,
                   "failed nested command lost the active context");
+            auto& leaders = const_cast<GameCore::Definition::LeaderCollection&>(
+                GameCore::Definitions::GetLeaderDefinitions());
+            auto leader = std::make_unique<GameCore::Definition::Leader>();
+            leader->SetCollectionIndex(0);
+            leader->SetLeaderType("LEADER_BARBARIAN");
+            leader->SetIsIsBarbarianLeader(true);
+            auto* outerLeader = leader.get();
+            leaders.push_back(std::move(leader));
+            auto& barbarian = first.units().game.players.at(63);
+            check(GlobalAi::GetLeaderType(&barbarian) == GameCore::LeaderTypes{0},
+                  "missing outer barbarian leader");
+            outerLeader->SetIsIsBarbarianLeader(false);
             command(second, "step");
+            check(GlobalAi::GetLeaderType(&barbarian) == GameCore::LeaderTypes{0},
+                  "nested activation lost the cached outer barbarian leader");
             check(Globals::GetGame() == &first.game &&
                   &GlobalAi::Get().GetUnitEfficiencyManager() == &efficiencies &&
                   &Globals::GetGame()->GetGlobalAi().GetTacticsMoveHandler() == &moves,

@@ -324,6 +324,19 @@ struct HandlerTest {
         game.global_ai = &fixture.global_ai;
         auto* previous = std::exchange(Context::Globals::ms_pkCurrentGame, &game);
         auto& ai = game.GetGlobalAi();
+        check(!sqlite3_exec(raw, "ALTER TABLE AgendaTraits RENAME TO TempAgendaTraits", nullptr, nullptr, nullptr),
+              "remove agenda table during initialization");
+        bool failed = false;
+        try {
+            ai.Initialize();
+        } catch (const std::runtime_error&) {
+            failed = true;
+        }
+        const auto& partial = ai.GetHomelandMoveHandler();
+        check(failed && !ai.IsInitialized() && !partial.m_leaderQuery && !partial.m_civilizationQuery &&
+              !partial.m_agendaQuery && !partial.m_listQuery, "release partially prepared move queries");
+        check(!sqlite3_exec(raw, "ALTER TABLE TempAgendaTraits RENAME TO AgendaTraits", nullptr, nullptr, nullptr),
+              "restore agenda table for retry");
         ai.Initialize();
         const auto* civ = Definitions::GetCivilizationDefinitions().Find("CIVILIZATION_BARBARIAN");
         check(civ && Definitions::GetAllowedMoveDefinitions().GetCount() == 5, "loaded definition indexes");
