@@ -386,6 +386,8 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     const auto type = GameCore::ImprovementTypes{0};
     auto best = GameCore::ImprovementTypes{-1};
     bool clear = true;
+    f.techs.improvement_techs.resize(2);
+    f.culture.improvement_civics.resize(2);
     f.costs.entries[0].cost = 31;
     f.costs.entries[1].cost = 32;
     f.roster.grants.extra_build_by_type = {1};
@@ -414,22 +416,34 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     check(ai.ImprovementValue(0, &site) == 23 * 256 && ai.ImprovementValue(0, nullptr) == 23 * 256 &&
           evaluator.BestNetPresentValue(0, best, clear).raw == 23 * 256 && best == type && !clear &&
           tile.improvement == -1, "clear owned tile publishes a positive bid without installing the improvement");
+    f.turns.players[0].human = true;
+    ai.DoTurnActivate(ai.priority, true, f.gameplay);
+    f.turns.players[0].human = false;
+    check(ai.GetBestImprovementToMake() == 0 && ai.m_bestPlotToClear == site.location &&
+          ai.GetBestLocationFor(0, -1, false) == &site, "terrain analysis selects the computed bid and plot");
+    f.control.controllers.push_back({5});
+    evaluator.GetReservation().Controller = 5;
+    ai.AnalyzeTerrain();
+    check(ai.GetBestImprovementToMake() == -1 && !ai.m_bestPlotToClear.IsValid(),
+          "active reservation excludes the evaluated bid and resets both outputs");
+    evaluator.GetReservation().Controller = none;
     tile.improvement = 0;
-    tile.pillaged = true;
-    evaluator.Execute(0);
-    check(evaluator.BestNetPresentValue(0, best, clear).raw == 30 * 256 && best == type && clear,
-          "repair gets full income without charge cost and rechecks strict placement");
     tile.pillaged = false;
     evaluator.Execute(0);
     check(evaluator.BestNetPresentValue(0, best, clear).raw == 0 && best == type,
           "intact matching improvement is a computed zero");
+    tile.pillaged = true;
+    evaluator.Execute(0);
+    check(evaluator.BestNetPresentValue(0, best, clear).raw == 30 * 256 && best == type && clear,
+          "repair gets full income without charge cost and rechecks strict placement");
     tile.improvement = -1;
     f.costs.entries[1].cost = 18;
     check(ValueManager::GetCheapestBuilderForImprovement(type, owner) == GameCore::UnitTypes{1},
           "live unit production cost changes the selected builder");
     global.m_valueHorizons[1] = 3;
     evaluator.Execute(0);
-    check(ai.ImprovementValue(0, &site) == -3 * 256 &&
+    ai.AnalyzeTerrain();
+    check(ai.GetBestImprovementToMake() == -1 && ai.ImprovementValue(0, &site) == -3 * 256 &&
           evaluator.BestNetPresentValue(0, best, clear).raw == invalid_value && !clear,
           "short STANDARD horizon retains a negative bid but excludes it from selection");
     global.m_improvementModifiers = nullptr;
@@ -2181,7 +2195,6 @@ int main() {
 // XP2 test 0x1fd82b0 CityBuild::GetComponentID
 // XP2 test 0x1fd82e0 CityBuild::DoFoundCity
 // XP2 test 0x1fd8a70 CityBuild::YieldAdvantage
-// XP2 test 0x1fd8e00 CityBuild::AnalyzeTerrain
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate
 // XP2 test 0x1fdb870 CityBuild::CalculateDefendersNeeded

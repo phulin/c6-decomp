@@ -5,6 +5,11 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
@@ -506,6 +511,7 @@ void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first
         }
         Simulation::AICities::run(Simulation::AICities::Step::district_values, *this);
         threat = manager.calculate_threat(*this);
+        if (!evaluators.empty()) AnalyzeTerrain();
         Simulation::AICities::run(Simulation::AICities::Step::terrain, *this);
         Simulation::AICities::run(Simulation::AICities::Step::city_plots, *this);
         Simulation::AICities::run(Simulation::AICities::Step::food_curve, *this);
@@ -4067,155 +4073,39 @@ GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield, bool 
     ::xp2::unimplemented(0x1fd8a70);
 }
 
-// XP2 pending 0x1fd8e00
+// Linux XP2 RVA 0x1fd8e00
 void CityBuild::AnalyzeTerrain() {
-    /* XP2 assembly
-    0x1fd8e00: push   rbp
-    0x1fd8e01: push   r15
-    0x1fd8e03: push   r14
-    0x1fd8e05: push   r13
-    0x1fd8e07: push   r12
-    0x1fd8e09: push   rbx
-    0x1fd8e0a: sub    rsp,0x48
-    0x1fd8e0e: mov    r12,rdi
-    0x1fd8e11: call   1f67cc0 <GameCore::City::CityHexspace::GetNumPlots()@plt>
-    0x1fd8e16: mov    rdi,QWORD PTR [r12+0x98]
-    0x1fd8e1e: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd8e23: mov    edi,eax
-    0x1fd8e25: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd8e2a: mov    QWORD PTR [rsp+0x28],rax
-    0x1fd8e2f: lea    rbx,[rsp+0x18]
-    0x1fd8e34: mov    rdi,rbx
-    0x1fd8e37: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fd8e3c: lea    rdi,[r12+0x218]
-    0x1fd8e44: mov    QWORD PTR [rsp+0x30],rdi
-    0x1fd8e49: mov    rsi,rbx
-    0x1fd8e4c: call   1e93aa0 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::operator=(GameCore::PlotCoord&&)@plt>
-    0x1fd8e51: mov    DWORD PTR [rsp+0x18],0xffffffff
-    0x1fd8e59: lea    rdi,[r12+0x248]
-    0x1fd8e61: lea    rsi,[rsp+0x18]
-    0x1fd8e66: mov    QWORD PTR [rsp+0x38],rdi
-    0x1fd8e6b: call   1fb0510 <FAutoVariable<GameCore::ImprovementTypes, GameCore::AI::CityBuild>::operator=(GameCore::ImprovementTypes&&)@plt>
-    0x1fd8e70: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fd8e75: mov    rdi,rax
-    0x1fd8e78: call   1e61bd0 <GameCore::Map::Instance::GetImprovementBuilder() const@plt>
-    0x1fd8e7d: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fd8e82: mov    rsi,QWORD PTR [rip+0x1b334ff]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x1fd8e89: lea    rdi,[rsp+0x18]
-    0x1fd8e8e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x1fd8e93: lea    rbp,[r12+0x4d0]
-    0x1fd8e9b: mov    rdi,rbp
-    0x1fd8e9e: call   1efd3c0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fd8ea3: mov    rbx,rax
-    0x1fd8ea6: mov    rdi,rbp
-    0x1fd8ea9: call   1f8db20 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fd8eae: mov    r15,rax
-    0x1fd8eb1: cmp    rbx,r15
-    0x1fd8eb4: je     1fd904d
-    0x1fd8eba: mov    DWORD PTR [rsp+0x14],0x0
-    0x1fd8ec2: lea    rbp,[rsp+0x40]
-    0x1fd8ec7: lea    r13,[rsp+0x10]
-    0x1fd8ecc: mov    QWORD PTR [rsp+0x20],r12
-    0x1fd8ed1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fd8ee0: mov    rdi,rbx
-    0x1fd8ee3: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fd8ee8: cmp    BYTE PTR [rax+0x5a],0x0
-    0x1fd8eec: je     1fd9040
-    0x1fd8ef2: mov    DWORD PTR [rsp+0x10],0xffffffff
-    0x1fd8efa: mov    BYTE PTR [rsp+0xf],0x0
-    0x1fd8eff: mov    rdi,rbp
-    0x1fd8f02: mov    rsi,rbx
-    0x1fd8f05: mov    rcx,r13
-    0x1fd8f08: lea    r8,[rsp+0xf]
-    0x1fd8f0d: call   1e74a50 <GameCore::AI::CityPlotEvaluation::BestNetPresentValue(int, GameCore::ImprovementTypes&, bool&) const@plt>
-    0x1fd8f12: mov    rdi,rbx
-    0x1fd8f15: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fd8f1a: mov    rsi,QWORD PTR [rax+0x48]
-    0x1fd8f1e: mov    rdi,r12
-    0x1fd8f21: call   1e29770 <GameCore::AI::CityBuild::IsValidReservation(GameCore::AI::CityPlotReservationInfo const&) const@plt>
-    0x1fd8f26: test   al,al
-    0x1fd8f28: jne    1fd9040
-    0x1fd8f2e: mov    rdi,rbp
-    0x1fd8f31: lea    rsi,[rsp+0x18]
-    0x1fd8f36: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fd8f3b: test   al,al
-    0x1fd8f3d: je     1fd8f4b
-    0x1fd8f3f: cmp    DWORD PTR [rsp+0x10],0xffffffff
-    0x1fd8f44: jne    1fd8f61
-    0x1fd8f46: jmp    1fd8ff7
-    0x1fd8f4b: test   BYTE PTR [rsp+0x14],0x1
-    0x1fd8f50: jne    1fd9040
-    0x1fd8f56: cmp    DWORD PTR [rsp+0x10],0xffffffff
-    0x1fd8f5b: je     1fd9040
-    0x1fd8f61: mov    r13,rbp
-    0x1fd8f64: mov    rbp,QWORD PTR [rsp+0x28]
-    0x1fd8f69: mov    rdi,rbp
-    0x1fd8f6c: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x1fd8f71: mov    esi,DWORD PTR [rsp+0x10]
-    0x1fd8f75: mov    rdi,rax
-    0x1fd8f78: call   1e12310 <GameCore::Player::Techs::HasTechFor(GameCore::ImprovementTypes) const@plt>
-    0x1fd8f7d: mov    r12d,eax
-    0x1fd8f80: mov    rdi,rbp
-    0x1fd8f83: mov    ebp,DWORD PTR [rsp+0x14]
-    0x1fd8f87: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x1fd8f8c: mov    esi,DWORD PTR [rsp+0x10]
-    0x1fd8f90: mov    rdi,rax
-    0x1fd8f93: call   1e1dc50 <GameCore::Player::Culture::HasCivicsFor(GameCore::ImprovementTypes) const@plt>
-    0x1fd8f98: mov    r14d,eax
-    0x1fd8f9b: and    r14b,r12b
-    0x1fd8f9e: test   bpl,0x1
-    0x1fd8fa2: je     1fd8fbb
-    0x1fd8fa4: test   r14b,r14b
-    0x1fd8fa7: jne    1fd8fbb
-    0x1fd8fa9: mov    rbp,r13
-    0x1fd8fac: mov    r12,QWORD PTR [rsp+0x20]
-    0x1fd8fb1: lea    r13,[rsp+0x10]
-    0x1fd8fb6: jmp    1fd9040
-    0x1fd8fbb: mov    r12d,DWORD PTR [rsp+0x10]
-    0x1fd8fc0: mov    rdi,QWORD PTR [rsp+0x28]
-    0x1fd8fc5: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x1fd8fca: mov    rcx,QWORD PTR [rip+0x1b3b97f]        # 3b14950 <GameCore::UNIT_BUILDER-0xebe2c>
-    0x1fd8fd1: mov    edx,DWORD PTR [rcx]
-    0x1fd8fd3: xor    ecx,ecx
-    0x1fd8fd5: mov    edi,r12d
-    0x1fd8fd8: mov    esi,eax
-    0x1fd8fda: call   1f64700 <GameCore::Map::Improvement::Builder::CanBuildImprovement(GameCore::ImprovementTypes, GameCore::PlayerTypes, GameCore::UnitTypes, bool)@plt>
-    0x1fd8fdf: test   al,al
-    0x1fd8fe1: mov    rbp,r13
-    0x1fd8fe4: mov    r12,QWORD PTR [rsp+0x20]
-    0x1fd8fe9: lea    r13,[rsp+0x10]
-    0x1fd8fee: je     1fd9040
-    0x1fd8ff0: mov    eax,r14d
-    0x1fd8ff3: mov    DWORD PTR [rsp+0x14],eax
-    0x1fd8ff7: lea    rdi,[rsp+0x18]
-    0x1fd8ffc: mov    rsi,rbp
-    0x1fd8fff: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fd9004: mov    rdi,QWORD PTR [rsp+0x38]
-    0x1fd9009: mov    rsi,r13
-    0x1fd900c: call   1e0bba0 <void CopyAssignment<GameCore::ImprovementTypes, FAutoVariable<GameCore::ImprovementTypes, GameCore::AI::CityBuild> >(FAutoVariable<GameCore::ImprovementTypes, GameCore::AI::CityBuild>&, GameCore::ImprovementTypes const&)@plt>
-    0x1fd9011: cmp    BYTE PTR [rsp+0xf],0x0
-    0x1fd9016: jne    1fd901f
-    0x1fd9018: cmp    DWORD PTR [rsp+0x10],0xffffffff
-    0x1fd901d: je     1fd9040
-    0x1fd901f: mov    rdi,rbx
-    0x1fd9022: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fd9027: lea    rsi,[rax+0x8]
-    0x1fd902b: mov    rdi,QWORD PTR [rsp+0x30]
-    0x1fd9030: call   1e80bf0 <void CopyAssignment<GameCore::PlotCoord, FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild> >(FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>&, GameCore::PlotCoord const&)@plt>
-    0x1fd9035: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fd9040: add    rbx,0x78
-    0x1fd9044: cmp    r15,rbx
-    0x1fd9047: jne    1fd8ee0
-    0x1fd904d: add    rsp,0x48
-    0x1fd9051: pop    rbx
-    0x1fd9052: pop    r12
-    0x1fd9054: pop    r13
-    0x1fd9056: pop    r14
-    0x1fd9058: pop    r15
-    0x1fd905a: pop    rbp
-    0x1fd905b: ret
-    */
-    ::xp2::unimplemented(0x1fd8e00);
+    const auto& grants = manager.roster.player.world.cities.grants;
+    auto& game = grants.game;
+    const auto& player = game.players.at(city().GetOwner());
+    m_bestPlotToClear = PlotCoord::Default();
+    best_improvement = -1;
+    const auto* builder = game.map_instance ? &game.map_instance->build : game.GetSignals().build;
+    if (!builder) return;
+    int best = Simulation::AICities::invalid_value;
+    bool available = false;
+    for (const auto& evaluator : evaluators) {
+        const auto& info = evaluator.GetEvaluation();
+        if (!info.Owned) continue;
+        ImprovementTypes type{-1};
+        bool clear = false;
+        const auto value = evaluator.BestNetPresentValue(0, type, clear);
+        const auto& reservation = *info.Reservation;
+        if (IsValidReservation({reservation.Controller, reservation.Value.raw, reservation.Tag})) continue;
+        const int index = static_cast<int>(type);
+        // Until a currently unlocked option is selected, even a lower bid
+        // can replace a future improvement.
+        if ((available && value.raw <= best) || index == -1) continue;
+        const bool tech = player.GetTechs()->HasTechForImprovement(grants.techs, index);
+        const bool civic = player.GetCulture()->HasCivicsForImprovement(grants.civics, index);
+        if (available && !(tech && civic)) continue;
+        const int unit = Definitions::GetUnitDefinitions().FindIndex("UNIT_BUILDER");
+        if (!builder->CanBuildImprovement(index, player.GetID(), unit, false)) continue;
+        available = tech && civic;
+        best = value.raw;
+        best_improvement = index;
+        m_bestPlotToClear = info.Location;
+    }
 }
 
 // XP2 pending 0x1fd9060

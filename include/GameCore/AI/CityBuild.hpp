@@ -288,6 +288,7 @@ struct CityBuild {
     std::vector<Simulation::AICities::Id> trees = std::vector<Simulation::AICities::Id>(6, Simulation::AICities::none);
     std::string production_event{}, district_event{}, threat_event{};
     std::string improvement_event{}, wonder_event{};
+    PlotCoord m_bestPlotToClear = PlotCoord::Default();
     Simulation::AICities::Int best_improvement = -1;
     std::vector<Simulation::AICities::PlotEvaluation> plots{};
     // Evaluators borrow contiguous rows for the lifetime of a city job.
@@ -376,7 +377,6 @@ public:
     void DoFoundCity();
     // XP2 declaration 0x1fd8a70
     GameCore::FixedPoint YieldAdvantage(GameCore::YieldTypes yield, bool fullPotential) const;
-    // XP2 declaration 0x1fd8e00
     void AnalyzeTerrain();
     // XP2 declaration 0x1fd9060
     void LogAnalyzedPlots();
