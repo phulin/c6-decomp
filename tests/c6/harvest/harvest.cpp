@@ -1,5 +1,6 @@
 #include "c6/found_city/found_city_effects.hpp"
 #include "c6/harvest/harvest.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
 #include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "c6/world/fallout.hpp"
 #include "c6/visibility/visibility.hpp"
@@ -130,12 +131,13 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     StartingUnit& unit() { return roster().units.at(actor); }
     movement::Unit& moving() { return roster().movement.units.at(actor); }
     ops::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
-    ops::Result execute(Id id) {
+    ops::Result execute(Id id) { return execute(ops::Request{{id}}); }
+    ops::Result execute(const ops::Request& request) {
         auto m = manager();
         ops::FormationState group{roster().movement.formations.at(*moving().formation), site,
                                   [&](Hash member) { return member == actor ? &m : nullptr; }};
         m.formation = &group;
-        return m.Execute(ops::Request{{id}});
+        return m.Execute(request);
     }
     void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected combat"); }
     void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
@@ -176,6 +178,69 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
 };
+
+void requests() {
+    const unit_operations::Definitions definitions({{RemoveFeature::GetOperationHash()},
+                                                   {HarvestResource::GetOperationHash()}});
+    Fixture base;
+    unit_operations::Registry registry(definitions);
+    registry.Initialize();
+    registry.Bind(base.context);
+    check(BaseRemoveFeature::MakeRequest(base.context).runtime_id == -1 &&
+          HarvestResource::MakeRequest(base.context).runtime_id == -1 &&
+          RemoveFeature::GetOperationType(base.context) == -1, "unregistered operation IDs");
+    check(BaseRemoveFeature::Register(registry, base.w), "base feature handler registration");
+    registry.Bind(base.context);
+    const auto request = BaseRemoveFeature::MakeRequest(base.context);
+    check(request == ops::Operation{0} && !request.append && !request.from_user &&
+          BaseRemoveFeature::GetOperationType(base.context) == 0 &&
+          dynamic_cast<BaseRemoveFeature*>(registry.GetHandler(0)) &&
+          !dynamic_cast<RemoveFeature*>(registry.GetHandler(0)), "base handler and request defaults");
+    base.w.players[0].behavior = {{forest, false, types.gold, 7}};
+    base.roster().religion.ChangeFaithHarvestModifier(33);
+    check(base.execute(request) == ops::Result::continued && base.plot.feature == -1 &&
+          base.city().queue.overflow_q8 == 21 * 256 && base.faith_changes == std::vector<Id>{21 * 84} &&
+          base.roster().treasury.GetGoldBalance() == 0 && base.unit().build_charges == 2 &&
+          !base.moving().remaining_q8 && base.unit().operations.queue.empty(), "base chop omits XP2 gold");
+    ops::StartData stale;
+    auto manager = base.manager();
+    registry.GetHandler(0)->Start(manager, {}, stale);
+    check(!stale.action && base.unit().build_charges == 2, "stale base chop");
+
+    Fixture expansion;
+    unit_operations::Worlds worlds;
+    worlds.harvest = &expansion.w;
+    unit_operations::Registry xp2(definitions);
+    xp2.Initialize();
+    xp2.RegisterAvailable(worlds);
+    xp2.Bind(expansion.context);
+    const auto chop_request = RemoveFeature::MakeRequest(expansion.context);
+    const auto harvest_request = HarvestResource::MakeRequest(expansion.context);
+    ops::Request from_hash;
+    check(dynamic_cast<RemoveFeature*>(xp2.GetHandler(0)) && RemoveFeature::GetOperationType(expansion.context) == 0 &&
+          chop_request == request && xp2.MakeRequest(BaseRemoveFeature::GetOperationHash(), {}, from_hash) &&
+          from_hash == chop_request && HarvestResource::GetOperationType(expansion.context) == 1 &&
+          harvest_request == ops::Operation{1} && !harvest_request.append && !harvest_request.from_user,
+          "XP2 replacement preserves base request and resolves resource index");
+    expansion.w.players[0].behavior = {{forest, true, types.gold, 7}};
+    expansion.w.SetResourceType(expansion.p, copper, 1);
+    expansion.w.players[0].prevent_harvest = 1;
+    check(expansion.execute(from_hash) == ops::Result::rejected_removed &&
+          expansion.execute(harvest_request) == ops::Result::rejected_removed &&
+          expansion.unit().build_charges == 3 && expansion.moving().remaining_q8 == 512 &&
+          expansion.plot.feature == forest && expansion.plot.resource == copper &&
+          expansion.unit().operations.queue.empty(), "registered bans preserve plot and unit");
+    expansion.w.players[0].behavior.front().banned = false;
+    check(expansion.execute(from_hash) == ops::Result::continued && expansion.plot.feature == -1 &&
+          expansion.city().queue.overflow_q8 == 21 * 256 && expansion.roster().treasury.GetGoldBalance() == 21 * 256,
+          "base hash routes to XP2 extra gold");
+    expansion.moving().remaining_q8 = 512;
+    expansion.w.players[0].prevent_harvest = 0;
+    check(expansion.execute(harvest_request) == ops::Result::continued && expansion.plot.resource == -1 &&
+          expansion.roster().treasury.GetGoldBalance() == (21 + 43) * 256 && expansion.unit().build_charges == 1 &&
+          expansion.unit().operations.queue.empty() && !expansion.moving().remaining_q8 &&
+          expansion.gameplay.calls == 601, "registered resource request delivers gold with no RNG");
+}
 
 void eligibility() {
     Fixture f;
@@ -799,6 +864,7 @@ void harvest_start() {
 
 int main() {
     try {
+        requests();
         eligibility();
         capture();
         grant_plot();
@@ -815,8 +881,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2d9f0a0 HarvestResource::GetOperationType
-// XP2 test 0x2d9fb40 HarvestResource::MakeRequest
-
-// XP2 test 0x2dc7350 RemoveFeature::GetOperationType

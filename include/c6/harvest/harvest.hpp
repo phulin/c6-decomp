@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Unit/Operations/RemoveFeature.hpp"
 
 #include "c6/builder/builder.hpp"
 #include "c6/resource_reveal/resource_reveal.hpp"
@@ -11,6 +12,7 @@ namespace c6::unit_lifetime { struct Manager; }
 
 namespace c6::harvest {
 
+using BaseRemoveFeature = GameCore::Unit::Operations::RemoveFeature;
 using builder::Hash;
 using builder::Id;
 using builder::Plot;
@@ -114,6 +116,7 @@ struct World {
 
 private:
     friend struct HarvestResource;
+    friend BaseRemoveFeature;
     friend struct RemoveFeature;
     [[nodiscard]] const Player& State(Id player) const;
     [[nodiscard]] Id Escalate(Id amount, Id player) const;
@@ -139,32 +142,18 @@ struct HarvestResource : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
-public:
-    // XP2 declaration 0x2d9f0a0
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2d9fb40
-    static GameCore::Unit::Operations::Request MakeRequest();
+    static Id GetOperationType(const skip_turn::Context&);
+    static skip_turn::Request MakeRequest(const skip_turn::Context&);
     ~HarvestResource() override;
 };
 
-struct BaseRemoveFeature {
-    [[nodiscard]] static Hash GetOperationHash();
-};
-
-struct RemoveFeature : skip_turn::BaseHandler {
+struct RemoveFeature : BaseRemoveFeature {
     static std::unique_ptr<RemoveFeature> Create(World& world);
     static bool Register(unit_operations::Registry&, World& world);
-    World& world;
     explicit RemoveFeature(World&);
     [[nodiscard]] static Hash GetOperationHash();
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only) const override;
-    Id ObtainYield(Id player, Id feature, const StartingUnit&) const;
+    static Id GetOperationType(const skip_turn::Context&);
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
-
-public:
-    // XP2 declaration 0x2dc7350
-    static GameCore::UnitOperationTypes GetOperationType();
     ~RemoveFeature() override;
 };
 

@@ -1,4 +1,3 @@
-#include "GameCore/Unit/Operations/Request.hpp"
 #include "c6/harvest/harvest.hpp"
 #include "c6/culture_operations/parks.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -476,45 +475,30 @@ void HarvestResource::Start(ops::Manager& manager, const ops::Node&, ops::StartD
     data.action = true;
 }
 
-// Linux XP2 RVA 0x2dc7380
-RemoveFeature::RemoveFeature(World& world) : BaseHandler(GetOperationHash()), world(world) {}
-
-// Linux XP2 RVA 0x2da9720
-Hash BaseRemoveFeature::GetOperationHash() {
-    return 0xd1fde2e6;
+// Linux XP2 RVA 0x2d9f0a0
+Id HarvestResource::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
 }
+
+// Linux XP2 RVA 0x2d9fb40
+ops::Request HarvestResource::MakeRequest(const ops::Context& context) {
+    return {{GetOperationType(context)}};
+}
+
+// Linux XP2 RVA 0x2d9fb80
+HarvestResource::~HarvestResource() = default;
+
+// Linux XP2 RVA 0x2dc7350
+Id RemoveFeature::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc7380
+RemoveFeature::RemoveFeature(World& world) : BaseRemoveFeature(world) {}
 
 // Linux XP2 RVA 0x2dc78b0
 Hash RemoveFeature::GetOperationHash() {
     return 0xd1fde2e6;
-}
-
-// Linux XP2 RVA 0x2da8ba0
-bool RemoveFeature::CanStart(const ops::Manager& manager, const ops::Operation&,
-                             std::optional<PlotCoord> location, bool visible_only) const {
-    const auto& unit = world.Actor(manager);
-    if (builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove() || unit.IsGreatPerson()) return false;
-    const auto& rules = world.build.yields;
-    const auto* p = location ? rules.map.GetPlot(*location) : nullptr;
-    if (!p || rules.plots.at(p->index).owner != unit.owner) return false;
-    return visible_only || world.CanUnitRemoveFeature(p, &unit, false);
-}
-
-// Linux XP2 RVA 0x2da9050
-Id RemoveFeature::ObtainYield(Id player, Id feature, const StartingUnit& unit) const {
-    Id total = 0;
-    for (const auto& row : lookup(world.features, feature).yields) {
-        if (row.yield == -1) continue;
-        auto* city = world.FindClosest(player, world.Location(unit), true, unit.owner);
-        Id amount = row.amount;
-        if (amount > 0) {
-            amount = world.build.game.grants.AdjustForGameSpeed(world.Escalate(amount, player));
-            amount = world.ApplyBonus(amount, city);
-        }
-        world.Award(player, city, row.yield, amount);
-        total = add(total, amount);
-    }
-    return total;
 }
 
 // Linux XP2 RVA 0x2dc73b0
@@ -522,92 +506,13 @@ void RemoveFeature::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
     auto& unit = world.Actor(manager);
     const Id feature = world.build.yields.plots.at(world.Location(unit).index).feature;
     if (feature == -1) return;
-    manager.Send({ops::EventType::started, hash, 0});
-    world.ClearFeature(world.Location(unit));
-    // XP2 sends the old feature a second time, then reads the persistent added flag.
-    world.build.game.grants.game.GetSignals().feature_removed.Emit(&world.Location(unit), feature);
-    if (world.feature_removed) world.feature_removed(world.Location(unit), feature);
-    Id total = 0;
-    if (!lookup(world.feature_plots, world.Location(unit).index).added)
-        total = ObtainYield(unit.owner, feature, unit);
-    world.BonusFaith(unit.owner, total);
+    const Id total = ClearAndAward(manager, unit, feature);
     const auto gold = world.build.yields.defs.types.gold;
     const auto extra = world.State(unit.owner).GetChopExtraYield(feature, gold);
     if (total > 0 && extra > 0)
         world.build.game.grants.players.at(unit.owner).treasury.ChangeGoldBalance(whole(total));
     world.Consume(manager, unit, true);
     data.action = true;
-}
-
-} // namespace c6::harvest
-
-namespace c6::harvest {
-
-// XP2 pending 0x2d9f0a0
-GameCore::UnitOperationTypes HarvestResource::GetOperationType() {
-    /* XP2 assembly
-    0x2d9f0a0: push   r14
-    0x2d9f0a2: push   rbx
-    0x2d9f0a3: push   rax
-    0x2d9f0a4: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2d9f0a9: mov    rbx,rax
-    0x2d9f0ac: mov    rax,QWORD PTR [rbx]
-    0x2d9f0af: mov    r14,QWORD PTR [rax+0xa0]
-    0x2d9f0b6: call   1e75520 <GameCore::Unit::Operations::HarvestResource::GetOperationHash()@plt>
-    0x2d9f0bb: mov    rdi,rbx
-    0x2d9f0be: mov    esi,eax
-    0x2d9f0c0: mov    rax,r14
-    0x2d9f0c3: add    rsp,0x8
-    0x2d9f0c7: pop    rbx
-    0x2d9f0c8: pop    r14
-    0x2d9f0ca: jmp    rax
-    */
-    ::xp2::unimplemented(0x2d9f0a0);
-}
-
-// XP2 pending 0x2d9fb40
-GameCore::Unit::Operations::Request HarvestResource::MakeRequest() {
-    /* XP2 assembly
-    0x2d9fb40: push   rbx
-    0x2d9fb41: mov    rbx,rdi
-    0x2d9fb44: call   1eabc00 <GameCore::Unit::Operations::HarvestResource::GetOperationType()@plt>
-    0x2d9fb49: mov    rdi,rbx
-    0x2d9fb4c: mov    esi,eax
-    0x2d9fb4e: call   1f80d90 <GameCore::Unit::Operations::Request::Request(GameCore::UnitOperationTypes)@plt>
-    0x2d9fb53: mov    rax,rbx
-    0x2d9fb56: pop    rbx
-    0x2d9fb57: ret
-    */
-    ::xp2::unimplemented(0x2d9fb40);
-}
-
-// Linux XP2 RVA 0x2d9fb80
-HarvestResource::~HarvestResource() = default;
-
-} // namespace c6::harvest
-
-namespace c6::harvest {
-
-// XP2 pending 0x2dc7350
-GameCore::UnitOperationTypes RemoveFeature::GetOperationType() {
-    /* XP2 assembly
-    0x2dc7350: push   r14
-    0x2dc7352: push   rbx
-    0x2dc7353: push   rax
-    0x2dc7354: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2dc7359: mov    rbx,rax
-    0x2dc735c: mov    rax,QWORD PTR [rbx]
-    0x2dc735f: mov    r14,QWORD PTR [rax+0xa0]
-    0x2dc7366: call   1e90a50 <GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationHash()@plt>
-    0x2dc736b: mov    rdi,rbx
-    0x2dc736e: mov    esi,eax
-    0x2dc7370: mov    rax,r14
-    0x2dc7373: add    rsp,0x8
-    0x2dc7377: pop    rbx
-    0x2dc7378: pop    r14
-    0x2dc737a: jmp    rax
-    */
-    ::xp2::unimplemented(0x2dc7350);
 }
 
 // Linux XP2 RVA 0x2dc78c0

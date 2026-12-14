@@ -1,25 +1,30 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "c6/skip_turn/skip_turn.hpp"
+
+namespace c6::harvest { struct World; }
 
 namespace GameCore::Unit::Operations {
 
-class RemoveFeature : public GameCore::Unit::Operations::BaseHandler {
+class RemoveFeature : public BaseHandler {
+protected:
+    using World = c6::harvest::World;
+    using StartingUnit = c6::initialization::StartingUnit;
+    World& world;
+    std::int32_t ClearAndAward(c6::skip_turn::Manager&, StartingUnit&, std::int32_t feature) const;
+
 public:
-    // XP2 declaration 0x2da8ad0
-    static void Register();
-    // XP2 declaration 0x2da8b00
-    static GameCore::Unit::Operations::RemoveFeature * Create();
-    // XP2 declaration 0x2da8b40
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2da8b70
-    static void Construct();
-    // XP2 declaration 0x2da8c30
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
-    // XP2 declaration 0x2da9030
-    static GameCore::Unit::Operations::Request MakeRequest();
+    explicit RemoveFeature(World&);
     ~RemoveFeature() override;
+    static bool Register(c6::unit_operations::Registry&, World&);
+    static std::unique_ptr<RemoveFeature> Create(World&);
+    static std::uint32_t GetOperationHash();
+    static std::int32_t GetOperationType(const c6::skip_turn::Context&);
+    static c6::skip_turn::Request MakeRequest(const c6::skip_turn::Context&);
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool visible_only) const override;
+    virtual std::int32_t ObtainYield(std::int32_t player, std::int32_t feature, const StartingUnit&) const;
+    void Start(c6::skip_turn::Manager&, const Node&, c6::skip_turn::StartData&) const override;
 };
 
 } // namespace GameCore::Unit::Operations

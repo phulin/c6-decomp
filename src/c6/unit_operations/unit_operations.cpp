@@ -310,7 +310,7 @@ void RegistrationPass::run() const {
     bind<builder::BuildRoute>(worlds.routes);
     bind<harvest::HarvestResource>(worlds.harvest);
     bind<builder::PlantForest>(worlds.planting);
-    external(harvest::BaseRemoveFeature::GetOperationHash());
+    bind<harvest::BaseRemoveFeature>(worlds.harvest);
     bind<builder::RemoveImprovement>(worlds.build);
     cleanup_orders::Retrain::Register(registry);
     ops::SkipTurn::Register(registry);
