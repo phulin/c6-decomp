@@ -20,6 +20,24 @@ def rows():
             for rate in (-256, 0, 1, 2, 255, 256, 257, 767, 768, 1024, 10001):
                 yield 4, cost, progress, rate
 
+    # Probe both signs around Standard vote prices, including the point where
+    # single-precision rounding can make a one-favor shortfall disappear.
+    for n in (*range(1, 101), 1024, 2048, 4096, 20724):
+        for delta in (-1, 0, 1):
+            for sign in (-1, 1):
+                yield 5, sign * n, 5 * n * (n - 1) + delta, 0
+    for value in (-2**31, -20725, 0, 20725, 2**31 - 1):
+        yield 5, value, value, 0
+
+    # One ballot in input order. Compare every slot after each write or reset.
+    for slot in range(-1, 65):
+        yield 6, slot, slot + 2, 0
+    for reset in (2, 1):  # inactive, then active
+        yield 6, 0, 0, reset
+        for slot in (63, 0, 64, -1, 32):
+            for amount in (2**31 - 1, -2**31, 0, 3):
+                yield 6, slot, amount, 0
+
 
 def prepare(run, research, assets, loader_env):
     # Use the supplied host's real startup and shutdown. Only instrument the

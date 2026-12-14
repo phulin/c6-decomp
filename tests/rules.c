@@ -1,12 +1,14 @@
-// Read-only probes run after the supplied fixture initializes an XP2 game.
+// Probes on read-only rules and a private ballot run after the supplied fixture initializes an XP2 game.
 #define _GNU_SOURCE
 #include <dlfcn.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #define CALENDAR "_ZN8GameCore4Game8Calendar"
 #define ECONOMIC "_ZN8GameCore5Rules8Economic8Instance"
+#define RESOLUTION "8GameCore8Congress10Resolution"
 #define UTILITIES "_ZN8GameCore9Utilities"
 
 int compare_rules(void *module)
@@ -31,6 +33,16 @@ int compare_rules(void *module)
         dlsym(module, UTILITIES "16ComputeTurnsLeftEi11FixedPointTILj8EES2_");
     int (*percent)(int, const int32_t *) =
         dlsym(module, UTILITIES "22ComputePercentCompleteEi11FixedPointTILj8EE");
+    int (*cost)(const void *, int) = dlsym(module, ECONOMIC "19GetFavorCostOfVotesEi");
+    int (*limit)(const void *, int) = dlsym(module, ECONOMIC "20GetMaxVoteswithFavorEi");
+    void (*construct)(void *) = dlsym(module, "_ZN" RESOLUTION "C1Ev");
+    void (*destroy)(void *) = dlsym(module, "_ZN" RESOLUTION "D2Ev");
+    void (*reset)(void *, bool) = dlsym(module, "_ZN" RESOLUTION "5ResetEb");
+    bool (*set)(void *, int, int) = dlsym(module, "_ZN" RESOLUTION "14SetPlayerVotesENS_11PlayerTypesEi");
+    int (*votes)(const void *, int) = dlsym(module, "_ZNK" RESOLUTION "14GetPlayerVotesENS_11PlayerTypesE");
+    int (*total)(const void *) = dlsym(module, "_ZNK" RESOLUTION "13GetTotalVotesEv");
+    if (!cost || !limit || !construct || !destroy || !reset || !set || !votes || !total)
+        return 209;
     if (!hash || !get_rules || !month || !year || !turn || !threshold || !food ||
         !needed || !happiness || !modifier || !housing || !remaining || !percent)
         return 201;
@@ -46,6 +58,9 @@ int compare_rules(void *module)
     if (!out)
         return 203;
 
+    // XP2 DWARF, GameCore::Congress::Resolution, World_Congress_Resolutions.h:692.
+    _Alignas(8) unsigned char ballot[536];
+    construct(ballot);
     int kind, a;
     int32_t b, c, reduction;
     int fields;
@@ -73,9 +88,25 @@ int compare_rules(void *module)
                 return 205;
             fprintf(out, "%d %d\n", remaining(a, &b, &c), percent(a, &b));
             break;
+        case 5:
+            fprintf(out, "%d %d\n", cost(rules, a), limit(rules, b));
+            break;
+        case 6: {
+            bool accepted = false;
+            if (c == 0)
+                accepted = set(ballot, a, b);
+            else
+                reset(ballot, c == 2);
+            fprintf(out, "%d %d %d", accepted, votes(ballot, a), total(ballot));
+            for (int i = 0; i < 64; ++i)
+                fprintf(out, " %d", votes(ballot, i));
+            fputc('\n', out);
+            break;
+        }
         default:
             return 206;
         }
     }
+    destroy(ballot);
     return fields == EOF && feof(stdin) && !ferror(stdin) && !ferror(out) && !fclose(out) ? 0 : 207;
 }

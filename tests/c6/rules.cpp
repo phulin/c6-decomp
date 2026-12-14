@@ -1,4 +1,5 @@
 #include "c6/calendar.hpp"
+#include "c6/congress/congress.hpp"
 #include "c6/growth.hpp"
 #include "c6/production.hpp"
 
@@ -9,6 +10,8 @@
 int main() {
     std::ios::sync_with_stdio(false);
     constexpr c6::Economic standard{100};
+    const c6::congress::Rules rules;
+    c6::congress::Resolution ballot;
     std::int32_t kind, a, b, c;
     while (std::cin >> kind >> a >> b >> c) {
         switch (kind) {
@@ -30,6 +33,21 @@ int main() {
             std::cout << c6::Utilities::ComputeTurnsLeft(a, b, c) << ' '
                       << c6::Utilities::ComputePercentComplete(a, b) << '\n';
             break;
+        case 5:
+            std::cout << rules.GetFavorCostOfVotes(a) << ' ' << rules.GetMaxVoteswithFavor(b) << '\n';
+            break;
+        case 6: {
+            bool accepted = false;
+            if (c == 0)
+                accepted = ballot.SetPlayerVotes(a, b);
+            else
+                ballot.Reset(c == 2);
+            std::cout << accepted << ' ' << ballot.GetPlayerVotes(a) << ' ' << ballot.GetTotalVotes();
+            for (int i = 0; i < 64; ++i)
+                std::cout << ' ' << ballot.GetPlayerVotes(i);
+            std::cout << '\n';
+            break;
+        }
         default:
             return 2;
         }
