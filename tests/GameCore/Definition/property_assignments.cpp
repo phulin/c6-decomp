@@ -846,7 +846,10 @@ void multiple(void (*assign)(Row*, DefinitionReferenceCollection<Target>&&), Rea
 
 int main() {
     {
-        Civic owner{}, target{};
+        c6::civics::GameCulture game;
+        game.definitions = {{40}, {20}};
+        auto& owner = game.definitions[0];
+        auto& target = game.definitions[1];
         CivicPrereq link;
         CivicPrereqReferenceCollection links;
         links.push_back(&link);
@@ -855,9 +858,17 @@ int main() {
         check(row == &link && !row->GetPrereqCivicReference(), "unresolved civic prerequisite");
         CivicPrereqPrereqCivicReferencePropertyBuilder::AssignProperty(&link, &target);
         check(row->GetPrereqCivicReference() == &target, "late civic prerequisite");
+        target.SetCollectionIndex(1);
+        c6::Random random;
+        game.InitializeNewGame(random);
+        check(game.nodes.at(0).prerequisites == std::vector<std::int32_t>{1} && !random.calls,
+              "graph reads late civic link without drawing random numbers");
     }
     {
-        Technology owner{}, target{};
+        c6::research::GameTechs game;
+        game.definitions = {{40}, {20}};
+        auto& owner = game.definitions[0];
+        auto& target = game.definitions[1];
         TechnologyPrereq link;
         TechnologyPrereqReferenceCollection links;
         links.push_back(&link);
@@ -866,6 +877,11 @@ int main() {
         check(row == &link && !row->GetPrereqTechReference(), "unresolved tech prerequisite");
         TechnologyPrereqPrereqTechReferencePropertyBuilder::AssignProperty(&link, &target);
         check(row->GetPrereqTechReference() == &target, "late tech prerequisite");
+        target.SetCollectionIndex(1);
+        c6::Random random;
+        game.InitializeNewGame(random);
+        check(game.nodes.at(0).prerequisites == std::vector<std::int32_t>{1} && !random.calls,
+              "graph reads late tech link without drawing random numbers");
     }
     {
         Feature owner{};

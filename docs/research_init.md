@@ -69,9 +69,11 @@ era still come from the host.
 Pass the gameplay stream to each manager's `InitializeNewGame` in game
 component order. The definitions vector is indexed by collection ID. Mark a
 null slot with `present = false`. For manually supplied graphs, resolve the
-XP2 extension, static prerequisite IDs and matching random cost rows on
-each definition in native collection order. Costs in definitions are whole values. Keep null
-prerequisite references as −1 or omit them. Era lists and boost award rows
+XP2 extension, static prerequisite links and matching random cost rows on
+each definition in native collection order. Keep the definitions and link
+rows stable and set collection indices before graph initialization. Costs
+in definitions are whole values. A missing prerequisite target is null.
+Era lists and boost award rows
 remain independent inputs for manually supplied graphs.
 
 Both builders clear the node and iteration vectors, even with no game
