@@ -240,29 +240,47 @@ TypedVariantMap* TypedVariant::AsMap() {
 // Linux XP2 RVA 0x27bde50
 Hash TypedVariantMap::GetType() const { return 2; }
 
+bool TypedVariant::operator==(const TypedVariant& other) const {
+    return type == other.type && bits == other.bits && flags == other.flags &&
+           modifiers == other.modifiers && element_size == other.element_size && bytes == other.bytes &&
+           (entries == other.entries || (entries && other.entries && *entries == *other.entries));
+}
+
+// Civ6 0x395ddd0. Nested maps and buffers belong to the destination.
+static TypedVariant copy_variant(const TypedVariant& value) {
+    TypedVariant copy;
+    if (value.flags & 0x54000000u) {
+        copy = value;
+        if (value.entries) {
+            copy.entries = std::make_shared<TypedVariantMap>();
+            copy.entries->Copy(*value.entries);
+        }
+    } else {
+        copy.type = value.type;
+        if (value.IsArray()) {
+            copy.SetValue(value.GetElementSize(), value.GetElementCount(), value.bytes,
+                          value.bytes.empty() ? 0u : 0x01000000u);
+        } else {
+            copy.bits = value.bits;
+            copy.SetFlags(value.flags & 0x80000000u);
+        }
+    }
+    return copy;
+}
+
+// Civ6 0x3960980. Copy before replacing a possibly aliased source.
+TypedVariant* TypedVariantMap::SetVariant(VariantKey key, const TypedVariant& value) {
+    auto copy = copy_variant(value);
+    auto& slot = values[key];
+    slot = std::move(copy);
+    SignalKeyValueChanged(key, &slot);
+    return &slot;
+}
+
 // Civ6 executable 0x39612d0, null key filter and append=false.
 void TypedVariantMap::Copy(const TypedVariantMap& source) {
     values.clear();
-    for (const auto& [key, value] : source) {
-        auto& copy = values[key];
-        if (value.flags & 0x54000000u) {
-            // Manager-owned payloads are represented by host values.
-            copy = value;
-            if (value.entries) {
-                copy.entries = std::make_shared<TypedVariantMap>();
-                copy.entries->Copy(*value.entries);
-            }
-        } else {
-            copy.type = value.type;
-            if (value.IsArray()) {
-                copy.SetValue(value.GetElementSize(), value.GetElementCount(), value.bytes,
-                              value.bytes.empty() ? 0u : 0x01000000u);
-            } else {
-                copy.bits = value.bits;
-                copy.SetFlags(value.flags & 0x80000000u);
-            }
-        }
-    }
+    for (const auto& [key, value] : source) values[key] = copy_variant(value);
 }
 
 // Linux XP2 RVA 0x27754c0

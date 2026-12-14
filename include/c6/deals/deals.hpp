@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
+#include "GameCore/Definition/PropertyManagerAccessor.hpp"
 
 #include "c6/stockpile.hpp"
 #include "c6/treasury.hpp"
@@ -98,18 +100,16 @@ struct Context {
     std::function<void(Id event, Int from, Int to, Int action)> report_session{};
     std::function<Int(Int viewer, const Item&)> desirability{};
 
+    // Standalone proposals also share the game context's parameter names.
+    GameCore::Definition::PropertyManager parameter_manager{};
+
     [[nodiscard]] bool Valid(Int player) const;
     [[nodiscard]] bool Alive(Int player) const;
     [[nodiscard]] bool Accumulates(Int resource) const;
 };
 
-struct Parameter {
-    Id bits = 0;
-    std::uint16_t tag = 2; // Host inline int32 or uint32 (3).
-    bool operator==(const Parameter&) const = default;
-};
-
-using Parameters = std::map<Id, Parameter>;
+using Parameter = Data::TypedVariant;
+using Parameters = Data::TypedVariantMap;
 
 // Mirrors the table and optionally forwards each Lua write to a synchronous sink.
 struct PossibleTable {
@@ -465,7 +465,7 @@ public:
     explicit Manager(Context& context) : context_(context) { Initialize(); }
     void Initialize();
     void Uninitialize();
-    using ParameterManager = std::map<Id, std::string_view>;
+    using ParameterManager = GameCore::Definition::PropertyManager;
     [[nodiscard]] const ParameterManager& GetParameterManager() const;
     [[nodiscard]] static Id GetItemValueType(const Context&, Id type, Id subtype, Id value);
     [[nodiscard]] Id GetItemValueType(Id type, Id subtype, Id value) const {
@@ -512,7 +512,6 @@ private:
     std::vector<std::unique_ptr<Instance>> deals_;
     std::vector<PlayerDeals> players_;
     std::vector<PlayerWorkingDeals> working_;
-    ParameterManager parameters_;
     std::vector<Id> candidate_order_;
 
 public:

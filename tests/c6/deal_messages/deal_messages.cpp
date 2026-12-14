@@ -44,8 +44,8 @@ void TestTermStream() {
     gold.stored_type = 0x98abcdef;
     gold.subtype = 14;
     gold.from_renewed = gold.locked = true;
-    gold.parameters[0xff000000] = {0xabcdef01, 3};
-    gold.parameters[2] = {9};
+    gold.parameters[0xff000000] = {3, 0xabcdef01};
+    gold.parameters[2] = {2, 9};
     const auto map = Words({1, 2, 2, 2, 0, 0, 9, 0xff000000, 3, 0, 0, 0xabcdef01});
     const auto base = Words({5,19,2,0x98abcdef,14,UINT32_MAX,0,0,1,0x00010001}) + map;
     std::ostringstream fields;
@@ -97,8 +97,23 @@ void TestTermStream() {
     decoded.Read(old);
     Check(decoded.resource == 1 && decoded.id == 3 && decoded.amount == 20 && !decoded.parent_id &&
           decoded.locked && !decoded.unacceptable && decoded.from_renewed, "legacy item gates");
-    std::istringstream malformed(Words({1,1,7,2,0x21000001,4,0}));
-    Reject([&] { loaded.ReadParameters(malformed); }, "array parameter rejected");
+    Gold extended{context};
+    extended.parameters.SetVariant(1, true);
+    extended.parameters.SetVariant(2, 1.5f);
+    extended.parameters.SetVariant(3, "ok");
+    auto nested = std::make_shared<Parameters>();
+    nested->SetVariant(9, -3);
+    extended.SetValueType({10, 0, 0x05000000, nested});
+    nested->clear();
+    const auto expected = Words({1,4, 1,1,0,0,1, 2,4,0,0,0x3fc00000, 3,5,0x21000003,1}) +
+        std::string("ok\0", 3) + Words({Item::value_key,10,0x05000000,0, 1,9,2,0,0,0xfffffffd});
+    std::stringstream encoded;
+    extended.WriteParameters(encoded);
+    Check(encoded.str() == expected, "boolean, float, terminated string and nested map bytes");
+    loaded.ReadParameters(encoded);
+    Check(loaded.parameters == extended.parameters && encoded.peek() == EOF, "typed map reader");
+    std::istringstream malformed(Words({1,1,7,2,0x21000002,4,0}));
+    Reject([&] { loaded.ReadParameters(malformed); }, "truncated array parameter rejected");
     std::istringstream active(Words({5,0,0,0,0,1}));
     Reject([&] { decoded.Read(active); }, "truncated item after enactment stamp");
     Check(!decoded.IsEnacted(), "failed decode cannot revoke stock");

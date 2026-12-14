@@ -1,4 +1,6 @@
 #include "map/fixture.hpp"
+#include <sstream>
+#include "c6/initialization/make_hash.hpp"
 #include "c6/diplomacy/state.hpp"
 #include "c6/rivers.hpp"
 #include "GameCore/Lua/IDeal.hpp"
@@ -87,7 +89,31 @@ void dealChecks(lua_State* L, deals::Context& context) {
         a:SetParameterValue(0, 8)
         a:SetParameterValue(9)
         assert(select('#', a:GetParameterValue(0)) == 0 and select('#', a:GetParameterValue()) == 0)
-        assert(not pcall(a.SetParameterValue, a, 9, {}) and not pcall(a.SetValueType, a, 1.5))
+        assert(a:SetValueType(1.5, "top") == "top" and a:GetValueType() == 1.5)
+        assert(a:SetValueType("12") == "12" and a:GetValueType() == 12)
+        assert(a:SetValueType(false) == false and a:GetValueType() == false)
+        assert(a:SetValueType("name") == "name" and a:GetValueType() == "name")
+        assert(a:SetValueType(nil) == nil and a:GetParameterValue("Value") == 0)
+        assert(a:SetValueType() == a and a:GetValueType() == 0)
+        local t = {answer = "42", child = {[3] = true, nested = 3.5}, ignored = print}
+        assert(a:SetValueType(t) == t)
+        assert(select('#', a:SetParameterValue(9, t)) == 0)
+        t.answer, t.child[3] = 99, false
+        local value = a:GetValueType()
+        assert(value.answer == "42" and value.child[3] and value.child.nested == 3.5 and not value.ignored)
+        a:SetParameterValue(9, print)
+        assert(a:GetParameterValue(9).child[3] and a:GetParameterValue(9).answer == "42")
+        a:SetParameterValue(10, print)
+        assert(a:GetParameterValue(10) == 0)
+        a:SetParameterValue(10, nil)
+        assert(select('#', a:GetParameterValue(10)) == 0)
+        a:SetParameterValue("11", "12.5")
+        assert(a:GetParameterValue(11) == 12.5)
+        a:SetParameterValue(-1, false)
+        assert(a:GetParameterValue(-1) == false)
+        a:SetParameterValue(12, "owned")
+        a:SetParameterValue(13, 2147483648)
+        assert(a:GetParameterValue(13) == 2147483648)
         a:SetValueType(42)
         local b = d:AddItemOfType(g, 1)
         assert(b:GetFromPlayerID() == 1 and b:GetToPlayerID() == 0)
@@ -119,6 +145,29 @@ void dealChecks(lua_State* L, deals::Context& context) {
     auto& items = deal.GetItems();
     check(items.size() == 3 && items.front()->GetValueType().bits == 42 &&
           items[1]->GetFromPlayer() == 1 && items[2]->IsUnacceptable(), "Lua edits the owning deal");
+    const auto& parameters = items.front()->GetParameters();
+    const auto child = c6::initialization::MakeHash("child");
+    check(parameters.at(9).flags == 0x05000000 && parameters.at(11).type == 4 &&
+          parameters.at(13).type == 4 && context.parameter_manager.names.at(child) == "child" &&
+          !lua::ScriptMapBindings::Get(L).propertyNames.names.contains(child), "deal key registry and float tags");
+    std::stringstream stream;
+    items.front()->WriteParameters(stream);
+    deals::Gold loaded(context);
+    loaded.ReadParameters(stream);
+    check(loaded.parameters == parameters && stream.peek() == EOF, "Lua variants survive the parameter stream");
+    deals::Gold copy(context);
+    copy.Assign(*items.front());
+    copy.parameters.at(9).AsMap()->at(child).AsMap()->SetVariant(3, false);
+    check(bool(parameters.at(9).AsMap()->at(child).AsMap()->at(3)), "nested assignment owns its children");
+    std::weak_ptr<Data::TypedVariantMap> previous = parameters.at(9).entries;
+    run(L, R"(
+        local a = offer:FindItemByType(goldType, 7)
+        a:SetParameterValue(9, "replacement")
+        assert(a:GetParameterValue(9) == "replacement")
+        a:SetParameterValue(9, nil)
+        assert(select('#', a:GetParameterValue(9)) == 0)
+    )");
+    check(previous.expired(), "replacing a table releases the old map");
     items[2]->SetParent(items[0].get());
     run(L, R"(
         local d, g = offer, goldType

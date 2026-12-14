@@ -66,8 +66,9 @@ namespace GameCore::Lua::Utility {
 
 enum class PropertyResult : int { Success, MissingKey, InvalidKey, Updated, Removed };
 
-void PushProperties(lua_State*, const ::Data::TypedVariantMap&);
-int PushProperty(lua_State*, const ::Data::TypedVariant*);
+void ToVariantValue(lua_State*, int, ::Data::TypedVariant&, Definition::PropertyManager* = nullptr);
+void PushProperties(lua_State*, const ::Data::TypedVariantMap&, const Definition::PropertyManager* = nullptr);
+int PushProperty(lua_State*, const ::Data::TypedVariant*, const Definition::PropertyManager* = nullptr);
 
 int GetProperty(lua_State * L, int idx, const GameCore::Lua::Utility::PropertyMap & kPropertiesMap);
 GameCore::Lua::Utility::PropertyResult SetProperty(lua_State * L, int idx, GameCore::Lua::Utility::PropertyMap & kPropertiesMap, unsigned int * puiKey);

@@ -2,6 +2,7 @@
 
 #include "c6/diplomacy/messages.hpp"
 #include "c6/pillage.hpp"
+#include "c6/message_stream/property_stream.hpp"
 #include "c6/trade_operations/trade_operations.hpp"
 
 #include <stdexcept>
@@ -50,82 +51,46 @@ const plot_yield::Definitions& Definitions(const Context& context) {
     return *context.definitions;
 }
 
-// Host TypedVariantMap with option zero, ordered by unsigned key. Only
-// inline integer entries are represented. Names are consumed on input.
-using Parameters = std::map<Id, Parameter>;
-
-void WriteMap(std::ostream& out, const Parameters& parameters) {
-    wire::Write(out, Id(parameters.size()));
-    for (const auto& [key, value] : parameters) {
-        if (value.tag != 2 && value.tag != 3) throw std::invalid_argument("deal parameter type");
-        wire::Write(out, key);
-        wire::Write(out, value.tag);
-        wire::Write(out, std::uint16_t{0});
-        wire::Write(out, 0u);
-        wire::Write(out, 0u);
-        wire::Write(out, value.bits);
-    }
-}
-
-void ReadMap(std::istream& in, Parameters& parameters) {
-    parameters.clear();
-    Id header;
-    wire::Read(in, header);
-    Id count = header;
-    if (header >> 31) wire::Read(in, count);
-    for (; count; --count) {
-        Id key, flags, width;
-        std::uint16_t modifiers;
-        Parameter value;
-        wire::Read(in, key);
-        if ((header & 0x80000001) == 0x80000001) {
-            std::uint16_t length;
-            wire::Read(in, length);
-            in.ignore(length);
-        }
-        wire::Read(in, value.tag);
-        wire::Read(in, modifiers);
-        wire::Read(in, flags);
-        wire::Read(in, width);
-        if ((value.tag != 2 && value.tag != 3) || modifiers || flags || width)
-            throw std::runtime_error("unsupported deal parameter");
-        wire::Read(in, value.bits);
-        parameters[key] = value;
-    }
+void ReadMap(std::istream& in, Item& item) {
+    wire::ReadProperties(in, item.parameters, {
+        .register_key = [&](const char* name) { item.context.parameter_manager.RegisterKey(name); }
+    });
 }
 } // namespace
 
 // Linux XP2 RVA 0x2c72250
 void Item::WriteParameters(std::ostream& out) const {
     wire::Write(out, 1);
-    WriteMap(out, parameters);
+    wire::WriteProperties(out, parameters, wire::PropertyKeys::hashes);
 }
 
 // Linux XP2 RVA 0x2c72220
 void Item::ReadParameters(std::istream& in) {
     Int version;
     wire::Read(in, version);
-    ReadMap(in, parameters);
+    ReadMap(in, *this);
 }
 
 // Linux XP2 RVA 0x2c73390
 void Resources::WriteParameters(std::ostream& out) const {
-    auto copy = parameters;
-    copy[value_key] = {deal_messages::GetResourceTypeHash(Definitions(context), Id(resource))};
+    Parameters copy;
+    copy.Copy(parameters);
+    copy[value_key] = {2, deal_messages::GetResourceTypeHash(Definitions(context), Id(resource))};
     wire::Write(out, 1);
-    WriteMap(out, copy);
+    wire::WriteProperties(out, copy, wire::PropertyKeys::hashes);
 }
 
 // Linux XP2 RVA 0x2c73300
 void Resources::ReadParameters(std::istream& in) {
     Int version;
     wire::Read(in, version);
-    ReadMap(in, parameters);
+    ReadMap(in, *this);
     const trade_operations::Resources table{Definitions(context)};
-    auto node = parameters.extract(value_key);
-    const Id value = node ? node.mapped().bits : UINT32_MAX;
+    const auto* entry = parameters.FindVariant(value_key);
+    const Id value = entry ? entry->AsUnsigned() : UINT32_MAX;
+    parameters.RemoveVariant(value_key);
     // ReadParameters resolves once, then SetValueType translates that index again.
-    SetValueType({Id(table.GetIndex(value))});
+    SetValueType({2, Id(table.GetIndex(value))});
 }
 
 // Linux XP2 RVA 0x2c72150

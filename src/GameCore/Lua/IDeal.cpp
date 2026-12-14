@@ -241,7 +241,7 @@ int32_t IDeal::lAddItemOfType(lua_State* L) {
     auto item = Diplomacy::Deal::Manager::CreateDealItem(deal->context, static_cast<unsigned>(type));
     if (!item) return 0;
     if (lua_gettop(L) >= 5) item->SetSubType(lua_tointeger(L, 5));
-    if (lua_gettop(L) >= 6) item->SetValueType({static_cast<unsigned>(lua_tointeger(L, 6))});
+    if (lua_gettop(L) >= 6) item->SetValueType({2, static_cast<unsigned>(lua_tointeger(L, 6))});
     item->SetFromPlayer(from);
     item->SetToPlayer(to);
     return pushDealItem(L, deal->AddItem(std::move(item)));
@@ -264,7 +264,7 @@ int32_t IDeal::lFindItemsByValueType(lua_State* L) {
     const DealSearch query(L, *deal, true);
     return pushDealItems(L, deal->EditItems(), [&](const auto& item) {
         return item.GetType() == query.type && (!query.subtype || item.GetSubType() == query.subtype) &&
-               item.GetValueType().bits == query.value;
+               item.GetValueType().AsUnsigned() == query.value;
     });
 }
 

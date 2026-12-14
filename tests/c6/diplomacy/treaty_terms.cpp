@@ -158,14 +158,14 @@ void Candidates() {
     g.manager.GetPossibleDealItems(nullptr, 0, 1, A::type, A::open_borders, out);
     Check(out.empty(), "ordinary action generates no value list");
     g.manager.GetPossibleDealItems(nullptr, 0, 1, A::type, A::research, out);
-    Check(out.size() == 1 && out[0]->GetValueType() == Parameter{tech_hash, 3} &&
+    Check(out.size() == 1 && out[0]->GetValueType() == Parameter{3, tech_hash} &&
           out[0]->IsValid(nullptr) == 1 && A::TranslateValueType(c, A::research, tech_hash) == 1 &&
           g.manager.GetItemValueType(A::type, A::alliance, alliance_hash) == alliance_hash,
           "technology trial by index, result by unsigned hash");
     out.clear();
     r.SetIsAllied(0, 2, 1, 4);
     A::CreatePossible(g.manager, nullptr, 0, 1, A::alliance, out);
-    Check(out.size() == 1 && out.front()->GetValueType() == Parameter{alliance_hash, 3} &&
+    Check(out.size() == 1 && out.front()->GetValueType() == Parameter{3, alliance_hash} &&
           !out.front()->IsValid(nullptr), "alliance type filter precedes item friendship check");
     r.SetIsAllied(0, 2, -1, 5);
     out.clear();
@@ -179,7 +179,7 @@ void Candidates() {
     out[0]->SetPossibleTableItems(row);
     Check(row.subtype_name == "LOC_ACTION" && row.for_type_name == "A" && row.display_name == "B",
           "copy the ID before the next writer reuses its buffer");
-    Check(row.valid && row.parameters.at(A::war_type_key) == Parameter{war::formal, 3} &&
+    Check(row.valid && row.parameters.at(A::war_type_key) == Parameter{3, war::formal} &&
           row.for_type == 3 && row.duration == 30, "war table includes parameter map");
     row.action_name = [](Id) { return ""; };
     row.value_id = [](const Item&, std::span<char>) { return ""; };
@@ -258,7 +258,7 @@ void Proposal() {
     A b{c, 1, 0, 30, A::open_borders};
     a.id = 9;
     a.locked = true;
-    a.parameters[43] = {8, 3};
+    a.parameters[43] = {3, 8};
     Check(!a.IsEquivalent(b) && !a.IsAssociatedWith(b) && !g.rules.IsDealItemValid(0, a),
           "directed borders, separate proposal eligibility predicate");
     Check(&term->Assign(a) == term.get() && term->IsEquivalent(a) && term->parameters == a.parameters &&
@@ -268,7 +268,7 @@ void Proposal() {
     Check(term->IsEquivalent(a) && !term->IsMutuallyExclusiveWith(a), "cross-class assignment skipped");
     a.subtype = b.subtype = A::research;
     b.duration = 2;
-    b.parameters[A::value_key] = {1};
+    b.parameters[A::value_key] = {2, 1};
     Check(a.IsBidirectional() && a.IsEquivalent(b) && a.IsAssociatedWith(b) &&
           a.IsMutuallyExclusiveWith(b), "bilateral equivalence ignores duration and technology");
     b.from = 2;
@@ -304,16 +304,16 @@ void Wire() {
           g.rules.TechHash(44) == UINT32_MAX && g.rules.TechIndex(tech_hash) == 1 &&
           g.rules.TechIndex(1) == 1 && g.rules.TechIndex(0xdeadcafe) == -1, "index/hash rules");
     A term{c, 0, 1, 10, A::research}, decoded{c};
-    term.parameters[A::value_key] = {1, 3};
+    term.parameters[A::value_key] = {3, 1};
     std::stringstream params;
     term.WriteParameters(params);
     const auto bytes = params.str();
     Check(bytes.size() == 28 && bytes[0] == 1 && bytes[4] == 1 && bytes[12] == 2 &&
-          bytes.substr(24) == "\xd3\xc2\xb1\xa0" && term.parameters.at(A::value_key) == Parameter{1, 3},
+          bytes.substr(24) == "\xd3\xc2\xb1\xa0" && term.parameters.at(A::value_key) == Parameter{3, 1},
           "hash on wire, source variant unchanged");
     decoded.SetAgreementType(A::research);
     decoded.ReadParameters(params);
-    Check(decoded.parameters.at(A::value_key) == Parameter{1}, "research index restored");
+    Check(decoded.parameters.at(A::value_key) == Parameter{2, 1}, "research index restored");
     std::stringstream body;
     term.Write(body);
     Check(body.str().size() == 72 && body.str()[68] == 2, "version two suffix");
@@ -327,8 +327,8 @@ void Wire() {
     Check(decoded.subtype == A::open_borders, "legacy subtype read after base parameters");
     Instance offer{c, 0, 1};
     offer.Append<A>(0, 1, 3, A::open_borders);
-    offer.Append<A>(1, 0, 3, A::alliance).parameters[A::value_key] = {alliance_hash, 3};
-    offer.Append<A>(0, 1, 3, A::research).parameters[A::value_key] = {1};
+    offer.Append<A>(1, 0, 3, A::alliance).parameters[A::value_key] = {3, alliance_hash};
+    offer.Append<A>(0, 1, 3, A::research).parameters[A::value_key] = {2, 1};
     namespace msg = c6::deal_messages;
     msg::DiplomacyDeal order{msg::Action::accepted, 1, 0, offer}, copy{c};
     std::stringstream stream;
@@ -402,7 +402,7 @@ void Alliances() {
     Check(!IsActionTypeAlliance(A::research) && term.IsValid(nullptr) == 2 &&
           g.rules.AllianceIndex(10) == -1 && g.rules.AllianceIndex(alliance_hash) == 0,
           "missing alliance value");
-    term.parameters[A::value_key] = {alliance_hash};
+    term.parameters[A::value_key] = {2, alliance_hash};
     Check(!term.IsValid(nullptr), "requires friendship");
     g.relations.SetHasDeclaredFriendship(1, 0, true, 2);
     g.relations.SetIsAllied(1, 2, 0, 3);
@@ -452,7 +452,7 @@ void Research() {
         auto& term = deal->Append<A>(0, 1, 1, A::research);
         Check(g.manager.EnactWorkingDeal(0, 1) == 2 && g.manager.next_id == 1000,
               "missing technology preserves proposal");
-        term.parameters[A::value_key] = {tech_hash};
+        term.parameters[A::value_key] = {2, tech_hash};
         Check(g.rules.IsDealItemValid(0, term), "researchable agreement");
         Check(g.manager.EnactWorkingDeal(0, 1) == 1 && term.duration == 16 && term.IsStillValid() &&
               r.GetResearchAgreementTech(1, 0) == 1, "research duration replaces proposal");
@@ -467,7 +467,7 @@ void Research() {
         } else {
             Check(boosts.empty() && !left.boost_triggered[1], "destruction alone grants no boost");
             A early{c, 0, 1, 30, A::research};
-            early.parameters[A::value_key] = {1};
+            early.parameters[A::value_key] = {2, 1};
             early.Enact(99);
             right.acquired[1] = true;
             Check(!early.IsStillValid() && !early.IsExpired(), "known tech invalidates early");
@@ -505,7 +505,7 @@ void WarTerms() {
     };
     g.rules.actions = &actions;
     Check(term.IsValid(nullptr) == 2 && term.IsBidirectional(), "missing target");
-    term.parameters[A::value_key] = {2};
+    term.parameters[A::value_key] = {2, 2};
     c.players.at(2).major = false;
     Check(term.IsValid(nullptr) == 2, "minor invalid");
     c.players.at(2).major = true;
@@ -546,7 +546,7 @@ void WarTerms() {
           r.pairs[r.index(1, 2)].joint_turn == c.turn, "sentinel partner uses native triangular offset");
     r.SetJointWarTarget(1, 0, -1, c.turn);
     term.subtype = A::third_party_war;
-    term.parameters[A::war_type_key] = {c6::diplomacy::war::formal, 3};
+    term.parameters[A::war_type_key] = {3, c6::diplomacy::war::formal};
     action_actors.clear(); action_indices.clear();
     Check(!term.IsBidirectional() && term.IsValid(nullptr) == 1 && action_actors == std::vector<Int>{0, 0} &&
           action_indices == std::vector<Int>{8, 7},

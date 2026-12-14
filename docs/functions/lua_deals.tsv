@@ -23,8 +23,8 @@ rva	implementation	test	status	limits	assembly
 0x2ca9590	GameCore::Lua::IDeal::lHasUnacceptableItems	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b061d8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
 0x2ca95a0	GameCore::Lua::IDeal::lIsDemand	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b19df0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
 0x2ca95b0	GameCore::Lua::IDeal::lIsGift	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b1ffe0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caa420	GameCore::Lua::IDealItem::lGetValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Deal owner supports inline int32 and uint32 parameters. Both push signed words.	-
-0x2caa480	GameCore::Lua::IDealItem::lSetValueType	tests/c6/lua_diplomacy.cpp dealChecks	partial	Signed integer Lua variants only. Other inputs raise a Lua error until the deal owner supports them.	inline
+0x2caa420	GameCore::Lua::IDealItem::lGetValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3bf3870. Shared Lua scalar and map push with the deal key registry.	-
+0x2caa480	GameCore::Lua::IDealItem::lSetValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3bf41c0 and 0x3bf4380. Temporary typed value, virtual conversion, release and existing top return. LuaJIT conversion has a 256-level table guard.	-
 0x2caa720	GameCore::Lua::IDealItem::lIsValid	tests/c6/lua_diplomacy.cpp dealChecks	partial	The owner exposes validation status only. Success assumes no diagnostics. Rejection with requested detail raises a Lua error pending native diagnostic maps.	inline
 0x2caa860	GameCore::Lua::IDealItem::lHasPossibleValues	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
 0x2caa8a0	GameCore::Lua::IDealItem::lHasPossibleAmounts	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
@@ -35,8 +35,8 @@ rva	implementation	test	status	limits	assembly
 0x2caa9c0	GameCore::Lua::IDealItem::lSetToPlayerID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
 0x2caaa00	GameCore::Lua::IDealItem::lSetPlayerIDs	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
 0x2caaa60	GameCore::Lua::IDealItem::lGetPlayerIDs	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caaab0	GameCore::Lua::IDealItem::lGetParameterValue	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Deal owner supports inline int32 and uint32 parameters. Missing keys return no results.	-
-0x2caab30	GameCore::Lua::IDealItem::lSetParameterValue	tests/c6/lua_diplomacy.cpp dealChecks	partial	Supports signed integer Lua variants and nil erasure. Other variant inputs raise a Lua error until the deal owner supports them.	inline
+0x2caaab0	GameCore::Lua::IDealItem::lGetParameterValue	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3bf3870. Shared Lua scalar and map push. Missing keys return no results.	-
+0x2caab30	GameCore::Lua::IDealItem::lSetParameterValue	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3960e90, 0x3bf41c0 and 0x3bf4380. Zero key ignored, nil removes, unsupported values leave the created or existing slot untouched. LuaJIT table depth guard 256.	-
 0x2caac10	GameCore::Lua::IDealItem::GetItemType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
 0x2caac20	GameCore::Lua::IDealItem::GetItemValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Use the calling deal for the native static manager lookup. Resource and research translations require loaded definitions.	-
 0x2caac50	GameCore::Lua::IDealItem::lGetType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea530 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-

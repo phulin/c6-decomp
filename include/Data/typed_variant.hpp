@@ -52,6 +52,7 @@ struct TypedVariant {
     Hash element_size = 0;
     std::string bytes{};
 
+    bool operator==(const TypedVariant&) const;
     [[nodiscard]] const char* AsString() const;
     [[nodiscard]] Hash GetElementCount() const;
     [[nodiscard]] Hash GetElementSize() const;
@@ -134,6 +135,9 @@ class TypedVariantMap : public TypedVariantKeyedContainer {
 
 public:
     TypedVariantMap() = default;
+    bool operator==(const TypedVariantMap& other) const { return values == other.values; }
+    using TypedVariantKeyedContainer::SetVariant;
+    TypedVariant* SetVariant(VariantKey, const TypedVariant&);
     // Unfiltered replacement used by the XP2 unit event cache.
     void Copy(const TypedVariantMap& source);
     TypedVariantMap(std::initializer_list<Tree::value_type> entries) : values(entries) {}

@@ -197,8 +197,8 @@ void TestDealRegistration() {
     ItemCreator entry{nullptr, Gold::CreatePossible, Agreements::TranslateValueType};
     Check(!entry.create && entry.generate == Gold::CreatePossible &&
           entry.translate == Agreements::TranslateValueType, "creator function bindings");
-    Check(m.GetParameterManager().size() == 2 && m.GetParameterManager().at(Item::value_key) == "Value" &&
-          m.GetParameterManager().at(Agreements::war_type_key) == "WarType", "parameter registration");
+    Check(m.GetParameterManager().names.size() == 2 && m.GetParameterManager().names.at(Item::value_key) == "Value" &&
+          m.GetParameterManager().names.at(Agreements::war_type_key) == "WarType", "parameter registration");
     Check(m.GetItemValueType(0, 1, 33) == 33 && m.GetItemValueType(Favor::type, 0, 7) == 7 &&
           Gold::TranslateValueType(1, 15) == 15 && Favor::TranslateValueType(2, 18) == 18,
           "identity translations");
@@ -220,7 +220,7 @@ void TestDealRegistration() {
           !m.GetDealByID(0) && m.GetPlayerDeals(0).empty() && sessions.pending_deals.empty() &&
           !m.RemoveWorkingDeal(outgoing, 0, 1), "reset all views, pending and owned lists");
     m.Initialize();
-    Check(Manager::CreateDealItem(c, Gold::type) && m.GetParameterManager().size() == 2,
+    Check(Manager::CreateDealItem(c, Gold::type) && m.GetParameterManager().names.size() == 2,
           "restore registration");
     std::vector<Int> destroyed;
     destroyed.reserve(2);
@@ -303,8 +303,8 @@ void TestProposalEditing() {
           offer.RemoveItemIndex(0) && offer.items.empty(), "ID flag and recursive index removal");
 
     auto& a = offer.Append<Agreements>(1, 0, 4, Agreements::peace);
-    a.EditParameters()[Item::value_key] = {32, 3};
-    Check(a.GetParameters().at(Item::value_key) == Parameter{32, 3} &&
+    a.EditParameters()[Item::value_key] = {3, 32};
+    Check(a.GetParameters().at(Item::value_key) == Parameter{3, 32} &&
           offer.EditItemByValue(0, 1, Agreements::type, 0, 32) == &a &&
           offer.FindItemByValue(0, 1, Agreements::type, Agreements::peace, 32) == &a &&
           !offer.EditItemByValue(0, 1, Agreements::type, Agreements::peace, 31) &&
@@ -371,7 +371,7 @@ void TestProposalTerms() {
     other.stored_type = 11;
     other.subtype = 12;
     other.from_renewed = other.to_renewed = other.unacceptable = other.locked = true;
-    other.parameters[4] = {99, 3};
+    other.parameters[4] = {3, 99};
     gold.deal = &owner;
     Check(&gold.Item::Assign(other) == &gold && gold.Item::IsEquivalent(other) &&
           !gold.IsEquivalent(other) && !gold.amount && gold.deal == &owner &&
@@ -440,7 +440,7 @@ void TestProposalOwnership() {
     source.id = 7;
     source.gift = true;
     child.locked = true;
-    child.parameters[123] = {456};
+    child.parameters[123] = {2, 456};
     Instance copied{source};
     Check(&copied.Assign(copied) == &copied && copied.id == 7 && copied.gift &&
           copied.items.at(2).get() != &child && copied.items.at(2)->parameters == child.parameters &&
@@ -740,7 +740,7 @@ void TestBaseItemIDs() {
         void DoTurn(Id) override {}
     } item(context, 0, 1, 4, 9);
     item.SetSubType(0xff000007);
-    item.SetValueType({44, 3});
+    item.SetValueType({3, 44});
     auto check_empty_id = [&item](auto method) {
         Check((item.*method)(nullptr, 1) == nullptr, "null ID destination");
         for (size_t size : {0u, 1u, 2u}) {
@@ -789,9 +789,9 @@ void TestDealFields() {
     item.SetUnacceptable(false);
     Check(!item.IsUnacceptable() && item.IsLocked(), "lock unaffected");
     item.SetAmount(100);
-    item.SetValueType({44, 3});
+    item.SetValueType({3, 44});
     Check(item.GetAmount() == 0 && item.GetMaxAmount() == 0 && item.GetMinAmount() == 0 &&
-          item.GetValueType() == Parameter{44, 3} && item.GetValueCategory() == 0 &&
+          item.GetValueType() == Parameter{3, 44} && item.GetValueCategory() == 0 &&
           !item.IsMutuallyExclusiveWith(item) && item.ValidateAssociated(item), "base defaults");
     std::vector<std::unique_ptr<Item>> result;
     result.push_back(Gold::Create(c));
@@ -866,16 +866,27 @@ void TestSpecificTerms() {
     c6::plot_yield::Definitions defs{};
     defs.resources = {{0x81456789u, 0, "ore"}, {0x82345678u, 0, "salt"}};
     c.definitions = &defs;
-    ore.SetValueType({0x82345678u, 3});
-    Check(ore.resource == 1 && ore.GetValueType() == Parameter{1} &&
+    ore.SetValueType({3, 0x82345678u});
+    Check(ore.resource == 1 && ore.GetValueType() == Parameter{2, 1} &&
           Resources::TranslateValueType(defs, 3, 0) == 0, "resource hash and index");
-    ore.SetValueType({UINT32_MAX});
+    ore.SetValueType({2, UINT32_MAX});
     Check(ore.resource == -1, "invalid resource");
     Captive spy(c), another(c);
     GreatWork art(c), copy(c);
     Cities city(c), same(c);
-    city.SetValueType({43});
-    same.SetValueType({45});
+    Parameter converted;
+    converted.Set(1.75f);
+    for (Item* term : std::array<Item*, 4>{&spy, &art, &city, &ore}) {
+        term->SetValueType(converted);
+        Check(term->GetValueType() == Parameter{std::uint16_t(term == &city ? 3 : 2), 0},
+              "non-integral variants convert to zero before translation");
+    }
+    converted.Clear();
+    converted.Set(true);
+    ore.SetValueType(converted);
+    Check(ore.resource == 1, "boolean through resource index conversion");
+    city.SetValueType({2, 43});
+    same.SetValueType({2, 45});
     Check(city.IsMutuallyExclusiveWith(same), "unresolved owners yield the same invalid city component");
     city.SetFromPlayer(0);
     same.SetFromPlayer(0);
@@ -889,15 +900,15 @@ void TestSpecificTerms() {
           Cities::TranslateValueType(0, UINT32_MAX) == UINT32_MAX, "pass-through translations");
     for (const auto& [a, b] : std::array<std::pair<Item*, Item*>, 3>{
              {{&spy, &another}, {&art, &copy}, {&city, &same}}}) {
-        a->SetValueType({43, 3});
-        b->SetValueType({43, 2});
+        a->SetValueType({3, 43});
+        b->SetValueType({2, 43});
         Check(a->GetValueCategory() == a->GetType() && a->IsMutuallyExclusiveWith(*b),
               "equivalent items excluded");
-        b->SetValueType({45});
+        b->SetValueType({2, 45});
         Check(!a->IsMutuallyExclusiveWith(*b), "different values");
     }
-    Check(spy.GetValueType() == Parameter{43} && art.GetValueType() == Parameter{43} &&
-          city.GetValueType() == Parameter{43, 3}, "city uses unsigned tag");
+    Check(spy.GetValueType() == Parameter{2, 43} && art.GetValueType() == Parameter{2, 43} &&
+          city.GetValueType() == Parameter{3, 43}, "city uses unsigned tag");
 }
 
 void TestInstance() {

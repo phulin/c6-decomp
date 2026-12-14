@@ -4,18 +4,7 @@
 #include "c6/deals/deals.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 
-#include <cmath>
-
 namespace GameCore::Lua {
-
-namespace {
-c6::deals::Parameter dealParameter(lua_State* L, int index) {
-    const double number = lua_tonumber(L, index);
-    if (!lua_isnumber(L, index) || number < INT32_MIN || number > INT32_MAX || number != std::trunc(number))
-        luaL_error(L, "Only integer deal parameters are supported.");
-    return {static_cast<unsigned>(static_cast<int>(number))};
-}
-} // namespace
 
 // Linux XP2 RVA 0x2ca9bd0
 void IDealItem::PushMethods(lua_State* L, int t) {
@@ -196,72 +185,18 @@ int32_t IDealItem::lGetSubTypeNameID(lua_State * L) {
 
 // Linux XP2 RVA 0x2caa420
 int32_t IDealItem::lGetValueType(lua_State* L) {
-    const auto value = GetInstance(L, 1)->GetValueType();
-    lua_pushinteger(L, static_cast<int>(value.bits));
-    return 1;
+    const auto* item = GetInstance(L, 1);
+    const auto value = item->GetValueType();
+    return Utility::PushProperty(L, &value, &item->context.parameter_manager);
 }
 
 // Linux XP2 RVA 0x2caa480
 int32_t IDealItem::lSetValueType(lua_State* L) {
-    /* XP2 assembly
-    0x2caa480: push   r15
-    0x2caa482: push   r14
-    0x2caa484: push   r12
-    0x2caa486: push   rbx
-    0x2caa487: sub    rsp,0x18
-    0x2caa48b: mov    r14,rdi
-    0x2caa48e: mov    esi,0x1
-    0x2caa493: mov    edx,0x1
-    0x2caa498: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa49d: mov    rbx,rax
-    0x2caa4a0: mov    rdi,rsp
-    0x2caa4a3: call   1f2e890 <Data::TypedVariant::TypedVariant()@plt>
-    0x2caa4a8: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2caa4ad: mov    r15,rax
-    0x2caa4b0: mov    rax,QWORD PTR [r15]
-    0x2caa4b3: mov    r12,QWORD PTR [rax+0xb8]
-    0x2caa4ba: mov    rax,QWORD PTR [rbx]
-    0x2caa4bd: mov    rdi,rbx
-    0x2caa4c0: call   QWORD PTR [rax+0x108]
-    0x2caa4c6: mov    rcx,QWORD PTR [rax]
-    0x2caa4c9: mov    rdi,rax
-    0x2caa4cc: call   QWORD PTR [rcx+0x20]
-    0x2caa4cf: mov    rdx,rsp
-    0x2caa4d2: mov    r8d,0x2
-    0x2caa4d8: mov    rdi,r15
-    0x2caa4db: mov    rsi,r14
-    0x2caa4de: mov    rcx,rax
-    0x2caa4e1: call   r12
-    0x2caa4e4: mov    rax,QWORD PTR [rbx]
-    0x2caa4e7: mov    rsi,rsp
-    0x2caa4ea: mov    rdi,rbx
-    0x2caa4ed: call   QWORD PTR [rax+0x60]
-    0x2caa4f0: mov    rax,QWORD PTR [rbx]
-    0x2caa4f3: mov    rdi,rbx
-    0x2caa4f6: call   QWORD PTR [rax+0x108]
-    0x2caa4fc: mov    rcx,QWORD PTR [rax]
-    0x2caa4ff: mov    rdi,rax
-    0x2caa502: call   QWORD PTR [rcx+0x20]
-    0x2caa505: mov    rsi,rsp
-    0x2caa508: mov    rdi,rax
-    0x2caa50b: call   1f165c0 <Data::TypedVariantManager::DestroyVariant(Data::TypedVariant&)@plt>
-    0x2caa510: mov    rdi,rsp
-    0x2caa513: call   1fb90c8 <Data::TypedVariant::~TypedVariant()@plt>
-    0x2caa518: mov    eax,0x1
-    0x2caa51d: add    rsp,0x18
-    0x2caa521: pop    rbx
-    0x2caa522: pop    r12
-    0x2caa524: pop    r14
-    0x2caa526: pop    r15
-    0x2caa528: ret
-    0x2caa529: mov    rbx,rax
-    0x2caa52c: mov    rdi,rsp
-    0x2caa52f: call   1fb90c8 <Data::TypedVariant::~TypedVariant()@plt>
-    0x2caa534: mov    rdi,rbx
-    0x2caa537: call   1f76d40 <_Unwind_Resume@plt>
-    */
     auto* item = GetInstance(L, 1);
-    item->SetValueType(dealParameter(L, 2));
+    Data::TypedVariant value;
+    Utility::ToVariantValue(L, 2, value, &item->context.parameter_manager);
+    item->SetValueType(value);
+    value.Clear();
     return 1; // XP2 returns the existing stack top.
 }
 
@@ -573,87 +508,22 @@ int32_t IDealItem::lGetPlayerIDs(lua_State* L) {
 
 // Linux XP2 RVA 0x2caaab0
 int32_t IDealItem::lGetParameterValue(lua_State* L) {
-    const auto& parameters = GetInstance(L, 1)->GetParameters();
+    const auto* item = GetInstance(L, 1);
     if (lua_gettop(L) < 2) return 0;
-    const auto it = parameters.find(Utility::GetNumberOrHash(L, 2));
-    if (it == parameters.end()) return 0;
-    lua_pushinteger(L, static_cast<int>(it->second.bits));
-    return 1;
+    const auto* value = item->GetParameters().FindVariant(Utility::GetNumberOrHash(L, 2));
+    return Utility::PushProperty(L, value, &item->context.parameter_manager);
 }
 
 // Linux XP2 RVA 0x2caab30
 int32_t IDealItem::lSetParameterValue(lua_State* L) {
-    /* XP2 assembly
-    0x2caab30: push   rbp
-    0x2caab31: push   r15
-    0x2caab33: push   r14
-    0x2caab35: push   r12
-    0x2caab37: push   rbx
-    0x2caab38: mov    rbx,rdi
-    0x2caab3b: mov    esi,0x1
-    0x2caab40: mov    edx,0x1
-    0x2caab45: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caab4a: test   rax,rax
-    0x2caab4d: je     2caabe9
-    0x2caab53: mov    rcx,QWORD PTR [rax]
-    0x2caab56: mov    rdi,rax
-    0x2caab59: call   QWORD PTR [rcx+0x108]
-    0x2caab5f: mov    r14,rax
-    0x2caab62: mov    rdi,rbx
-    0x2caab65: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2caab6a: cmp    eax,0x3
-    0x2caab6d: jl     2caabe9
-    0x2caab6f: mov    esi,0x2
-    0x2caab74: mov    rdi,rbx
-    0x2caab77: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2caab7c: mov    ebp,eax
-    0x2caab7e: test   ebp,ebp
-    0x2caab80: je     2caabe9
-    0x2caab82: mov    esi,0x3
-    0x2caab87: mov    rdi,rbx
-    0x2caab8a: call   1f263c0 <lua_isnil(lua_State*, int)@plt>
-    0x2caab8f: test   eax,eax
-    0x2caab91: je     2caaba3
-    0x2caab93: mov    rax,QWORD PTR [r14]
-    0x2caab96: mov    rdi,r14
-    0x2caab99: mov    esi,ebp
-    0x2caab9b: call   QWORD PTR [rax+0x148]
-    0x2caaba1: jmp    2caabe9
-    0x2caaba3: mov    rax,QWORD PTR [r14]
-    0x2caaba6: xor    edx,edx
-    0x2caaba8: xor    ecx,ecx
-    0x2caabaa: mov    rdi,r14
-    0x2caabad: mov    esi,ebp
-    0x2caabaf: call   QWORD PTR [rax+0x150]
-    0x2caabb5: mov    r15,rax
-    0x2caabb8: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2caabbd: mov    rbp,rax
-    0x2caabc0: mov    rax,QWORD PTR [rbp+0x0]
-    0x2caabc4: mov    r12,QWORD PTR [rax+0xb8]
-    0x2caabcb: mov    rax,QWORD PTR [r14]
-    0x2caabce: mov    rdi,r14
-    0x2caabd1: call   QWORD PTR [rax+0x20]
-    0x2caabd4: mov    r8d,0x3
-    0x2caabda: mov    rdi,rbp
-    0x2caabdd: mov    rsi,rbx
-    0x2caabe0: mov    rdx,r15
-    0x2caabe3: mov    rcx,rax
-    0x2caabe6: call   r12
-    0x2caabe9: xor    eax,eax
-    0x2caabeb: pop    rbx
-    0x2caabec: pop    r12
-    0x2caabee: pop    r14
-    0x2caabf0: pop    r15
-    0x2caabf2: pop    rbp
-    0x2caabf3: ret
-    */
-    auto& parameters = GetInstance(L, 1)->EditParameters();
+    auto* item = GetInstance(L, 1);
+    if (!item) return 0;
+    auto& parameters = item->EditParameters();
     if (lua_gettop(L) < 3) return 0;
     const unsigned key = Utility::GetNumberOrHash(L, 2);
-    if (key) {
-        if (lua_type(L, 3) == detail::nil) parameters.erase(key);
-        else parameters[key] = dealParameter(L, 3);
-    }
+    if (!key) return 0;
+    if (lua_type(L, 3) == detail::nil) parameters.RemoveVariant(key);
+    else Utility::ToVariantValue(L, 3, parameters.CreateVariant(key), &item->context.parameter_manager);
     return 0;
 }
 

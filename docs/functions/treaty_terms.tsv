@@ -29,7 +29,7 @@ rva	implementation	test	status	limits
 0x2c6bd30	c6::deals::Agreements::IsMutuallyExclusiveWith	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Peace excluded
 0x2c6bd80	c6::deals::Agreements::Read	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Proposal-only base reader, legacy subtype tail
 0x2c6bdc0	c6::deals::Agreements::Write	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Base writer and version two
-0x2c6bde0	c6::deals::Agreements::ReadParameters	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Integer variant map, resolves research value
+0x2c6bde0	c6::deals::Agreements::ReadParameters	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Typed variant map, resolves research value
 0x2c6be80	c6::deals::Agreements::WriteParameters	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Writes technology hash into a map copy
 0x2c6bf10	c6::deals::Agreements::SetAgreementType	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Updates subtype
 0x2c6bf20	c6::deals::Agreements::Assign	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Same-class base assignment

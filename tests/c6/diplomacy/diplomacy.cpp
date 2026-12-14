@@ -424,7 +424,7 @@ void TestDeals() {
     Instance proposal{ctx, 0, 1};
     proposal.gift = true;
     auto& gold = proposal.Append<Gold>(0, 1, 0, 4);
-    gold.parameters[99] = {0xdeadbeef, 3};
+    gold.parameters[99] = {3, 0xdeadbeef};
     proposal.Append<Resources>(1, 0, 3, 1, 2).parent_id = gold.id;
     Instance copied{ctx, 1, 0};
     AssignDeal(copied, proposal);

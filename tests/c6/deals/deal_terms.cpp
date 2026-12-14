@@ -63,8 +63,8 @@ void Factory() {
           copy.items[0]->GetParentType() == 0, "all registered terms copied to new owner");
     for (const auto& item : copy.items)
         Check(item->deal == &copy && item.get() != offer.GetItemByID(item->id), "independent terms");
-    Check(copy.items[0]->GetValueType() == Parameter{UINT32_MAX} &&
-          copy.items[3]->GetValueType() == Parameter{UINT32_MAX, 3}, "typed value and missing key");
+    Check(copy.items[0]->GetValueType() == Parameter{2, UINT32_MAX} &&
+          copy.items[3]->GetValueType() == Parameter{3, UINT32_MAX}, "typed value and missing key");
 }
 
 void TestFavor() {
@@ -582,7 +582,7 @@ void TestTradeStream() {
     place.Read(stream);
     returned.Read(stream);
     art.Read(stream);
-    Check(coins.amount == 6 && place.GetCityID() == 0x90000001 && place.GetValueType().tag == 3 &&
+    Check(coins.amount == 6 && place.GetCityID() == 0x90000001 && place.GetValueType().type == 3 &&
           returned.GetCapturedSpyIndex() == 0 && art.GetGreatWorkIndex() == 3 &&
           stream.peek() == std::char_traits<char>::eof(), "class tails and value parameter kinds");
     std::ostringstream out;

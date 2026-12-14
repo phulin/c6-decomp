@@ -124,7 +124,7 @@ bool Treaties::IsDealItemValid(Int actor, const Item& item) const {
     };
     Id war = allowed(0xd75800ed) ? 0xd75800ed : 0x73b8c966;
     if (auto it = item.parameters.find(Agreements::war_type_key); it != item.parameters.end())
-        war = it->second.bits;
+        war = it->second.AsUnsigned();
     if (!context.Valid(target) || !context.Alive(target) || !context.players.at(target).major)
         return false;
     if (!joint && !context.AtWar(other, target)) return false;
@@ -287,7 +287,7 @@ void Agreements::SetAgreementType(Id action) { subtype = action; }
 
 Id Agreements::Value() const {
     const auto it = parameters.find(value_key);
-    return it != parameters.end() ? it->second.bits : UINT32_MAX;
+    return it != parameters.end() ? it->second.AsUnsigned() : UINT32_MAX;
 }
 
 Treaties& Agreements::State() const {
@@ -333,9 +333,9 @@ bool Agreements::ValidateAssociated(Item& other) const {
     auto& reverse = dynamic_cast<Agreements&>(other);
     reverse.from = to;
     reverse.to = from;
-    reverse.parameters = parameters;
+    reverse.parameters.Copy(parameters);
     reverse.SetAgreementType(GetAgreementType());
-    if (!parameters.contains(value_key)) reverse.parameters[value_key] = {UINT32_MAX};
+    if (!parameters.contains(value_key)) reverse.parameters[value_key] = {2, UINT32_MAX};
     reverse.duration = duration;
     reverse.locked = locked;
     return true;
@@ -392,15 +392,15 @@ const Agreements* Agreements::Find(const Manager& manager, Int a, Int b, Id acti
 // Linux XP2 RVA 0x2c6bde0
 void Agreements::ReadParameters(std::istream& in) {
     Item::ReadParameters(in);
-    if (GetAgreementType() == research) parameters[value_key] = {Id(State().TechIndex(Value()))};
+    if (GetAgreementType() == research) parameters[value_key] = {2, Id(State().TechIndex(Value()))};
 }
 
 // Linux XP2 RVA 0x2c6be80
 void Agreements::WriteParameters(std::ostream& out) const {
     if (GetAgreementType() != research) return Item::WriteParameters(out);
     Agreements copy{context};
-    copy.parameters = parameters;
-    copy.parameters[value_key] = {State().TechHash(Value())};
+    copy.parameters.Copy(parameters);
+    copy.parameters[value_key] = {2, State().TechHash(Value())};
     copy.Item::WriteParameters(out);
 }
 
@@ -495,7 +495,7 @@ void Agreements::Enact(Id deal_id) {
             State().relations.SetJointWarTarget(to, from, target, context.turn);
         }
         const auto it = parameters.find(war_type_key);
-        const Id war = it != parameters.end() ? it->second.bits :
+        const Id war = it != parameters.end() ? it->second.AsUnsigned() :
                        action == joint_war ? 0x1d3fe969 : 0x4396d725;
         State().send_war_action(from, target, war, true);
         if (action == joint_war) State().send_war_action(to, target, war, true);
@@ -570,7 +570,7 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
         return item;
     };
     const auto eligible = [&](Agreements& trial, Id value) {
-        trial.SetValueType({value, 3});
+        trial.SetValueType({3, value});
         return treaties.IsDealItemValid(from, trial);
     };
 
@@ -609,20 +609,20 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
         for (Id index = 0; index < hashes.size(); ++index) {
             if (!eligible(trial, index)) continue;
             auto item = candidate(subtype);
-            item->SetValueType({hashes[index], 3});
+            item->SetValueType({3, hashes[index]});
             out.push_back(std::move(item));
         }
         return;
     }
     for (Int target : actor.alive_majors) {
         if (target == from || target == to) continue;
-        trial.SetValueType({Id(target), 3});
+        trial.SetValueType({3, Id(target)});
         for (Id war : treaties.wars) {
-            trial.EditParameters()[war_type_key] = {war, 3};
+            trial.EditParameters()[war_type_key] = {3, war};
             if (!treaties.IsDealItemValid(from, trial)) continue;
             auto item = candidate(subtype);
-            item->SetValueType({Id(target), 3});
-            item->EditParameters()[war_type_key] = {war, 3};
+            item->SetValueType({3, Id(target)});
+            item->EditParameters()[war_type_key] = {3, war};
             out.push_back(std::move(item));
         }
     }
@@ -634,7 +634,7 @@ void Agreements::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     row.subtype_name = row.action_name(GetSubType());
     row.WriteText("SubTypeName", row.subtype_name);
     const auto value = GetValueType();
-    row.SetForType(Id(plot_yield::Property{value.tag, value.bits}.AsInt()));
+    row.SetForType(Id(value.AsInt()));
 
     char buffer[512]{};
     const auto read = [&](const auto& resolve) -> PossibleTable::Text {
@@ -647,7 +647,7 @@ void Agreements::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     row.display_name = read(row.value_name_id);
     row.WriteText("ForTypeDisplayName", row.display_name);
     const auto& values = GetParameters();
-    row.parameters = values;
+    row.parameters.Copy(values);
     row.Write("Parameters", PossibleTable::ParameterTable{values, true});
 }
 

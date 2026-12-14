@@ -96,24 +96,25 @@ int propertyInteger(lua_State* L, int index) {
 // Civ6 Lua::Details::ToVariantValue 0x3bf41c0 and TableToTypedVariantMap
 // 0x3bf4380. Inside tables the switch uses the exact Lua tag, so a string
 // of digits remains a string. At the outer level isnumber runs first.
-void readProperty(lua_State* L, int idx, Data::TypedVariant& value, int depth = 0) {
+void readProperty(lua_State* L, int idx, Data::TypedVariant& value, Definition::PropertyManager* manager, int depth) {
     const int type = lua_type(L, idx);
     if (type == detail::table) {
         if (depth >= 256 || !lua_checkstack(L, 6)) luaL_error(L, "Property table too deep.");
         value.Clear();
         value.type = 10;
+        value.flags = 0x05000000; // Civ6 0x395e680, owned TypedVariantMap.
         value.entries = std::make_shared<Data::TypedVariantMap>();
-        auto& names = ScriptMapBindings::Get(L).propertyNames;
+        if (!manager) manager = &ScriptMapBindings::Get(L).propertyNames;
         lua_pushnil(L);
         while (lua_next(L, idx)) {
             const auto key = lua_type(L, -2) == 4
-                ? names.RegisterKey(lua_tolstring(L, -2, nullptr))
+                ? manager->RegisterKey(lua_tolstring(L, -2, nullptr))
                 : static_cast<Data::VariantKey>(propertyInteger(L, -2));
             const int tag = lua_type(L, -1);
             if (tag == 4)
                 value.entries->SetVariant(key, lua_tolstring(L, -1, nullptr));
             else if (tag == 1 || tag == 3 || tag == detail::table)
-                readProperty(L, lua_gettop(L), (*value.entries)[key], depth + 1);
+                readProperty(L, lua_gettop(L), (*value.entries)[key], manager, depth + 1);
             lua_settop(L, -2);
         }
     } else if (type == 1) {
@@ -174,8 +175,12 @@ void pushArray(lua_State* L, const Data::TypedVariant& value) {
 
 } // namespace
 
+void ToVariantValue(lua_State* L, int index, Data::TypedVariant& value, Definition::PropertyManager* manager) {
+    if (lua_gettop(L) >= index) readProperty(L, index, value, manager, 0);
+}
+
 // Civ6 Lua::Details::PushDataVariantValue 0x3bf3870, scalar and map subset.
-int PushProperty(lua_State* L, const Data::TypedVariant* value) {
+int PushProperty(lua_State* L, const Data::TypedVariant* value, const Definition::PropertyManager* manager) {
     if (!value) return 0;
     if (value->IsArray()) {
         pushArray(L, *value);
@@ -188,7 +193,7 @@ int PushProperty(lua_State* L, const Data::TypedVariant* value) {
     case dvt_UInt32: Push(L, static_cast<std::int32_t>(value->bits)); break;
     case dvt_Float: Push(L, float(*value)); break;
     case dvt_TypedVariantMap:
-        if (value->entries) PushProperties(L, *value->entries);
+        if (value->entries) PushProperties(L, *value->entries, manager);
         break;
     default: Push(L, 0); break;
     }
@@ -196,9 +201,10 @@ int PushProperty(lua_State* L, const Data::TypedVariant* value) {
 }
 
 // Civ6 Lua::Details::PushDataVariantMap 0x3bf3df0 and entry writer 0x3bf3fd0.
-void PushProperties(lua_State* L, const Data::TypedVariantMap& properties) {
+void PushProperties(lua_State* L, const Data::TypedVariantMap& properties, const Definition::PropertyManager* manager) {
     if (!lua_checkstack(L, 6)) luaL_error(L, "Property table too deep.");
-    const auto& names = ScriptMapBindings::Get(L).propertyNames.names;
+    if (!manager) manager = &ScriptMapBindings::Get(L).propertyNames;
+    const auto& names = manager->names;
     lua_createtable(L, 0, properties.GetSize());
     for (const auto& [key, value] : properties) {
         if (key == 0x22ce766e) continue; // reserved vector entry
@@ -208,7 +214,7 @@ void PushProperties(lua_State* L, const Data::TypedVariantMap& properties) {
         if (value.GetType() == Data::VariantValueType::dvt_TypedVariantMap && !value.entries)
             lua_pushnil(L);
         else
-            PushProperty(L, &value);
+            PushProperty(L, &value, manager);
         lua_rawset(L, -3);
     }
 }
@@ -242,7 +248,7 @@ PropertyResult SetProperty(lua_State* L, int idx, PropertyMap& properties, unsig
     if (out) *out = key;
     if (lua_type(L, idx + 1) <= detail::nil)
         return properties.RemoveVariant(key) ? PropertyResult::Removed : PropertyResult::Success;
-    readProperty(L, idx + 1, properties.CreateVariant(key));
+    ToVariantValue(L, idx + 1, properties.CreateVariant(key));
     return PropertyResult::Updated;
 }
 

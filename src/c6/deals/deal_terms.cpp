@@ -118,11 +118,11 @@ Id Captive::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2c6dbf0
 void Captive::SetCapturedSpyIndex(Int name) {
-    parameters[value_key] = {Id(name)};
+    parameters[value_key] = {2, Id(name)};
 }
 
 // Linux XP2 RVA 0x2c6e490
-Int Captive::GetCapturedSpyIndex() const { return Int(GetValueType().bits); }
+Int Captive::GetCapturedSpyIndex() const { return GetValueType().AsInt(); }
 
 // Linux XP2 RVA 0x2c6df50
 Captive& Captive::Assign(const Item& source) {
@@ -248,11 +248,11 @@ Id GreatWork::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2c710b0
 void GreatWork::SetGreatWorkIndex(Int work) {
-    parameters[value_key] = {Id(work)};
+    parameters[value_key] = {2, Id(work)};
 }
 
 // Linux XP2 RVA 0x2c71c60
-Int GreatWork::GetGreatWorkIndex() const { return Int(GetValueType().bits); }
+Int GreatWork::GetGreatWorkIndex() const { return GetValueType().AsInt(); }
 
 // Linux XP2 RVA 0x2c716b0
 GreatWork& GreatWork::Assign(const Item& source) {
@@ -278,7 +278,7 @@ Int GreatWork::IsValid(const Instance* proposal) const {
     if (proposal) {
         for (const auto& item : proposal->items) {
             if (item->GetType() != type || item->IsEquivalent(*this)) continue;
-            (item->to == to ? incoming : outgoing).push_back(Int(item->GetValueType().bits));
+            (item->to == to ? incoming : outgoing).push_back(item->GetValueType().AsInt());
         }
     }
     if (HasSlotsForGreatWorks(Require(context.players.at(to).culture), incoming, outgoing, work))
@@ -338,10 +338,10 @@ std::unique_ptr<Cities> Cities::Create(Context& context) {
 Id Cities::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2c6e560
-void Cities::SetCityID(Id city) { parameters[value_key] = {city, 3}; }
+void Cities::SetCityID(Id city) { parameters[value_key] = {3, city}; }
 
 // Linux XP2 RVA 0x2c6fe40
-Id Cities::GetCityID() const { return GetValueType().bits; }
+Id Cities::GetCityID() const { return GetValueType().AsUnsigned(); }
 
 // Linux XP2 RVA 0x2c6f660
 WorkerCityID Cities::GetCityComponentID() const {

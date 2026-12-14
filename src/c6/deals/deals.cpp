@@ -101,7 +101,7 @@ Item* Instance::EditItemByType(Int from, Int to, Id type, Id subtype) {
 Item* Instance::EditItemByValue(Int from, Int to, Id type, Id subtype, Id value) {
     for (auto& term : items)
         if (term->GetType() == type && Matches(*term, from, to, subtype) &&
-            term->GetValueType().bits == value) return term.get();
+            term->GetValueType().AsUnsigned() == value) return term.get();
     return nullptr;
 }
 
@@ -109,7 +109,7 @@ Item* Instance::EditItemByValue(Int from, Int to, Id type, Id subtype, Id value)
 const Item* Instance::FindItemByValue(Int from, Int to, Id type, Id subtype, Id value) const {
     for (const auto& term : GetItems())
         if (term->GetType() == type && Matches(*term, from, to, subtype) &&
-            term->GetValueType().bits == value) return term.get();
+            term->GetValueType().AsUnsigned() == value) return term.get();
     return nullptr;
 }
 
@@ -117,7 +117,7 @@ const Item* Instance::FindItemByValue(Int from, Int to, Id type, Id subtype, Id 
 const Item* Instance::FindEnactedItemByValue(Int from, Int to, Id type, Id subtype, Id value) const {
     for (const auto& term : GetItems())
         if (term->GetType() == type && term->IsEnacted() && !term->IsExpired() &&
-            Matches(*term, from, to, subtype) && term->GetValueType().bits == value) return term.get();
+            Matches(*term, from, to, subtype) && term->GetValueType().AsUnsigned() == value) return term.get();
     return nullptr;
 }
 
@@ -126,7 +126,7 @@ void Instance::ClearItemsByValue(Int from, Int to, Id type, Id subtype, Id value
     for (std::size_t i = 0; i < items.size();) {
         const auto& term = *items[i];
         if ((type == any_type || term.GetType() == type) && Matches(term, from, to, subtype) &&
-            term.GetValueType().bits == value) i = RemoveItem(i);
+            term.GetValueType().AsUnsigned() == value) i = RemoveItem(i);
         else ++i;
     }
 }
@@ -336,7 +336,7 @@ Int Item::GetMinAmount() const { return 0; }
 void Item::SetAmount(Int) {}
 
 // Linux XP2 RVA 0x2c724f0
-void Item::SetValueType(const Parameter& value) { parameters[value_key] = value; }
+void Item::SetValueType(const Parameter& value) { parameters.SetVariant(value_key, value); }
 
 // Linux XP2 RVA 0x2c72510
 Id Item::GetValueCategory() const { return 0; }
@@ -402,7 +402,7 @@ Id Cities::TranslateValueType(Id, Id value) { return value; }
 
 // Linux XP2 RVA 0x2c6f7c0
 void Cities::SetValueType(const Parameter& value) {
-    parameters[value_key] = {TranslateValueType(GetSubType(), value.bits), 3};
+    parameters.SetVariant(value_key, TranslateValueType(GetSubType(), value.AsUnsigned()));
 }
 
 // Linux XP2 RVA 0x2c6f6f0
@@ -413,7 +413,7 @@ Id GreatWork::TranslateValueType(Id, Id value) { return value; }
 
 // Linux XP2 RVA 0x2c71b00
 void GreatWork::SetValueType(const Parameter& value) {
-    parameters[value_key] = {TranslateValueType(GetSubType(), value.bits), 2};
+    parameters.SetVariant(value_key, Int(TranslateValueType(GetSubType(), value.AsInt())));
 }
 
 // Linux XP2 RVA 0x2c71730
@@ -424,7 +424,7 @@ Id Captive::TranslateValueType(Id, Id value) { return value; }
 
 // Linux XP2 RVA 0x2c6e350
 void Captive::SetValueType(const Parameter& value) {
-    parameters[value_key] = {TranslateValueType(GetSubType(), value.bits), 2};
+    parameters.SetVariant(value_key, Int(TranslateValueType(GetSubType(), value.AsInt())));
 }
 
 // Linux XP2 RVA 0x2c6dfd0
@@ -438,7 +438,7 @@ Int Resources::TranslateValueType(const plot_yield::Definitions& defs, Id, Id va
 // Linux XP2 RVA 0x2c73730
 void Resources::SetValueType(const Parameter& value) {
     if (!context.definitions) throw std::logic_error("missing deal resource definitions");
-    resource = TranslateValueType(*context.definitions, GetSubType(), value.bits);
+    resource = TranslateValueType(*context.definitions, GetSubType(), value.AsInt());
 }
 
 // Linux XP2 RVA 0x2c73860
@@ -500,9 +500,9 @@ void Player::EndImportResource(Int resource, Int amount) {
 
 // Linux XP2 RVA 0x2c72460
 Parameter Item::GetValueType() const {
-    if (const auto* resource = dynamic_cast<const Resources*>(this)) return {Id(resource->resource)};
+    if (const auto* resource = dynamic_cast<const Resources*>(this)) return {2, Id(resource->resource)};
     const auto it = parameters.find(value_key);
-    return it == parameters.end() ? Parameter{UINT32_MAX} : it->second;
+    return it == parameters.end() ? Parameter{2, UINT32_MAX} : it->second;
 }
 
 // Linux XP2 RVA 0x2c71ee0
@@ -760,7 +760,7 @@ Item& Item::Assign(const Item& source) {
     to_renewed = source.to_renewed;
     locked = source.locked;
     unacceptable = source.unacceptable;
-    parameters = source.parameters;
+    parameters.Copy(source.parameters);
     return *this;
 }
 
@@ -897,7 +897,7 @@ Int Instance::GetItemCount(Int from, Int to, Id type, Id value) const {
         if (type != any_type && item->GetType() != type) continue;
         if ((item->from != from || item->to != to) &&
             (!item->IsBidirectional() || item->GetOtherPlayer(from) != to)) continue;
-        if (value != UINT32_MAX && item->GetValueType().bits != value) continue;
+        if (value != UINT32_MAX && item->GetValueType().AsUnsigned() != value) continue;
         count = Add(count, 1);
     }
     return count;
@@ -1014,12 +1014,12 @@ void Manager::Initialize() {
     // Native unsigned hash table after insertion and rehashing to eleven buckets.
     candidate_order_ = {Agreements::type, Favor::type, Captive::type, Cities::type,
                         Gold::type, GreatWork::type, Resources::type};
-    parameters_[Item::value_key] = "Value";
-    parameters_[Agreements::war_type_key] = "WarType";
+    context_.parameter_manager.RegisterKey("Value");
+    context_.parameter_manager.RegisterKey("WarType");
 }
 
 // Linux XP2 RVA 0x2c73ed0
-const Manager::ParameterManager& Manager::GetParameterManager() const { return parameters_; }
+const Manager::ParameterManager& Manager::GetParameterManager() const { return context_.parameter_manager; }
 
 // Linux XP2 RVA 0x2c73ee0
 Id Manager::GetItemValueType(const Context& context, Id type, Id subtype, Id value) {
@@ -1455,10 +1455,10 @@ void Gold::CreatePossible(const Manager& manager, const Instance*, Int from, Int
 }
 
 // Linux XP2 RVA 0x2c72be0
-void Resources::SetResource(Int index) { SetValueType({Id(index)}); }
+void Resources::SetResource(Int index) { SetValueType({2, Id(index)}); }
 
 // Linux XP2 RVA 0x2c739f0
-Int Resources::GetResource() const { return Int(GetValueType().bits); }
+Int Resources::GetResource() const { return GetValueType().AsInt(); }
 
 // Linux XP2 RVA 0x2c73480
 void Resources::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {

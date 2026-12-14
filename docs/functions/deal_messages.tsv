@@ -10,8 +10,8 @@ rva	implementation	test	status	limits
 0x2c70940	c6::deals::Gold::Write	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Uses base writer and version one tail
 0x2c72030	c6::deals::Item::Read	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Trusted payload, scalar parameters. Stamp installed after complete base payload
 0x2c72150	c6::deals::Item::Write	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Includes independent stored type and renewal flags
-0x2c72220	c6::deals::Item::ReadParameters	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Host typed map adapter for signed and unsigned 32-bit scalars
-0x2c72250	c6::deals::Item::WriteParameters	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Host typed map adapter for signed and unsigned 32-bit scalars
+0x2c72220	c6::deals::Item::ReadParameters	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Civ6 0x395ef70, 0x395eff0 and 0x3967da0. Shared property stream supports Lua scalars and nested maps with its 64-level depth and 16 MiB buffer limits.
+0x2c72250	c6::deals::Item::WriteParameters	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Civ6 0x395ef70, 0x395eff0 and 0x3967da0. Shared property stream supports Lua scalars and nested maps with its 64-level depth and 16 MiB buffer limits.
 0x2c729a0	c6::deal_messages::ReadItemType	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Preserves all bits
 0x2c729c0	c6::deal_messages::WriteItemType	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Stored type, separate from class hash
 0x2c73270	c6::deals::Resources::Read	tests/c6/deal_messages/deal_messages.cpp TestTermStream	implemented	Uses base reader, version one extra hash
