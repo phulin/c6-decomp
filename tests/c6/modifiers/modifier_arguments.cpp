@@ -1,6 +1,45 @@
 #include "c6/modifiers/modifier_arguments.hpp"
 #include "c6/movement/movement.hpp"
 
+#include "GameCore/Definition/belief.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/civilization.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/difficulty.hpp"
+#include "GameCore/Definition/diplomatic_action.hpp"
+#include "GameCore/Definition/diplomatic_visibility_source.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/emergency_alliance.hpp"
+#include "GameCore/Definition/era.hpp"
+#include "GameCore/Definition/government_slot.hpp"
+#include "GameCore/Definition/governor_promotion.hpp"
+#include "GameCore/Definition/great_person_class.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definition/great_work_object_type.hpp"
+#include "GameCore/Definition/happiness.hpp"
+#include "GameCore/Definition/improvement.hpp"
+#include "GameCore/Definition/leader.hpp"
+#include "GameCore/Definition/minor_civ_bonus.hpp"
+#include "GameCore/Definition/policy.hpp"
+#include "GameCore/Definition/random_event.hpp"
+#include "GameCore/Definition/realism_setting.hpp"
+#include "GameCore/Definition/religion.hpp"
+#include "GameCore/Definition/terrain_class.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definition/unit_ability.hpp"
+#include "GameCore/Definition/unit_promotion.hpp"
+#include "GameCore/Definition/unit_promotion_class.hpp"
+#include "GameCore/Definition/victory.hpp"
+#include "GameCore/Definition/yield.hpp"
+#include "c6/builder/builder_operations.hpp"
+#include "c6/congress/congress.hpp"
+#include "c6/governors/governors.hpp"
+#include "c6/growth.hpp"
+#include "c6/influence/influence.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
+#include "c6/research/research.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+
 #include <iostream>
 #include <stdexcept>
 
@@ -75,6 +114,145 @@ void unit_index() {
     values.front().value = "UNIT_TRADER";
     check(args.GetDefinitionIndex("UnitType", units, -1) == 3 &&
           args.GetDefinitionIndex("UnitType", {}, 5) == 5, "first matching collection index or caller fallback");
+}
+
+using GameCore::Definition::DefinitionCollectionWithTypeIndex;
+
+template<class T, class Index>
+void index_lookup(std::string T::*name, Index T::*index) {
+    DefinitionCollectionWithTypeIndex<T> rows;
+    ModifierArguments values{{"Key", "TYPE"}, {"Key", "OTHER"}};
+    ArgumentProcessor args(values, {});
+    constexpr std::uint32_t fallback = 0xf1234567u;
+    check(args.GetDefinitionIndex("Key", rows, fallback) == fallback, "empty definitions");
+    for (auto id : {13, 8, 2}) {
+        auto row = std::make_unique<T>();
+        row.get()->*name = id == 13 ? "OTHER" : "TYPE";
+        row.get()->*index = id;
+        rows.push_back(std::move(row));
+    }
+    check(args.GetDefinitionIndex("Missing", rows, fallback) == fallback, "missing argument");
+    check(args.GetDefinitionIndex("Key", rows, fallback) == 8, "first stored index in collection order");
+    for (const std::string value : {"type", " TYPE", "TYP", "TYPE "}) {
+        values.front().value = value;
+        check(args.GetDefinitionIndex("Key", rows, fallback) == fallback, "exact scalar name");
+    }
+    values.front().value.assign("TYPE\0x", 6);
+    check(args.GetDefinitionIndex("Key", rows, fallback) == fallback, "argument retains embedded NUL");
+}
+
+template<class T>
+void hash_lookup(std::string T::*name, std::uint32_t T::*hash) {
+    DefinitionCollectionWithTypeIndex<T> rows;
+    ModifierArguments values{{"Key", "TYPE"}};
+    ArgumentProcessor args(values, {});
+    constexpr std::uint64_t fallback = 0xabcdef0112345678ull;
+    check(args.GetDefinitionHash("Key", rows, fallback) == fallback, "64-bit empty fallback");
+    for (auto id : {3u, 0xf1234567u, 7u}) {
+        auto row = std::make_unique<T>();
+        row.get()->*name = id == 3 ? "OTHER" : "TYPE";
+        row.get()->*hash = id;
+        rows.push_back(std::move(row));
+    }
+    check(args.GetDefinitionHash("Key", rows, fallback) == 0xf1234567ull, "first stored hash zero extended");
+    values.front().value = "type";
+    check(args.GetDefinitionHash("Key", rows, fallback) == fallback &&
+          args.GetDefinitionHash("Missing", rows, fallback) == fallback, "64-bit fallback for failed lookups");
+}
+
+template<class T>
+void index_list(std::string T::*name, std::uint32_t T::*index) {
+    DefinitionCollectionWithTypeIndex<T> rows;
+    ModifierArguments values{{"Key", " Y ,,,X,missing,y, Y,X "}};
+    ArgumentProcessor args(values, {});
+    ArgumentProcessor::ArgumentIndexList result;
+    result.fill(77);
+    check(args.GetDefinitionIndices("Key", rows, result) == result.begin(), "no rows");
+    for (auto id : {5u, 0xffffffffu, 2u}) {
+        auto row = std::make_unique<T>();
+        row.get()->*name = id == 0xffffffffu ? "Y" : "X";
+        row.get()->*index = id;
+        rows.push_back(std::move(row));
+    }
+    auto expected = result;
+    const std::array prefix{0xffffffffu, 5u, 2u, 0xffffffffu, 5u, 2u};
+    std::copy(prefix.begin(), prefix.end(), expected.begin());
+    check(args.GetDefinitionIndices("Key", rows, result) == result.begin() + 6 && result == expected,
+          "all matches in token then collection order, untouched tail");
+    check(args.GetDefinitionIndices("Absent", rows, result) == result.begin() && result == expected,
+          "missing list leaves output alone");
+    values.front().value.clear();
+    for (int i = 0; i < 32; ++i) values.front().value += "Y,";
+    values.front().value += "X";
+    expected.fill(0xffffffffu);
+    check(args.GetDefinitionIndices("Key", rows, result) == result.end() && result == expected,
+          "exactly 32 matches");
+    values.front().value.insert(0, "X,");
+    check(args.GetDefinitionIndices("Key", rows, result) == result.end() && result.front() == 5 &&
+          result[1] == 2 && result.back() == 0xffffffffu, "bound duplicate expansion");
+}
+
+void type_names() {
+    GameCore::Definition::Governor governor{};
+    GameCore::Definition::GreatPersonIndividual person{};
+    GameCore::Definition::RealismSetting realism{};
+    governor.governor_type = "GOVERNOR";
+    person.m_GreatPersonIndividualType = "PERSON";
+    realism.m_RealismSettingType = "REALISM";
+    check(governor.GetTypeName() == governor.governor_type.c_str() &&
+          person.GetTypeName() == person.m_GreatPersonIndividualType.c_str() &&
+          realism.GetTypeName() == realism.m_RealismSettingType.c_str(), "borrowed definition names");
+}
+
+void definition_lookups() {
+    using namespace GameCore::Definition;
+    index_lookup(&Belief::m_BeliefType, &Belief::m_CollectionIndex);
+    index_lookup(&Civilization::m_CivilizationType, &Civilization::m_CollectionIndex);
+    index_lookup(&Difficulty::m_DifficultyType, &Difficulty::m_CollectionIndex);
+    index_lookup(&DiplomaticAction::m_DiplomaticActionType, &DiplomaticAction::m_CollectionIndex);
+    index_lookup(&DiplomaticVisibilitySource::m_VisibilitySourceType, &DiplomaticVisibilitySource::m_CollectionIndex);
+    index_lookup(&District::m_DistrictType, &District::m_CollectionIndex);
+    index_lookup(&Era::m_EraType, &Era::m_CollectionIndex);
+    index_lookup(&Government::type, &Government::collection_index);
+    index_lookup(&GovernmentSlot::m_GovernmentSlotType, &GovernmentSlot::m_CollectionIndex);
+    index_lookup(&Governor::governor_type, &Governor::collection_index);
+    index_lookup(&GovernorPromotion::m_GovernorPromotionType, &GovernorPromotion::m_CollectionIndex);
+    index_lookup(&GreatPersonClass::m_GreatPersonClassType, &GreatPersonClass::m_CollectionIndex);
+    index_lookup(&GreatPersonIndividual::m_GreatPersonIndividualType, &GreatPersonIndividual::m_CollectionIndex);
+    index_lookup(&GreatWorkObjectType::m_GreatWorkObjectType, &GreatWorkObjectType::m_CollectionIndex);
+    index_lookup(&Happiness::m_HappinessType, &Happiness::m_CollectionIndex);
+    index_lookup(&Leader::m_LeaderType, &Leader::m_CollectionIndex);
+    index_lookup(&MinorCivBonus::m_MinorCivBonusType, &MinorCivBonus::m_CollectionIndex);
+    index_lookup(&Policy::m_PolicyType, &Policy::m_CollectionIndex);
+    index_lookup(&Project::type, &Project::collection_index);
+    index_lookup(&RandomEvent::m_RandomEventType, &RandomEvent::m_CollectionIndex);
+    index_lookup(&Religion::m_ReligionType, &Religion::m_CollectionIndex);
+    index_lookup(&Resolution::type, &Resolution::id);
+    index_lookup(&Route::type, &Route::collection_index);
+    index_lookup(&Technology::type_name, &Technology::collection_index);
+    index_lookup(&Terrain::name, &Terrain::collection_index);
+    index_lookup(&UnitAbility::m_UnitAbilityType, &UnitAbility::m_CollectionIndex);
+    index_lookup(&UnitOperation::operation_type, &UnitOperation::index);
+    index_lookup(&UnitPromotion::m_UnitPromotionType, &UnitPromotion::m_CollectionIndex);
+    index_lookup(&UnitPromotionClass::m_PromotionClassType, &UnitPromotionClass::m_CollectionIndex);
+
+    index_list(&Building::m_BuildingType, &Building::m_CollectionIndex);
+    index_list(&DiplomaticAction::m_DiplomaticActionType, &DiplomaticAction::m_CollectionIndex);
+    index_list(&District::m_DistrictType, &District::m_CollectionIndex);
+    index_list(&GovernmentSlot::m_GovernmentSlotType, &GovernmentSlot::m_CollectionIndex);
+    index_list(&Improvement::m_ImprovementType, &Improvement::m_CollectionIndex);
+    index_list(&Resource::name, &Resource::collection_index);
+    index_list(&Unit::m_UnitType, &Unit::m_CollectionIndex);
+    index_list(&UnitPromotion::m_UnitPromotionType, &UnitPromotion::m_CollectionIndex);
+    index_list(&Yield::m_YieldType, &Yield::m_CollectionIndex);
+
+    hash_lookup(&Civilization::m_CivilizationType, &Civilization::m_CivilizationTypeHash);
+    hash_lookup(&EmergencyAlliance::m_EmergencyType, &EmergencyAlliance::m_EmergencyTypeHash);
+    hash_lookup(&Leader::m_LeaderType, &Leader::m_LeaderTypeHash);
+    hash_lookup(&RealismSetting::m_RealismSettingType, &RealismSetting::m_RealismSettingTypeHash);
+    hash_lookup(&TerrainClass::m_TerrainClassType, &TerrainClass::m_TerrainClassTypeHash);
+    hash_lookup(&UnitPromotionClass::m_PromotionClassType, &UnitPromotionClass::m_PromotionClassTypeHash);
+    hash_lookup(&Victory::m_VictoryType, &Victory::m_VictoryTypeHash);
 }
 
 void lexical() {
@@ -185,6 +363,8 @@ int main() {
         registered_functions();
         definitions();
         unit_index();
+        type_names();
+        definition_lookups();
         lexical();
         scalars();
         arrays();
@@ -200,50 +380,5 @@ int main() {
 
 // XP2 test 0x20dd310 ArgumentProcessor::~ArgumentProcessor
 // XP2 test 0x20e0c60 ArgumentProcessor::~ArgumentProcessor
-// XP2 test 0x20dd760 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20dda00 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20de040 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20de200 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20de4a0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20de760 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20deff0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20df220 ArgumentProcessor::GetDefinitionIndex
 // XP2 test 0x20df410 ArgumentProcessor::GetDefinitionIndex
 // XP2 test 0x20df860 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20dfa60 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20e09b0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x241f7b0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x241fb30 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x241fca0 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x2420120 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x24205b0 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x2420990 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x2420ac0 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x2421c80 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x2422df0 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x2423fd0 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x2425220 ArgumentProcessor::GetDefinitionHash
-// XP2 test 0x24255e0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x2425740 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x2426380 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x2426630 ArgumentProcessor::GetDefinitionHash
-// XP2 test 0x2426740 ArgumentProcessor::GetDefinitionHash
-// XP2 test 0x2426f40 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x2427160 ArgumentProcessor::GetDefinitionHash
-// XP2 test 0x2427970 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x2428190 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x24299d0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242a170 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242aee0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242b0e0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242b740 ArgumentProcessor::GetDefinitionHash
-// XP2 test 0x242b8e0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242b9d0 ArgumentProcessor::GetDefinitionIndices
-// XP2 test 0x242bc10 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242c090 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242c370 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242c5c0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242c740 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242d0d0 ArgumentProcessor::GetDefinitionHash
-// XP2 test 0x242d4d0 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x242d740 ArgumentProcessor::GetDefinitionHash

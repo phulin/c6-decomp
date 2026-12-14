@@ -1,0 +1,49 @@
+rva	implementation	test	status	limits
+0x20dd760	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (District)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20dda00	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Era)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20de040	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (GreatWorkObjectType)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20de200	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Project)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20de4a0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (GreatPersonClass)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20de760	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (GovernmentSlot)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20deff0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (UnitPromotionClass)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20df220	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Terrain)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20dfa60	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (UnitAbility)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x20e09b0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (UnitOperation)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x241f7b0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (DiplomaticVisibilitySource)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x241fb30	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (Building)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x241fca0	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (District)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x2420120	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Happiness)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x24205b0	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (Yield)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x2420990	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Technology)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x2420ac0	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (DiplomaticAction)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x2421c80	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (Improvement)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x2422df0	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (Unit)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x2423fd0	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (UnitPromotion)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x2425220	c6::modifiers::ArgumentProcessor::GetDefinitionHash (Victory)	tests/c6/modifiers/modifier_arguments.cpp hash_lookup	implemented	Supplied definition collection.
+0x24255e0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Belief)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x2425740	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Difficulty)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x2426380	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Leader)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x2426630	c6::modifiers::ArgumentProcessor::GetDefinitionHash (Civilization)	tests/c6/modifiers/modifier_arguments.cpp hash_lookup	implemented	Supplied definition collection.
+0x2426740	c6::modifiers::ArgumentProcessor::GetDefinitionHash (Leader)	tests/c6/modifiers/modifier_arguments.cpp hash_lookup	implemented	Supplied definition collection.
+0x2426f40	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (Resource)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x2427160	c6::modifiers::ArgumentProcessor::GetDefinitionHash (TerrainClass)	tests/c6/modifiers/modifier_arguments.cpp hash_lookup	implemented	Supplied definition collection.
+0x2427970	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (UnitPromotion)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x2428190	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (DiplomaticAction)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x24299d0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (GovernorPromotion)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242a170	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (GreatPersonIndividual)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242aee0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Religion)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242b0e0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Civilization)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242b740	c6::modifiers::ArgumentProcessor::GetDefinitionHash (RealismSetting)	tests/c6/modifiers/modifier_arguments.cpp hash_lookup	implemented	Supplied definition collection.
+0x242b8e0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Government)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242b9d0	c6::modifiers::ArgumentProcessor::GetDefinitionIndices (GovernmentSlot)	tests/c6/modifiers/modifier_arguments.cpp index_list	implemented	At most 32 output matches.
+0x242bc10	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Governor)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242c090	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Policy)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242c370	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Resolution)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242c5c0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (RandomEvent)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242c740	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (MinorCivBonus)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242d0d0	c6::modifiers::ArgumentProcessor::GetDefinitionHash (UnitPromotionClass)	tests/c6/modifiers/modifier_arguments.cpp hash_lookup	implemented	Supplied definition collection.
+0x242d4d0	c6::modifiers::ArgumentProcessor::GetDefinitionIndex (Route)	tests/c6/modifiers/modifier_arguments.cpp index_lookup	implemented	Supplied definition collection.
+0x242d740	c6::modifiers::ArgumentProcessor::GetDefinitionHash (EmergencyAlliance)	tests/c6/modifiers/modifier_arguments.cpp hash_lookup	implemented	Supplied definition collection.
+0x231c4d0	c6::governors::Definition::GetTypeName	tests/c6/modifiers/modifier_arguments.cpp type_names	implemented	String storage follows the simulator definition.
+0x231dc60	GameCore::Definition::RealismSetting::GetTypeName	tests/c6/modifiers/modifier_arguments.cpp type_names	implemented	String storage follows the simulator definition.
+0x231c730	GameCore::Definition::GreatPersonIndividual::GetTypeName	tests/c6/modifiers/modifier_arguments.cpp type_names	implemented	String storage follows the simulator definition.

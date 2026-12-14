@@ -1171,15 +1171,6 @@ void GreatPersonIndividual::ResolveProperties(Database::IDatabaseQuery1 * pQuery
     ::xp2::unimplemented(0x231c700);
 }
 
-// XP2 pending 0x231c730
-const char * GreatPersonIndividual::GetTypeName() const {
-    /* XP2 assembly
-    0x231c730: add    rdi,0x88
-    0x231c737: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c730);
-}
-
 // XP2 pending 0x2803540
 ::xp2::Type<"GameCore::Optional<int>"> GreatPersonIndividual::GetAreaHighlightRadius() const {
     /* XP2 assembly

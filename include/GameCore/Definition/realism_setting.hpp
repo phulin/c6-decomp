@@ -11,6 +11,7 @@ public:
     // Linux XP2 RVA 0x29aabc0
     [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const { return m_RealismSettingTypeHash; }
 
+    std::string m_RealismSettingType{};
     bool m_ExtraRange{};
 
     // Linux XP2 RVA 0x2dd94c0
@@ -52,8 +53,8 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231dc30
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231dc60
-    const char * GetTypeName() const;
+    // Linux XP2 RVA 0x231dc60
+    [[nodiscard]] const char* GetTypeName() const { return m_RealismSettingType.c_str(); }
     // XP2 declaration 0x295e100
     const char * GetName() const;
 };

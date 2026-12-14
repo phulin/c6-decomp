@@ -53,7 +53,6 @@
 // XP2 test 0x2296380 GreatPersonIndividual::SetGreatWorkCollection
 // XP2 test 0x22d8020 GreatPersonIndividual::SetCollectionIndex
 // XP2 test 0x231c700 GreatPersonIndividual::ResolveProperties
-// XP2 test 0x231c730 GreatPersonIndividual::GetTypeName
 // XP2 test 0x2803540 GreatPersonIndividual::GetAreaHighlightRadius
 // XP2 test 0x29074b0 GreatPersonIndividual::GetGreatPersonClassType
 // XP2 test 0x29d40b0 GreatPersonIndividual::GetBirthNameTextOverride

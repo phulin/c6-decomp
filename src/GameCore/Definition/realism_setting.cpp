@@ -170,15 +170,6 @@ void RealismSetting::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231dc30);
 }
 
-// XP2 pending 0x231dc60
-const char * RealismSetting::GetTypeName() const {
-    /* XP2 assembly
-    0x231dc60: add    rdi,0x30
-    0x231dc64: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231dc60);
-}
-
 // XP2 pending 0x295e100
 const char * RealismSetting::GetName() const {
     /* XP2 assembly

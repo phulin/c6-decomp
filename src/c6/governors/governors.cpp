@@ -1686,15 +1686,6 @@ void Definition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c4a0);
 }
 
-// XP2 pending 0x231c4d0
-const char * Definition::GetTypeName() const {
-    /* XP2 assembly
-    0x231c4d0: add    rdi,0x28
-    0x231c4d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c4d0);
-}
-
 // XP2 pending 0x295d3d0
 const char * Definition::GetName() const {
     /* XP2 assembly

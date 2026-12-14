@@ -927,7 +927,6 @@ int main() {
 // XP2 test 0x2295590 Governor::SetSecretSocietyCollection
 // XP2 test 0x22d4070 Governor::SetCollectionIndex
 // XP2 test 0x231c4a0 Governor::ResolveProperties
-// XP2 test 0x231c4d0 Governor::GetTypeName
 // XP2 test 0x295d3d0 Governor::GetName
 
 // XP2 test 0x21d7130 GovernorCannotAssign::GetTypeHash

@@ -253,8 +253,8 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c700
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c730
-    const char * GetTypeName() const;
+    // Linux XP2 RVA 0x231c730
+    [[nodiscard]] const char* GetTypeName() const { return m_GreatPersonIndividualType.c_str(); }
     // XP2 declaration 0x2803540
     // DWARF: GameCore::Optional<int> GetAreaHighlightRadius() const;
     ::xp2::Type<"GameCore::Optional<int>"> GetAreaHighlightRadius() const;

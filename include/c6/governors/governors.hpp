@@ -462,8 +462,8 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c4a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c4d0
-    const char * GetTypeName() const;
+    // Linux XP2 RVA 0x231c4d0
+    [[nodiscard]] const char* GetTypeName() const { return governor_type.c_str(); }
     // XP2 declaration 0x295d3d0
     const char * GetName() const;
 };
