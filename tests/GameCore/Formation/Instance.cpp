@@ -2231,37 +2231,71 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     f.game.map_instance = nullptr;
 }
 
-// Stock entries from Base tactics.xml and XP2 expansion1_leaders.xml.
-// Collection indexes intentionally differ from AllowedMoves.Value.
-void tacticalRaids() {
-    namespace AI = GameCore::AI;
+struct TacticalScenario {
     Fixture f;
-    f.game.grants = &f.grants;
-    f.game.commands = &f.commands;
-    f.game.allocation = {0};
-    f.config.slots[0].status = 1;
-    f.config.slots[0].level = Initialization::barbarian;
-    f.processor.players[0].valid = f.processor.players[0].active = true;
     CityTransfer::World transfers{f.cities};
     CityTransfer::Player owner{transfers, 0};
     CityTransfer::Roster roster{owner};
-    auto& player = f.game.players[0];
-    player.id = 0;
-    player.game = &f.game;
-    player.player_signals = std::make_unique<GameCore::Player::Signals>();
-    AI::Control::Manager control;
-    player.ai_control = &control;
-    control.owner = &player;
-    control.players = f.game.player_view.storage;
-    control.initialized = true;
-    AI::InfluenceMap influence;
-    player.influence_map = &influence;
-    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    GameCore::Player::Instance& player = f.game.players[0];
+    GameCore::AI::Control::Manager control;
+    GameCore::AI::Targets targets;
+    GameCore::AI::InfluenceMap influence;
     GameCore::Map::Player::Visibility::Manager sight{f.game};
     Harvest::World harvest{f.builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, f.world};
     GameCore::Map::Instance map{f.map, terrain};
-    f.game.map_instance = &map;
+    Actor a;
+    Unit& unit;
+    PlotCoord origin;
+    GameCore::Formation::Instance& group;
+    GameCore::Rules::Players::Shared::Instance rules;
+    std::vector<Movement::Plot> plots;
+    GameCore::AI::Planning::Instance planner;
+
+    Actor addUnit() {
+        f.game.grants = &f.grants;
+        f.game.commands = &f.commands;
+        f.game.allocation = {0};
+        f.config.slots[0].status = 1;
+        f.config.slots[0].level = Initialization::barbarian;
+        f.processor.players[0].valid = f.processor.players[0].active = true;
+        player.id = 0;
+        player.game = &f.game;
+        player.ever_alive = true;
+        player.player_signals = std::make_unique<GameCore::Player::Signals>();
+        player.ai_control = &control;
+        control.owner = &player;
+        control.players = f.game.player_view.storage;
+        control.initialized = true;
+        player.external_targets = &targets;
+        player.influence_map = &influence;
+        influence.bindMap(f.map).resize(f.map.GetPlotCount());
+        f.grants.experience = f.military.experience;
+        return f.add(0);
+    }
+
+    explicit TacticalScenario(int turns)
+        : a(addUnit()), unit(a.unit), origin(unit.GetLocation()), group(a.operations.formation->formation),
+          rules{f.map, group, f.roster.units, 0, 0}, plots(f.map.GetPlotCount()) {
+        control.trackUpgrade(unit);
+        f.game.map_instance = &map;
+        rules.players[0].player = &f.roster;
+        rules.players[0].valid = rules.players[0].alive = true;
+        rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+        for (unsigned i = 0; i < plots.size(); ++i) {
+            plots[i].location = f.map.GetPlotXY(i);
+            plots[i].terrain_cost = 1;
+        }
+        planner.bindPlacement(unit, f.grants, rules, plots);
+        planner.Initialize(&unit, targets, turns);
+        unit.SetAiPlanner(&planner);
+    }
+
+    void tacticalRaids();
+};
+
+void TacticalScenario::tacticalRaids() {
+    namespace AI = GameCore::AI;
     GameCore::Definition::TargetTypeCollection types;
     for (auto name : {"TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_TRADER", "TARGET_ENEMY_IMPROVEMENT", "TARGET_BARBARIAN_CAMP"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
@@ -2269,34 +2303,14 @@ void tacticalRaids() {
         row->SetCollectionIndex(types.GetCount());
         types.push_back(std::move(row));
     }
-    AI::Targets targets;
     targets.targetTypes = &types;
-    player.external_targets = &targets;
     auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
-    auto a = f.add(0);
-    auto& unit = a.unit;
     auto& moving = a.operations.unit;
-    const auto origin = unit.GetLocation();
     const auto destination = f.neighbor(0)->location;
-    control.trackUpgrade(unit);
     auto* view = control.findUnit(unit.GetID());
-    auto& group = a.operations.formation->formation;
-    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
-    rules.players[0].player = &f.roster;
-    rules.players[0].valid = rules.players[0].alive = true;
-    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
     rules.visible = [](auto, auto) { return true; };
-    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
-    for (unsigned i = 0; i < plots.size(); ++i) {
-        plots[i].location = f.map.GetPlotXY(i);
-        plots[i].terrain_cost = 1;
-    }
-    AI::Planning::Instance planner;
-    planner.bindPlacement(unit, f.grants, rules, plots);
-    planner.Initialize(&unit, targets, 1);
     planner.AddReachablePosition(origin, origin, 1, Q8{}, false);
     planner.AddReachablePosition(destination, origin, 1, Q8{1}, false);
-    unit.SetAiPlanner(&planner);
     UnitPillage::World pillage{f.builder, f};
     Score::Player score;
     f.stats.score = &score;
@@ -2483,7 +2497,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
         moves.push_back(std::move(row));
     }
     global.Initialize();
-    tacticalRaids();
+    std::make_unique<TacticalScenario>(1)->tacticalRaids();
     auto& player = f.game.players[0];
     auto& control = player.GetAiControlManager();
     control.owner = &player;
