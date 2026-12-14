@@ -3183,8 +3183,17 @@ void TacticalScenario::tacticalCleanup() {
     control.trackUpgrade(other.unit);
     const auto first = unit.GetID(), second = other.unit.GetID();
     MovementOrders orders{f, a, rules, influence};
-    // Both actors use the same live roster for the single-unit stack check.
-    other.operations.moves = &orders.movement;
+    GameCore::Rules::Players::Shared::Instance otherRules{
+        f.map, other.operations.formation->formation, f.roster.units, 0, 0};
+    otherRules.players = rules.players;
+    otherRules.definitions = rules.definitions;
+    GameCore::AI::Planning::Instance otherPlanner;
+    otherPlanner.bindPlacement(other.unit, f.grants, otherRules, plots);
+    MovementOrders otherOrders{f, other, otherRules, influence};
+    check(&rules.formation != &otherRules.formation &&
+          &a.operations.moves->placement_rules->formation == f.roster.GetFormation(first) &&
+          &other.operations.moves->placement_rules->formation == f.roster.GetFormation(second),
+          "blocked actors retain their own live formations");
     UnitOwner::Manager owners{f.lifetime, f.live, f, f, f.military.experience};
     DismissalCommands::State dismissal{owners, {}};
     f.commands.worlds.dismissal = &dismissal;
@@ -4751,35 +4760,37 @@ void cityStateOpening() {
         INSERT INTO AiLists VALUES ('StandardSettlePlot','TRAIT_LEADER_MAJOR_CIV','PlotEvaluations',NULL,NULL,NULL);
         INSERT INTO AiFavoredItems(ListType,Item,Favored,Value) VALUES ('StandardSettlePlot','Fresh Water',0,20);
     )", nullptr, nullptr, nullptr), "the default minor trait inherits no major settlement weights");
-    const auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
+    const auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows,
+                                   auto setType) -> T& {
         auto row = std::make_unique<T>();
         auto& ref = *row;
         row->SetCollectionIndex(rows.GetCount());
+        setType(*row);
         const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+        check(rows.Find(ref.GetTypeHash()) == &ref, "opening definition resolves by type hash");
         return ref;
     };
     auto& slot = f.config.slots[0];
     slot.SetAsAI();
     slot.leader = GetLeaderDefinitions().At(0)->GetTypeHash();
     slot.civilization = 0;
-    append(GetCivilizationDefinitions()).SetCivilizationType("CIVILIZATION_GENEVA");
-    auto& grass = append(GetTerrainDefinitions());
-    grass.SetTerrainType("TERRAIN_GRASS");
+    append(GetCivilizationDefinitions(), [](auto& row) { row.SetCivilizationType("CIVILIZATION_GENEVA"); });
+    auto& grass = append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_GRASS"); });
     f.defs.terrains[0] = grass;
     for (auto name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"})
-        append(GetYieldDefinitions()).SetYieldType(name);
+        append(GetYieldDefinitions(), [name](auto& row) { row.SetYieldType(name); });
     for (auto name : {"SETTLEMENT_MIN_VALUE_NEEDED", "SETTLEMENT_ADDITIONAL_VALUE_PER_CITY", "SETTLEMENT_DECAY_TURNS",
                       "SETTLEMENT_DECAY_AMOUNT", "SETTLEMENT_CITY_MINIMUM_VALUE", "SETTLEMENT_CITY_VALUE_MULTIPLIER"})
-        append(GetSettlementPreferenceDefinitions()).SetPreferenceType(name);
+        append(GetSettlementPreferenceDefinitions(), [name](auto& row) { row.SetPreferenceType(name); });
     for (auto name : {"Nearest Enemy City", "Nearest Friendly City", "New Resources", "Inner Ring Yield",
                       "Total Yield", "Coastal", "Fresh Water", "Specific Resource", "Specific Feature",
                       "Resource Class", "Foreign Continent", "Cultural Pressure"}) {
-        auto& condition = append(GetPlotEvalConditionDefinitions());
-        condition.SetDatabaseRowId(condition.GetCollectionIndex() + 1);
-        condition.SetConditionType(name);
+        append(GetPlotEvalConditionDefinitions(), [name](auto& row) {
+            row.SetDatabaseRowId(row.GetCollectionIndex() + 1);
+            row.SetConditionType(name);
+        });
     }
-    auto& settler = append(GetUnitDefinitions());
-    settler.SetUnitType("UNIT_SETTLER");
+    auto& settler = append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_SETTLER"); });
     settler.SetIsFoundCity(true);
     settler.SetBaseMoves(2);
     settler.SetFormationClass("FORMATION_CLASS_CIVILIAN");

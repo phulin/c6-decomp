@@ -11,7 +11,9 @@ struct RepositoryTest {
     static void AddYield(Repository& repo) {
         auto row = std::make_unique<Yield>();
         const auto index = repo.m_YieldDefinitions.GetCount();
+        static constexpr const char* names[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"};
         row->SetCollectionIndex(index);
+        row->SetYieldType(names[index]);
         row->SetDefaultValue(index == 0 ? 0.5f : 1.0f);
         repo.m_YieldDefinitions.push_back(std::move(row));
     }
