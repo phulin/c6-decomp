@@ -20,7 +20,7 @@ class HotseatUnits final : public SkipTurn::Effects {
     const GameCore::Map::IInstance& map;
     GameCore::Exports::Context& messages;
     PlayerOperations::Effects& effects;
-    GameCore::Map::Improvement::Builder build;
+    GameCore::Map::Improvement::Builder& build;
     UnitOperations::Definitions rows{{{SkipTurn::move_to_hash}, {GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash()}}};
     UnitOperations::Registry handlers{rows};
     UnitOperations::Cache cache;
@@ -63,7 +63,7 @@ class HotseatUnits final : public SkipTurn::Effects {
     void UpdateEndTurnBlockingState(Id id) override { effects.UpdateEndTurnBlockingState(id); }
 
 public:
-    HotseatUnits(GameCore::City::Placement&, GameCore::Exports::Context&, PlayerOperations::Effects&, std::int32_t mining);
+    HotseatUnits(GameCore::Map::Improvement::Builder&, GameCore::Exports::Context&, PlayerOperations::Effects&, std::int32_t mining);
     void add(CityTransfer::Roster&, const GameCore::City::Instance&);
     bool improve(Id, Hash, Id type);
     bool move(Id, Hash, Id plot);

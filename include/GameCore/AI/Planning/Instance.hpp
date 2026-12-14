@@ -43,6 +43,7 @@ public:
     void AddReachablePosition(const GameCore::PlotCoord & location, const GameCore::PlotCoord & parent, unsigned int numTurns, FixedPointT<8> movesRemaining, bool combatOnly);
     // XP2 declaration 0x21b88f0
     bool IsUnit(GameCore::IDType id) const;
+    static void bindUnits(Simulation::Initialization::StartingGrants&, Rules::Players::Shared::Instance&);
     // Borrow the live map, rosters and placement rules for this unit's formation.
     void bindPlacement(Unit::Instance& unit, Simulation::Initialization::StartingGrants& grants,
                        Rules::Players::Shared::Instance& placement, std::span<const Simulation::Movement::Plot> plots);

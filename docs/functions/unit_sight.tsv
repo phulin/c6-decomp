@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x20df400	GameCore::Unit::Instance::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
 0x20e1c00	GameCore::Unit::SightModifiers::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
 0x2b35a80	GameCore::Unit::Instance::GetSightPlots	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Ordered cache on game-sized maps
-0x2c28e50	GameCore::Unit::Sight::Manager::ChangeSightRange	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
+0x2c28e50	GameCore::Unit::Sight::Manager::ChangeSightRange	tests/GameCore/Unit/Sight/Manager.cpp changes, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	-
 0x2c28ed0	GameCore::Unit::Sight::Manager::SetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
 0x2c28f40	GameCore::Unit::Sight::Manager::SetCanSeeThroughFeatures	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
 0x2c28fb0	GameCore::Unit::Sight::Manager::SetCanSeeThroughTerrain	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-

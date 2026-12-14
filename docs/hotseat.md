@@ -90,6 +90,25 @@ disasters, Congress, world era progression or automated major choices. Optional
 managers without scenario data and outside event subscribers stay unbound.
 It does not generate a map, initialize a full match or load stock rule tables.
 
+## Capital districts
+
+Each session owns one district placement world. The two capitals use the
+center sequence from Linux XP2 `City::Placement::Set` (0x28bd1c0).
+After plot ownership, `SetDistrictType` (0x2a3b5b0) calls
+[city district creation](functions/district_placement.tsv) (0x2884e10).
+The [player roster](functions/district_instance.tsv) allocates the ID
+(0x2ae11c0). The city records it and the center plot stores it before
+completion. The driver resolves the district at that location, completes
+it with both flags set, reports placement and updates valid domains.
+On shutdown the driver disconnects scout services, destroys each city's
+districts and clears the player rosters.
+
+The city center is the only zoning row. Its 200 hit points and zero
+district strength bonus are scenario inputs. The driver supplies starting
+population, land and Palace separately and skips the rest of XP2 founding.
+The Builder and camp adapters borrow the same improvement builder as
+district placement.
+
 ## Barbarian camps
 
 `hotseat-camps first_id second_id terrain handicap` adds a synthetic camp
@@ -162,6 +181,20 @@ units take no additional draw. The new tribe advances its timer in the
 same activation. At the interval it draws once from gameplay RNG while
 below the military cap, choosing a Slinger below 25 out of 100 and a
 Warrior otherwise.
+
+The existing unit sight signal reaches both [Targets](functions/knowledge_turn.tsv)
+and the barbarian manager. `Targets::RevealedPlot` (0x21ab630) passes
+the plot's district component ID to [CivKnowledge::UpdateCity](functions/city_observations.tsv)
+(0x2001030). The observation uses the parent city's full ID and live
+population, buildings, yields and defenses. For an eligible affiliated
+Scout, `Manager::OnCitySpotted` (0x282f740) resolves the owning city,
+updates the Scout's target and applies the raid cooldown. The synthetic
+camp catalog supplies no scouting tree.
+
+`test_hotseat_centers` in `check_game` temporarily increases a spawned
+Scout's sight range, withdraws it and restores it. It checks city knowledge,
+the district defense ID, spotting, repeat visibility without extra gameplay
+draws and isolation across sessions. These are computed scenario checks.
 
 The unit scenario loads the four Base `Default Barbarian HL` favored items
 from a session-local SQLite database through the gameplay list handlers.

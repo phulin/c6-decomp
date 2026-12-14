@@ -19,6 +19,8 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Player/Districts.hpp"
 #include "GameCore/Messages/CivicsCommand.hpp"
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -243,7 +245,11 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields terrain{map, defs};
     std::optional<GameCore::Map::Player::Visibility::Manager> sight;
-    std::optional<GameCore::Map::Improvement::Builder> camp_builder;
+    GameCore::Map::Improvement::Builder improvements{cities, terrain};
+    Wonders::World land{improvements};
+    const ZoningDefinition districts[1]{{.type = "DISTRICT_CITY_CENTER", .hash = py::city_center,
+        .requires_placement = false, .internal = true, .hit_points = 200, .city_center = true}};
+    DistrictConstruction::World sites{land, districts};
     GameCore::Trade::Manager routes{map};
     YieldMonitor::Context yields{{terrain, routes, turns}};
     GameCore::Player::Operations::Manager registry;
@@ -258,6 +264,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         PlayerUpkeep upkeep;
         PlayerCities completion;
         PlayerBuildingProduction construction;
+        init::DistrictManager districts;
         orders::Manager operations;
         orders::Unlock unlock{0, false, &state.treasury, [](Id) {}};
         Policies::Context policy_context;
@@ -278,6 +285,10 @@ struct GameSession::Hotseat final : Services, orders::Effects {
               operations{h.registry, h, id, false, false, completion.owner.human, false},
               policy_context{h.policies, h.civics, state.culture, h.techs, state.techs, h.turns.turn},
               pending{h.notices, h} {
+            districts.definitions = h.districts;
+            const init::DistrictTraits::Row rows[1]{};
+            districts.Initialize(h.game.players.at(id), {.civilization = std::span<const Id>{}, .rows = rows},
+                                 h.defs.features.size());
             h.notifications[id] = &pending;
             pending.decisions.policies = &policy_decision;
             pending.update.configured_human = completion.owner.human;
@@ -340,7 +351,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         Hotseat& host;
         GameCore::City::Instance& city;
         Id center;
-        py::DistrictState district{0, true};
+        GameCore::City::Districts districts;
+        DistrictConstruction::Construction placement{host.sites, city};
         std::vector<WorkerPlot> plots = std::vector<WorkerPlot>(FoundCity::CityHexspace::GetNumPlots());
         GameCore::Definition::Building_XP2 growth[3]{};
         static constexpr ImprovementHousingRule housing[]{{1, 2}, {0, 0}};
@@ -419,7 +431,7 @@ WorkerInputs GameSession::Hotseat::Capital::workers() {
 
 GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, GameCore::City::Instance& record,
                                        const City& start, Id plot)
-    : host(h), city(record), center(plot),
+    : host(h), city(record), center(plot), districts{owner.districts, host.terrain, {}, center},
       purchase{city.queue, city.key.id, owner.state.treasury, owner.state.religion, owner.upkeep.faith->inputs, h} {
     city.SetComponentID(city.key.owner, city.key.id);
     city.city.population = start.population;
@@ -446,16 +458,27 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, GameCore::City
         city.plot_state.plots.push_back(plot->index);
         plots[i].location = plot->location;
     }
-    host.terrain.plots[center].district = &district;
-    city.districts.Initialize(city, host.cities);
     city.buildings.Initialize(city, 3);
+    city.queue.Reset({3, 0, host.sites.definitions.size(), 0, 0});
+    placement.Bind(districts);
+    host.terrain.cities.push_back(city.plot_state);
+    // Only the center placement sequence of Placement::Set (0x28bd1c0).
+    // The scenario supplies the population, starting buildings and worked land.
+    const auto* tile = city.GetPlot(host.map);
+    if (!host.sites.SetDistrictType(tile, host.cities.center_district, city.GetOwner()))
+        throw std::logic_error("cannot place capital center");
+    auto* district = host.sites.EditDistrictAt(city.GetLocation());
+    if (!district || district != city.GetDistrict()) throw std::logic_error("missing capital district");
+    host.cities.plots[center].city = city.center_complete = true;
+    host.sites.SetComplete(district, true, true);
+    city.queue.SetDistrictPlacement(*district, district->GetLocation(host.map));
+    host.cities.SetValidDomains(*tile);
     city.buildings.SetBuildingLocation(palace, center);
     city.buildings.SetEraCreatedToGameEra(palace, 0);
     growth[palace] = {.housing = 1, .entertainment = 2};
     growth[granary] = {.housing = 2};
     city.growth.buildings = growth;
     city.growth.housing.fresh_water = true;
-    city.queue.Reset({3, 0, 0, 0, 0});
     rows[monument].rules.cost = 60;
     rows[granary].rules.cost = 65;
     for (Id i = 0; i < 3; ++i) {
@@ -473,6 +496,7 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, GameCore::City
     city.citizens.Initialize(city, h.defs.yields.size());
     population.workers.yields = city.citizens.focus;
     auto& yields = city.yields.emplace(city.city, city.citizens, city.queue, h.terrain, city.plot_state);
+    city.resources.Initialize(city, host.cities.plots);
     const auto& types = h.defs.types;
     yields.buildings.resize(3);
     yields.buildings[palace].changes = {{types.production, 2}, {types.culture, 1},
@@ -522,6 +546,11 @@ CityTurnInputs GameSession::Hotseat::Capital::inputs(ActivationCity& activation)
     CityTurnInputs result{index == -1 ? completion : completions[index], border, {}, {}};
     if (index != -1)
         result.production = rows[index].rules;
+    result.defenses.districts = city.GetDistricts().GetList();
+    result.defenses.find_district = [this](Hash id) {
+        auto* district = city.EditDistricts().EditDistrictByID(id);
+        return district ? district->GetCombat() : nullptr;
+    };
     result.growth = city.growth;
     result.yields = &*city.yields;
     result.identity.emplace(city.identity, host.owners.pressure, activation);
@@ -567,13 +596,14 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     defs.terrains = {{111}, {112}, {113}};
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}},
                             {113, {py::food, 2}}, {113, {py::production, 1}}};
-    defs.districts = {{py::city_center}};
+    cities.center_district = 0;
+    defs.districts = {{districts[cities.center_district].hash}};
     defs.improvements = {{GameCore::Utilities::MakeHash("IMPROVEMENT_FARM"), {{defs.types.food, 1}}},
                          {GameCore::Utilities::MakeHash("IMPROVEMENT_MINE"), {{defs.types.production, 1}}}};
     if (camps) {
         const auto hash = GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
         defs.improvements.push_back({hash});
-        auto& builder = camp_builder.emplace(cities, terrain);
+        auto& builder = improvements;
         builder.definitions.resize(defs.improvements.size());
         auto& camp = builder.definitions.back();
         camp.improvement_type_hash = hash;
@@ -662,7 +692,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
             if (auto it = capitals.find(order.owner); it != capitals.end()) order.Execute(it->second.cache);
         });
     context.broadcast = [this](std::string_view bytes) { context.QueueMessage(turns.local_player, bytes); };
-    if (barbarian_end) scouts.emplace(definitions, context, map, *camp_builder, *barbarian_end);
+    if (barbarian_end) scouts.emplace(definitions, context, map, sites, *barbarian_end);
     global_ai.Initialize();
     source.global_ai = &global_ai;
     source.components = &components;
@@ -740,10 +770,8 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
         barbarians.alive_majors.push_back({id, major.techs, major.culture, config.slots[id].IsHuman(), handicap});
     }
     std::vector<Id> camps;
-    if (camp_builder) {
-        for (Id i = 0; i < std::ssize(camp_builder->definitions); ++i)
-            if (camp_builder->definitions[i].IsBarbarianCamp()) camps.push_back(i);
-    }
+    for (Id i = 0; i < std::ssize(improvements.definitions); ++i)
+        if (improvements.definitions[i].IsBarbarianCamp()) camps.push_back(i);
     barbarians.InitializePlayer(barbarian.player, config.slots[63], 0, camps, rules.BARBARIAN_CAMP_MAX_PER_MAJOR_CIV());
     if (camps.empty()) return;
 
@@ -759,7 +787,7 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     if (barbarians.types.empty()) barbarians.types = {{.names = {0}}};
     barbarians.names = {{0}};
     barbarians.plots.assign(map.GetPlotCount(), {.region = 0, .area_size = static_cast<Id>(map.GetPlotCount())});
-    barbarians.BindCamps(*camp_builder);
+    barbarians.BindCamps(improvements);
     if (!npc_units.empty()) {
         players.at(63).roster.manager.unit_end = &barbarian_end.emplace(lifetime.emplace(cities), barbarian.player);
         barbarian.player.unit_created = [this](NpcUnit& view) {
@@ -1104,6 +1132,16 @@ GameSession::~GameSession() {
     for (auto& disconnect : live->barbarians.handles)
         if (disconnect) disconnect();
     live->scouts.reset();
+    live->land.shutting_down = true;
+    for (auto& [id, capital] : live->capitals) {
+        live->owners.DestroyAll(capital.city);
+        capital.city.queue.effects.districts = nullptr;
+    }
+    live->sites.players.clear();
+    for (auto& [id, player] : live->players) {
+        player.districts.Uninitialize();
+        live->game.players.at(id).districts = nullptr;
+    }
     live->game.GetSignals().build = nullptr;
     live->game.visibility = nullptr;
     live->components.UninitializeComponents();
@@ -1191,11 +1229,10 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
     }
     if (command == "builders") {
         finish(fields);
-        require(!live.units && !live.camp_builder && live.turns.new_game);
-        auto& units = live.units.emplace(live.cities, live.context, live, live.mining);
+        require(!live.units && !live.sight && live.turns.new_game);
+        auto& units = live.units.emplace(live.improvements, live.context, live, live.mining);
         for (auto& [id, capital] : live.capitals) {
             units.add(live.players.at(id).roster, capital.city);
-            live.terrain.cities.push_back(capital.city.plot_state);
             capital.city.growth.housing.area = &capital.area;
         }
     } else if (command == "step" || command == "status") {

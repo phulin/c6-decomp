@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x288c750	Simulation::DistrictWork::GetExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	-
 0x288c760	Simulation::DistrictWork::GetExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
 0x288c770	Simulation::DistrictWork::GetExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
-0x28b9400	Simulation::DistrictConstruction::World::SetComplete	tests/GameCore/District/State.cpp production	implemented	Bind route manager for selection, eligibility and placement.
+0x28b9400	Simulation::DistrictConstruction::World::SetComplete	tests/GameCore/District/State.cpp production, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Bind route manager for selection, eligibility and placement.
 0x291d3b0	Simulation::DistrictWork::GetComponentID	tests/GameCore/District/State.cpp district_identity	implemented	Signed 16-bit plot owner, district tag and full ID.
 0x291d4b0	Simulation::DistrictConstruction::Placed::Placed	tests/GameCore/District/State.cpp district_identity	implemented	Placed owns the district, yields, damage and combat views. Native archive registration is external.
 0x291e020	Simulation::DistrictWork::Initialize	tests/GameCore/District/State.cpp reset	implemented	Live placed component links and definition counts. Archive priority and dirty tracking excluded.
@@ -42,7 +42,7 @@ rva	implementation	test	status	limits
 0x2920ab0	Simulation::DistrictWork::SetCity	tests/GameCore/District/State.cpp district_identity	implemented	-
 0x2920ae0	Simulation::DistrictWork::SetCityID	tests/GameCore/District/State.cpp district_identity	implemented	-
 0x29d2450	Simulation::DistrictConstruction::World::GreatPersonClassTypeForUnitHash	tests/GameCore/District/State.cpp completion	implemented	Resolved unit hashes in class definition order.
-0x2ae11c0	GameCore::Player::Districts::Create(int, int, ...)	tests/GameCore/District/State.cpp player_creation	implemented	Valid plot and type. Placement supplies stable storage and combat inputs.
+0x2ae11c0	GameCore::Player::Districts::Create(int, int, ...)	tests/GameCore/District/State.cpp player_creation, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Valid plot and type. Placement supplies stable storage and combat inputs.
 0x2ae1280	GameCore::Player::Districts::Create(PlotCoord, ...)	tests/GameCore/District/State.cpp player_creation	implemented	Forwards raw coordinates.
 0x2ae12a0	GameCore::Player::Districts::CreateAt	tests/GameCore/District/State.cpp district_slots	implemented	Loader supplies stable, initialized storage.
 0x2ae12b0	GameCore::Player::Districts::Destroy	tests/GameCore/District/State.cpp player_creation	implemented	Placement owns node destruction after the player slot is released.

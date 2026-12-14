@@ -21,10 +21,10 @@ constexpr mv::Parameters costs{1, 2, 2, 2};
 constexpr std::array<mv::TerrainDefinition, 3> terrain_costs{{{2}, {1}, {2}}};
 } // namespace
 
-HotseatUnits::HotseatUnits(GameCore::City::Placement& world, GameCore::Exports::Context& context,
+HotseatUnits::HotseatUnits(GameCore::Map::Improvement::Builder& world, GameCore::Exports::Context& context,
                            PlayerOperations::Effects& host, Id mining)
-    : cities(world), grants(cities.grants), map(*grants.game.map), messages(context), effects(host),
-      build{cities, *cities.yield_rules},
+    : cities(world.game), grants(cities.grants), map(*grants.game.map), messages(context), effects(host),
+      build(world),
       cache{handlers, [this](Id id) { return messages.turns.players.at(id).IsTurnActive(); },
             [this](const auto& packet) { messages.BroadcastMessage(packet, orders::Codec{handlers}); },
             [this](Id owner, Hash id) { return find(owner, id); }},
@@ -61,7 +61,6 @@ HotseatUnits::HotseatUnits(GameCore::City::Placement& world, GameCore::Exports::
 void HotseatUnits::add(CityTransfer::Roster& roster, const GameCore::City::Instance& capital) {
     const auto center = capital.GetLocation();
     const auto index = map.GetPlotIndex(center);
-    cities.plots.at(index).city = true;
     cities.plots.at(index - 1).terrain = cities.yield_rules->plots.at(index - 1).terrain = 2;
     auto* unit = grants.InitUnit(capital.key.owner, center, grants.types.front().hash, capital.key.id);
     if (!unit || unit->GetLocation() != center || unit->GetLocationLayer(grants.occupants) != 0)
@@ -81,7 +80,7 @@ const mv::Plot& HotseatUnits::tile(PlotCoord pos) {
     tile.city_owner = tile.city ? source.owner : -1;
     tile.has_city_attributes = source.HasCityAttributes();
     tile.city_domain_valid = tile.city;
-    tile.city_domains = tile.city ? mv::Plot::GetDomainMask(2) : source.valid_domains;
+    tile.city_domains = source.valid_domains;
     tile.water = source.water;
     tile.impassable = source.impassable;
     return tile;

@@ -27,7 +27,7 @@ rva	implementation	test	status	limits
 0x2884c30	Simulation::FoundCity::CityDistricts::EditPlayer	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized owner mapping.
 0x2884d90	Simulation::FoundCity::CityDistricts::Initialize	tests/GameCore/City/Districts.cpp city_roster	implemented	Parent and extra district count. Initialized production holds the counter.
 0x2884dd0	Simulation::FoundCity::CityDistricts::GetPlayer	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized owner mapping.
-0x2884e10	Simulation::DistrictConstruction::Construction::Create	tests/GameCore/City/Districts.cpp creation, city_roster	implemented	City and plot store full IDs before completion. Allocation failure can be supplied.
+0x2884e10	Simulation::DistrictConstruction::Construction::Create	tests/GameCore/City/Districts.cpp creation, city_roster, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	City and plot store full IDs before completion. Allocation failure can be supplied.
 0x2884ed0	Simulation::FoundCity::CityDistricts::EditOwnerDistricts	tests/GameCore/City/Districts.cpp city_roster	implemented	Uses player manager or directly bound roster in isolated production.
 0x2884ee0	Simulation::DistrictConstruction::Construction::Create(x,y)	tests/GameCore/City/Districts.cpp city_roster	implemented	Plot coordinate overload receives flags unchanged.
 0x28850e0	Simulation::FoundCity::CityDistricts::RemoveDistrict(type)	tests/GameCore/City/Districts.cpp district_removal	implemented	First type match using the owner's definitions.
@@ -52,7 +52,7 @@ rva	implementation	test	status	limits
 0x28bdc60	GameCore::City::BuildQueue::SetDistrictPlacement(DistrictWork, x, y)	tests/GameCore/City/Districts.cpp creation, clearing	implemented	City resolved through its district roster. Local visibility and event sinks supplied.
 0x291eb70	Simulation::DistrictWork::IsSpecialty	tests/GameCore/City/Districts.cpp counts	implemented	Uses production definition population flag.
 0x2a3b570	Simulation::DistrictConstruction::World::SetDistrictType(Id, Id, Id, Id)	tests/GameCore/City/Districts.cpp setter	implemented	Delegates to the plot overload.
-0x2a3b5b0	Simulation::DistrictConstruction::World::SetDistrictType(Plot*, Id, Id)	tests/GameCore/City/Districts.cpp setter, creation, creation_yields	implemented	Bound city and map. Allocation and destruction subscribers supplied. Optional pillage and creation yield handlers.
+0x2a3b5b0	Simulation::DistrictConstruction::World::SetDistrictType(Plot*, Id, Id)	tests/GameCore/City/Districts.cpp setter, creation, creation_yields, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Bound city and map. Allocation and destruction subscribers supplied. Optional pillage and creation yield handlers.
 0x2a3b740	Simulation::DistrictConstruction::World::DestroyDistrict	tests/GameCore/City/Districts.cpp setter	implemented	Resolved plot, district and parent city. Calls city destruction with live reporting hooks.
 0x2a3b780	Simulation::DistrictConstruction::World::CanHaveDistrict(Plot*, Id, Id, Permissions, CityRecord*)	tests/GameCore/City/Districts.cpp ownership, modifiers, counts, repair, water, rivers	implemented	Initialized definitions, bound players and cities, supplied river crossings and terrain state.
 0x2a3e2c0	GameCore::Map::River::Manager::GetRiverEdgesAtPlot	tests/GameCore/City/Districts.cpp rivers	implemented	-

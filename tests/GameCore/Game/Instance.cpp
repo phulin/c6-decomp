@@ -11,6 +11,7 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -366,6 +367,100 @@ void test_barbarian_knowledge() {
     };
     const auto learned = play(true);
     check(learned.calls == 6 && same_random(learned, play(false)), "research choice changed gameplay draws");
+}
+
+void test_hotseat_centers() {
+    const auto start = [](Simulation::GameSession& session) {
+        for (auto line : {"setup 11 22 33", "city 65545 1 0", "city 131078 2 0",
+                          "hotseat-camps 65545 131078 1 3 units 1 15"})
+            run(session, line);
+        const auto& build = *session.barbarians().build;
+        const auto& game = session.units().game;
+        for (int owner : {0, 1}) {
+            const auto& city = session.capital(owner);
+            const auto* district = city.GetDistrict();
+            const auto* roster = game.players.at(owner).GetDistricts();
+            const auto index = city.plot_state.center;
+            const auto& plot = build.game.plots.at(index);
+            const auto key = plot.GetDistrict();
+            check(district && roster && roster->sites && roster->GetCount() == 1 &&
+                  &roster->sites->terrain.builder == &build && roster->sites->EditDistrict(key) == district &&
+                  key.IsValid() && key == district->GetComponentID(build.yields) && key.GetOwner() == owner &&
+                  city.GetDistricts().GetList() == std::vector<unsigned>{key.GetID()} &&
+                  city.GetDistricts().Find(key.GetID()) == district && district->GetCity(*roster->sites) == &city,
+                  "player, city and map resolve the same district and full city ID");
+            const auto* view = build.yields.FindCity(owner, city.GetID());
+            check(plot.city && plot.district == district->GetType() && district->IsComplete() &&
+                  district->IsCityCenter(*roster->sites) && build.yields.plots.at(index).district == &district->state &&
+                  view && view->key == city.key && view->districts.size() == 1 && view->districts[0] == &district->state,
+                  "completed center is shared by the yield and spotting views");
+        }
+        check(game.players.at(63).GetTargets().GetKnowledgeBase().NumKnownCities() == 0,
+              "registration alone does not reveal cities");
+    };
+    const auto discover = [](Simulation::GameSession& session) {
+        for (auto line : {"step", "step", "end 0", "step", "end 1", "step", "step"}) run(session, line);
+        const auto& units = session.units();
+        const auto& manager = session.barbarians();
+        const auto& knowledge = units.game.players.at(63).GetTargets().GetKnowledgeBase();
+        const auto& sight = units.game.visibility->GetVisibility(63);
+        auto& scout = *manager.player->units.at(0)->record;
+        const auto distance = [&](int owner) {
+            return units.game.map->GetPlotDistance(scout.GetLocation(), session.capital(owner).GetLocation());
+        };
+        const int owner = distance(0) < distance(1) ? 0 : 1;
+        const auto& city = session.capital(owner);
+        const auto key = manager.build->game.plots.at(city.plot_state.center).GetDistrict();
+        check(scout.ai_type == 2 && !sight.IsRevealed(city.GetLocation()) && knowledge.NumKnownCities() == 0,
+              "first scout starts outside capital sight");
+        const auto before = session.game.gameplay;
+        const auto delta = distance(owner) - scout.GetSightRange();
+        units.unit_sight->ChangeSightRange(scout, delta);
+        check(sight.IsVisible(city.GetLocation()) && knowledge.NumKnownCities() == 1 &&
+              scout.barbarian_target == owner && manager.allowed_raid_turn.at(owner) > manager.current_turn,
+              "scout sight updates both targets and the affiliated tribe");
+        const auto& known = knowledge.GetKnownCity(0u);
+        check(known.GetId() == city.GetComponentID() && known.m_location == city.GetLocation() &&
+              known.GetPopulation() == city.city.GetPopulation() && known.IsCapitalCity() &&
+              known.IsOriginalCapitalCity() && known.m_cityDistricts.at(city.GetDistrict()->GetType()) &&
+              known.m_hasBuildings.at(1) && known.m_cityDefenses.size() == 1 &&
+              known.m_cityDefenses.front().DistrictId == key && known.TimeSinceSeen() == 0,
+              "first observation reads the live capital, Palace and district defenses");
+        units.unit_sight->ChangeSightRange(scout, -delta);
+        check(!sight.IsVisible(city.GetLocation()) && sight.IsRevealed(city.GetLocation()) &&
+              knowledge.NumKnownCities() == 1, "fog retains city knowledge");
+        units.unit_sight->ChangeSightRange(scout, delta);
+        check(knowledge.NumKnownCities() == 1 && knowledge.GetKnownCity(0u).m_cityDefenses.size() == 1 &&
+              same_random(before, session.game.gameplay), "repeat sight reuses both records without draws");
+    };
+    Simulation::GameSession first;
+    start(first);
+    const auto* center = first.capital(0).GetDistrict();
+    int releases[2]{};
+    {
+        Simulation::GameSession other;
+        start(other);
+        check(center != other.capital(0).GetDistrict(), "concurrent sessions have distinct center storage");
+        discover(other);
+        auto* sites = other.units().game.players.at(0).GetDistricts()->sites;
+        sites->unregister_district = [sites, &releases](int owner, const auto& district) {
+            const auto& build = sites->terrain.builder;
+            const auto& city = build.game.players.at(owner).cities.at(district.GetCityID());
+            if (district.IsMarkedForDelete() && city.GetDistricts().GetList().empty() &&
+                !sites->EditDistrict(owner, district.GetID()) && !build.yields.plots.at(district.plot).district &&
+                !build.game.plots.at(district.plot).GetDistrict().IsValid())
+                ++releases[owner];
+        };
+    }
+    check(releases[0] == 1 && releases[1] == 1, "shutdown unlinks each center before releasing its storage");
+    check(first.capital(0).GetDistrict() == center &&
+          first.units().game.players.at(63).GetTargets().GetKnowledgeBase().NumKnownCities() == 0,
+          "teardown preserves the independent district roster and observer");
+    discover(first);
+    Simulation::GameSession fresh;
+    start(fresh);
+    check(fresh.capital(0).GetDistrict()->GetID() == center->GetID(),
+          "a new district roster starts its own generation sequence");
 }
 
 void test_hotseat_camps() {
@@ -879,6 +974,7 @@ int main() {
         test_validation();
         test_hotseat();
         test_barbarian_knowledge();
+        test_hotseat_centers();
         test_hotseat_camps();
         if (const auto* path = std::getenv("C6_XP2_RESEARCH_DB")) test_hotseat_rules(path);
         test_hotseat_purchases();

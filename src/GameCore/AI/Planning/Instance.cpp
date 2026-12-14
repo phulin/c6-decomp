@@ -707,6 +707,10 @@ void Instance::bindPlacement(Unit::Instance& unit, Simulation::Initialization::S
         if (!tile) throw std::out_of_range("planner movement query outside map");
         return plots[tile->index];
     };
+    bindUnits(grants, rules);
+}
+
+void Instance::bindUnits(Simulation::Initialization::StartingGrants& grants, Rules::Players::Shared::Instance& rules) {
     rules.location = [&grants](const auto& u) { return unitRecord(grants, u).GetLocation(); };
     rules.delayed_death = [&grants](const auto& u) { return unitRecord(grants, u).operations.IsDelayedDeath(); };
     rules.dead = [&grants](const auto& u) { return unitRecord(grants, u).health.IsDead(); };

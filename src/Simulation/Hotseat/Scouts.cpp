@@ -133,27 +133,28 @@ struct HotseatScouts::World final : ops::Effects {
     Catalog catalog;
     GameCore::Exports::Context& messages;
     GameCore::Map::IInstance& grid;
-    GameCore::Map::Improvement::Builder& build;
+    DistrictConstruction::World& sites;
+    GameCore::Map::Improvement::Builder& build = sites.terrain.builder;
     BarbarianUnitEnd& end;
     Initialization::StartingGrants& grants = build.game.grants;
     Initialization::Initializer& game = grants.game;
     GameCore::Player::Instance& player = game.players.at(end.player.id);
     CityTransfer::Roster& roster = *player.roster;
     AI::Control::Manager& control = player.GetAiControlManager();
-    Wonders::World land{build};
     Harvest::World harvest{build, *game.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Terrain::Builder terrain{harvest, sites.terrain};
     GameCore::Map::Instance map{grid, terrain};
     ResourceClimate climate;
     GameCore::Game::Climate::Manager atmosphere{climate, &build.yields};
     RandomEvents::Manager events{atmosphere};
     GameCore::Game::Climate::ClimateData weather{events};
     GameCore::Map::Terrain::Manager terrainManager{atmosphere, &grid};
-    DistrictConstruction::World sites{land, {}};
     GameCore::Game::DiplomaticRelations diplomacy;
     GameCore::Formation::Instance empty;
     Rules shared{grid, empty, roster.grants.movement.units, player.id, 0};
-    CityRangeAttack::DistrictStrength strength{grants, shared};
+    // The scenario has no district bonuses to city strength.
+    const std::vector<Id> city_strength = std::vector<Id>(sites.definitions.size());
+    CityRangeAttack::DistrictStrength strength{grants, shared, {}, city_strength};
     AI::InfluenceMap influence;
     AI::GrandStrategic strategy;
     AI::Targets targets;
@@ -193,7 +194,7 @@ struct HotseatScouts::World final : ops::Effects {
     std::map<Hash, Actor> actors;
 
     World(GameCore::Context::Instance&, GameCore::Exports::Context&, GameCore::Map::IInstance&,
-          GameCore::Map::Improvement::Builder&, BarbarianUnitEnd&);
+          DistrictConstruction::World&, BarbarianUnitEnd&);
     ~World();
     void initialize();
     GameCore::Unit::Operations::Manager& operations(Unit&);
@@ -205,9 +206,9 @@ struct HotseatScouts::World final : ops::Effects {
 };
 
 HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Exports::Context& messages,
-                           GameCore::Map::IInstance& grid, GameCore::Map::Improvement::Builder& build,
+                           GameCore::Map::IInstance& grid, DistrictConstruction::World& sites,
                            BarbarianUnitEnd& end)
-    : catalog(context, end.player), messages(messages), grid(grid), build(build), end(end), plots(grid.GetPlotCount()) {
+    : catalog(context, end.player), messages(messages), grid(grid), sites(sites), end(end), plots(grid.GetPlotCount()) {
     game.map_instance = &map;
     atmosphere.Initialize(&weather);
     map.terrain_manager = &terrainManager;
@@ -229,6 +230,7 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
         slot.blocked_entry.resize(grants.types.size());
     }
     shared.relations = diplomacy;
+    AI::Planning::Instance::bindUnits(grants, shared);
     for (unsigned i = 0; i < grants.types.size(); ++i)
         shared.definitions[i] = {end.player.definitions.at(i).name, GameCore::Utilities::MakeHash("DOMAIN_LAND"),
                                  grants.types[i].formation_class};
@@ -312,16 +314,15 @@ const mv::Plot& HotseatScouts::World::tile(PlotCoord pos) {
     plot.owner = source.owner;
     plot.district_type = source.GetDistrictType();
     plot.district_complete = source.IsDistrictComplete();
-    // The capital centers are the scenario's only district rows.
-    plot.city = attributes.city || plot.district_type != -1;
+    plot.city = attributes.city;
     plot.improvement = source.GetImprovementType();
     plot.improvement_owner = attributes.GetImprovementOwner();
     plot.improvement_pillaged = source.IsImprovementPillaged();
     plot.influence = influence.GetInfluence(index);
     plot.city_owner = plot.city ? source.owner : -1;
-    plot.has_city_attributes = plot.city || attributes.HasCityAttributes();
+    plot.has_city_attributes = attributes.HasCityAttributes();
     plot.city_domain_valid = plot.city;
-    plot.city_domains = plot.city ? mv::Plot::GetDomainMask(2) : attributes.valid_domains;
+    plot.city_domains = attributes.valid_domains;
     plot.water = source.IsWater(build.yields.defs);
     plot.impassable = source.impassable;
     return plot;
@@ -390,9 +391,9 @@ GameCore::Unit::Operations::Manager& HotseatScouts::World::operations(Unit& unit
 }
 
 HotseatScouts::HotseatScouts(GameCore::Context::Instance& context, GameCore::Exports::Context& messages,
-                             GameCore::Map::IInstance& grid, GameCore::Map::Improvement::Builder& build,
+                             GameCore::Map::IInstance& grid, DistrictConstruction::World& sites,
                              BarbarianUnitEnd& end)
-    : world(std::make_unique<World>(context, messages, grid, build, end)) {}
+    : world(std::make_unique<World>(context, messages, grid, sites, end)) {}
 HotseatScouts::~HotseatScouts() = default;
 void HotseatScouts::initialize() { world->initialize(); }
 
