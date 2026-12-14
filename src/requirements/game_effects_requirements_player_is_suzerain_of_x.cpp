@@ -13,16 +13,4 @@ GameEffects::Requirements::PlayerIsSuzerainOfX::~PlayerIsSuzerainOfX() {
 void GameEffects::Requirements::PlayerIsSuzerainOfX::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x2386cc0";
 }
-// XP2 pending 0x2386cd0
-bool GameEffects::Requirements::PlayerIsSuzerainOfX::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x2386cd0";
-}
-// XP2 pending 0x2386e70
-GameEffects::RequirementState GameEffects::Requirements::PlayerIsSuzerainOfX::Test() {
-    throw "TODO: reconstruct 0x2386e70";
-}
-// XP2 pending 0x2386fa0
-void GameEffects::Requirements::PlayerIsSuzerainOfX::OnPlayerGaveInfluenceToken(const GameEffects::PlayerReference & givingPlayer, const GameEffects::PlayerReference & recipientPlayer) {
-    throw "TODO: reconstruct 0x2386fa0";
-}
 #endif // XP2 scaffold

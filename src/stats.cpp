@@ -979,6 +979,17 @@ Int Stats::GetMetCityStateWarCounts(Int other) const {
     return history.observations.wars.at(other);
 }
 
+// Linux XP2 RVA 0x2b82300
+Int Stats::GetNumDistrictsPossible(const found_city::Player& owner, Int population_per) {
+    Int total = 0;
+    for (auto it = owner.Begin(); it != owner.End(); ++it) {
+        const auto& city = it->second;
+        const auto& districts = required(city.GetDistricts().production);
+        total = add(total, districts.GetNumAllowedDistricts(city.city, population_per));
+    }
+    return total;
+}
+
 } // namespace c6::stats
 
 #if 0 // XP2 scaffold
@@ -994,10 +1005,6 @@ int c6::stats::Stats::GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) c
 // XP2 pending 0x2b82050
 int c6::stats::Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
     throw "TODO: reconstruct 0x2b82050";
-}
-// XP2 pending 0x2b82300
-int c6::stats::Stats::GetNumDistrictsPossible() const {
-    throw "TODO: reconstruct 0x2b82300";
 }
 // XP2 pending 0x2b828b0
 int c6::stats::Stats::GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const {

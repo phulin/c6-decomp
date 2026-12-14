@@ -1,3 +1,4 @@
+#include "c6/requirements/game_effects_requirements_player_era_at_least.hpp"
 #include "requirement_fixture.hpp"
 #include "c6/game_requirements.hpp"
 
@@ -214,8 +215,43 @@ void feature() {
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing definition cannot match empty plot");
 }
 
+void player_era() {
+    Fixture f;
+    f.registration<PlayerEraAtLeast>("REQUIREMENT_PLAYER_ERA_AT_LEAST");
+    f.args.era = 0; // Resolved ERA_INDUSTRIAL has chronology 1.
+    f.game.players[0].era = 1;
+    f.game.players[1].era = 2;
+    {
+        PlayerEraAtLeast leaf(f.data);
+        check(leaf.Initialize(f.params) && leaf.OnInitialize(f.params) && leaf.Test() == NotMet,
+              "use context chronology, not subject or raw index");
+        f.game.players[0].era = 3;
+        f.data.player_era_changed.Emit(1, 1, 3);
+        check(!leaf.IsMet(), "unrelated player");
+        f.data.player_era_changed.Emit(0, 1, 1);
+        check(leaf.GetState() == Met, "equal chronology from live player");
+        f.game.players[0].era = 2;
+        check(leaf.Test() == Met, "later era");
+        f.game.players[0].era = -1;
+        leaf.OnPlayerChangeEra(0, 2, 3);
+        check(!leaf.IsMet(), "unresolved player era");
+        f.args.era = -1;
+        f.game.players[0].era = 1;
+        check(leaf.Initialize(f.params) && leaf.IsMet(), "missing argument retains signed minus one");
+        f.args.era = 12;
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "unresolved bound retains collection index");
+        f.params.context.reset();
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing interface");
+        f.params.context = std::make_shared<ModifierObject>(3);
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing player");
+    }
+    check(f.data.player_era_changed.Empty(), "disconnect era handler");
+}
+
 void test_constructors() {
     Fixture f;
+    c6::test::CheckFreshRequirement(PlayerEraAtLeast(f.data));
+    check(PlayerEraAtLeast::GetTypeName() == "REQUIREMENT_PLAYER_ERA_AT_LEAST", "requirement type");
     using c6::test::CheckFreshRequirement;
     CheckFreshRequirement(GameEraAtLeastExpansion(f.data));
     CheckFreshRequirement(GameEraAtMostExpansion(f.data));
@@ -225,6 +261,7 @@ void test_constructors() {
 } // namespace
 
 int main() try {
+    player_era();
     test_constructors();
     thresholds();
     registration();

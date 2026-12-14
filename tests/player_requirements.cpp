@@ -1,3 +1,6 @@
+#include "c6/city_requirements.hpp"
+#include "c6/requirements/game_effects_requirements_player_district_threshold.hpp"
+#include "c6/requirements/game_effects_requirements_player_type_matches.hpp"
 #include "requirement_fixture.hpp"
 #include "c6/player_requirements.hpp"
 #include "c6/district_placement.hpp"
@@ -374,8 +377,114 @@ void construction() {
     check(district.GetState() == AlwaysMet && !unknown.IsMet(), "complete district");
 }
 
+void maya() {
+    Fixture f;
+    auto def = std::make_shared<Definition>();
+    def->arguments = {{"CivilizationType", "CIVILIZATION_MAYA"}};
+    f.params.definition = def;
+    auto& subject = f.config.slots[1];
+    subject.civilization = init::MakeHash("CIVILIZATION_MAYA");
+    f.config.civilizations[subject.civilization] = 4;
+    const auto leader = init::MakeHash("LEADER_LADY_SIX_SKY");
+    f.config.leaders[leader] = 1;
+    PlayerTypeMatches leaf(f.queries);
+    check(leaf.Initialize(f.params) && leaf.GetState() == AlwaysMet, "Maya subject");
+    subject.civilization = 0;
+    check(leaf.IsMet() && leaf.OnInitialize(f.params) && leaf.GetState() == NeverMet,
+          "snapshot changes only when initialized");
+    subject.civilization = init::MakeHash("CIVILIZATION_MAYA");
+    def->arguments.emplace_back("LeaderType", "LEADER_LADY_SIX_SKY");
+    check(leaf.Initialize(f.params) && !leaf.IsMet(), "require both filters");
+    subject.leader = leader;
+    check(leaf.Initialize(f.params) && leaf.IsMet(), "both match");
+    def->arguments = {{"LeaderType", "UNKNOWN"}};
+    check(leaf.Initialize(f.params) && leaf.IsMet(), "unresolved definition yields wildcard");
+    f.params.subject = std::make_shared<ModifierObject>(2);
+    check(leaf.Initialize(f.params) && leaf.GetState() == NeverMet, "interface without live player");
+    f.params.subject.reset();
+    check(!leaf.Initialize(f.params) && leaf.GetState() == NeverMet, "no subject interface leaves state alone");
+}
+
+void district_threshold() {
+    Fixture f;
+    CitySignals cities;
+    score::DistrictDefinition types[]{{true}, {false}};
+    score::District districts[]{{0, true, true}, {0, true, false}, {0, true, false},
+                                {1, true, false}, {0, false, false}};
+    score::Player stats;
+    stats.district_definitions = types;
+    stats.districts = districts;
+    f.subject.stats = &stats;
+    auto def = std::make_shared<Definition>();
+    f.params.definition = def;
+    def->arguments = {{"DistrictPercentThreshold", "60"}, {"MinDistrictsNeeded", "3"},
+                      {"AboveThreshold", "false"}};
+    test::ConstructionFixture game;
+    district_placement::World world{game.world, {}};
+    PlayerDistrictProduction player{};
+    DistrictProduction work{player, game.yields, {}};
+    auto& town = game.cities.players[1].cities.try_emplace(
+        4, WorkerCityID{1, 4}, game.grants.State(1).religion).first->second;
+    CityView own{4, town.identity}, foreign{42, game.city.identity};
+    town.queue.effects.districts = &work;
+    f.subject.districts = &world;
+    town.city.population = 15;
+    auto leaf = std::make_shared<PlayerDistrictThreshold>(f.queries, cities);
+    check(leaf->Initialize(f.params) && leaf->OnInitialize(f.params) && leaf->Test() == NotMet,
+          "three completed specialty districts, equality fails below");
+    town.city.population = 16;
+    cities.city_built.Emit(&foreign, true);
+    cities.city_destroyed.Emit(&foreign);
+    cities.population.Emit(&foreign, 1);
+    f.signals.district.Emit(0, true);
+    cities.population.Emit(nullptr, -1);
+    cities.city_destroyed.Emit(nullptr);
+    check(!leaf->IsMet(), "foreign cities and null signals ignored");
+    cities.city_built.Emit(&own, false);
+    check(leaf->IsMet(), "new city increases potential");
+    town.city.population = 6;
+    cities.city_destroyed.Emit(&own);
+    check(!leaf->IsMet(), "lost city");
+    town.city.population = 18;
+    cities.population.Emit(&own, 0);
+    check(leaf->IsMet(), "recount even with zero population delta");
+    districts[4].complete = true;
+    f.signals.district.Emit(1, false);
+    check(!leaf->IsMet(), "completed district");
+    districts[4].complete = false;
+    leaf->OnCityBuilt(own);
+    check(leaf->IsMet(), "direct build");
+    town.city.population = 15;
+    leaf->OnCityDestroyed(own);
+    check(!leaf->IsMet(), "direct destruction");
+    town.city.population = 18;
+    leaf->OnCityPopulationChanged(own, -1);
+    check(leaf->IsMet(), "direct population");
+    town.city.population = 15;
+    leaf->OnDistrictConstructed(1);
+    check(!leaf->IsMet(), "direct district");
+    def->arguments = {{"DistrictPercentThreshold", "60.75"}};
+    check(leaf->Initialize(f.params) && !leaf->IsMet(), "equality fails above");
+    town.city.population = 12;
+    check(leaf->Test() == Met, "strictly above");
+    town.city.population = 6;
+    check(leaf->Test() == NotMet, "minimum possible defaults to three");
+    town.city.population = 21;
+    def->arguments = {{"DistrictPercentThreshold", "42"}};
+    check(leaf->Initialize(f.params) && !leaf->IsMet(), "integer percentage truncation");
+    work.extra_districts = -8;
+    def->arguments = {{"MinDistrictsNeeded", "1.5"}};
+    check(leaf->Initialize(f.params) && leaf->IsMet(), "clamp before minimum and default threshold zero");
+    leaf.reset();
+    check(cities.city_built.Empty() && cities.city_destroyed.Empty() &&
+          cities.population.Empty() && f.signals.district.Empty(), "release weak subscriptions");
+}
+
 void test_constructors() {
     Fixture f;
+    CitySignals cities;
+    c6::test::CheckFreshRequirement(PlayerDistrictThreshold(f.queries, cities));
+    check(PlayerDistrictThreshold::GetTypeName() == "REQUIREMENT_PLAYER_DISTRICT_THRESHOLD", "requirement type");
     using c6::test::CheckFreshRequirement;
     CheckFreshRequirement(PlayerFinishedResearch(f.queries));
     CheckFreshRequirement(PlayerHasCivic(f.queries, 1));
@@ -392,6 +501,8 @@ void test_constructors() {
 } // namespace
 
 int main() try {
+    district_threshold();
+    maya();
     test_constructors();
     constants();
     progress();

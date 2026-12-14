@@ -17,8 +17,4 @@ const char * GameEffects::Requirements::PlayerTypeMatches::GetTypeName() {
 void GameEffects::Requirements::PlayerTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x2389480";
 }
-// XP2 pending 0x2389490
-bool GameEffects::Requirements::PlayerTypeMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x2389490";
-}
 #endif // XP2 scaffold

@@ -5,7 +5,7 @@
 #include <optional>
 #include <span>
 
-namespace c6 { struct TagRepository; struct DistrictWork; }
+namespace c6 { struct BuildingDefinition; struct TagRepository; struct DistrictWork; }
 namespace c6::found_city { struct PlotYieldObject; }
 namespace c6::modifiers { class RequirementSystem; }
 namespace c6::terrain { struct Builder; }
@@ -31,6 +31,7 @@ struct PlotArguments {
     std::int32_t unit_type = -1, layer_q8 = 0;
     std::optional<bool> include_center{};
     bool same_owner = false;
+    std::int32_t earliest_era = -1, latest_era = -1;
 };
 
 struct PlotConditions {
@@ -64,6 +65,7 @@ struct PlotConditions {
     RelationQueries* relations = nullptr;
     Signal<const Unit&, PlotCoord, PlotCoord> unit_moved{};
     CitySignals* city_signals = nullptr;
+    std::span<const BuildingDefinition> buildings{};
 
     bool HasPlot(const Object&) const;
     PlotCoord Location(const Object&) const;

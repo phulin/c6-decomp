@@ -1,3 +1,4 @@
+#include "c6/requirements/game_effects_requirements_player_era_at_least.hpp"
 #include "c6/game_requirements.hpp"
 
 #include "c6/eras.hpp"
@@ -306,6 +307,8 @@ bool GameConditions::Register(modifiers::RequirementSystem& system, std::uint32_
     modifiers::RequirementSystem::Factory factory;
     if (name == CivilizationLevel::GetTypeName())
         factory.create = [this] { return std::make_shared<CivilizationLevel>(*this); };
+    else if (name == PlayerEraAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlayerEraAtLeast>(*this); };
     else if (name == GameEraAtLeast::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEraAtLeast>(*this); };
     else if (name == GameTurnAtLeast::GetTypeName())
@@ -329,6 +332,31 @@ bool GameConditions::Register(modifiers::RequirementSystem& system, std::uint32_
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;
+}
+
+// Linux XP2 RVA 0x237dfb0
+bool PlayerEraAtLeast::OnInitialize(const Parameters& p) {
+    const auto era = data_.Arguments(p).era;
+    m_EraChronologyIndex = era == -1 ? era : data_.Chronology(era).value_or(era);
+    Disconnect();
+    handles_[0] = data_.player_era_changed.Subscribe(
+        // Linux XP2 RVA 0x2400890
+        [this](Int player, Int old, Int next) { OnPlayerChangeEra(player, old, next); });
+    return true;
+}
+
+// Linux XP2 RVA 0x237e170
+State PlayerEraAtLeast::Test() {
+    const auto* player = ResolvePlayer(GetContext());
+    if (!player) return NotMet;
+    const auto current = data_.Chronology(player->player.GetEra());
+    return current && *current >= m_EraChronologyIndex ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x237e1e0
+void PlayerEraAtLeast::OnPlayerChangeEra(Int id, Int, Int) {
+    const auto* player = ResolvePlayer(GetContext());
+    if (player && player->player.id == id) Invalidate();
 }
 
 } // namespace c6::requirements

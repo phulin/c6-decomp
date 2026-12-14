@@ -1,3 +1,4 @@
+#include "c6/requirements/game_effects_requirements_player_is_suzerain_of_x.hpp"
 #include "requirement_fixture.hpp"
 #include "c6/envoy_requirements.hpp"
 
@@ -315,8 +316,48 @@ void protection() {
     check(unbounded.Initialize(f.params) && !unbounded.IsMet(), "self excluded");
 }
 
+void lahore() {
+    Fixture f;
+    auto def = std::make_shared<Definition>();
+    def->arguments = {{"LeaderType", "LEADER_MINOR_CIV_LAHORE"}};
+    f.params.definition = def;
+    const auto lahore = initialization::MakeHash("LEADER_MINOR_CIV_LAHORE");
+    f.configuration.leaders = {{lahore, 7}, {77, 8}};
+    f.configuration.slots[3].leader = 77;
+    f.configuration.slots[4].leader = lahore;
+    f.levy[3].suzerain = 0;
+    f.levy[4].suzerain = 1;
+    f.envoys.inherited_leader = [](auto) { return 7; };
+    {
+        PlayerIsSuzerainOfX leaf(f.q, f.envoys);
+        check(leaf.Initialize(f.params) && leaf.OnInitialize(f.params) && leaf.Test() == NotMet,
+              "match exact leader and suzerain on the same minor");
+        f.levy[4].suzerain = 0;
+        f.envoys.token.Emit(f.b, f.x, 1, -1, false);
+        check(leaf.IsMet(), "even an unrelated token invalidates");
+        f.orders.alive.pop_back();
+        leaf.OnPlayerGaveInfluenceToken(f.a, f.y);
+        check(!leaf.IsMet(), "exclude dead minor");
+        f.orders.alive.push_back(4);
+        f.params.context = f.params.subject;
+        f.params.subject = std::make_shared<ModifierObject>(99);
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "unresolved player blocks context fallback");
+        f.params.subject.reset();
+        check(leaf.Initialize(f.params) && leaf.IsMet(), "missing interface falls back to context");
+        f.configuration.leaders.erase(lahore);
+        check(leaf.Test() == NotMet, "unresolved configured leader");
+        def->arguments.clear();
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing leader is not a wildcard");
+        f.params.context.reset();
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "neither object exposes player");
+    }
+    check(f.envoys.token.Empty(), "disconnect token handler");
+}
+
 void test_constructors() {
     Fixture f;
+    c6::test::CheckFreshRequirement(PlayerIsSuzerainOfX(f.q, f.envoys));
+    check(PlayerIsSuzerainOfX::GetTypeName() == "REQUIREMENT_PLAYER_IS_SUZERAIN_OF_X", "requirement type");
     using c6::test::CheckFreshRequirement;
     CheckFreshRequirement(PlayerCityStateProtector(f.q, f.envoys));
     CheckFreshRequirement(PlayerCompetingMinors(f.q, f.envoys));
@@ -332,6 +373,7 @@ void test_constructors() {
 } // namespace
 
 int main() try {
+    lahore();
     test_constructors();
     shared();
     tokens();

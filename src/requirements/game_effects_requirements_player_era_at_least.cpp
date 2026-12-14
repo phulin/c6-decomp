@@ -13,16 +13,4 @@ GameEffects::Requirements::PlayerEraAtLeast::~PlayerEraAtLeast() {
 void GameEffects::Requirements::PlayerEraAtLeast::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x237dfa0";
 }
-// XP2 pending 0x237dfb0
-bool GameEffects::Requirements::PlayerEraAtLeast::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x237dfb0";
-}
-// XP2 pending 0x237e170
-GameEffects::RequirementState GameEffects::Requirements::PlayerEraAtLeast::Test() {
-    throw "TODO: reconstruct 0x237e170";
-}
-// XP2 pending 0x237e1e0
-void GameEffects::Requirements::PlayerEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes playerID, GameCore::EraTypes eOldEra, GameCore::EraTypes eEra) {
-    throw "TODO: reconstruct 0x237e1e0";
-}
 #endif // XP2 scaffold

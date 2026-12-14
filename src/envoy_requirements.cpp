@@ -1,3 +1,6 @@
+#include "c6/starting_grants.hpp"
+#include "c6/modifier_arguments.hpp"
+#include "c6/requirements/game_effects_requirements_player_is_suzerain_of_x.hpp"
 #include "c6/envoy_requirements.hpp"
 
 #include "c6/envoy_orders.hpp"
@@ -339,6 +342,45 @@ void PlayerNotInvolvedMinors::OnPeaceDeclared(View a, View b) {
 void PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken(View sender, View, Int) {
     const auto* subject = ResolvePlayer(GetSubject());
     if (subject && &subject->player == &sender.player) Invalidate();
+}
+
+// Linux XP2 RVA 0x2386cd0
+bool PlayerIsSuzerainOfX::OnInitialize(const Parameters& p) {
+    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    std::string leader;
+    m_eLeaderType = -1;
+    if (queries_.configuration && args.TryGetValue("LeaderType", leader)) {
+        const auto& rows = queries_.configuration->leaders;
+        auto it = rows.find(initialization::MakeHash(leader.c_str()));
+        if (it != rows.end()) m_eLeaderType = it->second;
+    }
+    Disconnect();
+    handles_[0] = envoys_.token.Subscribe(
+        // Linux XP2 RVA 0x24047a0
+        [this](View a, View b, Int, Int, bool) { OnPlayerGaveInfluenceToken(a, b); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2386e70
+State PlayerIsSuzerainOfX::Test() {
+    auto id = queries_.interface_id(GetSubject());
+    if (!id) id = queries_.interface_id(GetContext());
+    const auto* player = id ? queries_.player(*id) : nullptr;
+    if (!player || !queries_.configuration) return NotMet;
+    const auto& config = *queries_.configuration;
+    for (Int minor : envoys_.orders.alive) {
+        if (envoys_.orders.players.at(minor).kind != influence::Kind::minor ||
+            envoys_.orders.GetSuzerain(minor) != player->player.id) continue;
+        const auto leader = config.GetPlayerConfiguration(minor).leader;
+        const auto it = config.leaders.find(leader);
+        if (it != config.leaders.end() && it->second == m_eLeaderType) return Met;
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x2386fa0
+void PlayerIsSuzerainOfX::OnPlayerGaveInfluenceToken(View, View) {
+    Invalidate();
 }
 
 } // namespace c6::requirements

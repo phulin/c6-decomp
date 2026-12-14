@@ -6,7 +6,6 @@
 #include "c6/requirements/game_effects_requirements_game_era_at_least.hpp"
 #include "c6/requirements/game_effects_requirements_game_turn_at_least.hpp"
 #include "c6/requirements/game_effects_requirements_player_environment.hpp"
-#include "c6/requirements/game_effects_requirements_player_era_at_least.hpp"
 #include "c6/requirements/game_effects_requirements_player_exploitation.hpp"
 #include "c6/requirements/game_effects_requirements_player_has_at_least_num_buildings.hpp"
 #include "c6/requirements/game_effects_requirements_player_has_comp_stomp_victory.hpp"
@@ -16,7 +15,6 @@
 #include "c6/requirements/game_effects_requirements_player_has_improvement.hpp"
 #include "c6/requirements/game_effects_requirements_player_has_most_promotion_class.hpp"
 #include "c6/requirements/game_effects_requirements_player_has_most_religion_followers.hpp"
-#include "c6/requirements/game_effects_requirements_player_is_suzerain_of_x.hpp"
 #include "c6/requirements/game_effects_requirements_player_meets_score_threshold.hpp"
 #include "c6/requirements/game_effects_requirements_player_standing_army_lead.hpp"
 #include "c6/requirements/game_effects_requirements_plot_improvement_tag_matches.hpp"
@@ -30,7 +28,6 @@
 #include "c6/requirements/game_effects_requirements_team_has_most_territory.hpp"
 #include "c6/requirements/game_effects_requirements_unit_death_x_turns_ago.hpp"
 #include "c6/requirements/game_effects_requirements_unit_has_ability.hpp"
-#include "c6/requirements/game_effects_requirements_player_district_threshold.hpp"
 #include "c6/requirements/game_effects_requirements_player_domination_victory.hpp"
 #include "c6/requirements/game_effects_requirements_player_has_great_person.hpp"
 #include "c6/requirements/game_effects_requirements_plot_adjacent_terrain_type_matches.hpp"
@@ -87,8 +84,6 @@ int main() {
           "REQUIREMENT_ERA_IS");
     check(LeafProbe<PlayerEnvironment>(), PlayerEnvironment::GetTypeName(),
           "REQUIREMENT_PLAYER_ENVIRONMENT");
-    check(LeafProbe<PlayerEraAtLeast>(), PlayerEraAtLeast::GetTypeName(),
-          "REQUIREMENT_PLAYER_ERA_AT_LEAST");
     check(LeafProbe<PlayerExploitation>(), PlayerExploitation::GetTypeName(),
           "REQUIREMENT_PLAYER_EXPLOITATION");
     check(LeafProbe<PlayerHasAtLeastNumBuildings>(), PlayerHasAtLeastNumBuildings::GetTypeName(),
@@ -107,8 +102,6 @@ int main() {
           "REQUIREMENT_PLAYER_HAS_MOST_PROMOTION_CLASS");
     check(LeafProbe<PlayerHasMostReligionFollowers>(), PlayerHasMostReligionFollowers::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_MOST_RELIGION_FOLLOWERS");
-    check(LeafProbe<PlayerIsSuzerainOfX>(), PlayerIsSuzerainOfX::GetTypeName(),
-          "REQUIREMENT_PLAYER_IS_SUZERAIN_OF_X");
     check(LeafProbe<PlayerMeetsScoreThreshold>(), PlayerMeetsScoreThreshold::GetTypeName(),
           "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD");
     check(LeafProbe<PlayerStandingArmyLead>(), PlayerStandingArmyLead::GetTypeName(),
@@ -135,8 +128,6 @@ int main() {
           "REQUIREMENT_UNITDEATH_X_TURNS_AGO");
     check(LeafProbe<UnitHasAbility>(), UnitHasAbility::GetTypeName(),
           "REQUIREMENT_UNIT_HAS_ABILITY");
-    check(LeafProbe<PlayerDistrictThreshold>(), PlayerDistrictThreshold::GetTypeName(),
-          "REQUIREMENT_PLAYER_DISTRICT_THRESHOLD");
     check(LeafProbe<PlayerDominationVictory>(), PlayerDominationVictory::GetTypeName(),
           "REQUIREMENT_PLAYER_DOMINATION_VICTORY");
     check(LeafProbe<PlayerHasGreatPerson>(), PlayerHasGreatPerson::GetTypeName(),

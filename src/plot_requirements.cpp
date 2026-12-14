@@ -1,3 +1,4 @@
+#include "c6/requirements/game_effects_requirements_plot_wonder_era.hpp"
 #include "c6/plot_requirements.hpp"
 #include "c6/requirements/game_effects_requirements_plot_near_capital.hpp"
 #include "c6/requirements/game_effects_requirements_plot_improvement_tag_matches.hpp"
@@ -1125,6 +1126,8 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<PlotAnyAdjacentResource>(*this); };
     else if (name == PlotImprovementTagMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotImprovementTagMatches>(*this); };
+    else if (name == PlotWonderEra::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotWonderEra>(*this); };
     else if (name == PlotNearCapital::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotNearCapital>(*this); };
     else if (name == PlotFeatureTagMatches::GetTypeName())
@@ -1194,6 +1197,57 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
     else return RegisterUnitPlot(system, type, name);
     system.leaf_types[type] = std::move(factory);
     return true;
+}
+
+// Linux XP2 RVA 0x2390850
+bool PlotWonderEra::PlotRequirement_OnInitialize(const Parameters& p) {
+    const auto args = Arguments(p);
+    const auto& eras = data_.terrain.world.build.game.grants.game.config.eras;
+    auto chronology = [&](Int index) {
+        return Hash(index) < eras.size() ? eras[index].chronology : index;
+    };
+    m_EraAtLeastIndex = chronology(args.earliest_era);
+    m_EraAtMostIndex = chronology(args.latest_era);
+    events_.Clear();
+    events_.handles.push_back(data_.building_constructed.Subscribe(
+        // Linux XP2 RVA 0x24079e0
+        [this](Int owner, Int type) { OnBuildingConstructed(owner, type); }));
+    events_.handles.push_back(data_.building_destroyed.Subscribe(
+        // Linux XP2 RVA 0x2407ac0
+        [this](Int owner, Int type) { OnBuildingDestroyed(owner, type); }));
+    events_.handles.push_back(data_.building_pillage.Subscribe(
+        // Linux XP2 RVA 0x2407ba0
+        [this](Int owner, Int type) { OnBuildingPillageChanged(owner, type); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x2390be0
+State PlotWonderEra::TestPlot(const Plot* plot) {
+    if (!plot) return NeverMet;
+    const auto type = Tile(*plot).GetWonderType();
+    if (Hash(type) >= data_.buildings.size()) return NotMet;
+    const auto& building = data_.buildings[type];
+    const auto& eras = data_.terrain.world.build.game.grants.game.config.eras;
+    Int era = -1;
+    if (Hash(building.tech_era) < eras.size()) era = eras[building.tech_era].chronology;
+    if (Hash(building.civic_era) < eras.size()) era = eras[building.civic_era].chronology;
+    if (era == -1 || (m_EraAtLeastIndex != -1 && era < m_EraAtLeastIndex)) return NotMet;
+    return m_EraAtMostIndex != -1 && era > m_EraAtMostIndex ? NotMet : Met;
+}
+
+// Linux XP2 RVA 0x2390d00
+void PlotWonderEra::OnBuildingConstructed(Int owner, Int building) {
+    RefreshWonder(owner, building);
+}
+
+// Linux XP2 RVA 0x2390d80
+void PlotWonderEra::OnBuildingDestroyed(Int owner, Int building) {
+    RefreshWonder(owner, building);
+}
+
+// Linux XP2 RVA 0x2390e00
+void PlotWonderEra::OnBuildingPillageChanged(Int owner, Int building) {
+    RefreshWonder(owner, building);
 }
 
 } // namespace c6::requirements

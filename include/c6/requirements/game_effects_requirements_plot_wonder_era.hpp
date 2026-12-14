@@ -10,10 +10,12 @@ public:
     explicit PlotWonderEra(PlotConditions& data) : PlotLeaf(data) {}
     // Linux XP2 RVA 0x2390830
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLOT_WONDER_IS_ERA"; }
+    bool PlotRequirement_OnInitialize(const Parameters&) override;
+    State TestPlot(const Plot*) override;
+    void OnBuildingConstructed(Int owner, Int building);
+    void OnBuildingDestroyed(Int owner, Int building);
+    void OnBuildingPillageChanged(Int owner, Int building);
 private:
-    Unsubscribe m_OnBuildingConstructedHandle{};
-    Unsubscribe m_OnBuildingDestroyedHandle{};
-    Unsubscribe m_OnBuildingPillagedHandle{};
     std::int32_t m_EraAtLeastIndex{};
     std::int32_t m_EraAtMostIndex{};
 };
@@ -30,17 +32,7 @@ public:
     virtual ~PlotWonderEra();  // virtual slot 0
     // XP2 declaration 0x2390840
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2390850
-    virtual bool PlotRequirement_OnInitialize(const GameEffects::RequirementParameters & parameters);  // virtual slot 24
-    // XP2 declaration 0x2390be0
-    virtual GameEffects::RequirementState TestPlot(const GameCore::Map::Plot::Instance * plot);  // virtual slot 25
 protected:
-    // XP2 declaration 0x2390d00
-    void OnBuildingConstructed(const GameCore::City::Instance * city, const GameCore::BuildingTypes eBuilding);
-    // XP2 declaration 0x2390d80
-    void OnBuildingDestroyed(const GameCore::City::Instance * city, const GameCore::BuildingTypes eBuilding);
-    // XP2 declaration 0x2390e00
-    void OnBuildingPillageChanged(const GameCore::City::Instance * city, const GameCore::BuildingTypes eBuilding);
     GameCore::Message::Handle m_OnBuildingConstructedHandle;  // offset 0xa0
     GameCore::Message::Handle m_OnBuildingDestroyedHandle;  // offset 0xb0
     GameCore::Message::Handle m_OnBuildingPillagedHandle;  // offset 0xc0

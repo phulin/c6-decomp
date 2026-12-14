@@ -1,3 +1,4 @@
+#include "c6/requirements/game_effects_requirements_plot_wonder_era.hpp"
 #include "requirement_fixture.hpp"
 #include "c6/plot_requirements.hpp"
 #include "c6/requirements/game_effects_requirements_plot_near_capital.hpp"
@@ -676,6 +677,65 @@ void building_sites() {
     check(!wonder.IsMet(), "destroyed wonder");
 }
 
+void wonder_era() {
+    Fixture f;
+    f.config.eras = {{100, 1}, {101, 0}, {102, 2}};
+    f.args.earliest_era = 1; // Ancient
+    f.args.latest_era = 0;   // Classical
+    c6::BuildingDefinition buildings[2];
+    f.data.buildings = buildings;
+    f.world.definitions[1] = {};
+    f.data.city_owner = [](const Object&) { return 3; };
+    c6::modifiers::RequirementSystem system;
+    f.factory<PlotWonderEra>(system, "REQUIREMENT_PLOT_WONDER_IS_ERA");
+    {
+        PlotWonderEra leaf(f.data);
+        check(leaf.Initialize(f.params) && leaf.PlotRequirement_OnInitialize(f.params) &&
+              leaf.TestPlot(nullptr) == NeverMet && leaf.TestPlot(f.p) == NotMet, "no plot or wonder");
+        f.plot.wonder = 9;
+        check(leaf.TestPlot(f.p) == NotMet, "unresolved building");
+        f.plot.wonder = 1;
+        auto& row = buildings[1];
+        check(leaf.TestPlot(f.p) == NotMet, "no prerequisite era");
+        row.tech_era = 1;
+        f.data.building_constructed.Emit(2, 1);
+        f.data.building_destroyed.Emit(3, 0);
+        check(!leaf.IsMet(), "foreign wonder and ordinary building ignored");
+        f.data.building_constructed.Emit(3, 1);
+        check(leaf.IsMet(), "inclusive ancient technology");
+        row.civic_era = 2;
+        f.data.building_pillage.Emit(3, 1);
+        check(!leaf.IsMet(), "later civic overrides technology");
+        row.tech_era = 2;
+        row.civic_era = 0;
+        f.data.building_destroyed.Emit(3, 1);
+        check(leaf.IsMet(), "inclusive classical civic overrides technology");
+        row.civic_era = -1;
+        leaf.OnBuildingConstructed(3, 1);
+        check(!leaf.IsMet(), "direct construction");
+        row.tech_era = 0;
+        leaf.OnBuildingPillageChanged(3, 1);
+        check(leaf.IsMet(), "direct pillage");
+        f.plot.wonder = -1;
+        leaf.OnBuildingDestroyed(3, 1);
+        check(!leaf.IsMet(), "direct destruction");
+        f.plot.wonder = 1;
+        f.args.earliest_era = 2;
+        f.args.latest_era = -1;
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "below lower bound");
+        row.tech_era = 2;
+        check(leaf.TestPlot(f.p) == Met, "open upper bound");
+        f.args.earliest_era = -1;
+        auto def = std::make_shared<Definition>();
+        def->inverse = true;
+        f.params.definition = def;
+        check(leaf.Initialize(f.params) && !leaf.IsMet() && leaf.TestPlot(f.p) == Met,
+              "inverse applies outside plot test");
+    }
+    check(f.data.building_constructed.Empty() && f.data.building_destroyed.Empty() &&
+          f.data.building_pillage.Empty(), "release building handlers");
+}
+
 void test_constructors() {
     Fixture f;
     using c6::test::CheckFreshRequirement;
@@ -704,6 +764,7 @@ void test_constructors() {
 } // namespace
 
 int main() try {
+    wonder_era();
     test_constructors();
     capital_distance();
     adjacent_rules();

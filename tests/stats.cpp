@@ -56,6 +56,25 @@ struct Town {
     }
 };
 
+void TestDistrictCapacity() {
+    test::ConstructionFixture game;
+    auto& owner = game.cities.players.at(0);
+    PlayerDistrictProduction player{};
+    DistrictProduction a{player, game.yields, {}}, b{player, game.yields, {}};
+    game.city.queue.effects.districts = &a;
+    game.city.city.population = 4;
+    Check(Stats::GetNumDistrictsPossible(game.cities.players[1], 3) == 0, "empty city roster");
+    Check(Stats::GetNumDistrictsPossible(owner, 3) == 2, "round each city separately");
+    auto& second = owner.cities.try_emplace(43, WorkerCityID{0, 43}, game.grants.State(0).religion).first->second;
+    second.queue.effects.districts = &b;
+    second.city.population = 1;
+    b.ChangeExtraDistricts(2);
+    Check(Stats::GetNumDistrictsPossible(owner, 3) == 5, "sum live city capacities and bonuses");
+    Check(Stats::GetNumDistrictsPossible(owner, 0) == 2, "delegate per-city population rule");
+    a.extra_districts = INT32_MAX - 2;
+    Check(Stats::GetNumDistrictsPossible(owner, 3) == INT32_MIN + 2, "signed 32-bit accumulation");
+}
+
 void TestThemedBuildings() {
     test::ConstructionFixture game;
     auto& owner = game.grants.State(0);
@@ -620,6 +639,7 @@ void TestLifecycle() {
 
 int main() {
     try {
+        TestDistrictCapacity();
         TestThemedBuildings();
         TestGameStats();
         TestActivation();
@@ -656,11 +676,6 @@ void test_0x2b80640() {
 void test_0x2b82050() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b82050";
-}
-// XP2 test 0x2b82300
-void test_0x2b82300() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b82300";
 }
 // XP2 test 0x2b828b0
 void test_0x2b828b0() {

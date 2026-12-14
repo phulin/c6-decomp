@@ -7,7 +7,7 @@ rva	implementation	test	status	limits
 0x2379ff0	c6::requirements::GameEraAtLeast::GetTypeName	tests/game_requirements.cpp registration	implemented	-
 0x237a3c0	c6::requirements::GameTurnAtLeast::GetTypeName	tests/game_requirements.cpp registration	implemented	-
 0x237db20	c6::requirements::PlayerEnvironment::GetTypeName	tests/requirement_types.cpp	implemented	-
-0x237df90	c6::requirements::PlayerEraAtLeast::GetTypeName	tests/requirement_types.cpp	implemented	-
+0x237df90	c6::requirements::PlayerEraAtLeast::GetTypeName	tests/game_requirements.cpp test_constructors	implemented	-
 0x237e230	c6::requirements::PlayerExploitation::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x237f530	c6::requirements::PlayerHasAtLeastNumBuildings::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x2380450	c6::requirements::PlayerHasCompStompVictory::GetTypeName	tests/requirement_types.cpp	implemented	-
@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x2383180	c6::requirements::PlayerHasImprovement::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x23837d0	c6::requirements::PlayerHasMostPromotionClass::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x23840f0	c6::requirements::PlayerHasMostReligionFollowers::GetTypeName	tests/requirement_types.cpp	implemented	-
-0x2386cb0	c6::requirements::PlayerIsSuzerainOfX::GetTypeName	tests/requirement_types.cpp	implemented	-
+0x2386cb0	c6::requirements::PlayerIsSuzerainOfX::GetTypeName	tests/envoy_requirements.cpp test_constructors	implemented	-
 0x2387680	c6::requirements::PlayerMeetsScoreThreshold::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x2388e00	c6::requirements::PlayerStandingArmyLead::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x238d9e0	c6::requirements::PlotImprovementTagMatches::GetTypeName	tests/requirement_types.cpp	implemented	-
@@ -31,7 +31,7 @@ rva	implementation	test	status	limits
 0x2394ba0	c6::requirements::TeamHasMostTerritory::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x2396520	c6::requirements::UnitDeathXTurnsAgo::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x2396ca0	c6::requirements::UnitHasAbility::GetTypeName	tests/requirement_types.cpp	implemented	-
-0x23b9b00	c6::requirements::PlayerDistrictThreshold::GetTypeName	tests/requirement_types.cpp	implemented	-
+0x23b9b00	c6::requirements::PlayerDistrictThreshold::GetTypeName	tests/player_requirements.cpp test_constructors	implemented	-
 0x23ba680	c6::requirements::PlayerDominationVictory::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x23bd7a0	c6::requirements::PlayerHasGreatPerson::GetTypeName	tests/requirement_types.cpp	implemented	-
 0x23c4c30	c6::requirements::PlotAdjacentTerrainTypeMatches::GetTypeName	tests/requirement_types.cpp	implemented	-
@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x250ebd0	c6::requirements::GameEraAtLeast::GameEraAtLeast	tests/game_requirements.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x250fdd0	c6::requirements::GameTurnAtLeast::GameTurnAtLeast	tests/game_requirements.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x251a5c0	c6::requirements::PlayerEnvironment::PlayerEnvironment	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x251add0	c6::requirements::PlayerEraAtLeast::PlayerEraAtLeast	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x251add0	c6::requirements::PlayerEraAtLeast::PlayerEraAtLeast	tests/game_requirements.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x251b5f0	c6::requirements::PlayerExploitation::PlayerExploitation	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x251ec60	c6::requirements::PlayerHasAtLeastNumBuildings::PlayerHasAtLeastNumBuildings	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2521b80	c6::requirements::PlayerHasCompStompVictory::PlayerHasCompStompVictory	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
@@ -55,7 +55,7 @@ rva	implementation	test	status	limits
 0x2525d20	c6::requirements::PlayerHasImprovement::PlayerHasImprovement	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2526dc0	c6::requirements::PlayerHasMostPromotionClass::PlayerHasMostPromotionClass	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2527a30	c6::requirements::PlayerHasMostReligionFollowers::PlayerHasMostReligionFollowers	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2530d30	c6::requirements::PlayerIsSuzerainOfX::PlayerIsSuzerainOfX	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2530d30	c6::requirements::PlayerIsSuzerainOfX::PlayerIsSuzerainOfX	tests/envoy_requirements.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2533730	c6::requirements::PlayerMeetsScoreThreshold::PlayerMeetsScoreThreshold	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2536fb0	c6::requirements::PlayerStandingArmyLead::PlayerStandingArmyLead	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2544070	c6::requirements::PlotImprovementTagMatches::PlotImprovementTagMatches	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
@@ -69,7 +69,7 @@ rva	implementation	test	status	limits
 0x2553c40	c6::requirements::TeamHasMostTerritory::TeamHasMostTerritory	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2557c50	c6::requirements::UnitDeathXTurnsAgo::UnitDeathXTurnsAgo	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x2559c00	c6::requirements::UnitHasAbility::UnitHasAbility	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25be4d0	c6::requirements::PlayerDistrictThreshold::PlayerDistrictThreshold	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25be4d0	c6::requirements::PlayerDistrictThreshold::PlayerDistrictThreshold	tests/player_requirements.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x25bed80	c6::requirements::PlayerDominationVictory::PlayerDominationVictory	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x25c5a20	c6::requirements::PlayerHasGreatPerson::PlayerHasGreatPerson	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
 0x25d3ab0	c6::requirements::PlotAdjacentTerrainTypeMatches::PlotAdjacentTerrainTypeMatches	tests/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.

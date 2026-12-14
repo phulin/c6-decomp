@@ -12,6 +12,7 @@
 #include <span>
 #include <vector>
 
+namespace c6::found_city { struct Player; }
 namespace c6::initialization { struct GrantPlayer; struct GameSignals; }
 namespace c6::score { struct Player; }
 
@@ -207,6 +208,7 @@ struct Stats {
     void UnitUpgraded(const Unit& unit);
 
     void OnCityTransferred(Int city_owner, Int other_player, Hash transfer);
+    [[nodiscard]] static Int GetNumDistrictsPossible(const found_city::Player&, Int population_per);
     [[nodiscard]] Int GetNumCitiesRevolted() const;
     [[nodiscard]] Int GetNumCitiesAnnexed() const;
     [[nodiscard]] Int GetTotalCitiesLostToDisloyalty() const;
@@ -274,8 +276,6 @@ public:
     int GetNumCivicsCompletedPerEra(GameCore::EraTypes) const;
     // XP2 declaration 0x2b82050
     int GetNumWMDsOfType(GameCore::WMDTypes eWMD) const;
-    // XP2 declaration 0x2b82300
-    int GetNumDistrictsPossible() const;
     // XP2 declaration 0x2b828b0
     int GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const;
     // XP2 declaration 0x2b839e0

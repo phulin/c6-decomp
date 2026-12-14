@@ -1,5 +1,19 @@
 #pragma once
 
+#include "c6/player_requirements.hpp"
+
+namespace c6::requirements {
+
+class PlayerTypeMatches : public ConstRequirement {
+public:
+    explicit PlayerTypeMatches(PlayerQueries queries) : queries_(std::move(queries)) {}
+    bool OnInitialize(const Parameters&) override;
+private:
+    PlayerQueries queries_;
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerTypeMatches
 namespace GameEffects::Requirements {
@@ -14,8 +28,6 @@ public:
     // XP2 declaration 0x2389480
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x2389490
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);  // virtual slot 22
 };
 }
 #endif // XP2 scaffold

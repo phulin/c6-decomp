@@ -1,19 +1,21 @@
 #pragma once
 
-#include "c6/requirements.hpp"
+#include "c6/envoy_requirements.hpp"
 
 namespace c6::requirements {
 
-class PlayerIsSuzerainOfX : public SimpleRequirement {
+class PlayerIsSuzerainOfX : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x2530d30
-    PlayerIsSuzerainOfX() = default;
+    PlayerIsSuzerainOfX(PlayerQueries queries, EnvoyQueries& envoys)
+        : EnvoyRequirement(std::move(queries), envoys) {}
     // Linux XP2 RVA 0x2386cb0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN_OF_X"; }
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnPlayerGaveInfluenceToken(View, View);
 private:
-    Unsubscribe m_OnPlayerGaveInfluenceTokenEventHandle{};
-    Unsubscribe m_OnPlayerTurnStartHandle{};
-    std::int32_t m_eLeaderType{};
+    Int m_eLeaderType{};
 };
 
 } // namespace c6::requirements
@@ -29,12 +31,6 @@ public:
     // XP2 declaration 0x2386cc0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x2386cd0
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);  // virtual slot 22
-    // XP2 declaration 0x2386e70
-    virtual GameEffects::RequirementState Test();  // virtual slot 23
-    // XP2 declaration 0x2386fa0
-    void OnPlayerGaveInfluenceToken(const GameEffects::PlayerReference & givingPlayer, const GameEffects::PlayerReference & recipientPlayer);
     GameCore::Message::Handle m_OnPlayerGaveInfluenceTokenEventHandle;  // offset 0x88
     GameCore::Message::Handle m_OnPlayerTurnStartHandle;  // offset 0x98
     GameCore::LeaderTypes m_eLeaderType;  // offset 0xa8

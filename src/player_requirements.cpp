@@ -1,3 +1,9 @@
+#include "c6/stats.hpp"
+#include "c6/starting_grants.hpp"
+#include "c6/city_requirements.hpp"
+#include "c6/modifier_arguments.hpp"
+#include "c6/requirements/game_effects_requirements_player_district_threshold.hpp"
+#include "c6/requirements/game_effects_requirements_player_type_matches.hpp"
 #include "c6/player_requirements.hpp"
 
 #include "c6/congress.hpp"
@@ -467,6 +473,103 @@ bool PlayerIsEmergencyTarget::OnInitialize(const Parameters& p) {
     const auto subject = emergency ? queries_.interface_id(p.subject) : std::nullopt;
     SetState(subject && *subject == emergency->target ? AlwaysMet : NeverMet);
     return true;
+}
+
+// Linux XP2 RVA 0x2389490
+bool PlayerTypeMatches::OnInitialize(const Parameters& p) {
+    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    if (!queries_.configuration) return false;
+    const auto& config = *queries_.configuration;
+    auto hash = [&](std::string_view key, const auto& definitions) -> std::uint32_t {
+        std::string name;
+        if (!args.TryGetValue(key, name)) return 0;
+        const auto value = initialization::MakeHash(name.c_str());
+        return definitions.contains(value) ? value : 0;
+    };
+    const auto civilization = hash("CivilizationType", config.civilizations);
+    const auto leader = hash("LeaderType", config.leaders);
+    const auto id = queries_.interface_id(GetSubject());
+    if (!id) return false;
+    const auto* player = queries_.player(*id);
+    bool matches = player != nullptr;
+    if (matches && civilization)
+        matches = config.GetPlayerConfiguration(player->player.id).civilization == civilization;
+    if (matches && leader)
+        matches = config.GetPlayerConfiguration(player->player.id).leader == leader;
+    SetState(matches ? AlwaysMet : NeverMet);
+    return true;
+}
+
+// Linux XP2 RVA 0x23b9b20
+bool PlayerDistrictThreshold::OnInitialize(const Parameters& p) {
+    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    m_iDistrictPercentThreshold = args.GetNumericValue("DistrictPercentThreshold", 0) >> 8;
+    m_bAboveThreshold = args.GetBooleanValue("AboveThreshold", true);
+    m_iMinNumberDistricts = args.GetNumericValue("MinDistrictsNeeded", 3 * 256) >> 8;
+    Disconnect();
+    auto weak = weak_from_this();
+    handles_[0] = cities_.city_built.Subscribe(
+        // Linux XP2 RVA 0x2412810
+        [weak](const CityView* city, bool) {
+            if (auto self = weak.lock()) static_cast<PlayerDistrictThreshold&>(*self).OnCityBuilt(*city);
+        });
+    handles_[1] = cities_.city_destroyed.Subscribe(
+        // Linux XP2 RVA 0x24129b0
+        [weak](const CityView* city) {
+            if (auto self = weak.lock(); self && city)
+                static_cast<PlayerDistrictThreshold&>(*self).OnCityDestroyed(*city);
+        });
+    handles_[2] = cities_.population.Subscribe(
+        // Linux XP2 RVA 0x2412b50
+        [weak](const CityView* city, Int change) {
+            if (auto self = weak.lock(); self && city)
+                static_cast<PlayerDistrictThreshold&>(*self).OnCityPopulationChanged(*city, change);
+        });
+    handles_[3] = queries_.signals.district.Subscribe(
+        // Linux XP2 RVA 0x2412cf0
+        [weak](Int owner, bool) {
+            if (auto self = weak.lock()) static_cast<PlayerDistrictThreshold&>(*self).OnDistrictConstructed(owner);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23ba480
+State PlayerDistrictThreshold::Test() {
+    ResolvePlayer(GetContext());
+    const auto* player = ResolvePlayer(GetSubject());
+    if (!player || !player->stats || !player->districts) return NotMet;
+    const auto completed = player->stats->GetNumDistrictsCompleted(true, true);
+    const auto& world = *player->districts;
+    const auto& owner = world.terrain.builder.game.players.at(player->player.id);
+    const auto possible = std::max(1, stats::Stats::GetNumDistrictsPossible(owner, world.population_per));
+    if (possible < m_iMinNumberDistricts) return NotMet;
+    const auto percent = static_cast<Int>(static_cast<std::uint32_t>(completed) * 100u) / possible;
+    return (m_bAboveThreshold ? percent > m_iDistrictPercentThreshold
+                              : percent < m_iDistrictPercentThreshold) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23ba540
+void PlayerDistrictThreshold::OnCityBuilt(const CityView& city) {
+    const auto* player = ResolvePlayer(GetSubject());
+    if (player && player->player.id == city.identity.owner) Invalidate();
+}
+
+// Linux XP2 RVA 0x23ba590
+void PlayerDistrictThreshold::OnCityDestroyed(const CityView& city) {
+    const auto* player = ResolvePlayer(GetSubject());
+    if (player && player->player.id == city.identity.owner) Invalidate();
+}
+
+// Linux XP2 RVA 0x23ba5e0
+void PlayerDistrictThreshold::OnCityPopulationChanged(const CityView& city, Int) {
+    const auto* player = ResolvePlayer(GetSubject());
+    if (player && player->player.id == city.identity.owner) Invalidate();
+}
+
+// Linux XP2 RVA 0x23ba630
+void PlayerDistrictThreshold::OnDistrictConstructed(Int owner) {
+    const auto* player = ResolvePlayer(GetSubject());
+    if (player && player->player.id == owner) Invalidate();
 }
 
 } // namespace c6::requirements
