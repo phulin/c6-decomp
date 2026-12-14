@@ -64,6 +64,20 @@ repeatability, rejected loads, era costs and exact gameplay draws. Loading
 the rules consumes no draws. Boosts, object unlock tables and the current
 era still come from the host.
 
+The ignored `captured_research_init` check also feeds the same verified batch
+8258 export through [Repository::Initialize](../tests/GameCore/Definition/stock_catalog.cpp).
+It compares all 324 collection counts with SQLite (19,956 rows), all 30
+city-state category properties and all 12 references on each of 126 boosts.
+The builder clears the native technology pointer at offset `0x160` as part of
+the zero fill at `0x21ebb7e`. In the simulator, 53 boosts without a technology
+keep index −1. Index zero would incorrectly identify the first technology.
+
+The test copies base definitions, era groups, XP2 flags and random costs into
+the graph inputs. Prerequisite links retain their repository owners. Both
+load paths must produce identical definition and graph output before comparison
+with the archived graphs. The archive checks the graphs under the same inferred
+entry RNG state. Table contents and links are checked against the export.
+
 ## Inputs and order
 
 Pass the gameplay stream to each manager's `InitializeNewGame` in game

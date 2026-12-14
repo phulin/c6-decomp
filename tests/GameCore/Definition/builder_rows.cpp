@@ -754,6 +754,7 @@ void test_Boost(sqlite3* db) {
     Statement q(db, BoostCollectionBuilder::GetBuilderSql(), "iitiTTTTTTTTiTbTTtitTT");
     while (q.Step()) {
         std::unique_ptr<Boost> row(BoostCollectionBuilder::BuildDefinition(&q));
+        q.check(row->GetTechnologyReference() == c6::research::no_tech);
         q.check(row->database_row_id == q.pass - 5);
         q.value(1, row->percent);
         q.value(2, row->boost_class);

@@ -22,7 +22,7 @@ rva	implementation	test	status	limits
 0x21eba60	c6::research::Boost::SetTriggerLongDescription	tests/GameCore/Definition/builder_rows.cpp test_Boost	implemented	Synthetic SQLite rows. Standard strings, optionals and C++ lifetimes.
 0x21eba80	c6::research::Boost::SetUnit1Type	tests/GameCore/Definition/builder_rows.cpp test_Boost	implemented	Synthetic SQLite rows. Standard strings, optionals and C++ lifetimes.
 0x21ebaf0	c6::research::Boost::SetUnit2Type	tests/GameCore/Definition/builder_rows.cpp test_Boost	implemented	Synthetic SQLite rows. Standard strings, optionals and C++ lifetimes.
-0x21ebb60	GameCore::Definition::BoostCollectionBuilder::BuildDefinition	tests/GameCore/Definition/builder_rows.cpp test_Boost	implemented	Synthetic SQLite rows. Standard strings, optionals and C++ lifetimes.
+0x21ebb60	GameCore::Definition::BoostCollectionBuilder::BuildDefinition	tests/GameCore/Definition/builder_rows.cpp test_Boost	implemented	Synthetic SQLite rows and batch 8258. The zeroed technology pointer at +0x160 maps to no_tech until resolved. Standard strings, optionals and C++ lifetimes.
 0x21ee3b0	c6::GrowthBuilding::SetResourceTypeConvertedToPower	tests/GameCore/Definition/builder_rows.cpp test_Building_XP2	implemented	Synthetic SQLite rows. Standard strings, optionals and C++ lifetimes.
 0x21ee410	GameCore::Definition::Building_XP2CollectionBuilder::BuildDefinition	tests/GameCore/Definition/builder_rows.cpp test_Building_XP2	implemented	Synthetic SQLite rows. Standard strings, optionals and C++ lifetimes.
 0x21f8940	c6::plot_yield::Feature::SetAddCivic	tests/GameCore/Definition/builder_rows.cpp test_Feature	implemented	Synthetic SQLite rows. Standard strings, optionals and C++ lifetimes.

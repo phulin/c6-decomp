@@ -11,6 +11,7 @@
 #include "c6/tourism/tourism.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "construction_fixture.hpp"
+#include "GameCore/Definition/stock_catalog.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -1461,13 +1462,18 @@ int main(int argc, char** argv) {
             research::stream::WriteTechs(std::cout, techs);
             return 0;
         }
-        if (argc == 3 && std::string_view(argv[1]) == "--archive") {
+        if (argc == 3 && (std::string_view(argv[1]) == "--archive" || std::string_view(argv[1]) == "--repository")) {
             std::cin.exceptions(std::ios::failbit | std::ios::badbit);
             Random random;
             std::cin >> random.calls >> random.seed;
             civics::GameCulture culture;
             GameTechs techs;
-            LoadResearchCatalog(argv[2], techs, culture);
+            // Keep the repository's referenced prerequisite rows alive through both graph builds.
+            std::unique_ptr<GameCore::Definition::Repository> repo;
+            if (std::string_view(argv[1]) == "--repository")
+                repo = test::stock_catalog(argv[2], techs, culture);
+            else
+                LoadResearchCatalog(argv[2], techs, culture);
             archived(culture, random);
             archived(techs, random);
             return 0;

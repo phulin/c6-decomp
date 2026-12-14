@@ -86,6 +86,10 @@ def main(executable):
     path = CAPTURE / "rules/gameplay.sqlite"
     output = subprocess.run([executable, "--archive", path], input="30 899892879", check=True,
                             text=True, stdout=subprocess.PIPE, timeout=300)
+    repository = subprocess.run([executable, "--repository", path], input="30 899892879", check=True,
+                                text=True, stdout=subprocess.PIPE, timeout=300)
+    if repository.stdout != output.stdout:
+        raise ValueError("repository and research adapter produced different definitions or graph states")
     lines = (list(map(int, row.split())) for row in output.stdout.splitlines())
     compare(lines, civics, civic_hashes, verified("action/before-game-culture.bin",
             "8e97cea7d41e371ab6970649d83ace696574f3c3d42c772e9d6346bcef23b5ee"), 6, [50, 1256531611])
