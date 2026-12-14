@@ -29,6 +29,10 @@ graph order. Use the returned index with `research 0 index` or `civic 0 index`.
 The short scenario prints a dash for each unnamed row. The optional
 `C6_XP2_RESEARCH_DB` test input for `check_game` expects batch 8258's
 gameplay.sqlite. The test supplies its inferred RNG entry after 30 draws.
+The session keeps the read-only catalog open for the behavior tree factory's
+prepared statements. Only tree setup exposes that connection to the context.
+The check copies the 16-node Free Cities Assault prototype after setup and
+checks the city threat node and movement defaults. It does not run an assault.
 
 ## Scenario and boundaries
 

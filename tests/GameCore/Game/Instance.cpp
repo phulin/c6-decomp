@@ -4,6 +4,7 @@
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/MoveList.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -293,7 +294,37 @@ void test_hotseat_rules(const char* path) {
           player.tech_rules.definitions.at(2).type_name == "TECH_MINING" &&
           player.civic_rules.definitions.at(8).type_name == "CIVIC_POLITICAL_PHILOSOPHY",
           "stock research costs and IDs");
-    for (auto line : {"builders", "step", "step"}) run(session, line);
+    // Copy from the session's actual factory after the temporary SQL binding
+    // has gone away. Keep the test manager off the hotseat turn scheduler.
+    namespace BT = GameCore::AI::BehaviorTree;
+    const BT::Factory* factory{};
+    auto disconnect = session.units().game.GetSignals().unit_created.Subscribe([&](auto*, const auto*) {
+        check(!GameCore::Context::Globals::GetGameplayDatabase(), "catalog binding escaped tree setup");
+        factory = &BT::Factory::Get();
+    });
+    run(session, "builders");
+    disconnect();
+    check(factory && factory == session.game.components->GetComponentByName("BehaviorTreeFactory"),
+          "builder callback resolved the catalog session's factory");
+    {
+        GameCore::Player::Instance owner;
+        GameCore::AI::Control::Manager control;
+        owner.id = 62;
+        owner.ai_control = &control;
+        owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+        BT::Manager manager;
+        manager.Initialize(&owner);
+        BT::BehaviorTree copy;
+        factory->CopyBehaviorTree(copy, "Free Cities Assault", "Free Cities", manager);
+        check(copy.m_numNodes == 16 && copy.m_decisionStates.at(0).Jump == 16 &&
+              copy.m_definitions.at(4).NodeType == BT::NODE_TYPE::NT_CITY_THREATENED,
+              "catalog supplied the complete Free Cities Assault sequence");
+        auto& move = copy.m_definitions.at(8).Data.get<BT::OperationMoveData>();
+        check(move.NearestUnit.Get() && *move.NearestUnit.Get() == 2 &&
+              move.InterUnitDistance.Get() && *move.InterUnitDistance.Get() == 2,
+              "catalog movement defaults survive copying into the local blackboard");
+    }
+    for (auto line : {"step", "step"}) run(session, line);
     const auto before = session.game.gameplay;
     check(run(session, "technologies 0").find(" 2 TECH_MINING 25") != std::string::npos &&
           run(session, "civics 0") == "1 0 CIVIC_CODE_OF_LAWS 20\n", "initial XP2 choices");

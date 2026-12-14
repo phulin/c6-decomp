@@ -40,6 +40,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 namespace Simulation {
 namespace {
@@ -701,20 +702,26 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         Factory::RegisterComponent("BehaviorTreeFactory", &Factory::CreateComponent);
         for (auto& entry : components.factories)
             components.AddComponent(entry.create(), entry.name.c_str());
-        if (gameplayCatalog) {
-            // hotseat-rules supplies a research catalog. Only expose this connection
-            // while resolving tree definitions, independently of the scout database.
-            using namespace GameCore::Definition;
-            definitions.m_pGameplayDatabase = gameplayCatalog->connection();
-            DefinitionCollectionBuilder builder(definitions.GetGameplayDatabase());
-            auto& repo = *definitions.m_pkDefinitions;
-            builder.BuildCollection<BehaviorTreeCollectionBuilder>(
-                const_cast<BehaviorTreeCollection&>(repo.GetBehaviorTreeDefinitions()));
-            builder.BuildCollection<NodeDefinitionCollectionBuilder>(
-                const_cast<NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions()));
+        {
+            // The scout connection supplies move lists only. Keep it out of
+            // tree loading and restore it before scout initialization or teardown.
+            struct RestoreDatabase {
+                GameCore::Context::Instance& context;
+                GameCore::Context::Instance::Connection previous = std::move(context.m_pGameplayDatabase);
+                ~RestoreDatabase() { context.m_pGameplayDatabase = std::move(previous); }
+            } restore{definitions};
+            if (gameplayCatalog) {
+                using namespace GameCore::Definition;
+                definitions.m_pGameplayDatabase = gameplayCatalog->connection();
+                DefinitionCollectionBuilder builder(definitions.GetGameplayDatabase());
+                auto& repo = *definitions.m_pkDefinitions;
+                builder.BuildCollection<BehaviorTreeCollectionBuilder>(
+                    const_cast<BehaviorTreeCollection&>(repo.GetBehaviorTreeDefinitions()));
+                builder.BuildCollection<NodeDefinitionCollectionBuilder>(
+                    const_cast<NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions()));
+            }
+            Factory::Edit().Initialize();
         }
-        Factory::Edit().Initialize();
-        if (gameplayCatalog) definitions.m_pGameplayDatabase.reset();
         if (scouts) scouts->initialize();
     } catch (...) {
         scouts.reset();
