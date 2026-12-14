@@ -994,6 +994,68 @@ void operationMoveNode() {
     AI::InfluenceMap influence;
     influence.bindMap(f.map).resize(f.map.GetPlotCount());
     MovementOrders orders{f, a, rules, influence};
+    {
+        // Give the leader its real row-zero role in an isolated definition repository.
+        using namespace GameCore::Definition;
+        struct RestoreContext {
+            GameCore::Context::Instance* previous = GameCore::Context::Globals::GetContext();
+            ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = previous; }
+        } restore;
+        auto definitions = std::make_unique<Test::DefinitionContext>();
+        definitions->context.m_pkDefinitions = std::make_unique<Repository>();
+        auto& repo = *definitions->context.m_pkDefinitions;
+        auto type = std::make_unique<UnitAiType>();
+        type->SetCollectionIndex(0);
+        type->SetAiType("UNITAI_SETTLE");
+        auto info = std::make_unique<UnitAiInfo>();
+        info->SetAiType("UNITAI_SETTLE");
+        info->SetUnitAiTypeReference(type.get());
+        auto settler = std::make_unique<GameCore::Definition::Unit>();
+        settler->SetCollectionIndex(0);
+        settler->SetUnitType("UNIT_SETTLER");
+        UnitAiInfoReferenceCollection roles;
+        roles.push_back(info.get());
+        settler->SetAiInfoCollection(std::move(roles));
+        const_cast<UnitAiTypeCollection&>(repo.GetUnitAiTypeDefinitions()).push_back(std::move(type));
+        const_cast<UnitAiInfoCollection&>(repo.GetUnitAiInfoDefinitions()).push_back(std::move(info));
+        const_cast<UnitCollection&>(repo.GetUnitDefinitions()).push_back(std::move(settler));
+        Test::BehaviorTreeGame game(&definitions->global_ai);
+        definitions->global_ai.Initialize();
+        GameCore::Map::Player::Visibility::Manager sight{f.game};
+        Harvest::World harvest{f.builder, sight};
+        GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+        GameCore::Map::Instance map{f.map, terrain};
+        definitions->game.map_instance = f.game.map_instance = &map;
+        f.builder.tiles.at(f.p->index).area = 7;
+        f.builder.areas.try_emplace(7);
+        AI::GrandStrategic strategy;
+        player.grand_strategic_ai = &strategy;
+        auto* region = map.EditRegions().Add();
+        region->SetArea(7);
+        auto& choice = AI::GrandStrategicTest::evaluators(strategy).emplace_back();
+        choice.region = region->GetID();
+        choice.has_location = true;
+        auto* tags = manager.EditBlackboard().GetList<std::string>(STRING_DATA);
+        data.LeaderUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_SETTLE"));
+        data.LeaderAiType = GameCore::UnitAITypes{0};
+        const PlotCoord unreachable{origin.x, f.map.GetGridHeight()};
+        op.SetTargetAndRallyPoints(unreachable, origin);
+        choice.sites = {AI::GrandStrategicTest::site(target, 255)};
+        check(update() == BT_FAILURE && op.GetTargetPoint() == unreachable && op.m_rallyPoint == origin,
+              "sub-unit settlement score leaves both operation points unchanged");
+        choice.sites = {AI::GrandStrategicTest::site(origin, 256)};
+        check(update() == BT_FAILURE && team.m_opPositions[1] == unreachable,
+              "a settlement at the current location fails the second movement test");
+        choice.sites = {AI::GrandStrategicTest::site(target, 256)};
+        check(update() == BT_SUCCESS && op.GetTargetPoint() == target && op.m_rallyPoint == target &&
+              team.m_opPositions[0] == target && team.m_opPositions[1] == target &&
+              unit.GetLocation() == origin && !f.gameplay.calls,
+              "reachable local settlement retargets the operation and team before planner arrival");
+        data.LeaderAiType = GameCore::UnitAITypes{-1};
+        player.grand_strategic_ai = nullptr;
+        definitions->game.map_instance = f.game.map_instance = nullptr;
+        definitions->global_ai.Uninitialize();
+    }
     unit.operations.timer = 1;
     tree.m_actionStates[0] = update();
     tree.DoGameCoreActions(tree.m_requestPriority);
@@ -1019,7 +1081,10 @@ void operationMoveNode() {
           f.grants.occupants.GetUnitCount(origin, 0) == 0 && f.grants.occupants.GetUnitCount(target, 0) == 1 &&
           update() == BT_SUCCESS && data.GoodPosition && !f.gameplay.calls, "operation advances the live roster without RNG");
     op.m_forceReady = false;
-    held = {id};
+    a.operations.unit.remaining_q8 = group.remaining_q8 = 256;
+    team.m_teamMembers.back() = id ^ 0x10000u;
+    held = {team.m_teamMembers.back()};
+    roster.manager.SetProcessedTurn(id, false);
     execute();
     check(a.operations.unit.GetMovesRemaining() == 0 && unit.HasProcessedTurn(), "held member finishes movement");
     roster.manager.SetProcessedTurn(id, false);
@@ -1754,6 +1819,12 @@ void operationProtectUnits(bool barbarian) {
     check(update() == BT_FAILURE, "major protection remains external");
     slot.level = barbarian ? Initialization::barbarian : Religion::minor_level;
     check(update() == BT_SUCCESS && !data.EndangeredUnits, "empty operation resets protection flag");
+    op.m_syncArchive.variables[2].dirty = false;
+    execute();
+    check(!op.m_syncArchive.variables[2].dirty, "clear flag avoids editing teams");
+    data.EndangeredUnits = true;
+    execute();
+    check(op.m_syncArchive.variables[2].dirty, "an endangered pass edits even an empty team list");
 
     auto a = f.add(0);
     auto& unit = a.unit;
@@ -1816,15 +1887,48 @@ void operationProtectUnits(bool barbarian) {
     planner.bindPlacement(unit, f.grants, rules, plots);
     planner.Initialize(&unit, targets, 1);
     unit.SetAiPlanner(&planner);
-    MovementOrders orders{f, a, rules, influence};
+    UnitPillage::World pillage{f.builder, f};
+    Score::Player score;
+    f.stats.score = &score;
+    pillage.players[0].stats = &f.stats;
+    pillage.movement_cost = 1;
+    MovementOrders orders{f, a, rules, influence, barbarian ? &pillage : nullptr};
     if (barbarian) {
         a.operations.unit.domain = 0;
         unit.SetAiController(tree.m_operationId);
+        NpcUnit controlled{.controller = tree.m_operationId, .record = &unit};
+        control.units.push_back(&controlled);
         team.m_endangeredMembers.clear();
         execute();
-        check(unit.GetAiController() == UINT32_MAX && team.m_teamMembers.size() == 2 && !unit.HasProcessedTurn(),
-              "ship outside friendly territory is released after the team scan");
+        check(unit.GetAiController() == UINT32_MAX && controlled.controller == UINT32_MAX &&
+              team.m_teamMembers == GameCore::IdList{UINT32_MAX, id ^ 0x10000u} && !unit.HasProcessedTurn(),
+              "ship release clears both controller views and leaves team pruning to UpdateUnits");
+        control.units.clear();
         a.operations.unit.domain = 2;
+        f.defs.improvements = {{101}};
+        f.builder.definitions.resize(1);
+        f.plot.improvement = 0;
+        f.plot.owner = -1;
+        f.plot.city_id = UINT32_MAX;
+        pillage.improvements[0] = {0xd3765604, 0};
+        check(a.operations.CanStart(GameCore::Unit::Operations::Pillage::MakeRequest(a.operations.context)),
+              "improvement is legal before checking its reward");
+        execute();
+        check(!f.plot.pillaged && !score.tiles_pillaged && unit.health.damage == 50,
+              "a legal improvement with zero plunder is left intact");
+        pillage.improvements[0].amount = 10;
+        execute();
+        check(f.plot.pillaged && score.tiles_pillaged == 1 && unit.health.damage == 40 &&
+              a.operations.unit.CanMove() && !unit.HasProcessedTurn() && !f.gameplay.calls,
+              "positive plunder heals before the barbarian retreat gate");
+        f.events.clear();
+        f.cities.plots.at(f.p->index).water = true;
+        check(update() == BT_SUCCESS && data.EndangeredUnits, "exposed land unit remains endangered after healing");
+        execute();
+        check(unit.HasProcessedTurn() && unit.GetLocation() == origin && a.operations.unit.CanMove(),
+              "water exposure triggers a safety search below the healing threshold");
+        roster.manager.SetProcessedTurn(id, false);
+        f.cities.plots.at(f.p->index).water = false;
         team.AddEndangeredUnit(id);
         f.cities.plots.at(f.p->index).city = true;
         execute();
