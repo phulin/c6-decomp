@@ -1,57 +1,121 @@
-"""Estimate additional NPC policy work by native subsystem, without assuming all AI."""
-from collections import Counter
-import re
+"""XP2 NPC graph closure from saved listeners, observed callers and configured tree nodes."""
+from bisect import bisect_right
+from collections import Counter, defaultdict
+import json
+import sqlite3
 
-from graph import read, table
+from graph import MODULE, prior_re, read, require, table
+from graph_scope import gameplay_edges, walk, residual, role, RUNTIME, CATALOG
 
-# Shared execution and decision services. The operation layer is charged
-# to barbarians first, even though minor civilizations may reuse it.
-COMMON = set("Control Targets TargetList Tactical TacticalUnit MoveList InfluenceMap UnitInfluenceJob".split())
-BARB = set("Operation BarbarianKnowledge".split())
-MINOR = set("CityBuild CityManager CityPlanner UnitProduction Homeland HomelandUnit CityKnowledge CityPlotEvaluation".split())
-SUPPORT = set("GlobalAi Lists ValueManager Military MilitaryDefense Planning Economic CivKnowledge ArmyKnowledge WarKnowledge UnitEfficiencyManager UnitEfficiencyInfo Diplomatic Research".split())
-TREE = set("""Manager BehaviorTree Factory Blackboard DataEntry StringTable NodeData
-BehaviorTreeControlCallbacks SequenceNode ConcurrentNode PriorityNode TurnLimitDecorator
-DifficultyDecorator DecodeTriggerNode NotifyOwnerNode""".split())
-SKIP = re.compile(r"^(?:~|Log|Debug|Serialize|Read$|Write$|InitArchive|InitializeArchive|InitializePostLoad|GetMetaData|operator)")
+ART = prior_re.STUDY / "artifacts"
+AI = "GameCore::AI::"
+BT = AI + "BehaviorTree::"
+# Only nonliteral database node names need a translation. Entry addresses
+# come from InitializeUpdateFunctions references, never from an owner sweep.
+ALIASES = {
+    "Barbarian Spawn Change": "BarbarianSpawnRateNode",
+    "Barbarian Raid Check": "BarbarianRaidingScoreNode",
+    "Turn Limiter": "TurnLimitDecorator",
+    "Operation Defend Units": "OperationProtectUnits",
+    "Operation Pillage": "OperationPillageCityNode",
+    "In Difficulty Range": "DifficultyDecorator",
+    "Find Unit Targets": "FindTargetsNode",
+    "City Attack": "CityAttackUnitsNode",
+}
 
 
-def group(symbol):
-    head = symbol.partition("(")[0]
-    if not head.startswith("GameCore::AI::") or any(c in head for c in "< $"):
-        return
-    parts = head.split("::")[2:]
-    if len(parts) < 2 or SKIP.match(parts[-1]) or parts[-1] == parts[-2]:
-        return
-    owner = parts[0]
-    if owner == "BehaviorTree" and len(parts) > 2:
-        if parts[1] in TREE:
-            return "shared"
-        if parts[1].startswith(("Barbarian", "Operation", "MoveUnit", "ProtectUnit", "MakeFormation", "RecruitUnits")):
-            return "barbarian"
-        if parts[1].startswith(("UpgradeUnits", "BuildProduction", "CityAttackUnits", "BuildImprovement", "ChooseImprovement")):
-            return "minor"
-    if owner in COMMON:
-        return "shared"
-    if owner in BARB:
-        return "barbarian"
-    if owner in MINOR:
-        return "minor"
-    if owner in SUPPORT:
-        return "possible-support"
+def tree_roots(names, refs):
+    db = ART / "linux-rules/mod-activation-xp2-constructor-final-1/gameplay.sqlite"
+    con = sqlite3.connect(db.as_uri() + "?immutable=1&mode=ro", uri=True)
+    operations = dict(con.execute("SELECT OperationName, BehaviorTree FROM AiOperationDefs"))
+    trees = defaultdict(set)
+    for scout, raid, assault in con.execute("SELECT ScoutingBehaviorTree, RaidingBehaviorTree, CityAttackOperation FROM BarbarianTribes"):
+        trees["barb"].update((scout, operations[raid], operations[assault]))
+    for leader, tree in con.execute("""SELECT l.LeaderType, t.TreeName FROM AiLists l
+            JOIN AiFavoredItems i ON i.ListType=l.ListType JOIN TriggeredBehaviorTrees t ON i.Item=t.TriggerType
+            WHERE l.System='TriggeredTrees' AND i.Favored=1"""):
+        if leader in ("TRAIT_LEADER_BARBARIAN", "MINOR_CIV_DEFAULT_TRAIT"):
+            trees["barb" if leader == "TRAIT_LEADER_BARBARIAN" else "minor"].add(tree)
+    methods = defaultdict(set)
+    for src, dst in refs:
+        if names[src] == BT + "BehaviorTree::InitializeUpdateFunctions()" and names[dst].startswith(BT):
+            owner, method = names[dst][len(BT):].partition("(")[0].split("::")[-2:]
+            if method not in ("Log", "DefaultLogFunction"):
+                methods[owner].add(dst)
+    roots = defaultdict(dict)
+    for kind, selected in trees.items():
+        for tree in sorted(selected):
+            for node, in con.execute("SELECT DISTINCT NodeType FROM BehaviorTreeNodes WHERE TreeName=?", (tree,)):
+                literal = node.replace(" ", "")
+                owner = ALIASES.get(node, literal if literal in methods else literal + "Node")
+                require(owner in methods, f"no node registration for {node} in {tree}")
+                for a in methods[owner]:
+                    roots[kind][a] = tree + "/" + node
+    con.close()
+    return roots
+
+
+def city_callers(scope):
+    starts = sorted(int(a, 16) for a in scope)
+    result = {}
+    for f in sorted(ART.glob("stock-city-state-*/events.jsonl")):
+        pins = json.loads(f.with_name("source-pins.json").read_text())["files"]
+        require(MODULE in pins.values(), f"wrong image for {f}")
+        for line in f.read_text().splitlines():
+            event = json.loads(line)
+            if "caller" not in event:
+                continue
+            pc = int(event["caller"], 16)
+            i = bisect_right(starts, pc) - 1
+            a = hex(starts[i])
+            if starts[i] <= pc < starts[i] + int(scope[a]["bytes"]) and scope[a]["symbol"].startswith(AI):
+                result[a] = f.parent.name + "/" + event["event"] + "@" + hex(pc)
+    require(result, "no recorded city-state callers")
+    return result
+
+
+def main():
+    scope = {r["rva"]: r for r in read("scope")}
+    names = {a: r["symbol"] for a, r in scope.items()}
+    refs = [(r["source"], r["target"]) for r in read("references") if r["role"] == "function" and r["target"] in names]
+    trees = tree_roots(names, refs)
+    saved = json.loads((ART / "linux-campus-turn/natural-1/turn-npc63.json").read_text())
+    require(saved["gamecore_sha256"] == MODULE and saved["owner"] == 63, "wrong barbarian input")
+    listeners = {r["member"] or r["invoke"]: r["kind"] for k in ("priorities", "off_turn") for r in saved[k]}
+    phases = {dst: names[src] for src, dst in refs if names[src] == AI + "Control::Manager::InitializePostLoad()"
+              and names[dst].startswith(AI) and "::DoTurn" in names[dst]}
+    controllers = {a: "turn dispatch" for a in ("0x201e880", "0x201eb70", "0x201edb0")}
+    city = city_callers(scope)
+    barb = {a: k for a, k in listeners.items() if k == "Barbarian"} | trees["barb"]
+    minor = city | trees["minor"]
+    specific = barb | minor
+    full = specific | controllers | phases | listeners
+    require(phases and all(a in names for a in full), "missing turn listener")
+    graph, _ = gameplay_edges(list(read("callbacks")))
+    stop = {a for a, r in scope.items() if r["group"] == "excluded" and r["reason"] != "policy"}
+    stock = {a for a, r in scope.items() if r["reach"] not in ("outside", "record-only")}
+    cases = {"barbarian": barb, "city-state": minor, "combined": specific, "listeners": full}
+    table("npc_roots", "scenario rva evidence symbol",
+          ((key, a, roots[a], names[a]) for key, roots in cases.items() for a in sorted(roots)))
+    rows = []
+    roles = {a: role(n, int(scope[a]["bytes"]), residual(n, int(scope[a]["bytes"])))
+             for a, n in names.items() if scope[a]["status"] == "absent"}
+    for case, roots in cases.items():
+        for level in (0, 2, 3, 4):
+            paths = walk(roots, graph, stop, level)
+            delta = (paths.keys() - stock) & roles.keys()
+            work = {a for a in delta if roles[a] in RUNTIME | CATALOG}
+            print(case, level, len(roots), len(paths), len(delta), len(work),
+                  sum("$" not in names[a] for a in work), sum(int(scope[a]["bytes"]) for a in work))
+            if level == 4:
+                for a in sorted(delta):
+                    chain = [a]
+                    while paths[chain[-1]][1]:
+                        chain.append(paths[chain[-1]][1])
+                    rows.append((case, a, roles[a], int(a in work), chain[-1], paths[a][0], paths[a][3],
+                                 " ".join(reversed(chain)), names[a]))
+    table("npc_policy", "scenario rva role screened root depth via path symbol", rows)
 
 
 if __name__ == "__main__":
-    rows = [(g, r["rva"], int(r["bytes"]), r["symbol"]) for r in read("scope")
-            if r["status"] == "absent" and r["reason"] == "policy" and (g := group(r["symbol"]))]
-    table("npc_policy", "group rva bytes symbol", sorted(rows))
-    for cutoff in (0, 16, 64):
-        print("over", cutoff, Counter(g for g, _, size, _ in rows if size > cutoff))
-    print("bytes", sum(size for g, _, size, _ in rows if g != "possible-support"))
-    print("non-closure", Counter(g for g, _, _, name in rows if "$" not in name))
-    print("total bytes", sum(size for _, _, size, _ in rows))
-    print("implemented bytes", sum(int(r["bytes"]) for r in read("scope") if r["status"] == "implemented"))
-    core = {a for g, a, _, _ in rows if g != "possible-support"}
-    support = {a for g, a, _, _ in rows if g == "possible-support"}
-    direct = {r["target"] for r in read("direct") if r["source"] in core}
-    print("support called directly from core", len(support & direct))
+    main()
