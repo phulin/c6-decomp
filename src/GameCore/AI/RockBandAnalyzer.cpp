@@ -2,22 +2,8 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x202b690
-RockBandAnalyzer::RockBandAnalyzer() {
-    /* XP2 assembly
-    0x202b690: push   rbx
-    0x202b691: mov    rbx,rdi
-    0x202b694: call   1f4b010 <Platform::Job::Job()@plt>
-    0x202b699: mov    rax,QWORD PTR [rip+0x1ae7068]        # 3b12708 <vtable for GameCore::AI::RockBandAnalyzer+0x10afb8>
-    0x202b6a0: add    rax,0x10
-    0x202b6a4: mov    QWORD PTR [rbx],rax
-    0x202b6a7: mov    QWORD PTR [rbx+0x28],0x0
-    0x202b6af: mov    BYTE PTR [rbx+0x34],0x0
-    0x202b6b3: pop    rbx
-    0x202b6b4: ret
-    */
-    xp2::unimplemented(0x202b690);
-}
+// Linux XP2 RVA 0x202b690
+RockBandAnalyzer::RockBandAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
 
 // XP2 pending 0x202b6c0
 void RockBandAnalyzer::Initialize(std::vector<GameCore::AI::RockBandAnalysis> & analyzers, GameCore::PlayerTypes owner) {
@@ -406,17 +392,7 @@ void RockBandAnalyzer::ResetTurn() {
     xp2::unimplemented(0x20362a0);
 }
 
-// XP2 pending 0x203bc80
-RockBandAnalyzer::~RockBandAnalyzer() {
-    /* XP2 assembly
-    0x203bc80: push   rbx
-    0x203bc81: mov    rbx,rdi
-    0x203bc84: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x203bc89: mov    rdi,rbx
-    0x203bc8c: pop    rbx
-    0x203bc8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x203bc80);
-}
+// Linux XP2 RVA 0x203bc80
+RockBandAnalyzer::~RockBandAnalyzer() = default;
 
 } // namespace GameCore::AI

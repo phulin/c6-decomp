@@ -261,6 +261,37 @@ void upgrade_tree(UpgradeTree& f) {
           f.player.treasury.GetGoldBalance() == 90 * 256 && !budget.balance_q8 &&
           !budget.savings_q8[0] && !budget.savings_q8[1], "registered action upgrades at exact combined savings");
     check(f.resources.Stock()[0].amounts[0] == 100 && f.gameplay.calls == 601, "minor stock and RNG unchanged");
+
+    auto* replacement = f.control.findUnit(new_id);
+    check(f.control.units.size() == 2 && f.control.findUnit(old_id) == &f.view && f.view.record == &f.old() &&
+          replacement && replacement->record == next && replacement->controller == UINT32_MAX &&
+          replacement->location == center, "delayed source and unassigned replacement have distinct live views");
+    bt::UpgradeUnitsNode::Execute(action.Data, tree, f.trees, f.owner);
+    check(f.control.units.size() == 2 && f.control.findUnit(new_id) == replacement &&
+          bt::UpgradeUnitsNode::Update(action.Data, f.owner, tree) == BT_FAILURE, "repeat skips delayed source");
+    f.experience.erase(old_id);
+    check(f.lifetime.DoDelayedDeath(f.old()) && !f.view.record && !f.control.findUnit(old_id) &&
+          f.control.units.size() == 1 && f.control.units.front() == replacement, "retire source at final destruction");
+    f.grants.types[sword].upgrades = {34};
+    check(tree.UpdateNode(0, f.owner, search, tree.m_decisionStates[0]) == BT_FAILURE,
+          "processed replacement cannot be recruited immediately");
+    f.roster.manager.SetProcessedTurn(new_id, false);
+    check(tree.UpdateNode(0, f.owner, search, tree.m_decisionStates[0]) == BT_SUCCESS &&
+          next->controller == tree.GetControlId() && replacement->controller == next->controller,
+          "subsequent search recruits replacement through the live control roster");
+    f.experience.erase(new_id);
+    check(f.lifetime.Kill(next, false, -1) && f.control.units.empty() && f.control.upgradeViews.empty(),
+          "immediate destruction retires owned replacement storage");
+}
+
+void upgrade_failed_view(UpgradeTree& f) {
+    f.grants.types[warrior].upgrades.clear();
+    check(!f.manager.StartXP2(f.old()) && f.old().operations.IsDelayedDeath() &&
+          f.control.units.size() == 1 && f.control.findUnit(old_id) == &f.view && f.control.upgradeViews.empty(),
+          "failed creation retains only the delayed source");
+    f.experience.erase(old_id);
+    f.player.DestroyUnitSlots();
+    check(!f.view.record && f.control.units.empty(), "full roster teardown retires delayed source");
 }
 
 void upgrade_dismissals(UpgradeTree& f) {
@@ -927,6 +958,7 @@ void failed_creation() {
 
 int main() {
     upgrade_tree(*std::make_unique<UpgradeTree>());
+    upgrade_failed_view(*std::make_unique<UpgradeTree>());
     upgrade_dismissals(*std::make_unique<UpgradeTree>());
     upgrade_surplus(*std::make_unique<UpgradeTree>());
     registered_managers();

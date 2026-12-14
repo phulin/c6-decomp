@@ -11,40 +11,16 @@ void VictoryStrategy::BeginTurn() {
     xp2::unimplemented(0x21279a0);
 }
 
-// XP2 pending 0x2127c80
-GameCore::FixedPoint VictoryStrategy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
-    /* XP2 assembly
-    0x2127c80: push   rbx
-    0x2127c81: mov    rbx,rdi
-    0x2127c84: lea    rdi,[rsi+0xc0]
-    0x2127c8b: movsxd rsi,edx
-    0x2127c8e: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2127c93: mov    rdi,rbx
-    0x2127c96: mov    rsi,rax
-    0x2127c99: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2127c9e: mov    rax,rbx
-    0x2127ca1: pop    rbx
-    0x2127ca2: ret
-    */
-    xp2::unimplemented(0x2127c80);
+// Linux XP2 RVA 0x2127c80
+FixedPointT<8> VictoryStrategy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    const auto index = static_cast<unsigned>(yield);
+    return index < m_pseudoYieldPriorities.size() ? m_pseudoYieldPriorities[index] : FixedPointT<8>{};
 }
 
-// XP2 pending 0x2127f40
-GameCore::FixedPoint VictoryStrategy::YieldBonus(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x2127f40: push   rbx
-    0x2127f41: mov    rbx,rdi
-    0x2127f44: lea    rdi,[rsi+0xd8]
-    0x2127f4b: movsxd rsi,edx
-    0x2127f4e: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2127f53: mov    rdi,rbx
-    0x2127f56: mov    rsi,rax
-    0x2127f59: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2127f5e: mov    rax,rbx
-    0x2127f61: pop    rbx
-    0x2127f62: ret
-    */
-    xp2::unimplemented(0x2127f40);
+// Linux XP2 RVA 0x2127f40
+FixedPointT<8> VictoryStrategy::YieldBonus(GameCore::YieldTypes yield) const {
+    const auto index = static_cast<unsigned>(yield);
+    return index < m_yieldPriorities.size() ? m_yieldPriorities[index] : FixedPointT<8>{};
 }
 
 // XP2 pending 0x21309b0

@@ -4,9 +4,6 @@
 // XP2 test 0x20292f0 CultureAi::InitArchive
 // XP2 test 0x20293b0 CultureAi::InitializeLists
 // XP2 test 0x202b230 CultureAi::CivicValue
-// XP2 test 0x202bd40 CultureAi::CultureAi
-// XP2 test 0x202c820 CultureAi::~CultureAi
-// XP2 test 0x202cc00 CultureAi::Uninitialize
 // XP2 test 0x202ce70 CultureAi::Initialize
 // XP2 test 0x202cf40 CultureAi::GetCulture
 // XP2 test 0x202cf60 CultureAi::GetCulture
@@ -15,7 +12,6 @@
 // XP2 test 0x202d110 CultureAi::GetValueOfPolicy
 // XP2 test 0x202d150 CultureAi::GetBestParkSpot
 // XP2 test 0x202d180 CultureAi::GetBestParkTourism
-// XP2 test 0x202d1d0 CultureAi::GetGreatWorkValue
 // XP2 test 0x202d250 CultureAi::VoteForWorldCongressResolution
 // XP2 test 0x202de80 CultureAi::BidOnWorldCongressResolution
 // XP2 test 0x202e530 CultureAi::ChooseWorldCongressResolutionOptions

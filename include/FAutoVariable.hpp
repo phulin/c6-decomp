@@ -10,6 +10,7 @@ struct FAutoVariableBase {
 
 template<class T, class Owner = void>
 class FAutoVariable : public FAutoVariableBase {
+    friend Owner;
     FAutoArchive* m_owner = nullptr;
     T m_value{};
 };

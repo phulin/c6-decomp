@@ -35,37 +35,9 @@ GameCore::AI::CultureAi_GreatWorks & CultureAi_GreatWorks::operator=(const GameC
     xp2::unimplemented(0x203de40);
 }
 
-// XP2 pending 0x2046c80
-// XP2 pending 0x2059b20
-CultureAi_GreatWorks::~CultureAi_GreatWorks() {
-    /* XP2 assembly
-    0x2046c80: push   rbx
-    0x2046c81: mov    rbx,rdi
-    0x2046c84: mov    rax,QWORD PTR [rip+0x1abfcbd]        # 3b06948 <vtable for GameCore::AI::CultureAi_GreatWorks+0xfdd98>
-    0x2046c8b: add    rax,0x10
-    0x2046c8f: mov    QWORD PTR [rbx],rax
-    0x2046c92: lea    rdi,[rbx+0x68]
-    0x2046c96: call   1f6e300 <Types::Vector<GameCore::Player::Operations::Request, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2046c9b: lea    rdi,[rbx+0x50]
-    0x2046c9f: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2046ca4: lea    rdi,[rbx+0x38]
-    0x2046ca8: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2046cad: lea    rdi,[rbx+0x28]
-    0x2046cb1: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2046cb6: mov    rdi,rbx
-    0x2046cb9: pop    rbx
-    0x2046cba: jmp    1e147b0 <Platform::Job::~Job()@plt>
-    */
-    /* XP2 assembly
-    0x2059b20: push   rbx
-    0x2059b21: mov    rbx,rdi
-    0x2059b24: call   1e451d0 <GameCore::AI::CultureAi_GreatWorks::~CultureAi_GreatWorks()@plt>
-    0x2059b29: mov    rdi,rbx
-    0x2059b2c: pop    rbx
-    0x2059b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2046c80);
-}
+// Linux XP2 RVA 0x2059b20
+// Linux XP2 RVA 0x2046c80
+CultureAi_GreatWorks::~CultureAi_GreatWorks() = default;
 
 // XP2 pending 0x2046d00
 GameCore::AI::CultureAi_GreatWorks & CultureAi_GreatWorks::operator=(GameCore::AI::CultureAi_GreatWorks &&) {
@@ -135,91 +107,19 @@ AutoVariableString CultureAi_GreatWorks::toString() const {
     xp2::unimplemented(0x2053f40);
 }
 
-// XP2 pending 0x2053f80
-CultureAi_GreatWorks::CultureAi_GreatWorks() {
-    /* XP2 assembly
-    0x2053f80: push   r15
-    0x2053f82: push   r14
-    0x2053f84: push   r13
-    0x2053f86: push   r12
-    0x2053f88: push   rbx
-    0x2053f89: mov    rbx,rdi
-    0x2053f8c: call   1f4b010 <Platform::Job::Job()@plt>
-    0x2053f91: mov    rax,QWORD PTR [rip+0x1ab29b0]        # 3b06948 <vtable for GameCore::AI::CultureAi_GreatWorks+0xfdd98>
-    0x2053f98: add    rax,0x10
-    0x2053f9c: mov    QWORD PTR [rbx],rax
-    0x2053f9f: lea    r14,[rbx+0x28]
-    0x2053fa3: mov    rdi,r14
-    0x2053fa6: call   1efd710 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr()@plt>
-    0x2053fab: mov    BYTE PTR [rbx+0x30],0x0
-    0x2053faf: lea    r15,[rbx+0x38]
-    0x2053fb3: mov    rdi,r15
-    0x2053fb6: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2053fbb: lea    r13,[rbx+0x50]
-    0x2053fbf: mov    rdi,r13
-    0x2053fc2: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2053fc7: lea    rdi,[rbx+0x68]
-    0x2053fcb: call   1e379b0 <Types::Vector<GameCore::Player::Operations::Request, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2053fd0: pop    rbx
-    0x2053fd1: pop    r12
-    0x2053fd3: pop    r13
-    0x2053fd5: pop    r14
-    0x2053fd7: pop    r15
-    0x2053fd9: ret
-    0x2053fda: mov    r12,rax
-    0x2053fdd: mov    rdi,r13
-    0x2053fe0: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2053fe5: jmp    2053fea
-    0x2053fe7: mov    r12,rax
-    0x2053fea: mov    rdi,r15
-    0x2053fed: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2053ff2: jmp    2053ff7
-    0x2053ff4: mov    r12,rax
-    0x2053ff7: mov    rdi,r14
-    0x2053ffa: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2053fff: mov    rdi,rbx
-    0x2054002: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x2054007: mov    rdi,r12
-    0x205400a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2053f80);
-}
+// Linux XP2 RVA 0x2053f80
+CultureAi_GreatWorks::CultureAi_GreatWorks() : m_doneOffTurn(false) {}
 
-// XP2 pending 0x2054010
+// Linux XP2 RVA 0x2054010
 void CultureAi_GreatWorks::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x2054010: push   r14
-    0x2054012: push   rbx
-    0x2054013: push   rax
-    0x2054014: mov    rbx,rdi
-    0x2054017: mov    r14,rsp
-    0x205401a: mov    rdi,r14
-    0x205401d: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x2054022: lea    rdi,[rbx+0x28]
-    0x2054026: mov    rsi,r14
-    0x2054029: call   1efe620 <GameCore::ParentPtr<GameCore::Player::Instance>::operator=(GameCore::ParentPtr<GameCore::Player::Instance> const&)@plt>
-    0x205402e: mov    rdi,r14
-    0x2054031: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2054036: mov    BYTE PTR [rbx+0x30],0x0
-    0x205403a: add    rbx,0x68
-    0x205403e: mov    rdi,rbx
-    0x2054041: call   1fad790 <Types::Vector<GameCore::Player::Operations::Request, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2054046: add    rsp,0x8
-    0x205404a: pop    rbx
-    0x205404b: pop    r14
-    0x205404d: ret
-    */
-    xp2::unimplemented(0x2054010);
+    m_player = player;
+    m_doneOffTurn = false;
+    m_requests.clear();
 }
 
-// XP2 pending 0x2054050
+// Linux XP2 RVA 0x2054050
 void CultureAi_GreatWorks::DoTurnActivate() {
-    /* XP2 assembly
-    0x2054050: lea    rsi,[rdi+0x50]
-    0x2054054: add    rdi,0x38
-    0x2054058: jmp    1f80c80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    */
-    xp2::unimplemented(0x2054050);
+    m_greatWorkValues = m_workingGreatWorkValues;
 }
 
 // XP2 pending 0x2054060
@@ -288,39 +188,11 @@ void CultureAi_GreatWorks::ExecuteRequests() {
     xp2::unimplemented(0x2054060);
 }
 
-// XP2 pending 0x2054130
-GameCore::FixedPoint CultureAi_GreatWorks::GetGreatWorkValue(GameCore::GreatWorkListIndex index) const {
-    /* XP2 assembly
-    0x2054130: push   rbp
-    0x2054131: push   r14
-    0x2054133: push   rbx
-    0x2054134: mov    ebp,edx
-    0x2054136: mov    rbx,rsi
-    0x2054139: mov    r14,rdi
-    0x205413c: test   ebp,ebp
-    0x205413e: js     2054168
-    0x2054140: add    rbx,0x38
-    0x2054144: mov    rdi,rbx
-    0x2054147: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x205414c: cmp    eax,ebp
-    0x205414e: jle    2054168
-    0x2054150: movsxd rsi,ebp
-    0x2054153: mov    rdi,rbx
-    0x2054156: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x205415b: mov    rdi,r14
-    0x205415e: mov    rsi,rax
-    0x2054161: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2054166: jmp    2054175
-    0x2054168: mov    esi,0x186a0
-    0x205416d: mov    rdi,r14
-    0x2054170: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2054175: mov    rax,r14
-    0x2054178: pop    rbx
-    0x2054179: pop    r14
-    0x205417b: pop    rbp
-    0x205417c: ret
-    */
-    xp2::unimplemented(0x2054130);
+// Linux XP2 RVA 0x2054130
+FixedPointT<8> CultureAi_GreatWorks::GetGreatWorkValue(GameCore::GreatWorkListIndex index) const {
+    const int i = static_cast<int>(index);
+    if (i < 0 || i >= static_cast<int>(m_greatWorkValues.size())) return {100000 * 256};
+    return m_greatWorkValues[i];
 }
 
 // XP2 pending 0x2054d10

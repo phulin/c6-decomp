@@ -1,3 +1,6 @@
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "DefinitionContext.hpp"
@@ -34,6 +37,62 @@ void Check(bool value, const char* label) {
     if (!value) {
         throw std::runtime_error(label);
     }
+}
+
+void CheckGreatWorkValues() {
+    using Work = GameCore::GreatWorkListIndex;
+    constexpr int cutoff = 5000 * 256;
+    constexpr int missing = 100000 * 256;
+    Simulation::Test::DefinitionContext context;
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Player::Instance player;
+    player.id = 4;
+    GameCore::AI::GrandStrategic strategic;
+    strategic.bind(player);
+    GameCore::AI::CultureAi ai;
+    player.culture_ai = &ai;
+    Check(&player.GetCultureAI() == &ai && &std::as_const(player).GetCultureAI() == &ai,
+          "both player accessors borrow the same Culture AI");
+    auto& manager = player.GetCultureAI().greatWorkManager();
+    manager.Initialize(&player);
+    auto& working = manager.workingGreatWorkValues();
+    working.push_back({-129});
+    working.push_back({cutoff});
+    working.push_back({cutoff + 1});
+    Check(manager.GetGreatWorkValue(Work{0}).raw == missing, "unpublished work is missing");
+    manager.DoTurnActivate();
+    working[0].raw = 42;
+    Check(manager.GetGreatWorkValue(Work{-1}).raw == missing &&
+          manager.GetGreatWorkValue(Work{3}).raw == missing &&
+          manager.GetGreatWorkValue(Work{0}).raw == -129,
+          "published work snapshot and signed index bounds");
+    Check(ai.GetGreatWorkValue(Work{1}, false).raw == cutoff &&
+          ai.GetGreatWorkValue(Work{2}, false).raw == 0 &&
+          ai.GetGreatWorkValue(Work{2}, true).raw == cutoff + 1 &&
+          ai.GetGreatWorkValue(Work{-1}, false).raw == 0 &&
+          ai.GetGreatWorkValue(Work{-1}, true).raw == missing,
+          "only foreign works strictly over 5000 are suppressed");
+
+    GameCore::AI::ValueManager defs{types};
+    defs.yields.resize(6);
+    GameCore::AI::CityKnowledge city;
+    city.m_expectedYield.resize(6);
+    city.m_id = {GameCore::PlayerTypes{3}, 12};
+    city.m_greatWorksInCity = {Work{0}, Work{2}, Work{1}, Work{3}, Work{0}};
+    GameCore::Player::CulturalIdentity identity;
+    identity.id = player.id;
+    Simulation::Identity::Context world;
+    world.alive = {&identity, 1};
+    Check(defs.CityValue(city, &player, {}, world).raw == cutoff - 258,
+          "foreign city counts repeated and fractional works, skips missing and expensive works");
+    city.m_id = {GameCore::PlayerTypes{4}, 12};
+    Check(defs.CityValue(city, &player, {}, world).raw == 2 * cutoff + 1 + missing - 258,
+          "owned city retains expensive and missing work values");
+    working.resize(1);
+    manager.DoTurnActivate();
+    Check(manager.GetGreatWorkValue(Work{0}).raw == 42 && manager.GetGreatWorkValue(Work{1}).raw == missing,
+          "activation replaces the snapshot including the old tail");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
 void CheckResourceValues() {
@@ -1078,8 +1137,63 @@ void CheckGranary() {
 
 } // namespace
 
+namespace GameCore::AI {
+
+struct CultureLifetimeTest {
+    static void run() {
+        Player::Instance player;
+        player.player_signals = std::make_unique<Player::Signals>();
+        CultureAi ai;
+        Check(ai.m_player.IsNULL() && !ai.m_changingGovernment, "unbound Culture AI");
+        auto& manager = ai.greatWorkManager();
+        Check(manager.m_player.IsNULL() && !manager.m_doneOffTurn && !manager.m_requests.size() &&
+              !manager.m_greatWorkValues.size() && !manager.m_workingGreatWorkValues.size(),
+              "great work manager starts empty");
+        manager.m_requests.push_back(Player::Operations::Request{});
+        manager.m_doneOffTurn = true;
+        manager.workingGreatWorkValues().push_back({13});
+        manager.DoTurnActivate();
+        manager.Initialize(&player);
+        Check(manager.m_player.get() == &player && !manager.m_doneOffTurn && !manager.m_requests.size() &&
+              manager.GetGreatWorkValue(GreatWorkListIndex{0}).raw == 13, "binding only resets turn state");
+        ai.m_player = &player;
+        auto& civic = player.GetSignals().civic_completed;
+        ai.m_civicCompletedSignal = civic.SubscribeHandle([](int) {});
+        ai.Uninitialize();
+        Check(civic.Empty() && ai.m_syncArchive.GetID() == UINT32_MAX && ai.m_player.IsNULL() &&
+              manager.m_player.IsNULL() && manager.GetGreatWorkValue(GreatWorkListIndex{0}).raw == 13 &&
+              manager.workingGreatWorkValues()[0].raw == 13, "uninitialize detaches and retains both value lists");
+
+        BoostManager boosts;
+        Check(!boosts.m_allowedActiveBoosts && !boosts.m_managedBoosts.size() && !boosts.m_supportFunctions.size(),
+              "no active boosts at construction");
+        boosts.m_player = &player;
+        boosts.m_allowedActiveBoosts = 2;
+        boosts.m_managedBoosts.push_back({7, 13});
+        boosts.m_supportFunctions.push_back({});
+        boosts.Uninitialize();
+        Check(!boosts.m_player && !boosts.m_allowedActiveBoosts && !boosts.m_managedBoosts.size() &&
+              !boosts.m_supportFunctions.size(), "boost teardown clears both lists and detaches the player");
+
+        const auto check_job = []<class T>() {
+            auto analyzer = std::make_unique<T>();
+            Check(!analyzer->m_analyzers && !analyzer->m_isUpdated, "unbound analysis job");
+            std::unique_ptr<Platform::Job> job = std::move(analyzer);
+        };
+        check_job.operator()<CivicAnalyzer>();
+        check_job.operator()<PolicyAnalyzer>();
+        check_job.operator()<ResolutionAnalyzer>();
+        check_job.operator()<RockBandAnalyzer>();
+        std::unique_ptr<Platform::Job> job = std::make_unique<CultureAi_GreatWorks>();
+    }
+};
+
+} // namespace GameCore::AI
+
 int main() {
     try {
+        GameCore::AI::CultureLifetimeTest::run();
+        CheckGreatWorkValues();
         CheckResourceValues();
         CheckResourceIndex();
         CheckResourceDefinition();

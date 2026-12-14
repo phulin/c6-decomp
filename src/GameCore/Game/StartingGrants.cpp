@@ -465,6 +465,14 @@ GameCore::Unit::Instance* insert_unit(GrantPlayer& player, Hash id) {
     moving.movement_owner = &player;
     return &unit;
 }
+
+void release_slot(GrantPlayer& player, GameCore::Unit::Instance& unit) {
+    auto* grants = player.grants;
+    ReleaseUnit(unit, grants ? grants->unit_validation : nullptr);
+    if (grants && Hash(unit.owner) < grants->game.players.size()) {
+        if (auto* control = grants->game.players[unit.owner].ai_control) control->retireUnit(unit);
+    }
+}
 } // namespace
 
 // Linux XP2 RVA 0x2baa4f0
@@ -488,7 +496,7 @@ GrantPlayer::List::iterator GrantPlayer::RemoveUnitSlot(Hash id) {
     const auto slot = id & 0xffff;
     auto it = units.lower_bound(slot);
     if (it == units.end() || (it->first & 0xffff) != slot) return units.end();
-    ReleaseUnit(it->second, grants ? grants->unit_validation : nullptr);
+    release_slot(*this, it->second);
     movement.units.erase(it->first);
     unit_slots.released.push_back(static_cast<std::uint16_t>(slot));
     return units.erase(it);
@@ -1434,7 +1442,7 @@ void UnitManager::Clear(GrantPlayer& player) {
     const auto capacity = player.UnitCapacity();
     while (!player.units.empty()) {
         auto it = player.units.begin();
-        ReleaseUnit(it->second, player.grants ? player.grants->unit_validation : nullptr);
+        release_slot(player, it->second);
         player.movement.units.erase(it->first);
         player.units.erase(it);
     }
@@ -2173,7 +2181,7 @@ GameCore::IDType Instance::GetAiController() const {
 
 // Linux XP2 RVA 0x213ca00
 const GameCore::AI::Planning::Instance* Instance::GetAiPlanner() const {
-    return static_cast<const GameCore::AI::Planning::Instance*>(ai_planner);
+    return ai_planner;
 }
 
 // XP2 pending 0x265ae30

@@ -1,8 +1,6 @@
 #include "GameCore/AI/VictoryStrategy.hpp"
 
 // XP2 test 0x21279a0 VictoryStrategy::BeginTurn
-// XP2 test 0x2127c80 VictoryStrategy::PseudoYieldBonus
-// XP2 test 0x2127f40 VictoryStrategy::YieldBonus
 // XP2 test 0x21309b0 VictoryStrategy::operator=
 // XP2 test 0x21d8390 VictoryStrategy::InitializeLists
 // XP2 test 0x21d8620 VictoryStrategy::toString

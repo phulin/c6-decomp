@@ -9,6 +9,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <span>
@@ -196,6 +197,11 @@ public:
                       GameCore::AI::Control::ControlPriority priority, std::uint32_t id,
                       GameCore::AI::Control::UnitEvaluator* evaluator, int value, bool overrideLocks) const;
     Simulation::NpcUnit* findUnit(std::uint32_t id) const;
+
+    // Stable storage for replacements created outside the NPC spawn adapter.
+    std::map<std::uint32_t, Simulation::NpcUnit> upgradeViews{};
+    void trackUpgrade(GameCore::Unit::Instance& unit);
+    void retireUnit(GameCore::Unit::Instance& unit);
     // XP2 declaration 0x201f930
     void AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const;
 };

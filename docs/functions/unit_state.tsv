@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x213cea0	GameCore::Unit::Instance::GetCombatModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_startup	implemented	Borrowed melee modifier view on the live health component.
 0x21a3c40	GameCore::Unit::Instance::GetLayeredLocation	tests/GameCore/Unit/Instance.cpp coordinates	implemented	Live unit.
 0x21a3f90	GameCore::LayeredPlotCoord::LayeredPlotCoord	tests/GameCore/Unit/Instance.cpp coordinates	implemented	-
-0x21b9e20	GameCore::Unit::Instance::SetAiPlanner	tests/GameCore/Game/StartingGrants.cpp test_unit_startup	implemented	Opaque non-owning binding only.
+0x21b9e20	GameCore::Unit::Instance::SetAiPlanner	tests/GameCore/Game/StartingGrants.cpp test_unit_startup	implemented	Typed non-owning Planning::Instance* binding per the Linux XP2 symbol. Full initialization and stream load clear it.
 0x2420460	GameCore::Unit::Instance::SetDominantOnConquer	tests/GameCore/Unit/Instance.cpp flags_and_charges	implemented	-
 0x2421a00	GameCore::Unit::Instance::GetDynamicProperties	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	Gameplay property map without archive tracking.
 0x2422860	GameCore::Unit::Instance::SetExertsZOC	tests/GameCore/Unit/Instance.cpp flags_and_charges	implemented	Placement reads the stored flag through its existing query.

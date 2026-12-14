@@ -1,4 +1,5 @@
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
@@ -400,6 +401,7 @@ Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simula
     lifetime.Kill(&old, true, -1);
     Simulation::UnitUpgrade::Unit* next = grants.InitUnit(old.owner, target, location);
     if (!next) return {};
+    if (auto* control = grants.game.players.at(next->owner).ai_control) control->trackUpgrade(*next);
     const Simulation::UnitUpgrade::Id price = operation ? GetUpgradeCost(&old) : quote;
     player.treasury.ChangeGoldBalance(Simulation::UnitUpgrade::q8(-price));
     SetEmbarked(*next, IsEmbarked(old));

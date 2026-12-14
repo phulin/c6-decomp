@@ -653,6 +653,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
+    GameCore::AI::CultureAi* culture_ai = nullptr;
     [[nodiscard]] Simulation::PlayerUpkeep* active_upkeep() const;
     Simulation::Initialization::Initializer* game = nullptr;
     std::shared_ptr<Simulation::Initialization::EventManager> events{};
@@ -771,7 +772,6 @@ public:
     GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager();
     GameCore::AI::Military & GetMilitaryAI();
     const GameCore::AI::Targets & GetTargets() const;
-    // XP2 declaration 0x1fceb10
     GameCore::AI::CultureAi & GetCultureAI();
     // XP2 declaration 0x1fcebf0
     GameCore::AI::Research & GetResearchAI();
@@ -779,7 +779,6 @@ public:
     const GameCore::AI::GrandStrategic & GetGrandStrategicAI() const;
     // XP2 declaration 0x1fe2560
     const GameCore::AI::Research & GetResearchAI() const;
-    // XP2 declaration 0x1fe2580
     const GameCore::AI::CultureAi & GetCultureAI() const;
     const GameCore::AI::Military & GetMilitaryAI() const;
     GameCore::AI::Economic & GetEconomicAI();
@@ -827,7 +826,6 @@ public:
     GameCore::AI::Espionage & GetEspionageAI();
     // XP2 declaration 0x2b32b20
     const GameCore::AI::Espionage & GetEspionageAI() const;
-    // XP2 declaration 0x2b32b60
     GameCore::AI::Religious & GetReligiousAI();
     // XP2 declaration 0x2b32ba0
     const GameCore::AI::Religious & GetReligiousAI() const;

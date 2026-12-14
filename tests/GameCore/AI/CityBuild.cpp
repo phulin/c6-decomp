@@ -446,7 +446,7 @@ void buildRequests(bool naval) {
     GameCore::AI::Military military;
     GameCore::AI::GrandStrategic strategic;
     player.military_ai = &military;
-    player.grand_strategic_ai = &strategic;
+    strategic.bind(player);
     strategic.unitPriorityBoosts() = {4, -3};
     GameCore::Map::Improvement::Builder build{f.cities, f.rules};
     Wonders::World land{build};
@@ -817,7 +817,7 @@ void requestPrototype() {
     GameCore::AI::Military military;
     GameCore::AI::GrandStrategic strategic;
     player.military_ai = &military;
-    player.grand_strategic_ai = &strategic;
+    strategic.bind(player);
     strategic.unitPriorityBoosts() = {4, -3};
     f.roster.grants.build_units = {1};
     f.techs.unit_techs.resize(1);
@@ -1296,11 +1296,49 @@ void threats() {
     known.m_isOriginalCapital = true;
     check(f.defs.CityValue(known, nullptr, f.building_defs, f.world.pressure).raw == 61 * 256,
           "original capital takes precedence");
-    a.CheckForThreat();
+    GameCore::AI::GrandStrategic strategic;
+    strategic.bind(player);
+    strategic.unitPriorityBoosts() = {4, -3};
+    const auto production = GameCore::YieldTypes(1);
+    const auto base = GameCore::PseudoYieldTypes(1);
+    auto& victory = strategic.victoryStrategy();
+    auto& economy = player.GetEconomicAI();
+    auto& religion = player.GetReligiousAI();
+    check(&economy == &m.economy && &religion == &f.roster.grants.religion.ai &&
+          player.GetGrandStrategicAI().GetUnitPriorityBoost(GameCore::UnitTypes(1)) == -3 &&
+          !strategic.YieldBonus(production).raw, "production and valuation share the player AI bindings");
+    auto& priority = strategic.GetYieldPriorityBoosts();
+    priority.resize(6);
+    victory.yieldPriorities().resize(6);
+    victory.pseudoYieldPriorities().resize(4);
+    strategic.yieldSensitivityBoosts().resize(6);
+    economy.yieldPriorityBoosts().resize(6);
+    religion.yieldPriorityBoosts().resize(6);
+    priority[1].raw = 32;
+    victory.yieldPriorities()[1].raw = 48;
+    strategic.yieldSensitivityBoosts()[1].raw = 16;
+    economy.yieldPriorityBoosts()[1].raw = 64;
+    religion.yieldPriorityBoosts()[1].raw = -32;
+    priority[3].raw = -256;
+    priority[4].raw = 64;
+    victory.pseudoYieldPriorities()[1].raw = 128;
+    check(victory.YieldBonus(production).raw == 48 && economy.YieldBonus(production).raw == 64 &&
+          religion.YieldBonus(production).raw == -32 && strategic.YieldBonus(production).raw == 128 &&
+          victory.PseudoYieldBonus(base).raw == 128 && strategic.PseudoYieldBonus(base, player).raw == 128,
+          "five Q8 yield terms and a separate victory pseudo-yield");
+    priority[2].raw = INT32_MAX;
+    economy.yieldPriorityBoosts()[2].raw = 1;
+    check(strategic.YieldBonus(GameCore::YieldTypes(2)).raw == INT32_MIN,
+          "strategic bonuses wrap without clamping");
     const auto loyalty = GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(f.world.pressure, 0, center, true);
-    check(trees.FindById(a.trees[5])->GetPresentValue().raw ==
-          (6 + 5 + 20 + 21 + 10 * std::min(5, FixedPointT<8>::AsInt(loyalty))) * 256,
-          "known defense city values production, science, culture and loyalty");
+    // Base 5 x 1.5, production 21 x 1.5, science 7 x 0 and culture -7 x 1.25.
+    const int defense = (6 + 20 + 10 * std::min(5, FixedPointT<8>::AsInt(loyalty))) * 256
+                      + 5 * 384 + 21 * 384 - 7 * 320;
+    check(f.defs.CityValue(known, &player, f.building_defs, f.world.pressure).raw == defense + 9 * 256,
+          "the strategic city value includes the original capital premium");
+    a.CheckForThreat();
+    check(trees.FindById(a.trees[5])->GetPresentValue().raw == defense,
+          "defense values observed production, science, culture and loyalty with the production AI bound");
     auto* replacement = military.GetOperation(0x20000);
     check(replacement && !military.GetOperation(0x10000) && a.trees[5] != originalTree &&
           replacement->GetTreeManagerId() == a.trees[5], "retirement frees quota and recycles slots");
@@ -1703,4 +1741,3 @@ int main() {
 // XP2 test 0x20a7050 Economic::DestroyUnitsForMaintenance
 // XP2 test 0x20a7440 Economic::DoOffTurn
 // XP2 test 0x20a7470 Economic::ReceiveContract
-// XP2 test 0x2127f70 Economic::YieldBonus

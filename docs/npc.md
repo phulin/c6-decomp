@@ -269,8 +269,10 @@ The [Upgrade Units leaf](functions/tree_execution.tsv) succeeds with any
 controlled unit. Execution snapshots the IDs again and skips human players.
 Bind the player's activation roster and initialized city AI, the same player's
 upgrade component, the operation registry for queued orders, and XP2 unit
-commands with dismissal services. The host maintains the control views for
-new units and delayed deaths. Immediate deletion removes the old view.
+commands with dismissal services. The control manager registers a successful
+replacement in recycled-slot order. The source view remains valid through
+delayed death. Removing its slot retires the view before the record is erased.
+Immediate dismissal and full roster cleanup also retire their views.
 
 The economic AI spends purchase savings first, then the slush fund. If
 those two accounts fall short, the current balance must exceed the quote.

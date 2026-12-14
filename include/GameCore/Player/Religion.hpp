@@ -1,6 +1,9 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
+#include "Types/Vector.hpp"
+#include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
 #include <EASTL/vector.h>
 
@@ -232,13 +235,14 @@ namespace GameCore::AI {
 
 struct Religious {
     bool pantheon_pending = false;
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, Religious> m_yieldPriorityBoost{};  // 0x138
+    auto& yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
     void ChoosePantheon();
 
 public:
     // XP2 declaration 0x20ddec0
     GameCore::ReligionTypes GetFavoredReligion() const;
-    // XP2 declaration 0x2127fa0
-    GameCore::FixedPoint YieldBonus(GameCore::YieldTypes yield) const;
+    FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x2171d60
     bool Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x2171ea0

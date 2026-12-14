@@ -1,4 +1,5 @@
 #include "GameCore/Map/ComponentIDVector.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/Promotions.hpp"
@@ -875,13 +876,14 @@ void test_unit_startup() {
     u.direction = u.ai_type = 3;
     u.levy_duration = u.levy_start = u.lifespan = 11;
     u.EditDynamicProperties()[123].Set(6);
-    u.SetAiPlanner(&f);
+    GameCore::AI::Planning::Instance planner;
+    u.SetAiPlanner(&planner);
     expect(u.InitializeInstance(g, g.types[1].hash) && u.type == 1 && !u.GetLocation().IsValid() &&
-           !u.processed_turn && u.direction == -1 && u.ai_type == -1 && u.ai_planner == &f &&
+           !u.processed_turn && u.direction == -1 && u.ai_type == -1 && u.GetAiPlanner() == &planner &&
            !u.levy_duration && !u.levy_start && !u.lifespan && u.GetDynamicProperties().empty(),
            "instance initialization clears location and properties while retaining planner binding");
     u.SetAiPlanner(nullptr);
-    expect(!u.ai_planner && !u.InitializeInstance(g, 80) && !u.GetDefinition(g), "unknown definition");
+    expect(!u.GetAiPlanner() && !u.InitializeInstance(g, 80) && !u.GetDefinition(g), "unknown definition");
     moving.embarked = moving.immobile = u.operations.delayed_death = true;
     moving.activity = SkipTurn::sleep;
     u.operations.automation = 6;
@@ -1115,7 +1117,8 @@ void test_creation_parameters() {
     auto& moving = s.movement.units[50];
     moving.invalid_terrain = {true};
     missing.operations.timer = 2;
-    missing.SetAiPlanner(&f);
+    GameCore::AI::Planning::Instance planner;
+    missing.SetAiPlanner(&planner);
     missing.SetExertsZOC(true);
     missing.health.damage = 20;
     missing.promotions.insert(7);
@@ -1123,7 +1126,7 @@ void test_creation_parameters() {
     missing.trade.SetActiveRoute({0, 1}, {1, 2}, {});
     expect(g.InitializeUnit(missing) && missing.sight == 3 && missing.military_formation == -1 &&
            moving.remaining_q8 == 512 && !missing.health.damage && !missing.operations.timer &&
-           !missing.ai_planner && !missing.zoc && missing.promotions.empty() && moving.ignore_feature.size() == 3 &&
+           !missing.GetAiPlanner() && !missing.zoc && missing.promotions.empty() && moving.ignore_feature.size() == 3 &&
            !missing.GetTrade().IsImmuneToPlunder(4) && !missing.GetTrade().definition &&
            !missing.GetTrade().trader && missing.GetTrade().GetLastOriginTradeCity() == Trade::no_city &&
            !moving.invalid_terrain[0] && !moving.invalid_terrain[16], "definition-less initialization fallback");

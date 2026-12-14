@@ -68,7 +68,7 @@ bool Instance::InitializeCommon(const Simulation::Initialization::StartingGrants
 }
 
 // Linux XP2 RVA 0x21b9e20
-void Instance::SetAiPlanner(const void* planner) { ai_planner = planner; }
+void Instance::SetAiPlanner(GameCore::AI::Planning::Instance* planner) { ai_planner = planner; }
 
 // Linux XP2 RVA 0x213cea0
 const Simulation::Combat::MeleeUnit& Instance::GetCombatModifiers() const { return health; }

@@ -1,4 +1,6 @@
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -8,6 +10,11 @@
 #include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::AI {
+
+void GrandStrategic::bind(Player::Instance& owner) {
+    m_pPlayer = &owner;
+    owner.grand_strategic_ai = this;
+}
 
 // XP2 pending 0x1fe2950
 bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
@@ -80,13 +87,9 @@ std::vector<FixedPointT<8>> & GrandStrategic::GetPseudoyieldPriorityBoosts() {
     return m_pseudoYieldPriorityBoost.edit();
 }
 
-// XP2 pending 0x2110130
-std::vector<FixedPointT<8>> & GrandStrategic::GetYieldPriorityBoosts() {
-    /* XP2 assembly
-    0x2110130: lea    rax,[rdi+0x490]
-    0x2110137: ret
-    */
-    xp2::unimplemented(0x2110130);
+// Linux XP2 RVA 0x2110130
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& GrandStrategic::GetYieldPriorityBoosts() {
+    return m_yieldPriorityBoost;
 }
 
 // XP2 pending 0x2110eb0
@@ -4157,7 +4160,8 @@ FixedPointT<8> GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield
     const auto index = static_cast<int>(yield);
     auto total = static_cast<std::uint32_t>(m_pseudoYieldPriorityBoost[index].raw) +
                  m_pseudoYieldAdjustments[index].raw;
-    // VictoryStrategy and the Great Person era-score adjustment remain pending.
+    total += m_victoryManager.m_value.PseudoYieldBonus(yield).raw;
+    // The Great Person era-score adjustment remains pending.
     if (player.military_ai) total += player.GetMilitaryAI().PseudoYieldBonus(yield).raw;
     total = std::max(-256, static_cast<std::int32_t>(total));
     if (Context::Globals::GetContext() && Context::Globals::GetDefinitions() &&
@@ -4168,75 +4172,18 @@ FixedPointT<8> GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield
     return {static_cast<std::int32_t>(total)};
 }
 
-// XP2 pending 0x2123a00
+// Linux XP2 RVA 0x2123a00
 FixedPointT<8> GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x2123a00: push   rbp
-    0x2123a01: push   r15
-    0x2123a03: push   r14
-    0x2123a05: push   r13
-    0x2123a07: push   r12
-    0x2123a09: push   rbx
-    0x2123a0a: sub    rsp,0x38
-    0x2123a0e: mov    rbx,rsi
-    0x2123a11: mov    r14,rdi
-    0x2123a14: lea    rdi,[rbx+0x490]
-    0x2123a1b: movsxd r15,edx
-    0x2123a1e: mov    rsi,r15
-    0x2123a21: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2123a26: mov    r12,rax
-    0x2123a29: lea    rsi,[rbx+0x290]
-    0x2123a30: lea    r13,[rsp+0x30]
-    0x2123a35: mov    rdi,r13
-    0x2123a38: mov    edx,r15d
-    0x2123a3b: call   1f4caa0 <GameCore::AI::VictoryStrategy::YieldBonus(GameCore::YieldTypes) const@plt>
-    0x2123a40: lea    rbp,[rsp+0x28]
-    0x2123a45: mov    rdi,rbp
-    0x2123a48: mov    rsi,r12
-    0x2123a4b: mov    rdx,r13
-    0x2123a4e: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2123a53: lea    rdi,[rbx+0x398]
-    0x2123a5a: mov    esi,r15d
-    0x2123a5d: call   1e30900 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int) const@plt>
-    0x2123a62: lea    r12,[rsp+0x20]
-    0x2123a67: mov    rdi,r12
-    0x2123a6a: mov    rsi,rbp
-    0x2123a6d: mov    rdx,rax
-    0x2123a70: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2123a75: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2123a7c: call   1f3b350 <GameCore::Player::Instance::GetEconomicAI()@plt>
-    0x2123a81: lea    rbp,[rsp+0x18]
-    0x2123a86: mov    rdi,rbp
-    0x2123a89: mov    rsi,rax
-    0x2123a8c: mov    edx,r15d
-    0x2123a8f: call   1ed5550 <GameCore::AI::Economic::YieldBonus(GameCore::YieldTypes) const@plt>
-    0x2123a94: lea    r13,[rsp+0x10]
-    0x2123a99: mov    rdi,r13
-    0x2123a9c: mov    rsi,r12
-    0x2123a9f: mov    rdx,rbp
-    0x2123aa2: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2123aa7: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2123aae: call   1e21140 <GameCore::Player::Instance::GetReligiousAI()@plt>
-    0x2123ab3: lea    rbx,[rsp+0x8]
-    0x2123ab8: mov    rdi,rbx
-    0x2123abb: mov    rsi,rax
-    0x2123abe: mov    edx,r15d
-    0x2123ac1: call   1eb0ef0 <GameCore::AI::Religious::YieldBonus(GameCore::YieldTypes) const@plt>
-    0x2123ac6: mov    rdi,r14
-    0x2123ac9: mov    rsi,r13
-    0x2123acc: mov    rdx,rbx
-    0x2123acf: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2123ad4: mov    rax,r14
-    0x2123ad7: add    rsp,0x38
-    0x2123adb: pop    rbx
-    0x2123adc: pop    r12
-    0x2123ade: pop    r13
-    0x2123ae0: pop    r14
-    0x2123ae2: pop    r15
-    0x2123ae4: pop    rbp
-    0x2123ae5: ret
-    */
-    xp2::unimplemented(0x2123a00);
+    const auto index = static_cast<unsigned>(yield);
+    // Each native Q8 addition wraps in 32 bits. Only NormalizeYields caps the bonus.
+    std::uint32_t total = index < m_yieldPriorityBoost.size() ? m_yieldPriorityBoost[index].raw : 0;
+    total += m_victoryManager.m_value.YieldBonus(yield).raw;
+    total += m_yieldSensitivityBoost.m_value[static_cast<int>(yield)].raw;
+    if (m_pPlayer && m_pPlayer->GetCityManager())
+        total += m_pPlayer->GetEconomicAI().YieldBonus(yield).raw;
+    if (m_pPlayer && m_pPlayer->GetReligion())
+        total += m_pPlayer->GetReligiousAI().YieldBonus(yield).raw;
+    return {static_cast<std::int32_t>(total)};
 }
 
 // XP2 pending 0x2123af0

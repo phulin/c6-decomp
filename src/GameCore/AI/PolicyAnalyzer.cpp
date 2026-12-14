@@ -5,22 +5,8 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1fe7220
 bool PolicyAnalyzer::IsUpdated() const { return m_isUpdated; }
 
-// XP2 pending 0x202b550
-PolicyAnalyzer::PolicyAnalyzer() {
-    /* XP2 assembly
-    0x202b550: push   rbx
-    0x202b551: mov    rbx,rdi
-    0x202b554: call   1f4b010 <Platform::Job::Job()@plt>
-    0x202b559: mov    rax,QWORD PTR [rip+0x1ae66e0]        # 3b11c40 <vtable for GameCore::AI::PolicyAnalyzer+0x10a540>
-    0x202b560: add    rax,0x10
-    0x202b564: mov    QWORD PTR [rbx],rax
-    0x202b567: mov    QWORD PTR [rbx+0x28],0x0
-    0x202b56f: mov    BYTE PTR [rbx+0x30],0x0
-    0x202b573: pop    rbx
-    0x202b574: ret
-    */
-    xp2::unimplemented(0x202b550);
-}
+// Linux XP2 RVA 0x202b550
+PolicyAnalyzer::PolicyAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
 
 // XP2 pending 0x202b580
 void PolicyAnalyzer::Initialize(std::vector<GameCore::AI::PolicyAnalysis> & analyzers) {
@@ -80,17 +66,7 @@ void PolicyAnalyzer::ResetTurn() {
     xp2::unimplemented(0x2036280);
 }
 
-// XP2 pending 0x203bc40
-PolicyAnalyzer::~PolicyAnalyzer() {
-    /* XP2 assembly
-    0x203bc40: push   rbx
-    0x203bc41: mov    rbx,rdi
-    0x203bc44: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x203bc49: mov    rdi,rbx
-    0x203bc4c: pop    rbx
-    0x203bc4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x203bc40);
-}
+// Linux XP2 RVA 0x203bc40
+PolicyAnalyzer::~PolicyAnalyzer() = default;
 
 } // namespace GameCore::AI

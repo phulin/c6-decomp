@@ -13682,22 +13682,11 @@ bool Economic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     ::xp2::unimplemented(0x20a7470);
 }
 
-// XP2 pending 0x2127f70
-GameCore::FixedPoint Economic::YieldBonus(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x2127f70: push   rbx
-    0x2127f71: mov    rbx,rdi
-    0x2127f74: lea    rdi,[rsi+0x210]
-    0x2127f7b: movsxd rsi,edx
-    0x2127f7e: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2127f83: mov    rdi,rbx
-    0x2127f86: mov    rsi,rax
-    0x2127f89: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2127f8e: mov    rax,rbx
-    0x2127f91: pop    rbx
-    0x2127f92: ret
-    */
-    ::xp2::unimplemented(0x2127f70);
+// Linux XP2 RVA 0x2127f70
+FixedPointT<8> Economic::YieldBonus(GameCore::YieldTypes yield) const {
+    const auto& boosts = m_yieldPriorityBoost.m_value;
+    const auto index = static_cast<unsigned>(yield);
+    return index < boosts.size() ? boosts[index] : FixedPointT<8>{};
 }
 
 } // namespace GameCore::AI

@@ -13,10 +13,8 @@ class VictoryStrategy : public Platform::Job {
 public:
     // XP2 declaration 0x21279a0
     void BeginTurn();
-    // XP2 declaration 0x2127c80
-    GameCore::FixedPoint PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
-    // XP2 declaration 0x2127f40
-    GameCore::FixedPoint YieldBonus(GameCore::YieldTypes yield) const;
+    FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
+    FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x21309b0
     GameCore::AI::VictoryStrategy & operator=(const GameCore::AI::VictoryStrategy &);
 private:
@@ -26,6 +24,8 @@ public:
     // XP2 declaration 0x21d8620
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
+    auto& yieldPriorities() { return m_yieldPriorities; }
+    auto& pseudoYieldPriorities() { return m_pseudoYieldPriorities; }
     VictoryStrategy();
     ~VictoryStrategy() override;
     // XP2 declaration 0x21d89a0

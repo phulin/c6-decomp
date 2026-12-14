@@ -114,47 +114,15 @@ AutoVariableString BoostManager::toString() const {
     xp2::unimplemented(0x1fc9820);
 }
 
-// XP2 pending 0x1fc98a0
-BoostManager::BoostManager() {
-    /* XP2 assembly
-    0x1fc98a0: push   r14
-    0x1fc98a2: push   rbx
-    0x1fc98a3: push   rax
-    0x1fc98a4: mov    rbx,rdi
-    0x1fc98a7: lea    r14,[rbx+0x8]
-    0x1fc98ab: mov    rdi,r14
-    0x1fc98ae: call   1e91fc0 <Types::Vector<GameCore::AI::BoostManager::BoostManagement, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1fc98b3: lea    rdi,[rbx+0x20]
-    0x1fc98b7: call   1e59280 <Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1fc98bc: mov    DWORD PTR [rbx+0x38],0x0
-    0x1fc98c3: add    rsp,0x8
-    0x1fc98c7: pop    rbx
-    0x1fc98c8: pop    r14
-    0x1fc98ca: ret
-    0x1fc98cb: mov    rbx,rax
-    0x1fc98ce: mov    rdi,r14
-    0x1fc98d1: call   1fa0630 <Types::Vector<GameCore::AI::BoostManager::BoostManagement, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fc98d6: mov    rdi,rbx
-    0x1fc98d9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x1fc98a0);
-}
+// Linux XP2 RVA 0x1fc98a0
+BoostManager::BoostManager() : m_allowedActiveBoosts(0) {}
 
-// XP2 pending 0x1fc9940
+// Linux XP2 RVA 0x1fc9940
 void BoostManager::Uninitialize() {
-    /* XP2 assembly
-    0x1fc9940: push   rbx
-    0x1fc9941: mov    rbx,rdi
-    0x1fc9944: lea    rdi,[rbx+0x8]
-    0x1fc9948: call   1f0cce0 <Types::Vector<GameCore::AI::BoostManager::BoostManagement, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1fc994d: lea    rdi,[rbx+0x20]
-    0x1fc9951: call   1e77580 <Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1fc9956: mov    DWORD PTR [rbx+0x38],0x0
-    0x1fc995d: mov    QWORD PTR [rbx],0x0
-    0x1fc9964: pop    rbx
-    0x1fc9965: ret
-    */
-    xp2::unimplemented(0x1fc9940);
+    m_managedBoosts.clear();
+    m_supportFunctions.clear();
+    m_allowedActiveBoosts = 0;
+    m_player = nullptr;
 }
 
 // XP2 pending 0x1fc9970
@@ -921,20 +889,8 @@ const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::TechType
     xp2::unimplemented(0x1fca490);
 }
 
-// XP2 pending 0x2043a50
-BoostManager::~BoostManager() {
-    /* XP2 assembly
-    0x2043a50: push   rbx
-    0x2043a51: mov    rbx,rdi
-    0x2043a54: lea    rdi,[rbx+0x20]
-    0x2043a58: call   1ea49b0 <Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2043a5d: add    rbx,0x8
-    0x2043a61: mov    rdi,rbx
-    0x2043a64: pop    rbx
-    0x2043a65: jmp    1fa0630 <Types::Vector<GameCore::AI::BoostManager::BoostManagement, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2043a50);
-}
+// Linux XP2 RVA 0x2043a50
+BoostManager::~BoostManager() = default;
 
 // XP2 pending 0x2043ab0
 GameCore::AI::BoostManager & BoostManager::operator=(GameCore::AI::BoostManager &&) {

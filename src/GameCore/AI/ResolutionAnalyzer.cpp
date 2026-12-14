@@ -2,22 +2,8 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x202b600
-ResolutionAnalyzer::ResolutionAnalyzer() {
-    /* XP2 assembly
-    0x202b600: push   rbx
-    0x202b601: mov    rbx,rdi
-    0x202b604: call   1f4b010 <Platform::Job::Job()@plt>
-    0x202b609: mov    rax,QWORD PTR [rip+0x1adbd88]        # 3b07398 <vtable for GameCore::AI::ResolutionAnalyzer+0xffc70>
-    0x202b610: add    rax,0x10
-    0x202b614: mov    QWORD PTR [rbx],rax
-    0x202b617: mov    QWORD PTR [rbx+0x28],0x0
-    0x202b61f: mov    BYTE PTR [rbx+0x30],0x0
-    0x202b623: pop    rbx
-    0x202b624: ret
-    */
-    xp2::unimplemented(0x202b600);
-}
+// Linux XP2 RVA 0x202b600
+ResolutionAnalyzer::ResolutionAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
 
 // XP2 pending 0x202b630
 void ResolutionAnalyzer::Initialize(std::vector<GameCore::AI::ResolutionAnalysis> & analyzers) {
@@ -70,17 +56,7 @@ void ResolutionAnalyzer::ResetTurn() {
     xp2::unimplemented(0x2036290);
 }
 
-// XP2 pending 0x203bc60
-ResolutionAnalyzer::~ResolutionAnalyzer() {
-    /* XP2 assembly
-    0x203bc60: push   rbx
-    0x203bc61: mov    rbx,rdi
-    0x203bc64: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x203bc69: mov    rdi,rbx
-    0x203bc6c: pop    rbx
-    0x203bc6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x203bc60);
-}
+// Linux XP2 RVA 0x203bc60
+ResolutionAnalyzer::~ResolutionAnalyzer() = default;
 
 } // namespace GameCore::AI

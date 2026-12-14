@@ -91,10 +91,18 @@ struct Definitions {
         unit("UNIT_WARRIOR", {0});
         unit("UNIT_ARCHER", {1});
         unit("UNIT_CATAPULT", {1, 2});
+        infos.push_back(std::make_unique<UnitAiInfo>());
+        unit("UNIT_PARTIALLY_RESOLVED", {99, 3, 1});
     }
 };
 
 void Selection(UnitProduction& production, const Definitions& defs) {
+    using GameCore::UnitAITypes;
+    check(!production.HasUnitAiType(UnitTypes{-1}, UnitAITypes{1}));
+    check(!production.HasUnitAiType(UnitTypes{1}, UnitAITypes{-1}));
+    check(!production.HasUnitAiType(UnitTypes{99}, UnitAITypes{1}));
+    check(!production.HasUnitAiType(UnitTypes{3}, UnitAITypes{0}));
+    check(production.HasUnitAiType(UnitTypes{3}, UnitAITypes{1}));
     auto& rows = production.m_offenseUnits;
     check(rows.empty());
     rows.resize(3);
@@ -392,8 +400,10 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     op.m_opStrength = 59;
     check(update() == BT_SUCCESS && state.SwapTarget && op.GetTargetPoint() == Simulation::PlotCoord{8, 5});
 
-    bind(state.RequiredAiTag, STRING_DATA, "UNITAI_RANGED");
+    bind(state.RequiredAiTag, STRING_DATA, "UNITAI_UNKNOWN");
     op.m_teams[0].m_teamMembers = {9999, 4};
+    check(update() == BT_FAILURE && !state.SwapTarget);
+    manager.EditBlackboard().GetList<std::string>(STRING_DATA)->at(state.RequiredAiTag.Index()) = "UNITAI_RANGED";
     check(update() == BT_FAILURE);
     auto& unit = player.EditUnits()->units.at(0x10003);
     check(!unit.GetAiPlanner());

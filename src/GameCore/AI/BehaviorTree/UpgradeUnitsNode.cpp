@@ -54,11 +54,7 @@ void UpgradeUnitsNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Pla
             if (!canDelete) continue;
         }
         auto request = GameCore::Unit::Commands::Delete::MakeRequest(*game.commands);
-        auto* view = control.findUnit(id);
-        if (Simulation::UnitCommands::TryUpgradeCommand(upgrades, *unit, request)) {
-            // Delete destroys the record immediately, before the tree releases its unused units.
-            if (std::erase(control.units, view)) view->record = nullptr;
-        }
+        Simulation::UnitCommands::TryUpgradeCommand(upgrades, *unit, request);
     }
 }
 

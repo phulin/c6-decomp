@@ -40,9 +40,7 @@ public:
     std::vector<int> & EditFavoredProjects();
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetPseudoyieldPriorityBoosts();
     std::vector<FixedPointT<8>> & GetPseudoyieldPriorityBoosts();
-    // XP2 declaration 0x2110130
-    // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetYieldPriorityBoosts();
-    std::vector<FixedPointT<8>> & GetYieldPriorityBoosts();
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& GetYieldPriorityBoosts();
     // XP2 declaration 0x2110eb0
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetYieldSensitivities();
     std::vector<FixedPointT<8>> & GetYieldSensitivities();
@@ -56,6 +54,9 @@ private:
     void Read(Serialization::IStream & stream);
 public:
     GrandStrategic();
+    void bind(Player::Instance& owner);
+    VictoryStrategy& victoryStrategy() { return m_victoryManager.m_value; }
+    auto& yieldSensitivityBoosts() { return m_yieldSensitivityBoost.m_value.edit(); }
     std::vector<FixedPointT<8>>& pseudoYieldAdjustments() { return m_pseudoYieldAdjustments.edit(); }
     std::vector<int>& unitPriorityBoosts() { return m_unitPriorityBoost; }
     ~GrandStrategic();
@@ -110,7 +111,6 @@ public:
     // XP2 declaration 0x2123770
     GameCore::FixedPoint GetSettleScoreFor(const GameCore::PlotCoord & location) const;
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const;
-    // XP2 declaration 0x2123a00
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x2123af0
     GameCore::FixedPoint GetPlayerDiscount() const;
@@ -162,7 +162,7 @@ private:
     GameCore::PseudoYieldIndexList<FixedPointT<8>> m_pseudoYieldPriorityBoost;  // 0x430
     GameCore::PseudoYieldIndexList<FixedPointT<8>> m_pseudoYieldAdjustments;  // 0x450
     GameCore::YieldIndexList<FixedPointT<8>> m_yieldSensitivity;  // 0x470
-    std::vector<FixedPointT<8>> m_yieldPriorityBoost;  // 0x490
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>> m_yieldPriorityBoost;  // 0x490
     std::vector<std::pair<std::string, std::string>> m_scenarioSpecificCommands;  // 0x4a8
     GameCore::Message::Handle m_cityConverted;  // 0x4c0
     GameCore::Message::Handle m_eraChanged;  // 0x4d0

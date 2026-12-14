@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
@@ -10,15 +11,14 @@
 namespace GameCore::AI {
 
 class BoostManager {
+    friend struct CultureLifetimeTest;
 public:
     // XP2 declaration 0x1fc9700
     void Initialize(GameCore::Player::Instance * player, unsigned int allowedActiveBoosts);
     // XP2 declaration 0x1fc9820
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x1fc98a0
     BoostManager();
-    // XP2 declaration 0x1fc9940
     void Uninitialize();
     // XP2 declaration 0x1fc9970
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
@@ -42,7 +42,6 @@ private:
     // XP2 declaration 0x1fca490
     const GameCore::Definition::Boost * GetBoostPtr(GameCore::TechTypes tech);
 public:
-    // XP2 declaration 0x2043a50
     ~BoostManager();
     // XP2 declaration 0x2043ab0
     GameCore::AI::BoostManager & operator=(GameCore::AI::BoostManager &&);
@@ -52,8 +51,8 @@ private:
         unsigned int BehaviorTreeControlId;
         int BoostUniquenessHash;
     };
-    std::vector<BoostManagement> m_managedBoosts;  // 0x8
-    std::vector<GameCore::AI::BoostSupport> m_supportFunctions;  // 0x20
+    ::Types::Vector<BoostManagement, ::Types::LinearAlloc::Default<1, 0>> m_managedBoosts;  // 0x8
+    ::Types::Vector<GameCore::AI::BoostSupport, ::Types::LinearAlloc::Default<1, 0>> m_supportFunctions;  // 0x20
     unsigned int m_allowedActiveBoosts;  // 0x38
 };
 

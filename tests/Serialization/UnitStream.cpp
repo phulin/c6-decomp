@@ -1,6 +1,7 @@
 #include "Serialization/UnitStream.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -295,14 +296,15 @@ void live_stream() {
     a.operations.queue.emplace_back(1, 11, ops::hold, 3);
     a.disabled_operations->SetOperationDisabled(1, false);
     a.disabled_operations->SetOperationDisabled(0, true);
-    b.ai_planner = &group;
+    GameCore::AI::Planning::Instance planner;
+    b.SetAiPlanner(&planner);
     bool reset = false, registered = false;
     target.grants.component = [&](auto step, auto& u) {
         check(step == init::UnitComponent::reset && u.type == -1, "reset before ID and type");
         reset = true;
     };
     target.codec.archive_changed = [&](auto& u) {
-        check(!u.ai_planner && u.archive_id == UnitLifetime::GetComponentID(u).GetBits() &&
+        check(!u.GetAiPlanner() && u.archive_id == UnitLifetime::GetComponentID(u).GetBits() &&
               n.domain == 0 && u.properties.contains(0xa281ca07), "archive before domain post-load");
         registered = true;
     };

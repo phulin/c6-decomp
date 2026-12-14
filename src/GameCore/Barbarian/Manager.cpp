@@ -3319,6 +3319,28 @@ Simulation::NpcUnit* Manager::findUnit(Simulation::UInt id) const {
     return nullptr;
 }
 
+// GetMyUnits and RecruitUnits traverse the native player's recycled slots.
+// Keep the delayed source in place until its slot is actually removed.
+void Manager::trackUpgrade(GameCore::Unit::Instance& unit) {
+    if (findUnit(unit.GetID())) return;
+    auto& view = upgradeViews[unit.GetID()];
+    view = {unit.controller, unit.GetBarbarianTribeIndex(), unit.build_charges, unit.ai_type,
+            unit.GetLocation(), &unit};
+    auto position = std::ranges::find_if(units, [&](const auto* other) {
+        return other->record && Simulation::Initialization::SlotOrder{}(unit.GetID(), other->record->GetID());
+    });
+    units.insert(position, &view);
+}
+
+void Manager::retireUnit(GameCore::Unit::Instance& unit) {
+    std::erase_if(units, [&](auto* view) {
+        if (view->record != &unit) return false;
+        view->record = nullptr;
+        return true;
+    });
+    upgradeViews.erase(unit.GetID());
+}
+
 // Linux XP2 RVA 0x201f470
 void Manager::RecruitUnits(const GameCore::Player::Instance& owner, Simulation::Initialization::StartingGrants& grants,
     GameCore::AI::Control::ControlPriority priority, Simulation::UInt id, GameCore::AI::Control::UnitEvaluator* evaluator,

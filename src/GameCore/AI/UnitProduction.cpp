@@ -1558,11 +1558,14 @@ bool UnitProduction::HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITyp
     0x21bf4f9: pop    rbp
     0x21bf4fa: ret
     */
+    if (unit == UnitTypes{-1} || aiType == UnitAITypes{-1}) return false;
     // The native cache is populated from these references at 0x21bd1cf.
     if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return false;
-    const auto& infos = Definitions::GetUnitDefinitions().At(unsigned(unit))->GetAiInfoCollection();
-    return std::ranges::any_of(infos, [aiType](const auto* info) {
-        return info->GetUnitAiTypeReference()->GetCollectionIndex() == unsigned(aiType);
+    const auto* definition = Definitions::GetUnitDefinitions().At(unsigned(unit));
+    if (!definition) return false;
+    return std::ranges::any_of(definition->GetAiInfoCollection(), [aiType](const auto* info) {
+        const auto* role = info ? info->GetUnitAiTypeReference() : nullptr;
+        return role && role->GetCollectionIndex() == unsigned(aiType);
     });
 }
 

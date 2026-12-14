@@ -36,7 +36,7 @@ private:
     std::uint32_t m_AiTypeHash;  // 0x18
     std::string m_AiType;  // 0x20
     std::string m_UnitType;  // 0x28
-    const UnitAiType* m_UnitAiTypeReference;  // 0x30
+    const UnitAiType* m_UnitAiTypeReference{};  // 0x30
 };
 
 } // namespace GameCore::Definition

@@ -234,8 +234,8 @@ struct Instance {
     void SetModifierObject(std::shared_ptr<GameEffects::Objects::ModifierObject>) const;
 
     Simulation::Initialization::Id direction = -1, ai_type = -1;
-    const void* ai_planner = nullptr; // opaque, non-owning
-    void SetAiPlanner(const void*);
+    GameCore::AI::Planning::Instance* ai_planner = nullptr; // non-owning
+    void SetAiPlanner(GameCore::AI::Planning::Instance*);
     [[nodiscard]] const Simulation::Combat::MeleeUnit& GetCombatModifiers() const;
     [[nodiscard]] const Simulation::UnitSight::State& GetSightModifiers() const;
     void ResetGreatPerson();

@@ -3138,13 +3138,9 @@ const GameCore::AI::Targets & Instance::GetTargets() const {
     return *external_targets;
 }
 
-// XP2 pending 0x1fceb10
+// Linux XP2 RVA 0x1fceb10
 GameCore::AI::CultureAi & Instance::GetCultureAI() {
-    /* XP2 assembly
-    0x1fceb10: mov    rax,QWORD PTR [rdi+0x660]
-    0x1fceb17: ret
-    */
-    ::xp2::unimplemented(0x1fceb10);
+    return *culture_ai;
 }
 
 // XP2 pending 0x1fcebf0
@@ -3175,13 +3171,9 @@ const GameCore::AI::Research & Instance::GetResearchAI() const {
     ::xp2::unimplemented(0x1fe2560);
 }
 
-// XP2 pending 0x1fe2580
+// Linux XP2 RVA 0x1fe2580
 const GameCore::AI::CultureAi & Instance::GetCultureAI() const {
-    /* XP2 assembly
-    0x1fe2580: mov    rax,QWORD PTR [rdi+0x660]
-    0x1fe2587: ret
-    */
-    ::xp2::unimplemented(0x1fe2580);
+    return *culture_ai;
 }
 
 // Linux XP2 RVA 0x1fe2640
@@ -3658,7 +3650,7 @@ const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
     ::xp2::unimplemented(0x2b32b20);
 }
 
-// XP2 pending 0x2b32b60
+// Linux XP2 RVA 0x2b32b60
 GameCore::AI::Religious & Instance::GetReligiousAI() {
     /* XP2 assembly
     0x2b32b60: push   r14
@@ -3681,7 +3673,7 @@ GameCore::AI::Religious & Instance::GetReligiousAI() {
     0x2b32b96: pop    r14
     0x2b32b98: ret
     */
-    ::xp2::unimplemented(0x2b32b60);
+    return EditReligion()->ai;
 }
 
 // XP2 pending 0x2b32ba0

@@ -1109,7 +1109,6 @@ int main() {
 }
 
 // XP2 test 0x20ddec0 Religious::GetFavoredReligion
-// XP2 test 0x2127fa0 Religious::YieldBonus
 // XP2 test 0x2171d60 Religious::Initialize
 // XP2 test 0x2171ea0 Religious::InitializeBeliefAnalyzers
 // XP2 test 0x2172470 Religious::Religious

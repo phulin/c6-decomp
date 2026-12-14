@@ -24,6 +24,7 @@
 namespace GameCore::AI {
 
 class CultureAi {
+    friend struct CultureLifetimeTest;
 public:
     // XP2 declaration 0x1fe50e0
     bool HasAnalyzedPolicyTree() const;
@@ -35,11 +36,9 @@ private:
 public:
     // XP2 declaration 0x202b230
     GameCore::FixedPoint CivicValue(GameCore::CivicTypes civic) const;
-    // XP2 declaration 0x202bd40
     CultureAi();
-    // XP2 declaration 0x202c820
+    CultureAi_GreatWorks& greatWorkManager() { return m_greatWorkManager.m_value; }
     ~CultureAi();
-    // XP2 declaration 0x202cc00
     void Uninitialize();
     // XP2 declaration 0x202ce70
     void Initialize(GameCore::Player::Instance * player);
@@ -57,7 +56,6 @@ public:
     int GetBestParkSpot() const;
     // XP2 declaration 0x202d180
     int GetBestParkTourism() const;
-    // XP2 declaration 0x202d1d0
     FixedPointT<8> GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const;
     // XP2 declaration 0x202d250
     void VoteForWorldCongressResolution(GameCore::Congress::Manager & congress);

@@ -1080,7 +1080,7 @@ GameCore::FixedPoint CultureAi::CivicValue(GameCore::CivicTypes civic) const {
     xp2::unimplemented(0x202b230);
 }
 
-// XP2 pending 0x202bd40
+// Linux XP2 RVA 0x202bd40
 CultureAi::CultureAi() {
     /* XP2 assembly
     0x202bd40: push   rbp
@@ -1626,10 +1626,11 @@ CultureAi::CultureAi() {
     0x202c80b: mov    rdi,QWORD PTR [rsp]
     0x202c80f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x202bd40);
+    m_priority.m_value = Control::ControlPriority{2};
+    m_changingGovernment = false;
 }
 
-// XP2 pending 0x202c820
+// Linux XP2 RVA 0x202c820
 CultureAi::~CultureAi() {
     /* XP2 assembly
     0x202c820: push   r14
@@ -1804,10 +1805,10 @@ CultureAi::~CultureAi() {
     0x202cbee: mov    rdi,r14
     0x202cbf1: call   1fcd1f0 <__clang_call_terminate>
     */
-    xp2::unimplemented(0x202c820);
+    Uninitialize();
 }
 
-// XP2 pending 0x202cc00
+// Linux XP2 RVA 0x202cc00
 void CultureAi::Uninitialize() {
     /* XP2 assembly
     0x202cc00: push   rbp
@@ -1949,7 +1950,33 @@ void CultureAi::Uninitialize() {
     0x202ce6a: pop    rbp
     0x202ce6b: ret
     */
-    xp2::unimplemented(0x202cc00);
+    m_syncArchive.SetID(UINT32_MAX);
+    if (!m_player.IsNULL()) {
+        m_turnActivatedSignal.Unsubscribe();
+        m_startTurnSignal.Unsubscribe();
+        m_offTurnSignal.Unsubscribe();
+        m_civicCompletedSignal.Unsubscribe();
+        m_policySlotsChangedSignal.Unsubscribe();
+        m_receivedContractSignal.Unsubscribe();
+    }
+    m_worldCongressResolutionVote.Unsubscribe();
+    m_worldCongressResolutionBid.Unsubscribe();
+    m_worldCongressChooseOption.Unsubscribe();
+    m_emergencyStarted.Unsubscribe();
+    m_emergencyEnded.Unsubscribe();
+    m_boostManager.m_value.Uninitialize();
+    m_congressPseudoYieldPreferences.m_value.clear();
+    m_pseudoYieldPreferences.m_value.clear();
+    m_bestSlotPolicyValues.m_value.clear();
+    m_nationalParkSpots.m_value.clear();
+    m_civicAnalyzers.m_value.clear();
+    m_policyAnalyzers.m_value.clear();
+    m_resolutionAnalyzers.m_value.clear();
+    m_rockbandAnalyzers.m_value.clear();
+    m_govtValues.m_value.clear();
+    m_greatWorkManager.m_value.Initialize(nullptr);
+    m_player = nullptr;
+    m_managedContracts.m_value.clear();
 }
 
 // XP2 pending 0x202ce70
@@ -2244,47 +2271,11 @@ int CultureAi::GetBestParkTourism() const {
     xp2::unimplemented(0x202d180);
 }
 
-// XP2 pending 0x202d1d0
+// Linux XP2 RVA 0x202d1d0
 FixedPointT<8> CultureAi::GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const {
-    /* XP2 assembly
-    0x202d1d0: push   rbp
-    0x202d1d1: push   r15
-    0x202d1d3: push   r14
-    0x202d1d5: push   rbx
-    0x202d1d6: sub    rsp,0x18
-    0x202d1da: mov    r14d,ecx
-    0x202d1dd: mov    rbx,rdi
-    0x202d1e0: add    rsi,0x380
-    0x202d1e7: lea    r15,[rsp+0x8]
-    0x202d1ec: mov    rdi,r15
-    0x202d1ef: call   1ea15f0 <GameCore::AI::CultureAi_GreatWorks::GetGreatWorkValue(GameCore::GreatWorkListIndex) const@plt>
-    0x202d1f4: lea    rbp,[rsp+0x10]
-    0x202d1f9: mov    esi,0x1388
-    0x202d1fe: mov    rdi,rbp
-    0x202d201: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202d206: mov    rdi,r15
-    0x202d209: mov    rsi,rbp
-    0x202d20c: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x202d211: test   al,al
-    0x202d213: je     202d226
-    0x202d215: test   r14b,r14b
-    0x202d218: jne    202d226
-    0x202d21a: xor    esi,esi
-    0x202d21c: mov    rdi,rbx
-    0x202d21f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202d224: jmp    202d233
-    0x202d226: lea    rsi,[rsp+0x8]
-    0x202d22b: mov    rdi,rbx
-    0x202d22e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x202d233: mov    rax,rbx
-    0x202d236: add    rsp,0x18
-    0x202d23a: pop    rbx
-    0x202d23b: pop    r14
-    0x202d23d: pop    r15
-    0x202d23f: pop    rbp
-    0x202d240: ret
-    */
-    xp2::unimplemented(0x202d1d0);
+    const auto value = m_greatWorkManager.m_value.GetGreatWorkValue(gw);
+    if (value.raw > 5000 * 256 && !fromMe) return {};
+    return value;
 }
 
 // XP2 pending 0x202d250

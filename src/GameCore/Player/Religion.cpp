@@ -1375,22 +1375,11 @@ GameCore::ReligionTypes Religious::GetFavoredReligion() const {
     ::xp2::unimplemented(0x20ddec0);
 }
 
-// XP2 pending 0x2127fa0
-GameCore::FixedPoint Religious::YieldBonus(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x2127fa0: push   rbx
-    0x2127fa1: mov    rbx,rdi
-    0x2127fa4: lea    rdi,[rsi+0x148]
-    0x2127fab: movsxd rsi,edx
-    0x2127fae: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2127fb3: mov    rdi,rbx
-    0x2127fb6: mov    rsi,rax
-    0x2127fb9: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2127fbe: mov    rax,rbx
-    0x2127fc1: pop    rbx
-    0x2127fc2: ret
-    */
-    ::xp2::unimplemented(0x2127fa0);
+// Linux XP2 RVA 0x2127fa0
+FixedPointT<8> Religious::YieldBonus(GameCore::YieldTypes yield) const {
+    const auto& boosts = m_yieldPriorityBoost.m_value;
+    const auto index = static_cast<unsigned>(yield);
+    return index < boosts.size() ? boosts[index] : FixedPointT<8>{};
 }
 
 // XP2 pending 0x2171d60

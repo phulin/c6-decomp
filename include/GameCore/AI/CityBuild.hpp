@@ -1,6 +1,8 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
+#include "Types/Vector.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
@@ -473,6 +475,8 @@ struct Economic {
     Simulation::AICities::Int balance_q8 = 0;
     std::vector<Simulation::AICities::Int> savings_q8{0, 0, 0, 0};
     GameCore::Player::Instance* m_player = nullptr;
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, Economic> m_yieldPriorityBoost{};  // 0x200
+    auto& yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
     bool TryPurchaseUnit(CityManager&, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation);
 
 public:
@@ -531,8 +535,7 @@ public:
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
     // XP2 declaration 0x20a7470
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
-    // XP2 declaration 0x2127f70
-    GameCore::FixedPoint YieldBonus(GameCore::YieldTypes yield) const;
+    FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
 };
 
 struct CityManager {
