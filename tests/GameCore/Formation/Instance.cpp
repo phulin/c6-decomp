@@ -1273,7 +1273,7 @@ void decodeUnits() {
     player.ai_control = &control;
     // Decoding a unit type also queries every owned city's production bid.
     GameCore::AI::CityManager citiesAI{roster};
-    citiesAI.state(f.city.GetID()).units_q8 = {3 * 256};
+    citiesAI.state(f.city.GetID()).unitValues().emplace_back(Q8::FromRaw(3 * 256));
     auto a = f.add(0), b = f.add(1);
     GameCore::Unit::Commands::Request join;
     GameCore::Unit::Commands::EnterFormation::MakeRequests(f.commands, 0, b.unit.id, join);

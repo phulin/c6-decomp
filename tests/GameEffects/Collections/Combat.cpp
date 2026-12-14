@@ -5,6 +5,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 using namespace Simulation::Modifiers;
@@ -161,6 +162,10 @@ void dispatch() {
 void lifetimes() {
     Fixture f;
     auto& proposed = f.proposals.GetCombatProposedEvent();
+    // CombatProposals installs its own player and unit dispatchers. Isolate
+    // the emergency listener so Empty() measures just its lifetime.
+    auto dispatchers = std::exchange(proposed, {});
+    check(!dispatchers.Empty(), "proposal dispatchers installed at construction");
     {
         GameEffects::Collections::EmergencyCombats emergency{f.roster};
         Objects out;
@@ -174,6 +179,7 @@ void lifetimes() {
         check(additions == 1, "reinitialization keeps one proposal listener");
     }
     check(proposed.Empty(), "release emergency proposal listener");
+    proposed = std::move(dispatchers);
     auto factory = f.roster.Factory(1, GameEffects::Collections::AllianceCombats::GetTypeName());
     check(factory && !factory->create(f.emergency), "rejected alliance owner");
     auto collection = std::make_unique<GameEffects::Collections::AllianceCombats>(f.roster);

@@ -2407,6 +2407,7 @@ void districtValues() {
     f.defs.conditions.push_back(py::Condition{400, true});
     f.plot_player.unlocked = {false};
     auto& resource = append(GetResourceDefinitions());
+    resource.SetResourceClassType("RESOURCECLASS_BONUS");
     check(bid() == 47 * 256, "hidden resource leaves the feature harvest intact");
     f.plot_player.unlocked[0] = true;
     check(!bid(), "unharvestable visible deposit discards the accumulated feature value");
@@ -2432,9 +2433,10 @@ void districtValues() {
     luxury->SetPseudoYieldType("PSEUDOYIELD_RESOURCE_LUXURY");
     luxury->SetDefaultValue(1.0f);
     const_cast<GameCore::Definition::PseudoYieldCollection&>(GetPseudoYieldDefinitions()).push_back(std::move(luxury));
-    f.defs.resources[0].class_name = "RESOURCECLASS_LUXURY";
+    resource.SetResourceClassType("RESOURCECLASS_LUXURY");
     stock.Stock()[0].amounts[0] = 2;
-    check(bid() == (47 + 20 - 17 + 17) * 256 && stock.Stock()[0].amounts[0] == 2,
+    check(bid() == (47 + 20 - 17 + 17) * 256 && stock.Stock()[0].amounts[0] == 2 &&
+          !stock.Stock()[0].reserved && !f.gameplay.calls,
           "intact improvement subtracts the signed duplicate luxury loss without spending stock");
     f.plot_player.unlocked[0] = false;
     check(bid() == (47 - 17) * 256, "hidden deposit skips both harvest and displaced access");
