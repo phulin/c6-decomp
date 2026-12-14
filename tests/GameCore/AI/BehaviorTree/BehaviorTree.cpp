@@ -125,7 +125,7 @@ static_assert(sizeof(GameCore::AI::GameModifierAnalysis) == 224);
 
 void Creation(World& w) {
     GameCore::Definition::BehaviorTreeCollection rows;
-    for (const auto& [name, index] : {std::pair{"notify", 2u}, {"empty", 1u}, {"notify", 0u}}) {
+    for (const auto& [name, index] : {std::pair{"notify", 2u}, {"empty", 1u}, {"notify", 0u}, {"pillage", 3u}}) {
         auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
         row->SetTreeName(name);
         row->SetCollectionIndex(index);
@@ -183,6 +183,22 @@ void Creation(World& w) {
     check(tree->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get() !=
           permanent->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get());
     manager.DestroyTree(permanent->GetTreeId(), UINT32_MAX);
+    {
+        auto& pillage = prototypes[3];
+        pillage.Initialize(1, factory->prototypeManager(), true);
+        pillage.m_definitions[0] = {NS_LEAF, NT_OPERATION_PILLAGE, {OperationPillageData{}}};
+        auto& fields = pillage.m_definitions[0].Data.get<OperationPillageData>();
+        fields.PillageDistricts.Initialize(flags, int(BOOL_DATA), flags->emplace(false));
+        fields.PillageImprovements.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
+        fields.GoodyHuts.Initialize(flags, int(BOOL_DATA), fields.PillageDistricts.Index());
+        BehaviorTree copy;
+        factory->CopyBehaviorTree(copy, "pillage", "City", manager);
+        auto& copied = copy.m_definitions[0].Data.get<OperationPillageData>();
+        check(copied.PillageDistricts.Get() == copied.GoodyHuts.Get() &&
+              copied.PillageDistricts.Get() != fields.PillageDistricts.Get() &&
+              copied.PillageImprovements.Get() != fields.PillageImprovements.Get() &&
+              !*copied.PillageDistricts.Get() && *copied.PillageImprovements.Get());
+    }
     factory->Uninitialize();
     check(!manager.CreateOneUseBehaviorTree("notify", ""));
     tree->AddToAiControl(w.player, normal);

@@ -744,6 +744,10 @@ void visitHandles(NodeData& node, F visit) {
         } else if constexpr (std::is_same_v<T, ProtectUnitData>) {
             visit(d.UnitList);
             visit(d.DamagePercentage);
+        } else if constexpr (std::is_same_v<T, OperationPillageData>) {
+            visit(d.PillageDistricts);
+            visit(d.PillageImprovements);
+            visit(d.GoodyHuts);
         } else if constexpr (std::is_same_v<T, OperationProtectUnitsData>) {
             visit(d.ProtectPercent);
             visit(d.ProtectOutsideRange);
