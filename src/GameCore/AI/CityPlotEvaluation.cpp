@@ -24,15 +24,17 @@ void CityBuild::InitializePlotAnalyzers() {
     if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions() ||
         !Definitions::GetCivilizationLevelDefinitions().Find(level)) return;
 
-    // CityBuild::Initialize allocates zero-filled arrays before this pass (0x1fd769d).
+    // Native allocation at 0x1fd769d uses zeros. Until every valuation is
+    // available the host must distinguish unevaluated rows from real zero bids.
+    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
     const auto count = Hex::GetNumPlots();
     evaluators = std::vector<CityPlotEvaluation>(count);
     reservations = std::vector<CityPlotReservationInfo>(count);
-    district_values.assign(count * Definitions::GetDistrictDefinitions().GetCount(), {});
-    building_values.assign(count * Definitions::GetBuildingDefinitions().GetCount(), {});
-    improvement_values.assign(count * Definitions::GetImprovementDefinitions().GetCount(), {});
-    unit_values.assign(Definitions::GetUnitDefinitions().GetCount(), {});
-    project_values.assign(Definitions::GetProjectDefinitions().GetCount(), {});
+    district_values.assign(count * Definitions::GetDistrictDefinitions().GetCount(), invalid);
+    building_values.assign(count * Definitions::GetBuildingDefinitions().GetCount(), invalid);
+    improvement_values.assign(count * Definitions::GetImprovementDefinitions().GetCount(), invalid);
+    unit_values.assign(Definitions::GetUnitDefinitions().GetCount(), invalid);
+    project_values.assign(Definitions::GetProjectDefinitions().GetCount(), invalid);
     int data = 0;
     for (unsigned index = 0; index < count; ++index) {
         if (!Hex::GetPlotFromCityIndex(*world.grants.game.map, record, index)) continue;
@@ -68,6 +70,11 @@ void CityPlotEvaluation::Publish() const {
         target.resize(count);
         for (unsigned i = 0; i < count; ++i) target[i] = source[i].GetRaw();
     };
+    if (!m_index) {
+        copy(build->units_q8, info.UnitPresentValue, Definitions::GetUnitDefinitions().GetCount());
+        copy(build->projects_q8, info.ProjectPresentValue, Definitions::GetProjectDefinitions().GetCount());
+        copy(build->buildings_q8, info.BuildingAdjacencyBonuses, Definitions::GetBuildingDefinitions().GetCount());
+    }
     copy(result.districts_q8, info.DistrictPresentValue, Definitions::GetDistrictDefinitions().GetCount());
     copy(result.improvements_q8, info.ImprovementPresentValue, Definitions::GetImprovementDefinitions().GetCount());
     copy(result.buildings_q8, info.BuildingAdjacencyBonuses, Definitions::GetBuildingDefinitions().GetCount());
@@ -1915,10 +1922,25 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     if (!m_plot.IsValid()) return;
     auto& info = m_evaluation;
     info.Location = m_plot;
+    // Never reuse a previous bid on a blocked or unresolved path.
+    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    const auto& improvements = Definitions::GetImprovementDefinitions();
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    std::fill_n(info.DistrictPresentValue, districts.GetCount(), invalid);
+    std::fill_n(info.ImprovementPresentValue, improvements.GetCount(), invalid);
+    std::fill_n(info.BuildingAdjacencyBonuses, buildings.GetCount(), invalid);
+    if (info.UnitPresentValue)
+        std::fill_n(info.UnitPresentValue, Definitions::GetUnitDefinitions().GetCount(), invalid);
+    if (info.ProjectPresentValue)
+        std::fill_n(info.ProjectPresentValue, Definitions::GetProjectDefinitions().GetCount(), invalid);
     auto& game = world->grants.game;
     const auto player = m_cityId.GetPlayer();
     if (!info.Revealed) {
-        if (!game.visibility || !game.visibility->GetVisibility(player).IsRevealed(m_plot)) return;
+        if (!game.visibility || !game.visibility->GetVisibility(player).IsRevealed(m_plot)) {
+            Publish();
+            return;
+        }
         info.Revealed = true;
     }
     const auto& map = *world->grants.game.map;
@@ -1926,7 +1948,10 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     const auto* city = game.map_instance
         ? City::CManager{*game.map_instance}.GetCity(City::CManager::Core::live, m_cityId)
         : Simulation::TeleportOperations::FindCity(world->players.at(player), m_cityId.GetID());
-    if (!site || !city || city->GetComponentID() != m_cityId) return;
+    if (!site || !city || city->GetComponentID() != m_cityId) {
+        Publish();
+        return;
+    }
     const auto* builder = game.map_instance ? &game.map_instance->build : game.GetSignals().build;
     const auto* yields = builder ? &builder->yields : world->yield_rules;
     if (!yields && build && build->yields) yields = &build->yields->rules;
@@ -1948,10 +1973,6 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             break;
         }
     }
-    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    const auto& improvements = Definitions::GetImprovementDefinitions();
-    const auto& buildings = Definitions::GetBuildingDefinitions();
     if (tile.GetOwner() != -1 && Simulation::TeleportOperations::GetOwningCity(tile) != city->GetComponentID()) {
         info.CanPurchase = false;
         info.CanBuildDistrict = false;
@@ -2007,8 +2028,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         }
     }
 
-    // Unit and project scoring on the city tile are still pending. Do not
-    // publish zero-filled buffers in place of the host's previous scores.
+    // Unit and project scoring on the city tile are still pending.
     info.CanPlaceBuilding = false;
     if ((center || !district) && tile.GetWonderType() == -1 && !tile.IsCanyon()) {
         for (const auto& row : buildings) {

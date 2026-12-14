@@ -341,6 +341,8 @@ void plotEvaluations() {
           evaluator.GetReservation().Controller == none && !evaluator.GetReservation().Value.raw &&
           !evaluator.GetReservation().Tag, "hidden location, cache strides and reservation defaults");
 
+    check(ai.ImprovementValue(0, site) == invalid_value && ai.BuildingValue(1, nullptr) == invalid_value,
+          "uncomputed hidden and center bids start invalid");
     view.SetGroupRevealed(Visibility::combined, site->index, true);
     evaluator.Execute(7);
     check(info.Revealed && !info.Owned && info.CanPurchase && info.HasImprovement && info.HasPillagedImprovement &&
@@ -349,6 +351,16 @@ void plotEvaluations() {
           ai.DistrictValue(0, site) == invalid_value && info.BuildingAdjacencyBonuses[0].raw == invalid_value &&
           info.BuildingAdjacencyBonuses[1].raw == invalid_value, "revealed frontier, builder and definition gates");
 
+    tile.owner = 0;
+    tile.city_id = first;
+    for (int previous : {0, 800}) {
+        info.ImprovementPresentValue[0].raw = previous;
+        info.DistrictPresentValue[1].raw = previous;
+        evaluator.Execute(0);
+        check(info.Owned && info.CanBuildImprovement && ai.ImprovementValue(0, site) == invalid_value &&
+              ai.DistrictValue(1, site) == invalid_value && !ai.GetBestLocationFor(0, -1, false),
+              "eligible but unvalued plot discards stale bids including zero");
+    }
     view.SetGroupRevealed(Visibility::combined, site->index, false);
     f.plot_player.unlocked[0] = true;
     tile.owner = 0;
@@ -372,7 +384,7 @@ void plotEvaluations() {
     evaluator.Execute(0);
     check(info.Owned && !info.CanBuildDistrict && !info.CanPlaceBuilding && !info.CanBuildImprovement &&
           ai.ImprovementValue(0, site) == invalid_value && ai.DistrictValue(1, site) == invalid_value &&
-          ai.plots[1].buildings_q8[0] == invalid_value && origin.DistrictPresentValue[1].raw == 0 &&
+          ai.plots[1].buildings_q8[0] == invalid_value && origin.DistrictPresentValue[1].raw == invalid_value &&
           !f.gameplay.calls, "different city of same owner invalidates only the local rows without RNG");
 
     f.record.identity.location = {12, 0};
