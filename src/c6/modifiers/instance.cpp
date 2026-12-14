@@ -12,6 +12,16 @@ Database::IDatabaseConnection1* GameplayDatabase() {
     return Globals::GetContext() ? Globals::GetGameplayDatabase() : nullptr;
 }
 
+std::string lookupTextKey(const char* sql, const std::string& id, const std::string& context) {
+    auto* db = GameplayDatabase();
+    if (!db) return {};
+    Query query(db->Query(sql, -1));
+    if (!query) return {};
+    query->Bind(1, id.c_str(), false);
+    query->Bind(2, context.c_str(), false);
+    return query->Step() ? StringOrEmpty(query->GetText(0)) : std::string{};
+}
+
 ModifierArguments ReadArguments(Database::IDatabaseQuery1& query, const std::string& id) {
     ModifierArguments args;
     query.Bind(1, id.c_str(), false);
@@ -763,93 +773,10 @@ GameEffects::LocalizedString TextProvider::GetDescription(GameEffects::ModifierR
     ::xp2::unimplemented(0x233b950);
 }
 
-// XP2 pending 0x233ba90
-std::string TextProvider::GetTextKeyByContext(GameEffects::ModifierId modifierId, const std::string & context) const {
-    /* XP2 assembly
-    0x233ba90: push   r15
-    0x233ba92: push   r14
-    0x233ba94: push   r12
-    0x233ba96: push   rbx
-    0x233ba97: push   rax
-    0x233ba98: mov    r15,rcx
-    0x233ba9b: mov    r12,rdx
-    0x233ba9e: mov    r14,rdi
-    0x233baa1: xorps  xmm0,xmm0
-    0x233baa4: movups XMMWORD PTR [r14],xmm0
-    0x233baa8: mov    QWORD PTR [r14+0x10],0x0
-    0x233bab0: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x233bab5: mov    rdi,rax
-    0x233bab8: call   1ef19a0 <GameCore::Context::Instance::GetGameplayDatabase()@plt>
-    0x233babd: test   rax,rax
-    0x233bac0: je     233bb78
-    0x233bac6: mov    rcx,QWORD PTR [rax]
-    0x233bac9: lea    rsi,[rip+0xb5ab58]        # 2e96628 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xef8>
-    0x233bad0: mov    edx,0xffffffff
-    0x233bad5: mov    rdi,rax
-    0x233bad8: call   QWORD PTR [rcx+0x18]
-    0x233badb: mov    rbx,rax
-    0x233bade: test   rbx,rbx
-    0x233bae1: je     233bb78
-    0x233bae7: mov    rax,QWORD PTR [rbx]
-    0x233baea: mov    rax,QWORD PTR [rax+0x90]
-    0x233baf1: test   BYTE PTR [r12],0x1
-    0x233baf6: jne    233bafe
-    0x233baf8: add    r12,0x1
-    0x233bafc: jmp    233bb03
-    0x233bafe: mov    r12,QWORD PTR [r12+0x10]
-    0x233bb03: mov    esi,0x1
-    0x233bb08: mov    ecx,0xffffffff
-    0x233bb0d: mov    rdi,rbx
-    0x233bb10: mov    rdx,r12
-    0x233bb13: call   rax
-    0x233bb15: mov    rax,QWORD PTR [rbx]
-    0x233bb18: mov    rax,QWORD PTR [rax+0x90]
-    0x233bb1f: test   BYTE PTR [r15],0x1
-    0x233bb23: je     233bb2b
-    0x233bb25: mov    r15,QWORD PTR [r15+0x10]
-    0x233bb29: jmp    233bb2f
-    0x233bb2b: add    r15,0x1
-    0x233bb2f: mov    esi,0x2
-    0x233bb34: mov    ecx,0xffffffff
-    0x233bb39: mov    rdi,rbx
-    0x233bb3c: mov    rdx,r15
-    0x233bb3f: call   rax
-    0x233bb41: mov    rax,QWORD PTR [rbx]
-    0x233bb44: mov    rdi,rbx
-    0x233bb47: call   QWORD PTR [rax+0x20]
-    0x233bb4a: test   al,al
-    0x233bb4c: je     233bb67
-    0x233bb4e: mov    rax,QWORD PTR [rbx]
-    0x233bb51: xor    esi,esi
-    0x233bb53: mov    rdi,rbx
-    0x233bb56: call   QWORD PTR [rax+0xe8]
-    0x233bb5c: mov    rdi,r14
-    0x233bb5f: mov    rsi,rax
-    0x233bb62: call   1e85e70 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::assign(char const*)@plt>
-    0x233bb67: mov    rax,QWORD PTR [rbx]
-    0x233bb6a: mov    rdi,rbx
-    0x233bb6d: call   QWORD PTR [rax+0x38]
-    0x233bb70: mov    rdi,rbx
-    0x233bb73: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x233bb78: mov    rax,r14
-    0x233bb7b: add    rsp,0x8
-    0x233bb7f: pop    rbx
-    0x233bb80: pop    r12
-    0x233bb82: pop    r14
-    0x233bb84: pop    r15
-    0x233bb86: ret
-    0x233bb87: jmp    233bb89
-    0x233bb89: mov    r15,rax
-    0x233bb8c: jmp    233bb99
-    0x233bb8e: mov    r15,rax
-    0x233bb91: mov    rdi,rbx
-    0x233bb94: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x233bb99: mov    rdi,r14
-    0x233bb9c: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x233bba1: mov    rdi,r15
-    0x233bba4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x233ba90);
+// Linux XP2 RVA 0x233ba90
+std::string TextProvider::GetTextKeyByContext(std::string id, const std::string& context) const {
+    return lookupTextKey("SELECT Text from ModifierStrings where ModifierId = ? and Context = ? LIMIT 1",
+                         id, context);
 }
 
 // XP2 pending 0x233bbb0
@@ -1121,93 +1048,10 @@ GameEffects::LocalizedString TextProvider::GetRequirementDescription(GameEffects
     ::xp2::unimplemented(0x233be20);
 }
 
-// XP2 pending 0x233bf40
-std::string TextProvider::GetRequirementTextKeyByContext(GameEffects::RequirementId requirementId, const std::string & context) const {
-    /* XP2 assembly
-    0x233bf40: push   r15
-    0x233bf42: push   r14
-    0x233bf44: push   r12
-    0x233bf46: push   rbx
-    0x233bf47: push   rax
-    0x233bf48: mov    r15,rcx
-    0x233bf4b: mov    r12,rdx
-    0x233bf4e: mov    r14,rdi
-    0x233bf51: xorps  xmm0,xmm0
-    0x233bf54: movups XMMWORD PTR [r14],xmm0
-    0x233bf58: mov    QWORD PTR [r14+0x10],0x0
-    0x233bf60: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x233bf65: mov    rdi,rax
-    0x233bf68: call   1ef19a0 <GameCore::Context::Instance::GetGameplayDatabase()@plt>
-    0x233bf6d: test   rax,rax
-    0x233bf70: je     233c028
-    0x233bf76: mov    rcx,QWORD PTR [rax]
-    0x233bf79: lea    rsi,[rip+0xb5a6f6]        # 2e96676 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xf46>
-    0x233bf80: mov    edx,0xffffffff
-    0x233bf85: mov    rdi,rax
-    0x233bf88: call   QWORD PTR [rcx+0x18]
-    0x233bf8b: mov    rbx,rax
-    0x233bf8e: test   rbx,rbx
-    0x233bf91: je     233c028
-    0x233bf97: mov    rax,QWORD PTR [rbx]
-    0x233bf9a: mov    rax,QWORD PTR [rax+0x90]
-    0x233bfa1: test   BYTE PTR [r12],0x1
-    0x233bfa6: jne    233bfae
-    0x233bfa8: add    r12,0x1
-    0x233bfac: jmp    233bfb3
-    0x233bfae: mov    r12,QWORD PTR [r12+0x10]
-    0x233bfb3: mov    esi,0x1
-    0x233bfb8: mov    ecx,0xffffffff
-    0x233bfbd: mov    rdi,rbx
-    0x233bfc0: mov    rdx,r12
-    0x233bfc3: call   rax
-    0x233bfc5: mov    rax,QWORD PTR [rbx]
-    0x233bfc8: mov    rax,QWORD PTR [rax+0x90]
-    0x233bfcf: test   BYTE PTR [r15],0x1
-    0x233bfd3: je     233bfdb
-    0x233bfd5: mov    r15,QWORD PTR [r15+0x10]
-    0x233bfd9: jmp    233bfdf
-    0x233bfdb: add    r15,0x1
-    0x233bfdf: mov    esi,0x2
-    0x233bfe4: mov    ecx,0xffffffff
-    0x233bfe9: mov    rdi,rbx
-    0x233bfec: mov    rdx,r15
-    0x233bfef: call   rax
-    0x233bff1: mov    rax,QWORD PTR [rbx]
-    0x233bff4: mov    rdi,rbx
-    0x233bff7: call   QWORD PTR [rax+0x20]
-    0x233bffa: test   al,al
-    0x233bffc: je     233c017
-    0x233bffe: mov    rax,QWORD PTR [rbx]
-    0x233c001: xor    esi,esi
-    0x233c003: mov    rdi,rbx
-    0x233c006: call   QWORD PTR [rax+0xe8]
-    0x233c00c: mov    rdi,r14
-    0x233c00f: mov    rsi,rax
-    0x233c012: call   1e85e70 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::assign(char const*)@plt>
-    0x233c017: mov    rax,QWORD PTR [rbx]
-    0x233c01a: mov    rdi,rbx
-    0x233c01d: call   QWORD PTR [rax+0x38]
-    0x233c020: mov    rdi,rbx
-    0x233c023: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x233c028: mov    rax,r14
-    0x233c02b: add    rsp,0x8
-    0x233c02f: pop    rbx
-    0x233c030: pop    r12
-    0x233c032: pop    r14
-    0x233c034: pop    r15
-    0x233c036: ret
-    0x233c037: jmp    233c039
-    0x233c039: mov    r15,rax
-    0x233c03c: jmp    233c049
-    0x233c03e: mov    r15,rax
-    0x233c041: mov    rdi,rbx
-    0x233c044: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x233c049: mov    rdi,r14
-    0x233c04c: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x233c051: mov    rdi,r15
-    0x233c054: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x233bf40);
+// Linux XP2 RVA 0x233bf40
+std::string TextProvider::GetRequirementTextKeyByContext(std::string id, const std::string& context) const {
+    return lookupTextKey("SELECT Text from RequirementStrings where RequirementId = ? and Context = ? LIMIT 1",
+                         id, context);
 }
 
 // XP2 pending 0x233c060

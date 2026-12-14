@@ -42,7 +42,6 @@ struct TextProvider {
 public:
     // XP2 declaration 0x233b950
     GameEffects::LocalizedString GetDescription(GameEffects::ModifierReference modifier) const;
-    // XP2 declaration 0x233ba90
     // DWARF: std::__1::string GetTextKeyByContext(GameEffects::ModifierId modifierId, const std::__1::string & context) const;
     std::string GetTextKeyByContext(GameEffects::ModifierId modifierId, const std::string & context) const;
     // XP2 declaration 0x233bbb0
@@ -55,7 +54,6 @@ public:
     GameEffects::LocalizedString GetText(GameEffects::ModifierId modifierId, const std::string & key) const;
     // XP2 declaration 0x233be20
     GameEffects::LocalizedString GetRequirementDescription(GameEffects::RequirementReference requirement) const;
-    // XP2 declaration 0x233bf40
     // DWARF: std::__1::string GetRequirementTextKeyByContext(GameEffects::RequirementId requirementId, const std::__1::string & context) const;
     std::string GetRequirementTextKeyByContext(GameEffects::RequirementId requirementId, const std::string & context) const;
     // XP2 declaration 0x233c060
@@ -163,6 +161,7 @@ public:
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize();
+    ObjectPool& pool() { return pool_; }
 
     // Linux XP2 RVA 0x23291c0
     ModifierSystem& GetModifierSystem() { return modifiers_; }

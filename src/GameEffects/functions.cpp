@@ -1,14 +1,11 @@
 #include "GameEffects/functions.hpp"
+#include "c6/modifiers/instance.hpp"
 
 namespace GameEffects {
 
-// XP2 pending 0x23289e0
-GameEffects::ObjectPool * GetObjectPool() {
-    /* XP2 assembly
-    0x23289e0: lea    rax,[rip+0x18d8af1]        # 3c014d8 <s_ObjectPool>
-    0x23289e7: ret
-    */
-    xp2::unimplemented(0x23289e0);
+// Linux XP2 RVA 0x23289e0
+ObjectPool* GetObjectPool(Instance& game) {
+    return &game.pool();
 }
 
 // XP2 pending 0x23292e0
@@ -26,20 +23,9 @@ const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) 
     xp2::unimplemented(0x23292e0);
 }
 
-// XP2 pending 0x23ddac0
-GameEffects::ModifierObjectReference GetModifierObject(int instanceId) {
-    /* XP2 assembly
-    0x23ddac0: push   rbx
-    0x23ddac1: mov    eax,esi
-    0x23ddac3: mov    rbx,rdi
-    0x23ddac6: lea    rsi,[rip+0x1823a0b]        # 3c014d8 <s_ObjectPool>
-    0x23ddacd: mov    edx,eax
-    0x23ddacf: call   1eb8140 <GameEffects::ObjectPool::FindObject(int)@plt>
-    0x23ddad4: mov    rax,rbx
-    0x23ddad7: pop    rbx
-    0x23ddad8: ret
-    */
-    xp2::unimplemented(0x23ddac0);
+// Linux XP2 RVA 0x23ddac0
+std::shared_ptr<Objects::ModifierObject> GetModifierObject(Instance& game, int instanceId) {
+    return GetObjectPool(game)->FindObject(instanceId);
 }
 
 // XP2 pending 0x241d5b0

@@ -1,8 +1,6 @@
 #include "GameEffects/functions.hpp"
 
-// XP2 test 0x23289e0 GetObjectPool
 // XP2 test 0x23292e0 SubRequirementStateIcon
-// XP2 test 0x23ddac0 GetModifierObject
 // XP2 test 0x241d5b0 MakeHash
 // XP2 test 0x242e740 Index_LessThan
 // XP2 test 0x242e780 Slot

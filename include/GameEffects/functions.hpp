@@ -7,12 +7,10 @@
 
 namespace GameEffects {
 
-// XP2 declaration 0x23289e0
-GameEffects::ObjectPool * GetObjectPool();
+ObjectPool* GetObjectPool(Instance& game);
 // XP2 declaration 0x23292e0
 const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState);
-// XP2 declaration 0x23ddac0
-GameEffects::ModifierObjectReference GetModifierObject(int instanceId);
+std::shared_ptr<Objects::ModifierObject> GetModifierObject(Instance& game, int instanceId);
 // XP2 declaration 0x241d5b0
 void MakeHash(uint64_t & seed, const int & v, unsigned int args, xp2::Specialization<"int, unsigned int">);
 // XP2 declaration 0x242e740
