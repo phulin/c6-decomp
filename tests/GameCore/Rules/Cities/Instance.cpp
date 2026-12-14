@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -163,7 +164,22 @@ void nearest() {
     auto& first = cities.try_emplace(key.id, key, f.grants.State(0).religion).first->second;
     first.identity.location = {7, 6};
     check(nearest(0, 1) == &first, "equal distances retain first recycled slot");
+    GameCore::Barbarian::Instance tribe;
+    tribe.camp = f.p->location;
+    const auto remembered = [&](int owner, int limit) {
+        return tribe.GetNearestPlayerCity(limit, GameCore::PlayerTypes(owner), f.sites);
+    };
+    check(remembered(0, 1) == &first, "no tribal memory uses the nearest city in roster order");
+    tribe.scouted = {{0, UINT32_MAX}, {0, 42}};
+    tribe.raided = {{0, key.id}};
+    check(remembered(-1, 1) == &f.city && !remembered(1, 1) && !remembered(0, 0),
+          "scouted city wins a tie after owner, stale ID and radius checks");
+    std::swap(tribe.scouted, tribe.raided);
     first.identity.location = {9, 6};
+    check(remembered(0, 4) == &f.city, "a closer raided city supersedes a scouted city");
+    tribe.raided.clear();
+    check(remembered(0, 3) == &first && remembered(0, 2) == &f.city,
+          "remembered target takes precedence within the inclusive radius");
     check(nearest(0, 4) == &f.city, "strict improvement replaces earlier city");
     cities.clear();
     check(!nearest(0, 3), "empty player city list");

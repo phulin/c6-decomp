@@ -62,23 +62,11 @@ int TacticalUnit::GetAuxIntData() const { return m_iAuxData; }
 // Linux XP2 RVA 0x21a3bb0
 void TacticalUnit::SetMovesToTarget(int iMoves) { this->m_iMovesToTarget = iMoves; }
 
-// XP2 pending 0x21a3c10
-void TacticalUnit::SetExpectedTargetDamage(int damage) {
-    /* XP2 assembly
-    0x21a3c10: mov    DWORD PTR [rdi+0x24],esi
-    0x21a3c13: ret
-    */
-    xp2::unimplemented(0x21a3c10);
-}
+// Linux XP2 RVA 0x21a3c10
+void TacticalUnit::SetExpectedTargetDamage(int damage) { m_expectedTargetDamage = damage; }
 
-// XP2 pending 0x21a3c20
-void TacticalUnit::SetExpectedSelfDamage(int damage) {
-    /* XP2 assembly
-    0x21a3c20: mov    DWORD PTR [rdi+0x28],esi
-    0x21a3c23: ret
-    */
-    xp2::unimplemented(0x21a3c20);
-}
+// Linux XP2 RVA 0x21a3c20
+void TacticalUnit::SetExpectedSelfDamage(int damage) { m_expectedSelfDamage = damage; }
 
 // Linux XP2 RVA 0x21a68d0
 TacticalUnit::TacticalUnit(TacticalUnit&&) = default;

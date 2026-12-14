@@ -1,3 +1,6 @@
+#include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -4423,157 +4426,26 @@ const GameCore::Definition::BarbarianAttackForce* Instance::GetAttackForceForTri
     return nullptr;
 }
 
-// XP2 pending 0x2827970
-const GameCore::City::Instance * Instance::GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const {
-    /* XP2 assembly
-    0x2827970: push   rbp
-    0x2827971: push   r15
-    0x2827973: push   r14
-    0x2827975: push   r13
-    0x2827977: push   r12
-    0x2827979: push   rbx
-    0x282797a: sub    rsp,0x48
-    0x282797e: mov    r14d,edx
-    0x2827981: mov    r15,rdi
-    0x2827984: mov    QWORD PTR [rsp+0x30],rsi
-    0x2827989: lea    eax,[rsi+0x1]
-    0x282798c: mov    DWORD PTR [rsp+0x4],eax
-    0x2827990: lea    rbp,[r15+0x48]
-    0x2827994: mov    rdi,rbp
-    0x2827997: call   1fae680 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x282799c: mov    rbx,rax
-    0x282799f: mov    rdi,rbp
-    0x28279a2: call   1ea0b40 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x28279a7: mov    r13,rax
-    0x28279aa: cmp    rbx,r13
-    0x28279ad: mov    QWORD PTR [rsp+0x20],r15
-    0x28279b2: je     2827a77
-    0x28279b8: lea    rax,[r15+0x10]
-    0x28279bc: mov    QWORD PTR [rsp+0x10],rax
-    0x28279c1: xor    eax,eax
-    0x28279c3: mov    QWORD PTR [rsp+0x8],rax
-    0x28279c8: lea    r15,[rsp+0x28]
-    0x28279cd: mov    DWORD PTR [rsp+0x1c],r14d
-    0x28279d2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x28279e0: mov    rdi,r15
-    0x28279e3: mov    rsi,rbx
-    0x28279e6: call   1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    0x28279eb: cmp    r14d,0xffffffff
-    0x28279ef: je     28279fe
-    0x28279f1: mov    rdi,r15
-    0x28279f4: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x28279f9: cmp    eax,r14d
-    0x28279fc: jne    2827a68
-    0x28279fe: mov    rdi,r15
-    0x2827a01: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x2827a06: mov    r12,rax
-    0x2827a09: test   r12,r12
-    0x2827a0c: je     2827a68
-    0x2827a0e: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2827a13: mov    rbp,rax
-    0x2827a16: mov    rdi,r12
-    0x2827a19: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x2827a1e: mov    rdi,rbp
-    0x2827a21: mov    rsi,rax
-    0x2827a24: mov    rdx,QWORD PTR [rsp+0x10]
-    0x2827a29: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x2827a2e: mov    ebp,eax
-    0x2827a30: cmp    ebp,DWORD PTR [rsp+0x4]
-    0x2827a34: jge    2827a68
-    0x2827a36: mov    r14,r15
-    0x2827a39: mov    r15,r13
-    0x2827a3c: lea    r13,[rsp+0x38]
-    0x2827a41: mov    rdi,r13
-    0x2827a44: mov    rsi,r12
-    0x2827a47: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x2827a4c: mov    rdi,r13
-    0x2827a4f: mov    r13,r15
-    0x2827a52: mov    r15,r14
-    0x2827a55: mov    r14d,DWORD PTR [rsp+0x1c]
-    0x2827a5a: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x2827a5f: mov    QWORD PTR [rsp+0x8],rax
-    0x2827a64: mov    DWORD PTR [rsp+0x4],ebp
-    0x2827a68: add    rbx,0x8
-    0x2827a6c: cmp    r13,rbx
-    0x2827a6f: jne    28279e0
-    0x2827a75: jmp    2827a7e
-    0x2827a77: xor    eax,eax
-    0x2827a79: mov    QWORD PTR [rsp+0x8],rax
-    0x2827a7e: mov    r15,QWORD PTR [rsp+0x20]
-    0x2827a83: lea    rbp,[r15+0x60]
-    0x2827a87: mov    rdi,rbp
-    0x2827a8a: call   1fae680 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2827a8f: mov    rbx,rax
-    0x2827a92: mov    rdi,rbp
-    0x2827a95: call   1ea0b40 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2827a9a: mov    r13,rax
-    0x2827a9d: cmp    rbx,r13
-    0x2827aa0: je     2827b52
-    0x2827aa6: lea    rax,[r15+0x10]
-    0x2827aaa: mov    QWORD PTR [rsp+0x10],rax
-    0x2827aaf: lea    r15,[rsp+0x28]
-    0x2827ab4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2827ac0: mov    rdi,r15
-    0x2827ac3: mov    rsi,rbx
-    0x2827ac6: call   1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    0x2827acb: cmp    r14d,0xffffffff
-    0x2827acf: je     2827ade
-    0x2827ad1: mov    rdi,r15
-    0x2827ad4: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x2827ad9: cmp    eax,r14d
-    0x2827adc: jne    2827b45
-    0x2827ade: mov    rdi,r15
-    0x2827ae1: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x2827ae6: mov    rbp,rax
-    0x2827ae9: test   rbp,rbp
-    0x2827aec: je     2827b45
-    0x2827aee: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2827af3: mov    r12,rax
-    0x2827af6: mov    rdi,rbp
-    0x2827af9: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x2827afe: mov    rdi,r12
-    0x2827b01: mov    rsi,rax
-    0x2827b04: mov    rdx,QWORD PTR [rsp+0x10]
-    0x2827b09: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x2827b0e: mov    r12d,eax
-    0x2827b11: cmp    r12d,DWORD PTR [rsp+0x4]
-    0x2827b16: jge    2827b45
-    0x2827b18: mov    r15,r13
-    0x2827b1b: lea    r13,[rsp+0x38]
-    0x2827b20: mov    rdi,r13
-    0x2827b23: mov    rsi,rbp
-    0x2827b26: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x2827b2b: mov    rdi,r13
-    0x2827b2e: mov    r13,r15
-    0x2827b31: lea    r15,[rsp+0x28]
-    0x2827b36: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x2827b3b: mov    QWORD PTR [rsp+0x8],rax
-    0x2827b40: mov    DWORD PTR [rsp+0x4],r12d
-    0x2827b45: add    rbx,0x8
-    0x2827b49: cmp    r13,rbx
-    0x2827b4c: jne    2827ac0
-    0x2827b52: mov    rax,QWORD PTR [rsp+0x8]
-    0x2827b57: test   rax,rax
-    0x2827b5a: jne    2827b82
-    0x2827b5c: mov    rsi,QWORD PTR [rsp+0x20]
-    0x2827b61: add    rsi,0x10
-    0x2827b65: lea    rbx,[rsp+0x40]
-    0x2827b6a: mov    rdi,rbx
-    0x2827b6d: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2827b72: mov    edi,r14d
-    0x2827b75: mov    rsi,rbx
-    0x2827b78: mov    rdx,QWORD PTR [rsp+0x30]
-    0x2827b7d: call   1e2b6f0 <GameCore::Rules::Cities::Shared::Instance::GetNearestPlayerCity(GameCore::PlayerTypes, GameCore::PlotCoord, int)@plt>
-    0x2827b82: add    rsp,0x48
-    0x2827b86: pop    rbx
-    0x2827b87: pop    r12
-    0x2827b89: pop    r13
-    0x2827b8b: pop    r14
-    0x2827b8d: pop    r15
-    0x2827b8f: pop    rbp
-    0x2827b90: ret
-    */
-    ::xp2::unimplemented(0x2827970);
+// Linux XP2 RVA 0x2827970
+const City::Instance* Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTypes eOwner,
+                                                     const Simulation::DistrictConstruction::World& sites) const {
+    const auto& builder = sites.terrain.builder;
+    const City::Instance* best = nullptr;
+    int limit = int(unsigned(iMaxDistance) + 1);
+    for (const auto* list : {&scouted, &raided}) {
+        for (const auto& key : *list) {
+            if (eOwner != PlayerTypes{-1} && key.owner != int(eOwner)) continue;
+            const Player::ComponentID id{static_cast<std::int16_t>(key.owner), 2, key.id};
+            const auto* city = City::CManager::GetCity(id, builder);
+            if (!city) continue;
+            const int distance = builder.yields.map.GetPlotDistance(city->GetLocation(), camp);
+            if (distance >= limit) continue;
+            best = City::CManager::GetCity(city->GetComponentID(), builder);
+            limit = distance;
+        }
+    }
+    if (best) return best;
+    return Rules::Cities::Shared::Instance::GetNearestPlayerCity(sites, int(eOwner), camp, iMaxDistance);
 }
 
 // XP2 pending 0x2838390

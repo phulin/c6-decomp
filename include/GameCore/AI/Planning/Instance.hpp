@@ -76,6 +76,7 @@ private:
     friend struct Formation::Movement;
     friend class GameCore::AI::InfluenceMap;
     friend class GameCore::AI::Homeland;
+    friend class GameCore::AI::Tactical;
     Simulation::Initialization::StartingGrants* grants_{};
     Rules::Players::Shared::Instance* placement_{};
     const Game::DiplomaticRelations* diplomacy_{};

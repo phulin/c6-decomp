@@ -59,6 +59,21 @@ struct TacticalAttackTest {
             }
         return ids;
     }
+    static bool rampage(Tactical& ai) {
+        ai.m_UnitsForMove.clear();
+        ai.PlotBarbarianRampageMoves();
+        return !ai.m_UnitsForMove.empty();
+    }
+    static void single(Tactical& ai, const AiTarget& enemy, const Map::Plot::Instance* plot,
+                       int self, int damage, bool equal, bool survive) {
+        TacticalUnit candidate;
+        candidate.SetID(int(*ai.m_CurrentTurnUnits.begin()));
+        candidate.SetExpectedSelfDamage(self);
+        candidate.SetExpectedTargetDamage(damage);
+        ai.m_UnitsForMove.clear();
+        ai.m_UnitsForMove.push_back(candidate);
+        ai.ExecuteAttack(enemy, plot, equal, survive);
+    }
     static void attack(Tactical& ai, AiTargetType type, bool poorOdds) {
         ai.PlotAttackUnitMoves(type, poorOdds);
     }
@@ -1150,7 +1165,7 @@ void operation_units(bool nearby) {
     owner.external_targets = nullptr;
 }
 
-void tactical_unit_attack(int leader, Hash level, const char* priority, bool hasAttack) {
+void tactical_unit_attack(int leader, Hash level, const char* priority, bool hasAttack, bool rampage = false) {
     namespace AI = GameCore::AI;
     Fixture f;
     auto& game = f.game;
@@ -1202,6 +1217,10 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     enemy.TargetId = UnitLifetime::GetComponentID(f.d.unit);
     enemy.Location = to;
     auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    auto fallback = enemy;
+    fallback.TargetType = AI::AiTargetType{types.FindIndex("TARGET_BARBARIAN_CAMP")};
+    fallback.Location = from;
+    if (rampage) list.push_back(fallback);
     list.push_back(enemy);
     auto& a = f.a;
     a.context.player_human = a.context.unit_human = false;
@@ -1220,7 +1239,8 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     planner.bindPlacement(a.unit, f.grants, f.placement, plots);
     planner.Initialize(&a.unit, targets, 0);
     planner.Execute();
-    planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, false);
+    // Rampage uses TargetInfo even when the ordinary priority attack cannot find a reachable plot.
+    if (!rampage) planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, false);
     planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, true);
     planner.DoCombatSimulations();
     const auto* preview = planner.TargetInfo(enemy.TargetId, enemy.TargetType);
@@ -1241,7 +1261,13 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     tactical.bindTurn(owner, {archer});
     using Probe = AI::TacticalAttackTest;
     const auto* plot = map.BorrowPlot(f.grid.GetPlotIndex(to));
-    check(Probe::find(tactical, plot, false, false).empty() &&
+    if (rampage) {
+        const auto* passive = planner.TargetInfo(fallback.TargetId, fallback.TargetType);
+        check(passive && !passive->NumAttackPositions && Probe::find(tactical, plot, true, false).empty(),
+              "rampage has a closer passive target and no ordinary ranged approach");
+        list.clear();
+        list.push_back(enemy);
+    } else check(Probe::find(tactical, plot, false, false).empty() &&
           Probe::find(tactical, plot, true, false) == GameCore::IdList{archer}, "exact range requires ranged reach");
     if (leader == 0 && hasAttack) {
         const auto* home = map.BorrowPlot(f.grid.GetPlotIndex(from));
@@ -1314,7 +1340,51 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
 
     // The combat order always spends the assignment, even when the live handler rejects the shot.
     a.move.attacks_remaining = hasAttack;
-    list.begin()->Location = {to.x + 5, to.y};
+    std::vector<NpcUnitDefinition> definitions;
+    NpcPlayer npc{0, f.tiles, definitions, {control.findUnit(archer)}};
+    GameCore::Barbarian::Manager barbarians;
+    if (rampage) {
+        auto& view = *npc.units.front();
+        view.SetAIType(4);
+        view.SetBarbarianTribeIndex(0);
+        f.grants.barbarians = &barbarians;
+        barbarians.player = &npc;
+        barbarians.improvement = 7;
+        barbarians.num_camps = 1;
+        auto& tribe = barbarians.tribes.emplace_back();
+        tribe.index = 0;
+        tribe.camp = to;
+        tribe.SetAlive(true);
+        tribe.rampage_target = barbarian;
+        check(!Probe::rampage(tactical), "living tribe cannot rampage");
+        tribe.rampage_target = -1;
+        barbarians.OnImprovementDestroyed(lifetime, *f.grid.GetPlot(to), 0, 7, false);
+        check(!tribe.IsAlive() && tribe.GetRampageTarget() == barbarian && a.unit.ai_type == 3 &&
+              view.GetAIType() == 3 && !barbarians.num_camps, "camp loss targets the occupying owner and releases guards");
+        view.SetBarbarianTribeIndex(-1);
+        check(!Probe::rampage(tactical), "unaffiliated barbarian");
+        view.SetBarbarianTribeIndex(0);
+        a.unit.operations.delayed_death = true;
+        check(!Probe::rampage(tactical), "dying barbarian");
+        a.unit.operations.delayed_death = false;
+        tribe.rampage_target = 1;
+        check(!Probe::rampage(tactical), "unrelated owner and no clans fallback");
+        tribe.rampage_target = barbarian;
+        list.begin()->TargetId.id = 0x10005;
+        check(!Probe::rampage(tactical), "missing planner entry");
+        list.clear();
+        list.push_back(fallback);
+        list.push_back(enemy);
+        auto tied = enemy;
+        tied.Location = {from.x + 1, from.y};
+        list.push_back(tied);
+        Probe::single(tactical, enemy, plot, 2, 1, true, false);
+        Probe::single(tactical, enemy, plot, a.unit.health.max_damage / 2, 100, false, true);
+        check(!a.unit.HasProcessedTurn() && a.move.CanMove() && tactical.usedUnits().empty() &&
+              f.gameplay.calls == 601 && !f.d.unit.health.damage, "poor odds and doubled lethal self damage");
+    } else {
+        list.begin()->Location = {to.x + 5, to.y};
+    }
     control.update.emplace_back([&](int priority) {
         if (priority == 1)
             check(a.unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
@@ -1328,6 +1398,7 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
           tactical.remainingUnits().empty() && a.unit.GetLocation() == from, "orders consume movement and release control");
     check(f.d.unit.health.damage == (hasAttack ? 29 : 0) && f.gameplay.calls == (hasAttack ? 602 : 601) &&
           f.gameplay.seed == (hasAttack ? 0x0b018ff3u : 0xb3d48262u), "only an accepted tactical shot consumes RNG");
+    f.grants.barbarians = nullptr;
     tactical.Uninitialize();
     a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
@@ -1363,6 +1434,8 @@ void tactical_priorities() {
     global->Initialize();
     tactical_unit_attack(0, Religion::minor_level, "TARGET_HIGH_PRIORITY_UNIT", true);
     tactical_unit_attack(1, Initialization::barbarian, "TARGET_MEDIUM_PRIORITY_UNIT", true);
+    tactical_unit_attack(1, Initialization::barbarian, "TARGET_MEDIUM_PRIORITY_UNIT", true, true);
+    tactical_unit_attack(1, Initialization::barbarian, "TARGET_MEDIUM_PRIORITY_UNIT", false, true);
     tactical_unit_attack(2, Initialization::free_cities, "TARGET_LOW_PRIORITY_UNIT", true);
     tactical_unit_attack(0, Religion::minor_level, "TARGET_HIGH_PRIORITY_UNIT", false);
     global->Uninitialize();

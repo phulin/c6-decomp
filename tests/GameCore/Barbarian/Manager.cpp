@@ -2456,7 +2456,6 @@ int main() try {
 // XP2 test 0x283b160 ClansManager::operator=
 
 // XP2 test 0x2825470 Instance::toString
-// XP2 test 0x2827970 Instance::GetNearestPlayerCity
 // XP2 test 0x2838390 Instance::~Instance
 // XP2 test 0x2829cf0 ClanPlayerStats::toString
 // XP2 test 0x282a970 ClanPlayerStats::~ClanPlayerStats

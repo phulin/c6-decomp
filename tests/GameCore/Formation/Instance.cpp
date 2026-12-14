@@ -2645,6 +2645,23 @@ void TacticalScenario::tacticalRaids() {
           unit.HasProcessedTurn() && !moving.CanMove() && tactical.remainingUnits().empty() &&
           civilian.GetLocation() == current && !civilian.operations.IsDelayedDeath(),
           "move to the recorded target without capturing the relocated civilian");
+
+    // With no attack positions the rampaging unit still pursues a known target.
+    GameCore::Barbarian::Manager barbarians;
+    auto& tribe = barbarians.tribes.emplace_back();
+    tribe.index = 0;
+    tribe.rampage_target = 1;
+    f.grants.barbarians = &barbarians;
+    view->SetBarbarianTribeIndex(0);
+    list.clear();
+    target(5, near, &first);
+    planner.Reinitialize(targets, 2);
+    unit.operations.timer = 1;
+    check(run() == std::vector<Hash>{ops::move_to_hash} && unit.HasProcessedTurn() && !moving.CanMove() &&
+          tactical.remainingUnits().empty() && unit.GetLocation() == destination && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().flags == 0 && unit.operations.queue.front().parameters->modifiers == 0x10 &&
+          unit.operations.queue.front().parameters->target == near, "rampage queues a melee attack with parameter modifier 16");
+    f.grants.barbarians = nullptr;
     tactical.Uninitialize();
     unit.SetAiPlanner(nullptr);
     f.commands.Uninitialize();

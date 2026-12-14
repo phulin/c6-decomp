@@ -25,6 +25,8 @@ namespace Simulation::AICities { struct ContractOwner; }
 namespace Simulation::Initialization { struct StartingGrants; struct GrantPlayer; }
 namespace GameCore::Unit { struct Instance; }
 
+namespace Simulation::DistrictConstruction { struct World; }
+
 namespace Simulation {
 
 struct TurnUnit;
@@ -507,8 +509,9 @@ public:
     AutoVariableString toString() const;
     void AdjustForceNeeded(const Manager& manager, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
     const GameCore::Definition::BarbarianAttackForce * GetAttackForceForTribe(const Manager& manager, GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
-    // XP2 declaration 0x2827970
-    const GameCore::City::Instance * GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const;
+    // DWARF: const GameCore::City::Instance * GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const;
+    const GameCore::City::Instance* GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner,
+                                                        const Simulation::DistrictConstruction::World& sites) const;
     // XP2 declaration 0x2838390
     void Destruct();
 };

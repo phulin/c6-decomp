@@ -23,9 +23,7 @@ public:
     const GameCore::Map::Plot::Instance * GetTarget() const;
     int GetAuxIntData() const;
     void SetMovesToTarget(int iMoves);
-    // XP2 declaration 0x21a3c10
     void SetExpectedTargetDamage(int damage);
-    // XP2 declaration 0x21a3c20
     void SetExpectedSelfDamage(int damage);
     TacticalUnit(GameCore::AI::TacticalUnit &&);
     TacticalUnit& operator=(const TacticalUnit&) = default;

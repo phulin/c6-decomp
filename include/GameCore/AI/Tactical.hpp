@@ -85,7 +85,6 @@ private:
     // XP2 declaration 0x219aba0
     void PlotLeaderFormationMoves();
     void PlotSupportFormationMoves();
-    // XP2 declaration 0x219b860
     void PlotBarbarianRampageMoves();
     // XP2 declaration 0x219bdc0
     void PlotZombieHordeMoves();
@@ -94,7 +93,6 @@ private:
     bool FindClosestUnit(const GameCore::Map::Plot::Instance * pPlot, int iNumTurnsAway, GameCore::UnitAITypes requiredType);
     // XP2 declaration 0x219c9d0
     void ExecuteMoveToPlot(GameCore::PlotCoord kLocation, bool bSaveMoves);
-    // XP2 declaration 0x219ca30
     void ExecuteAttack(const GameCore::AI::AiTarget & target, const GameCore::Map::Plot::Instance * plot, bool mustBeEqualAttack, bool mustSurvive);
     bool MoveToEmptySpaceNearTarget(GameCore::Unit::Instance * pUnit, GameCore::PlotCoord kTarget, bool bLand);
     void ExecuteCampDefense(const GameCore::PlotCoord & campLocation);
