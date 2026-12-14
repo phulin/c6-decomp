@@ -3835,14 +3835,14 @@ GameCore::AI::CivKnowledge & Targets::EditKnowledgeBase() {
 }
 
 // Linux XP2 RVA 0x21ab700
-float Targets::GetRegionPercentRevealed(unsigned int regionId) const {
+float Targets::GetRegionPercentRevealed(GameCore::IDType regionId) const {
     const auto it = m_mapVisibility.find(regionId);
     if (it == m_mapVisibility.end()) return 0.0f;
     return static_cast<float>(it->second.CellsRevealed) / static_cast<float>(it->second.NumCells);
 }
 
 // Linux XP2 RVA 0x21ab790
-float Targets::GetAreaPercentRevealed(unsigned int areaId) const {
+float Targets::GetAreaPercentRevealed(GameCore::IDType areaId) const {
     const auto it = m_mapAreaVisibility.find(areaId);
     if (it == m_mapAreaVisibility.end()) return 0.0f;
     return static_cast<float>(it->second.CellsRevealed) / static_cast<float>(it->second.NumCells);

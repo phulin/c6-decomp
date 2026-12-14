@@ -84,8 +84,8 @@ private:
     void PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
 public:
     GameCore::AI::CivKnowledge & EditKnowledgeBase();
-    float GetRegionPercentRevealed(unsigned int regionId) const;
-    float GetAreaPercentRevealed(unsigned int areaId) const;
+    float GetRegionPercentRevealed(GameCore::IDType regionId) const;
+    float GetAreaPercentRevealed(GameCore::IDType areaId) const;
     int NumNotVisibleTiles() const;
     int NumUnrevealedTiles() const;
 private:

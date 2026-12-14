@@ -71,7 +71,9 @@ For the [NPC knowledge turn](functions/knowledge_turn.tsv), initialize the knowl
 
 Off-turn city builds cache revealed trade paths through the active upkeep trade manager. Route scoring reads district yields and modifiers, then applies definition weights and strategic bonuses. The [city observation scan](functions/city_observations.tsv) records visible wonders on plots without a district. Keep plot yields and the owning city's building slots synchronized. Completion clears construction progress. The city retains both flags through aging until an ownership change invalidates the observation.
 
-`CollectTargets` clears the prior list, scans map plots in index order, then appends unseen enemies from the previous turn. It promotes civilian escorts before checking threats near barbarian camps or city-state and allied districts. Bind the target definitions, map areas, player influence, district strength, unit roster and active upkeep services for the scan. The defender search covers enemies at war on layer zero. Tertiary strategic regions and native signal hookup remain pending.
+`CollectTargets` clears the prior list, scans map plots in index order, then appends unseen enemies from the previous turn. It promotes civilian escorts before checking threats near barbarian camps or city-state and allied districts. Bind the target definitions, map areas, player influence, district strength, unit roster and active upkeep services for the scan. The defender search covers enemies at war on layer zero. With a bound strategic AI, collection rebuilds the tertiary region list from visible and revealed plots before adding unseen enemies. This includes visible plots excluded by the release turn. Native signal hookup remains pending.
+
+The regional exploration query scans unrevealed plots in map order. It requires an empty layer zero and successful placement validation. It returns a map-owned view that remains valid until plot storage is reset or resized. The query can run independently of the pending explorer move handler.
 
 [Enemy refresh](functions/operation_initialization.tsv) uses observations within three tiles. Armies include sightings up to two turns old. Unit counts merge by type across eligible opponents. Each nearby city contributes its highest outer defense or garrison strength reduced by ten, with a floor of zero. For a specified major or an unspecified enemy, the first defended city can also add the difference between its owner's maximum trained melee strength and the specified enemy's observed army strength. The latter is zero for an unspecified enemy.
 
@@ -85,6 +87,12 @@ attack positions per target in arrival order. Damage simulation remains separate
 The [formation checks](../tests/GameCore/AI/Operation/OperationTeam.cpp)
 supply reachable positions to test escort selection. The [command checks](../tests/GameCore/Formation/Instance.cpp)
 exercise formation execution separately.
+
+## Homeland orders
+
+[Homeland dispatch](functions/homeland.tsv) uses `bindTurn` with a live NPC player, a controller ID and one resolved priority per allowed move. Supply the player's control manager, signals, targets, influence map, formation operations and roster. The dispatcher reads `Targets::GetReleaseTurn` and processes enabled moves in ascending priority order, keeping the input order for ties. Negative priorities disable moves.
+
+Move to Safety reserves retreat destinations within the batch. A barbarian with no destination attempts to fortify. End Turn queues SkipTurn for remaining eligible units. Operations run before commands, and deferred requests retain their parameters until the queue releases them. The [formation checks](../tests/GameCore/Formation/Instance.cpp) exercise these two move types. The other recognized move handlers still reach pending native bodies if enabled. Scheduler registration and leader priority queries remain external.
 
 ## Tribe turns
 

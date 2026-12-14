@@ -119,7 +119,7 @@ public:
     void OnFoundCity(const GameCore::City::Instance * city);
 private:
     friend struct GrandStrategicTest;
-    bool AddPrimaryRegion(unsigned int regionId);
+    bool AddPrimaryRegion(GameCore::IDType regionId);
 public:
     // XP2 declaration 0x21235f0
     bool IsDoneOffTurn() const;

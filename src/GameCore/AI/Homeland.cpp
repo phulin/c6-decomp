@@ -1,5 +1,4 @@
 #include "GameCore/AI/Homeland.hpp"
-#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"

@@ -3726,7 +3726,7 @@ void GrandStrategic::OnFoundCity(const GameCore::City::Instance * city) {
 }
 
 // Linux XP2 RVA 0x2123400
-bool GrandStrategic::AddPrimaryRegion(unsigned int regionId) {
+bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
     auto& primary = m_primaryRegions.m_value;
     if (std::find(primary.begin(), primary.end(), regionId) != primary.end()) return true;
     primary.push_back(regionId);
