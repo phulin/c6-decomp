@@ -338,18 +338,18 @@ private:
     friend struct RepositoryTest;
 
     // Keep template instantiations in bounded translation units, in declaration order.
-    void BuildAdjacency_YieldChangeToCivilizationCitizenName(DefinitionCollectionBuilder& builder);
-    void ResolveAdjacency_YieldChangeToCivilizationCitizenName(DefinitionCollectionBuilder& builder);
-    void BuildCivilizationLeaderToFeature_AdjacentYield(DefinitionCollectionBuilder& builder);
-    void ResolveCivilizationLeaderToFeature_AdjacentYield(DefinitionCollectionBuilder& builder);
-    void BuildFeature_FloodplainToImprovement_ValidBuildUnit(DefinitionCollectionBuilder& builder);
-    void ResolveFeature_FloodplainToImprovement_ValidBuildUnit(DefinitionCollectionBuilder& builder);
-    void BuildImprovement_ValidFeatureToProject_XP2(DefinitionCollectionBuilder& builder);
-    void ResolveImprovement_ValidFeatureToProject_XP2(DefinitionCollectionBuilder& builder);
-    void BuildProject_YieldConversionToStartBiasRiver(DefinitionCollectionBuilder& builder);
-    void ResolveProject_YieldConversionToStartBiasRiver(DefinitionCollectionBuilder& builder);
-    void BuildStartBiasTerrainToYield(DefinitionCollectionBuilder& builder);
-    void ResolveStartBiasTerrainToYield(DefinitionCollectionBuilder& builder);
+    void BuildAdjacencyToCivilizations(DefinitionCollectionBuilder& builder);
+    void ResolveAdjacencyToCivilizations(DefinitionCollectionBuilder& builder);
+    void BuildCivilizationsToFeatures(DefinitionCollectionBuilder& builder);
+    void ResolveCivilizationsToFeatures(DefinitionCollectionBuilder& builder);
+    void BuildFeaturesToImprovements(DefinitionCollectionBuilder& builder);
+    void ResolveFeaturesToImprovements(DefinitionCollectionBuilder& builder);
+    void BuildImprovementsToProjects(DefinitionCollectionBuilder& builder);
+    void ResolveImprovementsToProjects(DefinitionCollectionBuilder& builder);
+    void BuildProjectsToStartBias(DefinitionCollectionBuilder& builder);
+    void ResolveProjectsToStartBias(DefinitionCollectionBuilder& builder);
+    void BuildStartBiasToYields(DefinitionCollectionBuilder& builder);
+    void ResolveStartBiasToYields(DefinitionCollectionBuilder& builder);
 
     GameCore::Definition::Adjacency_YieldChangeCollection m_Adjacency_YieldChangeDefinitions;  // 0x0
     GameCore::Definition::Adjacent_AppealYieldChangeCollection m_Adjacent_AppealYieldChangeDefinitions;  // 0x18

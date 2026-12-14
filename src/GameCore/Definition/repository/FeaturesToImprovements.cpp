@@ -209,7 +209,7 @@
 
 namespace GameCore::Definition {
 
-void Repository::BuildFeature_FloodplainToImprovement_ValidBuildUnit(DefinitionCollectionBuilder& builder) {
+void Repository::BuildFeaturesToImprovements(DefinitionCollectionBuilder& builder) {
     builder.BuildCollection<Feature_FloodplainCollectionBuilder>(m_Feature_FloodplainDefinitions);
     builder.BuildCollection<Feature_RemoveCollectionBuilder>(m_Feature_RemoveDefinitions);
     builder.BuildCollection<Feature_UnitMovementCollectionBuilder>(m_Feature_UnitMovementDefinitions);
@@ -266,7 +266,7 @@ void Repository::BuildFeature_FloodplainToImprovement_ValidBuildUnit(DefinitionC
     builder.BuildCollection<Improvement_ValidBuildUnitCollectionBuilder>(m_Improvement_ValidBuildUnitDefinitions);
 }
 
-void Repository::ResolveFeature_FloodplainToImprovement_ValidBuildUnit(DefinitionCollectionBuilder& builder) {
+void Repository::ResolveFeaturesToImprovements(DefinitionCollectionBuilder& builder) {
     builder.ResolveProperties<Feature_FloodplainCollectionBuilder>(m_Feature_FloodplainDefinitions);
     builder.ResolveProperties<Feature_RemoveCollectionBuilder>(m_Feature_RemoveDefinitions);
     builder.ResolveProperties<Feature_UnitMovementCollectionBuilder>(m_Feature_UnitMovementDefinitions);

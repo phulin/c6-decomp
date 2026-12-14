@@ -228,7 +228,7 @@
 
 namespace GameCore::Definition {
 
-void Repository::BuildStartBiasTerrainToYield(DefinitionCollectionBuilder& builder) {
+void Repository::BuildStartBiasToYields(DefinitionCollectionBuilder& builder) {
     builder.BuildCollection<StartBiasTerrainCollectionBuilder>(m_StartBiasTerrainDefinitions);
     builder.BuildCollection<StartEraCollectionBuilder>(m_StartEraDefinitions);
     builder.BuildCollection<StartEra_XP2CollectionBuilder>(m_StartEra_XP2Definitions);
@@ -285,7 +285,7 @@ void Repository::BuildStartBiasTerrainToYield(DefinitionCollectionBuilder& build
     builder.BuildCollection<YieldCollectionBuilder>(m_YieldDefinitions);
 }
 
-void Repository::ResolveStartBiasTerrainToYield(DefinitionCollectionBuilder& builder) {
+void Repository::ResolveStartBiasToYields(DefinitionCollectionBuilder& builder) {
     builder.ResolveProperties<StartBiasTerrainCollectionBuilder>(m_StartBiasTerrainDefinitions);
     builder.ResolveProperties<StartEraCollectionBuilder>(m_StartEraDefinitions);
     builder.ResolveProperties<StartEra_XP2CollectionBuilder>(m_StartEra_XP2Definitions);

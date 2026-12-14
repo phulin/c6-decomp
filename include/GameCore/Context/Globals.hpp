@@ -63,14 +63,17 @@ public:
     static bool IsGenerating();
     // XP2 declaration 0x290bb80
     static bool IsShuttingDown();
+
     inline static GameCore::Context::Instance* ms_pkCurrentContext = nullptr;
-    inline static GameCore::Game::Instance * ms_pkCurrentGame = nullptr;
-    inline static GameCore::Map::Instance * ms_pkCurrentMap = nullptr;
-    inline static const GameCore::Game::GlobalParameters * ms_pkParameters = nullptr;
-    inline static GameCore::Configuration::Game::Instance * ms_pkConfiguration = nullptr;
-    inline static GameCore::Interfaces::IEngineUtility1 * ms_pkEngineUtility = nullptr;
-    inline static GameCore::Interfaces::IScriptSystem1 * ms_pkScriptSystem = nullptr;
-    inline static GameCore::Interfaces::ILoggingManager1 * ms_pkLoggingManager = nullptr;
+    inline static GameCore::Game::Instance* ms_pkCurrentGame = nullptr;
+    inline static GameCore::Map::Instance* ms_pkCurrentMap = nullptr;
+    inline static const GameCore::Game::GlobalParameters* ms_pkParameters = nullptr;
+
+protected:
+    inline static GameCore::Configuration::Game::Instance* ms_pkConfiguration = nullptr;
+    inline static GameCore::Interfaces::IEngineUtility1* ms_pkEngineUtility = nullptr;
+    inline static GameCore::Interfaces::IScriptSystem1* ms_pkScriptSystem = nullptr;
+    inline static GameCore::Interfaces::ILoggingManager1* ms_pkLoggingManager = nullptr;
 };
 
 } // namespace GameCore::Context

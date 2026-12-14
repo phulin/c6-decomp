@@ -181,7 +181,7 @@
 
 namespace GameCore::Definition {
 
-void Repository::BuildProject_YieldConversionToStartBiasRiver(DefinitionCollectionBuilder& builder) {
+void Repository::BuildProjectsToStartBias(DefinitionCollectionBuilder& builder) {
     builder.BuildCollection<Project_YieldConversionCollectionBuilder>(m_Project_YieldConversionDefinitions);
     builder.BuildCollection<ProjectPrereqCollectionBuilder>(m_ProjectPrereqDefinitions);
     builder.BuildCollection<ProposalBlockerCollectionBuilder>(m_ProposalBlockerDefinitions);
@@ -238,7 +238,7 @@ void Repository::BuildProject_YieldConversionToStartBiasRiver(DefinitionCollecti
     builder.BuildCollection<StartBiasRiverCollectionBuilder>(m_StartBiasRiverDefinitions);
 }
 
-void Repository::ResolveProject_YieldConversionToStartBiasRiver(DefinitionCollectionBuilder& builder) {
+void Repository::ResolveProjectsToStartBias(DefinitionCollectionBuilder& builder) {
     builder.ResolveProperties<Project_YieldConversionCollectionBuilder>(m_Project_YieldConversionDefinitions);
     builder.ResolveProperties<ProjectPrereqCollectionBuilder>(m_ProjectPrereqDefinitions);
     builder.ResolveProperties<ProposalBlockerCollectionBuilder>(m_ProposalBlockerDefinitions);

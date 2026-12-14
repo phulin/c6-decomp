@@ -245,7 +245,7 @@
 
 namespace GameCore::Definition {
 
-void Repository::BuildCivilizationLeaderToFeature_AdjacentYield(DefinitionCollectionBuilder& builder) {
+void Repository::BuildCivilizationsToFeatures(DefinitionCollectionBuilder& builder) {
     builder.BuildCollection<CivilizationLeaderCollectionBuilder>(m_CivilizationLeaderDefinitions);
     builder.BuildCollection<CivilizationLevelCollectionBuilder>(m_CivilizationLevelDefinitions);
     builder.BuildCollection<CivilizationTraitCollectionBuilder>(m_CivilizationTraitDefinitions);
@@ -302,7 +302,7 @@ void Repository::BuildCivilizationLeaderToFeature_AdjacentYield(DefinitionCollec
     builder.BuildCollection<Feature_AdjacentYieldCollectionBuilder>(m_Feature_AdjacentYieldDefinitions);
 }
 
-void Repository::ResolveCivilizationLeaderToFeature_AdjacentYield(DefinitionCollectionBuilder& builder) {
+void Repository::ResolveCivilizationsToFeatures(DefinitionCollectionBuilder& builder) {
     builder.ResolveProperties<CivilizationLeaderCollectionBuilder>(m_CivilizationLeaderDefinitions);
     builder.ResolveProperties<CivilizationLevelCollectionBuilder>(m_CivilizationLevelDefinitions);
     builder.ResolveProperties<CivilizationTraitCollectionBuilder>(m_CivilizationTraitDefinitions);

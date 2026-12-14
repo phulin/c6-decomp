@@ -22,8 +22,12 @@ def layout(folder):
         rows = {r['name']: r for r in candidates if r['name'] in owners}
     context = rows['GameCore::Context::Instance']
     current = rows['GameCore::Context::Globals']
-    require(any(m['name'] == 'ms_pkCurrentContext' and m['static'] and m['access'] == 'public'
-                for m in current['members']), 'current context binding')
+    header = (ROOT / 'include/GameCore/Context/Globals.hpp').read_text()
+    public, protected = header.split('protected:')
+    for m in current['members']:
+        if m['kind'] == 'field':
+            section = {'public': public, 'protected': protected}[m['access']]
+            require(m['static'] and m['name'] + ' = nullptr;' in section, m['name'])
     require(any(m['name'] == 'm_pkDefinitions' and m['offset'] == 0x30 and
                 m['type'].startswith('std::__1::unique_ptr<GameCore::Definition::Repository,')
                 for m in context['members']), 'context ownership')
@@ -87,6 +91,33 @@ ret""", method)
     site = code(cache, '0x2192520')
     require(re.findall(r'GameCore::Definitions::Get(\w+)Definitions\(\)', site)
             == ['Resource', 'Feature', 'Yield'], 'AI site lookup order')
+
+
+def ownership(cache):
+    startup = code(cache, '0x290cda0')
+    require('mov    edi,0x2e80' in startup and """mov    r15,rax
+mov    rdi,r15
+call <Repository::Repository()@plt>
+mov    rbp,QWORD PTR [rbx+0x30]
+mov    QWORD PTR [rbx+0x30],r15
+test   rbp,rbp
+je     290cdfc
+mov    rdi,rbp
+call <Repository::~Repository()@plt>
+mov    rdi,rbp
+call <operator delete(void*)@plt>""" in startup, 'replace repository before releasing old rows')
+    require("""mov    rsi,QWORD PTR [rbx+0x20]
+mov    rdi,QWORD PTR [rbx+0x30]
+call <Repository::Initialize(Database::IDatabaseConnection1*)@plt>""" in startup, 'startup database')
+    for addr, end in [('0x290c200', '290c2a5'), ('0x290d380', '290d4b8')]:
+        require(f"""mov    r14,QWORD PTR [rbx+0x30]
+mov    QWORD PTR [rbx+0x30],0x0
+test   r14,r14
+je     {end}
+mov    rdi,r14
+call <Repository::~Repository()@plt>
+mov    rdi,r14
+call <operator delete(void*)@plt>""" in code(cache, addr), addr + ' release')
 
 
 def calls(cache, fields):
@@ -175,6 +206,7 @@ def review():
     lifetime(cache, fields, aliases, False)
     lifetime(cache, fields, aliases, True)
     access(cache, symbols, fields)
+    ownership(cache)
     initialize(cache, symbols, fields, aliases)
     print('324 XP2 member lifetimes, 648 getters, context binding and AI site lookup order verified')
 

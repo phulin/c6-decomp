@@ -205,7 +205,7 @@
 
 namespace GameCore::Definition {
 
-void Repository::BuildImprovement_ValidFeatureToProject_XP2(DefinitionCollectionBuilder& builder) {
+void Repository::BuildImprovementsToProjects(DefinitionCollectionBuilder& builder) {
     builder.BuildCollection<Improvement_ValidFeatureCollectionBuilder>(m_Improvement_ValidFeatureDefinitions);
     builder.BuildCollection<Improvement_ValidResourceCollectionBuilder>(m_Improvement_ValidResourceDefinitions);
     builder.BuildCollection<Improvement_ValidTerrainCollectionBuilder>(m_Improvement_ValidTerrainDefinitions);
@@ -262,7 +262,7 @@ void Repository::BuildImprovement_ValidFeatureToProject_XP2(DefinitionCollection
     builder.BuildCollection<Project_XP2CollectionBuilder>(m_Project_XP2Definitions);
 }
 
-void Repository::ResolveImprovement_ValidFeatureToProject_XP2(DefinitionCollectionBuilder& builder) {
+void Repository::ResolveImprovementsToProjects(DefinitionCollectionBuilder& builder) {
     builder.ResolveProperties<Improvement_ValidFeatureCollectionBuilder>(m_Improvement_ValidFeatureDefinitions);
     builder.ResolveProperties<Improvement_ValidResourceCollectionBuilder>(m_Improvement_ValidResourceDefinitions);
     builder.ResolveProperties<Improvement_ValidTerrainCollectionBuilder>(m_Improvement_ValidTerrainDefinitions);

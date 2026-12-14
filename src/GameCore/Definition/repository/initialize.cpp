@@ -7,12 +7,12 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x220c0b0
 void Repository::Initialize(Database::IDatabaseConnection1* db) {
     DefinitionCollectionBuilder builder(db);
-    BuildAdjacency_YieldChangeToCivilizationCitizenName(builder);
-    BuildCivilizationLeaderToFeature_AdjacentYield(builder);
-    BuildFeature_FloodplainToImprovement_ValidBuildUnit(builder);
-    BuildImprovement_ValidFeatureToProject_XP2(builder);
-    BuildProject_YieldConversionToStartBiasRiver(builder);
-    BuildStartBiasTerrainToYield(builder);
+    BuildAdjacencyToCivilizations(builder);
+    BuildCivilizationsToFeatures(builder);
+    BuildFeaturesToImprovements(builder);
+    BuildImprovementsToProjects(builder);
+    BuildProjectsToStartBias(builder);
+    BuildStartBiasToYields(builder);
 
     ResolveReferences_Adjacency_YieldChangeDistrictReference(db, m_Adjacency_YieldChangeDefinitions, m_DistrictDefinitions);
     ResolveReferences_Adjacency_YieldChangeFeatureReference(db, m_Adjacency_YieldChangeDefinitions, m_FeatureDefinitions);
@@ -542,12 +542,12 @@ void Repository::Initialize(Database::IDatabaseConnection1* db) {
     ResolveReferences_YieldResourceChange_Refs(db, m_YieldDefinitions, m_Resource_YieldChangeDefinitions);
     ResolveReferences_YieldTerrainChange_Refs(db, m_YieldDefinitions, m_Terrain_YieldChangeDefinitions);
 
-    ResolveAdjacency_YieldChangeToCivilizationCitizenName(builder);
-    ResolveCivilizationLeaderToFeature_AdjacentYield(builder);
-    ResolveFeature_FloodplainToImprovement_ValidBuildUnit(builder);
-    ResolveImprovement_ValidFeatureToProject_XP2(builder);
-    ResolveProject_YieldConversionToStartBiasRiver(builder);
-    ResolveStartBiasTerrainToYield(builder);
+    ResolveAdjacencyToCivilizations(builder);
+    ResolveCivilizationsToFeatures(builder);
+    ResolveFeaturesToImprovements(builder);
+    ResolveImprovementsToProjects(builder);
+    ResolveProjectsToStartBias(builder);
+    ResolveStartBiasToYields(builder);
 }
 
 } // namespace GameCore::Definition

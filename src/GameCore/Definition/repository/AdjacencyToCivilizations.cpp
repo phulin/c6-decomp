@@ -254,7 +254,7 @@
 
 namespace GameCore::Definition {
 
-void Repository::BuildAdjacency_YieldChangeToCivilizationCitizenName(DefinitionCollectionBuilder& builder) {
+void Repository::BuildAdjacencyToCivilizations(DefinitionCollectionBuilder& builder) {
     builder.BuildCollection<Adjacency_YieldChangeCollectionBuilder>(m_Adjacency_YieldChangeDefinitions);
     builder.BuildCollection<Adjacent_AppealYieldChangeCollectionBuilder>(m_Adjacent_AppealYieldChangeDefinitions);
     builder.BuildCollection<AgendaCollectionBuilder>(m_AgendaDefinitions);
@@ -311,7 +311,7 @@ void Repository::BuildAdjacency_YieldChangeToCivilizationCitizenName(DefinitionC
     builder.BuildCollection<CivilizationCitizenNameCollectionBuilder>(m_CivilizationCitizenNameDefinitions);
 }
 
-void Repository::ResolveAdjacency_YieldChangeToCivilizationCitizenName(DefinitionCollectionBuilder& builder) {
+void Repository::ResolveAdjacencyToCivilizations(DefinitionCollectionBuilder& builder) {
     builder.ResolveProperties<Adjacency_YieldChangeCollectionBuilder>(m_Adjacency_YieldChangeDefinitions);
     builder.ResolveProperties<Adjacent_AppealYieldChangeCollectionBuilder>(m_Adjacent_AppealYieldChangeDefinitions);
     builder.ResolveProperties<AgendaCollectionBuilder>(m_AgendaDefinitions);
