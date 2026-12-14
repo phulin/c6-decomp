@@ -3251,7 +3251,8 @@ void Homeland::PlotPromotionMoves() {
         if (!grants.GetExperience(*unit).can_promote) continue;
 
         auto* game = Context::Globals::GetGame();
-        if (!game || !game->effects || !game->global_ai || !Context::Globals::GetGameplayDatabase() ||
+        if (!game || !game->effects || !game->global_ai || !Context::Globals::GetContext() ||
+            !Context::Globals::GetDefinitions() || !Context::Globals::GetGameplayDatabase() ||
             !m_pPlayer->grand_strategic_ai)
             throw std::logic_error("promotion planning needs the active AI and gameplay catalog");
         auto& database = game->effects->GetDatabaseUtility();
