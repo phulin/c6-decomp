@@ -69,9 +69,7 @@ private:
     void PlotHealMoves();
     // XP2 declaration 0x2197c00
     void PlotMakeFormationMoves();
-    // XP2 declaration 0x2197f40
     void PlotPillageMoves(GameCore::AI::AiTargetType targetType);
-    // XP2 declaration 0x2198100
     void PlotPlunderTrader();
     void PlotPromotionMoves();
     void PlotMoveToSafety();
@@ -124,9 +122,7 @@ private:
     // XP2 declaration 0x219fcb0
     void ExecuteMakeFormationMoves();
     void ExecuteMovesToSafety();
-    // XP2 declaration 0x219fff0
     void ExecutePillage(const GameCore::AI::AiTarget & target);
-    // XP2 declaration 0x21a0300
     void ExecutePlunder(const GameCore::AI::AiTarget & target);
     void ExecutePromotions();
     void RemoveUnitFromTurnList(GameCore::IDType unit);

@@ -2229,6 +2229,168 @@ void explorerMoves(Test::DefinitionContext& definitions) {
 
 // Stock entries from Base tactics.xml and XP2 expansion1_leaders.xml.
 // Collection indexes intentionally differ from AllowedMoves.Value.
+void tacticalRaids() {
+    namespace AI = GameCore::AI;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.game.allocation = {0};
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Initialization::barbarian;
+    f.processor.players[0].valid = f.processor.players[0].active = true;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    control.owner = &player;
+    control.players = f.game.player_view.storage;
+    control.initialized = true;
+    AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto name : {"TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_TRADER", "TARGET_ENEMY_IMPROVEMENT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.GetCount());
+        types.push_back(std::move(row));
+    }
+    AI::Targets targets;
+    targets.targetTypes = &types;
+    player.external_targets = &targets;
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    auto& moving = a.operations.unit;
+    const auto origin = unit.GetLocation();
+    const auto destination = f.neighbor(0)->location;
+    control.trackUpgrade(unit);
+    auto* view = control.findUnit(unit.GetID());
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    MovementOrders orders{f, a, rules, influence};
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 1);
+    planner.AddReachablePosition(origin, origin, 1, Q8{}, false);
+    planner.AddReachablePosition(destination, origin, 1, Q8{1}, false);
+    unit.SetAiPlanner(&planner);
+    UnitPillage::World pillage{f.builder, f};
+    Score::Player score;
+    f.stats.score = &score;
+    pillage.players[0].stats = &f.stats;
+    pillage.movement_cost = 1;
+    f.defs.improvements = {{101}};
+    f.builder.definitions.resize(1);
+    f.plot.improvement = 0;
+    f.plot.owner = -1;
+    f.plot.city_id = UINT32_MAX;
+    UnitOperations::Definitions rows{{{ops::move_to_hash}, {GameCore::Unit::Operations::Pillage::GetOperationHash()},
+                                      {ops::skip_hash}, {TradeOperations::make_route, true}}};
+    UnitOperations::Registry registry{rows};
+    registry.Initialize();
+    registry.RegisterAvailable({.pillage = &pillage, .movement = &orders.world});
+    GameCore::Trade::Manager routes{f.map};
+    GameCore::Congress::Manager congress;
+    TradeOperations::World trade{routes, f.cities, congress, f.defs};
+    check(trade.Register(registry, f.commands), "registered tactical plunder command");
+    registry.Bind(f.contexts.at(unit.GetID()));
+
+    AI::Tactical tactical;
+    check(tactical.Initialize(&player), "barbarian tactical raid controller");
+    const auto seed = f.gameplay.GetSeed();
+    const auto calls = f.gameplay.GetCallCount();
+    const auto target = [&](int type, PlotCoord location) {
+        AI::AiTarget entry;
+        entry.TargetType = AI::AiTargetType(type);
+        entry.Location = location;
+        list.push_back(entry);
+    };
+    const auto run = [&] {
+        a.operations.Clear();
+        moving.remaining_q8 = group.remaining_q8 = 512;
+        moving.activity = ops::awake;
+        roster.manager.SetProcessedTurn(unit.GetID(), false);
+        f.events.clear();
+        control.DoTurnActivate(true, f.gameplay);
+        control.DoTurn(true, f.gameplay);
+        check(control.IsDoneTurn() && unit.GetAiController() == UINT32_MAX && view->controller == UINT32_MAX &&
+              f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls, "raid controller release and RNG");
+        std::vector<int> inserted;
+        for (const auto& [id, event] : f.events)
+            if (id == unit.GetID() && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
+        return inserted;
+    };
+    view->SetAIType(4);
+    target(2, origin);
+    check(run().empty() && !unit.HasProcessedTurn() && !f.plot.pillaged, "a lone defender is deferred");
+    view->SetAIType(3);
+    plots.at(f.p->index).impassable = true;
+    check(run().empty() && !unit.HasProcessedTurn() && !f.plot.pillaged, "placement rechecked after planning");
+    plots.at(f.p->index).impassable = false;
+    list.clear();
+    target(2, destination);
+    check(run().empty() && !unit.HasProcessedTurn(), "do not leave an improvement for another improvement");
+    target(2, origin);
+    check(run() == std::vector<int>{1, 2} && unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
+          f.plot.pillaged && score.tiles_pillaged == 1 && moving.remaining_q8 == 256 && moving.activity == ops::hold,
+          "next target receives XP2 pillage then skip even with zero planned movement left");
+    list.clear();
+    target(0, origin);
+    check(run() == std::vector<int>{1, 2} && unit.HasProcessedTurn() && score.tiles_pillaged == 1 &&
+          moving.remaining_q8 == 512 && moving.activity == ops::hold, "stale district still skips after pillage rejection");
+
+    routes.gold = f.defs.types.gold;
+    routes.base_range = 8;
+    routes.base_duration = 20;
+    routes.players[0].war.insert(1);
+    routes.players[0].roster = &f.player;
+    auto& foreign = routes.players[1];
+    foreign.roster = &f.grants.State(1);
+    foreign.capacity = 1;
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) foreign.revealed.insert(i);
+    const Trade::CityID from{1, 3}, to{1, 4};
+    routes.cities = {{from, f.map.GetPlotIndex(destination)}, {to, f.neighbor(1)->index}};
+    for (auto& city : routes.cities) city.posts.resize(2);
+    f.grants.types[2].layer = 1;
+    f.grants.types[2].trader = true;
+    auto& trader = *f.grants.InitUnit(1, 2, destination);
+    check(routes.StartRoute(trader.trade, from, to, -1), "foreign trader on an active route");
+    // Plunder precedes district pillage in the stock list, regardless of target order.
+    target(1, destination);
+    trader.trade.IncrementPlunderImmunity(2);
+    check(run() == std::vector<int>{0} && unit.GetLocation() == destination && unit.HasProcessedTurn() &&
+          routes.CountOutgoingRoutes(1) == 1 && !trader.operations.IsDelayedDeath() &&
+          !f.player.treasury.GetGoldBalance(), "movement succeeds but immunity blocks the command");
+    trader.trade.DecrementPlunderImmunity(2);
+    check(run().empty() && unit.HasProcessedTurn() && tactical.remainingUnits().empty() && !moving.CanMove() &&
+          !routes.CountOutgoingRoutes(1) && trader.operations.IsDelayedDeath() &&
+          !f.grants.occupants.GetUnitCount(destination, 1) && f.player.treasury.GetGoldBalance() == 50 * 256,
+          "plunder on the current tile removes the route and trader and awards gold");
+    tactical.Uninitialize();
+    unit.SetAiPlanner(nullptr);
+    f.commands.Uninitialize();
+}
+
 void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& global) {
     namespace AI = GameCore::AI;
     using namespace GameCore::Definition;
@@ -2322,6 +2484,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
         moves.push_back(std::move(row));
     }
     global.Initialize();
+    tacticalRaids();
     auto& player = f.game.players[0];
     auto& control = player.GetAiControlManager();
     control.owner = &player;

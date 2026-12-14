@@ -20,6 +20,7 @@
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Combat/Ranged.hpp"
@@ -1263,6 +1264,9 @@ void Tactical::AssignMoves() {
     const MoveType heal{definitions.FindIndex("Heal")};
     const MoveType promote{definitions.FindIndex(0xbc13008d)};
     const MoveType safety{definitions.FindIndex(0x2387facf)};
+    const MoveType improvement{definitions.FindIndex("Pillage Improvement")};
+    const MoveType district{definitions.FindIndex("Pillage District")};
+    const MoveType plunder{definitions.FindIndex("Plunder Trader")};
     for (const auto& move : priorities()) {
         m_UnitsForMove.clear();
         m_usedUnits.clear();
@@ -1272,6 +1276,9 @@ void Tactical::AssignMoves() {
         else if (type == heal) PlotHealMoves();
         else if (type == promote) PlotPromotionMoves();
         else if (type == safety) PlotMoveToSafety();
+        else if (type == improvement) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_IMPROVEMENT"));
+        else if (type == district) PlotPillageMoves(m_pPlayer->GetTargets().resolve("TARGET_ENEMY_PASSIVE_DISTRICT"));
+        else if (type == plunder) PlotPlunderTrader();
         // Other tactical orders still require their native plotting functions.
         for (const auto id : m_usedUnits) {
             auto found = std::find(m_CurrentTurnUnits.begin(), m_CurrentTurnUnits.end(), id);
@@ -2483,261 +2490,28 @@ void Tactical::PlotMakeFormationMoves() {
     xp2::unimplemented(0x2197c00);
 }
 
-// XP2 pending 0x2197f40
+// Linux XP2 RVA 0x2197f40
 void Tactical::PlotPillageMoves(GameCore::AI::AiTargetType targetType) {
-    /* XP2 assembly
-    0x2197f40: push   rbp
-    0x2197f41: push   r15
-    0x2197f43: push   r14
-    0x2197f45: push   r13
-    0x2197f47: push   r12
-    0x2197f49: push   rbx
-    0x2197f4a: sub    rsp,0x38
-    0x2197f4e: mov    r13,rdi
-    0x2197f51: mov    DWORD PTR [rsp+0xc],esi
-    0x2197f55: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2197f5a: mov    r14,rax
-    0x2197f5d: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2197f62: mov    rcx,QWORD PTR [rax]
-    0x2197f65: mov    esi,0xa5819a7c
-    0x2197f6a: mov    rdi,rax
-    0x2197f6d: call   QWORD PTR [rcx+0x48]
-    0x2197f70: mov    r15,rax
-    0x2197f73: lea    rdi,[r13+0x198]
-    0x2197f7a: mov    QWORD PTR [rsp+0x18],rdi
-    0x2197f7f: call   1edace0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2197f84: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2197f8b: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x2197f90: mov    rdi,rax
-    0x2197f93: call   1f0e640 <GameCore::AI::Targets::begin() const@plt>
-    0x2197f98: mov    rbx,rax
-    0x2197f9b: jmp    2197fa4
-    0x2197f9d: nop    DWORD PTR [rax]
-    0x2197fa0: add    rbx,0x28
-    0x2197fa4: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2197fab: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x2197fb0: mov    rdi,rax
-    0x2197fb3: call   1e9b5b0 <GameCore::AI::Targets::end() const@plt>
-    0x2197fb8: cmp    rbx,rax
-    0x2197fbb: je     21980eb
-    0x2197fc1: mov    eax,DWORD PTR [rbx]
-    0x2197fc3: cmp    eax,DWORD PTR [rsp+0xc]
-    0x2197fc7: jne    2197fa0
-    0x2197fc9: lea    rsi,[rbx+0x4]
-    0x2197fcd: mov    rax,QWORD PTR [r14]
-    0x2197fd0: mov    rdi,r14
-    0x2197fd3: call   QWORD PTR [rax+0x78]
-    0x2197fd6: mov    r9d,DWORD PTR [r13+0x1b0]
-    0x2197fdd: mov    edx,0x1
-    0x2197fe2: xor    ecx,ecx
-    0x2197fe4: xor    r8d,r8d
-    0x2197fe7: mov    rdi,r13
-    0x2197fea: mov    rsi,rax
-    0x2197fed: call   1e9a350 <GameCore::AI::Tactical::FindUnitsInStrikingDistance(GameCore::Map::Plot::Instance const*, int, bool, bool, GameCore::UnitAITypes)@plt>
-    0x2197ff2: test   al,al
-    0x2197ff4: je     2197fa0
-    0x2197ff6: test   r15,r15
-    0x2197ff9: je     21980db
-    0x2197fff: mov    rax,QWORD PTR [r15]
-    0x2198002: mov    rdi,r15
-    0x2198005: call   QWORD PTR [rax+0x38]
-    0x2198008: test   al,al
-    0x219800a: je     21980db
-    0x2198010: mov    rax,QWORD PTR [r15]
-    0x2198013: mov    rax,QWORD PTR [rax+0x10]
-    0x2198017: mov    QWORD PTR [rsp+0x30],rax
-    0x219801c: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2198021: mov    rdi,rax
-    0x2198024: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2198029: mov    DWORD PTR [rsp+0x14],eax
-    0x219802d: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2198034: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2198039: mov    DWORD PTR [rsp+0x10],eax
-    0x219803d: lea    rdi,[rsp+0xc]
-    0x2198042: call   1e02a70 <GameCore::AI::Targets::TargetName(GameCore::AI::AiTargetType const&)@plt>
-    0x2198047: mov    QWORD PTR [rsp+0x28],rax
-    0x219804c: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2198051: mov    r12,rax
-    0x2198054: xor    esi,esi
-    0x2198056: mov    rbp,QWORD PTR [rsp+0x18]
-    0x219805b: mov    rdi,rbp
-    0x219805e: call   1f393b0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2198063: mov    rdi,rax
-    0x2198066: call   1e744d0 <GameCore::AI::TacticalUnit::GetUnitType() const@plt>
-    0x219806b: mov    rdi,r12
-    0x219806e: mov    esi,eax
-    0x2198070: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2198075: mov    rdi,rax
-    0x2198078: call   1fb4f50 <GameCore::Definition::Unit::GetUnitType() const@plt>
-    0x219807d: mov    QWORD PTR [rsp+0x20],rax
-    0x2198082: xor    esi,esi
-    0x2198084: mov    rdi,rbp
-    0x2198087: call   1f393b0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x219808c: mov    rdi,rax
-    0x219808f: call   1f1d730 <GameCore::AI::TacticalUnit::GetID() const@plt>
-    0x2198094: mov    r12d,eax
-    0x2198097: mov    rdi,rbp
-    0x219809a: call   1e77db0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x219809f: mov    ebp,eax
-    0x21980a1: mov    eax,0x0
-    0x21980a6: mov    rdi,r15
-    0x21980a9: lea    rsi,[rip+0xc92436]        # 2e2a4e6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance const*, int>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance const*, int))::{lambda(GameCore::City::Instance const*, int)#1}+0x2c6>
-    0x21980b0: mov    edx,DWORD PTR [rsp+0x14]
-    0x21980b4: mov    ecx,DWORD PTR [rsp+0x10]
-    0x21980b8: lea    r8,[rip+0xc6283f]        # 2dfa8fe <_fini+0x92a>
-    0x21980bf: mov    r9,QWORD PTR [rsp+0x28]
-    0x21980c4: push   rbp
-    0x21980c5: push   r12
-    0x21980c7: push   QWORD PTR [rsp+0x30]
-    0x21980cb: lea    rbp,[rip+0xdf3885]        # 2f8b957 <typeinfo name for GameCore::WorldBuilder::Map::PlotFeatureHandler+0x407>
-    0x21980d2: push   rbp
-    0x21980d3: call   QWORD PTR [rsp+0x50]
-    0x21980d7: add    rsp,0x20
-    0x21980db: mov    rdi,r13
-    0x21980de: mov    rsi,rbx
-    0x21980e1: call   1dff5d0 <GameCore::AI::Tactical::ExecutePillage(GameCore::AI::AiTarget const&)@plt>
-    0x21980e6: jmp    2197fa0
-    0x21980eb: add    rsp,0x38
-    0x21980ef: pop    rbx
-    0x21980f0: pop    r12
-    0x21980f2: pop    r13
-    0x21980f4: pop    r14
-    0x21980f6: pop    r15
-    0x21980f8: pop    rbp
-    0x21980f9: ret
-    */
-    xp2::unimplemented(0x2197f40);
+    m_UnitsForMove.clear();
+    for (const auto& target : m_pPlayer->GetTargets()) {
+        if (target.TargetType != targetType) continue;
+        const auto* map = m_pPlayer->game->map_instance;
+        const auto* plot = map->BorrowPlot(map->grid.GetPlotIndex(target.Location));
+        if (FindUnitsInStrikingDistance(plot, 1, false, false, m_zombieType)) ExecutePillage(target);
+    }
 }
 
-// XP2 pending 0x2198100
+// Linux XP2 RVA 0x2198100
 void Tactical::PlotPlunderTrader() {
-    /* XP2 assembly
-    0x2198100: push   rbp
-    0x2198101: push   r15
-    0x2198103: push   r14
-    0x2198105: push   r13
-    0x2198107: push   r12
-    0x2198109: push   rbx
-    0x219810a: sub    rsp,0x28
-    0x219810e: mov    r13,rdi
-    0x2198111: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2198116: mov    r14,rax
-    0x2198119: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x219811e: mov    rcx,QWORD PTR [rax]
-    0x2198121: mov    esi,0xa5819a7c
-    0x2198126: mov    rdi,rax
-    0x2198129: call   QWORD PTR [rcx+0x48]
-    0x219812c: mov    r15,rax
-    0x219812f: lea    rdi,[r13+0x198]
-    0x2198136: mov    QWORD PTR [rsp+0x8],rdi
-    0x219813b: call   1edace0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2198140: mov    rdi,QWORD PTR [r13+0xa0]
-    0x2198147: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x219814c: mov    rdi,rax
-    0x219814f: call   1f0e640 <GameCore::AI::Targets::begin() const@plt>
-    0x2198154: mov    rbx,rax
-    0x2198157: mov    rdi,QWORD PTR [r13+0xa0]
-    0x219815e: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x2198163: mov    rdi,rax
-    0x2198166: call   1e9b5b0 <GameCore::AI::Targets::end() const@plt>
-    0x219816b: cmp    rbx,rax
-    0x219816e: je     21982d0
-    0x2198174: mov    r12,QWORD PTR [rip+0x19760d5]        # 3b0e250 <GameCore::AI::TARGET_TRADER-0xf2664>
-    0x219817b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2198180: mov    eax,DWORD PTR [rbx]
-    0x2198182: cmp    eax,DWORD PTR [r12]
-    0x2198186: jne    21982af
-    0x219818c: lea    rsi,[rbx+0x4]
-    0x2198190: mov    rax,QWORD PTR [r14]
-    0x2198193: mov    rdi,r14
-    0x2198196: call   QWORD PTR [rax+0x78]
-    0x2198199: mov    edx,0x1
-    0x219819e: xor    ecx,ecx
-    0x21981a0: xor    r8d,r8d
-    0x21981a3: mov    r9d,0xffffffff
-    0x21981a9: mov    rdi,r13
-    0x21981ac: mov    rsi,rax
-    0x21981af: call   1e9a350 <GameCore::AI::Tactical::FindUnitsInStrikingDistance(GameCore::Map::Plot::Instance const*, int, bool, bool, GameCore::UnitAITypes)@plt>
-    0x21981b4: test   al,al
-    0x21981b6: je     21982af
-    0x21981bc: test   r15,r15
-    0x21981bf: je     21982a4
-    0x21981c5: mov    rax,QWORD PTR [r15]
-    0x21981c8: mov    rdi,r15
-    0x21981cb: call   QWORD PTR [rax+0x38]
-    0x21981ce: test   al,al
-    0x21981d0: je     21982a4
-    0x21981d6: mov    rax,QWORD PTR [r15]
-    0x21981d9: mov    rax,QWORD PTR [rax+0x10]
-    0x21981dd: mov    QWORD PTR [rsp+0x20],rax
-    0x21981e2: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21981e7: mov    rdi,rax
-    0x21981ea: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x21981ef: mov    DWORD PTR [rsp+0x4],eax
-    0x21981f3: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21981fa: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21981ff: mov    DWORD PTR [rsp],eax
-    0x2198202: mov    rdi,r12
-    0x2198205: call   1e02a70 <GameCore::AI::Targets::TargetName(GameCore::AI::AiTargetType const&)@plt>
-    0x219820a: mov    QWORD PTR [rsp+0x18],rax
-    0x219820f: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2198214: mov    r12,rax
-    0x2198217: xor    esi,esi
-    0x2198219: mov    rbp,QWORD PTR [rsp+0x8]
-    0x219821e: mov    rdi,rbp
-    0x2198221: call   1f393b0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2198226: mov    rdi,rax
-    0x2198229: call   1e744d0 <GameCore::AI::TacticalUnit::GetUnitType() const@plt>
-    0x219822e: mov    rdi,r12
-    0x2198231: mov    esi,eax
-    0x2198233: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2198238: mov    rdi,rax
-    0x219823b: call   1fb4f50 <GameCore::Definition::Unit::GetUnitType() const@plt>
-    0x2198240: mov    QWORD PTR [rsp+0x10],rax
-    0x2198245: xor    esi,esi
-    0x2198247: mov    rdi,rbp
-    0x219824a: call   1f393b0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x219824f: mov    rdi,rax
-    0x2198252: call   1f1d730 <GameCore::AI::TacticalUnit::GetID() const@plt>
-    0x2198257: mov    r12d,eax
-    0x219825a: mov    rdi,rbp
-    0x219825d: call   1e77db0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2198262: mov    ebp,eax
-    0x2198264: mov    eax,0x0
-    0x2198269: mov    rdi,r15
-    0x219826c: lea    rsi,[rip+0xc92273]        # 2e2a4e6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance const*, int>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance const*, int))::{lambda(GameCore::City::Instance const*, int)#1}+0x2c6>
-    0x2198273: mov    edx,DWORD PTR [rsp+0x4]
-    0x2198277: mov    ecx,DWORD PTR [rsp]
-    0x219827a: lea    r8,[rip+0xc626a2]        # 2dfa923 <_fini+0x94f>
-    0x2198281: mov    r9,QWORD PTR [rsp+0x18]
-    0x2198286: push   rbp
-    0x2198287: push   r12
-    0x2198289: mov    r12,QWORD PTR [rip+0x1975fc0]        # 3b0e250 <GameCore::AI::TARGET_TRADER-0xf2664>
-    0x2198290: push   QWORD PTR [rsp+0x20]
-    0x2198294: lea    rbp,[rip+0xdf36bc]        # 2f8b957 <typeinfo name for GameCore::WorldBuilder::Map::PlotFeatureHandler+0x407>
-    0x219829b: push   rbp
-    0x219829c: call   QWORD PTR [rsp+0x40]
-    0x21982a0: add    rsp,0x20
-    0x21982a4: mov    rdi,r13
-    0x21982a7: mov    rsi,rbx
-    0x21982aa: call   1e378d0 <GameCore::AI::Tactical::ExecutePlunder(GameCore::AI::AiTarget const&)@plt>
-    0x21982af: add    rbx,0x28
-    0x21982b3: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21982ba: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x21982bf: mov    rdi,rax
-    0x21982c2: call   1e9b5b0 <GameCore::AI::Targets::end() const@plt>
-    0x21982c7: cmp    rbx,rax
-    0x21982ca: jne    2198180
-    0x21982d0: add    rsp,0x28
-    0x21982d4: pop    rbx
-    0x21982d5: pop    r12
-    0x21982d7: pop    r13
-    0x21982d9: pop    r14
-    0x21982db: pop    r15
-    0x21982dd: pop    rbp
-    0x21982de: ret
-    */
-    xp2::unimplemented(0x2198100);
+    m_UnitsForMove.clear();
+    const auto& targets = m_pPlayer->GetTargets();
+    const auto trader = targets.resolve("TARGET_TRADER");
+    for (const auto& target : targets) {
+        if (target.TargetType != trader) continue;
+        const auto* map = m_pPlayer->game->map_instance;
+        const auto* plot = map->BorrowPlot(map->grid.GetPlotIndex(target.Location));
+        if (FindUnitsInStrikingDistance(plot, 1, false, false, UnitAITypes{-1})) ExecutePlunder(target);
+    }
 }
 
 // Linux XP2 RVA 0x21982e0
@@ -9885,395 +9659,67 @@ void Tactical::ExecuteMovesToSafety() {
     }
 }
 
-// XP2 pending 0x219fff0
+namespace {
+bool canMoveForRaid(Unit::Operations::Manager& orders, const PlotCoord& location) {
+    if (!orders.unit.CanMove()) return false;
+    if (!orders.formation || !orders.moves || !orders.moves->placement_rules)
+        throw std::logic_error("tactical raid requires formation placement");
+    const auto& rules = *orders.moves->placement_rules;
+    return orders.formation->formation.IsValidLocation(rules.units, location, 0, nullptr, INT32_MAX,
+                                                       {}, rules.Validator()) != 0;
+}
+} // namespace
+
+// Linux XP2 RVA 0x219fff0
 void Tactical::ExecutePillage(const GameCore::AI::AiTarget & target) {
-    /* XP2 assembly
-    0x219fff0: push   rbp
-    0x219fff1: push   r15
-    0x219fff3: push   r14
-    0x219fff5: push   r13
-    0x219fff7: push   r12
-    0x219fff9: push   rbx
-    0x219fffa: sub    rsp,0x88
-    0x21a0001: mov    r15,rsi
-    0x21a0004: mov    rbx,rdi
-    0x21a0007: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21a000c: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21a0013: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21a0018: mov    r12,rax
-    0x21a001b: mov    QWORD PTR [rsp+0x20],rbx
-    0x21a0020: lea    r13,[rbx+0x198]
-    0x21a0027: mov    rdi,r13
-    0x21a002a: call   1f0fe40 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21a002f: mov    rbx,rax
-    0x21a0032: mov    rdi,r13
-    0x21a0035: call   1f3f0a0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21a003a: cmp    rbx,rax
-    0x21a003d: je     21a02b5
-    0x21a0043: lea    rax,[r15+0x4]
-    0x21a0047: mov    QWORD PTR [rsp+0x8],rax
-    0x21a004c: nop    DWORD PTR [rax+0x0]
-    0x21a0050: mov    rdi,rbx
-    0x21a0053: call   1f1d730 <GameCore::AI::TacticalUnit::GetID() const@plt>
-    0x21a0058: mov    rdi,r12
-    0x21a005b: mov    esi,eax
-    0x21a005d: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x21a0062: mov    r14,rax
-    0x21a0065: test   r14,r14
-    0x21a0068: je     21a02a0
-    0x21a006e: mov    rdi,r14
-    0x21a0071: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x21a0076: test   al,al
-    0x21a0078: jne    21a02a0
-    0x21a007e: mov    rdi,r14
-    0x21a0081: call   1f7c490 <GameCore::Unit::Instance::IsDead() const@plt>
-    0x21a0086: test   al,al
-    0x21a0088: jne    21a02a0
-    0x21a008e: mov    rdi,r14
-    0x21a0091: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a0096: mov    rdi,rax
-    0x21a0099: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x21a009e: test   al,al
-    0x21a00a0: je     21a02a0
-    0x21a00a6: mov    rdi,r14
-    0x21a00a9: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a00ae: mov    rdi,rax
-    0x21a00b1: mov    rsi,QWORD PTR [rsp+0x8]
-    0x21a00b6: call   1fac980 <GameCore::TPlotCoord2<int>::operator!=(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x21a00bb: test   al,al
-    0x21a00bd: je     21a0116
-    0x21a00bf: mov    rdi,r14
-    0x21a00c2: call   1e9ef10 <GameCore::Unit::IInstance::GetPlot() const@plt>
-    0x21a00c7: mov    rdi,rax
-    0x21a00ca: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x21a00cf: cmp    eax,0xffffffff
-    0x21a00d2: je     21a00e6
-    0x21a00d4: mov    eax,DWORD PTR [r15]
-    0x21a00d7: mov    rcx,QWORD PTR [rip+0x19668ca]        # 3b069a8 <GameCore::AI::TARGET_ENEMY_IMPROVEMENT-0xf9f20>
-    0x21a00de: cmp    eax,DWORD PTR [rcx]
-    0x21a00e0: je     21a02a0
-    0x21a00e6: mov    rdi,r14
-    0x21a00e9: call   1e9ef10 <GameCore::Unit::IInstance::GetPlot() const@plt>
-    0x21a00ee: mov    rcx,QWORD PTR [rax]
-    0x21a00f1: mov    rdi,rax
-    0x21a00f4: call   QWORD PTR [rcx+0x38]
-    0x21a00f7: mov    rdi,rax
-    0x21a00fa: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x21a00ff: cmp    eax,0xffffffff
-    0x21a0102: je     21a0116
-    0x21a0104: mov    eax,DWORD PTR [r15]
-    0x21a0107: mov    rcx,QWORD PTR [rip+0x196ac5a]        # 3b0ad68 <GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT-0xf5b38>
-    0x21a010e: cmp    eax,DWORD PTR [rcx]
-    0x21a0110: je     21a02a0
-    0x21a0116: mov    rdi,r14
-    0x21a0119: call   1f16830 <GameCore::Unit::Instance::CanMove() const@plt>
-    0x21a011e: test   al,al
-    0x21a0120: je     21a0280
-    0x21a0126: mov    QWORD PTR [rsp+0x18],r15
-    0x21a012b: mov    rdi,r14
-    0x21a012e: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x21a0133: mov    QWORD PTR [rsp+0x70],0x0
-    0x21a013c: xor    edx,edx
-    0x21a013e: xor    ecx,ecx
-    0x21a0140: mov    r8d,0x7fffffff
-    0x21a0146: mov    rdi,rax
-    0x21a0149: mov    rsi,QWORD PTR [rsp+0x8]
-    0x21a014e: lea    rbp,[rsp+0x50]
-    0x21a0153: mov    r9,rbp
-    0x21a0156: call   1e26660 <GameCore::Unit::Placement::IsValidLocation(GameCore::Formation::Instance const*, GameCore::PlotCoord const&, unsigned int, GameCore::PlotCoord*, int, std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>)@plt>
-    0x21a015b: mov    r15d,eax
-    0x21a015e: mov    rdi,rbp
-    0x21a0161: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
-    0x21a0166: test   r15d,r15d
-    0x21a0169: mov    r15,QWORD PTR [rsp+0x18]
-    0x21a016e: je     21a0280
-    0x21a0174: mov    rdi,r14
-    0x21a0177: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a017c: mov    rdi,rax
-    0x21a017f: mov    rsi,QWORD PTR [rsp+0x8]
-    0x21a0184: call   1fac980 <GameCore::TPlotCoord2<int>::operator!=(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x21a0189: test   al,al
-    0x21a018b: je     21a01c4
-    0x21a018d: mov    rdi,rbx
-    0x21a0190: call   1f1d730 <GameCore::AI::TacticalUnit::GetID() const@plt>
-    0x21a0195: mov    r15d,eax
-    0x21a0198: lea    rbp,[rsp+0x48]
-    0x21a019d: mov    rdi,rbp
-    0x21a01a0: mov    rsi,QWORD PTR [rsp+0x8]
-    0x21a01a5: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x21a01aa: mov    ecx,0x1
-    0x21a01af: mov    rdi,QWORD PTR [rsp+0x20]
-    0x21a01b4: mov    esi,r15d
-    0x21a01b7: mov    r15,QWORD PTR [rsp+0x18]
-    0x21a01bc: mov    rdx,rbp
-    0x21a01bf: call   1e9c180 <GameCore::AI::Tactical::ExecuteMoveToPlot(unsigned int, GameCore::PlotCoord, bool)@plt>
-    0x21a01c4: mov    rdi,r14
-    0x21a01c7: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a01cc: mov    rdi,rax
-    0x21a01cf: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x21a01d4: test   al,al
-    0x21a01d6: je     21a025f
-    0x21a01dc: mov    rdi,r14
-    0x21a01df: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x21a01e4: test   al,al
-    0x21a01e6: jne    21a025f
-    0x21a01e8: call   1fb5340 <GameCore::Unit::Operations::Manager::Edit()@plt>
-    0x21a01ed: mov    r15,rax
-    0x21a01f0: mov    rax,QWORD PTR [r15]
-    0x21a01f3: mov    rax,QWORD PTR [rax+0x68]
-    0x21a01f7: mov    QWORD PTR [rsp+0x10],rax
-    0x21a01fc: lea    rbp,[rsp+0x28]
-    0x21a0201: mov    rdi,rbp
-    0x21a0204: call   1eae9c0 <GameCore::Unit::Operations::Pillage::MakeRequest()@plt>
-    0x21a0209: xor    ecx,ecx
-    0x21a020b: mov    rdi,r15
-    0x21a020e: mov    rsi,r14
-    0x21a0211: mov    rdx,rbp
-    0x21a0214: call   QWORD PTR [rsp+0x10]
-    0x21a0218: mov    rdi,rbp
-    0x21a021b: call   1e11be0 <GameCore::Unit::Operations::Operation::~Operation()@plt>
-    0x21a0220: call   1fb5340 <GameCore::Unit::Operations::Manager::Edit()@plt>
-    0x21a0225: mov    r15,rax
-    0x21a0228: mov    rax,QWORD PTR [r15]
-    0x21a022b: mov    rax,QWORD PTR [rax+0x68]
-    0x21a022f: mov    QWORD PTR [rsp+0x10],rax
-    0x21a0234: lea    rdi,[rsp+0x28]
-    0x21a0239: call   1e0b5b0 <GameCore::Unit::Operations::SkipTurn::MakeRequest()@plt>
-    0x21a023e: xor    ecx,ecx
-    0x21a0240: mov    rdi,r15
-    0x21a0243: lea    rbp,[rsp+0x28]
-    0x21a0248: mov    rsi,r14
-    0x21a024b: mov    rdx,rbp
-    0x21a024e: call   QWORD PTR [rsp+0x10]
-    0x21a0252: mov    rdi,rbp
-    0x21a0255: call   1e11be0 <GameCore::Unit::Operations::Operation::~Operation()@plt>
-    0x21a025a: mov    r15,QWORD PTR [rsp+0x18]
-    0x21a025f: mov    rdi,r14
-    0x21a0262: call   1e42f80 <GameCore::Unit::IInstance::GetID() const@plt>
-    0x21a0267: mov    rdi,QWORD PTR [rsp+0x20]
-    0x21a026c: mov    esi,eax
-    0x21a026e: call   1faca40 <GameCore::AI::Tactical::RemoveUnitFromTurnList(unsigned int)@plt>
-    0x21a0273: mov    esi,0x1
-    0x21a0278: mov    rdi,r14
-    0x21a027b: call   1f0b140 <GameCore::Unit::Instance::SetProcessedTurn(bool)@plt>
-    0x21a0280: mov    rdi,r14
-    0x21a0283: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a0288: mov    rdi,rax
-    0x21a028b: mov    rsi,QWORD PTR [rsp+0x8]
-    0x21a0290: call   1f71b90 <GameCore::TPlotCoord2<int>::operator==(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x21a0295: test   al,al
-    0x21a0297: jne    21a02b5
-    0x21a0299: nop    DWORD PTR [rax+0x0]
-    0x21a02a0: add    rbx,0x30
-    0x21a02a4: mov    rdi,r13
-    0x21a02a7: call   1f3f0a0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21a02ac: cmp    rbx,rax
-    0x21a02af: jne    21a0050
-    0x21a02b5: add    rsp,0x88
-    0x21a02bc: pop    rbx
-    0x21a02bd: pop    r12
-    0x21a02bf: pop    r13
-    0x21a02c1: pop    r14
-    0x21a02c3: pop    r15
-    0x21a02c5: pop    rbp
-    0x21a02c6: ret
-    0x21a02c7: jmp    21a02c9
-    0x21a02c9: mov    rbx,rax
-    0x21a02cc: lea    rdi,[rsp+0x28]
-    0x21a02d1: call   1e11be0 <GameCore::Unit::Operations::Operation::~Operation()@plt>
-    0x21a02d6: mov    rdi,rbx
-    0x21a02d9: call   1f76d40 <_Unwind_Resume@plt>
-    0x21a02de: mov    rbx,rax
-    0x21a02e1: lea    rdi,[rsp+0x50]
-    0x21a02e6: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
-    0x21a02eb: mov    rdi,rbx
-    0x21a02ee: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x219fff0);
+    auto& game = *m_pPlayer->game;
+    const auto& targets = m_pPlayer->GetTargets();
+    for (const auto& candidate : m_UnitsForMove) {
+        auto* unit = m_pPlayer->EditUnits()->FindByID(candidate.GetID());
+        if (!unit || unit->operations.IsDelayedDeath() || unit->health.IsDead() || !unit->GetLocation().IsValid())
+            continue;
+        if (unit->GetLocation() != target.Location) {
+            const auto current = game.map_instance->View(unit->GetPlot(*game.map)->index);
+            if (current.tile().GetImprovementType() != -1 && target.TargetType == targets.resolve("TARGET_ENEMY_IMPROVEMENT"))
+                continue;
+            if (current.GetDistrictType() != -1 && target.TargetType == targets.resolve("TARGET_ENEMY_PASSIVE_DISTRICT"))
+                continue;
+        }
+        auto& orders = game.commands->worlds.formation->operations(*unit);
+        if (canMoveForRaid(orders, target.Location)) {
+            if (unit->GetLocation() != target.Location) ExecuteMoveToPlot(candidate.GetID(), target.Location, true);
+            if (unit->GetLocation().IsValid() && !unit->operations.IsDelayedDeath()) {
+                orders.Add(Unit::Operations::Pillage::MakeRequest(orders.context));
+                orders.Add(Unit::Operations::SkipTurn::MakeRequest(orders.context));
+            }
+            RemoveUnitFromTurnList(unit->GetID());
+            m_pPlayer->roster->manager.SetProcessedTurn(unit->GetID(), true);
+        }
+        if (unit->GetLocation() == target.Location) break;
+    }
 }
 
-// XP2 pending 0x21a0300
+// Linux XP2 RVA 0x21a0300
 void Tactical::ExecutePlunder(const GameCore::AI::AiTarget & target) {
-    /* XP2 assembly
-    0x21a0300: push   rbp
-    0x21a0301: push   r15
-    0x21a0303: push   r14
-    0x21a0305: push   r13
-    0x21a0307: push   r12
-    0x21a0309: push   rbx
-    0x21a030a: sub    rsp,0x78
-    0x21a030e: mov    r15,rsi
-    0x21a0311: mov    rbx,rdi
-    0x21a0314: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21a0319: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21a0320: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21a0325: mov    r12,rax
-    0x21a0328: mov    QWORD PTR [rsp+0x10],rbx
-    0x21a032d: lea    r13,[rbx+0x198]
-    0x21a0334: mov    rdi,r13
-    0x21a0337: call   1f0fe40 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21a033c: mov    rbx,rax
-    0x21a033f: mov    rdi,r13
-    0x21a0342: call   1f3f0a0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21a0347: cmp    rbx,rax
-    0x21a034a: je     21a0555
-    0x21a0350: add    r15,0x4
-    0x21a0354: lea    r14,[rsp+0x40]
-    0x21a0359: mov    QWORD PTR [rsp+0x8],r15
-    0x21a035e: xchg   ax,ax
-    0x21a0360: mov    rdi,rbx
-    0x21a0363: call   1f1d730 <GameCore::AI::TacticalUnit::GetID() const@plt>
-    0x21a0368: mov    rdi,r12
-    0x21a036b: mov    esi,eax
-    0x21a036d: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x21a0372: mov    rbp,rax
-    0x21a0375: test   rbp,rbp
-    0x21a0378: je     21a0540
-    0x21a037e: mov    rdi,rbp
-    0x21a0381: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x21a0386: test   al,al
-    0x21a0388: jne    21a0540
-    0x21a038e: mov    rdi,rbp
-    0x21a0391: call   1f7c490 <GameCore::Unit::Instance::IsDead() const@plt>
-    0x21a0396: test   al,al
-    0x21a0398: jne    21a0540
-    0x21a039e: mov    rdi,rbp
-    0x21a03a1: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a03a6: mov    rdi,rax
-    0x21a03a9: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x21a03ae: test   al,al
-    0x21a03b0: je     21a0540
-    0x21a03b6: mov    rdi,rbp
-    0x21a03b9: call   1f16830 <GameCore::Unit::Instance::CanMove() const@plt>
-    0x21a03be: test   al,al
-    0x21a03c0: je     21a0528
-    0x21a03c6: mov    rdi,rbp
-    0x21a03c9: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x21a03ce: mov    QWORD PTR [rsp+0x60],0x0
-    0x21a03d7: xor    edx,edx
-    0x21a03d9: xor    ecx,ecx
-    0x21a03db: mov    r8d,0x7fffffff
-    0x21a03e1: mov    rdi,rax
-    0x21a03e4: mov    rsi,r15
-    0x21a03e7: mov    r9,r14
-    0x21a03ea: call   1e26660 <GameCore::Unit::Placement::IsValidLocation(GameCore::Formation::Instance const*, GameCore::PlotCoord const&, unsigned int, GameCore::PlotCoord*, int, std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>)@plt>
-    0x21a03ef: mov    r15,r14
-    0x21a03f2: mov    r14d,eax
-    0x21a03f5: mov    rdi,r15
-    0x21a03f8: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
-    0x21a03fd: test   r14d,r14d
-    0x21a0400: mov    r14,r15
-    0x21a0403: mov    r15,QWORD PTR [rsp+0x8]
-    0x21a0408: je     21a0528
-    0x21a040e: mov    rdi,rbp
-    0x21a0411: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a0416: mov    rdi,rax
-    0x21a0419: mov    rsi,r15
-    0x21a041c: call   1fac980 <GameCore::TPlotCoord2<int>::operator!=(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x21a0421: test   al,al
-    0x21a0423: je     21a045f
-    0x21a0425: mov    rdi,rbx
-    0x21a0428: call   1f1d730 <GameCore::AI::TacticalUnit::GetID() const@plt>
-    0x21a042d: mov    r15,r14
-    0x21a0430: mov    r14d,eax
-    0x21a0433: lea    rax,[rsp+0x18]
-    0x21a0438: mov    rdi,rax
-    0x21a043b: mov    rsi,QWORD PTR [rsp+0x8]
-    0x21a0440: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x21a0445: mov    ecx,0x1
-    0x21a044a: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21a044f: mov    esi,r14d
-    0x21a0452: mov    r14,r15
-    0x21a0455: lea    rdx,[rsp+0x18]
-    0x21a045a: call   1e9c180 <GameCore::AI::Tactical::ExecuteMoveToPlot(unsigned int, GameCore::PlotCoord, bool)@plt>
-    0x21a045f: mov    rdi,rbp
-    0x21a0462: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a0467: mov    rdi,rax
-    0x21a046a: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x21a046f: test   al,al
-    0x21a0471: je     21a0502
-    0x21a0477: mov    rdi,rbp
-    0x21a047a: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x21a047f: test   al,al
-    0x21a0481: jne    21a0502
-    0x21a0483: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x21a0488: mov    r14,rax
-    0x21a048b: mov    rax,QWORD PTR [r14]
-    0x21a048e: mov    rax,QWORD PTR [rax+0x50]
-    0x21a0492: mov    QWORD PTR [rsp],rax
-    0x21a0496: lea    r15,[rsp+0x20]
-    0x21a049b: mov    rdi,r15
-    0x21a049e: call   1e1c280 <GameCore::Unit::Commands::PlunderTradeRoute::MakeRequest()@plt>
-    0x21a04a3: xor    ecx,ecx
-    0x21a04a5: xor    r8d,r8d
-    0x21a04a8: mov    rdi,r14
-    0x21a04ab: mov    rsi,rbp
-    0x21a04ae: mov    rdx,r15
-    0x21a04b1: call   QWORD PTR [rsp]
-    0x21a04b4: mov    r14d,eax
-    0x21a04b7: mov    rdi,r15
-    0x21a04ba: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x21a04bf: test   r14b,r14b
-    0x21a04c2: lea    r14,[rsp+0x40]
-    0x21a04c7: je     21a0502
-    0x21a04c9: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x21a04ce: mov    r14,rax
-    0x21a04d1: mov    rax,QWORD PTR [r14]
-    0x21a04d4: mov    rax,QWORD PTR [rax+0x60]
-    0x21a04d8: mov    QWORD PTR [rsp],rax
-    0x21a04dc: lea    r15,[rsp+0x20]
-    0x21a04e1: mov    rdi,r15
-    0x21a04e4: call   1e1c280 <GameCore::Unit::Commands::PlunderTradeRoute::MakeRequest()@plt>
-    0x21a04e9: mov    rdi,r14
-    0x21a04ec: mov    rsi,rbp
-    0x21a04ef: mov    rdx,r15
-    0x21a04f2: call   QWORD PTR [rsp]
-    0x21a04f5: mov    rdi,r15
-    0x21a04f8: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x21a04fd: lea    r14,[rsp+0x40]
-    0x21a0502: mov    rdi,rbp
-    0x21a0505: call   1e42f80 <GameCore::Unit::IInstance::GetID() const@plt>
-    0x21a050a: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21a050f: mov    esi,eax
-    0x21a0511: call   1faca40 <GameCore::AI::Tactical::RemoveUnitFromTurnList(unsigned int)@plt>
-    0x21a0516: mov    esi,0x1
-    0x21a051b: mov    rdi,rbp
-    0x21a051e: call   1f0b140 <GameCore::Unit::Instance::SetProcessedTurn(bool)@plt>
-    0x21a0523: mov    r15,QWORD PTR [rsp+0x8]
-    0x21a0528: mov    rdi,rbp
-    0x21a052b: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21a0530: mov    rdi,rax
-    0x21a0533: mov    rsi,r15
-    0x21a0536: call   1f71b90 <GameCore::TPlotCoord2<int>::operator==(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x21a053b: test   al,al
-    0x21a053d: jne    21a0555
-    0x21a053f: nop
-    0x21a0540: add    rbx,0x30
-    0x21a0544: mov    rdi,r13
-    0x21a0547: call   1f3f0a0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21a054c: cmp    rbx,rax
-    0x21a054f: jne    21a0360
-    0x21a0555: add    rsp,0x78
-    0x21a0559: pop    rbx
-    0x21a055a: pop    r12
-    0x21a055c: pop    r13
-    0x21a055e: pop    r14
-    0x21a0560: pop    r15
-    0x21a0562: pop    rbp
-    0x21a0563: ret
-    0x21a0564: jmp    21a0566
-    0x21a0566: mov    rbx,rax
-    0x21a0569: lea    rdi,[rsp+0x20]
-    0x21a056e: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x21a0573: mov    rdi,rbx
-    0x21a0576: call   1f76d40 <_Unwind_Resume@plt>
-    0x21a057b: mov    rbx,rax
-    0x21a057e: lea    rdi,[rsp+0x40]
-    0x21a0583: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
-    0x21a0588: mov    rdi,rbx
-    0x21a058b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21a0300);
+    auto& game = *m_pPlayer->game;
+    for (const auto& candidate : m_UnitsForMove) {
+        auto* unit = m_pPlayer->EditUnits()->FindByID(candidate.GetID());
+        if (!unit || unit->operations.IsDelayedDeath() || unit->health.IsDead() || !unit->GetLocation().IsValid())
+            continue;
+        auto& commands = *game.commands;
+        auto& orders = commands.worlds.formation->operations(*unit);
+        if (canMoveForRaid(orders, target.Location)) {
+            if (unit->GetLocation() != target.Location) ExecuteMoveToPlot(candidate.GetID(), target.Location, true);
+            if (unit->GetLocation().IsValid() && !unit->operations.IsDelayedDeath()) {
+                Simulation::UnitCommands::Actor actor{orders, *unit, nullptr, &game.processor};
+                if (commands.CanStart(actor, Unit::Commands::PlunderTradeRoute::MakeRequest(commands), false, nullptr))
+                    commands.Start(actor, Unit::Commands::PlunderTradeRoute::MakeRequest(commands));
+            }
+            RemoveUnitFromTurnList(unit->GetID());
+            m_pPlayer->roster->manager.SetProcessedTurn(unit->GetID(), true);
+        }
+        if (unit->GetLocation() == target.Location) break;
+    }
 }
 
 // Linux XP2 RVA 0x21a0590
