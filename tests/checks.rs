@@ -75,6 +75,7 @@ cpp_checks!(game_effects_interfaces_objects);
 cpp_checks!(game_effects_registry);
 cpp_checks!(game_effects_type_info);
 cpp_checks!(game_effects_objects_congress);
+cpp_checks!(game_effects_allocator);
 cpp_checks!(game_effects_external_types);
 cpp_checks!(game_effects_objects_game);
 cpp_checks!(game_effects_objects_alliance);
@@ -283,6 +284,12 @@ cpp_checks!(trade_effects);
 cpp_checks!(trade_paths);
 cpp_checks!(trade_requirements);
 cpp_checks!(trade_operations);
+
+#[test]
+#[ignore = "Requires the pinned Linux XP2 image and offline objdump listings"]
+fn allocator_assembly() {
+    run(Command::new("python3").arg("tools/allocator_assembly.py"));
+}
 
 #[test]
 #[ignore = "Requires the original Linux host, GameCore and matching local fixture catalogs"]
