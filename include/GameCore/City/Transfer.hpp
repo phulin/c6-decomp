@@ -161,11 +161,13 @@ private:
     FAutoVariable<::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerThreats; // 0x6080
     FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerMajorThreats; // 0x60a8
     FAutoVariable<::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerTrusts; // 0x60d0
+    FAutoVariable<::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_requestedItems; // 0x60f8
     FAutoVariable<PlayerTypes, Diplomatic> m_bestPotentialFriend = [] {
         FAutoVariable<PlayerTypes, Diplomatic> value;
         value.m_value = PlayerTypes{-1};
         return value;
     }(); // 0x6188
+    bool m_tradeWithHuman = false; // 0x61e8
 public:
     const GameCore::Player::Diplomacy* relations = nullptr;
     std::array<bool, 64> permanent{}, occupying{};
@@ -275,11 +277,10 @@ public:
     GameCore::AI::DiplomaticThreat GetOpponentThreatRatingOfMe(GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x2063660
     GameCore::AI::DiplomaticTrust GetOpponentTrustRatingOfMe(GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x2063730
     bool IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const;
     // XP2 declaration 0x20637c0
     void ClearExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype);
-    std::vector<GameCore::AI::TradeItem> excluded_items{};
+    ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> excluded_items{};
     void SetExcludedItem(Simulation::CityTransfer::Int other, Simulation::CityTransfer::Hash type, Simulation::CityTransfer::Hash subtype);
     // XP2 declaration 0x2063960
     GameCore::AI::CityDisposition DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const;
@@ -306,8 +307,7 @@ public:
     // XP2 declaration 0x2065630
     GameCore::Diplomacy::Deal::ItemArray GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const;
     // XP2 declaration 0x2065eb0
-    // DWARF: bool CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1, 0> > & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const;
-    bool CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, std::vector<GameCore::AI::TradeItem> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const;
+    bool CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const;
     // XP2 declaration 0x2067ec0
     bool TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly);
     // XP2 declaration 0x2067fd0
@@ -335,13 +335,10 @@ public:
     int GetDiplomaticScore(GameCore::PlayerTypes player) const;
     GameCore::FixedPoint GetThreatValue(GameCore::PlayerTypes opponent) const;
     int GetNumMajorsMet() const;
-    // XP2 declaration 0x208ea70
     void SetTradeWithHuman(bool trade);
     // XP2 declaration 0x208eb70
     GameCore::AI::DiplomaticPreference GetAllianceDesirability(GameCore::AllianceTypes alliance) const;
-    // XP2 declaration 0x208ebe0
     bool GetTradeWithHuman() const;
-    // XP2 declaration 0x208ec00
     void ClearRequestedItems();
     // XP2 declaration 0x208ec30
     // DWARF: const Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> > & GetInfluenceModifiers() const;

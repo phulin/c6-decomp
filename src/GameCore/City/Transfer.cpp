@@ -8207,56 +8207,12 @@ GameCore::AI::DiplomaticTrust Diplomatic::GetOpponentTrustRatingOfMe(GameCore::P
     ::xp2::unimplemented(0x2063660);
 }
 
-// XP2 pending 0x2063730
+// Linux XP2 RVA 0x2063730
 bool Diplomatic::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const {
-    /* XP2 assembly
-    0x2063730: push   rbp
-    0x2063731: push   r15
-    0x2063733: push   r14
-    0x2063735: push   r12
-    0x2063737: push   rbx
-    0x2063738: sub    rsp,0x10
-    0x206373c: mov    r12d,ecx
-    0x206373f: mov    ebp,edx
-    0x2063741: mov    r15d,esi
-    0x2063744: mov    r14,rdi
-    0x2063747: add    r14,0x6130
-    0x206374e: mov    rdi,r14
-    0x2063751: call   1f89b60 <Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2063756: mov    rbx,rax
-    0x2063759: mov    rdi,r14
-    0x206375c: call   1e6f560 <Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2063761: mov    ecx,r15d
-    0x2063764: shl    rbp,0x20
-    0x2063768: or     rbp,rcx
-    0x206376b: mov    QWORD PTR [rsp],rbp
-    0x206376f: mov    r15,rax
-    0x2063772: mov    DWORD PTR [rsp+0x8],r12d
-    0x2063777: cmp    rbx,r15
-    0x206377a: je     2063798
-    0x206377c: mov    r12,rsp
-    0x206377f: nop
-    0x2063780: mov    rdi,r12
-    0x2063783: mov    rsi,rbx
-    0x2063786: call   2069900 <GameCore::AI::Diplomatic::IsItemExcluded(GameCore::PlayerTypes, unsigned int, unsigned int) const::$_3::operator()(GameCore::AI::TradeItem const&) const>
-    0x206378b: test   al,al
-    0x206378d: jne    2063798
-    0x206378f: add    rbx,0x14
-    0x2063793: cmp    r15,rbx
-    0x2063796: jne    2063780
-    0x2063798: mov    rdi,r14
-    0x206379b: call   1e6f560 <Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x20637a0: cmp    rbx,rax
-    0x20637a3: setne  al
-    0x20637a6: add    rsp,0x10
-    0x20637aa: pop    rbx
-    0x20637ab: pop    r12
-    0x20637ad: pop    r14
-    0x20637af: pop    r15
-    0x20637b1: pop    rbp
-    0x20637b2: ret
-    */
-    ::xp2::unimplemented(0x2063730);
+    for (const auto& item : excluded_items)
+        if (item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype)
+            return true;
+    return false;
 }
 
 // XP2 pending 0x20637c0
@@ -10757,7 +10713,7 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
 }
 
 // XP2 pending 0x2065eb0
-bool Diplomatic::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, std::vector<GameCore::AI::TradeItem> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
+bool Diplomatic::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
     /* XP2 assembly
     0x2065eb0: push   rbp
     0x2065eb1: push   r15
@@ -14093,13 +14049,9 @@ int Diplomatic::GetNumMajorsMet() const {
     return m_numMajorsMet.m_value;
 }
 
-// XP2 pending 0x208ea70
+// Linux XP2 RVA 0x208ea70
 void Diplomatic::SetTradeWithHuman(bool trade) {
-    /* XP2 assembly
-    0x208ea70: mov    BYTE PTR [rdi+0x61e8],sil
-    0x208ea77: ret
-    */
-    ::xp2::unimplemented(0x208ea70);
+    m_tradeWithHuman = trade;
 }
 
 // XP2 pending 0x208eb70
@@ -14120,26 +14072,14 @@ GameCore::AI::DiplomaticPreference Diplomatic::GetAllianceDesirability(GameCore:
     ::xp2::unimplemented(0x208eb70);
 }
 
-// XP2 pending 0x208ebe0
+// Linux XP2 RVA 0x208ebe0
 bool Diplomatic::GetTradeWithHuman() const {
-    /* XP2 assembly
-    0x208ebe0: mov    al,BYTE PTR [rdi+0x61e8]
-    0x208ebe6: ret
-    */
-    ::xp2::unimplemented(0x208ebe0);
+    return m_tradeWithHuman;
 }
 
-// XP2 pending 0x208ec00
+// Linux XP2 RVA 0x208ec00
 void Diplomatic::ClearRequestedItems() {
-    /* XP2 assembly
-    0x208ec00: push   rax
-    0x208ec01: add    rdi,0x60f8
-    0x208ec08: call   1e990a0 <FAutoVariable<Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x208ec0d: mov    rdi,rax
-    0x208ec10: pop    rax
-    0x208ec11: jmp    1e2ec30 <Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    ::xp2::unimplemented(0x208ec00);
+    m_requestedItems.edit().clear();
 }
 
 // XP2 pending 0x208ec30
