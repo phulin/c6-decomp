@@ -1,69 +1,50 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "c6/skip_turn/skip_turn.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+
+namespace c6::builder { struct Preview; }
 
 namespace GameCore::Unit::Operations {
 
-class BuildImprovement : public GameCore::Unit::Operations::BaseHandler {
-public:
-    class ClassParameters;
-    // XP2 declaration 0x2d970e0
-    static void Register();
-    // XP2 declaration 0x2d97110
-    static GameCore::Unit::Operations::BuildImprovement * Create();
-    // XP2 declaration 0x2d97150
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2d972c0
-    static void Construct();
-    // XP2 declaration 0x2d972f0
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
-    // XP2 declaration 0x2d97f80
-    static GameCore::ImprovementTypes GetBestValidImprovement(const GameCore::Map::Plot::Instance * pkPlot, const GameCore::Unit::Instance * pkUnit, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2d980d0
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
-    // XP2 declaration 0x2d98520
-    static GameCore::ImprovementTypes GetRequestImprovementType(const GameCore::Unit::Operations::Request & kOperationRequest);
-protected:
-    // XP2 declaration 0x2d98540
-    virtual void SetAsRequestImprovementType(GameCore::Unit::Operations::Request * pkOperationRequest, GameCore::ImprovementTypes improvement) const;
-public:
-    // XP2 declaration 0x2d985d0
-    static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
-    // XP2 declaration 0x2d98690
-    virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
-    ~BuildImprovement() override;
-    // XP2 declaration 0x2d98940
-    // DWARF: virtual GameCore::Unit::Operations::BuildImprovement::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual xp2::Type<"GameCore::Unit::Operations::BuildImprovement::ClassParameters"> * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x2d98950
-    // DWARF: virtual const GameCore::Unit::Operations::BuildImprovement::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const xp2::Type<"GameCore::Unit::Operations::BuildImprovement::ClassParameters"> * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-};
+class BuildImprovement final : public BaseHandler {
+    using Id = std::int32_t;
+    using World = c6::builder::World;
+    using Parameters = c6::skip_turn::Parameters;
+    World& world;
 
-class BuildImprovement::ClassParameters : public GameCore::SharedParameters::Instance {
 public:
-    // XP2 declaration 0x2d97180
-    virtual bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2d971c0
-    virtual bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2d97200
-    // DWARF: virtual bool Read(const Data::TypedVariantMap & kParameters);
-    virtual bool Read(const ::Data::TypedVariantMap & kParameters);
-    // XP2 declaration 0x2d97240
-    // DWARF: virtual bool Write(Data::TypedVariantMap & kParameters) const;
-    virtual bool Write(::Data::TypedVariantMap & kParameters) const;
-    // XP2 declaration 0x2d97260
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x2d98870
-    ClassParameters();
-    // XP2 declaration 0x2d98900
-    virtual ~ClassParameters();
-private:
-    GameCore::ImprovementTypes eImprovementType;  // 0xc
+    struct ClassParameters final : Parameters {
+        c6::unit_operations::Improvements definitions;
+        explicit ClassParameters(const World&);
+        ~ClassParameters() override;
+        bool Read(const c6::unit_operations::Arguments&) override;
+        bool Write(::Data::TypedVariantMap&) const;
+        void WriteStream(std::ostream&) const override;
+        void ReadStream(std::istream&) override;
+        std::string toString() const;
+    };
+
+    explicit BuildImprovement(World&);
+    ~BuildImprovement() override;
+    static bool Register(c6::unit_operations::Registry&, World&);
+    static std::unique_ptr<BuildImprovement> Create(World&);
+    static Id GetOperationType(const c6::skip_turn::Context&);
+    static Types::TypeHash GetOperationHash();
+    static Id GetRequestImprovementType(const c6::skip_turn::Request&);
+    void SetAsRequestImprovementType(c6::skip_turn::Request*, Id) const;
+    static bool MakeRequest(const c6::skip_turn::Context&, Id, c6::skip_turn::Request&);
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    static ClassParameters* EditParameters(Parameters*);
+    static const ClassParameters* GetParameters(const Parameters*);
+    Id GetBestValidImprovement(const c6::Map::Plot*, const c6::initialization::StartingUnit&, Id) const;
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool) const override;
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool, c6::builder::Preview*) const;
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool, c6::unit_operations::Results*) const override;
+    void Start(c6::skip_turn::Manager&, const Node&, c6::skip_turn::StartData&) const override;
 };
 
 } // namespace GameCore::Unit::Operations

@@ -1,3 +1,7 @@
+#include "GameCore/Unit/Operations/BuildDistrict.hpp"
+#include "GameCore/Unit/Operations/BuildImprovement.hpp"
+#include "GameCore/Unit/Operations/functions.hpp"
+#include <sstream>
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/weather/weather.hpp"
 #include "c6/player_effects/player_grants.hpp"
@@ -199,6 +203,200 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
 };
+
+void base_improvement() {
+    using Base = GameCore::Unit::Operations::BuildImprovement;
+    namespace uo = unit_operations;
+    Fixture f;
+    auto manager = f.manager();
+    const Hash hash = f.handler.hash;
+    const Hash key = f.defs.improvements[plantation].hash;
+    f.w.definitions[plantation].SetImprovementType("IMPROVEMENT_PLANTATION");
+    uo::Definitions rows{{{ops::skip_hash}, {hash}}};
+    uo::Registry registry(rows);
+    registry.Bind(f.context);
+    ops::Request req;
+    req.flags = 27;
+    check(!Base::MakeRequest(f.context, farm, req) && req.flags == 27 &&
+          Base::GetOperationType(f.context) == -1 && Base::GetRequestImprovementType(req) == -1,
+          "base request requires a registered improvement handler");
+    check(Base::Register(registry, f.w), "register base improvement");
+    registry.Bind(f.context);
+    const auto* base = dynamic_cast<const Base*>(registry.GetHandlerFromHash(hash));
+    check(base && Base::GetOperationType(f.context) == 1 &&
+          GameCore::Unit::Operations::GetImprovementReference(f.w, Id(key)) == plantation &&
+          GameCore::Unit::Operations::GetImprovementReference(f.w, -1) == -1,
+          "base improvement hash lookup");
+    base->SetAsRequestImprovementType(nullptr, mine);
+    base->SetAsRequestImprovementType(&req, farm);
+    const auto shared = req;
+    base->SetAsRequestImprovementType(&req, mine);
+    check(Base::GetRequestImprovementType(shared) == mine && Base::MakeRequest(f.context, Id(key), req) &&
+          req.parameters != shared.parameters && req.flags == 27 && req.runtime_id == 1 &&
+          Base::GetRequestImprovementType(req) == Id(key), "base setter shares and factory replaces");
+    check(registry.MakeRequest(hash, {{uo::key::modifiers, UINT32_MAX}, {uo::key::improvement, key}}, req),
+          "base improvement typed request");
+    auto* params = Base::EditParameters(req.parameters.get());
+    ::Data::TypedVariantMap args;
+    check(params == Base::GetParameters(req.parameters.get()) && params->improvement == plantation &&
+          params->Write(args) && args.at(uo::key::improvement).AsUnsigned() == plantation &&
+          params->toString() == "improvement type: 1 (IMPROVEMENT_PLANTATION), uiModifiers: 4294967295",
+          "improvement arguments and raw views");
+    std::stringstream buffer;
+    uo::Codec::WriteRequest(buffer, req);
+    check(params->Read({}) && params->improvement == -1, "absent improvement clears prior value");
+    uo::Codec{registry}.ReadRequest(buffer, req);
+    check(req.parameters->improvement == plantation && req.parameters->modifiers == -1,
+          "base improvement request stream restores modifiers and index");
+    auto& row = f.w.definitions[plantation];
+    row.adjacent_plot = true;
+    Preview preview;
+    check(!base->CanStart(manager, req, f.p.location, false, &preview) && preview.missing_tech == irrigation &&
+          !preview.yields.empty() && manager.CanStart(req, {}, true) &&
+          !f.handler.CanStart(manager, req, f.p.location, true), "base exclusion skips adjacent filter");
+    f.roster().techs.acquired[irrigation] = true;
+    f.w.drought_improvements[3] = {plantation};
+    f.yields.climate.droughts.push_back(py::Drought{3, true, {f.p.index}});
+    uo::Results results;
+    check(manager.CanStart(ops::Operation{1}, {}, false, &results) &&
+          results.arrays.at(0x85339de1) == std::vector<Hash>{plantation, farm} &&
+          results.scalars.at(0xab9bf27c) == plantation && base->GetBestValidImprovement(nullptr, f.unit(), 0) == -1 &&
+          base->GetBestValidImprovement(&f.p, f.unit(), 0) == plantation, "base candidates and best");
+    uo::Results xp_results;
+    check(f.handler.CanStart(manager, {}, f.p.location, false, &xp_results) &&
+          xp_results.arrays.at(0x85339de1) == std::vector<Hash>{farm},
+          "XP2 enumeration excludes adjacent builds");
+    row.adjacent_plot = false;
+    check(manager.CanStart(req) && !f.handler.CanStart(manager, req, f.p.location, false),
+          "drought is checked by XP2 only");
+    f.game.local_observer = 1000;
+    ops::StartData invalid;
+    ops::Request bad;
+    base->SetAsRequestImprovementType(&bad, 88);
+    base->Start(manager, ops::Node{bad}, invalid);
+    check(invalid.remove && !invalid.action && f.events.size() == 1 &&
+          Hash(f.events.front().type) == 0xb6b48d9c && GetBuildCharges(f.unit()) == 3,
+          "invalid improvement still reports observer before removal");
+    ops::StartData data;
+    base->Start(manager, ops::Node{req}, data);
+    check(data.action && data.remove && f.plot.improvement == plantation && GetBuildCharges(f.unit()) == 2 &&
+          !manager.unit.CanMove() && f.reallocations == 1 && f.gameplay.calls == 601,
+          "base placement, citizen reallocation and movement without gameplay draws");
+
+    registry.RegisterXP2({.build = &f.w});
+    registry.Bind(f.context);
+    check(BuildImprovement::GetOperationType(f.context) == 1 && Base::MakeRequest(f.context, plantation, req) &&
+          dynamic_cast<unit_operations::BuildParameters*>(req.parameters.get()) &&
+          BuildImprovement::GetParameters(req.parameters.get())->toString() ==
+              "improvement type: 1 (IMPROVEMENT_PLANTATION), uiModifiers: 0",
+          "base AI request dispatches the XP2 parameter factory and setter");
+}
+
+void district_operation() {
+    using Handler = GameCore::Unit::Operations::BuildDistrict;
+    namespace uo = unit_operations;
+    Fixture f;
+    f.plot.resource = -1;
+    (*f.viewer.revealed)[f.p.index] = 0xffff;
+    auto& city = f.cities.players[0].cities.at(capital);
+    city.identity.location = {18, 8};
+    std::array<ZoningDefinition, 2> rows{};
+    rows[0].internal = true;
+    rows[1] = {.type = "CAMPUS", .hash = 0x71d9cd60, .technology = irrigation, .civic = 0};
+    PlayerDistrictProduction player{rows, {1, 1}};
+    DistrictProduction districts{player, f.yields, {}, f.yields.cities.front().center};
+    wonders::World terrain{f.w};
+    district_placement::World sites{terrain, rows};
+    district_placement::Construction{sites, city}.Bind(districts);
+    city.queue.zoning_plots.assign(2, -1);
+    city.queue.districts_q8.assign(2, 0);
+    city.queue.district_multipliers_q8.assign(2, 256);
+    // The district operation has hash INVALID and is absent from XP2 startup.
+    uo::Definitions definitions{{{0}}};
+    uo::Registry registry(definitions);
+    registry.RegisterXP2();
+    registry.Bind(f.context);
+    check(Handler::GetOperationType(f.context) == -1 && Handler::Register(registry, sites),
+          "district handler requires an explicit slot");
+    registry.Bind(f.context);
+    const auto* h = dynamic_cast<const Handler*>(registry.GetHandler(0));
+    ops::Request req;
+    check(h && Handler::GetOperationType(f.context) == 0 &&
+          registry.MakeRequest(0, {{0x72206d37, rows[1].hash}, {uo::key::modifiers, 17}}, req) &&
+          Handler::GetRequestDistrictType(req.parameters) == 1, "district hash resolves on input");
+    auto* params = Handler::EditParameters(req.parameters.get());
+    check(params == Handler::GetParameters(req.parameters.get()) && params->Read({}) &&
+          params->toString() == "district type: 1 (CAMPUS), uiModifiers: 17",
+          "absent district keeps the previous value");
+    std::stringstream buffer;
+    params->WriteStream(buffer);
+    Handler::SetAsRequestDistrictType(req.parameters, -1);
+    auto manager = f.manager();
+    ops::StartData data;
+    h->Start(manager, ops::Node{req}, data);
+    check(!manager.CanStart(req) && !data.action && !data.remove && f.events.empty(),
+          "invalid district leaves caller and unit untouched");
+    params->ReadStream(buffer);
+    check(Handler::GetRequestDistrictType(req.parameters) == 1 && params->modifiers == 17 &&
+          !manager.CanStart(req, {}, true), "district exclusion still checks technology");
+    f.roster().techs.acquired[irrigation] = true;
+    check(!manager.CanStart(req), "district civic prerequisite");
+    rows[1].civic = -1;
+    f.plot.owner = 1;
+    check(!manager.CanStart(req, {}, true), "district placement requires ownership");
+    f.plot.owner = 0;
+    SetBuildCharges(f.unit(), 0);
+    check(!manager.CanStart(req, {}, true), "district needs build charges");
+    SetBuildCharges(f.unit(), 3);
+    f.unit().great_person_individual = f.unit().great_person_class = 0;
+    check(!manager.CanStart(req), "district rejects great people");
+    f.unit().great_person_individual = f.unit().great_person_class = -1;
+    f.w.SetImprovementType(&f.p, farm, 0, -1, false);
+    check(!manager.CanStart(req), "district cannot displace a permanent improvement");
+    terrain.removable_improvements.insert(farm);
+    check(manager.CanStart(req), "district placement admitted");
+    std::vector<Hash> plot_events;
+    f.w.plot_report = [&](Hash event, PlotCoord plot, Id) {
+        check(plot == f.p.location, "displaced improvement location");
+        plot_events.push_back(event);
+    };
+    f.game.local_observer = 1000;
+    f.game.processor.local_player = 0;
+    f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive = {0};
+    visibility::Manager sight{f.game};
+    f.game.visibility = &sight;
+    sight.Initialize(44, 26, true, false);
+    sight.ChangeVisibilityCount(0, f.p.index, 2); // Improvement and independent sight.
+    h->Start(manager, ops::Node{req}, data);
+    const auto* district = sites.EditDistrictAt(f.p.location);
+    check(data.action && !data.remove && district && district->IsComplete() && district->GetType() == 1 &&
+          !manager.unit.CanMove() && GetBuildCharges(f.unit()) == 2 && f.gameplay.calls == 601,
+          "placed district completed immediately with one charge and no gameplay draws");
+    check(f.events.size() == 6 && Hash(f.events[0].type) == 0xb6b48d9c &&
+          f.events[1] == ops::Event{ops::EventType::started, 0, 1} && f.events[2].subtype == 0xb164c04c &&
+          f.events[3] == ops::Event{ops::EventType(0xc3183902), 0, 100, 0, f.p.location} &&
+          Hash(f.events[4].type) == 0x28d6ebbe && Hash(f.events[5].type) == 0xb2176dc4,
+          "district completion and visibility events precede charge change");
+    check(f.plot.improvement == -1 && plot_events.size() >= 2 &&
+          plot_events[plot_events.size()-2] == 0xf391d7b3 && plot_events.back() == 0xb1a27578,
+          "visible displaced improvement reports use the original type");
+    Fixture lost;
+    lost.plot.owner = 1;
+    SetBuildCharges(lost.unit(), 1);
+    wonders::World other_terrain{lost.w};
+    district_placement::World other_sites{other_terrain, rows};
+    auto other = Handler::Create(other_sites);
+    auto other_manager = lost.manager();
+    ops::Node order;
+    order.parameters = other->MakeParameters();
+    Handler::SetAsRequestDistrictType(order.parameters, 1);
+    ops::StartData failed;
+    other->Start(other_manager, order, failed);
+    check(failed.action && !failed.remove && other_manager.operations.delayed_death &&
+          !other_sites.EditDistrictAt(lost.p.location) && Hash(lost.events.back().type) == 0xc1300ee7 &&
+          lost.gameplay.calls == 601,
+          "lost ownership does not cancel charge consumption or delayed death at start");
+}
 
 void requests() {
     Fixture f;
@@ -1374,6 +1572,8 @@ void effects() {
 
 int main() {
     try {
+        base_improvement();
+        district_operation();
         requests();
         previews();
         business();
@@ -1411,8 +1611,3 @@ int main() {
 // XP2 test 0x2a3d100 Builder::RestoreVisualState
 
 // XP2 test 0x2b1cf00 Improvements::~Improvements
-
-// XP2 test 0x2dc2090 BuildImprovement::GetOperationType
-// XP2 test 0x2dc21a0 ClassParameters::toString
-// XP2 test 0x2dc3960 ClassParameters::ClassParameters
-// XP2 test 0x2dc39f0 ClassParameters::~ClassParameters

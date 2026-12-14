@@ -1,60 +1,44 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 #include "c6/skip_turn/skip_turn.hpp"
+
+namespace c6::district_placement { struct World; }
 
 namespace GameCore::Unit::Operations {
 
-class BuildDistrict : public GameCore::Unit::Operations::BaseHandler {
-public:
-    class ClassParameters;
-    // XP2 declaration 0x2d968a0
-    static void Register();
-    // XP2 declaration 0x2d968d0
-    static GameCore::Unit::Operations::BuildDistrict * Create();
-    // XP2 declaration 0x2d96910
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2d96a50
-    static void Construct();
-    // XP2 declaration 0x2d96a70
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
-    // XP2 declaration 0x2d96bd0
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
-    // XP2 declaration 0x2d96ed0
-    static GameCore::DistrictTypes GetRequestDistrictType(const GameCore::SharedParameters::InstanceRef pkOperationRequest);
-    // XP2 declaration 0x2d96ee0
-    static void SetAsRequestDistrictType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::DistrictTypes eDistrictType);
-    // XP2 declaration 0x2d96ef0
-    virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
-    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
-    ~BuildDistrict() override;
-    // XP2 declaration 0x2d97060
-    // DWARF: virtual GameCore::Unit::Operations::BuildDistrict::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual xp2::Type<"GameCore::Unit::Operations::BuildDistrict::ClassParameters"> * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x2d97070
-    // DWARF: virtual const GameCore::Unit::Operations::BuildDistrict::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const xp2::Type<"GameCore::Unit::Operations::BuildDistrict::ClassParameters"> * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-};
+class BuildDistrict final : public BaseHandler {
+    using World = c6::district_placement::World;
+    using Parameters = c6::skip_turn::Parameters;
+    using Id = std::int32_t;
+    World& sites;
 
-class BuildDistrict::ClassParameters : public GameCore::SharedParameters::Instance {
 public:
-    // XP2 declaration 0x2d96940
-    virtual bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2d96980
-    virtual bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2d969c0
-    // DWARF: virtual bool Read(const Data::TypedVariantMap & kParameters);
-    virtual bool Read(const ::Data::TypedVariantMap & kParameters);
-    // XP2 declaration 0x2d969f0
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x2d96f90
-    ClassParameters();
-    // XP2 declaration 0x2d97020
-    virtual ~ClassParameters();
-private:
-    GameCore::DistrictTypes eDistrictType;  // 0xc
+    struct ClassParameters final : Parameters {
+        const World& sites;
+        Id district = 0;
+        explicit ClassParameters(const World&);
+        ~ClassParameters() override;
+        bool Read(const c6::unit_operations::Arguments&) override;
+        void WriteStream(std::ostream&) const override;
+        void ReadStream(std::istream&) override;
+        std::string toString() const;
+    };
+
+    explicit BuildDistrict(World&);
+    ~BuildDistrict() override;
+    static bool Register(c6::unit_operations::Registry&, World&);
+    static std::unique_ptr<BuildDistrict> Create(World&);
+    static Id GetOperationType(const c6::skip_turn::Context&);
+    static Types::TypeHash GetOperationHash();
+    static Id GetRequestDistrictType(const std::shared_ptr<Parameters>&);
+    static void SetAsRequestDistrictType(const std::shared_ptr<Parameters>&, Id);
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    static ClassParameters* EditParameters(Parameters*);
+    static const ClassParameters* GetParameters(const Parameters*);
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool) const override;
+    void Start(c6::skip_turn::Manager&, const Node&, c6::skip_turn::StartData&) const override;
 };
 
 } // namespace GameCore::Unit::Operations

@@ -279,6 +279,7 @@ struct World {
 
 private:
     friend struct CultureBomb;
+    friend struct ImprovementOperation;
     friend struct BuildImprovement;
     friend struct BuildImprovementAdjacent;
     [[nodiscard]] bool EconomicMode(Id player) const;
@@ -353,30 +354,11 @@ struct BuildImprovement : skip_turn::BaseHandler {
                   std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
-public:
-    class ClassParameters;
-    // XP2 declaration 0x2dc2090
-    static GameCore::UnitOperationTypes GetOperationType();
+    using ClassParameters = unit_operations::BuildParameters;
+    static Id GetOperationType(const skip_turn::Context&);
+    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
+                  std::optional<PlotCoord>, bool, unit_operations::Results*) const override;
     ~BuildImprovement() override;
-};
-
-} // namespace c6::builder
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-
-namespace c6::builder {
-
-class BuildImprovement::ClassParameters : public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2dc21a0
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x2dc3960
-    ClassParameters();
-    // XP2 declaration 0x2dc39f0
-    virtual ~ClassParameters();
-private:
-    GameCore::ImprovementTypes eImprovementType;  // 0xc
 };
 
 } // namespace c6::builder

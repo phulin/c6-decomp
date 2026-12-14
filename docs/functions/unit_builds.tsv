@@ -1,0 +1,43 @@
+rva	implementation	test	status	limits
+0x2d968a0	GameCore::Unit::Operations::BuildDistrict::Register	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d968d0	GameCore::Unit::Operations::BuildDistrict::Create	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d96910	GameCore::Unit::Operations::BuildDistrict::GetOperationType	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d96940	GameCore::Unit::Operations::BuildDistrict::ClassParameters::WriteStream	tests/c6/builder/builder.cpp district_operation	implemented	Shared operation parameters with a borrowed definition table.
+0x2d96980	GameCore::Unit::Operations::BuildDistrict::ClassParameters::ReadStream	tests/c6/builder/builder.cpp district_operation	implemented	Shared operation parameters with a borrowed definition table.
+0x2d969c0	GameCore::Unit::Operations::BuildDistrict::ClassParameters::Read	tests/c6/builder/builder.cpp district_operation	implemented	Shared operation parameters with a borrowed definition table.
+0x2d969f0	GameCore::Unit::Operations::BuildDistrict::ClassParameters::toString	tests/c6/builder/builder.cpp district_operation	implemented	Type names from the bound definition rows. Unsigned modifier formatting.
+0x2d96a50	GameCore::Unit::Operations::BuildDistrict::BuildDistrict	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d96a70	GameCore::Unit::Operations::BuildDistrict::CanStart	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d96bd0	GameCore::Unit::Operations::BuildDistrict::Start	tests/c6/builder/builder.cpp district_operation	implemented	Explicit registration. Live district placement and completion. Plot reports use the existing scalar channel. Missing local sight suppresses visible-only reports.
+0x2d96ed0	GameCore::Unit::Operations::BuildDistrict::GetRequestDistrictType	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d96ee0	GameCore::Unit::Operations::BuildDistrict::SetAsRequestDistrictType	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d96ef0	GameCore::Unit::Operations::BuildDistrict::MakeParameters	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d96f90	GameCore::Unit::Operations::BuildDistrict::ClassParameters::ClassParameters	tests/c6/builder/builder.cpp district_operation	implemented	Shared operation parameters with a borrowed definition table.
+0x2d97020	GameCore::Unit::Operations::BuildDistrict::ClassParameters::~ClassParameters	tests/c6/builder/builder.cpp district_operation	implemented	Shared operation parameters with a borrowed definition table.
+0x2d97060	GameCore::Unit::Operations::BuildDistrict::EditParameters	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d97070	GameCore::Unit::Operations::BuildDistrict::GetParameters	tests/c6/builder/builder.cpp district_operation	implemented	INVALID hash. Explicit registration only, absent from the XP2 startup pass.
+0x2d970e0	GameCore::Unit::Operations::BuildImprovement::Register	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d97110	GameCore::Unit::Operations::BuildImprovement::Create	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d97150	GameCore::Unit::Operations::BuildImprovement::GetOperationType	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d97180	GameCore::Unit::Operations::BuildImprovement::ClassParameters::WriteStream	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2d971c0	GameCore::Unit::Operations::BuildImprovement::ClassParameters::ReadStream	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2d97200	GameCore::Unit::Operations::BuildImprovement::ClassParameters::Read	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2d97240	GameCore::Unit::Operations::BuildImprovement::ClassParameters::Write	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2d97260	GameCore::Unit::Operations::BuildImprovement::ClassParameters::toString	tests/c6/builder/builder.cpp base_improvement	implemented	Type names from the bound definition rows. Unsigned modifier formatting.
+0x2d972c0	GameCore::Unit::Operations::BuildImprovement::BuildImprovement	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d972f0	GameCore::Unit::Operations::BuildImprovement::CanStart	tests/c6/builder/builder.cpp base_improvement	implemented	Structured previews before localization. Manager results carry candidate indices and best choice. Base path excludes XP2 drought, adjacent and extraction rules.
+0x2d97f20	GameCore::Unit::Operations::GetImprovementReference	tests/c6/builder/builder.cpp base_improvement	implemented	Definition references represented by collection indices, -1 for null.
+0x2d97f80	GameCore::Unit::Operations::BuildImprovement::GetBestValidImprovement	tests/c6/builder/builder.cpp base_improvement	implemented	Live owning city. Bound city build AI choice when present, then first legal buildable row.
+0x2d980d0	GameCore::Unit::Operations::BuildImprovement::Start	tests/c6/builder/builder.cpp base_improvement	implemented	Shared builder mutation and reporting sequence with XP2. Requires bound worker inputs and culture bomb handling when triggered.
+0x2d98520	GameCore::Unit::Operations::BuildImprovement::GetRequestImprovementType	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d98540	GameCore::Unit::Operations::BuildImprovement::SetAsRequestImprovementType	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d985d0	GameCore::Unit::Operations::BuildImprovement::MakeRequest	tests/c6/builder/builder.cpp base_improvement	implemented	Shared handler slots 0x80 and 0xc8 resolved against either registered improvement handler.
+0x2d98690	GameCore::Unit::Operations::BuildImprovement::MakeParameters	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d98870	GameCore::Unit::Operations::BuildImprovement::ClassParameters::ClassParameters	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2d98900	GameCore::Unit::Operations::BuildImprovement::ClassParameters::~ClassParameters	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2d98940	GameCore::Unit::Operations::BuildImprovement::EditParameters	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2d98950	GameCore::Unit::Operations::BuildImprovement::GetParameters	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2dc2090	c6::builder::BuildImprovement::GetOperationType	tests/c6/builder/builder.cpp base_improvement	implemented	-
+0x2dc21a0	c6::unit_operations::BuildParameters::toString	tests/c6/builder/builder.cpp base_improvement	implemented	Type names from the bound definition rows. Unsigned modifier formatting.
+0x2dc3960	c6::unit_operations::BuildParameters::BuildParameters	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2dc39f0	c6::unit_operations::BuildParameters::~BuildParameters	tests/c6/builder/builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.

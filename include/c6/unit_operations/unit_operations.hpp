@@ -183,7 +183,9 @@ struct BuildParameters final : ops::Parameters {
     void WriteStream(std::ostream&) const override;
     void ReadStream(std::istream&) override;
     Improvements definitions;
-    explicit BuildParameters(const builder::World& world) : definitions{world} {}
+    explicit BuildParameters(const builder::World&);
+    ~BuildParameters() override;
+    std::string toString() const;
     bool Write(::Data::TypedVariantMap&) const;
     bool Read(const Arguments&) override;
 

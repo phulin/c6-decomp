@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Operations/BuildImprovement.hpp"
+#include "GameCore/Unit/Operations/functions.hpp"
 #include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -1086,22 +1088,52 @@ void BuildImprovement::SetAsRequestImprovementType(ops::Request* request, Id typ
     request->parameters->improvement = type;
 }
 
-// Linux XP2 RVA 0x2dc37f0
-bool BuildImprovement::MakeRequest(const ops::Context& context, Id type, ops::Request& request) {
-    for (auto [id, handler] : context.handlers) {
-        if (const auto* builder = dynamic_cast<const BuildImprovement*>(handler);
-            builder && builder->hash == GetOperationHash()) {
-            request.runtime_id = id;
-            request.parameters = builder->MakeParameters();
-            builder->SetAsRequestImprovementType(&request, type);
-            return true;
-        }
-    }
+// Both handlers derive directly from BaseHandler. The two MakeRequest entries
+// dispatch the factory and setter through the same slots (0x80 and 0xc8).
+namespace {
+bool make_improvement_request(const ops::Context& context, Id type, ops::Request& request) {
+    const Id id = context.GetHandlerIDFromHash(BuildImprovement::GetOperationHash());
+    if (id == -1) return false;
+    const auto* handler = context.registry ? context.registry->GetHandler(id) : context.handlers.at(id);
+    const auto make = [&](const auto& builder) {
+        request.runtime_id = id;
+        request.parameters = builder.MakeParameters();
+        builder.SetAsRequestImprovementType(&request, type);
+        return true;
+    };
+    if (auto* xp = dynamic_cast<const BuildImprovement*>(handler)) return make(*xp);
+    if (auto* base = dynamic_cast<const GameCore::Unit::Operations::BuildImprovement*>(handler))
+        return make(*base);
     return false;
 }
+} // namespace
+
+// Linux XP2 RVA 0x2dc37f0
+bool BuildImprovement::MakeRequest(const ops::Context& context, Id type, ops::Request& request) {
+    return make_improvement_request(context, type, request);
+}
+
+// The base and XP2 handlers have identical selection and start sequences.
+// Only XP2 filters adjacent builds, checks droughts and previews extraction.
+struct ImprovementOperation {
+    World& world;
+    bool expansion;
+    Id best(const Plot&, const StartingUnit&, Id) const;
+    bool can_start(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool, Preview*,
+                   unit_operations::Results* = nullptr) const;
+    void start(ops::Manager&, const ops::Node&, ops::StartData&, Hash) const;
+    Id resolve(Id key) const {
+        return expansion ? world.GetImprovementReference(key)
+                         : GameCore::Unit::Operations::GetImprovementReference(world, key);
+    }
+};
 
 // Linux XP2 RVA 0x2dc31b0
 Id BuildImprovement::GetBestValidImprovement(const Plot& p, const StartingUnit& unit, Id player) const {
+    return ImprovementOperation{world, true}.best(p, unit, player);
+}
+
+Id ImprovementOperation::best(const Plot& p, const StartingUnit& unit, Id player) const {
     const auto& plot = world.yields.plots.at(p.index);
     if (plot.improvement != -1 || plot.GetDistrictType() != -1 || !world.CityAt(p)) return -1;
     if (world.city_build_ai) {
@@ -1118,7 +1150,7 @@ Id BuildImprovement::GetBestValidImprovement(const Plot& p, const StartingUnit& 
 // Local adapter for the operation manager, which supplies no preview result map.
 bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
                                 std::optional<PlotCoord> location, bool visible_only) const {
-    return CanStart(manager, op, location, visible_only, nullptr);
+    return CanStart(manager, op, location, visible_only, static_cast<Preview*>(nullptr));
 }
 
 // Common suffix of the two explicit improvement previews.
@@ -1148,6 +1180,12 @@ void World::Describe(const Plot& p, Id type, Description& result) const {
 // Linux XP2 RVA 0x2dc2230
 bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
                                 std::optional<PlotCoord> location, bool visible_only, Preview* out) const {
+    return ImprovementOperation{world, true}.can_start(manager, op, location, visible_only, out);
+}
+
+bool ImprovementOperation::can_start(const ops::Manager& manager, const ops::Operation& op,
+                                     std::optional<PlotCoord> location, bool visible_only, Preview* out,
+                                     unit_operations::Results* results) const {
     const auto owner = manager.context.owner;
     const auto& unit = world.game.grants.players.at(owner).units.at(manager.context.unit_id);
     if (GetBuildCharges(unit) <= 0 || !manager.unit.CanMove() || !location) return false;
@@ -1156,10 +1194,11 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
     const auto& plot = world.yields.plots.at(p->index);
     if (world.HasFallout(p->index) && !world.CanWorkFallout(plot.owner, p->index)) return false;
     const Id key = op.parameters ? op.parameters->improvement : -1;
-    const Id type = world.GetImprovementReference(key);
-    if (type != -1 && world.definitions.at(type).IsBuildOnAdjacentPlot()) return false;
+    if (!expansion && visible_only) return true;
+    const Id type = resolve(key);
+    if (expansion && type != -1 && world.definitions.at(type).IsBuildOnAdjacentPlot()) return false;
     if (visible_only) return true;
-    const auto drought = world.yields.climate.GetActiveDroughtTypeAtPlot(p->index);
+    const auto drought = expansion ? world.yields.climate.GetActiveDroughtTypeAtPlot(p->index) : -1;
     if (drought != -1 && world.IsDroughtRelatedImprovement(drought, key)) {
         if (out) out->drought = true;
         return false;
@@ -1173,10 +1212,15 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
         out->candidates.clear();
         for (Id i = 0; valid(world.definitions, i); ++i) {
             const auto& row = world.definitions[i];
-            if (world.Prerequisites(owner, row.tech, row.civic) && matches(row) && !row.IsBuildOnAdjacentPlot() &&
+            if (world.Prerequisites(owner, row.tech, row.civic) && matches(row) &&
+                (!expansion || !row.IsBuildOnAdjacentPlot()) &&
                 world.CanBuildImprovement(i, owner, unit.type, false)) out->candidates.push_back(i);
         }
-        out->best = GetBestValidImprovement(*p, unit, owner);
+        out->best = best(*p, unit, owner);
+        if (results) {
+            results->arrays[0x85339de1].assign(out->candidates.begin(), out->candidates.end());
+            results->scalars[0xab9bf27c] = out->best;
+        }
         return !out->candidates.empty();
     }
     const auto& row = world.definitions.at(type);
@@ -1186,7 +1230,7 @@ bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operatio
             const auto amount = world.yields.GetYieldFrom(key, i, p, &contributions);
             if (amount > 0) out->yields.push_back({i, amount});
         }
-        const Id resource = world.yields.GetVisibleResource(owner, plot.resource);
+        const Id resource = expansion ? world.yields.GetVisibleResource(owner, plot.resource) : -1;
         if (valid(world.yields.defs.resources, resource) &&
             world.Prerequisites(owner, world.yields.defs.resources[resource].tech, -1) &&
             valid(world.consumption, resource) && world.consumption[resource] &&
@@ -1255,6 +1299,11 @@ void World::ReportBuild(ops::Manager& manager, StartingUnit& unit) const {
 
 // Linux XP2 RVA 0x2dc32f0
 void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::StartData& data) const {
+    ImprovementOperation{world, true}.start(manager, node, data, hash);
+}
+
+void ImprovementOperation::start(ops::Manager& manager, const ops::Node& node, ops::StartData& data,
+                                 Hash hash) const {
     const auto owner = manager.context.owner;
     auto& grants = world.game.grants;
     auto& player = grants.players.at(owner);
@@ -1262,7 +1311,7 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
     if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
         throw std::invalid_argument("Build Improvement requires the live unit and operation queue");
     world.ReportObserver(manager, unit);
-    const Id type = world.GetImprovementReference(node.parameters ? node.parameters->improvement : -1);
+    const Id type = resolve(node.parameters ? node.parameters->improvement : -1);
     if (type != -1) {
         const auto& row = world.definitions.at(type);
         const auto& map = world.yields.map;
@@ -1306,7 +1355,56 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
     data.remove = true;
 }
 
+// Only enumeration writes the two numeric result keys. Descriptions and
+// rejection text stay in the structured Preview used by direct callers.
+bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
+                                std::optional<PlotCoord> location, bool visible, unit_operations::Results* out) const {
+    Preview preview;
+    return ImprovementOperation{world, true}.can_start(manager, op, location, visible, out ? &preview : nullptr, out);
+}
+
 } // namespace c6::builder
+
+namespace GameCore::Unit::Operations {
+namespace ops = c6::skip_turn;
+using c6::builder::ImprovementOperation;
+
+// Linux XP2 RVA 0x2d985d0
+bool BuildImprovement::MakeRequest(const ops::Context& context, Id type, ops::Request& request) {
+    return c6::builder::make_improvement_request(context, type, request);
+}
+
+// Linux XP2 RVA 0x2d97f80
+std::int32_t BuildImprovement::GetBestValidImprovement(const c6::Map::Plot* plot,
+                                                       const c6::initialization::StartingUnit& unit, Id player) const {
+    return plot ? ImprovementOperation{world, false}.best(*plot, unit, player) : -1;
+}
+
+bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
+                                std::optional<c6::PlotCoord> location, bool visible) const {
+    return ImprovementOperation{world, false}.can_start(manager, op, location, visible, nullptr);
+}
+
+bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
+                                std::optional<c6::PlotCoord> location, bool visible,
+                                c6::unit_operations::Results* out) const {
+    c6::builder::Preview preview;
+    return ImprovementOperation{world, false}.can_start(manager, op, location, visible, out ? &preview : nullptr, out);
+}
+
+// Linux XP2 RVA 0x2d972f0
+bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
+                                std::optional<c6::PlotCoord> location, bool visible,
+                                c6::builder::Preview* out) const {
+    return ImprovementOperation{world, false}.can_start(manager, op, location, visible, out);
+}
+
+// Linux XP2 RVA 0x2d980d0
+void BuildImprovement::Start(ops::Manager& manager, const Node& node, ops::StartData& data) const {
+    ImprovementOperation{world, false}.start(manager, node, data, hash);
+}
+
+} // namespace GameCore::Unit::Operations
 
 namespace c6 {
 
@@ -1598,94 +1696,31 @@ void Player::Destruct() {
 
 namespace c6::builder {
 
-// XP2 pending 0x2dc2090
-GameCore::UnitOperationTypes BuildImprovement::GetOperationType() {
-    /* XP2 assembly
-    0x2dc2090: push   r14
-    0x2dc2092: push   rbx
-    0x2dc2093: push   rax
-    0x2dc2094: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2dc2099: mov    rbx,rax
-    0x2dc209c: mov    rax,QWORD PTR [rbx]
-    0x2dc209f: mov    r14,QWORD PTR [rax+0xa0]
-    0x2dc20a6: call   1ec20d0 <GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash()@plt>
-    0x2dc20ab: mov    rdi,rbx
-    0x2dc20ae: mov    esi,eax
-    0x2dc20b0: mov    rax,r14
-    0x2dc20b3: add    rsp,0x8
-    0x2dc20b7: pop    rbx
-    0x2dc20b8: pop    r14
-    0x2dc20ba: jmp    rax
-    */
-    ::xp2::unimplemented(0x2dc2090);
+// Linux XP2 RVA 0x2dc2090
+Id BuildImprovement::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc3a10
 BuildImprovement::~BuildImprovement() = default;
 
-
-// XP2 pending 0x2dc21a0
-std::string BuildImprovement::ClassParameters::toString() const {
-    /* XP2 assembly
-    0x2dc21a0: push   rbp
-    0x2dc21a1: push   r14
-    0x2dc21a3: push   rbx
-    0x2dc21a4: mov    r14,rsi
-    0x2dc21a7: mov    rbx,rdi
-    0x2dc21aa: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2dc21af: mov    esi,0x80
-    0x2dc21b4: mov    rdi,rbx
-    0x2dc21b7: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2dc21bc: mov    ebp,DWORD PTR [r14+0xc]
-    0x2dc21c0: mov    edi,ebp
-    0x2dc21c2: call   1e90ac0 <GameCore::Types::GetName(GameCore::ImprovementTypes)@plt>
-    0x2dc21c7: mov    rcx,rax
-    0x2dc21ca: mov    r8d,DWORD PTR [r14+0x8]
-    0x2dc21ce: lea    rsi,[rip+0x1d2d8e]        # 2f94f63 <typeinfo name for std::__1::default_delete<GameCore::Unit::Operations::BuildDistrict::ClassParameters>+0xc3>
-    0x2dc21d5: xor    eax,eax
-    0x2dc21d7: mov    rdi,rbx
-    0x2dc21da: mov    edx,ebp
-    0x2dc21dc: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2dc21e1: mov    rax,rbx
-    0x2dc21e4: pop    rbx
-    0x2dc21e5: pop    r14
-    0x2dc21e7: pop    rbp
-    0x2dc21e8: ret
-    0x2dc21e9: mov    rbp,rax
-    0x2dc21ec: mov    rdi,rbx
-    0x2dc21ef: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2dc21f4: mov    rdi,rbp
-    0x2dc21f7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dc21a0);
-}
-
-// XP2 pending 0x2dc3960
-BuildImprovement::ClassParameters::ClassParameters() {
-    /* XP2 assembly
-    0x2dc3960: push   rbx
-    0x2dc3961: mov    rbx,rdi
-    0x2dc3964: call   1f55ab0 <GameCore::SharedParameters::Instance::Instance()@plt>
-    0x2dc3969: mov    rax,QWORD PTR [rip+0xd5afe8]        # 3b1e958 <vtable for GameCore::Unit::Operations::XP2::BuildImprovement::ClassParameters+0x1b548>
-    0x2dc3970: add    rax,0x10
-    0x2dc3974: mov    QWORD PTR [rbx],rax
-    0x2dc3977: pop    rbx
-    0x2dc3978: ret
-    */
-    ::xp2::unimplemented(0x2dc3960);
-}
-
-// XP2 pending 0x2dc39f0
-BuildImprovement::ClassParameters::~ClassParameters() {
-    /* XP2 assembly
-    0x2dc39f0: push   rbx
-    0x2dc39f1: mov    rbx,rdi
-    0x2dc39f4: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
-    0x2dc39f9: mov    rdi,rbx
-    0x2dc39fc: pop    rbx
-    0x2dc39fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc39f0);
-}
-
 } // namespace c6::builder
+
+namespace c6::unit_operations {
+
+// Linux XP2 RVA 0x2dc3960
+BuildParameters::BuildParameters(const builder::World& world) : definitions{world} {}
+
+// Linux XP2 RVA 0x2dc39f0
+BuildParameters::~BuildParameters() = default;
+
+// Linux XP2 RVA 0x2dc21a0
+std::string BuildParameters::toString() const {
+    const auto& rows = definitions.world.definitions;
+    const Id index = definitions.GetIndex(improvement);
+    const char* name = Hash(index) < rows.size() ? rows[index].GetTypeName() : "";
+    return "improvement type: " + std::to_string(improvement) + " (" + name +
+           "), uiModifiers: " + std::to_string(Hash(modifiers));
+}
+
+} // namespace c6::unit_operations
