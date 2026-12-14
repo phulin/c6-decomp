@@ -217,6 +217,9 @@ def compare_rules(run, repo, research, assets, loader_env, executable):
     candidate = executable.with_name("check_rules")
     candidate_hash = run.pin(candidate)
     run.pin(repo / "tests/rules.py")
+    catalog = research / ("artifacts/linux-research-batch/frozen-6321bbe/source/"
+                          "artifacts/native-research-batch-1/rules/gameplay.sqlite")
+    run.pin(catalog, "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e")
     host, env, expected = rules.prepare(run, research, assets, loader_env)
     run.pin(host, NATIVE_FILES["Civ6"])
     inputs = [" ".join(map(str, row)) for row in rules.rows()]
@@ -227,17 +230,26 @@ def compare_rules(run, repo, research, assets, loader_env, executable):
     execute_native(run, name, host, run.directory, env, input_path)
     run.pin(run.directory / "initial.json")
     run.pin(expected)
-    actual = run.command("rules-candidate", [candidate], input_path=input_path)
+    actual = run.command("rules-candidate", [candidate, catalog], input_path=input_path)
     run.pin(candidate, candidate_hash)
     want = expected.read_bytes().splitlines(keepends=True)
     got = actual.read_bytes().splitlines(keepends=True)
-    require(len(want) == len(inputs), f"expected {len(inputs)} native rules rows, got {len(want)}")
+    # The native fixture appends one header per collection and one line per definition.
+    catalog_lines = want[len(inputs):]
+    headers = [line for line in catalog_lines if re.match(rb"^[A-Za-z]+ [0-9]+ ", line)]
+    definitions = sum(int(line.split()[1]) for line in headers)
+    require(len(headers) == 18 and definitions == 1188 and len(catalog_lines) == len(headers) + definitions,
+            f"unexpected catalog output: {len(headers)} collections, {definitions} rows, "
+            f"{len(catalog_lines)} lines")
+    result.update(collections=len(headers), definitions=definitions)
+    inputs.extend("catalog " + line.split(maxsplit=1)[0].decode() for line in catalog_lines)
     for index, (row, left, right) in enumerate(itertools.zip_longest(inputs, want, got), 1):
         if left != right:
             result["mismatch"] = {"line": index, "input": row, "expected": repr(left), "actual": repr(right)}
             raise ValueError(f"rules row {index}: input {row!r}, expected {left!r}, actual {right!r}")
     result["status"] = "passed"
-    print(f"rules: {len(inputs)} rows matched", flush=True)
+    print(f"rules: {result['rows']} numeric rows, {len(headers)} collections and "
+          f"{definitions} definitions matched", flush=True)
 
 
 def compare(run, profile, focused, inputs, oracle, executable, assets, loader_env):

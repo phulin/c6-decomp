@@ -11,6 +11,8 @@
 #define RESOLUTION "8GameCore8Congress10Resolution"
 #define UTILITIES "_ZN8GameCore9Utilities"
 
+int compare_catalog(void *module, FILE *out);
+
 int compare_rules(void *module)
 {
     unsigned (*hash)(const char *) = dlsym(RTLD_DEFAULT, "_ZN8GameCore8MakeHashEPKc");
@@ -108,5 +110,7 @@ int compare_rules(void *module)
         }
     }
     destroy(ballot);
+    int result = compare_catalog(module, out);
+    if (result) return result;
     return fields == EOF && feof(stdin) && !ferror(stdin) && !ferror(out) && !fclose(out) ? 0 : 207;
 }

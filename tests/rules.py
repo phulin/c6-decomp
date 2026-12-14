@@ -68,6 +68,8 @@ def prepare(run, research, assets, loader_env):
         "mod_activation", "host_services", "temp_heap", "filesystem", "localization",
         "network", "new_game_content")]
     files.extend([fixture, Path(__file__).with_suffix(".c").resolve()])
+    files.append(Path(__file__).with_name("rules_catalog.c").resolve())
+    run.pin(Path(__file__).with_name("rules_catalog.inc").resolve())
     for path in files:
         run.pin(path)
     preload = work / "rules.so"

@@ -6,8 +6,11 @@
 #include <cstdint>
 #include <iostream>
 
-// Test adapter for the same numeric rows sent to the initialized native fixture.
-int main() {
+void compare_catalog(const char* path);
+
+// The optional stock catalog adds definition checks after the numeric fixture rows.
+int main(int argc, char** argv) {
+    if (argc > 2) return 2;
     std::ios::sync_with_stdio(false);
     constexpr c6::Economic standard{100};
     const c6::congress::Rules rules;
@@ -52,5 +55,6 @@ int main() {
             return 2;
         }
     }
+    if (argc == 2) compare_catalog(argv[1]);
     return std::cin.eof() && std::cout.flush() ? 0 : 1;
 }

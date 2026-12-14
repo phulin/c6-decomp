@@ -80,6 +80,31 @@ load paths must produce identical definition and graph output before comparison
 with the archived graphs. The archive checks the graphs under the same inferred
 entry RNG state. Table contents and links are checked against the export.
 
+## Live catalog comparison
+
+The focused [native runner](../tests/native.py) calls [XP2 getters](../tests/rules_catalog.c)
+after the supplied Standard game initializes. The [C++ check](../tests/c6/rules_catalog_probe.cpp)
+starts its own context with the pinned batch 8258 database. All 1,188 rows
+in the [18 selected collections](../tests/rules_catalog.inc) matched by
+position, database row ID, type name, stored hash, computed hash and lookup
+identity. Numeric probes include zero, the collection size, one past that
+size, the high bit alone and all bits set. These exercise the distinction
+between a small index, a row ID and a hash.
+
+For 424 units, buildings, districts, improvements, civilizations and leaders,
+the comparison also calls both overloads of Find and FindIndex. String inputs
+include each exact name, a missing final character, a lowercased initial,
+an empty string and an unknown name. For all 58 civilizations it compares
+FindProperty presence, identity with GetProperty, variant type and string
+value for CityStateCategory and three missing keys. Thirty categories were present.
+
+Selected costs, combat values and other scalar getters are compared alongside
+prerequisite, strategic resource and era links. The native probe translates
+references to target collection indices, using −1 for null. This includes
+the pointers returned at `0x20de400` and `0x20de450`, which the simulator
+stores as indices. These calls check read-only definition behavior. They
+do not compare RNG, map state, other collections or modified catalogs.
+
 ## Inputs and order
 
 Pass the gameplay stream to each manager's `InitializeNewGame` in game
