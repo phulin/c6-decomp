@@ -1259,7 +1259,7 @@ void Tactical::PlotBarbarianCampMoves() {
 void Tactical::PlotCivilianAttackMoves() {
     const auto& targets = m_pPlayer->GetTargets();
     if (targets.begin() == targets.end()) return;
-    const auto civilian = targets.resolve("TARGET_CIVILIAN");
+    const auto civilian = targets.resolve("TARGET_CIVILIAN_UNIT");
     auto& game = *m_pPlayer->game;
     for (const auto& target : targets) {
         if (target.TargetType != civilian) continue;
@@ -1279,7 +1279,7 @@ void Tactical::PlotAttackUnitMoves(AiTargetType targetType, bool allowPoorOdds) 
     if (targets.begin() == targets.end()) return;
     const auto high = targets.resolve("TARGET_HIGH_PRIORITY_UNIT");
     const auto low = targets.resolve("TARGET_LOW_PRIORITY_UNIT");
-    const auto religious = targets.resolve("TARGET_RELIGIOUS_UNIT");
+    const auto religious = targets.resolve("TARGET_RELIGIOUS_CIVILIAN");
     auto& game = *m_pPlayer->game;
     for (auto it = targets.begin(); it != targets.end(); ++it) {
         if (it->TargetType != targetType && !(targetType == low && it->TargetType == religious)) continue;
@@ -4551,8 +4551,8 @@ void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* 
     const bool defended = rules->GetBestDefender(location, -1, m_pPlayer->GetID(), nullptr, 0) ||
                           target.TargetType == types.resolve("TARGET_ENEMY_COMBAT_DISTRICT");
     const bool trader = target.TargetType == types.resolve("TARGET_TRADER");
-    const bool religious = target.TargetType == types.resolve("TARGET_RELIGIOUS_UNIT");
-    const bool capture = trader || religious || target.TargetType == types.resolve("TARGET_CIVILIAN");
+    const bool religious = target.TargetType == types.resolve("TARGET_RELIGIOUS_CIVILIAN");
+    const bool capture = trader || religious || target.TargetType == types.resolve("TARGET_CIVILIAN_UNIT");
     auto& formations = *game.commands->worlds.formation;
     const auto mobile = [&](const TacticalUnit& candidate) -> Unit::Instance* {
         auto* unit = roster.FindByID(candidate.GetID());
@@ -4676,7 +4676,7 @@ void Tactical::ExecuteCampDefense(const GameCore::PlotCoord & campLocation) {
     const auto& types = m_pPlayer->GetTargets();
     const auto high = types.resolve("TARGET_HIGH_PRIORITY_UNIT");
     const auto trader = types.resolve("TARGET_TRADER");
-    const auto religious = types.resolve("TARGET_RELIGIOUS_UNIT");
+    const auto religious = types.resolve("TARGET_RELIGIOUS_CIVILIAN");
     for (auto candidate : m_UnitsForMove) {
         auto* unit = roster.FindByID(candidate.GetID());
         if (!unit || unit->operations.IsDelayedDeath()) continue;
@@ -5598,8 +5598,8 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
                                  victim->health.damage;
                 goal.location = victim->GetLocation();
                 goal.plunder = target.TargetType == definitions.resolve("TARGET_TRADER");
-                goal.capture = goal.plunder || target.TargetType == definitions.resolve("TARGET_CIVILIAN");
-                goal.religious = target.TargetType == definitions.resolve("TARGET_RELIGIOUS_UNIT");
+                goal.capture = goal.plunder || target.TargetType == definitions.resolve("TARGET_CIVILIAN_UNIT");
+                goal.religious = target.TargetType == definitions.resolve("TARGET_RELIGIOUS_CIVILIAN");
                 goal.barbarian = victim->IsBarbarian(*m_pPlayer->game);
             }
         } else {

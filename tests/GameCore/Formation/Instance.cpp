@@ -1190,7 +1190,7 @@ void operationPillageCity(bool barbarian) {
     AI::Control::Manager control;
     player.ai_control = &control;
     GameCore::Definition::TargetTypeCollection types;
-    for (auto* name : {"TARGET_MY_CITY", "TARGET_ENEMY_IMPROVEMENT", "TARGET_ENEMY_PASSIVE_DISTRICT",
+    for (auto* name : {"TARGET_FRIENDLY_CITY", "TARGET_ENEMY_IMPROVEMENT", "TARGET_ENEMY_PASSIVE_DISTRICT",
                        "TARGET_GOODY_HUT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
@@ -1615,7 +1615,7 @@ void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination
     add("Plunder Trader", 23, true);
 
     GameCore::Definition::TargetTypeCollection types;
-    for (auto name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT",
+    for (auto name : {"TARGET_CIVILIAN_UNIT", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT",
                       "TARGET_HIGH_PRIORITY_UNIT", "TARGET_BARBARIAN_CAMP"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
@@ -2504,7 +2504,7 @@ void TacticalScenario::settlerFormation() {
 
 void raidTargetTypes(GameCore::Definition::TargetTypeCollection& types) {
     for (auto name : {"TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_TRADER", "TARGET_ENEMY_IMPROVEMENT",
-                      "TARGET_BARBARIAN_CAMP", "TARGET_CIVILIAN", "TARGET_LOW_PRIORITY_UNIT",
+                      "TARGET_BARBARIAN_CAMP", "TARGET_CIVILIAN_UNIT", "TARGET_LOW_PRIORITY_UNIT",
                       "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
@@ -3233,7 +3233,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     // Defend Camps is index 5 in this catalog, despite AllowedMoves.Value being 8.
     TargetTypeCollection targetTypes;
     for (auto name : {"TARGET_BARBARIAN_CAMP", "TARGET_GOODY_HUT", "TARGET_HIGH_PRIORITY_UNIT",
-                      "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT"}) {
+                      "TARGET_TRADER", "TARGET_RELIGIOUS_CIVILIAN"}) {
         auto row = std::make_unique<TargetType>();
         row->SetCollectionIndex(targetTypes.size());
         row->SetTargetType(name);

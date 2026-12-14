@@ -121,8 +121,8 @@ void Instance::SetupTargets(const Targets& targets) {
         if (Context::Globals::GetContext()) return Types::GetIndex(key);
         throw std::logic_error("planner requires target definitions");
     };
-    civilian_ = resolve("TARGET_CIVILIAN");
-    religious_ = resolve("TARGET_RELIGIOUS_UNIT");
+    civilian_ = resolve("TARGET_CIVILIAN_UNIT");
+    religious_ = resolve("TARGET_RELIGIOUS_CIVILIAN");
     trader_ = resolve("TARGET_TRADER");
     lowPriority_ = resolve("TARGET_LOW_PRIORITY_UNIT");
     highPriority_ = resolve("TARGET_HIGH_PRIORITY_UNIT");

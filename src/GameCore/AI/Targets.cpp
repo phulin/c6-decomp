@@ -157,7 +157,7 @@ void Targets::PrioritizeUnitsNearCamps() {
 // Linux XP2 RVA 0x21a7d80
 void Targets::PrioritizeUnitsNearMyCities() {
     const auto& game = *m_knowledgeBase.game;
-    const auto mine = resolve("TARGET_MY_CITY");
+    const auto mine = resolve("TARGET_FRIENDLY_CITY");
     const auto ally = resolve("TARGET_ALLY_SUPPORT");
     const auto low = resolve("TARGET_LOW_PRIORITY_UNIT");
     const auto medium = resolve("TARGET_MEDIUM_PRIORITY_UNIT");
@@ -2640,7 +2640,7 @@ void Targets::CollectTargets() {
     const auto improvement = resolve("TARGET_ENEMY_IMPROVEMENT");
     const auto hut = resolve("TARGET_GOODY_HUT");
     const auto campType = resolve("TARGET_BARBARIAN_CAMP");
-    const auto civilian = resolve("TARGET_CIVILIAN");
+    const auto civilian = resolve("TARGET_CIVILIAN_UNIT");
     const auto low = resolve("TARGET_LOW_PRIORITY_UNIT");
     for (unsigned i = 0; i < game.map->GetPlotCount(); ++i) {
         const bool visible = visibility.IsVisible(i);
@@ -2703,7 +2703,7 @@ void Targets::CollectTargets() {
             const bool defensible = district->combat && Simulation::DistrictConstruction::IsDefensible(*district);
             const auto* def = district->GetDefinition(sites_->definitions);
             if (key.GetOwner() == owner) {
-                const auto mine = resolve("TARGET_MY_CITY");
+                const auto mine = resolve("TARGET_FRIENDLY_CITY");
                 if (desired(mine)) push(mine);
             } else if (war(key.GetOwner())) {
                 const auto combat = resolve("TARGET_ENEMY_COMBAT_DISTRICT");
@@ -2777,7 +2777,7 @@ void Targets::CollectTargets() {
             if (!definition || definition->spy || !visibleUnit(grants, visibility, *unit)) continue;
             const int formation = movement(grants, *unit).formation_class;
             if (formation == 2)
-                mobile(war(unit->GetOwner()) ? civilian : resolve("TARGET_NEUTRAL_CIVILIAN"), *unit, false);
+                mobile(war(unit->GetOwner()) ? civilian : resolve("TARGET_NEUTRAL_CIVILIAN_UNIT"), *unit, false);
             else if (formation == 1 && war(unit->GetOwner())) mobile(low, *unit, true);
             continue;
         }
@@ -2788,7 +2788,7 @@ void Targets::CollectTargets() {
             auto* unit = findUnit(grants, faith.front().owner, faith.front().id);
             const auto created = active->faith->player.GetReligionTypeCreated(active->faith->game);
             if (unit && unit->GetOwner() != owner && Unit::Religion::GetReligionType(movement(grants, *unit)) != created)
-                mobile(resolve("TARGET_RELIGIOUS_UNIT"), *unit, false);
+                mobile(resolve("TARGET_RELIGIOUS_CIVILIAN"), *unit, false);
             continue;
         }
         if (enemyImprovement() && desired(improvement)) stationary(improvement, true);

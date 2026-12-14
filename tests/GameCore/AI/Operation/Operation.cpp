@@ -616,7 +616,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     {
         GameCore::Definition::TargetTypeCollection types;
         for (const auto* name : {"TARGET_BARBARIAN_CAMP", "TARGET_ENEMY_COMBAT_DISTRICT",
-                                 "TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_MY_CITY",
+                                 "TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_FRIENDLY_CITY",
                                  "TARGET_SETTLE_LOCATION", "TARGET_SCRIPT_SUPPLIED",
                                  "TARGET_ALLY_SUPPORT", "TARGET_DISASTER_CAPABLE"}) {
             auto row = std::make_unique<GameCore::Definition::TargetType>();
@@ -804,8 +804,8 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     seen.range = 3;
     GameCore::Definition::TargetTypeCollection types;
     for (const auto* name : {"TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT",
-                             "TARGET_BARBARIAN_CAMP", "TARGET_MY_CITY", "TARGET_ALLY_SUPPORT", "TARGET_CIVILIAN",
-                             "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN", "TARGET_ENEMY_IMPROVEMENT",
+                             "TARGET_BARBARIAN_CAMP", "TARGET_FRIENDLY_CITY", "TARGET_ALLY_SUPPORT", "TARGET_CIVILIAN_UNIT",
+                             "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN_UNIT", "TARGET_ENEMY_IMPROVEMENT",
                              "TARGET_SETTLE_LOCATION", "TARGET_ENEMY_COMBAT_DISTRICT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);

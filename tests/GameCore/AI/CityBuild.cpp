@@ -5438,7 +5438,7 @@ void assaultThreat(Fixture& f) {
     bt::BehaviorTree::InitializeUpdateFunctions();
 
     GameCore::Definition::TargetTypeCollection types;
-    for (const char* name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_MY_CITY"}) {
+    for (const char* name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_FRIENDLY_CITY"}) {
         auto type = std::make_unique<GameCore::Definition::TargetType>();
         type->SetTargetType(name);
         type->SetCollectionIndex(types.size());

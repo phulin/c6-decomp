@@ -748,7 +748,7 @@ int OperationTeam::FindBattleLinesAgainst(PlayerTypes enemyPlayer, const char* /
     if (targets.GetTargetList().size()) {
         if (!targets.targetTypes && !Context::Globals::GetContext())
             throw std::logic_error("missing operation target definitions");
-        civilian = targets.resolve("TARGET_CIVILIAN");
+        civilian = targets.resolve("TARGET_CIVILIAN_UNIT");
         high = targets.resolve("TARGET_HIGH_PRIORITY_UNIT");
         combatDistrict = targets.resolve("TARGET_ENEMY_COMBAT_DISTRICT");
         passiveDistrict = targets.resolve("TARGET_ENEMY_PASSIVE_DISTRICT");

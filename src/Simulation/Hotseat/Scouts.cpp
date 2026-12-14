@@ -132,11 +132,11 @@ struct Catalog {
         builder.BuildCollection<PseudoYieldCollectionBuilder>(yields);
         UnitAiInfoUnitAiTypeReferencePropertyBuilder::ResolveReferences(connection.get(), infos, roles);
         auto& types = const_cast<TargetTypeCollection&>(GetTargetTypeDefinitions());
-        for (auto name : {"TARGET_CIVILIAN", "TARGET_RELIGIOUS_UNIT", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT",
+        for (auto name : {"TARGET_CIVILIAN_UNIT", "TARGET_RELIGIOUS_CIVILIAN", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT",
                           "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT", "TARGET_BARBARIAN_CAMP",
                           "TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_NEUTRAL_CITY",
-                          "TARGET_MY_CITY", "TARGET_ALLY_SUPPORT", "TARGET_ENEMY_IMPROVEMENT", "TARGET_GOODY_HUT",
-                          "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN"}) {
+                          "TARGET_FRIENDLY_CITY", "TARGET_ALLY_SUPPORT", "TARGET_ENEMY_IMPROVEMENT", "TARGET_GOODY_HUT",
+                          "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN_UNIT"}) {
             auto target = std::make_unique<TargetType>();
             target->SetTargetType(name);
             target->SetCollectionIndex(types.GetCount());

@@ -1119,7 +1119,7 @@ bool Operation::IsFinished() const {
             if (city.GetLocation() == m_target.Location) return false;
         return true;
     }
-    return !matchesTarget(*this, type, "TARGET_MY_CITY") &&
+    return !matchesTarget(*this, type, "TARGET_FRIENDLY_CITY") &&
            !matchesTarget(*this, type, "TARGET_SETTLE_LOCATION");
 }
 

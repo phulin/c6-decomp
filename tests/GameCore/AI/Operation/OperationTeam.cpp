@@ -903,7 +903,7 @@ void BattleLines(Simulation::Test::ConstructionFixture& world, GameCore::Player:
                  GameCore::Unit::Instance& unit) {
     using GameCore::PlotCoord;
     GameCore::Definition::TargetTypeCollection types;
-    for (auto* name : {"TARGET_SCRIPT_SUPPLIED", "TARGET_CIVILIAN", "TARGET_LOW_PRIORITY_UNIT",
+    for (auto* name : {"TARGET_SCRIPT_SUPPLIED", "TARGET_CIVILIAN_UNIT", "TARGET_LOW_PRIORITY_UNIT",
                        "TARGET_HIGH_PRIORITY_UNIT", "TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_ENEMY_PASSIVE_DISTRICT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
@@ -1219,8 +1219,8 @@ void AttackPositions(Planning::Instance& planner, Simulation::Test::Construction
         list.push_back(target);
     };
     add("TARGET_SCRIPT_SUPPLIED", 8);
-    add("TARGET_CIVILIAN", 8);
-    add("TARGET_RELIGIOUS_UNIT", 8);
+    add("TARGET_CIVILIAN_UNIT", 8);
+    add("TARGET_RELIGIOUS_CIVILIAN", 8);
     add("TARGET_TRADER", 8);
     add("TARGET_HIGH_PRIORITY_UNIT", 8);
     add("TARGET_ENEMY_COMBAT_DISTRICT", 9);

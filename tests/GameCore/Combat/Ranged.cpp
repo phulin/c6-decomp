@@ -823,7 +823,7 @@ void tactical_assignment() {
     CityTransfer::Player acting{transfers, 0};
     CityTransfer::Roster roster{acting};
     GameCore::Definition::TargetTypeCollection types;
-    for (auto* name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT",
+    for (auto* name : {"TARGET_CIVILIAN_UNIT", "TARGET_TRADER", "TARGET_RELIGIOUS_CIVILIAN",
                        "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
@@ -1013,7 +1013,7 @@ void operation_units(bool nearby) {
     CityTransfer::Player acting{transfers, 0};
     CityTransfer::Roster roster{acting};
     GameCore::Definition::TargetTypeCollection types;
-    for (auto* name : {"TARGET_MY_CITY", "TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT",
+    for (auto* name : {"TARGET_FRIENDLY_CITY", "TARGET_CIVILIAN_UNIT", "TARGET_TRADER", "TARGET_RELIGIOUS_CIVILIAN",
                        "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
@@ -1201,7 +1201,7 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     influence.bindMap(f.grid).resize(f.grid.GetPlotCount());
     owner.influence_map = &influence;
     GameCore::Definition::TargetTypeCollection types;
-    for (auto name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT", "TARGET_LOW_PRIORITY_UNIT",
+    for (auto name : {"TARGET_CIVILIAN_UNIT", "TARGET_TRADER", "TARGET_RELIGIOUS_CIVILIAN", "TARGET_LOW_PRIORITY_UNIT",
                       "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT", "TARGET_BARBARIAN_CAMP"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
@@ -1317,7 +1317,7 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
         c.unit.SetAiPlanner(nullptr);
     }
     if (level == Initialization::free_cities) {
-        list.begin()->TargetType = AI::AiTargetType{types.FindIndex("TARGET_RELIGIOUS_UNIT")};
+        list.begin()->TargetType = AI::AiTargetType{types.FindIndex("TARGET_RELIGIOUS_CIVILIAN")};
         std::ranges::fill(f.placement.relations.war_types, -1);
         Probe::attack(tactical, enemy.TargetType, false);
         check(a.move.CanMove() && !a.unit.HasProcessedTurn(), "religious targets require war");
@@ -1456,7 +1456,7 @@ void camp_defense() {
     owner.game = &f.game;
     f.game.players[barbarian].id = barbarian;
     GameCore::Definition::TargetTypeCollection types;
-    for (auto name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT",
+    for (auto name : {"TARGET_CIVILIAN_UNIT", "TARGET_TRADER", "TARGET_RELIGIOUS_CIVILIAN",
                       "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);

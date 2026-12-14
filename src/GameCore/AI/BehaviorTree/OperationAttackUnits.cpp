@@ -777,7 +777,7 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
         candidates.reserve(all.size());
         AiTargetType civilian{-1};
         if (all.size()) {
-            civilian = targets.resolve("TARGET_CIVILIAN");
+            civilian = targets.resolve("TARGET_CIVILIAN_UNIT");
             const auto high = targets.resolve("TARGET_HIGH_PRIORITY_UNIT");
             for (auto t : all)
                 if (t.TargetType >= civilian && t.TargetType <= high) candidates.push_back(t);
