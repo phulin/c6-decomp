@@ -528,6 +528,33 @@ void CheckUnitTargets() {
           "city priority, duplicate replacements, signed Q8 and first amount fallback");
     Check(effect->Apply(player, 0) && production.GetUnitProductionMultiplier(1) == 192 &&
           q.GetUnitProductionMultiplier(3) == 320, "player changes reach city training");
+    f.game.player_to_index[1] = f.game.player_to_id[1] = 1;
+    f.processor.players[1].valid = true;
+    f.game.players[1].id = 1;
+    CityTransfer::Player otherOwner{f.transfers, 1};
+    CityTransfer::Roster otherRoster{otherOwner};
+    PlayerUnitProduction otherProduction;
+    otherProduction.entries.resize(4);
+    UnitTraining otherTraining{{}, otherProduction, nullptr};
+    PlayerPromotions otherPromotions{f.gameplay, 5, {}, {}};
+    Initialization::UnitManager otherManager{otherRoster.grants, otherTraining, otherPromotions};
+    auto other = std::make_shared<GameEffects::Objects::Player>(f.objects, f.game.GetPlayer(1), 0, 0);
+    otherRoster.grants.build_units = {2, -1, -1, -1};
+    otherRoster.grants.unit_manager = &manager;
+    bool mismatched = false;
+    try {
+        effect->Apply(other, 0);
+    } catch (const std::logic_error&) {
+        mismatched = true;
+    }
+    Check(mismatched && production.GetUnitProductionMultiplier(2) == 256,
+          "another player's unit manager cannot receive production changes");
+    otherRoster.grants.unit_manager = &otherManager;
+    Check(effect->Apply(other, 0) && otherProduction.GetUnitProductionMultiplier(2) == 320 &&
+          q.GetUnitProductionMultiplier(2) == 256 && production.GetUnitProductionMultiplier(1) == 192 &&
+          effect->Remove(other, 0) && otherProduction.GetUnitProductionMultiplier(2) == 256,
+          "one effect resolves replacements and training separately for each owner");
+    otherRoster.grants.unit_manager = nullptr;
     f.roster.grants.build_units[3] = 0;
     Check(effect->Remove(player, 0) && production.GetUnitProductionMultiplier(0) == 192 &&
           production.GetUnitProductionMultiplier(1) == 256 && production.GetUnitProductionMultiplier(3) == 320,
