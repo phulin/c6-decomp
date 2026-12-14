@@ -12,12 +12,12 @@ GameCore::AI::Control::Contract * Handle::operator->() {
 
 // Linux XP2 RVA 0x1fe48b0
 bool Handle::operator==(const GameCore::AI::Control::Contract * rhs) const {
-    return m_contract == rhs;
+    return get() == rhs;
 }
 
 // Linux XP2 RVA 0x1fe48d0
 bool Handle::operator!=(const GameCore::AI::Control::Contract * rhs) const {
-    return m_contract != rhs;
+    return get() != rhs;
 }
 
 // Linux XP2 RVA 0x1fe4900
@@ -163,11 +163,14 @@ GameCore::AI::Control::Contract * Handle::get() {
         auto* manager = control(m_player, false);
         Subscribe(manager ? manager->FindContract(m_id) : nullptr);
     }
-    return m_contract;
+    // A retired allocation must never resolve to a new request with the same ID.
+    return ownership ? ownership->value.get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2018550
-const GameCore::AI::Control::Contract * Handle::get() const { return m_contract; }
+const GameCore::AI::Control::Contract * Handle::get() const {
+    return ownership ? ownership->value.get() : nullptr;
+}
 
 // XP2 pending 0x2018560
 AutoVariableString Handle::toString() const {

@@ -1083,6 +1083,8 @@ void contractLifetime() {
     f.game.players[0].ai_control = &f.control;
     f.control.initialized = true;
     auto replacement = load(f);
+    check(!stale && stale == nullptr && !(stale != nullptr) && !std::as_const(stale).get() && !stale.get(),
+          "retired aliases cannot expose a deleted request or resolve a reused ID");
     stale.Release();
     check(replacement->handles == 1 && f.control.FindContract(1) == replacement.get(),
           "an old alias cannot release a reused ID");
@@ -1097,7 +1099,7 @@ void contractLifetime() {
     auto survivor = load(f);
     auto allocation = survivor->ownership.lock();
     firstGame.reset();
-    check(!allocation->value, "game destruction retires remaining control contracts");
+    check(!allocation->value && !survivor.get(), "game destruction retires remaining control contracts");
     unclaimed.Release();
     check(original->value && original->value->handles == 1, "shutdown skips even a playerless decrement");
     survivor.Release();

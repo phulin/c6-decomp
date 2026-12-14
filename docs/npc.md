@@ -73,7 +73,7 @@ Off-turn city builds cache revealed trade paths through the active upkeep trade 
 
 `CollectTargets` clears the prior list, scans map plots in index order, then appends unseen enemies from the previous turn. It promotes civilian escorts before checking threats near barbarian camps or city-state and allied districts. Bind the target definitions, map areas, player influence, district strength, unit roster and active upkeep services for the scan. The defender search covers enemies at war on layer zero. With a bound strategic AI, collection rebuilds the tertiary region list from visible and revealed plots before adding unseen enemies. This includes visible plots excluded by the release turn. Native signal hookup remains pending.
 
-The regional exploration query scans unrevealed plots in map order. It requires an empty layer zero and successful placement validation. It returns a map-owned view that remains valid until plot storage is reset or resized. The query can run independently of the pending explorer move handler.
+The regional exploration query scans unrevealed plots in map order. It requires an empty layer zero and successful placement validation. It returns a map-owned view that remains valid until plot storage is reset or resized. Explore Land uses this query on its first pass.
 
 [Enemy refresh](functions/operation_initialization.tsv) uses observations within three tiles. Armies include sightings up to two turns old. Unit counts merge by type across eligible opponents. Each nearby city contributes its highest outer defense or garrison strength reduced by ten, with a floor of zero. For a specified major or an unspecified enemy, the first defended city can also add the difference between its owner's maximum trained melee strength and the specified enemy's observed army strength. The latter is zero for an unspecified enemy.
 
@@ -237,8 +237,7 @@ at `0x2858cb6` and `0x2858ce4`, before removing the order. The check
 covers released land units, retained naval units and cleanup on the
 next build selection. Naval validation needs the terrain builder for
 water and lake queries. An adjacent sea or a completed naval district
-on non-lake water permits the normal queue checks. Post-load handle
-lookup remains open.
+on non-lake water permits the normal queue checks. Post-load [handle lookup](ai_cities.md#contract-lifetime) requires a game binding.
 
 Building and district requests need the active definition context for
 civic prerequisites, a valid player slot and a city bound to its world.

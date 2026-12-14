@@ -22,7 +22,7 @@ public:
     Handle();
     // Supply the simulator game for a player/ID-only subscription.
     explicit Handle(Simulation::Initialization::Initializer& game);
-    explicit operator bool() const { return m_contract != nullptr; }
+    explicit operator bool() const { return get() != nullptr; }
     ~Handle();
     void Release();
     Handle(GameCore::AI::Control::Handle && other);

@@ -1,6 +1,6 @@
 # City AI turns and production
 
-The [function records](functions/ai_cities.tsv) cover 49 Linux XP2 entries. The C++ checks in [tests/GameCore/AI/CityBuild.cpp](../tests/GameCore/AI/CityBuild.cpp) exercise each entry with synthetic inputs.
+The [function records](functions/ai_cities.tsv) cover 50 Linux XP2 entries. The C++ checks in [tests/GameCore/AI/CityBuild.cpp](../tests/GameCore/AI/CityBuild.cpp) exercise each entry with synthetic inputs.
 
 ## Binding an initialized game
 
@@ -8,7 +8,7 @@ Construct `GameCore::AI::CityManager` with a stable `Simulation::CityTransfer::R
 
 Use one initialization per live control in ordinary play. The XP2 handle assignment at `0x2d520c0` overwrites the previous pair without unsubscribing. A second initialization adds five more listeners. Manager destruction disconnects the current five. Weak references make overwritten slots inert after the receiver dies. Keep subscribers and control objects at stable addresses during dispatch.
 
-Each pass resolves the player's current city IDs in roster order. The native game has a separate pool of city AI objects. Here the first visit to a new ID calls `configure` and subsequent visits reuse its AI state. Bind the city's live `CityYields`, `CityPurchase`, queue catalogs and mutable focus flags shared with the worker provider. Populate the AI definition fields in collection order. The host supplies current AI savings, balance, war footing and threat calculation. No traversal supports deleting a city or invalidating the active catalogs within a callback.
+Each pass resolves the player's current city IDs in roster order. The native game has a separate pool of city AI objects. Here the first visit to a new ID calls `configure` and subsequent visits reuse its AI state. Bind the city's live `CityYields`, `CityPurchase`, queue catalogs and mutable focus flags shared with the worker provider. Populate the AI definition fields in collection order. The host supplies current AI savings, balance and war footing. No traversal supports deleting a city or invalidating the active catalogs within a callback.
 
 ## Order and state
 
@@ -17,6 +17,18 @@ Each pass resolves the player's current city IDs in roster order. The native gam
 - A contract may displace a more valuable building when it meets the project threshold and comes within one Q8 point (256 raw units) of the unit score. Without a successful contract, tied values favor a building, then a unit, then a project. Failure of the chosen order goes directly to a major player's fallback unit recommendation. The order routines record the chosen value after calling Add even if its second admission check fails.
 - Turn polling retries empty queues. A threatened city selects a unit before checking the owner's human flag. The efficiency scan retains the first accepted row and consumes no tie draw. Successful AI gold purchases repeat selection against the changed state. Threatened purchases debit savings in vector order. Regular purchases use the second and then the first savings category. The AI balance and the player's treasury are distinct.
 - Eligible district scores tied with the current best each consume one gameplay draw with bound 2. An active reservation imposes a strict lower bound on that plot. The corresponding improvement and wonder scans exclude reserved sites outright.
+
+## Defense
+
+[Threat analysis](functions/city_defense.tsv) uses the first qualifying opponent in alive-player order and sightings up to two turns old. Bind the player's targets and the city center's combat state. The manager borrows `district_strength` for each calculation. Keep its placement rules, grant data and strength tables alive during activation and clear or rebind the pointer before releasing them. Missing targets, strength or center combat state yields no threat. Without lifecycle diplomacy the calculation uses the targets' war relations and omits friendship and reverse denouncement checks.
+
+After the food projection, city-states calculate a defender target from population and the standing army weight. They scan live unit slots and can replace the weakest defender with a stronger eligible unit. A negative shortage indicates a surplus.
+
+## Contract lifetime
+
+Bind [player and ID subscriptions](functions/city_requests.tsv) to their own game with `Handle(game)`. Post-load initialization retries unresolved keys. A mutable lookup consumes a missing key. Const access uses only the cached request. Archive decoding remains separate.
+
+Control shutdown retires registered requests in order. The simulator also retires them when the control object is destroyed. As a host safeguard, surviving aliases share an allocation record and read as empty once it is retired, even when the next control reuses an ID. This guard extends the native cached pointer access. Never retain a raw request pointer across teardown. Detached requests have no game binding until assigned. Native signal unsubscription and recycled controller teardown remain incomplete.
 
 ## City-state plot evaluation
 
@@ -34,4 +46,4 @@ The local research in `c6-re/docs/native-arena-city-rich-score-frontier.md` and 
 
 Off-turn analysis updates trade knowledge before submitting the city evaluation job. On first activation, a city with bound plot evaluators runs `AnalyzeTerrain` before the terrain hook. It examines owned plots, excludes active reservations and prefers improvements with satisfied prerequisites. The improvement trigger requires a positive bid. Without evaluators the host supplies terrain analysis. The city then counts owned resource plots without improvements, selects a purchase candidate and projects changes in food loss from housing before defender analysis. A pillaged improvement still counts as present. The food projection uses current yields or the city's growth inputs and excludes changes at the horizon. It leaves population and stored food unchanged.
 
-District analysis, defender and unit scoring, job scheduling, contract-specific operations, military operations, behavior tree registration and trigger execution use host bindings. `Step` identifies the ordered analysis calls. Supply plot scores and unit efficiency rows directly when those producers are absent. Food focus changes issue a [SetFocus command](city_commands.md) directly through Start. Native save handles, concurrent job execution, logging and tree owner labels are outside this implementation. Production and purchases retain their existing eligibility, placement and creation limits.
+District analysis, unit scoring, job scheduling, contract-specific operations, military operations, behavior tree registration and trigger execution use host bindings. `Step` identifies the ordered analysis calls. Supply plot scores and unit efficiency rows directly when those producers are absent. Food focus changes issue a [SetFocus command](city_commands.md) directly through Start. Native save handles, concurrent job execution, logging and tree owner labels are outside this implementation. Production and purchases retain their existing eligibility, placement and creation limits.

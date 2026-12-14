@@ -4,7 +4,6 @@ rva	implementation	test	status	limits
 0x2003ff0	GameCore::AI::WarKnowledge::Opponent	tools/leaf_methods.py verify	implemented	Direct m_opponent at XP2 +0x0. Local layout checked separately.
 0x200b7f0	GameCore::AI::Control::UnitRequestContract::Update	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x200bd40	GameCore::AI::Control::UnitRequestContract::Update	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2018550	GameCore::AI::Control::Handle::get	tools/leaf_methods.py verify	implemented	Direct m_contract at XP2 +0x0. Local layout checked separately.
 0x2037920	GameCore::AI::CivicAnalysis::IsOwned	tools/leaf_methods.py verify	implemented	Direct m_isOwned at XP2 +0xc. Local layout checked separately.
 0x2037930	GameCore::AI::CivicAnalysis::TurnsNeeded	tools/leaf_methods.py verify	implemented	Direct m_turnsToUnlock at XP2 +0x18. Local layout checked separately.
 0x2037950	GameCore::AI::CivicAnalysis::NextCivicNeeded	tools/leaf_methods.py verify	implemented	Direct m_nextCivicNeeded at XP2 +0x1c. Local layout checked separately.
