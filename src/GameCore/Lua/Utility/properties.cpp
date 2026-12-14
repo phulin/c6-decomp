@@ -181,4 +181,21 @@ int GetNumberOrHash(lua_State* L, int iParamIndex) {
     return *name ? int(c6::initialization::MakeHash(name)) : -1;
 }
 
+// Linux XP2 RVA 0x2ce83b0
+bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
+    if (lua_type(L, index) != detail::table) return false;
+    for (int i = 1; ; ++i) {
+        lua_rawgeti(L, index, i);
+        const int type = lua_type(L, -1);
+        if (type == 3) {
+            out.push_back(propertyInteger(L, -1));
+        } else if (type == 4) {
+            if (const auto* name = lua_tolstring(L, -1, nullptr))
+                out.push_back(int(c6::initialization::MakeHash(name)));
+        }
+        lua_settop(L, -2);
+        if (type == detail::nil) return true;
+    }
+}
+
 } // namespace GameCore::Lua::Utility

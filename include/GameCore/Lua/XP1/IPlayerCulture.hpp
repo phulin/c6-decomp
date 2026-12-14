@@ -11,7 +11,6 @@ public:
     virtual void PushMethods(lua_State * L, int t);
     IPlayerCulture();
 protected:
-    // XP2 declaration 0x2ceaba0
     static int32_t lGetPolicyToUnlock(lua_State * L);
 };
 

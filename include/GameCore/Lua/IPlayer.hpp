@@ -27,19 +27,15 @@ protected:
     static int32_t lGetDistricts(lua_State * L);
     // XP2 declaration 0x2cd2630
     static int32_t lGetUnits(lua_State * L);
-    // XP2 declaration 0x2cd2660
     static int32_t lGetTechs(lua_State * L);
     // XP2 declaration 0x2cd2690
     static int32_t lGetTrade(lua_State * L);
     // XP2 declaration 0x2cd26c0
     static int32_t lGetStats(lua_State * L);
-    // XP2 declaration 0x2cd26f0
     static int32_t lGetTreasury(lua_State * L);
-    // XP2 declaration 0x2cd2720
     static int32_t lGetCulture(lua_State * L);
     // XP2 declaration 0x2cd2750
     static int32_t lGetDiplomacy(lua_State * L);
-    // XP2 declaration 0x2cd2780
     static int32_t lGetReligion(lua_State * L);
     // XP2 declaration 0x2cd27b0
     static int32_t lGetResources(lua_State * L);
@@ -75,7 +71,6 @@ protected:
     static int32_t lGetScore(lua_State * L);
     // XP2 declaration 0x2cd2b80
     static int32_t lGetEra(lua_State * L);
-    // XP2 declaration 0x2cd2bb0
     static int32_t lGrantYield(lua_State * L);
     // XP2 declaration 0x2cd2c10
     static int32_t lGrantWMDs(lua_State * L);
@@ -105,7 +100,7 @@ protected:
     static int32_t lAttachModifierByID(lua_State * L);
 public:
     static void PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer);
-    static const GameCore::Player::Instance* GetPlayerInstance(lua_State* L);
+    static GameCore::Player::Instance* GetPlayerInstance(lua_State* L);
     static const GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iIndex);
     static GameCore::PlayerTypes GetPlayerID(lua_State * L, int iIndex);
     static GameCore::Lua::PlayerReference & GetPlayerReference(lua_State* L, GameCore::PlayerTypes ePlayer);

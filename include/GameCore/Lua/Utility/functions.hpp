@@ -45,7 +45,6 @@ GameCore::Player::UnitID GetUnitID(lua_State * L, int iParamIndex, int iExtraPar
 GameCore::District::Instance * GetDistrictInstance(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce7ef0
 GameCore::Player::DistrictID GetDistrictID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
-// XP2 declaration 0x2ce8020
 GameCore::City::Instance * GetCityInstance(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce80e0
 GameCore::Player::CityID GetCityID(lua_State * L, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
@@ -56,7 +55,6 @@ GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex);
 int GetNumberOrHash(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce8360
 int GetNumberOrHash(xp2::Type<"Lua::Table::Field"> & kField);
-// XP2 declaration 0x2ce83b0
 bool GetNumberOrHashArray(lua_State * L, int iParamIndex, GameCore::Lua::Utility::NumberOrHashArray & kArray);
 // XP2 declaration 0x2ce84c0
 void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantMap * pkVariant);

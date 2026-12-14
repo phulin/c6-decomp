@@ -9012,7 +9012,7 @@ struct TempUnitArray {};
 }
 
 namespace GameCore::Lua::Utility {
-struct NumberOrHashArray {};
+using NumberOrHashArray = std::vector<int>;
 using PropertyMap = ::Data::TypedVariantKeyedContainer;
 }
 

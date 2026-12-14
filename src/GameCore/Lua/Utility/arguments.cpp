@@ -1,5 +1,7 @@
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/ICity.hpp"
+#include "c6/growth_effects/growth_effects.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 
 namespace Lua::Details {
@@ -46,6 +48,16 @@ bool GetPlotLocation(lua_State* L, c6::PlotCoord* out, int first, int trailing, 
     }
     if (next) *next = first + after - 1;
     return ok;
+}
+
+// Linux XP2 RVA 0x2ce8020
+GameCore::City::Instance* GetCityInstance(lua_State* L, int index) {
+    if (CheckScopedInstanceType(L, index, ICity::GetTypeName()))
+        return ICity::GetInstance(L, index);
+    GameCore::Player::ComponentID key{};
+    if (!::Lua::Details::Get(L, &key, index) || !key.IsValid() || key.GetType() != 2)
+        return nullptr;
+    return c6::growth_effects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
 }
 
 } // namespace GameCore::Lua::Utility

@@ -1,4 +1,9 @@
 #include "GameCore/Reporting/Event/functions.hpp"
+#include "GameCore/Lua/IPlayerTechs.hpp"
+#include "GameCore/Lua/IPlayerTreasury.hpp"
+#include "GameCore/Lua/IPlayerCulture.hpp"
+#include "GameCore/Lua/IPlayerReligion.hpp"
+#include "c6/builder/builder_operations.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
@@ -96,7 +101,7 @@ void IPlayer::PushMethods(lua_State* L, int t) {
 }
 
 // Lua entry for 0x2cd3130
-const GameCore::Player::Instance* IPlayer::GetPlayerInstance(lua_State* L) {
+GameCore::Player::Instance* IPlayer::GetPlayerInstance(lua_State* L) {
     auto& host = ScriptMapBindings::Get(L);
     if (!host.map.world.game.IsPlayerManagerInitialized()) return nullptr;
     return host.map.GetPlayerInstance(int(host.PlayerID(GetInstance(L, 1))));
@@ -210,27 +215,12 @@ int32_t IPlayer::lGetUnits(lua_State * L) {
     xp2::unimplemented(0x2cd2630);
 }
 
-// XP2 pending 0x2cd2660
-int32_t IPlayer::lGetTechs(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2660: push   rbx
-    0x2cd2661: mov    rbx,rdi
-    0x2cd2664: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2669: test   rax,rax
-    0x2cd266c: je     2cd2688
-    0x2cd266e: mov    rdi,rax
-    0x2cd2671: call   1e764c0 <GameCore::Player::Instance::EditTechs()@plt>
-    0x2cd2676: mov    rdi,rbx
-    0x2cd2679: mov    rsi,rax
-    0x2cd267c: call   1f049c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTechs, GameCore::Player::Techs>::Push(lua_State*, GameCore::Player::Techs*)@plt>
-    0x2cd2681: mov    eax,0x1
-    0x2cd2686: pop    rbx
-    0x2cd2687: ret
-    0x2cd2688: xor    eax,eax
-    0x2cd268a: pop    rbx
-    0x2cd268b: ret
-    */
-    xp2::unimplemented(0x2cd2660);
+// Linux XP2 RVA 0x2cd2660
+int32_t IPlayer::lGetTechs(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerTechs::Push(L, player->EditTechs());
+    return 1;
 }
 
 // XP2 pending 0x2cd2690
@@ -279,50 +269,20 @@ int32_t IPlayer::lGetStats(lua_State * L) {
     xp2::unimplemented(0x2cd26c0);
 }
 
-// XP2 pending 0x2cd26f0
-int32_t IPlayer::lGetTreasury(lua_State * L) {
-    /* XP2 assembly
-    0x2cd26f0: push   rbx
-    0x2cd26f1: mov    rbx,rdi
-    0x2cd26f4: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd26f9: test   rax,rax
-    0x2cd26fc: je     2cd2718
-    0x2cd26fe: mov    rdi,rax
-    0x2cd2701: call   1f48ff0 <GameCore::Player::Instance::EditTreasury()@plt>
-    0x2cd2706: mov    rdi,rbx
-    0x2cd2709: mov    rsi,rax
-    0x2cd270c: call   1f7bcd0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTreasury, GameCore::Player::Treasury>::Push(lua_State*, GameCore::Player::Treasury*)@plt>
-    0x2cd2711: mov    eax,0x1
-    0x2cd2716: pop    rbx
-    0x2cd2717: ret
-    0x2cd2718: xor    eax,eax
-    0x2cd271a: pop    rbx
-    0x2cd271b: ret
-    */
-    xp2::unimplemented(0x2cd26f0);
+// Linux XP2 RVA 0x2cd26f0
+int32_t IPlayer::lGetTreasury(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerTreasury::Push(L, player->EditTreasury());
+    return 1;
 }
 
-// XP2 pending 0x2cd2720
-int32_t IPlayer::lGetCulture(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2720: push   rbx
-    0x2cd2721: mov    rbx,rdi
-    0x2cd2724: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2729: test   rax,rax
-    0x2cd272c: je     2cd2748
-    0x2cd272e: mov    rdi,rax
-    0x2cd2731: call   1ebd660 <GameCore::Player::Instance::EditCulture()@plt>
-    0x2cd2736: mov    rdi,rbx
-    0x2cd2739: mov    rsi,rax
-    0x2cd273c: call   1f7ea60 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerCulture, GameCore::Player::Culture>::Push(lua_State*, GameCore::Player::Culture*)@plt>
-    0x2cd2741: mov    eax,0x1
-    0x2cd2746: pop    rbx
-    0x2cd2747: ret
-    0x2cd2748: xor    eax,eax
-    0x2cd274a: pop    rbx
-    0x2cd274b: ret
-    */
-    xp2::unimplemented(0x2cd2720);
+// Linux XP2 RVA 0x2cd2720
+int32_t IPlayer::lGetCulture(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerCulture::Push(L, player->EditCulture());
+    return 1;
 }
 
 // XP2 pending 0x2cd2750
@@ -348,27 +308,12 @@ int32_t IPlayer::lGetDiplomacy(lua_State * L) {
     xp2::unimplemented(0x2cd2750);
 }
 
-// XP2 pending 0x2cd2780
-int32_t IPlayer::lGetReligion(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2780: push   rbx
-    0x2cd2781: mov    rbx,rdi
-    0x2cd2784: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2789: test   rax,rax
-    0x2cd278c: je     2cd27a8
-    0x2cd278e: mov    rdi,rax
-    0x2cd2791: call   1e6e590 <GameCore::Player::Instance::EditReligion()@plt>
-    0x2cd2796: mov    rdi,rbx
-    0x2cd2799: mov    rsi,rax
-    0x2cd279c: call   1f5a3c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerReligion, GameCore::Player::Religion>::Push(lua_State*, GameCore::Player::Religion*)@plt>
-    0x2cd27a1: mov    eax,0x1
-    0x2cd27a6: pop    rbx
-    0x2cd27a7: ret
-    0x2cd27a8: xor    eax,eax
-    0x2cd27aa: pop    rbx
-    0x2cd27ab: ret
-    */
-    xp2::unimplemented(0x2cd2780);
+// Linux XP2 RVA 0x2cd2780
+int32_t IPlayer::lGetReligion(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerReligion::Push(L, player->EditReligion());
+    return 1;
 }
 
 // XP2 pending 0x2cd27b0
@@ -752,41 +697,18 @@ int32_t IPlayer::lGetEra(lua_State * L) {
     xp2::unimplemented(0x2cd2b80);
 }
 
-// XP2 pending 0x2cd2bb0
-int32_t IPlayer::lGrantYield(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2bb0: push   rbp
-    0x2cd2bb1: push   r14
-    0x2cd2bb3: push   rbx
-    0x2cd2bb4: sub    rsp,0x10
-    0x2cd2bb8: mov    rbx,rdi
-    0x2cd2bbb: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2bc0: mov    r14,rax
-    0x2cd2bc3: mov    esi,0x2
-    0x2cd2bc8: mov    rdi,rbx
-    0x2cd2bcb: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cd2bd0: mov    ebp,eax
-    0x2cd2bd2: mov    esi,0x3
-    0x2cd2bd7: mov    rdi,rbx
-    0x2cd2bda: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cd2bdf: cmp    ebp,0xffffffff
-    0x2cd2be2: je     2cd2c00
-    0x2cd2be4: lea    rbx,[rsp+0x8]
-    0x2cd2be9: mov    rdi,rbx
-    0x2cd2bec: mov    esi,eax
-    0x2cd2bee: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2cd2bf3: mov    rdi,r14
-    0x2cd2bf6: mov    esi,ebp
-    0x2cd2bf8: mov    rdx,rbx
-    0x2cd2bfb: call   1e4a930 <GameCore::Player::Instance::GrantYield(GameCore::YieldTypes, FixedPointT<8u>)@plt>
-    0x2cd2c00: xor    eax,eax
-    0x2cd2c02: add    rsp,0x10
-    0x2cd2c06: pop    rbx
-    0x2cd2c07: pop    r14
-    0x2cd2c09: pop    rbp
-    0x2cd2c0a: ret
-    */
-    xp2::unimplemented(0x2cd2bb0);
+// Linux XP2 RVA 0x2cd2bb0
+int32_t IPlayer::lGrantYield(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    const int yield = int(lua_tointeger(L, 2));
+    const int amount = int(lua_tointeger(L, 3));
+    if (yield == -1 || !player) return 0;
+    auto& build = ScriptMapBindings::Get(L).map.world.build;
+    auto& grants = build.game.grants;
+    if (!grants.players.contains(player->GetID()))
+        return luaL_error(L, "Player has no grant state.");
+    grants.GrantYield(player->GetID(), yield, int(unsigned(amount) << 8), build.yields.defs.types);
+    return 0;
 }
 
 // XP2 pending 0x2cd2c10
@@ -1089,7 +1011,7 @@ int32_t IPlayer::lGetProperty(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd2f00
 int32_t IPlayer::lSetProperty(lua_State* L) {
-    auto* owner = const_cast<GameCore::Player::Instance*>(GetPlayerInstance(L));
+    auto* owner = GetPlayerInstance(L);
     if (!owner) return 0;
     unsigned key;
     const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
