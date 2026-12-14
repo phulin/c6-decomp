@@ -30,8 +30,26 @@ at those events. Bind `CanTrain` and `CanAdvanceProject` to the respective
 training and project checks. Invoke `CreateHero` from the resolved creation
 effect. Additional discovery and claim decisions are external through
 `attempt` and `claim_allowed`. Supply any required controller-specific
-checks and RNG there. Influence-token discovery, special unit discovery
-properties and other unbound signals remain outside this pass.
+checks and RNG there. Influence-token discovery uses the shared game signal.
+
+Construction leaves player vectors empty until initialization. The manager
+starts with a low lifespan threshold of 10 and the hashed goody hut type.
+Uninitialize before releasing the manager to unlink the roster. The unit
+hero view borrows roster fields. The death handler copies the class, origin
+and parent before the first construction-count check, then uses the copy for
+epic placement, antiquity creation and recall permission.
+
+Artifact extraction uses the archaeology Great Work catalog and the culture
+object IDs. The optional log receives the first matching class (or -1),
+extracting player and work index. For faith notifications, bind each live
+CityPurchase in `Manager::purchases` by owner and city ID. Emit
+`check_new_faith_purchases` with player, new Q8 balance and old Q8 balance
+at the religion purchase signal. This host binding is still external.
+The handler walks city slots, checks the real queue and sends a notice
+only for a cost strictly above the old balance and at most the new one.
+Neither signal spends faith or draws gameplay RNG. Localized presentation
+and automatic registration of the random technology boost command remain
+outside this implementation.
 
 ## Player save and load
 

@@ -9,21 +9,18 @@ class HeroGrantRandomTechBoost : public GameCore::Unit::Commands::HeroBaseHandle
 public:
     // XP2 declaration 0x2d86ce0
     static void Register();
-    // XP2 declaration 0x2d86d60
-    static GameCore::Unit::Commands::HeroGrantRandomTechBoost * Create();
-    // XP2 declaration 0x2d86dd0
-    static void Construct();
+    static std::unique_ptr<HeroGrantRandomTechBoost> Create(HeroCommands&);
+    explicit HeroGrantRandomTechBoost(HeroCommands&);
     // XP2 declaration 0x2d86e20
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
+    bool CanStart(const Actor&, const Command&, bool, Values*) override;
     // XP2 declaration 0x2d870e0
     // DWARF: static GameCore::Unit::Commands::HeroBaseHandler::TargetResult AnalyzePlotTarget(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance & kPlot);
     static xp2::Type<"GameCore::Unit::Commands::HeroBaseHandler::TargetResult"> AnalyzePlotTarget(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance & kPlot);
     // XP2 declaration 0x2d871e0
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
+    void Start(Actor&, const Command&) override;
     // XP2 declaration 0x2d873b0
     static GameCore::Unit::Commands::Request MakeRequest();
-    // XP2 declaration 0x2d87400
-    virtual ~HeroGrantRandomTechBoost();
+    ~HeroGrantRandomTechBoost() override;
 private:
     static const int UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH = 1976160056;
 };

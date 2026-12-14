@@ -46,6 +46,9 @@ rva	implementation	test	status	limits
 0x2d868c0	GameCore::Unit::Commands::HeroGrantEnvoy::AnalyzePlotTarget	tests/c6/hero_commands.cpp himiko	implemented	Returns native result hashes for a minor city, war or missing target.
 0x2d86970	GameCore::Unit::Commands::HeroGrantEnvoy::Start	tests/c6/hero_commands.cpp himiko	implemented	First adjacent eligible city in direction order. Faith uses suzerain status before the free token.
 0x2d86cc0	GameCore::Unit::Commands::HeroGrantEnvoy::~HeroGrantEnvoy	tests/c6/hero_commands.cpp himiko	implemented	Compiler-generated virtual destruction through BaseHandler and unique_ptr. Native deleting destructor.
+0x2d86d60	GameCore::Unit::Commands::HeroGrantRandomTechBoost::Create	tests/c6/hero_commands.cpp lifecycle	implemented	Host supplies HeroCommands. Platform allocator metadata omitted.
+0x2d86dd0	GameCore::Unit::Commands::HeroGrantRandomTechBoost::HeroGrantRandomTechBoost	tests/c6/hero_commands.cpp lifecycle	implemented	Hash then Initialize on live HeroCommands. Registration and order processing pending.
+0x2d87400	GameCore::Unit::Commands::HeroGrantRandomTechBoost::~HeroGrantRandomTechBoost	tests/c6/hero_commands.cpp lifecycle	implemented	C++ deletion through the owning pointer and base destructor.
 0x2d87420	GameCore::Unit::Commands::HeroKillWeakerUnit::Register	tests/c6/hero_commands.cpp combat_targets	implemented	Registered in existing XP2 slot. Registry owns the handler through unique_ptr.
 0x2d874a0	GameCore::Unit::Commands::HeroKillWeakerUnit::Create	tests/c6/hero_commands.cpp combat_targets	implemented	Registered in existing XP2 slot. Registry owns the handler through unique_ptr.
 0x2d87510	GameCore::Unit::Commands::HeroKillWeakerUnit::HeroKillWeakerUnit	tests/c6/hero_commands.cpp combat_targets	implemented	Resolved Babylon properties and constructor defaults. Base constant at 0x2f92180.

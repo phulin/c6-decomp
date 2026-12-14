@@ -42,72 +42,19 @@ void HeroGrantRandomTechBoost::Register() {
     xp2::unimplemented(0x2d86ce0);
 }
 
-// XP2 pending 0x2d86d60
-GameCore::Unit::Commands::HeroGrantRandomTechBoost * HeroGrantRandomTechBoost::Create() {
-    /* XP2 assembly
-    0x2d86d60: push   rbp
-    0x2d86d61: push   r14
-    0x2d86d63: push   rbx
-    0x2d86d64: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d86d69: mov    ebp,eax
-    0x2d86d6b: lea    rdx,[rip+0x20bb88]        # 2f928fa <typeinfo name for GameCore::Unit::Commands::HeroGrantEnvoy+0x2a>
-    0x2d86d72: mov    edi,0x28
-    0x2d86d77: mov    ecx,0x24
-    0x2d86d7c: mov    r8d,0x33
-    0x2d86d82: xor    r9d,r9d
-    0x2d86d85: mov    esi,ebp
-    0x2d86d87: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d86d8c: mov    rbx,rax
-    0x2d86d8f: mov    rdi,rbx
-    0x2d86d92: call   1dff100 <GameCore::Unit::Commands::HeroGrantRandomTechBoost::HeroGrantRandomTechBoost()@plt>
-    0x2d86d97: mov    rax,rbx
-    0x2d86d9a: pop    rbx
-    0x2d86d9b: pop    r14
-    0x2d86d9d: pop    rbp
-    0x2d86d9e: ret
-    0x2d86d9f: mov    r14,rax
-    0x2d86da2: lea    rdx,[rip+0x20bb51]        # 2f928fa <typeinfo name for GameCore::Unit::Commands::HeroGrantEnvoy+0x2a>
-    0x2d86da9: mov    ecx,0x24
-    0x2d86dae: mov    r8d,0x33
-    0x2d86db4: xor    r9d,r9d
-    0x2d86db7: mov    rdi,rbx
-    0x2d86dba: mov    esi,ebp
-    0x2d86dbc: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2d86dc1: mov    rdi,r14
-    0x2d86dc4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d86d60);
+// Linux XP2 RVA 0x2d86d60
+std::unique_ptr<HeroGrantRandomTechBoost> HeroGrantRandomTechBoost::Create(HeroCommands& state) {
+    return std::make_unique<HeroGrantRandomTechBoost>(state);
 }
 
-// XP2 pending 0x2d86dd0
-void HeroGrantRandomTechBoost::Construct() {
-    /* XP2 assembly
-    0x2d86dd0: push   r14
-    0x2d86dd2: push   rbx
-    0x2d86dd3: push   rax
-    0x2d86dd4: mov    rbx,rdi
-    0x2d86dd7: call   1e2d9d0 <GameCore::Unit::Commands::HeroBaseHandler::HeroBaseHandler()@plt>
-    0x2d86ddc: mov    rax,QWORD PTR [rip+0xd9a80d]        # 3b215f0 <vtable for GameCore::Unit::Commands::HeroGrantRandomTechBoost+0x24f00>
-    0x2d86de3: add    rax,0x10
-    0x2d86de7: mov    QWORD PTR [rbx],rax
-    0x2d86dea: mov    DWORD PTR [rbx+0xc],0xa3acd12f
-    0x2d86df1: mov    rdi,rbx
-    0x2d86df4: call   1e91630 <GameCore::Unit::Commands::HeroBaseHandler::Initialize()@plt>
-    0x2d86df9: add    rsp,0x8
-    0x2d86dfd: pop    rbx
-    0x2d86dfe: pop    r14
-    0x2d86e00: ret
-    0x2d86e01: mov    r14,rax
-    0x2d86e04: mov    rdi,rbx
-    0x2d86e07: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d86e0c: mov    rdi,r14
-    0x2d86e0f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d86dd0);
+// Linux XP2 RVA 0x2d86dd0
+HeroGrantRandomTechBoost::HeroGrantRandomTechBoost(HeroCommands& state)
+    : HeroBaseHandler(state, 0xa3acd12f) {
+    Initialize();
 }
 
 // XP2 pending 0x2d86e20
-bool HeroGrantRandomTechBoost::CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults) {
+bool HeroGrantRandomTechBoost::CanStart(const Actor&, const Command&, bool, Values*) {
     /* XP2 assembly
     0x2d86e20: push   rbp
     0x2d86e21: push   r15
@@ -381,7 +328,7 @@ xp2::Type<"GameCore::Unit::Commands::HeroBaseHandler::TargetResult"> HeroGrantRa
 }
 
 // XP2 pending 0x2d871e0
-void HeroGrantRandomTechBoost::Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand) {
+void HeroGrantRandomTechBoost::Start(Actor&, const Command&) {
     /* XP2 assembly
     0x2d871e0: push   rbp
     0x2d871e1: push   r15
@@ -544,17 +491,7 @@ GameCore::Unit::Commands::Request HeroGrantRandomTechBoost::MakeRequest() {
     xp2::unimplemented(0x2d873b0);
 }
 
-// XP2 pending 0x2d87400
-HeroGrantRandomTechBoost::~HeroGrantRandomTechBoost() {
-    /* XP2 assembly
-    0x2d87400: push   rbx
-    0x2d87401: mov    rbx,rdi
-    0x2d87404: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d87409: mov    rdi,rbx
-    0x2d8740c: pop    rbx
-    0x2d8740d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d87400);
-}
+// Linux XP2 RVA 0x2d87400
+HeroGrantRandomTechBoost::~HeroGrantRandomTechBoost() = default;
 
 } // namespace GameCore::Unit::Commands

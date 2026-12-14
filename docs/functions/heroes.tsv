@@ -1,12 +1,16 @@
 rva	implementation	test	status	limits
 0x2422690	c6::TurnUnit::ChangeCombatStrengthModifier	tests/c6/heroes.cpp test_hero	implemented	-
 0x24226a0	c6::TurnUnit::ChangeRangedStrengthModifier	tests/c6/heroes.cpp test_hero	implemented	Ranged modifier stored on turn unit
+0x2654c20	c6::heroes::Manager::CreateComponent	tests/c6/heroes.cpp test_construction	implemented	Host supplies identity context. C++ allocation replaces platform heap metadata.
+0x2654c90	c6::heroes::Manager::Manager	tests/c6/heroes.cpp test_construction	implemented	Threshold 10 and hut hash before Initialize. Empty archive vectors and disconnected handles. Sync internals and native base layout omitted.
+0x26550c0	c6::heroes::Manager::~Manager	tests/c6/heroes.cpp test_construction	implemented	Release subscriptions and owned containers. Call Uninitialize before destruction to unbind the borrowed roster.
+0x26551e0	c6::heroes::Manager::~Manager	tests/c6/heroes.cpp test_construction	implemented	Concrete unique_ptr deletion after destruction. Native vtable and allocator omitted.
 0x2655200	c6::heroes::Manager::IsActive	tests/c6/heroes.cpp test_allowance	implemented	Resolved capability
-0x2655220	c6::heroes::Manager::Initialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
+0x2655220	c6::heroes::Manager::Initialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
 0x2655280	c6::heroes::Manager::Reset	tests/c6/heroes.cpp test_order	implemented	Dense class definitions and supplied duration speed
-0x2655360	c6::heroes::Manager::SubscribeToSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
-0x2655da0	c6::heroes::Manager::Uninitialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
-0x2655df0	c6::heroes::Manager::UnsubscribeFromSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
+0x2655360	c6::heroes::Manager::SubscribeToSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
+0x2655da0	c6::heroes::Manager::Uninitialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
+0x2655df0	c6::heroes::Manager::UnsubscribeFromSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
 0x2655ed0	c6::heroes::Manager::InitializePostLoad	tests/c6/heroes.cpp test_order	implemented	Host invokes after restoring the player components
 0x2655ee0	c6::heroes::Manager::RebuildValidHeroClasses	tests/c6/heroes.cpp test_order	implemented	Resolved float property and live player totals
 0x2655fc0	c6::heroes::Manager::ValidatePlayerHeroDiscoveryOrders	tests/c6/heroes.cpp test_order	implemented	Valid players represented by registered hero components
@@ -22,10 +26,12 @@ rva	implementation	test	status	limits
 0x26572d0	c6::heroes::Manager::OnPlayerChangedEra	tests/c6/heroes.cpp test_order	implemented	Supplied era signal
 0x2657300	c6::heroes::Manager::OnTechnologyResearched	tests/c6/heroes.cpp test_order	implemented	Supplied research signal
 0x2657320	c6::heroes::Manager::OnDistrictConstructed	tests/c6/heroes.cpp test_order	implemented	Supplied district owner
+0x2657370	c6::heroes::Manager::OnArtifactExtracted	tests/c6/heroes.cpp test_event_listeners	implemented	Bound archaeology catalog and object IDs. Log sink receives first matching class or -1, owner and work without localized text.
 0x2657560	c6::heroes::Manager::OnFindWonder	tests/c6/heroes.cpp test_rolls	implemented	First discovery via visibility
 0x26575b0	c6::heroes::Manager::OnFindNewContinent	tests/c6/heroes.cpp test_rolls	implemented	First discovery via visibility
 0x2657600	c6::heroes::Manager::OnUnitFindWonder	tests/c6/heroes.cpp test_discovery_signals	implemented	Live treasury. Floating text omitted.
 0x2657720	c6::heroes::Manager::OnUnitFindNewContinent	tests/c6/heroes.cpp test_discovery_signals	implemented	Live treasury. Floating text omitted.
+0x2657840	c6::heroes::Manager::OnCheckNewFaithPurchases	tests/c6/heroes.cpp test_event_listeners	implemented	Live player cities, queue, city purchase contexts and signed Q8 totals. Host emits purchase check and consumes notice.
 0x2657b50	c6::heroes::Manager::ApplyHeroClassProgression	tests/c6/heroes.cpp test_creation	implemented	Live combat and charge state
 0x2657f80	c6::heroes::Manager::CreateHeroEpicGreatWork	tests/c6/heroes.cpp test_rewards	implemented	Resolved epic type and live culture
 0x2658020	c6::heroes::Manager::CreateHeroAntiquitySite	tests/c6/heroes.cpp test_rewards	implemented	Bound archaeology and artifact hash
@@ -47,14 +53,19 @@ rva	implementation	test	status	limits
 0x2659bf0	c6::heroes::Manager::GetHeroClassBaseCharges	tests/c6/heroes.cpp test_rewards	implemented	Unit mode action charges supplied by type
 0x265a0a0	c6::heroes::Manager::ConsiderAntiquitySite	tests/c6/heroes.cpp test_rewards	implemented	Closure using live tile state
 0x265ae40	c6::heroes::RosterHero::IsHero	tests/c6/heroes.cpp test_rewards	implemented	-
+0x265af40	c6::heroes::RosterHero::RosterHero	tests/c6/heroes.cpp test_construction	implemented	Death snapshot copies parent, class and origin by value from persistent roster view.
 0x265af90	c6::heroes::RosterHero::GetOriginCityID	tests/c6/heroes.cpp test_rewards	implemented	-
+0x265afb0	c6::heroes::RosterHero::~RosterHero	tests/c6/heroes.cpp test_construction	implemented	Borrowed unit pointer requires no release.
 0x265afc0	c6::heroes::Hero::GetClass	tests/c6/heroes.cpp test_hero	implemented	-
-0x269b9a0	c6::heroes::Player::Initialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
+0x265b2c0	c6::heroes::RosterHero::GetUnit	tests/c6/heroes.cpp test_construction	implemented	Borrowed roster parent.
+0x269b610	c6::heroes::Player::Player	tests/c6/heroes.cpp test_construction	implemented	Parent through player grants. Empty vectors before Reset. Archive synchronization metadata omitted.
+0x269b910	c6::heroes::Player::~Player	tests/c6/heroes.cpp test_construction	implemented	C++ container teardown and release of subscriptions.
+0x269b9a0	c6::heroes::Player::Initialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
 0x269ba50	c6::heroes::Player::Reset	tests/c6/heroes.cpp test_order	implemented	-
 0x269bb60	c6::heroes::Player::IsAllowedToUse	tests/c6/heroes.cpp test_order	implemented	Manager supplies allowances
-0x269bb90	c6::heroes::Player::SubscribeToSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
-0x269bdb0	c6::heroes::Player::Uninitialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
-0x269be30	c6::heroes::Player::UnsubscribeFromSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
+0x269bb90	c6::heroes::Player::SubscribeToSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
+0x269bdb0	c6::heroes::Player::Uninitialize	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
+0x269be30	c6::heroes::Player::UnsubscribeFromSignals	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
 0x269be80	c6::heroes::Player::IsHeroDiscovered	tests/c6/heroes.cpp test_discovery	implemented	Resolved collection indices
 0x269beb0	c6::heroes::Player::SetHeroDiscovered	tests/c6/heroes.cpp test_discovery	implemented	Resolved project references, external signal and report consumers
 0x269c290	c6::heroes::Player::RefreshHeroDiscoveryProject	tests/c6/heroes.cpp test_discovery	implemented	Bound player project grants
@@ -73,12 +84,13 @@ rva	implementation	test	status	limits
 0x269d8e0	c6::heroes::Player::SetHeroLastAppearanceEra	tests/c6/heroes.cpp test_claims	implemented	-
 0x269d940	c6::heroes::Player::GetHeroLastAppearanceEra	tests/c6/heroes.cpp test_claims	implemented	-
 0x269d990	c6::heroes::Player::IsHeroUnitAlive	tests/c6/heroes.cpp test_creation	implemented	Includes delayed-death roster members
-0x269da30	c6::heroes::Player::OnPlayerInitialized	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
-0x269da70	c6::heroes::Player::OnPlayerPropertyChanged	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
-0x269dc40	c6::heroes::Player::OnCityPropertyChanged	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
-0x269de80	c6::heroes::Player::OnBuildingConstructed	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster. Logging and presentation-only listeners omitted.
+0x269da30	c6::heroes::Player::OnPlayerInitialized	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
+0x269da70	c6::heroes::Player::OnPlayerPropertyChanged	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
+0x269dc40	c6::heroes::Player::OnCityPropertyChanged	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
+0x269de80	c6::heroes::Player::OnBuildingConstructed	tests/c6/heroes.cpp test_lifecycle	implemented	Shared game signals and roster.
 0x269edc0	c6::heroes::Manager::IsHeroClassValid	tests/c6/heroes.cpp test_order	implemented	Collection indices
 0x2887fa0	c6::CityGold::SetUnitFaithPurchaseEnabled	tests/c6/heroes.cpp test_claims	implemented	Resolved unit index
+0x2c1bbe0	c6::heroes::RosterHero::RosterHero	tests/c6/heroes.cpp test_construction	implemented	Null parent, reset class and city before binding to persistent roster storage.
 0x2c1bca0	c6::heroes::RosterHero::Set	tests/c6/heroes.cpp test_rewards	implemented	Persistent roster component and resolved base charges
 0x2c1bd10	c6::heroes::Hero::GetClassDefinition	tests/c6/heroes.cpp test_hero	implemented	Supplied definitions
 0x2c1bd90	c6::heroes::RosterHero::SetOriginCityID	tests/c6/heroes.cpp test_rewards	implemented	-

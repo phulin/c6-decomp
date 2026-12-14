@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/HeroBaseHandler.hpp"
+#include "GameCore/Unit/Commands/HeroGrantRandomTechBoost.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/diplomacy/relations.hpp"
 #include "c6/dismissal_commands/dismissal_commands.hpp"
@@ -154,6 +155,14 @@ void lifecycle() {
           results.strings.at(0x87150719).size() == 4 && f.events.empty(), "preview accumulates reasons");
     f.config.eras = {{1, 3}};
     f.game.players[0].era = 0;
+    using Boost = GameCore::Unit::Commands::HeroGrantRandomTechBoost;
+    auto plain = Boost::Create(f.bindings);
+    f.bindings.properties[0xa3acd12f] = {7, 100};
+    auto scaled = Boost::Create(f.bindings);
+    check(plain->GetHash() == 0xa3acd12f && plain->runtime_id == -1 &&
+          plain->GetCurrentScaledValue(0, 203, false) == 203 &&
+          scaled->GetCurrentScaledValue(0, 203, false) == 405,
+          "random tech handler resolves progression at construction");
     auto& handler = dynamic_cast<GameCore::Unit::Commands::HeroBaseHandler&>(*f.registry.GetHandlerFromHash(raid));
     check(handler.GetCurrentScaledValue(0, 203, false) == 405 &&
           handler.GetCurrentScaledValue(-1, 203, true) == 203, "era scaling and five-point rounding");

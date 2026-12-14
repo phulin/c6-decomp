@@ -4,17 +4,20 @@
 #include "xp2/types.hpp"
 
 #include "c6/identity/identity.hpp"
+#include "c6/blocking.hpp"
 
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
+#include <optional>
 #include <set>
 #include <vector>
 
 namespace c6 {
 struct ProjectAmenities;
 struct TurnUnit;
-struct NotificationTarget;
+struct CityPurchase;
 struct ProductionDiagnostics;
 namespace archaeology { struct World; }
 namespace world { struct EventChoices; }
@@ -70,6 +73,7 @@ struct Source {
 };
 
 struct Manager;
+struct RosterHero;
 struct Player {
     Manager& manager;
     Int id;
@@ -82,7 +86,6 @@ struct Player {
     std::vector<Claim> claims{};
     std::uint64_t archive_id = UINT32_MAX;
     std::vector<std::function<void()>> handles{};
-    ~Player() { UnsubscribeFromSignals(); }
 
     void Reset();
     [[nodiscard]] bool IsAllowedToUse() const;
@@ -107,10 +110,8 @@ struct Player {
 public:
     // XP2 declaration 0x265b010
     GameCore::Player::HeroDiscoveryWeightArray GetDiscoveryOrder() const;
-    // XP2 declaration 0x269b610
-    static void Construct(GameCore::Player::Instance * pkParent);
-    // XP2 declaration 0x269b910
-    void Destruct();
+    Player(Manager&, Int, player_effects::Grants&, stats::Stats&);
+    ~Player();
     void Initialize(initialization::Player& parent);
     void SubscribeToSignals();
     void Uninitialize();
@@ -192,9 +193,8 @@ struct Manager {
     Int threshold = 0, influence_percent = 10, suzerain_percent = 100;
     std::uint64_t archive_id = UINT32_MAX;
     std::vector<std::function<void()>> handles{};
-    ~Manager() { UnsubscribeFromSignals(); }
-    bool TryPlaceHeroEpic(const Unit*, Int work);
-    void CreateHeroEpicGreatWork(const Unit&);
+    bool TryPlaceHeroEpic(const RosterHero&, Int work);
+    void CreateHeroEpicGreatWork(const RosterHero&);
     void ConsiderAntiquitySite(c6::world::EventChoices&, PlotCoord, const Map::Plot&) const;
     void CreateHeroAntiquitySite(Int player, Int hero, PlotCoord);
     Unit* LoadTurnUnit(TurnUnit&) const;
@@ -219,13 +219,9 @@ public:
     class PlayerHeroesTrackingData;
     // XP2 declaration 0x2654b60
     static const GameCore::Game::HeroesManager & Get();
-    // XP2 declaration 0x2654c20
-    static GameCore::Game::HeroesManager * CreateComponent();
-    // XP2 declaration 0x2654c90
-    static void Construct();
-    // XP2 declaration 0x26550c0
-    // XP2 declaration 0x26551e0
-    void Destruct();
+    static std::unique_ptr<Manager> CreateComponent(const identity::Context&);
+    explicit Manager(const identity::Context&);
+    ~Manager();
     void Initialize(city_transfer::World& parent);
     void SubscribeToSignals();
     // XP2 declaration 0x2655c50
@@ -236,12 +232,10 @@ public:
     const GameCore::Game::Instance * GetParent() const;
     // XP2 declaration 0x26560a0
     GameCore::Game::Instance * EditParent();
-    // XP2 declaration 0x2657370
-    void OnArtifactExtracted(GameCore::Unit::Instance * pkUnit, GameCore::Map::Plot::Instance * pkPlot, GameCore::GreatWorkTypes eGreatWork);
+    void OnArtifactExtracted(const Unit*, const Map::Plot*, Int work);
     void OnUnitFindWonder(const Unit* unit, Int, PlotCoord);
     void OnUnitFindNewContinent(const Unit* unit, Int);
-    // XP2 declaration 0x2657840
-    void OnCheckNewFaithPurchases(GameCore::PlayerTypes ePlayer, GameCore::FixedPoint xNewFaithTotal, GameCore::FixedPoint xOldFaithTotal);
+    void OnCheckNewFaithPurchases(Int player, Int new_q8, Int old_q8);
     // XP2 declaration 0x2657a00
     void LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerTypes ePlayer, String::Basic sEvent) const;
     // XP2 declaration 0x2657c60
@@ -266,12 +260,23 @@ public:
         std::optional<bool> passive{};
     };
     std::vector<ClassCommand> commands{};
+    const std::uint32_t goody_hut;
+    std::map<std::pair<Int, std::uint32_t>, const CityPurchase*> purchases{};
+    std::function<void(Int hero, Int owner, Int work)> artifact_log{};
+    std::function<void(const CityRecord&, Int hero)> faith_notice{};
     [[nodiscard]] bool CanStartCommand(std::uint32_t hash, const Unit*, std::uint32_t activity) const;
 };
 
 // The creation and destruction signals use the persistent roster component.
 struct RosterHero {
     Unit* unit;
+    RosterHero();
+    explicit RosterHero(Unit* parent) : unit(parent) {}
+    RosterHero(const RosterHero&);
+    ~RosterHero();
+    [[nodiscard]] const Unit* GetUnit() const;
+    RosterHero& operator=(const RosterHero&) = delete;
+    Int GetClass() const;
     void Initialize(Unit&);
     void Reset();
     [[nodiscard]] bool IsHero() const;
@@ -279,15 +284,6 @@ struct RosterHero {
     [[nodiscard]] NotificationTarget GetOriginCityID() const;
     void SetOriginCityID(NotificationTarget);
 
-public:
-    // XP2 declaration 0x265af40
-    static void Construct(const GameCore::Unit::Hero &);
-    // XP2 declaration 0x265afb0
-    void Destruct();
-    // XP2 declaration 0x265b2c0
-    const GameCore::Unit::Instance * GetUnit() const;
-    // XP2 declaration 0x2c1bbe0
-    static void Construct();
     // XP2 declaration 0x2c1bd40
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -295,6 +291,10 @@ public:
     GameCore::Unit::Hero & Assign(const GameCore::Unit::Hero &);
     // XP2 declaration 0x2c40820
     GameCore::Unit::Hero & Assign(GameCore::Unit::Hero &&);
+private:
+    // A view borrows the roster. Default construction and native copies own a value.
+    struct Value { Int hero; NotificationTarget origin; };
+    std::optional<Value> value{};
 };
 
 struct Hero {

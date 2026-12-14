@@ -1,4 +1,7 @@
 #include "c6/heroes.hpp"
+#include "c6/purchase.hpp"
+#include "GameCore/Definition/great_work.hpp"
+#include "GameCore/Definition/great_work_object_type.hpp"
 #include "c6/diplomacy/relations.hpp"
 #include "c6/dismissal_commands/dismissal_commands.hpp"
 #include "c6/influence/envoy_orders.hpp"
@@ -188,6 +191,116 @@ struct Fixture : test::ConstructionFixture {
         other_player.Reset();
     }
 };
+
+void test_construction() {
+    Fixture f;
+    auto manager = heroes::Manager::CreateComponent(f.transfer.pressure);
+    check(manager->world == nullptr && manager->archive_id == UINT32_MAX &&
+          manager->handles.empty() && manager->claimants.empty() && manager->valid.empty() &&
+          manager->low_lifespan_threshold == 10 &&
+          manager->goody_hut == initialization::MakeHash("IMPROVEMENT_GOODY_HUT"),
+          "constructor precedes rule-dependent reset");
+    auto& p = manager->players.try_emplace(0, *manager, 0, f.projects, f.stats).first->second;
+    check(&p.grants.player == &f.game.players[0] && p.discovery_project == -1 &&
+          p.archive_id == UINT32_MAX && p.handles.empty() && !p.hut_chance &&
+          p.discovered.empty() && p.influence_chance.empty() && p.suzerain_count.empty() &&
+          p.claims.empty() && p.order.empty(), "player constructor leaves vectors empty");
+    f.m.Uninitialize();
+    manager->enabled = true;
+    manager->Initialize(f.transfer);
+    p.Initialize(f.game.players[0]);
+    check(p.influence_chance.size() == 64 && p.handles.size() == 4, "player initialized separately");
+    manager->players.clear();
+    f.game.GetSignals().player_initialized.Emit(&f.game.players[0]);
+    manager->Uninitialize();
+    manager.reset();
+    check(!f.grants.hero_manager && !f.gameplay.calls, "unbound before deletion");
+
+    heroes::RosterHero child;
+    check(!child.GetUnit() && !child.IsHero() &&
+          child.GetOriginCityID() == NotificationTarget{-1,2,UINT32_MAX}, "unbound unit hero");
+    auto& unit = *f.grants.State(0).CreateAt(3);
+    child.Initialize(unit);
+    child.Set(2, f.m);
+    child.SetOriginCityID(f.city.GetComponentID());
+    const heroes::RosterHero copy(child);
+    child.Reset();
+    check(copy.GetUnit() == &unit && copy.GetClass() == 2 && copy.IsHero() &&
+          copy.GetOriginCityID() == f.city.GetComponentID() && !child.IsHero() &&
+          !unit.health.hero && !unit.hero_origin.IsValid(), "copy retains parent and owns class and city");
+}
+
+void test_event_listeners() {
+    Fixture f;
+    auto& m = f.m;
+    auto& signals = f.game.GetSignals();
+    auto& unit = *f.grants.State(1).CreateAt(2);
+    visibility::Manager sight{f.game};
+    harvest::World harvest{f.builder, sight};
+    archaeology::World archaeology{harvest, f.works, 7};
+    m.archaeology = &archaeology;
+    archaeology::GreatWorks works;
+    archaeology.work_definitions = &works;
+    f.works.objects.emplace().hero = 9;
+    GameCore::Definition::GreatWorkObjectType object;
+    auto work = std::make_unique<GameCore::Definition::GreatWork>();
+    work->m_GreatWorkTypeHash = 0xdeadbeef;
+    work->m_GreatWorkObjectReference = &object;
+    works.m_Definitions.push_back(std::move(work));
+    std::vector<int> logged;
+    m.artifact_log = [&](int hero, int owner, int index) {
+        check(owner == 1 && index == 0, "artifact log uses extracting player and work");
+        logged.push_back(hero);
+    };
+    object.m_CollectionIndex = 7;
+    m.OnArtifactExtracted(&unit, f.p, 0);
+    object.m_CollectionIndex = 9;
+    m.OnArtifactExtracted(&unit, nullptr, -1);
+    signals.artifact_extracted.Emit(&unit, nullptr, 0);
+    m.classes[1].artifact_hash = m.classes[3].artifact_hash = 0xdeadbeef;
+    signals.artifact_extracted.Emit(&unit, f.p, 0);
+    check(logged == std::vector<int>{-1, 1}, "unknown hero logs sentinel, first match wins");
+
+    auto& owner = f.grants.State(0);
+    religion::FaithInputs inputs{f.faith};
+    CityPurchase purchase{f.queue, 42, owner.treasury, owner.religion, inputs, f};
+    m.purchases[{0,42}] = &purchase;
+    f.costs.entries[0].cost = 100;
+    f.units[0].formation_class = 2;
+    owner.build_units = {0, 1, 2, 3};
+    int notices = 0;
+    m.faith_notice = [&](const auto& city, int hero) {
+        check(&city == &f.city && hero == 0, "faith notice identifies city and hero");
+        ++notices;
+    };
+    const auto price = purchase.GetUnitPurchaseCost(PurchaseYield::faith, 0, 0) * 256;
+    check(price > 0, "positive live quote");
+    auto crossing = [&] { signals.check_new_faith_purchases.Emit(0, price, price - 1); };
+    crossing();
+    f.city.properties[0x64a77ab9].Set(0);
+    m.SetHeroClaimPlayer(0, 0);
+    f.city.gold.SetUnitFaithPurchaseEnabled(0, true);
+    crossing();
+    f.cities.game_era = 2;
+    check(f.queue.CanTrain(0, 0, false), "later era enables recall at queue");
+    m.OnCheckNewFaithPurchases(-1, price, 0);
+    m.OnCheckNewFaithPurchases(0, price - 1, 0);
+    m.OnCheckNewFaithPurchases(0, price + 1, price);
+    m.enabled = false;
+    crossing();
+    m.enabled = true;
+    check(!notices, "missing property, same era, player and price gates");
+    crossing();
+    f.costs.entries[0].cost = 200;
+    crossing();
+    check(notices == 1 && !f.gameplay.calls && f.city.gold.IsUnitFaithPurchaseEnabled(0),
+          "exact crossing observes changing price without purchase or RNG");
+    m.Uninitialize();
+    f.costs.entries[0].cost = 100;
+    crossing();
+    signals.artifact_extracted.Emit(&unit, f.p, 0);
+    check(notices == 1 && logged.size() == 2, "both subscriptions removed");
+}
 
 void test_lifecycle() {
     Fixture f;
@@ -668,14 +781,14 @@ void test_rewards() {
     hero.SetOriginCityID({});
     check(hero.GetOriginCityID() == NotificationTarget{0,2,99}, "invalid origin ignored");
     unit.operations.location = f.city.GetLocation();
-    check(!m.TryPlaceHeroEpic(nullptr, 0), "missing parent");
+    check(!m.TryPlaceHeroEpic({}, 0), "missing parent");
     m.classes[0].epic = 0;
-    m.CreateHeroEpicGreatWork(unit);
-    check(f.works.works.at(0).player == 0 && !m.TryPlaceHeroEpic(&unit, 0),
+    m.CreateHeroEpicGreatWork(hero);
+    check(f.works.works.at(0).player == 0 && !m.TryPlaceHeroEpic(hero, 0),
           "unplaced epic retained");
     auto& slots = f.transfer.GreatWorks(f.city);
     slots.ChangeExtraGreatWorkSlots(1,8,2,f.slots);
-    check(m.TryPlaceHeroEpic(&unit, 0) && slots.GetGreatWorkInSlot(1,0) == 0, "fallback city");
+    check(m.TryPlaceHeroEpic(hero, 0) && slots.GetGreatWorkInSlot(1,0) == 0, "fallback city");
     visibility::Manager sight{f.game};
     harvest::World harvest{f.builder, sight};
     archaeology::World archaeology{harvest, f.works, 7};
@@ -717,6 +830,8 @@ int main() {
     try {
         test_allowance();
         test_hero();
+        test_construction();
+        test_event_listeners();
         test_lifecycle();
         test_influence();
         test_resurrection();
@@ -734,15 +849,9 @@ int main() {
 }
 
 // XP2 test 0x2654b60 HeroesManager::Get
-// XP2 test 0x2654c20 HeroesManager::CreateComponent
-// XP2 test 0x2654c90 HeroesManager::HeroesManager
-// XP2 test 0x26550c0 HeroesManager::~HeroesManager
-// XP2 test 0x26551e0 HeroesManager::~HeroesManager
 // XP2 test 0x2655c50 HeroesManager::InitializeLogging
 // XP2 test 0x2656090 HeroesManager::GetParent
 // XP2 test 0x26560a0 HeroesManager::EditParent
-// XP2 test 0x2657370 HeroesManager::OnArtifactExtracted
-// XP2 test 0x2657840 HeroesManager::OnCheckNewFaithPurchases
 // XP2 test 0x2657a00 HeroesManager::LogEvent
 // XP2 test 0x2657c60 HeroesManager::SendHeroClaimedByPlayerNotifications
 // XP2 test 0x2658210 HeroesManager::SendHeroExpiredNotifications
@@ -758,16 +867,10 @@ int main() {
 // XP2 test 0x269df60 HeroClaimData::toString
 
 // XP2 test 0x265b010 Heroes::GetDiscoveryOrder
-// XP2 test 0x269b610 Heroes::Heroes
-// XP2 test 0x269b910 Heroes::~Heroes
 // XP2 test 0x269c3c0 Heroes::DiscoveryOrderToString
 // XP2 test 0x269cad0 Heroes::AIAttemptDiscoverHero
 // XP2 test 0x269d7f0 Heroes::CanAIClaimHeroNow
 
-// XP2 test 0x265af40 Hero::Hero
-// XP2 test 0x265afb0 Hero::~Hero
-// XP2 test 0x265b2c0 Hero::GetUnit
-// XP2 test 0x2c1bbe0 Hero::Hero
 // XP2 test 0x2c1bd40 Hero::toString
 // XP2 test 0x2c2d5d0 Hero::operator=
 // XP2 test 0x2c40820 Hero::operator=
