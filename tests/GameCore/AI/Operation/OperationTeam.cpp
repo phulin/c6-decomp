@@ -342,6 +342,10 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
         tree.m_actionStates[i] = tree.UpdateNode(i, player, tree.m_definitions[i], tree.m_decisionStates[i]);
     check(op.IsFinished() && tree.m_actionStates[4] == BT_SUCCESS && tree.Next(4) == 5 &&
           tree.m_actionStates[3] == BT_FAILURE);
+    // Stepping the prefix manually skips Update's action pass. Execute the
+    // successful recruit node before checking that it cleared the request.
+    check(d.UnitToMake == UnitTypes{0});
+    tree.DoGameCoreActions(def.Priority);
     check(d.RecruitedToReady && d.LastNumUnits == 1 && d.CurNumUnits == 3 && d.UnitToMake == UnitTypes{-1});
     check(team.m_teamMembers == GameCore::IdList{71, 72, 73} && op.GetCombatStrength() == 30 && op.IsReady());
     for (auto* unit : control.units)
