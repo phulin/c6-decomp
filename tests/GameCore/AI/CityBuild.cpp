@@ -11,6 +11,7 @@
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Feature_Remove.hpp"
+#include "GameCore/Definition/Feature_XP2.hpp"
 #include "GameCore/Definition/Feature_YieldChange.hpp"
 #include "GameCore/Definition/Resource_Harvest.hpp"
 #include "GameCore/Definition/Resource_YieldChange.hpp"
@@ -1835,11 +1836,14 @@ void districtValues() {
     struct Restore {
         decltype(GameCore::Context::Globals::ms_pkCurrentContext) context = GameCore::Context::Globals::ms_pkCurrentContext;
         GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
+        const GameCore::Game::GlobalParameters* parameters = GameCore::Context::Globals::GetParameters();
         ~Restore() {
+            GameCore::Context::Globals::ms_pkParameters = parameters;
             GameCore::Context::Globals::ms_pkCurrentContext = context;
             GameCore::Context::Globals::ms_pkCurrentGame = game;
         }
     } restore;
+    GameCore::Context::Globals::ms_pkParameters = nullptr;
     Test::DefinitionContext catalog;
     catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     GameCore::Game::Instance active;
@@ -1865,8 +1869,14 @@ void districtValues() {
     auto& district = append(GetDistrictDefinitions());
     district.SetIsOnePerCity(true);
     append(GetEraDefinitions()).SetChronologyIndex(0);
-    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
-    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+    auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GetYieldDefinitions());
+    for (const auto* name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"}) {
+        auto row = std::make_unique<GameCore::Definition::Yield>();
+        row->SetCollectionIndex(yields.GetCount());
+        row->SetYieldType(name);
+        row->SetDefaultValue(yields.GetCount() == 2 ? 1.5f : 1.0f);
+        yields.push_back(std::move(row));
+    }
     auto& weight = append(GetPseudoYieldDefinitions());
     weight.SetPseudoYieldType("PSEUDOYIELD_DISTRICT");
     weight.SetDefaultValue(2.0f);
@@ -1958,6 +1968,53 @@ void districtValues() {
           changes.size() == 1 && changes[0].AddedDistrict == type && changes[0].PlotIndex == site->index &&
           ai.DistrictValue(1, site) == 34 * 256 && ai.plots[1].can_build_district && !tile.district,
           "district timing, pseudo-yield stream, hypothetical map change and published neutral bid");
+    f.zones[1].technology = f.zones[1].civic = 0;
+    evaluator.Execute(0);
+    check(ai.DistrictValue(1, site) == invalid_value, "unresolved prerequisites clear the former district bid");
+    GameCore::AI::Research science;
+    CultureAi culture;
+    auto& grants = f.roster.grants;
+    grants.techs.queue = grants.culture.queue = {1};
+    ImprovementTimingTest::Bind(science, culture, owner);
+    owner.research_ai = &science;
+    owner.culture_ai = &culture;
+    evaluator.Execute(0);
+    check(ai.DistrictValue(1, site) == 24 * 256, "five civic turns precede four turns of district production");
+    grants.techs.queue = {3};
+    evaluator.Execute(0);
+    check(ai.DistrictValue(1, site) == 16 * 256, "nine tech turns replace the shorter civic delay");
+    f.zones[1].civic = 3;
+    grants.culture.queue = {3};
+    evaluator.Execute(0);
+    check(ai.DistrictValue(1, site) == invalid_value, "late unlock and production exceed the district horizon");
+    f.zones[1].technology = f.zones[1].civic = -1;
+    grants.techs.queue.clear();
+    grants.culture.queue.clear();
+    owner.research_ai = nullptr;
+    owner.culture_ai = nullptr;
+
+    const auto bid = [&] { return ValueManager::NetValue(type, {}, 4, 21, &plot, f.record).raw; };
+    const auto beforePurchase = ValueManager::NetValue(type, 2, 2, 21, &plot, f.record);
+    tile.owner = -1;
+    tile.city_id = UINT32_MAX;
+    f.record.EditGold().plot_cost_modifier = -20;
+    f.record.EditGold().terrain_modifiers.assign(3, -50);
+    strategy.yieldSensitivityBoosts().resize(3);
+    strategy.yieldSensitivityBoosts()[2].raw = 256;
+    // At full progress the first ring costs 125, then 100 and 50 after modifiers.
+    evaluator.Execute(0);
+    check(f.record.GetGold().GetPlotPurchaseCost(site->location, false, f.record, builder) == 50 &&
+          ai.plots[1].can_purchase && ai.DistrictValue(1, site) == (34 - 75) * 256 &&
+          ValueManager::NetValue(type, 2, 2, 21, &plot, f.record).raw == beforePurchase.raw - 75 * 248,
+          "unowned bid subtracts the live quote at start without player gold sensitivity");
+    central.owner = -1;
+    check(bid() == 34 * 256 + 384, "failed adjacency quote enters district valuation as signed minus one");
+    central.owner = 0;
+    tile.owner = 0;
+    tile.city_id = first;
+    strategy.yieldSensitivityBoosts()[2].raw = 0;
+    f.record.EditGold().plot_cost_modifier = 0;
+    f.record.EditGold().terrain_modifiers.clear();
     prefs[1] = 9;
     evaluator.Execute(0);
     check(planner.GetDistrictPreference(type) == BuildingPreference{1} && ai.DistrictValue(1, site) == 51 * 256,
@@ -2059,7 +2116,6 @@ void districtValues() {
     check(districts.GetDistrictCreationYield(yield, type, &plot) == 6 && yield == GameCore::YieldTypes{2},
           "signed 32-bit overflow is skipped and the first positive product wins");
 
-    append(GetYieldDefinitions()).SetDefaultValue(1.5f);
     append(GetImprovementDefinitions());
     auto improvementWeight = std::make_unique<GameCore::Definition::PseudoYield>();
     improvementWeight->SetCollectionIndex(GetPseudoYieldDefinitions().GetCount());
@@ -2086,7 +2142,110 @@ void districtValues() {
     const auto baseline = ValueManager::NetValue(type, FixedPointT<8>{2}, 2, 21, &plot, f.record);
     check(baseline.raw != invalid_value && discounted.raw == baseline.raw + 9 * 248 &&
           tile.improvement == 0 && !f.gameplay.calls, "one-time bonus discounted at start without a grant or RNG");
+    tile.improvement = -1;
+    tile.feature = 0;
+    f.defs.features.resize(1);
+    auto& feature = append(GetFeatureDefinitions());
+    feature.SetFeatureType("FEATURE_FOREST");
+    check(!bid(), "incompatible permanent feature rejects district placement with zero");
+    auto& extra = append(GetFeature_XP2Definitions());
+    extra.SetFeatureType("FEATURE_FOREST");
+    extra.SetIsValidDistrictPlacement(true);
+    check(bid() == 34 * 256, "XP2 placement exception permits an otherwise permanent feature");
+    feature.SetIsRemovable(true);
+    auto& worker = append(GetUnitDefinitions());
+    worker.SetUnitType("UNIT_BUILDER");
+    worker.SetBuildCharges(3);
+    GameCore::Definition::Feature_Remove removal;
+    removal.SetYieldReference(yields.At(1));
+    removal.SetYield(4);
+    feature.removal_yields.push_back(&removal);
+    GameCore::Definition::Feature_YieldChange loss;
+    loss.SetYieldReference(yields.At(0));
+    loss.SetYieldChange(1);
+    feature.yield_changes.push_back(&loss);
+    check(bid() == invalid_value, "a missing builder cost cannot become a selectable harvest bid");
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager unitManager{grants, f.training, promotions};
+    grants.unit_manager = &unitManager;
+    f.costs.entries[0].cost = 31;
+    check(bid() == (34 + 40 - 10 - 17) * 256, "district clearing loses recurring food and one builder charge");
+    district.m_RequiredFeatures.push_back(&feature);
+    check(bid() == 34 * 256, "required feature avoids clearing");
+    district.SetRequiredFeatures({});
+    f.queue.SetModifierValidFeatureDistricts(1, 0);
+    check(bid() == 34 * 256, "queue feature exception avoids clearing");
+    f.queue.RemoveModifierValidFeatureDistricts(1, 0);
+
+    tile.resource = 0;
+    f.defs.resources = {{400, 500, "RESOURCECLASS_BONUS"}};
+    f.defs.conditions.push_back(py::Condition{400, true});
+    f.plot_player.unlocked = {false};
+    auto& resource = append(GetResourceDefinitions());
+    check(bid() == 47 * 256, "hidden resource leaves the feature harvest intact");
+    f.plot_player.unlocked[0] = true;
+    check(!bid(), "unharvestable visible deposit discards the accumulated feature value");
+    GameCore::Definition::Resource_Harvest crop;
+    crop.SetYieldReference(yields.At(0));
+    crop.SetAmount(30);
+    resource.harvests = {&crop};
+    tile.owner = -1;
+    check(bid() == (47 + 30 - 10) * 256 - 125 * 384,
+          "both harvests and both builder charges accumulate with the signed purchase cost");
+    tile.owner = 0;
+    tile.improvement = 0;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt}};
+    PlayerUpkeep upkeep{f.techs, grants.techs, grants.treasury, f.culture, grants.culture, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    check(bid() == (47 + 20 - 17) * 256 && tile.feature == 0 && tile.resource == 0 &&
+          tile.improvement == 0 && !tile.district && !stock.Stock()[0].reserved &&
+          grants.treasury.GetGoldBalance() == 600 * gold && !f.gameplay.calls,
+          "district replacement keeps prior harvests without changing the plot, stock, treasury or RNG");
+    auto luxury = std::make_unique<GameCore::Definition::PseudoYield>();
+    luxury->SetCollectionIndex(GetPseudoYieldDefinitions().GetCount());
+    luxury->SetPseudoYieldType("PSEUDOYIELD_RESOURCE_LUXURY");
+    luxury->SetDefaultValue(1.0f);
+    const_cast<GameCore::Definition::PseudoYieldCollection&>(GetPseudoYieldDefinitions()).push_back(std::move(luxury));
+    f.defs.resources[0].class_name = "RESOURCECLASS_LUXURY";
+    stock.Stock()[0].amounts[0] = 2;
+    check(bid() == (47 + 20 - 17 + 17) * 256 && stock.Stock()[0].amounts[0] == 2,
+          "intact improvement subtracts the signed duplicate luxury loss without spending stock");
+    f.plot_player.unlocked[0] = false;
+    check(bid() == (47 - 17) * 256, "hidden deposit skips both harvest and displaced access");
+    f.roster.manager.upkeep = nullptr;
+    grants.unit_manager = nullptr;
     global.m_improvementModifiers = nullptr;
+
+    tile.improvement = tile.resource = tile.feature = -1;
+    const auto* bombTarget = f.map.GetPlot(14, 8);
+    const auto* bombSite = f.map.GetPlot(13, 8);
+    const GameCore::Map::Plot::Instance bomb{terrain, *bombSite};
+    f.rules.plots.at(bombSite->index).owner = 0;
+    f.map.IterateRing(bombSite, 1, [&](const auto* p) { f.rules.plots.at(p->index).owner = 0; });
+    auto& targetTile = f.rules.plots.at(bombTarget->index);
+    targetTile.owner = -1;
+    strategy.yieldSensitivityBoosts()[2].raw = 256;
+    const auto bombValue = [&] { return ValueManager::CultureBombValue(2, 2, 21, &bomb, f.record).raw; };
+    check(bombValue() == 250 * 372, "discount half a player-weighted gold before multiplying by the plot quote");
+    grants.culture.AddDistrictCultureBombTrigger(1, false);
+    check(ValueManager::NetValue(type, {}, 4, 21, &bomb, f.record).raw == (34 + 375) * 256,
+          "triggered district adds the neighbor quote only once outside recurring income");
+    targetTile.owner = 1;
+    check(bombValue() == -2 * 372, "foreign plot contributes two signed rejected quotes");
+    targetTile.improvement = 0;
+    targetTile.pillaged = true;
+    check(bombValue() == -3 * 372, "foreign improvement repeats the quote even when pillaged");
+    targetTile.district = &completed;
+    check(!bombValue() && targetTile.owner == 1 && targetTile.pillaged && !f.gameplay.calls,
+          "completed district excludes the neighbor without changing ownership or gameplay RNG");
+    const auto* edge = f.map.GetPlot(15, 8);
+    const GameCore::Map::Plot::Instance outer{terrain, *edge};
+    f.map.IterateRing(edge, 1, [&](const auto* p) { f.rules.plots.at(p->index).owner = 0; });
+    f.rules.plots.at(edge->index).owner = -1;
+    f.rules.plots.at(f.map.GetPlotIndex(16, 8)).owner = -1;
+    check(ValueManager::CultureBombValue({}, 4, 4, &outer, f.record).raw == 375 * 384,
+          "radius one includes the unowned origin but excludes the fourth ring even with equal endpoints");
 }
 
 void recommendationOrder(Fixture& f) {

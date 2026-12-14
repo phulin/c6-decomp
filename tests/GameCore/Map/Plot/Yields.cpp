@@ -1219,7 +1219,6 @@ int main() {
 }
 
 // XP2 test 0x21c2ee0 ValueManager::Value
-// XP2 test 0x21c7040 ValueManager::CultureBombValue
 // XP2 test 0x21c9530 ValueManager::Value
 // XP2 test 0x21ca190 ValueManager::Value
 // XP2 test 0x21cd4b0 ValueManager::Value

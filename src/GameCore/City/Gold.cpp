@@ -5,6 +5,7 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Training.hpp"
 
 #include <algorithm>
@@ -438,22 +439,25 @@ Int CityPurchase::GetPlotCostTerrainModifier(Int terrain) const {
     return list.empty() ? 0 : list.at(terrain);
 }
 
-// Linux XP2 RVA 0x28884b0
-Int CityPurchase::GetPlotPurchaseCost(PlotCoord location, bool ignore_adjacency) const {
-    const auto* record = PlotCity(*this);
-    if (!record || !record->identity.location.IsValid()) return -1;
-    const auto& grants = territory->grants;
+namespace {
+// Commands keep city attributes in Placement. AI evaluations read the same fields
+// from the live plot view, including any newly acquired neighboring territory.
+template<class Plots>
+Int PlotQuote(PlotCoord location, bool ignore_adjacency, const GameCore::City::Instance& city,
+              const Initialization::StartingGrants& grants, const Plots& plots,
+              Int modifier, const std::vector<Int>& terrainModifiers) {
+    if (!city.GetLocation().IsValid() || !grants.game.map) return -1;
     const auto& map = *grants.game.map;
     const auto* tile = map.GetPlot(location);
     if (!tile || !tile->location.IsValid()) return -1;
-    const auto origin = map.GetPlotIndex(record->identity.location);
-    const auto& state = territory->plots.at(tile->index);
+    const auto origin = map.GetPlotIndex(city.GetLocation());
+    const auto& state = plots.at(tile->index);
     if (map.GetPlotDistance(tile->index, origin) > 3 || state.owner != -1) return -1;
 
     bool adjacent = false;
     for (Int direction = 0; direction < 6; ++direction) {
         const auto* neighbor = map.GetAdjacentPlot(tile->location, direction);
-        if (neighbor && neighbor->location.IsValid() && territory->plots.at(neighbor->index).owner == owner.id) {
+        if (neighbor && neighbor->location.IsValid() && plots.at(neighbor->index).owner == city.GetOwner()) {
             adjacent = true;
             break;
         }
@@ -465,7 +469,7 @@ Int CityPurchase::GetPlotPurchaseCost(PlotCoord location, bool ignore_adjacency)
     const Int distance = map.GetPlotDistance(origin, tile->index);
     const Int influence = Int(Wide{distance} * 100) / 2;
     const Int base = Int(Wide{influence} * 50) / 100;
-    const auto& player = grants.players.at(owner.id);
+    const auto& player = grants.players.at(city.GetOwner());
     const auto progress = std::max(player.techs.GetPercentCompleteAllTechs(grants.techs),
         player.culture.GetPercentCompleteAllCivics(grants.civics));
     const ProductionCosts scaling{grants.economic};
@@ -474,10 +478,33 @@ Int CityPurchase::GetPlotPurchaseCost(PlotCoord location, bool ignore_adjacency)
     const auto apply = [&](Int modifier) {
         if (modifier != 0) cost = Int(Wide{cost} * Add(100, modifier)) / 100;
     };
-    apply(GetPlotCostModifier());
-    if (state.terrain != -1) apply(GetPlotCostTerrainModifier(state.terrain));
+    apply(modifier);
+    if (state.terrain != -1 && !terrainModifiers.empty()) apply(terrainModifiers.at(state.terrain));
     return cost;
 }
+}
+
+Int CityPurchase::GetPlotPurchaseCost(PlotCoord location, bool ignore_adjacency) const {
+    const auto* record = PlotCity(*this);
+    if (!record) return -1;
+    return PlotQuote(location, ignore_adjacency, *record, territory->grants, territory->plots,
+                     GetPlotCostModifier(), gold ? gold->terrain_modifiers : terrain_modifiers);
+}
+
+} // namespace Simulation
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28884b0
+std::int32_t Gold::GetPlotPurchaseCost(Simulation::PlotCoord location, bool ignoreAdjacency,
+    const Instance& city, const GameCore::Map::Improvement::Builder& world) const {
+    return Simulation::PlotQuote(location, ignoreAdjacency, city, world.game.grants, world.yields.plots,
+                                 plot_cost_modifier, terrain_modifiers);
+}
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2889330
 void CityPurchase::CheckOwningCity(const GameCore::Map::IInstance::Plot* tile, bool& found) const {

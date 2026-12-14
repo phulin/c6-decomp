@@ -1,5 +1,7 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 
+#include <optional>
+
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -99,6 +101,24 @@ void CityPlotEvaluation::Publish() const {
 }
 
 namespace {
+
+std::optional<int> prerequisiteTurns(const Player::Instance& owner,
+    const Simulation::Initialization::StartingGrants& grants, int tech, int civic) {
+    int techTurns = 0, civicTurns = 0;
+    if (tech != -1) {
+        if (owner.research_ai && owner.GetResearchAI().HasAnalysis(TechTypes{tech}))
+            techTurns = owner.GetResearchAI().EstimatedTurnsToResearch(TechTypes{tech});
+        else if (!owner.GetTechs() || !grants.techs.GetTechNode(tech) ||
+                 !owner.GetTechs()->HasTech(grants.techs, tech)) return std::nullopt;
+    }
+    if (civic != -1) {
+        if (owner.culture_ai && owner.GetCultureAI().HasAnalysis(CivicTypes{civic}))
+            civicTurns = owner.GetCultureAI().EstimatedTimeToResearch(CivicTypes{civic});
+        else if (!owner.GetCulture() || !grants.civics.GetCivicNode(civic) ||
+                 !owner.GetCulture()->HasCivic(grants.civics, civic)) return std::nullopt;
+    }
+    return std::max(techTurns, civicTurns);
+}
 
 bool meetsProjectPrerequisites(const Definition::Project& row, const City::Instance& city,
                                const Player::Instance& owner, const City::Placement& world) {
@@ -2242,8 +2262,6 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             if (tile.GetDistrictType() != type && (!zoning->sites ||
                 !zoning->sites->world.CanHaveDistrict(site, type, player, {true, true, true, validFeature}, city))) continue;
             info.CanBuildDistrict = true;
-            // Owned prerequisites have zero research time. Unresolved future
-            // estimates cannot yet be combined with the production interval.
             if (!active || !active->global_ai || active->global_ai->m_valueHorizons.size() < 2 ||
                 !terrain || &terrain->world.build != builder || !rates ||
                 index >= city->queue.districts_q8.size() || index >= city->queue.district_multipliers_q8.size() ||
@@ -2253,12 +2271,11 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                 static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : resolved.technology;
             const int civic = row->GetPrereqCivicReference() ?
                 static_cast<int>(row->GetPrereqCivicReference()->GetCollectionIndex()) : resolved.civic;
-            if (tech != -1 && (!owner.GetTechs() || !world->grants.techs.GetTechNode(tech) ||
-                !owner.GetTechs()->HasTech(world->grants.techs, tech))) continue;
-            if (civic != -1 && (!owner.GetCulture() || !world->grants.civics.GetCivicNode(civic) ||
-                !owner.GetCulture()->HasCivic(world->grants.civics, civic))) continue;
-            const int turns = city->queue.GetTurnsLeft({Simulation::ProductionKind::district, type}, {},
+            const auto research = prerequisiteTurns(owner, world->grants, tech, civic);
+            if (!research) continue;
+            const int production = city->queue.GetTurnsLeft({Simulation::ProductionKind::district, type}, {},
                 rates->GetProductionYield(0x080d3734u), 0, -1, site->index);
+            const int turns = static_cast<int>(static_cast<unsigned>(production) + *research);
             if (turns < 0) continue;
             const Map::Plot::Instance plot{*terrain, *site};
             const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
@@ -2304,20 +2321,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                 ? static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : resolved.tech;
             const int civic = row->GetPrereqCivicReference()
                 ? static_cast<int>(row->GetPrereqCivicReference()->GetCollectionIndex()) : resolved.civic;
-            int techTurns = 0, civicTurns = 0;
-            if (tech != -1) {
-                if (owner.research_ai && owner.GetResearchAI().HasAnalysis(TechTypes{tech}))
-                    techTurns = owner.GetResearchAI().EstimatedTurnsToResearch(TechTypes{tech});
-                else if (!owner.GetTechs() || !grants.techs.GetTechNode(tech) ||
-                         !owner.GetTechs()->HasTech(grants.techs, tech)) continue;
-            }
-            if (civic != -1) {
-                if (owner.culture_ai && owner.GetCultureAI().HasAnalysis(CivicTypes{civic}))
-                    civicTurns = owner.GetCultureAI().EstimatedTimeToResearch(CivicTypes{civic});
-                else if (!owner.GetCulture() || !grants.civics.GetCivicNode(civic) ||
-                         !owner.GetCulture()->HasCivic(grants.civics, civic)) continue;
-            }
-            const int start = std::max(techTurns, civicTurns);
+            const int start = prerequisiteTurns(owner, grants, tech, civic).value_or(-1);
             if (start < 0) continue;
             const Map::Plot::Instance plot{*terrain, *site};
             const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();

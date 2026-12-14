@@ -29,6 +29,8 @@ struct CityYields;
 struct CityPurchase;
 }
 
+namespace GameCore::Map::Improvement { struct Builder; }
+
 namespace GameCore::City {
 
 struct Districts;
@@ -99,6 +101,8 @@ struct Gold {
     void Initialize(const Instance&, Simulation::GoldDefinitions);
     void DoFoundCity();
     [[nodiscard]] const Instance& GetCity() const;
+    [[nodiscard]] std::int32_t GetPlotPurchaseCost(Simulation::PlotCoord, bool ignoreAdjacency,
+        const Instance& city, const GameCore::Map::Improvement::Builder& world) const;
     void ChangeUnitCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeBuildingCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeDistrictCostModifier(std::int32_t index, std::int32_t delta);
