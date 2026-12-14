@@ -40,6 +40,7 @@ void TestDiplomaticActionEvaluators() {
         CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
         CREATE TABLE AgendaTraits(AgendaType, TraitType);
         CREATE TABLE Difficulties(DifficultyType);
+        CREATE TABLE AllowedMoves(AllowedMoveType TEXT PRIMARY KEY);
         CREATE TABLE DiplomaticActions(DiplomaticActionType);
         CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
         CREATE TABLE AiFavoredItems(ListType, Item, Favored BOOLEAN, Value, StringVal, TooltipString);
