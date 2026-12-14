@@ -349,7 +349,7 @@ void jobs() {
     m.SetMaxPathFinders(3);
     g.graph.UpdatePaths(g, home, 1);
     check(g.HasExistingPath(home, far) && !g.HasExistingPath(home, last) &&
-          g.graph.next_id == 3 && g.graph.edges[1].destination.AsCityID() == far, "batch uses requested owner and city order");
+          g.graph.next_id == 3 && g.graph.EditEdge(1)->destination.AsCityID() == far, "batch uses requested owner and city order");
     for (int i = 0; i < 10; ++i) g.graph.UpdatePaths(g, home, 0);
     check(g.graph.Validate() && g.GetExistingPath(home, mid) && g.GetExistingPath(home, far) &&
           !finder->depth && g.graph.jobs->running.empty() && g.graph.jobs->submitted.empty(),

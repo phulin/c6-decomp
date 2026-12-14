@@ -34,7 +34,7 @@ rva	implementation	test	status	limits
 0x2bfbc50	GameCore::Trade::Graph::GetPath	tests/GameCore/Player/Trade.cpp graph, activation	implemented	City vertices only.
 0x2bfc240	GameCore::Trade::Graph::GetEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	Tagged endpoint lookup.
 0x2bfc340	GameCore::Trade::Graph::EditEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	Tagged endpoint lookup.
-0x2bfc440	GameCore::Trade::Graph::AddEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	Three indexes refer to edge positions in a deque.
+0x2bfc440	GameCore::Trade::Graph::AddEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	The ID and both directed indexes refer to stable list nodes.
 0x2c05140	GameCore::Trade::PathTransportationFeatures::CalculateTransportationEfficiencyScore	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
 0x2c05a00	GameCore::Trade::Manager::StartRoute	tests/GameCore/Player/Trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
 0x2c06120	GameCore::Trade::Manager::CanStartRouteWithResource	tests/GameCore/Player/Trade.cpp eligibility	implemented	-

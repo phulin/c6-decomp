@@ -179,7 +179,7 @@ void live_trade(Simulation::Test::ConstructionFixture& f) {
     check(cached.HasActiveTradingPost(PlayerTypes{1}) && !cached.HasInactiveTradingPost(PlayerTypes{1}),
           "synchronized trade refill");
     trade.yield_count = 0;
-    City::Trade::Fill(&trade.graph.edges[0].route, outgoing[0], trade);
+    City::Trade::Fill(&trade.graph.EditEdge(0)->route, outgoing[0], trade);
     check(outgoing[0].m_axOriginYields.empty() && outgoing[0].m_axDestinationYields.empty(), "truncate both yield vectors");
 }
 

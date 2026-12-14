@@ -4,9 +4,12 @@
 #include "FAutoVariable.hpp"
 
 #include <cstdint>
+#include <stdexcept>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+namespace Serialization { class IStream; }
 
 struct FAutoArchiveHeader {
     std::uint64_t m_id = 0;
@@ -65,6 +68,14 @@ struct FAutoArchive {
 
     // Linux XP2 RVA 0x1fe9980
     std::uint64_t GetID() const { return header.GetID(); }
+
+    // The executable supplies load. A bound owner decodes its ordered fields
+    // after the host has handled the synchronization envelope.
+    void (*loadFields)(void*, Serialization::IStream&) = nullptr;
+    void load(Serialization::IStream& input) {
+        if (!loadFields) throw std::logic_error("archive has no field reader");
+        loadFields(owner, input);
+    }
 
     void Close() noexcept;
     void Register(std::string_view, const void*);

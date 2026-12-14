@@ -9,7 +9,13 @@
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "Serialization/MapResources.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/YieldArrayStream.hpp"
+
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -952,11 +958,155 @@ bool Vertex::HasActiveTradingPost(Simulation::Trade::Int player, const Manager& 
     return record && record->HasActiveTradingPost(player, game);
 }
 
+} // namespace GameCore::Trade
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2c113f0
+OStream& operator<<(OStream& out, const GameCore::Trade::Route& route) {
+    using Simulation::MessageStream::Write;
+    Write(out.bytes, 4);
+    Write(out.bytes, route.id);
+    Write(out.bytes, route.turn);
+    Write(out.bytes, GameCore::Player::ComponentID{static_cast<std::int16_t>(route.trader.owner), 1, route.trader.id});
+    Simulation::WriteResource(out.bytes, {out.definitions}, route.resource);
+    Write(out.bytes, route.resource_amount);
+    for (const auto city : {route.origin, route.destination})
+        Write(out.bytes, GameCore::Player::ComponentID{static_cast<std::int16_t>(city.owner), 2, city.id});
+    Simulation::MessageStream::YieldArrayStream yields{out.yields};
+    yields.WriteYields(out.bytes, route.origin_bonus);
+    yields.WriteYields(out.bytes, route.destination_bonus);
+    return out;
+}
+
+// Linux XP2 RVA 0x2c114b0
+IStream& operator>>(IStream& in, GameCore::Trade::Route& route) {
+    using Simulation::MessageStream::Read;
+    int version;
+    Read(in.bytes, version);
+    if (version != 4) throw std::runtime_error("unsupported trade route version");
+    Read(in.bytes, route.id);
+    Read(in.bytes, route.turn);
+    GameCore::Player::ComponentID key;
+    Read(in.bytes, key);
+    route.trader = {key.owner, key.id};
+    route.resource = Simulation::ReadResource(in.bytes, {in.definitions});
+    Read(in.bytes, route.resource_amount);
+    Read(in.bytes, key);
+    route.origin = {key.owner, key.id};
+    Read(in.bytes, key);
+    route.destination = {key.owner, key.id};
+    Simulation::MessageStream::YieldArrayStream yields{in.yields};
+    route.origin_bonus.resize(in.yields.size());
+    route.destination_bonus.resize(in.yields.size());
+    yields.ReadYields(in.bytes, route.origin_bonus);
+    yields.ReadYields(in.bytes, route.destination_bonus);
+    return in;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2bf7f10
+void Vertex::Write(Serialization::OStream& out) const {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    Simulation::MessageStream::Write(out.bytes, int(static_cast<std::int16_t>(kind)));
+    Simulation::MessageStream::Write(out.bytes, city.owner);
+    Simulation::MessageStream::Write(out.bytes, city.id);
+}
+
+// Linux XP2 RVA 0x2bf7f90
+void Vertex::Read(Serialization::IStream& in) {
+    int version, type;
+    Simulation::MessageStream::Read(in.bytes, version);
+    Simulation::MessageStream::Read(in.bytes, type);
+    kind = static_cast<Kind>(type);
+    Simulation::MessageStream::Read(in.bytes, city.owner);
+    Simulation::MessageStream::Read(in.bytes, city.id);
+}
+
+// Linux XP2 RVA 0x2bf8150
+void Edge::Write(Serialization::OStream& out) const {
+    using Simulation::MessageStream::Write;
+    Write(out.bytes, 3);
+    Write(out.bytes, id);
+    out << route;
+    Write(out.bytes, active);
+    Write(out.bytes, starts);
+    Write(out.bytes, ends);
+    Write(out.bytes, std::uint32_t(path.size()));
+    for (const auto plot : path) Write(out.bytes, plot);
+    Write(out.bytes, cursor);
+    Write(out.bytes, forward);
+    origin.Write(out);
+    destination.Write(out);
+}
+
+namespace {
+void read_edge_fields(Edge& edge, Serialization::IStream& in) {
+    using Simulation::MessageStream::Read;
+    Read(in.bytes, edge.id);
+    in >> edge.route;
+    Read(in.bytes, edge.active);
+    Read(in.bytes, edge.starts);
+    Read(in.bytes, edge.ends);
+    std::uint32_t count;
+    Read(in.bytes, count);
+    edge.path.clear();
+    for (std::uint32_t i = 0; i < count; ++i) {
+        int plot;
+        Read(in.bytes, plot);
+        edge.path.push_back(plot);
+    }
+    Read(in.bytes, edge.cursor);
+    Read(in.bytes, edge.forward);
+    edge.origin.Read(in);
+    edge.destination.Read(in);
+}
+
+void register_fields(Edge& edge) {
+    auto& archive = edge.GetAutoArchive();
+    archive.variables.reserve(10);
+    archive.Register("m_iID", &edge.id);
+    archive.Register("m_kMostRecentRoute", &edge.route);
+    archive.Register("m_bHasActiveRoute", &edge.active);
+    archive.Register("m_iRoutesStarted", &edge.starts);
+    archive.Register("m_iRoutesCompleted", &edge.ends);
+    archive.Register("m_vMostRecentPath", &edge.path);
+    archive.Register("m_iPathTraversalIndex", &edge.cursor);
+    archive.Register("m_bPathTraversalGoingForward", &edge.forward);
+    archive.Register("m_kFromVertex", &edge.origin);
+    archive.Register("m_kToVertex", &edge.destination);
+    archive.loadFields = [](void* owner, Serialization::IStream& in) {
+        read_edge_fields(*static_cast<Edge*>(owner), in);
+    };
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bf83c0
+void Edge::Read(Serialization::IStream& in) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    if (version != 3) throw std::runtime_error("unsupported trade edge version");
+    read_edge_fields(*this, in);
+}
+
 // Linux XP2 RVA 0x2bf8780
-Edge::Edge() = default;
+Edge::Edge() {
+    register_fields(*this);
+    m_syncArchive.variables[8].onDeltaDesync = Manager::EdgeVertexesChanged;
+    m_syncArchive.variables[9].onDeltaDesync = Manager::EdgeVertexesChanged;
+}
+
+// Linux XP2 RVA 0x2bf8c30
+Edge::~Edge() = default;
 
 // Linux XP2 RVA 0x2bf8cc0
-Edge::Edge(const Edge& other) { *this = other; }
+Edge::Edge(const Edge& other) {
+    register_fields(*this);
+    *this = other;
+}
 
 // Linux XP2 RVA 0x2bf9100
 Edge& Edge::operator=(const Edge& other) { return Assign(other); }
@@ -966,7 +1116,10 @@ Edge& Edge::operator=(const Edge& other) { return Assign(other); }
 // Linux XP2 RVA 0x2bf9110
 Edge& Edge::Assign(const Edge& other) {
     id = other.id;
+    // The route stream excludes the transient finalization guard.
+    const bool finalizing = route.finalizing;
     route = other.route;
+    route.finalizing = finalizing;
     active = other.active;
     starts = other.starts;
     ends = other.ends;
@@ -979,11 +1132,11 @@ Edge& Edge::Assign(const Edge& other) {
 }
 
 // Linux XP2 RVA 0x2bf9570
-std::optional<std::uint64_t>& Edge::GetAutoArchive() { return archive_id; }
+FAutoArchive& Edge::GetAutoArchive() { return m_syncArchive; }
 
 // Linux XP2 RVA 0x2bf84e0
 void Edge::AttachAutoArchive() {
-    archive_id = GameCore::Player::ComponentID{-1, 13, static_cast<std::uint32_t>(id)}.GetBits();
+    m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 13, static_cast<std::uint32_t>(id)}.GetBits());
 }
 
 // Linux XP2 RVA 0x2bf92f0
@@ -1007,7 +1160,14 @@ void Edge::AddNewPath(const Simulation::Trade::Path& value) {
 }
 
 // Linux XP2 RVA 0x2bf9740
-Graph::Graph() = default;
+Graph::Graph() {
+    m_syncArchive.Register("m_iTotalEdgesCreated", &next_id);
+    m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 12, 0}.GetBits());
+    m_syncArchive.debug_full_payload_delta_union = true;
+}
+
+// Linux XP2 RVA 0x2bf9940
+Graph::~Graph() = default;
 
 // Linux XP2 RVA 0x2bf99c0
 void Graph::Clear() {
@@ -1035,7 +1195,7 @@ void Graph::Uninitialize() {
 namespace Simulation::Trade {
 
 namespace {
-std::optional<std::size_t> position(const GameCore::Trade::Graph::Adjacency& index, GameCore::Trade::Vertex from, GameCore::Trade::Vertex to) {
+GameCore::Trade::Edge* lookup_edge(const GameCore::Trade::Graph::Adjacency& index, GameCore::Trade::Vertex from, GameCore::Trade::Vertex to) {
     const auto row = index.find(from);
     if (row == index.end()) return {};
     const auto found = row->second.find(to);
@@ -1048,13 +1208,11 @@ template<class Visit>
 void visit_routes(const GameCore::Trade::Graph& graph, const GameCore::Trade::Graph::Adjacency& index, GameCore::Trade::Vertex vertex, Visit&& visit) {
     const auto found = index.find(vertex);
     if (found == index.end()) return;
-    std::vector<std::size_t> order;
-    order.reserve(found->second.size());
-    for (const auto& entry : found->second) order.push_back(entry.second);
-    std::ranges::sort(order);
-    for (const auto i : order) {
-        const auto& edge = graph.edges.at(i);
-        if (edge.active) visit(edge.route);
+    for (const auto& edge : graph.edges) {
+        if (!edge.active) continue;
+        const auto key = &index == &graph.outgoing ? edge.destination : edge.origin;
+        const auto entry = found->second.find(key);
+        if (entry != found->second.end() && entry->second == &edge) visit(edge.route);
     }
 }
 } // namespace
@@ -1066,13 +1224,13 @@ namespace GameCore::Trade {
 // Linux XP2 RVA 0x2bfc690
 bool Graph::Validate() const {
     if (by_id.size() != edges.size()) return false;
-    for (std::size_t i = 0; i < edges.size(); ++i) {
-        const auto& edge = edges[i];
+    for (const auto& edge : edges) {
         const auto found = by_id.find(edge.id);
-        if (found == by_id.end() || found->second != i) return false;
+        if (found == by_id.end() || found->second != &edge) return false;
         const auto& from = edge.origin;
         const auto& to = edge.destination;
-        if (Simulation::Trade::position(outgoing, from, to) != i || Simulation::Trade::position(incoming, to, from) != i) return false;
+        if (Simulation::Trade::lookup_edge(outgoing, from, to) != &edge ||
+            Simulation::Trade::lookup_edge(incoming, to, from) != &edge) return false;
     }
     auto count = [](const Adjacency& index) {
         std::size_t n = 0;
@@ -1085,13 +1243,12 @@ bool Graph::Validate() const {
 // Linux XP2 RVA 0x2bfc5f0
 Edge* Graph::EditEdge(Simulation::Trade::Int id) {
     const auto found = by_id.find(id);
-    return found == by_id.end() ? nullptr : &edges.at(found->second);
+    return found == by_id.end() ? nullptr : found->second;
 }
 
 // Linux XP2 RVA 0x2bfc340
 Edge* Graph::EditEdge(Vertex from, Vertex to) {
-    const auto i = Simulation::Trade::position(outgoing, from, to);
-    return i ? &edges.at(*i) : nullptr;
+    return Simulation::Trade::lookup_edge(outgoing, from, to);
 }
 
 // Linux XP2 RVA 0x2bfc2d0
@@ -1102,13 +1259,13 @@ Edge* Graph::EditEdge(Simulation::Trade::CityID from, Simulation::Trade::CityID 
 // Linux XP2 RVA 0x2bfc440
 Edge* Graph::AddEdge(Vertex from, Vertex to) {
     if (GetEdge(from, to)) return nullptr;
-    const auto i = edges.size();
     auto& edge = edges.emplace_back();
+    edge.graph = this;
     edge.Initialize(next_id, from, to);
     next_id = Simulation::Trade::add(next_id, 1);
-    by_id[edge.GetID()] = i;
-    outgoing[from][to] = i;
-    incoming[to][from] = i;
+    by_id[edge.GetID()] = &edge;
+    outgoing[from][to] = &edge;
+    incoming[to][from] = &edge;
     return &edge;
 }
 
@@ -1121,19 +1278,62 @@ Edge* Graph::AddEdge(Simulation::Trade::CityID from, Simulation::Trade::CityID t
 bool Graph::RemoveEdgeByID(Simulation::Trade::Int id) {
     const auto found = by_id.find(id);
     if (found == by_id.end()) return false;
-    const auto i = found->second;
-    const auto& edge = edges.at(i);
-    outgoing[edge.origin].erase(edge.destination);
-    incoming[edge.destination].erase(edge.origin);
-    by_id.erase(found);
-    edges.erase(edges.begin() + i);
-    for (auto j = i; j < edges.size(); ++j) {
-        const auto& shifted = edges[j];
-        by_id[shifted.id] = j;
-        outgoing[shifted.origin][shifted.destination] = j;
-        incoming[shifted.destination][shifted.origin] = j;
-    }
+    auto* edge = found->second;
+    outgoing[edge->origin].erase(edge->destination);
+    incoming[edge->destination].erase(edge->origin);
+    by_id.erase(edge->GetID());
+    edges.erase(std::ranges::find(edges, edge, [](Edge& value) { return &value; }));
     return true;
+}
+
+// Linux XP2 RVA 0x2bfbc80
+FAutoArchive* Graph::CreateEdge(FAutoArchiveHeader&, Serialization::IStream& archiveData) {
+    Edge loaded;
+    loaded.GetAutoArchive().load(archiveData);
+    auto& from = outgoing[loaded.origin];
+    auto& to = incoming[loaded.destination];
+    auto& edge = edges.emplace_back();
+    edge.graph = this;
+    edge.Assign(loaded);
+    from[edge.destination] = &edge;
+    to[edge.origin] = &edge;
+    by_id[edge.GetID()] = &edge;
+    return &edge.GetAutoArchive();
+}
+
+// Linux XP2 RVA 0x2bfbdc0
+bool Graph::DestroyEdge(FAutoArchiveHeader& destroyArchive) {
+    const auto key = std::bit_cast<GameCore::Player::ComponentID>(destroyArchive.GetID());
+    return RemoveEdgeByID(static_cast<Simulation::Trade::Int>(key.GetID()));
+}
+
+// Linux XP2 RVA 0x2bfbec0
+void Graph::EdgeVertexesChanged(FAutoVariableBase*) {
+    // The desynced variable identifies the edge for logging only. The
+    // callback rebuilds both indexes for every ID, including inactive paths.
+    outgoing.clear();
+    incoming.clear();
+    for (const auto& [id, edge] : by_id) {
+        outgoing[edge->origin][edge->destination] = edge;
+        incoming[edge->destination][edge->origin] = edge;
+    }
+}
+
+// Linux XP2 RVA 0x2c0bf20
+FAutoArchive* Manager::CreateEdge(FAutoArchiveHeader& header, Serialization::IStream& data) {
+    return graph.CreateEdge(header, data);
+}
+
+// Linux XP2 RVA 0x2c0bf50
+bool Manager::DestroyEdge(FAutoArchiveHeader& header) {
+    return graph.DestroyEdge(header);
+}
+
+// Linux XP2 RVA 0x2c0bf70
+void Manager::EdgeVertexesChanged(FAutoVariableBase* variable) {
+    auto& archive = static_cast<FAutoArchive::DeltaVariable*>(variable)->archive;
+    auto& edge = *static_cast<Edge*>(archive.owner);
+    if (edge.graph) edge.graph->EdgeVertexesChanged(variable);
 }
 
 // Linux XP2 RVA 0x2bfbb70
@@ -1172,8 +1372,7 @@ const Edge* Graph::GetEdge(Simulation::Trade::CityID from, Simulation::Trade::Ci
 
 // Linux XP2 RVA 0x2bfc240
 const Edge* Graph::GetEdge(Vertex from, Vertex to) const {
-    const auto i = Simulation::Trade::position(outgoing, from, to);
-    return i ? &edges.at(*i) : nullptr;
+    return Simulation::Trade::lookup_edge(outgoing, from, to);
 }
 
 // Linux XP2 RVA 0x2bfb930
@@ -1654,7 +1853,7 @@ Simulation::Trade::Int Graph::CountOutgoingRoutes(Vertex v) const {
     const auto row = outgoing.find(v);
     if (row == outgoing.end()) return 0;
     Simulation::Trade::Int n = 0;
-    for (const auto& entry : row->second) if (edges.at(entry.second).active) ++n;
+    for (const auto& entry : row->second) if (entry.second->active) ++n;
     return n;
 }
 
@@ -1668,7 +1867,7 @@ Simulation::Trade::Int Graph::CountIncomingRoutes(Vertex v) const {
     const auto row = incoming.find(v);
     if (row == incoming.end()) return 0;
     Simulation::Trade::Int n = 0;
-    for (const auto& entry : row->second) if (edges.at(entry.second).active) ++n;
+    for (const auto& entry : row->second) if (entry.second->active) ++n;
     return n;
 }
 
@@ -3255,492 +3454,6 @@ void CityRouteInfo::Destruct() {
     ::xp2::unimplemented(0x2bfd7c0);
 }
 
-// XP2 pending 0x2bf8150
-void Edge::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2bf8150: push   r14
-    0x2bf8152: push   rbx
-    0x2bf8153: push   rax
-    0x2bf8154: mov    rbx,rsi
-    0x2bf8157: mov    r14,rdi
-    0x2bf815a: mov    DWORD PTR [rsp+0x4],0x3
-    0x2bf8162: lea    rsi,[rsp+0x4]
-    0x2bf8167: mov    rdi,rbx
-    0x2bf816a: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2bf816f: lea    rsi,[r14+0x98]
-    0x2bf8176: mov    rdi,rbx
-    0x2bf8179: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
-    0x2bf817e: lea    rsi,[r14+0xb0]
-    0x2bf8185: mov    rdi,rbx
-    0x2bf8188: call   1f8bef0 <Serialization::OStream& operator<< <GameCore::Trade::Route, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<GameCore::Trade::Route, GameCore::Trade::Edge> const&)@plt>
-    0x2bf818d: lea    rsi,[r14+0x130]
-    0x2bf8194: mov    rdi,rbx
-    0x2bf8197: call   1e559a0 <Serialization::OStream& operator<< <bool, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<bool, GameCore::Trade::Edge> const&)@plt>
-    0x2bf819c: lea    rsi,[r14+0x148]
-    0x2bf81a3: mov    rdi,rbx
-    0x2bf81a6: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
-    0x2bf81ab: lea    rsi,[r14+0x160]
-    0x2bf81b2: mov    rdi,rbx
-    0x2bf81b5: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
-    0x2bf81ba: lea    rsi,[r14+0x178]
-    0x2bf81c1: mov    rdi,rbx
-    0x2bf81c4: call   1ec5a90 <Serialization::OStream& operator<< <eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge> const&)@plt>
-    0x2bf81c9: lea    rsi,[r14+0x1a8]
-    0x2bf81d0: mov    rdi,rbx
-    0x2bf81d3: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
-    0x2bf81d8: lea    rsi,[r14+0x1c0]
-    0x2bf81df: mov    rdi,rbx
-    0x2bf81e2: call   1e559a0 <Serialization::OStream& operator<< <bool, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<bool, GameCore::Trade::Edge> const&)@plt>
-    0x2bf81e7: lea    rsi,[r14+0x1d8]
-    0x2bf81ee: mov    rdi,rbx
-    0x2bf81f1: call   1f22eb0 <Serialization::OStream& operator<< <GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge> const&)@plt>
-    0x2bf81f6: lea    rsi,[r14+0x1f8]
-    0x2bf81fd: mov    rdi,rbx
-    0x2bf8200: call   1f22eb0 <Serialization::OStream& operator<< <GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge> const&)@plt>
-    0x2bf8205: add    rsp,0x8
-    0x2bf8209: pop    rbx
-    0x2bf820a: pop    r14
-    0x2bf820c: ret
-    */
-    ::xp2::unimplemented(0x2bf8150);
-}
-
-// XP2 pending 0x2bf83c0
-void Edge::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2bf83c0: push   r15
-    0x2bf83c2: push   r14
-    0x2bf83c4: push   rbx
-    0x2bf83c5: sub    rsp,0x230
-    0x2bf83cc: mov    r14,rsi
-    0x2bf83cf: mov    rbx,rdi
-    0x2bf83d2: mov    rsi,rsp
-    0x2bf83d5: mov    rdi,r14
-    0x2bf83d8: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2bf83dd: lea    rsi,[rbx+0x98]
-    0x2bf83e4: mov    rdi,r14
-    0x2bf83e7: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
-    0x2bf83ec: lea    rsi,[rbx+0xb0]
-    0x2bf83f3: mov    rdi,r14
-    0x2bf83f6: call   1f31430 <Serialization::IStream& operator>><GameCore::Trade::Route, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<GameCore::Trade::Route, GameCore::Trade::Edge>&)@plt>
-    0x2bf83fb: lea    rsi,[rbx+0x130]
-    0x2bf8402: mov    rdi,r14
-    0x2bf8405: call   1e9a240 <Serialization::IStream& operator>><bool, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<bool, GameCore::Trade::Edge>&)@plt>
-    0x2bf840a: lea    rsi,[rbx+0x148]
-    0x2bf8411: mov    rdi,r14
-    0x2bf8414: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
-    0x2bf8419: lea    rsi,[rbx+0x160]
-    0x2bf8420: mov    rdi,r14
-    0x2bf8423: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
-    0x2bf8428: lea    rsi,[rbx+0x178]
-    0x2bf842f: mov    rdi,r14
-    0x2bf8432: call   1e2d300 <Serialization::IStream& operator>><eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>&)@plt>
-    0x2bf8437: cmp    DWORD PTR [rsp],0x2
-    0x2bf843b: jne    2bf8472
-    0x2bf843d: lea    r15,[rsp+0x8]
-    0x2bf8442: mov    rdi,r15
-    0x2bf8445: call   1ec33b0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >::Vector()@plt>
-    0x2bf844a: mov    edx,DWORD PTR [rsp]
-    0x2bf844d: mov    DWORD PTR [rsp+0x4],0x2
-    0x2bf8455: lea    rcx,[rsp+0x4]
-    0x2bf845a: mov    rdi,r14
-    0x2bf845d: mov    rsi,r15
-    0x2bf8460: mov    r8,r15
-    0x2bf8463: call   1f4d5a0 <Serialization::IStream& Serialization::ReadVersioned<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >&>(Serialization::IStream&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >&, int, int&&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >&)@plt>
-    0x2bf8468: lea    rdi,[rsp+0x8]
-    0x2bf846d: call   1e157c0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >::~Vector()@plt>
-    0x2bf8472: lea    rsi,[rbx+0x1a8]
-    0x2bf8479: mov    rdi,r14
-    0x2bf847c: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
-    0x2bf8481: lea    rsi,[rbx+0x1c0]
-    0x2bf8488: mov    rdi,r14
-    0x2bf848b: call   1e9a240 <Serialization::IStream& operator>><bool, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<bool, GameCore::Trade::Edge>&)@plt>
-    0x2bf8490: lea    rsi,[rbx+0x1d8]
-    0x2bf8497: mov    rdi,r14
-    0x2bf849a: call   1fa7fc0 <Serialization::IStream& operator>><GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>&)@plt>
-    0x2bf849f: add    rbx,0x1f8
-    0x2bf84a6: mov    rdi,r14
-    0x2bf84a9: mov    rsi,rbx
-    0x2bf84ac: call   1fa7fc0 <Serialization::IStream& operator>><GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>&)@plt>
-    0x2bf84b1: add    rsp,0x230
-    0x2bf84b8: pop    rbx
-    0x2bf84b9: pop    r14
-    0x2bf84bb: pop    r15
-    0x2bf84bd: ret
-    0x2bf84be: mov    rbx,rax
-    0x2bf84c1: lea    rdi,[rsp+0x8]
-    0x2bf84c6: call   1e157c0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >::~Vector()@plt>
-    0x2bf84cb: mov    rdi,rbx
-    0x2bf84ce: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2bf83c0);
-}
-
-// XP2 pending 0x2bf8c30
-void Edge::Destruct() {
-    /* XP2 assembly
-    0x2bf8c30: push   rbx
-    0x2bf8c31: mov    rbx,rdi
-    0x2bf8c34: lea    rdi,[rbx+0x1f8]
-    0x2bf8c3b: call   1f7c4d0 <FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c40: lea    rdi,[rbx+0x1d8]
-    0x2bf8c47: call   1f7c4d0 <FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c4c: lea    rdi,[rbx+0x1c0]
-    0x2bf8c53: call   1f670e0 <FAutoVariable<bool, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c58: lea    rdi,[rbx+0x1a8]
-    0x2bf8c5f: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c64: lea    rdi,[rbx+0x178]
-    0x2bf8c6b: call   1e3c650 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c70: lea    rdi,[rbx+0x160]
-    0x2bf8c77: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c7c: lea    rdi,[rbx+0x148]
-    0x2bf8c83: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c88: lea    rdi,[rbx+0x130]
-    0x2bf8c8f: call   1f670e0 <FAutoVariable<bool, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8c94: lea    rdi,[rbx+0xb0]
-    0x2bf8c9b: call   1e79f90 <FAutoVariable<GameCore::Trade::Route, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8ca0: lea    rdi,[rbx+0x98]
-    0x2bf8ca7: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
-    0x2bf8cac: mov    rdi,rbx
-    0x2bf8caf: pop    rbx
-    0x2bf8cb0: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2bf8c30);
-}
-
-// XP2 pending 0x2bf9940
-void Graph::Destruct() {
-    /* XP2 assembly
-    0x2bf9940: push   rbx
-    0x2bf9941: mov    rbx,rdi
-    0x2bf9944: lea    rdi,[rbx+0x148]
-    0x2bf994b: call   1e11760 <Platform::JobSet::~JobSet()@plt>
-    0x2bf9950: lea    rdi,[rbx+0x120]
-    0x2bf9957: call   1f6b760 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    0x2bf995c: lea    rdi,[rbx+0xf8]
-    0x2bf9963: call   1f6b760 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    0x2bf9968: lea    rdi,[rbx+0xd0]
-    0x2bf996f: call   1e88860 <Types::HashTable<GameCore::Trade::Edge*, 51u, 0u>::~HashTable()@plt>
-    0x2bf9974: lea    rdi,[rbx+0xb0]
-    0x2bf997b: call   1e73770 <Types::CustomBlockAllocator<Types::DefaultBlockAllocatorElement<GameCore::Trade::Edge>, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::~CustomBlockAllocator()@plt>
-    0x2bf9980: lea    rdi,[rbx+0x98]
-    0x2bf9987: call   1e6c7d0 <FAutoVariable<int, GameCore::Trade::Graph>::~FAutoVariable()@plt>
-    0x2bf998c: mov    rdi,rbx
-    0x2bf998f: pop    rbx
-    0x2bf9990: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2bf9940);
-}
-
-// XP2 pending 0x2bfbc80
-FAutoArchive * Graph::CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x2bfbc80: push   r15
-    0x2bfbc82: push   r14
-    0x2bfbc84: push   r12
-    0x2bfbc86: push   rbx
-    0x2bfbc87: sub    rsp,0x238
-    0x2bfbc8e: mov    rbx,rdx
-    0x2bfbc91: mov    r12,rdi
-    0x2bfbc94: lea    r14,[rsp+0x20]
-    0x2bfbc99: mov    rdi,r14
-    0x2bfbc9c: call   1ed3320 <GameCore::Trade::Edge::Edge()@plt>
-    0x2bfbca1: mov    rdi,r14
-    0x2bfbca4: call   1f814d0 <GameCore::Trade::Edge::GetAutoArchive()@plt>
-    0x2bfbca9: mov    rdi,rax
-    0x2bfbcac: mov    rsi,rbx
-    0x2bfbcaf: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x2bfbcb4: mov    eax,DWORD PTR [rsp+0x210]
-    0x2bfbcbb: mov    DWORD PTR [rsp+0x18],eax
-    0x2bfbcbf: mov    rax,QWORD PTR [rsp+0x208]
-    0x2bfbcc7: mov    QWORD PTR [rsp+0x10],rax
-    0x2bfbccc: mov    eax,DWORD PTR [rsp+0x230]
-    0x2bfbcd3: mov    DWORD PTR [rsp+0x8],eax
-    0x2bfbcd7: mov    rax,QWORD PTR [rsp+0x228]
-    0x2bfbcdf: mov    QWORD PTR [rsp],rax
-    0x2bfbce3: lea    rdi,[r12+0xf8]
-    0x2bfbceb: lea    rsi,[rsp+0x10]
-    0x2bfbcf0: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
-    0x2bfbcf5: mov    r14,rax
-    0x2bfbcf8: lea    rdi,[r12+0x120]
-    0x2bfbd00: mov    rsi,rsp
-    0x2bfbd03: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
-    0x2bfbd08: mov    r15,rax
-    0x2bfbd0b: mov    rsi,rsp
-    0x2bfbd0e: mov    rdi,r14
-    0x2bfbd11: call   1ef11b0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Find(GameCore::Trade::Vertex const&) const@plt>
-    0x2bfbd16: lea    rsi,[rsp+0x10]
-    0x2bfbd1b: mov    rdi,r15
-    0x2bfbd1e: call   1ef11b0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Find(GameCore::Trade::Vertex const&) const@plt>
-    0x2bfbd23: lea    rdi,[r12+0xb0]
-    0x2bfbd2b: call   1eda740 <Types::BlockAllocator<GameCore::Trade::Edge, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::Alloc()@plt>
-    0x2bfbd30: mov    rbx,rax
-    0x2bfbd33: lea    rsi,[rsp+0x20]
-    0x2bfbd38: mov    rdi,rbx
-    0x2bfbd3b: call   1e6e9b0 <GameCore::Trade::Edge::Assign(GameCore::Trade::Edge const&)@plt>
-    0x2bfbd40: mov    rsi,rsp
-    0x2bfbd43: mov    rdi,r14
-    0x2bfbd46: mov    rdx,rbx
-    0x2bfbd49: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
-    0x2bfbd4e: lea    rsi,[rsp+0x10]
-    0x2bfbd53: mov    rdi,r15
-    0x2bfbd56: mov    rdx,rbx
-    0x2bfbd59: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
-    0x2bfbd5e: mov    rdi,rbx
-    0x2bfbd61: call   1e9a600 <GameCore::Trade::Edge::GetID()@plt>
-    0x2bfbd66: add    r12,0xd0
-    0x2bfbd6d: mov    rdi,r12
-    0x2bfbd70: mov    esi,eax
-    0x2bfbd72: mov    rdx,rbx
-    0x2bfbd75: call   1e85660 <Types::HashTable<GameCore::Trade::Edge*, 51u, 0u>::Set(unsigned int, GameCore::Trade::Edge*)@plt>
-    0x2bfbd7a: mov    rdi,rbx
-    0x2bfbd7d: call   1f814d0 <GameCore::Trade::Edge::GetAutoArchive()@plt>
-    0x2bfbd82: mov    rbx,rax
-    0x2bfbd85: lea    rdi,[rsp+0x20]
-    0x2bfbd8a: call   1f8e820 <GameCore::Trade::Edge::~Edge()@plt>
-    0x2bfbd8f: mov    rax,rbx
-    0x2bfbd92: add    rsp,0x238
-    0x2bfbd99: pop    rbx
-    0x2bfbd9a: pop    r12
-    0x2bfbd9c: pop    r14
-    0x2bfbd9e: pop    r15
-    0x2bfbda0: ret
-    0x2bfbda1: jmp    2bfbda7
-    0x2bfbda3: jmp    2bfbda7
-    0x2bfbda5: jmp    2bfbda7
-    0x2bfbda7: mov    rbx,rax
-    0x2bfbdaa: lea    rdi,[rsp+0x20]
-    0x2bfbdaf: call   1f8e820 <GameCore::Trade::Edge::~Edge()@plt>
-    0x2bfbdb4: mov    rdi,rbx
-    0x2bfbdb7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2bfbc80);
-}
-
-// XP2 pending 0x2bfbdc0
-bool Graph::DestroyEdge(FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x2bfbdc0: push   r14
-    0x2bfbdc2: push   rbx
-    0x2bfbdc3: push   rax
-    0x2bfbdc4: mov    r14,rdi
-    0x2bfbdc7: mov    rdi,rsi
-    0x2bfbdca: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x2bfbdcf: mov    rbx,rsp
-    0x2bfbdd2: mov    rdi,rbx
-    0x2bfbdd5: mov    rsi,rax
-    0x2bfbdd8: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x2bfbddd: mov    rdi,rbx
-    0x2bfbde0: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2bfbde5: mov    rdi,r14
-    0x2bfbde8: mov    esi,eax
-    0x2bfbdea: call   1e91300 <GameCore::Trade::Graph::RemoveEdgeByID(int)@plt>
-    0x2bfbdef: add    rsp,0x8
-    0x2bfbdf3: pop    rbx
-    0x2bfbdf4: pop    r14
-    0x2bfbdf6: ret
-    */
-    ::xp2::unimplemented(0x2bfbdc0);
-}
-
-// XP2 pending 0x2bfbec0
-void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
-    /* XP2 assembly
-    0x2bfbec0: push   rbp
-    0x2bfbec1: push   r15
-    0x2bfbec3: push   r14
-    0x2bfbec5: push   r13
-    0x2bfbec7: push   r12
-    0x2bfbec9: push   rbx
-    0x2bfbeca: sub    rsp,0x258
-    0x2bfbed1: mov    rbx,rdi
-    0x2bfbed4: mov    rax,QWORD PTR [rsi]
-    0x2bfbed7: mov    rdi,rsi
-    0x2bfbeda: call   QWORD PTR [rax+0x58]
-    0x2bfbedd: mov    rdi,rsp
-    0x2bfbee0: mov    rsi,rax
-    0x2bfbee3: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x2bfbee8: lea    r14,[rbx+0xf8]
-    0x2bfbeef: mov    rdi,r14
-    0x2bfbef2: call   1ebdc80 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
-    0x2bfbef7: lea    r15,[rbx+0x120]
-    0x2bfbefe: mov    rdi,r15
-    0x2bfbf01: call   1ebdc80 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
-    0x2bfbf06: add    rbx,0xd0
-    0x2bfbf0d: lea    r12,[rsp+0x30]
-    0x2bfbf12: mov    rdi,r12
-    0x2bfbf15: mov    rsi,rbx
-    0x2bfbf18: call   1f5bc80 <Types::HashTable_Base<GameCore::Trade::Edge*>::begin()@plt>
-    0x2bfbf1d: lea    r13,[rsp+0x150]
-    0x2bfbf25: mov    rdi,r13
-    0x2bfbf28: mov    rsi,rbx
-    0x2bfbf2b: call   1e0ada0 <Types::HashTable_Base<GameCore::Trade::Edge*>::end()@plt>
-    0x2bfbf30: mov    rdi,r12
-    0x2bfbf33: mov    rsi,r13
-    0x2bfbf36: call   1ed47f0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator!=(Types::HashTableForwardIterator<GameCore::Trade::Edge*> const&) const@plt>
-    0x2bfbf3b: test   al,al
-    0x2bfbf3d: je     2bfbfb7
-    0x2bfbf3f: lea    r13,[rsp+0x30]
-    0x2bfbf44: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2bfbf50: mov    rdi,r13
-    0x2bfbf53: call   1effba0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator*() const@plt>
-    0x2bfbf58: mov    rbx,QWORD PTR [rax]
-    0x2bfbf5b: lea    rbp,[rbx+0x1e8]
-    0x2bfbf62: mov    rdi,r14
-    0x2bfbf65: mov    rsi,rbp
-    0x2bfbf68: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
-    0x2bfbf6d: lea    r12,[rbx+0x208]
-    0x2bfbf74: mov    rdi,rax
-    0x2bfbf77: mov    rsi,r12
-    0x2bfbf7a: mov    rdx,rbx
-    0x2bfbf7d: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
-    0x2bfbf82: mov    rdi,r15
-    0x2bfbf85: mov    rsi,r12
-    0x2bfbf88: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
-    0x2bfbf8d: mov    rdi,rax
-    0x2bfbf90: mov    rsi,rbp
-    0x2bfbf93: mov    rdx,rbx
-    0x2bfbf96: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
-    0x2bfbf9b: mov    rdi,r13
-    0x2bfbf9e: call   1fa99e0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator++()@plt>
-    0x2bfbfa3: mov    rdi,r13
-    0x2bfbfa6: lea    rsi,[rsp+0x150]
-    0x2bfbfae: call   1ed47f0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator!=(Types::HashTableForwardIterator<GameCore::Trade::Edge*> const&) const@plt>
-    0x2bfbfb3: test   al,al
-    0x2bfbfb5: jne    2bfbf50
-    0x2bfbfb7: mov    QWORD PTR [rsp+0x8],0x1
-    0x2bfbfc0: mov    QWORD PTR [rsp+0x28],0x1
-    0x2bfbfc9: lea    rdi,[rsp+0x8]
-    0x2bfbfce: lea    rsi,[rsp+0x28]
-    0x2bfbfd3: call   1e786c0 <Platform::GetLoggingOptions(unsigned long&, unsigned long&)@plt>
-    0x2bfbfd8: cmp    QWORD PTR [rsp+0x8],0x0
-    0x2bfbfde: je     2bfc12b
-    0x2bfbfe4: call   1f3f790 <Platform::GetSecondsSinceEpoch()@plt>
-    0x2bfbfe9: lea    rdi,[rsp+0x10]
-    0x2bfbfee: mov    rsi,rax
-    0x2bfbff1: call   1e78190 <Platform::LocalTimeFromEpoch(Platform::DateTime*, long)@plt>
-    0x2bfbff6: mov    rdi,rsp
-    0x2bfbff9: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2bfbffe: mov    rcx,rax
-    0x2bfc001: lea    rdi,[rip+0x372fab]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
-    0x2bfc008: xor    eax,eax
-    0x2bfc00a: mov    rsi,rcx
-    0x2bfc00d: call   1e4df20 <Platform::vscprintf_dargs(char const*, ...)@plt>
-    0x2bfc012: mov    r15d,eax
-    0x2bfc015: mov    ecx,DWORD PTR [rsp+0x10]
-    0x2bfc019: mov    r8d,DWORD PTR [rsp+0x14]
-    0x2bfc01e: mov    r9d,DWORD PTR [rsp+0x18]
-    0x2bfc023: mov    r10d,DWORD PTR [rsp+0x1c]
-    0x2bfc028: mov    ebx,DWORD PTR [rsp+0x20]
-    0x2bfc02c: mov    ebp,DWORD PTR [rsp+0x24]
-    0x2bfc030: sub    rsp,0x8
-    0x2bfc034: lea    rdx,[rip+0x200cf7]        # 2dfcd32 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x562>
-    0x2bfc03b: lea    rdi,[rsp+0x38]
-    0x2bfc040: mov    esi,0x17
-    0x2bfc045: mov    eax,0x0
-    0x2bfc04a: push   rbp
-    0x2bfc04b: push   rbx
-    0x2bfc04c: push   r10
-    0x2bfc04e: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x2bfc053: add    rsp,0x20
-    0x2bfc057: mov    ebx,eax
-    0x2bfc059: add    r15d,ebx
-    0x2bfc05c: cmp    r15d,0x118
-    0x2bfc063: jb     2bfc15f
-    0x2bfc069: lea    ebx,[r15+0x1]
-    0x2bfc06d: lea    rbp,[rip+0x372f6f]        # 2f6efe3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x153>
-    0x2bfc074: mov    edx,0x3e3
-    0x2bfc079: mov    ecx,0x3
-    0x2bfc07e: xor    r8d,r8d
-    0x2bfc081: mov    rdi,rbx
-    0x2bfc084: mov    rsi,rbp
-    0x2bfc087: call   1e125d0 <Platform::Malloc(unsigned long, char const*, int, int, int)@plt>
-    0x2bfc08c: mov    r14,rax
-    0x2bfc08f: mov    edx,0x3e3
-    0x2bfc094: mov    ecx,0x3
-    0x2bfc099: xor    r8d,r8d
-    0x2bfc09c: mov    rdi,rbx
-    0x2bfc09f: mov    rsi,rbp
-    0x2bfc0a2: call   1e125d0 <Platform::Malloc(unsigned long, char const*, int, int, int)@plt>
-    0x2bfc0a7: mov    r12,rax
-    0x2bfc0aa: xor    esi,esi
-    0x2bfc0ac: mov    rdi,r14
-    0x2bfc0af: mov    rdx,rbx
-    0x2bfc0b2: call   1fa8b40 <Platform::memset(void*, int, unsigned long)@plt>
-    0x2bfc0b7: xor    esi,esi
-    0x2bfc0b9: mov    rdi,r12
-    0x2bfc0bc: mov    rdx,rbx
-    0x2bfc0bf: call   1fa8b40 <Platform::memset(void*, int, unsigned long)@plt>
-    0x2bfc0c4: mov    ebx,r15d
-    0x2bfc0c7: mov    rdi,rsp
-    0x2bfc0ca: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2bfc0cf: mov    rcx,rax
-    0x2bfc0d2: lea    rdx,[rip+0x372eda]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
-    0x2bfc0d9: xor    eax,eax
-    0x2bfc0db: mov    rdi,r14
-    0x2bfc0de: mov    rsi,rbx
-    0x2bfc0e1: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x2bfc0e6: lea    rsi,[rsp+0x30]
-    0x2bfc0eb: mov    rdi,r12
-    0x2bfc0ee: mov    rdx,rbx
-    0x2bfc0f1: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
-    0x2bfc0f6: mov    rdi,r12
-    0x2bfc0f9: mov    rsi,r14
-    0x2bfc0fc: mov    rdx,rbx
-    0x2bfc0ff: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
-    0x2bfc104: lea    rdi,[rip+0x200ce1]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
-    0x2bfc10b: mov    rsi,r12
-    0x2bfc10e: mov    edx,r15d
-    0x2bfc111: call   1f33250 <Platform::LogEvent(wchar_t const*, char const*, unsigned int)@plt>
-    0x2bfc116: mov    rdi,r14
-    0x2bfc119: call   1ecaec0 <Platform::Free(void*)@plt>
-    0x2bfc11e: mov    rdi,r12
-    0x2bfc121: call   1ecaec0 <Platform::Free(void*)@plt>
-    0x2bfc126: jmp    2bfc1b1
-    0x2bfc12b: mov    rdi,rsp
-    0x2bfc12e: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2bfc133: mov    rcx,rax
-    0x2bfc136: lea    rdx,[rip+0x372e76]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
-    0x2bfc13d: lea    rbx,[rsp+0x30]
-    0x2bfc142: mov    esi,0x117
-    0x2bfc147: xor    eax,eax
-    0x2bfc149: mov    rdi,rbx
-    0x2bfc14c: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x2bfc151: lea    rdi,[rip+0x200c94]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
-    0x2bfc158: mov    rsi,rbx
-    0x2bfc15b: mov    edx,eax
-    0x2bfc15d: jmp    2bfc1ac
-    0x2bfc15f: mov    rdi,rsp
-    0x2bfc162: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2bfc167: mov    rcx,rax
-    0x2bfc16a: lea    rdx,[rip+0x372e42]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
-    0x2bfc171: lea    rbp,[rsp+0x150]
-    0x2bfc179: mov    esi,0x100
-    0x2bfc17e: xor    eax,eax
-    0x2bfc180: mov    rdi,rbp
-    0x2bfc183: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x2bfc188: mov    edx,0x117
-    0x2bfc18d: sub    edx,ebx
-    0x2bfc18f: lea    rbx,[rsp+0x30]
-    0x2bfc194: mov    rdi,rbx
-    0x2bfc197: mov    rsi,rbp
-    0x2bfc19a: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
-    0x2bfc19f: lea    rdi,[rip+0x200c46]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
-    0x2bfc1a6: mov    rsi,rbx
-    0x2bfc1a9: mov    edx,r15d
-    0x2bfc1ac: call   1f33250 <Platform::LogEvent(wchar_t const*, char const*, unsigned int)@plt>
-    0x2bfc1b1: add    rsp,0x258
-    0x2bfc1b8: pop    rbx
-    0x2bfc1b9: pop    r12
-    0x2bfc1bb: pop    r13
-    0x2bfc1bd: pop    r14
-    0x2bfc1bf: pop    r15
-    0x2bfc1c1: pop    rbp
-    0x2bfc1c2: ret
-    */
-    ::xp2::unimplemented(0x2bfbec0);
-}
-
 // XP2 pending 0x2c05290
 GameCore::Trade::Manager * Manager::CreateComponent() {
     /* XP2 assembly
@@ -3873,57 +3586,6 @@ void Manager::LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Pla
     0x2c06491: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2c06420);
-}
-
-// XP2 pending 0x2c0bf20
-FAutoArchive * Manager::CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x2c0bf20: push   r14
-    0x2c0bf22: push   rbx
-    0x2c0bf23: push   rax
-    0x2c0bf24: mov    r14,rsi
-    0x2c0bf27: mov    rbx,rdi
-    0x2c0bf2a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2c0bf2f: call   1fa2840 <GameCore::Trade::Manager::Edit()@plt>
-    0x2c0bf34: lea    rdi,[rax+0xc8]
-    0x2c0bf3b: mov    rsi,rbx
-    0x2c0bf3e: mov    rdx,r14
-    0x2c0bf41: add    rsp,0x8
-    0x2c0bf45: pop    rbx
-    0x2c0bf46: pop    r14
-    0x2c0bf48: jmp    1e620f0 <GameCore::Trade::Graph::CreateEdge(FAutoArchiveHeader&, Serialization::IStream&)@plt>
-    */
-    ::xp2::unimplemented(0x2c0bf20);
-}
-
-// XP2 pending 0x2c0bf50
-bool Manager::DestroyEdge(FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x2c0bf50: push   rbx
-    0x2c0bf51: mov    rbx,rdi
-    0x2c0bf54: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2c0bf59: call   1fa2840 <GameCore::Trade::Manager::Edit()@plt>
-    0x2c0bf5e: lea    rdi,[rax+0xc8]
-    0x2c0bf65: mov    rsi,rbx
-    0x2c0bf68: pop    rbx
-    0x2c0bf69: jmp    1ec27a0 <GameCore::Trade::Graph::DestroyEdge(FAutoArchiveHeader&)@plt>
-    */
-    ::xp2::unimplemented(0x2c0bf50);
-}
-
-// XP2 pending 0x2c0bf70
-void Manager::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
-    /* XP2 assembly
-    0x2c0bf70: push   rbx
-    0x2c0bf71: mov    rbx,rdi
-    0x2c0bf74: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2c0bf79: call   1fa2840 <GameCore::Trade::Manager::Edit()@plt>
-    0x2c0bf7e: lea    rdi,[rax+0xc8]
-    0x2c0bf85: mov    rsi,rbx
-    0x2c0bf88: pop    rbx
-    0x2c0bf89: jmp    1e3cf30 <GameCore::Trade::Graph::EdgeVertexesChanged(FAutoVariableBase*)@plt>
-    */
-    ::xp2::unimplemented(0x2c0bf70);
 }
 
 // XP2 pending 0x2c0bf90
@@ -4356,67 +4018,6 @@ String::Basic Route::toLogString() const {
     0x2c11ca0: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2c11b40);
-}
-
-// XP2 pending 0x2bf7f10
-void Vertex::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2bf7f10: push   r14
-    0x2bf7f12: push   rbx
-    0x2bf7f13: push   rax
-    0x2bf7f14: mov    rbx,rsi
-    0x2bf7f17: mov    r14,rdi
-    0x2bf7f1a: mov    DWORD PTR [rsp+0x4],0x1
-    0x2bf7f22: lea    rsi,[rsp+0x4]
-    0x2bf7f27: mov    rdi,rbx
-    0x2bf7f2a: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2bf7f2f: movsx  eax,WORD PTR [r14]
-    0x2bf7f33: mov    DWORD PTR [rsp],eax
-    0x2bf7f36: mov    rsi,rsp
-    0x2bf7f39: mov    rdi,rbx
-    0x2bf7f3c: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2bf7f41: lea    rsi,[r14+0x4]
-    0x2bf7f45: mov    rdi,rbx
-    0x2bf7f48: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2bf7f4d: lea    rsi,[r14+0x8]
-    0x2bf7f51: mov    rdi,rbx
-    0x2bf7f54: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2bf7f59: add    rsp,0x8
-    0x2bf7f5d: pop    rbx
-    0x2bf7f5e: pop    r14
-    0x2bf7f60: ret
-    */
-    ::xp2::unimplemented(0x2bf7f10);
-}
-
-// XP2 pending 0x2bf7f90
-void Vertex::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2bf7f90: push   r14
-    0x2bf7f92: push   rbx
-    0x2bf7f93: push   rax
-    0x2bf7f94: mov    rbx,rsi
-    0x2bf7f97: mov    r14,rdi
-    0x2bf7f9a: lea    rsi,[rsp+0x4]
-    0x2bf7f9f: mov    rdi,rbx
-    0x2bf7fa2: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2bf7fa7: mov    rsi,rsp
-    0x2bf7faa: mov    rdi,rbx
-    0x2bf7fad: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2bf7fb2: movzx  eax,WORD PTR [rsp]
-    0x2bf7fb6: mov    WORD PTR [r14],ax
-    0x2bf7fba: lea    rsi,[r14+0x4]
-    0x2bf7fbe: mov    rdi,rbx
-    0x2bf7fc1: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2bf7fc6: lea    rsi,[r14+0x8]
-    0x2bf7fca: mov    rdi,rbx
-    0x2bf7fcd: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2bf7fd2: add    rsp,0x8
-    0x2bf7fd6: pop    rbx
-    0x2bf7fd7: pop    r14
-    0x2bf7fd9: ret
-    */
-    ::xp2::unimplemented(0x2bf7f90);
 }
 
 // XP2 pending 0x2bf8580

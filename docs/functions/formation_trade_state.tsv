@@ -48,7 +48,7 @@ rva	implementation	test	status	limits
 0x2ba1850	GameCore::Player::Formations::Begin	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x2ba54a0	Simulation::Initialization::GrantPlayer::CreateAt	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Slot reservation in the grant roster. Host supplies decoded unit fields.
 0x2beefa0	GameCore::Formation::Instance::CanEmbark	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2bf84e0	GameCore::Trade::Edge::AttachAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical archive identity only.
+0x2bf84e0	GameCore::Trade::Edge::AttachAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Local archive binding without platform sync manager.
 0x2bf8520	GameCore::Trade::Vertex::Vertex()	tests/GameCore/Player/Trade.cpp vertices	implemented	Invalid tag. Default payload uses sentinel words where XP2 leaves them unspecified.
 0x2bf8530	GameCore::Trade::Vertex::IsValid	tests/GameCore/Player/Trade.cpp vertices	implemented	-
 0x2bf8540	GameCore::Trade::Vertex::GetHash	tests/GameCore/Player/Trade.cpp vertices	implemented	-
@@ -61,14 +61,14 @@ rva	implementation	test	status	limits
 0x2bf86f0	GameCore::Trade::Vertex::AsUnitID	tests/GameCore/Player/Trade.cpp vertices	implemented	-
 0x2bf8710	GameCore::Trade::Vertex::AsPlotCoord	tests/GameCore/Player/Trade.cpp vertices	implemented	-
 0x2bf8730	GameCore::Trade::Vertex::HasActiveTradingPost	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8780	GameCore::Trade::Edge::Edge()	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical fields only.
-0x2bf8cc0	GameCore::Trade::Edge::Edge(const Edge&)	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical fields only. Fresh copy has no archive binding.
+0x2bf8780	GameCore::Trade::Edge::Edge()	tests/GameCore/Player/Trade.cpp edge_state, graph_archives	implemented	Ten logical archive fields with callbacks on both endpoints.
+0x2bf8cc0	GameCore::Trade::Edge::Edge(const Edge&)	tests/GameCore/Player/Trade.cpp edge_state	implemented	Fresh local archive without ID or endpoint callbacks.
 0x2bf9100	GameCore::Trade::Edge::operator=	tests/GameCore/Player/Trade.cpp edge_state	implemented	Delegates to logical field assignment.
-0x2bf9110	GameCore::Trade::Edge::Assign	tests/GameCore/Player/Trade.cpp edge_state	implemented	Copies gameplay fields directly. Target retains archive binding.
+0x2bf9110	GameCore::Trade::Edge::Assign	tests/GameCore/Player/Trade.cpp edge_state	implemented	Direct copy of the current stream fields preserves target archive binding and transient route finalization state.
 0x2bf91c0	GameCore::Trade::Edge::IsValid	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
 0x2bf92f0	GameCore::Trade::Edge::Initialize	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
 0x2bf9460	GameCore::Trade::Edge::AddNewPath	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
-0x2bf9570	GameCore::Trade::Edge::GetAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical archive identity only.
+0x2bf9570	GameCore::Trade::Edge::GetAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Local archive binding without platform sync manager.
 0x2bfcc80	GameCore::Trade::Edge::GetID	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
 0x2bfe340	GameCore::Trade::Vertex::operator==	tests/GameCore/Player/Trade.cpp vertices	implemented	-
 0x2c283c0	GameCore::Unit::Instance::PostAutoArchiveCreate	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Reattaches logical identity and formation link. Synchronization and presentation excluded.

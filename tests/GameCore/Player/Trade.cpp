@@ -8,8 +8,11 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
+#include "Serialization/TradeGraphStream.hpp"
+
 #include <iostream>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -165,7 +168,7 @@ void edge_state() {
     const GameCore::Trade::Vertex from(home), to(foreign);
     check(edge.GetID() == -1 && !edge.IsValid() && !edge.origin.IsValid() && !edge.destination.IsValid() &&
           !edge.active && !edge.cursor && !edge.forward && !edge.starts && !edge.ends &&
-          edge.path.empty() && !edge.GetAutoArchive(), "fresh edge");
+          edge.path.empty() && !edge.GetAutoArchive().GetID(), "fresh edge");
     edge.Initialize(-1, from, to);
     check(!edge.IsValid(), "invalid edge ID");
     edge.Initialize(7, GameCore::Trade::Vertex{}, to);
@@ -176,25 +179,28 @@ void edge_state() {
     check(!edge.IsValid() && edge.AdvancePathToNextPlot() == -1 && !edge.cursor,
           "invalid endpoint stops a live edge");
     edge.Initialize(7, from, to);
-    check(edge.IsValid() && edge.GetID() == 7 && edge.GetAutoArchive() == 0x7000dffffULL &&
+    check(edge.IsValid() && edge.GetID() == 7 && edge.GetAutoArchive().GetID() == 0x7000dffffULL &&
           edge.active && edge.starts == 1 && edge.AdvancePathToNextPlot() == 5,
           "initialization replaces only ID, endpoints and archive identity");
     edge.route.origin_bonus = {17};
     edge.AddNewPath({10, 11, 12});
+    edge.route.SetFinalizing();
     GameCore::Trade::Edge copy(edge);
     edge.AddNewPath(edge.path);
     edge.route.origin_bonus[0] = 55;
     check(edge.path.empty() && copy.path == Path{10, 11, 12} && copy.cursor == 1 && copy.forward &&
           copy.starts == 1 && copy.active && copy.route.origin_bonus == Amounts{17} &&
-          copy.origin == from && copy.destination == to && !copy.GetAutoArchive(),
+          copy.origin == from && copy.destination == to && !copy.GetAutoArchive().GetID() &&
+          !copy.route.finalizing && !copy.GetAutoArchive().variables[8].onDeltaDesync,
           "path clear precedes copy even on alias and edge copy owns its vectors");
     edge.Initialize(8, to, from);
     check(&edge.Assign(copy) == &edge && edge.GetID() == 7 && edge.path == copy.path &&
-          edge.GetAutoArchive() == 0x8000dffffULL, "assignment retains archive binding");
+          edge.GetAutoArchive().GetID() == 0x8000dffffULL && edge.route.finalizing,
+          "assignment retains archive binding and transient flag");
     edge.AttachAutoArchive();
     copy.RemoveCurrentRoute();
     check(&(edge = copy) == &edge && !edge.active && edge.ends == 1 &&
-          edge.GetAutoArchive() == 0x7000dffffULL, "reattach and copy inactive history");
+          edge.GetAutoArchive().GetID() == 0x7000dffffULL, "reattach and copy inactive history");
 }
 
 void player_state() {
@@ -903,19 +909,20 @@ void graph_indexes() {
     check(!g.RemoveEdgeByID(8) && g.RemoveEdgeByID(1) && !g.EditEdge(1) && g.EditEdge(2) &&
           !g.GetEdge(local, abroad) && g.Validate() && g.next_id == 3,
           "middle removal preserves other indexed records and high water mark");
-    g.by_id[2] = 0;
+    auto* reverse = g.EditEdge(2);
+    g.by_id[2] = edge;
     check(!g.Validate(), "wrong id mapping");
-    g.by_id[2] = 1;
+    g.by_id[2] = reverse;
     g.outgoing[a].erase(b);
     check(!g.Validate(), "missing outgoing edge");
-    g.outgoing[a][b] = 0;
-    g.incoming[b][a] = 1;
+    g.outgoing[a][b] = edge;
+    g.incoming[b][a] = reverse;
     check(!g.Validate(), "incoming edge points to wrong direction");
-    g.incoming[b][a] = 0;
-    g.incoming[a][a] = 0;
+    g.incoming[b][a] = edge;
+    g.incoming[a][a] = edge;
     check(!g.Validate(), "extra incoming mapping");
     g.incoming[a].erase(a);
-    g.outgoing[a][a] = 0;
+    g.outgoing[a][a] = edge;
     check(!g.Validate(), "extra outgoing mapping");
     g.outgoing[a].erase(a);
     g.edges.emplace_back();
@@ -928,6 +935,105 @@ void graph_indexes() {
     g.AddEdge(a, b);
     g.Uninitialize();
     check(!g.jobs && g.edges.empty() && !g.next_id && g.Validate(), "uninitialize frees job list");
+}
+
+void graph_archives() {
+    using GameCore::Trade::Edge;
+    using GameCore::Trade::Vertex;
+    Fixture source;
+    auto& original = source.game;
+    original.graph.next_id = 17;
+    original.graph.AddPath(home, foreign, {0, 1, 3, 4});
+    check(original.StartRoute(source.p.units.front(), home, foreign, -1), "live route for archive");
+    auto* saved = original.graph.EditEdge(17);
+    check(saved && saved->AdvancePathToNextPlot() == 1, "advance live route before capture");
+    saved->route.SetResourceAttached(1, 7);
+    saved->route.AdjustOriginYieldAmount(gold, -257);
+    saved->route.AdjustDestinationYieldAmount(production, 513);
+    saved->route.SetFinalizing();
+
+    GameCore::AI::ValueManager definitions{};
+    definitions.resources.resize(2);
+    definitions.resources[1].hash = 0xf0001234;
+    const std::array<std::uint32_t, 6> yields{101, 102, 103, 104, 105, 106};
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, definitions, yields};
+    saved->Write(out);
+    const auto wire = bytes.str();
+    check(wire.size() == 222 && wire[0] == 3 && wire[8] == 4 &&
+          wire.substr(28, 4) == std::string("\x34\x12\x00\xf0", 4) &&
+          wire[156] == 1 && wire[165] == 4 && wire[190] == 1 && wire[206] == 1,
+          "edge and route versions, resource hash, active byte, path count and vertex offsets");
+    bytes.put('!');
+    Serialization::IStream in{bytes, definitions, yields};
+    Edge round_trip;
+    round_trip.Initialize(9, {}, {});
+    round_trip.Read(in);
+    check(bytes.get() == '!' && round_trip.GetAutoArchive().GetID() == 0x9000dffffULL &&
+          round_trip.GetID() == 17 && !round_trip.route.finalizing && round_trip.route.trader == trader &&
+          round_trip.origin == Vertex(home) && round_trip.destination == Vertex(foreign) &&
+          round_trip.route.origin_bonus == saved->route.origin_bonus &&
+          round_trip.route.destination_bonus == saved->route.destination_bonus,
+          "versioned edge stream preserves binding and excludes transient finalization");
+
+    Fixture receiver;
+    auto& game = receiver.game;
+    auto& graph = game.graph;
+    check(graph.m_syncArchive.GetID() == 0xcffff && graph.m_syncArchive.debug_full_payload_delta_union &&
+          graph.m_syncArchive.variables.at(0).value == &graph.next_id, "graph counter has its own archive");
+    graph.AddPath(foreign, home, {4, 2, 0});
+    auto* reverse = graph.EditEdge(0);
+    auto& reverse_archive = reverse->GetAutoArchive();
+    FAutoArchiveHeader header{0x55000dffffULL, "Trade::Edge"};
+    // The host supplies the archive fields without the edge save version.
+    bytes.seekg(4);
+    auto* archive = game.CreateEdge(header, in);
+    auto* edge = graph.EditEdge(17);
+    check(bytes.get() == '!' && edge && graph.Validate() && !graph.EditEdge(85) &&
+          graph.next_id == 1 && !game.next_id && archive == &edge->GetAutoArchive() &&
+          archive->owner == edge && !archive->GetID() && archive->variables.size() == 10 &&
+          archive->variables[8].value == &edge->origin && archive->variables[9].value == &edge->destination,
+          "creation uses payload ID, returns permanent archive and leaves counters and header binding alone");
+    auto* live = game.EditRoute(home, foreign);
+    check(live == &edge->route && live->resource == 1 && live->resource_amount == 7 &&
+          live->GetOriginYieldBonus(gold) == -257 && live->GetDestinationYieldBonus(production) == 513 &&
+          game.HasOutgoingRoute(home, foreign, trader) && game.HasActiveRoute(3) &&
+          edge->cursor == 1 && edge->forward && edge->starts == 1 && !edge->ends,
+          "decoded edge drives live route, trader and path queries");
+    check(!game.DestroyEdge(header) && graph.Validate(), "missing archive ID leaves indexes intact");
+    const auto* path = game.GetExistingPath(home, foreign);
+    edge->destination = Vertex(abroad);
+    reverse->destination = Vertex(local);
+    check(!graph.Validate(), "endpoint delta precedes reindex");
+    archive->NotifyDeltaDesync(9);
+    check(graph.Validate() && !game.HasExistingPath(home, foreign) && game.GetExistingPath(home, abroad) == path &&
+          graph.CountIncomingRoutes(abroad) == 1 && !graph.CountIncomingRoutes(foreign) &&
+          game.GetRoute(home, abroad) == live && graph.GetEdge(foreign, local) == reverse &&
+          !graph.GetEdge(foreign, home), "one callback repairs all active and inactive endpoints");
+    edge->origin = Vertex(local);
+    archive->NotifyDeltaDesync(8);
+    check(graph.Validate() && !graph.CountOutgoingRoutes(home) && graph.CountOutgoingRoutes(local) == 1 &&
+          game.GetRoute(local, abroad) == live && live->origin == home && live->destination == foreign &&
+          edge->AdvancePathToNextPlot() == 3 && saved->cursor == 1,
+          "retarget keeps route payload and independent path progress");
+    graph.AddPath(home, local, {0, 2});
+    check(game.DestroyEdge(reverse_archive.getHeader()) && !game.HasExistingPath(foreign, local) &&
+          graph.EditEdge(17) == edge && &edge->GetAutoArchive() == archive && graph.Validate(),
+          "unrelated free retains archive and live edge addresses");
+    header.m_id = 0x1100ab0007ULL;
+    check(game.DestroyEdge(header) && !game.DestroyEdge(header) && !game.HasActiveRoute(3) &&
+          !game.GetRoute(local, abroad) && !game.HasExistingPath(local, abroad) && graph.Validate() &&
+          graph.next_id == 2 && game.HasExistingPath(home, local), "destroy uses component ID alone and drops path");
+    std::istringstream short_body(bytes.str().substr(4, 12));
+    Serialization::IStream truncated{short_body, definitions, yields};
+    bool failed = false;
+    try {
+        graph.CreateEdge(header, truncated);
+    } catch (const std::runtime_error&) {
+        failed = true;
+    }
+    check(failed && graph.Validate() && graph.edges.size() == 1 && graph.next_id == 2,
+          "incomplete archive load leaves graph unchanged");
 }
 
 void graph_removals() {
@@ -1776,13 +1882,13 @@ void city_yields() {
     g.StartRoute(f.q.units.front(), foreign, home, -1);
     GameCore::Unit::Trade additional{{0, 11}, 0};
     g.StartRoute(additional, home, abroad, -1);
-    g.graph.edges[0].route.AdjustOriginYieldAmount(production, 31);
-    g.graph.edges[1].route.AdjustOriginYieldAmount(production, 11);
-    g.graph.edges[2].route.AdjustOriginYieldAmount(production, 19);
+    g.graph.EditEdge(0)->route.AdjustOriginYieldAmount(production, 31);
+    g.graph.EditEdge(1)->route.AdjustOriginYieldAmount(production, 11);
+    g.graph.EditEdge(2)->route.AdjustOriginYieldAmount(production, 19);
     f.p.rates[production].flat = 40;
     g.cities[0].rates[production].receive_foreign = 20;
-    check(g.graph.edges[0].route.GetOriginYieldAmount(g, production) == 71 &&
-          g.graph.edges[1].route.GetDestinationYieldAmount(g, production) == 31, "live route query");
+    check(g.graph.EditEdge(0)->route.GetOriginYieldAmount(g, production) == 71 &&
+          g.graph.EditEdge(1)->route.GetDestinationYieldAmount(g, production) == 31, "live route query");
     check(g.graph.CountOutgoingRoutesYield(g, home, production) == 130 &&
           g.graph.CountIncomingRoutesYield(g, home, production) == 31 &&
           g.CalculateYieldFromOutgoingRoutes(home, production) == 130 &&
@@ -1839,6 +1945,7 @@ int main() {
         post_boosts();
         graph();
         graph_indexes();
+        graph_archives();
         graph_removals();
         lifecycle();
         destruction();
@@ -1870,22 +1977,10 @@ int main() {
 
 // XP2 test 0x2bfd7c0 CityRouteInfo::~CityRouteInfo
 
-// XP2 test 0x2bf8150 Edge::Write
-// XP2 test 0x2bf83c0 Edge::Read
-// XP2 test 0x2bf8c30 Edge::~Edge
-
-// XP2 test 0x2bf9940 Graph::~Graph
-// XP2 test 0x2bfbc80 Graph::CreateEdge
-// XP2 test 0x2bfbdc0 Graph::DestroyEdge
-// XP2 test 0x2bfbec0 Graph::EdgeVertexesChanged
-
 // XP2 test 0x2c05290 Manager::CreateComponent
 // XP2 test 0x2c05570 Manager::~Manager
 // XP2 test 0x2c055e0 Manager::InitializeLogging
 // XP2 test 0x2c06420 Manager::LogRouteStarted
-// XP2 test 0x2c0bf20 Manager::CreateEdge
-// XP2 test 0x2c0bf50 Manager::DestroyEdge
-// XP2 test 0x2c0bf70 Manager::EdgeVertexesChanged
 // XP2 test 0x2c0bf90 Manager::LogRouteEnded
 // XP2 test 0x2c0c740 Manager::LogEvent
 
@@ -1895,6 +1990,4 @@ int main() {
 // XP2 test 0x2c11a50 Route::toString
 // XP2 test 0x2c11b40 Route::toLogString
 
-// XP2 test 0x2bf7f10 Vertex::Write
-// XP2 test 0x2bf7f90 Vertex::Read
 // XP2 test 0x2bf8580 Vertex::toString

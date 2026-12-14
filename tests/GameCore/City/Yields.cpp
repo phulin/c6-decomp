@@ -263,8 +263,8 @@ void CheckBase() {
     routes.base_range = 8;
     Check(routes.StartRoute(routes.players[0].units.front(), f.state.key, other, -1) &&
           routes.StartRoute(routes.players[1].units.front(), other, f.state.key, -1), "two active routes");
-    routes.graph.edges[0].route.AdjustOriginYieldAmount(production, 77);
-    routes.graph.edges[1].route.AdjustOriginYieldAmount(production, -8);
+    routes.graph.EditEdge(0)->route.AdjustOriginYieldAmount(production, 77);
+    routes.graph.EditEdge(1)->route.AdjustOriginYieldAmount(production, -8);
     routes.cities[0].foreign_routes = 3;
     routes.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, 11);
     routes.Bind(y);
@@ -289,7 +289,7 @@ void CheckBase() {
     y.project = 123;
     Check(y.CalculateYield(production, 0u).base.Value() == 28 * 256 + 309,
         "ordered whole and fractional base sources");
-    routes.graph.edges[0].route.AdjustOriginYieldAmount(production, 1);
+    routes.graph.EditEdge(0)->route.AdjustOriginYieldAmount(production, 1);
     Check(y.CalculateYield(production, 0u).base.Value() == 28 * 256 + 310, "live outgoing yield change");
     y.effects[faith].project_q8 = -1;
     Check(y.CalculateYield(faith).Value() == 0, "negative project yields ignored");

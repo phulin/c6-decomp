@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <list>
 #include <map>
 #include <optional>
 #include <set>
@@ -117,15 +118,14 @@ struct Vertex {
         return city.owner == other.city.owner ? city.id < other.city.id : city.owner < other.city.owner;
     }
 
-public:
-    // XP2 declaration 0x2bf7f10
-    void Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2bf7f90
-    void Read(Serialization::IStream & loadFrom);
+    void Write(Serialization::OStream& saveTo) const;
+    void Read(Serialization::IStream& loadFrom);
     // XP2 declaration 0x2bf8580
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
+
+struct Graph;
 
 // Reverse directions have separate edges and separate cached paths.
 struct Edge {
@@ -137,17 +137,17 @@ struct Edge {
     Simulation::Trade::Path path{};
     Simulation::Trade::Int cursor = 0;
     bool forward = false;
-    std::optional<std::uint64_t> archive_id{};
+    Graph* graph = nullptr;
+    FAutoArchiveClassContainer<Edge> m_syncArchive{*this, "Trade::Edge"};
 
     Edge();
     Edge(const Edge&);
-    Edge(Edge&&) = default;
-    Edge& operator=(Edge&&) = default;
+    ~Edge();
     Edge& operator=(const Edge&);
     Edge& Assign(const Edge&);
     void Initialize(Simulation::Trade::Int number, const Vertex& from, const Vertex& to);
     void AttachAutoArchive();
-    [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
+    [[nodiscard]] FAutoArchive& GetAutoArchive();
     [[nodiscard]] Simulation::Trade::Int GetID() const;
     [[nodiscard]] bool IsValid() const;
     void AddNewPath(const Simulation::Trade::Path&);
@@ -156,23 +156,19 @@ struct Edge {
     void AddNewPathFromCacheResult(const GameCore::Map::IInstance& map, const std::vector<Simulation::PlotCoord>& nodes);
     Simulation::Trade::Int AdvancePathToNextPlot();
 
-public:
-    // XP2 declaration 0x2bf8150
-    void Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2bf83c0
-    void Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2bf8c30
-    void Destruct();
+    void Write(Serialization::OStream& saveTo) const;
+    void Read(Serialization::IStream& loadFrom);
 };
 
 struct Graph {
-    using Adjacency = std::map<Vertex, std::map<Vertex, std::size_t>>;
+    using Adjacency = std::map<Vertex, std::map<Vertex, Edge*>>;
     Graph();
-    std::deque<Edge> edges{};
+    ~Graph();
     Simulation::Trade::Int next_id = 0;
-
-    // Index values are positions in edges. RemoveEdgeByID updates shifted positions.
-    std::map<Simulation::Trade::Int, std::size_t> by_id{};
+    FAutoArchiveClassContainer<Graph> m_syncArchive{*this, "Trade::Graph"};
+    // Keep edge addresses stable across unrelated allocations and frees.
+    std::list<Edge> edges{};
+    std::map<Simulation::Trade::Int, Edge*> by_id{};
     Adjacency outgoing{}, incoming{};
     std::optional<Simulation::Trade::JobSet> jobs{};
 
@@ -231,18 +227,9 @@ struct Graph {
     void UpdatePaths(Manager& game, Simulation::Trade::CityID from, Simulation::Trade::Int owner);
     void UpdatePathsFromCity(Manager& game, Simulation::Trade::CityID city);
 
-public:
-    // XP2 declaration 0x2bf9940
-    void Destruct();
-    // XP2 declaration 0x2bfbc80
-    // DWARF: FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x2bfbdc0
-    // DWARF: bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
-    bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x2bfbec0
-    // DWARF: void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
-    void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
+    FAutoArchive* CreateEdge(FAutoArchiveHeader& archiveHeader, Serialization::IStream& archiveData);
+    bool DestroyEdge(FAutoArchiveHeader& destroyArchive);
+    void EdgeVertexesChanged(FAutoVariableBase* desyncedVariableBase);
 };
 
 } // namespace GameCore::Trade
@@ -756,15 +743,9 @@ public:
     void InitializeLogging() const;
     // XP2 declaration 0x2c06420
     void LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
-    // XP2 declaration 0x2c0bf20
-    // DWARF: static FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x2c0bf50
-    // DWARF: static bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x2c0bf70
-    // DWARF: static void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
-    static void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
+    FAutoArchive* CreateEdge(FAutoArchiveHeader& archiveHeader, Serialization::IStream& archiveData);
+    bool DestroyEdge(FAutoArchiveHeader& destroyArchive);
+    static void EdgeVertexesChanged(FAutoVariableBase* desyncedVariableBase);
     // XP2 declaration 0x2c0bf90
     void LogRouteEnded(GameCore::Trade::RouteEndedReason reason, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
     // XP2 declaration 0x2c0c740
