@@ -9,7 +9,6 @@ class Repository {
 public:
     Repository();
     ~Repository();
-    // XP2 declaration 0x220c0b0
     void Initialize(Database::IDatabaseConnection1 * db);
     const GameCore::Definition::Adjacency_YieldChangeCollection & GetAdjacency_YieldChangeDefinitions() const;
     const GameCore::Definition::Adjacent_AppealYieldChangeCollection & GetAdjacent_AppealYieldChangeDefinitions() const;
@@ -337,6 +336,21 @@ public:
     const GameCore::Definition::YieldCollection & GetYieldDefinitions() const;
 private:
     friend struct RepositoryTest;
+
+    // Keep template instantiations in bounded translation units, in declaration order.
+    void BuildAdjacency_YieldChangeToCivilizationCitizenName(DefinitionCollectionBuilder& builder);
+    void ResolveAdjacency_YieldChangeToCivilizationCitizenName(DefinitionCollectionBuilder& builder);
+    void BuildCivilizationLeaderToFeature_AdjacentYield(DefinitionCollectionBuilder& builder);
+    void ResolveCivilizationLeaderToFeature_AdjacentYield(DefinitionCollectionBuilder& builder);
+    void BuildFeature_FloodplainToImprovement_ValidBuildUnit(DefinitionCollectionBuilder& builder);
+    void ResolveFeature_FloodplainToImprovement_ValidBuildUnit(DefinitionCollectionBuilder& builder);
+    void BuildImprovement_ValidFeatureToProject_XP2(DefinitionCollectionBuilder& builder);
+    void ResolveImprovement_ValidFeatureToProject_XP2(DefinitionCollectionBuilder& builder);
+    void BuildProject_YieldConversionToStartBiasRiver(DefinitionCollectionBuilder& builder);
+    void ResolveProject_YieldConversionToStartBiasRiver(DefinitionCollectionBuilder& builder);
+    void BuildStartBiasTerrainToYield(DefinitionCollectionBuilder& builder);
+    void ResolveStartBiasTerrainToYield(DefinitionCollectionBuilder& builder);
+
     GameCore::Definition::Adjacency_YieldChangeCollection m_Adjacency_YieldChangeDefinitions;  // 0x0
     GameCore::Definition::Adjacent_AppealYieldChangeCollection m_Adjacent_AppealYieldChangeDefinitions;  // 0x18
     GameCore::Definition::AgendaCollection m_AgendaDefinitions;  // 0x30

@@ -1,522 +1,1092 @@
+#include "Database/interfaces.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeObsoleteTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacency_YieldChangeYieldTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Adjacent_AppealYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaFirstExclusionsPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaPreferredLeaderLeaderReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaPreferredLeaderRandomAgendaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaRandomAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaSecondExclusionsPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaTagRandomAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/AgendaTraitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/AiBuildSpecializationPriorityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AiBuildSpecializationYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AiListMaxDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AiListMinDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AllianceActionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianAttackForceMaxDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianAttackForceMinDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeAttackCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeNameAttackCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeNameTribeTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeRequiredResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribeTribeNamesPropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BehaviorTreeTriggerCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BeliefBeliefClassTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnitDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnitEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBoostReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBoostingCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBoostingTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostGovernmentTierReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostHandlerBoostTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostUnit1ReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BoostUnit2ReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingAdjacentDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingAdjacentImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingAdjacentResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingCitizenYieldChangesReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingCityAdjacentTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingConditionBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingDependentBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingGreatWorkCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingMutuallyExclusiveBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqPrereqBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPurchaseYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplaceBaseBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplaceReplacementBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplacedByCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingReplacesCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingRequiredFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingStartingBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingUnitsPermittedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingValidFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingYieldDistrictCopyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingYieldsPerEraPropertyBuilder.hpp"
+#include "GameCore/Definition/Building_CitizenYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_GreatPersonPointBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_GreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_GreatWorkValidObjectTypesPropertyBuilder.hpp"
+#include "GameCore/Definition/Building_ResourceCostBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_ResourceCostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_TourismBomb_XP2BuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_XP2BuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldChangeBonusWithPowerYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopyBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopyNewYieldTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopyOldYieldTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicBoostCollectionRefPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicBuildingCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicDistrictCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicGovernmentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicImprovementTourismCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicMandatoryObsoleteCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicObsoleteCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPolicyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPrereqCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicPrereqPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicRandomCostCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CivicStartingCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivicUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationCitizenNameCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationCityNameCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationLevelDiplomaticStartCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationReligionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasFeatureCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasResourceCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasRiverCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationStartBiasTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CivilizationTraitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CommemorationTypeCommemorationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CommemorationTypeComplimentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/CommemorationTypeMaximumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CommemorationTypeMinimumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangeDiscussionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangePseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangeResolutionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionInitiatorPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionTargetPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionTargetPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticActionValidStatesPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticAction_XP1AllianceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStartStateDiplomaticStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStartStateOpponentCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStartStatePlayerCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateActionDiplomaticActionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateActionTransitionStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionActionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionBaseStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionTransitionStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateTransitionsOutPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStateValidActionsPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggerRequiredStateCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionOpponentCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionTransitionStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySourceGreatPersonIndividualReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySourceTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiscussionAiChangeCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiscussionEmergencyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictAdjacencyAppealYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictAdjacencyYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictAppealHousingChangeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictBuildingCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictCitizenGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictCitizenYieldChangesReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictExclusionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictMutuallyExclusiveDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictProjectCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplaceBaseDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplaceReplacementDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplacedByCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictReplacesCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictRequiredFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictStartingBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictTradeRouteYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DistrictValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/District_AdjacencyYieldChangeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenGreatPersonPointDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenGreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenYieldChangeDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_CitizenYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_GreatPersonPointDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_GreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_TradeRouteYieldDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/District_TradeRouteYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceEffectsPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceEmergencyTextBlockPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceGoalTextBlockPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAllianceRewardsPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2EmergencyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2ScoreSourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/EmergencyBuffEmergencyRefPropertyBuilder.hpp"
+#include "GameCore/Definition/EraBonusMinorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraCivicCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/EraMajorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingCivicBoostedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingCivicCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingEraCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingGovernmentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraStartingTechnologyBoostedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/EraTechCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExcludedAdjacencyTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExcludedDistrictTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExcludedGreatPersonClassTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExclusiveAgendaAgendaOneReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExclusiveAgendaAgendaTwoReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAddCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAdjacentFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAdjacentTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureAdjacentYieldsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureFeatureRemoveCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureNotAdjacentTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureNotNearFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureRemoveTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureStartBiasFeatureCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureUnitMovementsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/FeatureYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_AdjacentYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_RemoveFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_RemoveYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Feature_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeedGameSpeedScalingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeedGameSpeedTurnCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GameSpeed_TurnGameSpeedReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GoodyHutImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GoodyHutSubTypeGoodyHutCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentGovernmentSlotsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentPolicyToUnlockReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentStartingGovernmentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernmentTierGovernmentsOfTierPropertyBuilder.hpp"
+#include "GameCore/Definition/Government_SlotCountGovernmentReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Government_SlotCountSlotReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionGovernorCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionModifierGovernorPromotionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorPromotionPrereqGovernorPromotionsPropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorReplaceBaseGovernorReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorReplaceReplacementGovernorReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GovernorSecretSocietyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassExclusionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonClassUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatPersonIndividualGreatWorkCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkGreatPersonReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkGreatWorkObjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkObjectTypeBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkObjectTypePseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWorkYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubTypeObjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubTypeSlotReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/GreatWork_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassDiscoveryMinEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassProgressionHeroClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassUnitCommandHeroClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassUnitCommandUnitCommandReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementAdjacencyYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementBonusYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementInvalidAdjacentFeaturePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementTourismCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidAdjacentResourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidAdjacentTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidBuildUnitsPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidResourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ImprovementYieldFromAppealReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_AdjacencyYieldChangeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangeImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_InvalidAdjacentFeatureFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_InvalidAdjacentFeatureImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_TourismImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_TourismPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_TourismPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentResourceImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentResourceResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentTerrainImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidBuildUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidFeatureFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidFeaturePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidFeaturePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidResourceImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidResourceResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrainTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_YieldChangeImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Improvement_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderCivilizationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderInheritLeaderReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderPreferredAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderReligionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/LeaderTraitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/MajorStartingUnitDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MajorStartingUnitEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MajorStartingUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MapGreatPersonClassesReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Map_GreatPersonClassGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Map_GreatPersonClassMapSizeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentCommemorationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentMaximumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentMinimumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MomentObsoleteEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuildingBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuildingMutuallyExclusiveBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrictDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrictMutuallyExclusiveDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedDesertCivilizationNamedDesertReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedDesertDesertCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedLakeCivilizationNamedLakeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedLakeLakeCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedMountainCivilizationNamedMountainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedMountainMountainCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedOceanCivilizationNamedOceanReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedOceanOceanCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedRiverCivilizationNamedRiverReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedRiverRiverCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedSeaCivilizationNamedSeaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedSeaSeaCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/NamedVolcanoVolcanoCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/ObsoletePolicyObsoletePolicyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ObsoletePolicyPolicyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ObsoletePolicyRequiresAvailableGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/PolicyPolicyModifiersPropertyBuilder.hpp"
+#include "GameCore/Definition/PolicyPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/PolicyPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/PolicySlotReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Policy_XP1MaximumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Policy_XP1MinimumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectAntecedantProjectCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqPrereqProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqProjectCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectRequiredBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectVisualBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ProjectYieldConversionsCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_BuildingCostConsumedBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_BuildingCostProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_GreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_GreatPersonPointProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_ResourceCostProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_ResourceCostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2BuildingCostCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2CreateBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2EmergencyScoreCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_XP2RequiredBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_YieldConversionProjectReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Project_YieldConversionYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaAgendaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaForCivicAgendaTagCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaForCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaForCivicVisibilityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaInEraAgendaTagCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaInEraEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaInEraVisibilityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgendaLeaderCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgenda_XP2AgendaReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomAgenda_XP2RandomAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventDamageCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventFrequencyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventNaturalWonderReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventPillagedImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEventYieldCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/RandomEvent_DamageRandomEventReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/ResolutionAiChangeCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ResolutionEffectsPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceHarvestsPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceImprovementAdjacentResourceCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourcePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ResourcePrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceResourceProjectCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceStartBiasResourceCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceStrategicUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceTradeRouteYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/ResourceYieldChangeCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_ConditionResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_ConsumptionResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_ConsumptionTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_HarvestPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_HarvestYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_TradeRouteYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Resource_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RoutePrereqEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/RouteValidBuildUnitsPropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ResourceCostResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ResourceCostRouteReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ValidBuildUnitRouteReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_ValidBuildUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_XP2PrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Route_XP2RouteReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ScoringCategoryScoringLineItemCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/ScoringLineItemCategoryReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/SecretSocietyGovernorReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasFeatureCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasFeatureFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasResourceCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasResourceResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasRiverCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasTerrainCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasTerrainTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartEraEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedCivicEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedTechnologyEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBoostedTechnologyTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingBuildingEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingCivicEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingGovernmentEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartingGovernmentGovernmentReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyConditionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyConditionStrategyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyPriorityCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyVictoryReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StrategyYieldCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Strategy_YieldPriorityYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyBoostCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyBuildingCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyDistrictCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyEmbarkUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyImprovementTourismCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyMandatoryObsoleteTechCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyObsoleteTechCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPolicyCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPrereqPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPrereqTechCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyPrereqTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyProjectCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyRandomCostTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TechnologyUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainClassTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainImprovementAdjacentTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainImprovementCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainStartBiasTerrainCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainTerrainClassesPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainValidResourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/Terrain_YieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TraitModifierCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/TriggeredBehaviorTreeEventReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TriggeredBehaviorTreeTreeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/TurnPhaseActiveSegmentPropertyBuilder.hpp"
+#include "GameCore/Definition/TurnPhaseInactiveSegmentPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAbilityUnitAbilityModifierCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAiInfoCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAiInfoUnitAiTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitBaseUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitBonusMinorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCaptureBecomeUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCaptureCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCommandPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitCommandPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitMajorStartingUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitMandatoryObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitMandatoryObsoleteTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitObsoleteCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitObsoleteTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitOperationPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitOperationPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitOperationTargetDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionClassPromotionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionClassUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPrereqUnitPromotionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPrereqUnitPromotionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPromotionPromotionClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplaceBaseUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplaceReplacementUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplacedByCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitReplacesCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitStrategicResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitUpgradeUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitUpgradeUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitUpgradeUpgradeUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Unit_BuildingPrereqPrereqBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Unit_BuildingPrereqUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Unit_XP2ResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/YieldFeatureChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Definition/YieldImprovementChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Definition/YieldResourceChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Definition/YieldTerrainChange_RefsPropertyBuilder.hpp"
 #include "GameCore/Definition/functions.hpp"
 
-// XP2 test 0x21e7cc0 ResolveReferences_Adjacency_YieldChangeDistrictReference
-// XP2 test 0x21e7cd0 ResolveReferences_Adjacency_YieldChangeFeatureReference
-// XP2 test 0x21e7ce0 ResolveReferences_Adjacency_YieldChangeImprovementReference
-// XP2 test 0x21e7cf0 ResolveReferences_Adjacency_YieldChangeObsoleteCivicReference
-// XP2 test 0x21e7d00 ResolveReferences_Adjacency_YieldChangeObsoleteTechReference
-// XP2 test 0x21e7d10 ResolveReferences_Adjacency_YieldChangePrereqCivicReference
-// XP2 test 0x21e7d20 ResolveReferences_Adjacency_YieldChangePrereqTechReference
-// XP2 test 0x21e7d30 ResolveReferences_Adjacency_YieldChangeTerrainReference
-// XP2 test 0x21e7d40 ResolveReferences_Adjacency_YieldChangeYieldTypeReference
-// XP2 test 0x21e7f70 ResolveReferences_Adjacent_AppealYieldChangeYieldReference
-// XP2 test 0x21e81a0 ResolveReferences_AgendaFirstExclusions
-// XP2 test 0x21e81b0 ResolveReferences_AgendaRandomAgendaCollection
-// XP2 test 0x21e81c0 ResolveReferences_AgendaSecondExclusions
-// XP2 test 0x21e81d0 ResolveReferences_AgendaTraitCollection
-// XP2 test 0x21e8300 ResolveReferences_AgendaPreferredLeaderLeaderReference
-// XP2 test 0x21e8310 ResolveReferences_AgendaPreferredLeaderRandomAgendaReference
-// XP2 test 0x21e8400 ResolveReferences_AgendaTagRandomAgendaCollection
-// XP2 test 0x21e8750 ResolveReferences_AiBuildSpecializationPriorityReference
-// XP2 test 0x21e8760 ResolveReferences_AiBuildSpecializationYieldReference
-// XP2 test 0x21e8bd0 ResolveReferences_AiListMaxDifficultyReference
-// XP2 test 0x21e8be0 ResolveReferences_AiListMinDifficultyReference
-// XP2 test 0x21e8fa0 ResolveReferences_AllianceActionCollection
-// XP2 test 0x21e9970 ResolveReferences_BarbarianAttackForceMaxDifficultyReference
-// XP2 test 0x21e9980 ResolveReferences_BarbarianAttackForceMinDifficultyReference
-// XP2 test 0x21e9f40 ResolveReferences_BarbarianTribeAttackCollection
-// XP2 test 0x21e9f50 ResolveReferences_BarbarianTribeRequiredResourceReference
-// XP2 test 0x21e9f60 ResolveReferences_BarbarianTribeTribeNames
-// XP2 test 0x21ea610 ResolveReferences_BarbarianTribeNameAttackCollection
-// XP2 test 0x21ea620 ResolveReferences_BarbarianTribeNameTribeTypeReference
-// XP2 test 0x21eaaf0 ResolveReferences_BarbarianTribe_MapConditionMapConditionSetTypeReference
-// XP2 test 0x21eacc0 ResolveReferences_BarbarianTribe_MapConditionSetTribeTypeReference
-// XP2 test 0x21eafd0 ResolveReferences_BehaviorTreeTriggerCollection
-// XP2 test 0x21eb1a0 ResolveReferences_BeliefBeliefClassTypeReference
-// XP2 test 0x21eb570 ResolveReferences_BonusMinorStartingUnitDifficultyReference
-// XP2 test 0x21eb580 ResolveReferences_BonusMinorStartingUnitEraReference
-// XP2 test 0x21eb590 ResolveReferences_BonusMinorStartingUnitUnitReference
-// XP2 test 0x21ebfb0 ResolveReferences_BoostBoostingCivicReference
-// XP2 test 0x21ebfc0 ResolveReferences_BoostBoostingTechReference
-// XP2 test 0x21ebfd0 ResolveReferences_BoostBoostReference
-// XP2 test 0x21ebfe0 ResolveReferences_BoostBuildingReference
-// XP2 test 0x21ebff0 ResolveReferences_BoostCivicReference
-// XP2 test 0x21ec000 ResolveReferences_BoostDistrictReference
-// XP2 test 0x21ec010 ResolveReferences_BoostGovernmentTierReference
-// XP2 test 0x21ec020 ResolveReferences_BoostImprovementReference
-// XP2 test 0x21ec030 ResolveReferences_BoostResourceReference
-// XP2 test 0x21ec040 ResolveReferences_BoostTechnologyReference
-// XP2 test 0x21ec050 ResolveReferences_BoostUnit1Reference
-// XP2 test 0x21ec060 ResolveReferences_BoostUnit2Reference
-// XP2 test 0x21ec560 ResolveReferences_BoostHandlerBoostTypeReference
-// XP2 test 0x21ed560 ResolveReferences_BuildingAdjacentDistrictReference
-// XP2 test 0x21ed570 ResolveReferences_BuildingAdjacentImprovementReference
-// XP2 test 0x21ed580 ResolveReferences_BuildingAdjacentResourceReference
-// XP2 test 0x21ed590 ResolveReferences_BuildingCitizenYieldChangesReference
-// XP2 test 0x21ed5a0 ResolveReferences_BuildingCityAdjacentTerrainReference
-// XP2 test 0x21ed5b0 ResolveReferences_BuildingDependentBuildingCollection
-// XP2 test 0x21ed5c0 ResolveReferences_BuildingGreatPersonPointsReference
-// XP2 test 0x21ed5d0 ResolveReferences_BuildingGreatWorkCollection
-// XP2 test 0x21ed5e0 ResolveReferences_BuildingMutuallyExclusiveBuildingReference
-// XP2 test 0x21ed5f0 ResolveReferences_BuildingPrereqBuildingCollection
-// XP2 test 0x21ed600 ResolveReferences_BuildingPrereqCivicReference
-// XP2 test 0x21ed610 ResolveReferences_BuildingPrereqDistrictReference
-// XP2 test 0x21ed620 ResolveReferences_BuildingPrereqTechReference
-// XP2 test 0x21ed630 ResolveReferences_BuildingPurchaseYieldReference
-// XP2 test 0x21ed640 ResolveReferences_BuildingReplacedByCollection
-// XP2 test 0x21ed650 ResolveReferences_BuildingReplacesCollection
-// XP2 test 0x21ed660 ResolveReferences_BuildingRequiredFeatures
-// XP2 test 0x21ed670 ResolveReferences_BuildingStartingBuildingCollection
-// XP2 test 0x21ed680 ResolveReferences_BuildingTraitReference
-// XP2 test 0x21ed690 ResolveReferences_BuildingUnitsPermittedCollection
-// XP2 test 0x21ed6a0 ResolveReferences_BuildingValidFeatures
-// XP2 test 0x21ed6b0 ResolveReferences_BuildingValidTerrains
-// XP2 test 0x21ed6c0 ResolveReferences_BuildingYieldChanges
-// XP2 test 0x21ed6d0 ResolveReferences_BuildingYieldDistrictCopyReference
-// XP2 test 0x21ed6e0 ResolveReferences_BuildingYieldsPerEra
-// XP2 test 0x21ed7f0 ResolveReferences_BuildingConditionBuildingReference
-// XP2 test 0x21ed900 ResolveReferences_BuildingPrereqBuildingReference
-// XP2 test 0x21ed910 ResolveReferences_BuildingPrereqPrereqBuildingReference
-// XP2 test 0x21eda40 ResolveReferences_BuildingReplaceBaseBuildingReference
-// XP2 test 0x21eda50 ResolveReferences_BuildingReplaceReplacementBuildingReference
-// XP2 test 0x21edce0 ResolveReferences_Building_CitizenYieldChangeYieldReference
-// XP2 test 0x21ede10 ResolveReferences_Building_GreatPersonPointBuildingReference
-// XP2 test 0x21ede20 ResolveReferences_Building_GreatPersonPointGreatPersonClassReference
-// XP2 test 0x21ee0f0 ResolveReferences_Building_GreatWorkValidObjectTypes
-// XP2 test 0x21ee240 ResolveReferences_Building_ResourceCostBuildingReference
-// XP2 test 0x21ee250 ResolveReferences_Building_ResourceCostResourceReference
-// XP2 test 0x21ee360 ResolveReferences_Building_TourismBomb_XP2BuildingReference
-// XP2 test 0x21ee630 ResolveReferences_Building_XP2BuildingReference
-// XP2 test 0x21ee640 ResolveReferences_Building_XP2ResourceTypeConvertedToPowerReference
-// XP2 test 0x21ee790 ResolveReferences_Building_YieldChangeYieldReference
-// XP2 test 0x21ee8e0 ResolveReferences_Building_YieldChangeBonusWithPowerYieldReference
-// XP2 test 0x21eea30 ResolveReferences_Building_YieldDistrictCopyBuildingReference
-// XP2 test 0x21eea40 ResolveReferences_Building_YieldDistrictCopyNewYieldTypeReference
-// XP2 test 0x21eea50 ResolveReferences_Building_YieldDistrictCopyOldYieldTypeReference
-// XP2 test 0x21ef540 ResolveReferences_CivicBoostCollectionRef
-// XP2 test 0x21ef550 ResolveReferences_CivicBuildingCollectionReference
-// XP2 test 0x21ef560 ResolveReferences_CivicDistrictCollectionReference
-// XP2 test 0x21ef570 ResolveReferences_CivicEraReference
-// XP2 test 0x21ef580 ResolveReferences_CivicGovernmentCollection
-// XP2 test 0x21ef590 ResolveReferences_CivicImprovementTourismCollection
-// XP2 test 0x21ef5a0 ResolveReferences_CivicMandatoryObsoleteCivicCollection
-// XP2 test 0x21ef5b0 ResolveReferences_CivicObsoleteCivicCollection
-// XP2 test 0x21ef5c0 ResolveReferences_CivicPolicyCollection
-// XP2 test 0x21ef5d0 ResolveReferences_CivicPrereqCivicCollection
-// XP2 test 0x21ef5e0 ResolveReferences_CivicStartingCivicCollection
-// XP2 test 0x21ef5f0 ResolveReferences_CivicUnitCollection
-// XP2 test 0x21ef700 ResolveReferences_CivicPrereqCivicReference
-// XP2 test 0x21ef710 ResolveReferences_CivicPrereqPrereqCivicReference
-// XP2 test 0x21ef800 ResolveReferences_CivicRandomCostCivicReference
-// XP2 test 0x21efc10 ResolveReferences_CivilizationCitizenNameCollection
-// XP2 test 0x21efc20 ResolveReferences_CivilizationCityNameCollection
-// XP2 test 0x21efc30 ResolveReferences_CivilizationReligionCollection
-// XP2 test 0x21efc40 ResolveReferences_CivilizationStartBiasFeatureCollection
-// XP2 test 0x21efc50 ResolveReferences_CivilizationStartBiasResourceCollection
-// XP2 test 0x21efc60 ResolveReferences_CivilizationStartBiasRiverCollection
-// XP2 test 0x21efc70 ResolveReferences_CivilizationStartBiasTerrainCollection
-// XP2 test 0x21efc80 ResolveReferences_CivilizationTraitCollection
-// XP2 test 0x21f0120 ResolveReferences_CivilizationLevelDiplomaticStartCollection
-// XP2 test 0x21f0a50 ResolveReferences_CommemorationTypeCommemorationCollection
-// XP2 test 0x21f0a60 ResolveReferences_CommemorationTypeComplimentCollection
-// XP2 test 0x21f0a70 ResolveReferences_CommemorationTypeMaximumGameEraReference
-// XP2 test 0x21f0a80 ResolveReferences_CommemorationTypeMinimumGameEraReference
-// XP2 test 0x21f0eb0 ResolveReferences_CongressAiChangeDiscussionReference
-// XP2 test 0x21f0ec0 ResolveReferences_CongressAiChangePseudoYieldReference
-// XP2 test 0x21f0ed0 ResolveReferences_CongressAiChangeResolutionReference
-// XP2 test 0x21f0ee0 ResolveReferences_CongressAiChangeYieldReference
-// XP2 test 0x21f2ce0 ResolveReferences_DiplomaticActionInitiatorObsoleteCivicReference
-// XP2 test 0x21f2cf0 ResolveReferences_DiplomaticActionInitiatorPrereqCivicReference
-// XP2 test 0x21f2d00 ResolveReferences_DiplomaticActionInitiatorPrereqTechReference
-// XP2 test 0x21f2d10 ResolveReferences_DiplomaticActionTargetPrereqCivicReference
-// XP2 test 0x21f2d20 ResolveReferences_DiplomaticActionTargetPrereqTechReference
-// XP2 test 0x21f2d30 ResolveReferences_DiplomaticActionValidStates
-// XP2 test 0x21f2fc0 ResolveReferences_DiplomaticAction_XP1AllianceReference
-// XP2 test 0x21f2fd0 ResolveReferences_DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReference
-// XP2 test 0x21f33f0 ResolveReferences_DiplomaticStartStateDiplomaticStateReference
-// XP2 test 0x21f3400 ResolveReferences_DiplomaticStartStateOpponentCivLevelReference
-// XP2 test 0x21f3410 ResolveReferences_DiplomaticStartStatePlayerCivLevelReference
-// XP2 test 0x21f3590 ResolveReferences_DiplomaticStateTransitionActionCollection
-// XP2 test 0x21f35a0 ResolveReferences_DiplomaticStateTransitionsOut
-// XP2 test 0x21f35b0 ResolveReferences_DiplomaticStateValidActions
-// XP2 test 0x21f3790 ResolveReferences_DiplomaticStateActionDiplomaticActionReference
-// XP2 test 0x21f37a0 ResolveReferences_DiplomaticStateActionTransitionStateReference
-// XP2 test 0x21f3be0 ResolveReferences_DiplomaticStateTransitionBaseStateReference
-// XP2 test 0x21f3bf0 ResolveReferences_DiplomaticStateTransitionTransitionStateReference
-// XP2 test 0x21f3ce0 ResolveReferences_DiplomaticTriggerRequiredStateCollection
-// XP2 test 0x21f3e70 ResolveReferences_DiplomaticTriggeredTransitionCivLevelReference
-// XP2 test 0x21f3e80 ResolveReferences_DiplomaticTriggeredTransitionOpponentCivLevelReference
-// XP2 test 0x21f3e90 ResolveReferences_DiplomaticTriggeredTransitionTransitionStateReference
-// XP2 test 0x21f3ea0 ResolveReferences_DiplomaticTriggeredTransitionTriggerReference
-// XP2 test 0x21f3fb0 ResolveReferences_DiplomaticTriggers_RequiredStateStateReference
-// XP2 test 0x21f43f0 ResolveReferences_DiplomaticVisibilitySourceGreatPersonIndividualReference
-// XP2 test 0x21f4400 ResolveReferences_DiplomaticVisibilitySourcePrereqTechReference
-// XP2 test 0x21f4410 ResolveReferences_DiplomaticVisibilitySourceTraitReference
-// XP2 test 0x21f45a0 ResolveReferences_DiplomaticVisibilitySource_XP1TradePostTraitReference
-// XP2 test 0x21f4840 ResolveReferences_DiscussionAiChangeCollectionReference
-// XP2 test 0x21f4850 ResolveReferences_DiscussionEmergencyReference
-// XP2 test 0x21f51f0 ResolveReferences_DistrictAdjacencyAppealYieldChanges
-// XP2 test 0x21f5200 ResolveReferences_DistrictAdjacencyYieldChanges
-// XP2 test 0x21f5210 ResolveReferences_DistrictAppealHousingChangeReference
-// XP2 test 0x21f5220 ResolveReferences_DistrictBuildingCollectionReference
-// XP2 test 0x21f5230 ResolveReferences_DistrictCitizenGreatPersonPointsReference
-// XP2 test 0x21f5240 ResolveReferences_DistrictCitizenYieldChangesReference
-// XP2 test 0x21f5250 ResolveReferences_DistrictExclusionReference
-// XP2 test 0x21f5260 ResolveReferences_DistrictGreatPersonPointsReference
-// XP2 test 0x21f5270 ResolveReferences_DistrictMutuallyExclusiveDistrictReference
-// XP2 test 0x21f5280 ResolveReferences_DistrictPrereqCivicReference
-// XP2 test 0x21f5290 ResolveReferences_DistrictPrereqTechReference
-// XP2 test 0x21f52a0 ResolveReferences_DistrictProjectCollection
-// XP2 test 0x21f52b0 ResolveReferences_DistrictReplacedByCollection
-// XP2 test 0x21f52c0 ResolveReferences_DistrictReplacesCollection
-// XP2 test 0x21f52d0 ResolveReferences_DistrictRequiredFeatures
-// XP2 test 0x21f52e0 ResolveReferences_DistrictStartingBuildingCollection
-// XP2 test 0x21f52f0 ResolveReferences_DistrictTradeRouteYieldChanges
-// XP2 test 0x21f5300 ResolveReferences_DistrictTraitReference
-// XP2 test 0x21f5310 ResolveReferences_DistrictValidTerrains
-// XP2 test 0x21f5440 ResolveReferences_DistrictReplaceBaseDistrictReference
-// XP2 test 0x21f5450 ResolveReferences_DistrictReplaceReplacementDistrictReference
-// XP2 test 0x21f5560 ResolveReferences_District_AdjacencyYieldChangeReference
-// XP2 test 0x21f57b0 ResolveReferences_District_CitizenGreatPersonPointDistrictReference
-// XP2 test 0x21f57c0 ResolveReferences_District_CitizenGreatPersonPointGreatPersonClassReference
-// XP2 test 0x21f5910 ResolveReferences_District_CitizenYieldChangeDistrictReference
-// XP2 test 0x21f5920 ResolveReferences_District_CitizenYieldChangeYieldReference
-// XP2 test 0x21f5a50 ResolveReferences_District_GreatPersonPointDistrictReference
-// XP2 test 0x21f5a60 ResolveReferences_District_GreatPersonPointGreatPersonClassReference
-// XP2 test 0x21f5bc0 ResolveReferences_District_TradeRouteYieldDistrictReference
-// XP2 test 0x21f5bd0 ResolveReferences_District_TradeRouteYieldYieldReference
-// XP2 test 0x21f6230 ResolveReferences_EmergencyAllianceEffects
-// XP2 test 0x21f6240 ResolveReferences_EmergencyAllianceEmergencyTextBlock
-// XP2 test 0x21f6250 ResolveReferences_EmergencyAllianceGoalTextBlock
-// XP2 test 0x21f6260 ResolveReferences_EmergencyAllianceRewards
-// XP2 test 0x21f6580 ResolveReferences_EmergencyAlliance_XP2DiscussionCollectionReference
-// XP2 test 0x21f6590 ResolveReferences_EmergencyAlliance_XP2EmergencyReference
-// XP2 test 0x21f65a0 ResolveReferences_EmergencyAlliance_XP2ScoreSources
-// XP2 test 0x21f6790 ResolveReferences_EmergencyBuffEmergencyRef
-// XP2 test 0x21f7ea0 ResolveReferences_EraBonusMinorStartingUnitCollection
-// XP2 test 0x21f7eb0 ResolveReferences_EraCivicCollectionReference
-// XP2 test 0x21f7ec0 ResolveReferences_EraMajorStartingUnitCollection
-// XP2 test 0x21f7ed0 ResolveReferences_EraStartingBuildingCollection
-// XP2 test 0x21f7ee0 ResolveReferences_EraStartingCivicBoostedCollection
-// XP2 test 0x21f7ef0 ResolveReferences_EraStartingCivicCollection
-// XP2 test 0x21f7f00 ResolveReferences_EraStartingEraCollection
-// XP2 test 0x21f7f10 ResolveReferences_EraStartingGovernmentCollection
-// XP2 test 0x21f7f20 ResolveReferences_EraStartingTechnologyBoostedCollection
-// XP2 test 0x21f7f30 ResolveReferences_EraTechCollectionReference
-// XP2 test 0x21f83f0 ResolveReferences_ExcludedAdjacencyTraitReference
-// XP2 test 0x21f8500 ResolveReferences_ExcludedDistrictTraitReference
-// XP2 test 0x21f8610 ResolveReferences_ExcludedGreatPersonClassTraitReference
-// XP2 test 0x21f8720 ResolveReferences_ExclusiveAgendaAgendaOneReference
-// XP2 test 0x21f8730 ResolveReferences_ExclusiveAgendaAgendaTwoReference
-// XP2 test 0x21f9160 ResolveReferences_FeatureAddCivicReference
-// XP2 test 0x21f9170 ResolveReferences_FeatureAdjacentFeatures
-// XP2 test 0x21f9180 ResolveReferences_FeatureAdjacentTerrains
-// XP2 test 0x21f9190 ResolveReferences_FeatureAdjacentYields
-// XP2 test 0x21f91a0 ResolveReferences_FeatureFeatureRemoveCollection
-// XP2 test 0x21f91b0 ResolveReferences_FeatureNotAdjacentTerrains
-// XP2 test 0x21f91c0 ResolveReferences_FeatureNotNearFeatures
-// XP2 test 0x21f91d0 ResolveReferences_FeatureRemoveTechReference
-// XP2 test 0x21f91e0 ResolveReferences_FeatureStartBiasFeatureCollection
-// XP2 test 0x21f91f0 ResolveReferences_FeatureUnitMovements
-// XP2 test 0x21f9200 ResolveReferences_FeatureValidTerrains
-// XP2 test 0x21f9210 ResolveReferences_FeatureYieldChanges
-// XP2 test 0x21f9340 ResolveReferences_Feature_AdjacentYieldYieldReference
-// XP2 test 0x21f9550 ResolveReferences_Feature_RemoveFeatureReference
-// XP2 test 0x21f9560 ResolveReferences_Feature_RemoveYieldReference
-// XP2 test 0x21f9960 ResolveReferences_Feature_YieldChangeYieldReference
-// XP2 test 0x21f9d00 ResolveReferences_GameSpeedGameSpeedScalingCollection
-// XP2 test 0x21f9d10 ResolveReferences_GameSpeedGameSpeedTurnCollection
-// XP2 test 0x21f9fc0 ResolveReferences_GameSpeed_ScalingGameSpeedDurationCollection
-// XP2 test 0x21fa0d0 ResolveReferences_GameSpeed_TurnGameSpeedReference
-// XP2 test 0x21fa240 ResolveReferences_GoodyHutImprovementReference
-// XP2 test 0x21fa250 ResolveReferences_GoodyHutSubTypeGoodyHutCollection
-// XP2 test 0x21fae10 ResolveReferences_GovernmentGovernmentSlotsReference
-// XP2 test 0x21fae20 ResolveReferences_GovernmentPolicyToUnlockReference
-// XP2 test 0x21fae30 ResolveReferences_GovernmentPrereqCivicReference
-// XP2 test 0x21fae40 ResolveReferences_GovernmentStartingGovernmentCollection
-// XP2 test 0x21fb170 ResolveReferences_GovernmentTierGovernmentsOfTier
-// XP2 test 0x21fb2c0 ResolveReferences_Government_SlotCountGovernmentReference
-// XP2 test 0x21fb2d0 ResolveReferences_Government_SlotCountSlotReference
-// XP2 test 0x21fb720 ResolveReferences_GovernorPromotionCollection
-// XP2 test 0x21fbb00 ResolveReferences_GovernorPromotionGovernorCollection
-// XP2 test 0x21fbb10 ResolveReferences_GovernorPromotionPrereqGovernorPromotions
-// XP2 test 0x21fbcc0 ResolveReferences_GovernorPromotionConditionEarliestGameEraReference
-// XP2 test 0x21fbdd0 ResolveReferences_GovernorPromotionModifierGovernorPromotionReference
-// XP2 test 0x21fc0e0 ResolveReferences_GovernorReplaceBaseGovernorReference
-// XP2 test 0x21fc0f0 ResolveReferences_GovernorReplaceReplacementGovernorReference
-// XP2 test 0x21fc590 ResolveReferences_GreatPersonClassDistrictReference
-// XP2 test 0x21fc5a0 ResolveReferences_GreatPersonClassExclusionReference
-// XP2 test 0x21fc5b0 ResolveReferences_GreatPersonClassPseudoYieldReference
-// XP2 test 0x21fc5c0 ResolveReferences_GreatPersonClassUnitReference
-// XP2 test 0x21fd3d0 ResolveReferences_GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReference
-// XP2 test 0x21fd3e0 ResolveReferences_GreatPersonIndividualActionRequiresCompletedDistrictReference
-// XP2 test 0x21fd3f0 ResolveReferences_GreatPersonIndividualActionRequiresMissingBuildingTypeReference
-// XP2 test 0x21fd400 ResolveReferences_GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReference
-// XP2 test 0x21fd410 ResolveReferences_GreatPersonIndividualEraReference
-// XP2 test 0x21fd420 ResolveReferences_GreatPersonIndividualGreatPersonClassReference
-// XP2 test 0x21fd430 ResolveReferences_GreatPersonIndividualGreatWorkCollection
-// XP2 test 0x21fd910 ResolveReferences_GreatWorkBuildingCollection
-// XP2 test 0x21fd920 ResolveReferences_GreatWorkEraReference
-// XP2 test 0x21fd930 ResolveReferences_GreatWorkGreatPersonReference
-// XP2 test 0x21fd940 ResolveReferences_GreatWorkGreatWorkObjectReference
-// XP2 test 0x21fd950 ResolveReferences_GreatWorkYieldChanges
-// XP2 test 0x21fdc20 ResolveReferences_GreatWorkObjectTypeBuildingCollection
-// XP2 test 0x21fdc30 ResolveReferences_GreatWorkObjectTypePseudoYieldReference
-// XP2 test 0x21fe260 ResolveReferences_GreatWork_ValidSubTypeObjectReference
-// XP2 test 0x21fe270 ResolveReferences_GreatWork_ValidSubTypeSlotReference
-// XP2 test 0x21fe3a0 ResolveReferences_GreatWork_YieldChangeYieldReference
-// XP2 test 0x21ffb70 ResolveReferences_ImprovementAdjacencyYieldChanges
-// XP2 test 0x21ffb80 ResolveReferences_ImprovementBonusYieldChanges
-// XP2 test 0x21ffb90 ResolveReferences_ImprovementInvalidAdjacentFeature
-// XP2 test 0x21ffba0 ResolveReferences_ImprovementPrereqCivicReference
-// XP2 test 0x21ffbb0 ResolveReferences_ImprovementPrereqTechReference
-// XP2 test 0x21ffbc0 ResolveReferences_ImprovementTourismCollection
-// XP2 test 0x21ffbd0 ResolveReferences_ImprovementTraitReference
-// XP2 test 0x21ffbe0 ResolveReferences_ImprovementValidAdjacentResources
-// XP2 test 0x21ffbf0 ResolveReferences_ImprovementValidAdjacentTerrains
-// XP2 test 0x21ffc00 ResolveReferences_ImprovementValidBuildUnits
-// XP2 test 0x21ffc10 ResolveReferences_ImprovementValidFeatures
-// XP2 test 0x21ffc20 ResolveReferences_ImprovementValidResources
-// XP2 test 0x21ffc30 ResolveReferences_ImprovementValidTerrains
-// XP2 test 0x21ffc40 ResolveReferences_ImprovementYieldChanges
-// XP2 test 0x21ffc50 ResolveReferences_ImprovementYieldFromAppealReference
-// XP2 test 0x21ffd60 ResolveReferences_Improvement_AdjacencyYieldChangeReference
-// XP2 test 0x21ffff0 ResolveReferences_Improvement_BonusYieldChangeImprovementReference
-// XP2 test 0x2200000 ResolveReferences_Improvement_BonusYieldChangePrereqCivicReference
-// XP2 test 0x2200010 ResolveReferences_Improvement_BonusYieldChangePrereqTechReference
-// XP2 test 0x2200020 ResolveReferences_Improvement_BonusYieldChangeYieldReference
-// XP2 test 0x2200130 ResolveReferences_Improvement_InvalidAdjacentFeatureFeatureReference
-// XP2 test 0x2200140 ResolveReferences_Improvement_InvalidAdjacentFeatureImprovementReference
-// XP2 test 0x2200510 ResolveReferences_Improvement_TourismImprovementReference
-// XP2 test 0x2200520 ResolveReferences_Improvement_TourismPrereqCivicReference
-// XP2 test 0x2200530 ResolveReferences_Improvement_TourismPrereqTechReference
-// XP2 test 0x2200640 ResolveReferences_Improvement_ValidAdjacentResourceImprovementReference
-// XP2 test 0x2200650 ResolveReferences_Improvement_ValidAdjacentResourceResourceReference
-// XP2 test 0x2200760 ResolveReferences_Improvement_ValidAdjacentTerrainImprovementReference
-// XP2 test 0x2200770 ResolveReferences_Improvement_ValidAdjacentTerrainTerrainReference
-// XP2 test 0x22008c0 ResolveReferences_Improvement_ValidBuildUnitUnitReference
-// XP2 test 0x2200b10 ResolveReferences_Improvement_ValidFeatureFeatureReference
-// XP2 test 0x2200b20 ResolveReferences_Improvement_ValidFeaturePrereqCivicReference
-// XP2 test 0x2200b30 ResolveReferences_Improvement_ValidFeaturePrereqTechReference
-// XP2 test 0x2200c60 ResolveReferences_Improvement_ValidResourceImprovementReference
-// XP2 test 0x2200c70 ResolveReferences_Improvement_ValidResourceResourceReference
-// XP2 test 0x2200ec0 ResolveReferences_Improvement_ValidTerrainImprovementReference
-// XP2 test 0x2200ed0 ResolveReferences_Improvement_ValidTerrainPrereqCivicReference
-// XP2 test 0x2200ee0 ResolveReferences_Improvement_ValidTerrainPrereqTechReference
-// XP2 test 0x2200ef0 ResolveReferences_Improvement_ValidTerrainTerrainReference
-// XP2 test 0x2201170 ResolveReferences_Improvement_YieldChangeImprovementReference
-// XP2 test 0x2201180 ResolveReferences_Improvement_YieldChangeYieldReference
-// XP2 test 0x2201660 ResolveReferences_LeaderCivilizationCollection
-// XP2 test 0x2201670 ResolveReferences_LeaderInheritLeaderReference
-// XP2 test 0x2201680 ResolveReferences_LeaderPreferredAgendaCollection
-// XP2 test 0x2201690 ResolveReferences_LeaderReligionCollection
-// XP2 test 0x22016a0 ResolveReferences_LeaderTraitCollection
-// XP2 test 0x2201e20 ResolveReferences_MajorStartingUnitDifficultyReference
-// XP2 test 0x2201e30 ResolveReferences_MajorStartingUnitEraReference
-// XP2 test 0x2201e40 ResolveReferences_MajorStartingUnitUnitReference
-// XP2 test 0x22021e0 ResolveReferences_MapGreatPersonClassesReference
-// XP2 test 0x2202590 ResolveReferences_Map_GreatPersonClassGreatPersonClassReference
-// XP2 test 0x22025a0 ResolveReferences_Map_GreatPersonClassMapSizeReference
-// XP2 test 0x2202ff0 ResolveReferences_MomentCommemorationReference
-// XP2 test 0x2203000 ResolveReferences_MomentMaximumGameEraReference
-// XP2 test 0x2203010 ResolveReferences_MomentMinimumGameEraReference
-// XP2 test 0x2203020 ResolveReferences_MomentObsoleteEraReference
-// XP2 test 0x2203600 ResolveReferences_MutuallyExclusiveBuildingBuildingReference
-// XP2 test 0x2203610 ResolveReferences_MutuallyExclusiveBuildingMutuallyExclusiveBuildingReference
-// XP2 test 0x2203720 ResolveReferences_MutuallyExclusiveDistrictDistrictReference
-// XP2 test 0x2203730 ResolveReferences_MutuallyExclusiveDistrictMutuallyExclusiveDistrictReference
-// XP2 test 0x2203870 ResolveReferences_NamedDesertDesertCivilizations
-// XP2 test 0x2203980 ResolveReferences_NamedDesertCivilizationNamedDesertReference
-// XP2 test 0x2203ac0 ResolveReferences_NamedLakeLakeCivilizations
-// XP2 test 0x2203bd0 ResolveReferences_NamedLakeCivilizationNamedLakeReference
-// XP2 test 0x2203d10 ResolveReferences_NamedMountainMountainCivilizations
-// XP2 test 0x2203e20 ResolveReferences_NamedMountainCivilizationNamedMountainReference
-// XP2 test 0x2203f60 ResolveReferences_NamedOceanOceanCivilizations
-// XP2 test 0x2204070 ResolveReferences_NamedOceanCivilizationNamedOceanReference
-// XP2 test 0x22041b0 ResolveReferences_NamedRiverRiverCivilizations
-// XP2 test 0x22042c0 ResolveReferences_NamedRiverCivilizationNamedRiverReference
-// XP2 test 0x2204400 ResolveReferences_NamedSeaSeaCivilizations
-// XP2 test 0x2204510 ResolveReferences_NamedSeaCivilizationNamedSeaReference
-// XP2 test 0x2204650 ResolveReferences_NamedVolcanoVolcanoCivilizations
-// XP2 test 0x2204760 ResolveReferences_NamedVolcanoCivilizationNamedVolcanoReference
-// XP2 test 0x2205080 ResolveReferences_ObsoletePolicyObsoletePolicyReference
-// XP2 test 0x2205090 ResolveReferences_ObsoletePolicyPolicyReference
-// XP2 test 0x22050a0 ResolveReferences_ObsoletePolicyRequiresAvailableGreatPersonClassReference
-// XP2 test 0x22056f0 ResolveReferences_PolicyPolicyModifiers
-// XP2 test 0x2205700 ResolveReferences_PolicyPrereqCivicReference
-// XP2 test 0x2205710 ResolveReferences_PolicyPrereqTechReference
-// XP2 test 0x2205720 ResolveReferences_PolicySlotReference
-// XP2 test 0x2205c50 ResolveReferences_Policy_XP1MaximumGameEraReference
-// XP2 test 0x2205c60 ResolveReferences_Policy_XP1MinimumGameEraReference
-// XP2 test 0x2206660 ResolveReferences_ProjectAntecedantProjectCollectionReference
-// XP2 test 0x2206670 ResolveReferences_ProjectGreatPersonPointsReference
-// XP2 test 0x2206680 ResolveReferences_ProjectPrereqCivicReference
-// XP2 test 0x2206690 ResolveReferences_ProjectPrereqDistrictReference
-// XP2 test 0x22066a0 ResolveReferences_ProjectPrereqProjectCollectionReference
-// XP2 test 0x22066b0 ResolveReferences_ProjectPrereqResourceReference
-// XP2 test 0x22066c0 ResolveReferences_ProjectPrereqTechReference
-// XP2 test 0x22066d0 ResolveReferences_ProjectRequiredBuildingReference
-// XP2 test 0x22066e0 ResolveReferences_ProjectVisualBuildingReference
-// XP2 test 0x22066f0 ResolveReferences_ProjectYieldConversionsCollectionReference
-// XP2 test 0x2206820 ResolveReferences_ProjectPrereqPrereqProjectReference
-// XP2 test 0x2206830 ResolveReferences_ProjectPrereqProjectReference
-// XP2 test 0x2206980 ResolveReferences_Project_BuildingCostConsumedBuildingReference
-// XP2 test 0x2206990 ResolveReferences_Project_BuildingCostProjectReference
-// XP2 test 0x2206b40 ResolveReferences_Project_GreatPersonPointGreatPersonClassReference
-// XP2 test 0x2206b50 ResolveReferences_Project_GreatPersonPointProjectReference
-// XP2 test 0x2206ee0 ResolveReferences_Project_ResourceCostProjectReference
-// XP2 test 0x2206ef0 ResolveReferences_Project_ResourceCostResourceReference
-// XP2 test 0x22073c0 ResolveReferences_Project_XP2BuildingCostCollectionReference
-// XP2 test 0x22073d0 ResolveReferences_Project_XP2CreateBuildingReference
-// XP2 test 0x22073e0 ResolveReferences_Project_XP2EmergencyScoreCollectionReference
-// XP2 test 0x22073f0 ResolveReferences_Project_XP2RequiredBuildingReference
-// XP2 test 0x2207520 ResolveReferences_Project_YieldConversionProjectReference
-// XP2 test 0x2207530 ResolveReferences_Project_YieldConversionYieldReference
-// XP2 test 0x2207e90 ResolveReferences_RandomAgendaAgendaReference
-// XP2 test 0x2207ea0 ResolveReferences_RandomAgendaLeaderCollection
-// XP2 test 0x2208200 ResolveReferences_RandomAgendaForCivicAgendaTagCollection
-// XP2 test 0x2208210 ResolveReferences_RandomAgendaForCivicCivicReference
-// XP2 test 0x2208220 ResolveReferences_RandomAgendaForCivicVisibilityReference
-// XP2 test 0x2208380 ResolveReferences_RandomAgendaInEraAgendaTagCollection
-// XP2 test 0x2208390 ResolveReferences_RandomAgendaInEraEraReference
-// XP2 test 0x22083a0 ResolveReferences_RandomAgendaInEraVisibilityReference
-// XP2 test 0x2208500 ResolveReferences_RandomAgenda_XP2AgendaReference
-// XP2 test 0x2208510 ResolveReferences_RandomAgenda_XP2RandomAgendaCollection
-// XP2 test 0x2208c40 ResolveReferences_RandomEventDamageCollection
-// XP2 test 0x2208c50 ResolveReferences_RandomEventFrequencyCollection
-// XP2 test 0x2208c60 ResolveReferences_RandomEventNaturalWonderReference
-// XP2 test 0x2208c70 ResolveReferences_RandomEventPillagedImprovementCollection
-// XP2 test 0x2208c80 ResolveReferences_RandomEventTerrainCollection
-// XP2 test 0x2208c90 ResolveReferences_RandomEventYieldCollection
-// XP2 test 0x2208fa0 ResolveReferences_RandomEvent_DamageRandomEventReference
-// XP2 test 0x22118d0 ResolveReferences_ResolutionAiChangeCollectionReference
-// XP2 test 0x22118e0 ResolveReferences_ResolutionEffects
-// XP2 test 0x22118f0 ResolveReferences_ResourceHarvests
-// XP2 test 0x2211900 ResolveReferences_ResourceImprovementAdjacentResourceCollection
-// XP2 test 0x2211910 ResolveReferences_ResourceImprovementCollection
-// XP2 test 0x2211920 ResolveReferences_ResourcePrereqCivicReference
-// XP2 test 0x2211930 ResolveReferences_ResourcePrereqTechReference
-// XP2 test 0x2211940 ResolveReferences_ResourceResourceProjectCollection
-// XP2 test 0x2211950 ResolveReferences_ResourceStartBiasResourceCollection
-// XP2 test 0x2211960 ResolveReferences_ResourceStrategicUnitCollection
-// XP2 test 0x2211970 ResolveReferences_ResourceTradeRouteYieldChanges
-// XP2 test 0x2211980 ResolveReferences_ResourceValidTerrains
-// XP2 test 0x2211990 ResolveReferences_ResourceYieldChangeCollection
-// XP2 test 0x22119a0 ResolveReferences_Resource_ConditionResourceReference
-// XP2 test 0x22119b0 ResolveReferences_Resource_ConsumptionResourceReference
-// XP2 test 0x22119c0 ResolveReferences_Resource_ConsumptionTechnologyReference
-// XP2 test 0x22119d0 ResolveReferences_Resource_HarvestPrereqTechReference
-// XP2 test 0x22119e0 ResolveReferences_Resource_HarvestYieldReference
-// XP2 test 0x22119f0 ResolveReferences_Resource_TradeRouteYieldYieldReference
-// XP2 test 0x2211a00 ResolveReferences_Resource_YieldChangeYieldReference
-// XP2 test 0x2211a10 ResolveReferences_RoutePrereqEraReference
-// XP2 test 0x2211a20 ResolveReferences_RouteValidBuildUnits
-// XP2 test 0x2211a30 ResolveReferences_Route_ResourceCostResourceReference
-// XP2 test 0x2211a40 ResolveReferences_Route_ResourceCostRouteReference
-// XP2 test 0x2211a50 ResolveReferences_Route_ValidBuildUnitRouteReference
-// XP2 test 0x2211a60 ResolveReferences_Route_ValidBuildUnitUnitReference
-// XP2 test 0x2211a70 ResolveReferences_Route_XP2PrereqTechReference
-// XP2 test 0x2211a80 ResolveReferences_Route_XP2RouteReference
-// XP2 test 0x2211a90 ResolveReferences_ScoringCategoryScoringLineItemCollection
-// XP2 test 0x2211aa0 ResolveReferences_ScoringLineItemCategoryReference
-// XP2 test 0x2211ac0 ResolveReferences_StartBiasFeatureCivilizationReference
-// XP2 test 0x2211ad0 ResolveReferences_StartBiasFeatureFeatureReference
-// XP2 test 0x2211ae0 ResolveReferences_StartBiasResourceCivilizationReference
-// XP2 test 0x2211af0 ResolveReferences_StartBiasResourceResourceReference
-// XP2 test 0x2211b00 ResolveReferences_StartBiasRiverCivilizationReference
-// XP2 test 0x2211b10 ResolveReferences_StartBiasTerrainCivilizationReference
-// XP2 test 0x2211b20 ResolveReferences_StartBiasTerrainTerrainReference
-// XP2 test 0x2211b30 ResolveReferences_StartEraEraReference
-// XP2 test 0x2211b40 ResolveReferences_StartingBoostedCivicCivicReference
-// XP2 test 0x2211b50 ResolveReferences_StartingBoostedCivicEraReference
-// XP2 test 0x2211b60 ResolveReferences_StartingBoostedTechnologyEraReference
-// XP2 test 0x2211b70 ResolveReferences_StartingBoostedTechnologyTechnologyReference
-// XP2 test 0x2211b80 ResolveReferences_StartingBuildingBuildingReference
-// XP2 test 0x2211b90 ResolveReferences_StartingBuildingDifficultyReference
-// XP2 test 0x2211ba0 ResolveReferences_StartingBuildingDistrictReference
-// XP2 test 0x2211bb0 ResolveReferences_StartingBuildingEraReference
-// XP2 test 0x2211bc0 ResolveReferences_StartingCivicCivicReference
-// XP2 test 0x2211bd0 ResolveReferences_StartingCivicEraReference
-// XP2 test 0x2211be0 ResolveReferences_StartingGovernmentEraReference
-// XP2 test 0x2211bf0 ResolveReferences_StartingGovernmentGovernmentReference
-// XP2 test 0x2211c00 ResolveReferences_StrategyConditionCollection
-// XP2 test 0x2211c10 ResolveReferences_StrategyPriorityCollection
-// XP2 test 0x2211c20 ResolveReferences_StrategyVictoryReference
-// XP2 test 0x2211c30 ResolveReferences_StrategyYieldCollection
-// XP2 test 0x2211c40 ResolveReferences_Strategy_YieldPriorityPseudoYieldReference
-// XP2 test 0x2211c50 ResolveReferences_Strategy_YieldPriorityYieldReference
-// XP2 test 0x2211c60 ResolveReferences_StrategyConditionStrategyReference
-// XP2 test 0x2211c70 ResolveReferences_TechnologyBoostCollectionReference
-// XP2 test 0x2211c80 ResolveReferences_TechnologyBuildingCollectionReference
-// XP2 test 0x2211c90 ResolveReferences_TechnologyDistrictCollectionReference
-// XP2 test 0x2211ca0 ResolveReferences_TechnologyEmbarkUnitReference
-// XP2 test 0x2211cb0 ResolveReferences_TechnologyEraReference
-// XP2 test 0x2211cc0 ResolveReferences_TechnologyImprovementCollection
-// XP2 test 0x2211cd0 ResolveReferences_TechnologyImprovementTourismCollection
-// XP2 test 0x2211ce0 ResolveReferences_TechnologyMandatoryObsoleteTechCollection
-// XP2 test 0x2211cf0 ResolveReferences_TechnologyObsoleteTechCollection
-// XP2 test 0x2211d00 ResolveReferences_TechnologyPolicyCollection
-// XP2 test 0x2211d10 ResolveReferences_TechnologyPrereqTechCollection
-// XP2 test 0x2211d20 ResolveReferences_TechnologyProjectCollection
-// XP2 test 0x2211d30 ResolveReferences_TechnologyUnitCollection
-// XP2 test 0x2211d40 ResolveReferences_TechnologyPrereqPrereqTechReference
-// XP2 test 0x2211d50 ResolveReferences_TechnologyPrereqTechnologyReference
-// XP2 test 0x2211d60 ResolveReferences_TechnologyRandomCostTechnologyReference
-// XP2 test 0x2211d70 ResolveReferences_TerrainImprovementAdjacentTerrainCollection
-// XP2 test 0x2211d80 ResolveReferences_TerrainImprovementCollection
-// XP2 test 0x2211d90 ResolveReferences_TerrainStartBiasTerrainCollection
-// XP2 test 0x2211da0 ResolveReferences_TerrainTerrainClasses
-// XP2 test 0x2211db0 ResolveReferences_TerrainValidResources
-// XP2 test 0x2211dc0 ResolveReferences_Terrain_YieldChangeYieldReference
-// XP2 test 0x2211dd0 ResolveReferences_TerrainClassTerrains
-// XP2 test 0x2211de0 ResolveReferences_TraitModifierCollection
-// XP2 test 0x2211df0 ResolveReferences_TriggeredBehaviorTreeEventReference
-// XP2 test 0x2211e00 ResolveReferences_TriggeredBehaviorTreeTreeReference
-// XP2 test 0x2211e10 ResolveReferences_TurnPhaseActiveSegment
-// XP2 test 0x2211e20 ResolveReferences_TurnPhaseInactiveSegment
-// XP2 test 0x2211e30 ResolveReferences_UnitAiInfoCollection
-// XP2 test 0x2211e40 ResolveReferences_UnitBaseUnitCollection
-// XP2 test 0x2211e50 ResolveReferences_UnitBonusMinorStartingUnitCollection
-// XP2 test 0x2211e60 ResolveReferences_UnitCaptureCollection
-// XP2 test 0x2211e70 ResolveReferences_UnitMajorStartingUnitCollection
-// XP2 test 0x2211e80 ResolveReferences_UnitMandatoryObsoleteCivicReference
-// XP2 test 0x2211e90 ResolveReferences_UnitMandatoryObsoleteTechReference
-// XP2 test 0x2211ea0 ResolveReferences_UnitObsoleteCivicReference
-// XP2 test 0x2211eb0 ResolveReferences_UnitObsoleteTechReference
-// XP2 test 0x2211ec0 ResolveReferences_UnitPrereqBuildingCollection
-// XP2 test 0x2211ed0 ResolveReferences_UnitPrereqCivicReference
-// XP2 test 0x2211ee0 ResolveReferences_UnitPrereqDistrictReference
-// XP2 test 0x2211ef0 ResolveReferences_UnitPrereqTechReference
-// XP2 test 0x2211f00 ResolveReferences_UnitPromotionClassReference
-// XP2 test 0x2211f10 ResolveReferences_UnitPseudoYieldReference
-// XP2 test 0x2211f20 ResolveReferences_UnitReplacedByCollection
-// XP2 test 0x2211f30 ResolveReferences_UnitReplacesCollection
-// XP2 test 0x2211f40 ResolveReferences_UnitStrategicResourceReference
-// XP2 test 0x2211f50 ResolveReferences_UnitTraitReference
-// XP2 test 0x2211f60 ResolveReferences_UnitUpgradeUnitCollection
-// XP2 test 0x2211f70 ResolveReferences_UnitYieldReference
-// XP2 test 0x2211f80 ResolveReferences_Unit_BuildingPrereqPrereqBuildingReference
-// XP2 test 0x2211f90 ResolveReferences_Unit_BuildingPrereqUnitReference
-// XP2 test 0x2211fa0 ResolveReferences_Unit_XP2ResourceReference
-// XP2 test 0x2211fb0 ResolveReferences_UnitAbilityUnitAbilityModifierCollection
-// XP2 test 0x2211fc0 ResolveReferences_UnitAiInfoUnitAiTypeReference
-// XP2 test 0x2211fd0 ResolveReferences_UnitCaptureBecomeUnitReference
-// XP2 test 0x2211fe0 ResolveReferences_UnitCommandPrereqCivicReference
-// XP2 test 0x2211ff0 ResolveReferences_UnitCommandPrereqTechReference
-// XP2 test 0x2212000 ResolveReferences_UnitOperationPrereqCivicReference
-// XP2 test 0x2212010 ResolveReferences_UnitOperationPrereqTechReference
-// XP2 test 0x2212020 ResolveReferences_UnitOperationTargetDistrictReference
-// XP2 test 0x2212030 ResolveReferences_UnitPromotionPrereqUnitPromotionCollection
-// XP2 test 0x2212040 ResolveReferences_UnitPromotionPromotionClassReference
-// XP2 test 0x2212050 ResolveReferences_UnitPromotionClassPromotionCollection
-// XP2 test 0x2212060 ResolveReferences_UnitPromotionClassUnitCollection
-// XP2 test 0x2212070 ResolveReferences_UnitPromotionPrereqPrereqUnitPromotionReference
-// XP2 test 0x2212080 ResolveReferences_UnitPromotionPrereqUnitPromotionReference
-// XP2 test 0x2212090 ResolveReferences_UnitReplaceBaseUnitReference
-// XP2 test 0x22120a0 ResolveReferences_UnitReplaceReplacementUnitReference
-// XP2 test 0x22120b0 ResolveReferences_UnitUpgradeUnitReference
-// XP2 test 0x22120c0 ResolveReferences_UnitUpgradeUpgradeUnitReference
-// XP2 test 0x22120d0 ResolveReferences_YieldFeatureChange_Refs
-// XP2 test 0x22120e0 ResolveReferences_YieldImprovementChange_Refs
-// XP2 test 0x22120f0 ResolveReferences_YieldResourceChange_Refs
-// XP2 test 0x2212100 ResolveReferences_YieldTerrainChange_Refs
+#include <stdexcept>
+#include <string_view>
+
+namespace GameCore::Definition {
+
+struct RepositoryTest {
+    struct Connection : Database::IDatabaseConnection1 {
+        std::string_view expected;
+        int calls = 0;
+        void Destroy() override { std::terminate(); }
+        Database::IDatabaseQuery1* Query(const char* sql, int length) override {
+            if (expected != sql || length != -1) throw std::runtime_error("wrong link query");
+            ++calls;
+            return nullptr;
+        }
+    };
+
+    static void links() {
+        Repository repo;
+        Connection db;
+#define CHECK_LINK(Name, Base, Target) \
+        db.expected = Name##PropertyBuilder::GetPropertySql(); \
+        db.calls = 0; \
+        ResolveReferences_##Name(&db, repo.m_##Base##Definitions, repo.m_##Target##Definitions); \
+        if (db.calls != 1) throw std::runtime_error(#Name)
+        CHECK_LINK(Adjacency_YieldChangeDistrictReference, Adjacency_YieldChange, District);
+        CHECK_LINK(Adjacency_YieldChangeFeatureReference, Adjacency_YieldChange, Feature);
+        CHECK_LINK(Adjacency_YieldChangeImprovementReference, Adjacency_YieldChange, Improvement);
+        CHECK_LINK(Adjacency_YieldChangeObsoleteCivicReference, Adjacency_YieldChange, Civic);
+        CHECK_LINK(Adjacency_YieldChangeObsoleteTechReference, Adjacency_YieldChange, Technology);
+        CHECK_LINK(Adjacency_YieldChangePrereqCivicReference, Adjacency_YieldChange, Civic);
+        CHECK_LINK(Adjacency_YieldChangePrereqTechReference, Adjacency_YieldChange, Technology);
+        CHECK_LINK(Adjacency_YieldChangeTerrainReference, Adjacency_YieldChange, Terrain);
+        CHECK_LINK(Adjacency_YieldChangeYieldTypeReference, Adjacency_YieldChange, Yield);
+        CHECK_LINK(Adjacent_AppealYieldChangeYieldReference, Adjacent_AppealYieldChange, Yield);
+        CHECK_LINK(AgendaFirstExclusions, Agenda, Agenda);
+        CHECK_LINK(AgendaRandomAgendaCollection, Agenda, RandomAgenda);
+        CHECK_LINK(AgendaSecondExclusions, Agenda, Agenda);
+        CHECK_LINK(AgendaTraitCollection, Agenda, Trait);
+        CHECK_LINK(AgendaPreferredLeaderLeaderReference, AgendaPreferredLeader, Leader);
+        CHECK_LINK(AgendaPreferredLeaderRandomAgendaReference, AgendaPreferredLeader, RandomAgenda);
+        CHECK_LINK(AgendaTagRandomAgendaCollection, AgendaTag, Agenda);
+        CHECK_LINK(AiBuildSpecializationPriorityReference, AiBuildSpecialization, Yield);
+        CHECK_LINK(AiBuildSpecializationYieldReference, AiBuildSpecialization, Yield);
+        CHECK_LINK(AiListMaxDifficultyReference, AiList, Difficulty);
+        CHECK_LINK(AiListMinDifficultyReference, AiList, Difficulty);
+        CHECK_LINK(AllianceActionCollection, Alliance, DiplomaticAction);
+        CHECK_LINK(BarbarianAttackForceMaxDifficultyReference, BarbarianAttackForce, Difficulty);
+        CHECK_LINK(BarbarianAttackForceMinDifficultyReference, BarbarianAttackForce, Difficulty);
+        CHECK_LINK(BarbarianTribeAttackCollection, BarbarianTribe, BarbarianAttackForce);
+        CHECK_LINK(BarbarianTribeRequiredResourceReference, BarbarianTribe, Resource);
+        CHECK_LINK(BarbarianTribeTribeNames, BarbarianTribe, BarbarianTribeName);
+        CHECK_LINK(BarbarianTribe_MapConditionMapConditionSetTypeReference, BarbarianTribe_MapCondition, BarbarianTribe_MapConditionSet);
+        CHECK_LINK(BarbarianTribe_MapConditionSetTribeTypeReference, BarbarianTribe_MapConditionSet, BarbarianTribe);
+        CHECK_LINK(BarbarianTribeNameAttackCollection, BarbarianTribeName, BarbarianAttackForce);
+        CHECK_LINK(BarbarianTribeNameTribeTypeReference, BarbarianTribeName, BarbarianTribe);
+        CHECK_LINK(BehaviorTreeTriggerCollection, BehaviorTree, TriggeredBehaviorTree);
+        CHECK_LINK(BeliefBeliefClassTypeReference, Belief, BeliefClass);
+        CHECK_LINK(BonusMinorStartingUnitDifficultyReference, BonusMinorStartingUnit, Difficulty);
+        CHECK_LINK(BonusMinorStartingUnitEraReference, BonusMinorStartingUnit, Era);
+        CHECK_LINK(BonusMinorStartingUnitUnitReference, BonusMinorStartingUnit, Unit);
+        CHECK_LINK(BoostBoostingCivicReference, Boost, Civic);
+        CHECK_LINK(BoostBoostingTechReference, Boost, Technology);
+        CHECK_LINK(BoostBoostReference, Boost, BoostName);
+        CHECK_LINK(BoostBuildingReference, Boost, Building);
+        CHECK_LINK(BoostCivicReference, Boost, Civic);
+        CHECK_LINK(BoostDistrictReference, Boost, District);
+        CHECK_LINK(BoostGovernmentTierReference, Boost, GovernmentTier);
+        CHECK_LINK(BoostImprovementReference, Boost, Improvement);
+        CHECK_LINK(BoostResourceReference, Boost, Resource);
+        CHECK_LINK(BoostTechnologyReference, Boost, Technology);
+        CHECK_LINK(BoostUnit1Reference, Boost, Unit);
+        CHECK_LINK(BoostUnit2Reference, Boost, Unit);
+        CHECK_LINK(BoostHandlerBoostTypeReference, BoostHandler, BoostName);
+        CHECK_LINK(BuildingAdjacentDistrictReference, Building, District);
+        CHECK_LINK(BuildingAdjacentImprovementReference, Building, Improvement);
+        CHECK_LINK(BuildingAdjacentResourceReference, Building, Resource);
+        CHECK_LINK(BuildingCitizenYieldChangesReference, Building, Building_CitizenYieldChange);
+        CHECK_LINK(BuildingCityAdjacentTerrainReference, Building, Terrain);
+        CHECK_LINK(BuildingDependentBuildingCollection, Building, Building);
+        CHECK_LINK(BuildingGreatPersonPointsReference, Building, Building_GreatPersonPoint);
+        CHECK_LINK(BuildingGreatWorkCollection, Building, Building_GreatWork);
+        CHECK_LINK(BuildingMutuallyExclusiveBuildingReference, Building, MutuallyExclusiveBuilding);
+        CHECK_LINK(BuildingPrereqBuildingCollection, Building, Building);
+        CHECK_LINK(BuildingPrereqCivicReference, Building, Civic);
+        CHECK_LINK(BuildingPrereqDistrictReference, Building, District);
+        CHECK_LINK(BuildingPrereqTechReference, Building, Technology);
+        CHECK_LINK(BuildingPurchaseYieldReference, Building, Yield);
+        CHECK_LINK(BuildingReplacedByCollection, Building, BuildingReplace);
+        CHECK_LINK(BuildingReplacesCollection, Building, BuildingReplace);
+        CHECK_LINK(BuildingRequiredFeatures, Building, Feature);
+        CHECK_LINK(BuildingStartingBuildingCollection, Building, StartingBuilding);
+        CHECK_LINK(BuildingTraitReference, Building, Trait);
+        CHECK_LINK(BuildingUnitsPermittedCollection, Building, Unit);
+        CHECK_LINK(BuildingValidFeatures, Building, Feature);
+        CHECK_LINK(BuildingValidTerrains, Building, Terrain);
+        CHECK_LINK(BuildingYieldChanges, Building, Building_YieldChange);
+        CHECK_LINK(BuildingYieldDistrictCopyReference, Building, Building_YieldDistrictCopy);
+        CHECK_LINK(BuildingYieldsPerEra, Building, Building_YieldPerEra);
+        CHECK_LINK(Building_CitizenYieldChangeYieldReference, Building_CitizenYieldChange, Yield);
+        CHECK_LINK(Building_GreatPersonPointBuildingReference, Building_GreatPersonPoint, Building);
+        CHECK_LINK(Building_GreatPersonPointGreatPersonClassReference, Building_GreatPersonPoint, GreatPersonClass);
+        CHECK_LINK(Building_GreatWorkValidObjectTypes, Building_GreatWork, GreatWorkObjectType);
+        CHECK_LINK(Building_ResourceCostBuildingReference, Building_ResourceCost, Building);
+        CHECK_LINK(Building_ResourceCostResourceReference, Building_ResourceCost, Resource);
+        CHECK_LINK(Building_TourismBomb_XP2BuildingReference, Building_TourismBomb_XP2, Building);
+        CHECK_LINK(Building_XP2BuildingReference, Building_XP2, Building);
+        CHECK_LINK(Building_XP2ResourceTypeConvertedToPowerReference, Building_XP2, Resource);
+        CHECK_LINK(Building_YieldChangeYieldReference, Building_YieldChange, Yield);
+        CHECK_LINK(Building_YieldChangeBonusWithPowerYieldReference, Building_YieldChangeBonusWithPower, Yield);
+        CHECK_LINK(Building_YieldDistrictCopyBuildingReference, Building_YieldDistrictCopy, Building);
+        CHECK_LINK(Building_YieldDistrictCopyNewYieldTypeReference, Building_YieldDistrictCopy, Yield);
+        CHECK_LINK(Building_YieldDistrictCopyOldYieldTypeReference, Building_YieldDistrictCopy, Yield);
+        CHECK_LINK(BuildingConditionBuildingReference, BuildingCondition, Building);
+        CHECK_LINK(BuildingPrereqBuildingReference, BuildingPrereq, Building);
+        CHECK_LINK(BuildingPrereqPrereqBuildingReference, BuildingPrereq, Building);
+        CHECK_LINK(BuildingReplaceBaseBuildingReference, BuildingReplace, Building);
+        CHECK_LINK(BuildingReplaceReplacementBuildingReference, BuildingReplace, Building);
+        CHECK_LINK(CivicBoostCollectionRef, Civic, Boost);
+        CHECK_LINK(CivicBuildingCollectionReference, Civic, Building);
+        CHECK_LINK(CivicDistrictCollectionReference, Civic, District);
+        CHECK_LINK(CivicEraReference, Civic, Era);
+        CHECK_LINK(CivicGovernmentCollection, Civic, Government);
+        CHECK_LINK(CivicImprovementTourismCollection, Civic, Improvement_Tourism);
+        CHECK_LINK(CivicMandatoryObsoleteCivicCollection, Civic, Unit);
+        CHECK_LINK(CivicObsoleteCivicCollection, Civic, Unit);
+        CHECK_LINK(CivicPolicyCollection, Civic, Policy);
+        CHECK_LINK(CivicPrereqCivicCollection, Civic, CivicPrereq);
+        CHECK_LINK(CivicStartingCivicCollection, Civic, StartingCivic);
+        CHECK_LINK(CivicUnitCollection, Civic, Unit);
+        CHECK_LINK(CivicPrereqCivicReference, CivicPrereq, Civic);
+        CHECK_LINK(CivicPrereqPrereqCivicReference, CivicPrereq, Civic);
+        CHECK_LINK(CivicRandomCostCivicReference, CivicRandomCost, Civic);
+        CHECK_LINK(CivilizationCitizenNameCollection, Civilization, CivilizationCitizenName);
+        CHECK_LINK(CivilizationCityNameCollection, Civilization, CityName);
+        CHECK_LINK(CivilizationReligionCollection, Civilization, Religion);
+        CHECK_LINK(CivilizationStartBiasFeatureCollection, Civilization, StartBiasFeature);
+        CHECK_LINK(CivilizationStartBiasResourceCollection, Civilization, StartBiasResource);
+        CHECK_LINK(CivilizationStartBiasRiverCollection, Civilization, StartBiasRiver);
+        CHECK_LINK(CivilizationStartBiasTerrainCollection, Civilization, StartBiasTerrain);
+        CHECK_LINK(CivilizationTraitCollection, Civilization, Trait);
+        CHECK_LINK(CivilizationLevelDiplomaticStartCollection, CivilizationLevel, DiplomaticStartState);
+        CHECK_LINK(CommemorationTypeCommemorationCollection, CommemorationType, CommemorationModifiers);
+        CHECK_LINK(CommemorationTypeComplimentCollection, CommemorationType, ComplimentModifiers);
+        CHECK_LINK(CommemorationTypeMaximumGameEraReference, CommemorationType, Era);
+        CHECK_LINK(CommemorationTypeMinimumGameEraReference, CommemorationType, Era);
+        CHECK_LINK(CongressAiChangeDiscussionReference, CongressAiChange, Discussion);
+        CHECK_LINK(CongressAiChangePseudoYieldReference, CongressAiChange, PseudoYield);
+        CHECK_LINK(CongressAiChangeResolutionReference, CongressAiChange, Resolution);
+        CHECK_LINK(CongressAiChangeYieldReference, CongressAiChange, Yield);
+        CHECK_LINK(DiplomaticActionInitiatorObsoleteCivicReference, DiplomaticAction, Civic);
+        CHECK_LINK(DiplomaticActionInitiatorPrereqCivicReference, DiplomaticAction, Civic);
+        CHECK_LINK(DiplomaticActionInitiatorPrereqTechReference, DiplomaticAction, Technology);
+        CHECK_LINK(DiplomaticActionTargetPrereqCivicReference, DiplomaticAction, Civic);
+        CHECK_LINK(DiplomaticActionTargetPrereqTechReference, DiplomaticAction, Technology);
+        CHECK_LINK(DiplomaticActionValidStates, DiplomaticAction, DiplomaticState);
+        CHECK_LINK(DiplomaticAction_XP1AllianceReference, DiplomaticAction_XP1, Alliance);
+        CHECK_LINK(DiplomaticAction_XP1RequiresGoldenAgeCommemorationTypeReference, DiplomaticAction_XP1, CommemorationType);
+        CHECK_LINK(DiplomaticStartStateDiplomaticStateReference, DiplomaticStartState, DiplomaticState);
+        CHECK_LINK(DiplomaticStartStateOpponentCivLevelReference, DiplomaticStartState, CivilizationLevel);
+        CHECK_LINK(DiplomaticStartStatePlayerCivLevelReference, DiplomaticStartState, CivilizationLevel);
+        CHECK_LINK(DiplomaticStateTransitionActionCollection, DiplomaticState, DiplomaticStateAction);
+        CHECK_LINK(DiplomaticStateTransitionsOut, DiplomaticState, DiplomaticStateTransition);
+        CHECK_LINK(DiplomaticStateValidActions, DiplomaticState, DiplomaticStateAction);
+        CHECK_LINK(DiplomaticStateActionDiplomaticActionReference, DiplomaticStateAction, DiplomaticAction);
+        CHECK_LINK(DiplomaticStateActionTransitionStateReference, DiplomaticStateAction, DiplomaticState);
+        CHECK_LINK(DiplomaticStateTransitionBaseStateReference, DiplomaticStateTransition, DiplomaticState);
+        CHECK_LINK(DiplomaticStateTransitionTransitionStateReference, DiplomaticStateTransition, DiplomaticState);
+        CHECK_LINK(DiplomaticTriggerRequiredStateCollection, DiplomaticTrigger, DiplomaticState);
+        CHECK_LINK(DiplomaticTriggeredTransitionCivLevelReference, DiplomaticTriggeredTransition, CivilizationLevel);
+        CHECK_LINK(DiplomaticTriggeredTransitionOpponentCivLevelReference, DiplomaticTriggeredTransition, CivilizationLevel);
+        CHECK_LINK(DiplomaticTriggeredTransitionTransitionStateReference, DiplomaticTriggeredTransition, DiplomaticState);
+        CHECK_LINK(DiplomaticTriggeredTransitionTriggerReference, DiplomaticTriggeredTransition, DiplomaticTrigger);
+        CHECK_LINK(DiplomaticTriggers_RequiredStateStateReference, DiplomaticTriggers_RequiredState, DiplomaticState);
+        CHECK_LINK(DiplomaticVisibilitySourceGreatPersonIndividualReference, DiplomaticVisibilitySource, GreatPersonIndividual);
+        CHECK_LINK(DiplomaticVisibilitySourcePrereqTechReference, DiplomaticVisibilitySource, Technology);
+        CHECK_LINK(DiplomaticVisibilitySourceTraitReference, DiplomaticVisibilitySource, Trait);
+        CHECK_LINK(DiplomaticVisibilitySource_XP1TradePostTraitReference, DiplomaticVisibilitySource_XP1, Trait);
+        CHECK_LINK(DiscussionAiChangeCollectionReference, Discussion, CongressAiChange);
+        CHECK_LINK(DiscussionEmergencyReference, Discussion, EmergencyAlliance);
+        CHECK_LINK(DistrictAdjacencyAppealYieldChanges, District, Adjacent_AppealYieldChange);
+        CHECK_LINK(DistrictAdjacencyYieldChanges, District, District_Adjacency);
+        CHECK_LINK(DistrictAppealHousingChangeReference, District, AppealHousingChange);
+        CHECK_LINK(DistrictBuildingCollectionReference, District, Building);
+        CHECK_LINK(DistrictCitizenGreatPersonPointsReference, District, District_CitizenGreatPersonPoint);
+        CHECK_LINK(DistrictCitizenYieldChangesReference, District, District_CitizenYieldChange);
+        CHECK_LINK(DistrictExclusionReference, District, ExcludedDistrict);
+        CHECK_LINK(DistrictGreatPersonPointsReference, District, District_GreatPersonPoint);
+        CHECK_LINK(DistrictMutuallyExclusiveDistrictReference, District, MutuallyExclusiveDistrict);
+        CHECK_LINK(DistrictPrereqCivicReference, District, Civic);
+        CHECK_LINK(DistrictPrereqTechReference, District, Technology);
+        CHECK_LINK(DistrictProjectCollection, District, Project);
+        CHECK_LINK(DistrictReplacedByCollection, District, DistrictReplace);
+        CHECK_LINK(DistrictReplacesCollection, District, DistrictReplace);
+        CHECK_LINK(DistrictRequiredFeatures, District, Feature);
+        CHECK_LINK(DistrictStartingBuildingCollection, District, StartingBuilding);
+        CHECK_LINK(DistrictTradeRouteYieldChanges, District, District_TradeRouteYield);
+        CHECK_LINK(DistrictTraitReference, District, Trait);
+        CHECK_LINK(DistrictValidTerrains, District, Terrain);
+        CHECK_LINK(District_AdjacencyYieldChangeReference, District_Adjacency, Adjacency_YieldChange);
+        CHECK_LINK(District_CitizenGreatPersonPointDistrictReference, District_CitizenGreatPersonPoint, District);
+        CHECK_LINK(District_CitizenGreatPersonPointGreatPersonClassReference, District_CitizenGreatPersonPoint, GreatPersonClass);
+        CHECK_LINK(District_CitizenYieldChangeDistrictReference, District_CitizenYieldChange, District);
+        CHECK_LINK(District_CitizenYieldChangeYieldReference, District_CitizenYieldChange, Yield);
+        CHECK_LINK(District_GreatPersonPointDistrictReference, District_GreatPersonPoint, District);
+        CHECK_LINK(District_GreatPersonPointGreatPersonClassReference, District_GreatPersonPoint, GreatPersonClass);
+        CHECK_LINK(District_TradeRouteYieldDistrictReference, District_TradeRouteYield, District);
+        CHECK_LINK(District_TradeRouteYieldYieldReference, District_TradeRouteYield, Yield);
+        CHECK_LINK(DistrictReplaceBaseDistrictReference, DistrictReplace, District);
+        CHECK_LINK(DistrictReplaceReplacementDistrictReference, DistrictReplace, District);
+        CHECK_LINK(EmergencyAllianceEffects, EmergencyAlliance, EmergencyBuff);
+        CHECK_LINK(EmergencyAllianceEmergencyTextBlock, EmergencyAlliance, EmergencyText);
+        CHECK_LINK(EmergencyAllianceGoalTextBlock, EmergencyAlliance, EmergencyGoalText);
+        CHECK_LINK(EmergencyAllianceRewards, EmergencyAlliance, EmergencyReward);
+        CHECK_LINK(EmergencyAlliance_XP2DiscussionCollectionReference, EmergencyAlliance_XP2, Discussion);
+        CHECK_LINK(EmergencyAlliance_XP2EmergencyReference, EmergencyAlliance_XP2, EmergencyAlliance);
+        CHECK_LINK(EmergencyAlliance_XP2ScoreSources, EmergencyAlliance_XP2, EmergencyScoreSource);
+        CHECK_LINK(EmergencyBuffEmergencyRef, EmergencyBuff, EmergencyAlliance);
+        CHECK_LINK(EraBonusMinorStartingUnitCollection, Era, BonusMinorStartingUnit);
+        CHECK_LINK(EraCivicCollectionReference, Era, Civic);
+        CHECK_LINK(EraMajorStartingUnitCollection, Era, MajorStartingUnit);
+        CHECK_LINK(EraStartingBuildingCollection, Era, StartingBuilding);
+        CHECK_LINK(EraStartingCivicBoostedCollection, Era, StartingBoostedCivic);
+        CHECK_LINK(EraStartingCivicCollection, Era, StartingCivic);
+        CHECK_LINK(EraStartingEraCollection, Era, StartEra);
+        CHECK_LINK(EraStartingGovernmentCollection, Era, StartingGovernment);
+        CHECK_LINK(EraStartingTechnologyBoostedCollection, Era, StartingBoostedTechnology);
+        CHECK_LINK(EraTechCollectionReference, Era, Technology);
+        CHECK_LINK(ExcludedAdjacencyTraitReference, ExcludedAdjacency, Trait);
+        CHECK_LINK(ExcludedDistrictTraitReference, ExcludedDistrict, Trait);
+        CHECK_LINK(ExcludedGreatPersonClassTraitReference, ExcludedGreatPersonClass, Trait);
+        CHECK_LINK(ExclusiveAgendaAgendaOneReference, ExclusiveAgenda, Agenda);
+        CHECK_LINK(ExclusiveAgendaAgendaTwoReference, ExclusiveAgenda, Agenda);
+        CHECK_LINK(FeatureAddCivicReference, Feature, Civic);
+        CHECK_LINK(FeatureAdjacentFeatures, Feature, Feature);
+        CHECK_LINK(FeatureAdjacentTerrains, Feature, Terrain);
+        CHECK_LINK(FeatureAdjacentYields, Feature, Feature_AdjacentYield);
+        CHECK_LINK(FeatureFeatureRemoveCollection, Feature, Feature_Remove);
+        CHECK_LINK(FeatureNotAdjacentTerrains, Feature, Terrain);
+        CHECK_LINK(FeatureNotNearFeatures, Feature, Feature);
+        CHECK_LINK(FeatureRemoveTechReference, Feature, Technology);
+        CHECK_LINK(FeatureStartBiasFeatureCollection, Feature, StartBiasFeature);
+        CHECK_LINK(FeatureUnitMovements, Feature, Feature_UnitMovement);
+        CHECK_LINK(FeatureValidTerrains, Feature, Terrain);
+        CHECK_LINK(FeatureYieldChanges, Feature, Feature_YieldChange);
+        CHECK_LINK(Feature_AdjacentYieldYieldReference, Feature_AdjacentYield, Yield);
+        CHECK_LINK(Feature_RemoveFeatureReference, Feature_Remove, Feature);
+        CHECK_LINK(Feature_RemoveYieldReference, Feature_Remove, Yield);
+        CHECK_LINK(Feature_YieldChangeYieldReference, Feature_YieldChange, Yield);
+        CHECK_LINK(GameSpeedGameSpeedScalingCollection, GameSpeed, GameSpeed_Scaling);
+        CHECK_LINK(GameSpeedGameSpeedTurnCollection, GameSpeed, GameSpeed_Turn);
+        CHECK_LINK(GameSpeed_ScalingGameSpeedDurationCollection, GameSpeed_Scaling, GameSpeed_Duration);
+        CHECK_LINK(GameSpeed_TurnGameSpeedReference, GameSpeed_Turn, GameSpeed);
+        CHECK_LINK(GoodyHutImprovementReference, GoodyHut, Improvement);
+        CHECK_LINK(GoodyHutSubTypeGoodyHutCollection, GoodyHut, GoodyHutSubType);
+        CHECK_LINK(GovernmentGovernmentSlotsReference, Government, Government_SlotCount);
+        CHECK_LINK(GovernmentPolicyToUnlockReference, Government, Policy);
+        CHECK_LINK(GovernmentPrereqCivicReference, Government, Civic);
+        CHECK_LINK(GovernmentStartingGovernmentCollection, Government, StartingGovernment);
+        CHECK_LINK(Government_SlotCountGovernmentReference, Government_SlotCount, Government);
+        CHECK_LINK(Government_SlotCountSlotReference, Government_SlotCount, GovernmentSlot);
+        CHECK_LINK(GovernmentTierGovernmentsOfTier, GovernmentTier, Government);
+        CHECK_LINK(GovernorPromotionCollection, Governor, GovernorPromotion);
+        CHECK_LINK(GovernorSecretSocietyCollection, Governor, SecretSociety);
+        CHECK_LINK(GovernorPromotionGovernorCollection, GovernorPromotion, Governor);
+        CHECK_LINK(GovernorPromotionPrereqGovernorPromotions, GovernorPromotion, GovernorPromotion);
+        CHECK_LINK(GovernorPromotionConditionEarliestGameEraReference, GovernorPromotionCondition, Era);
+        CHECK_LINK(GovernorPromotionModifierGovernorPromotionReference, GovernorPromotionModifier, GovernorPromotion);
+        CHECK_LINK(GovernorReplaceBaseGovernorReference, GovernorReplace, Governor);
+        CHECK_LINK(GovernorReplaceReplacementGovernorReference, GovernorReplace, Governor);
+        CHECK_LINK(GreatPersonClassDistrictReference, GreatPersonClass, District);
+        CHECK_LINK(GreatPersonClassExclusionReference, GreatPersonClass, ExcludedGreatPersonClass);
+        CHECK_LINK(GreatPersonClassPseudoYieldReference, GreatPersonClass, PseudoYield);
+        CHECK_LINK(GreatPersonClassUnitReference, GreatPersonClass, Unit);
+        CHECK_LINK(GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReference, GreatPersonIndividual, GreatWorkObjectType);
+        CHECK_LINK(GreatPersonIndividualActionRequiresCompletedDistrictReference, GreatPersonIndividual, District);
+        CHECK_LINK(GreatPersonIndividualActionRequiresMissingBuildingTypeReference, GreatPersonIndividual, Building);
+        CHECK_LINK(GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReference, GreatPersonIndividual, Feature);
+        CHECK_LINK(GreatPersonIndividualEraReference, GreatPersonIndividual, Era);
+        CHECK_LINK(GreatPersonIndividualGreatPersonClassReference, GreatPersonIndividual, GreatPersonClass);
+        CHECK_LINK(GreatPersonIndividualGreatWorkCollection, GreatPersonIndividual, GreatWork);
+        CHECK_LINK(GreatWorkBuildingCollection, GreatWork, Building);
+        CHECK_LINK(GreatWorkEraReference, GreatWork, Era);
+        CHECK_LINK(GreatWorkGreatPersonReference, GreatWork, GreatPersonIndividual);
+        CHECK_LINK(GreatWorkGreatWorkObjectReference, GreatWork, GreatWorkObjectType);
+        CHECK_LINK(GreatWorkYieldChanges, GreatWork, GreatWork_YieldChange);
+        CHECK_LINK(GreatWork_ValidSubTypeObjectReference, GreatWork_ValidSubType, GreatWorkObjectType);
+        CHECK_LINK(GreatWork_ValidSubTypeSlotReference, GreatWork_ValidSubType, GreatWorkSlotType);
+        CHECK_LINK(GreatWork_YieldChangeYieldReference, GreatWork_YieldChange, Yield);
+        CHECK_LINK(GreatWorkObjectTypeBuildingCollection, GreatWorkObjectType, Building);
+        CHECK_LINK(GreatWorkObjectTypePseudoYieldReference, GreatWorkObjectType, PseudoYield);
+        CHECK_LINK(HeroClassDiscoveryMinEraReference, HeroClass, Era);
+        CHECK_LINK(HeroClassUnitReference, HeroClass, Unit);
+        CHECK_LINK(HeroClassProgressionHeroClassReference, HeroClassProgression, HeroClass);
+        CHECK_LINK(HeroClassUnitCommandHeroClassReference, HeroClassUnitCommand, HeroClass);
+        CHECK_LINK(HeroClassUnitCommandUnitCommandReference, HeroClassUnitCommand, UnitCommand);
+        CHECK_LINK(ImprovementAdjacencyYieldChanges, Improvement, Improvement_Adjacency);
+        CHECK_LINK(ImprovementBonusYieldChanges, Improvement, Improvement_BonusYieldChange);
+        CHECK_LINK(ImprovementInvalidAdjacentFeature, Improvement, Improvement_InvalidAdjacentFeature);
+        CHECK_LINK(ImprovementPrereqCivicReference, Improvement, Civic);
+        CHECK_LINK(ImprovementPrereqTechReference, Improvement, Technology);
+        CHECK_LINK(ImprovementTourismCollection, Improvement, Improvement_Tourism);
+        CHECK_LINK(ImprovementTraitReference, Improvement, Trait);
+        CHECK_LINK(ImprovementValidAdjacentResources, Improvement, Improvement_ValidAdjacentResource);
+        CHECK_LINK(ImprovementValidAdjacentTerrains, Improvement, Improvement_ValidAdjacentTerrain);
+        CHECK_LINK(ImprovementValidBuildUnits, Improvement, Improvement_ValidBuildUnit);
+        CHECK_LINK(ImprovementValidFeatures, Improvement, Feature);
+        CHECK_LINK(ImprovementValidResources, Improvement, Improvement_ValidResource);
+        CHECK_LINK(ImprovementValidTerrains, Improvement, Terrain);
+        CHECK_LINK(ImprovementYieldChanges, Improvement, Improvement_YieldChange);
+        CHECK_LINK(ImprovementYieldFromAppealReference, Improvement, Yield);
+        CHECK_LINK(Improvement_AdjacencyYieldChangeReference, Improvement_Adjacency, Adjacency_YieldChange);
+        CHECK_LINK(Improvement_BonusYieldChangeImprovementReference, Improvement_BonusYieldChange, Improvement);
+        CHECK_LINK(Improvement_BonusYieldChangePrereqCivicReference, Improvement_BonusYieldChange, Civic);
+        CHECK_LINK(Improvement_BonusYieldChangePrereqTechReference, Improvement_BonusYieldChange, Technology);
+        CHECK_LINK(Improvement_BonusYieldChangeYieldReference, Improvement_BonusYieldChange, Yield);
+        CHECK_LINK(Improvement_InvalidAdjacentFeatureFeatureReference, Improvement_InvalidAdjacentFeature, Feature);
+        CHECK_LINK(Improvement_InvalidAdjacentFeatureImprovementReference, Improvement_InvalidAdjacentFeature, Improvement);
+        CHECK_LINK(Improvement_TourismImprovementReference, Improvement_Tourism, Improvement);
+        CHECK_LINK(Improvement_TourismPrereqCivicReference, Improvement_Tourism, Civic);
+        CHECK_LINK(Improvement_TourismPrereqTechReference, Improvement_Tourism, Technology);
+        CHECK_LINK(Improvement_ValidAdjacentResourceImprovementReference, Improvement_ValidAdjacentResource, Improvement);
+        CHECK_LINK(Improvement_ValidAdjacentResourceResourceReference, Improvement_ValidAdjacentResource, Resource);
+        CHECK_LINK(Improvement_ValidAdjacentTerrainImprovementReference, Improvement_ValidAdjacentTerrain, Improvement);
+        CHECK_LINK(Improvement_ValidAdjacentTerrainTerrainReference, Improvement_ValidAdjacentTerrain, Terrain);
+        CHECK_LINK(Improvement_ValidBuildUnitUnitReference, Improvement_ValidBuildUnit, Unit);
+        CHECK_LINK(Improvement_ValidFeatureFeatureReference, Improvement_ValidFeature, Feature);
+        CHECK_LINK(Improvement_ValidFeaturePrereqCivicReference, Improvement_ValidFeature, Civic);
+        CHECK_LINK(Improvement_ValidFeaturePrereqTechReference, Improvement_ValidFeature, Technology);
+        CHECK_LINK(Improvement_ValidResourceImprovementReference, Improvement_ValidResource, Improvement);
+        CHECK_LINK(Improvement_ValidResourceResourceReference, Improvement_ValidResource, Resource);
+        CHECK_LINK(Improvement_ValidTerrainImprovementReference, Improvement_ValidTerrain, Improvement);
+        CHECK_LINK(Improvement_ValidTerrainPrereqCivicReference, Improvement_ValidTerrain, Civic);
+        CHECK_LINK(Improvement_ValidTerrainPrereqTechReference, Improvement_ValidTerrain, Technology);
+        CHECK_LINK(Improvement_ValidTerrainTerrainReference, Improvement_ValidTerrain, Terrain);
+        CHECK_LINK(Improvement_YieldChangeImprovementReference, Improvement_YieldChange, Improvement);
+        CHECK_LINK(Improvement_YieldChangeYieldReference, Improvement_YieldChange, Yield);
+        CHECK_LINK(LeaderCivilizationCollection, Leader, Civilization);
+        CHECK_LINK(LeaderInheritLeaderReference, Leader, Leader);
+        CHECK_LINK(LeaderPreferredAgendaCollection, Leader, AgendaPreferredLeader);
+        CHECK_LINK(LeaderReligionCollection, Leader, Religion);
+        CHECK_LINK(LeaderTraitCollection, Leader, Trait);
+        CHECK_LINK(MajorStartingUnitDifficultyReference, MajorStartingUnit, Difficulty);
+        CHECK_LINK(MajorStartingUnitEraReference, MajorStartingUnit, Era);
+        CHECK_LINK(MajorStartingUnitUnitReference, MajorStartingUnit, Unit);
+        CHECK_LINK(MapGreatPersonClassesReference, Map, Map_GreatPersonClass);
+        CHECK_LINK(Map_GreatPersonClassGreatPersonClassReference, Map_GreatPersonClass, GreatPersonClass);
+        CHECK_LINK(Map_GreatPersonClassMapSizeReference, Map_GreatPersonClass, Map);
+        CHECK_LINK(MomentCommemorationReference, Moment, CommemorationType);
+        CHECK_LINK(MomentMaximumGameEraReference, Moment, Era);
+        CHECK_LINK(MomentMinimumGameEraReference, Moment, Era);
+        CHECK_LINK(MomentObsoleteEraReference, Moment, Era);
+        CHECK_LINK(MutuallyExclusiveBuildingBuildingReference, MutuallyExclusiveBuilding, Building);
+        CHECK_LINK(MutuallyExclusiveBuildingMutuallyExclusiveBuildingReference, MutuallyExclusiveBuilding, Building);
+        CHECK_LINK(MutuallyExclusiveDistrictDistrictReference, MutuallyExclusiveDistrict, District);
+        CHECK_LINK(MutuallyExclusiveDistrictMutuallyExclusiveDistrictReference, MutuallyExclusiveDistrict, District);
+        CHECK_LINK(NamedDesertDesertCivilizations, NamedDesert, Civilization);
+        CHECK_LINK(NamedDesertCivilizationNamedDesertReference, NamedDesertCivilization, NamedDesert);
+        CHECK_LINK(NamedLakeLakeCivilizations, NamedLake, Civilization);
+        CHECK_LINK(NamedLakeCivilizationNamedLakeReference, NamedLakeCivilization, NamedLake);
+        CHECK_LINK(NamedMountainMountainCivilizations, NamedMountain, Civilization);
+        CHECK_LINK(NamedMountainCivilizationNamedMountainReference, NamedMountainCivilization, NamedMountain);
+        CHECK_LINK(NamedOceanOceanCivilizations, NamedOcean, Civilization);
+        CHECK_LINK(NamedOceanCivilizationNamedOceanReference, NamedOceanCivilization, NamedOcean);
+        CHECK_LINK(NamedRiverRiverCivilizations, NamedRiver, Civilization);
+        CHECK_LINK(NamedRiverCivilizationNamedRiverReference, NamedRiverCivilization, NamedRiver);
+        CHECK_LINK(NamedSeaSeaCivilizations, NamedSea, Civilization);
+        CHECK_LINK(NamedSeaCivilizationNamedSeaReference, NamedSeaCivilization, NamedSea);
+        CHECK_LINK(NamedVolcanoVolcanoCivilizations, NamedVolcano, Civilization);
+        CHECK_LINK(NamedVolcanoCivilizationNamedVolcanoReference, NamedVolcanoCivilization, NamedVolcano);
+        CHECK_LINK(ObsoletePolicyObsoletePolicyReference, ObsoletePolicy, Policy);
+        CHECK_LINK(ObsoletePolicyPolicyReference, ObsoletePolicy, Policy);
+        CHECK_LINK(ObsoletePolicyRequiresAvailableGreatPersonClassReference, ObsoletePolicy, GreatPersonClass);
+        CHECK_LINK(PolicyPolicyModifiers, Policy, PolicyModifier);
+        CHECK_LINK(PolicyPrereqCivicReference, Policy, Civic);
+        CHECK_LINK(PolicyPrereqTechReference, Policy, Technology);
+        CHECK_LINK(PolicySlotReference, Policy, GovernmentSlot);
+        CHECK_LINK(Policy_XP1MaximumGameEraReference, Policy_XP1, Era);
+        CHECK_LINK(Policy_XP1MinimumGameEraReference, Policy_XP1, Era);
+        CHECK_LINK(ProjectAntecedantProjectCollectionReference, Project, ProjectPrereq);
+        CHECK_LINK(ProjectGreatPersonPointsReference, Project, Project_GreatPersonPoint);
+        CHECK_LINK(ProjectPrereqCivicReference, Project, Civic);
+        CHECK_LINK(ProjectPrereqDistrictReference, Project, District);
+        CHECK_LINK(ProjectPrereqProjectCollectionReference, Project, ProjectPrereq);
+        CHECK_LINK(ProjectPrereqResourceReference, Project, Resource);
+        CHECK_LINK(ProjectPrereqTechReference, Project, Technology);
+        CHECK_LINK(ProjectRequiredBuildingReference, Project, Building);
+        CHECK_LINK(ProjectVisualBuildingReference, Project, Building);
+        CHECK_LINK(ProjectYieldConversionsCollectionReference, Project, Project_YieldConversion);
+        CHECK_LINK(Project_BuildingCostConsumedBuildingReference, Project_BuildingCost, Building);
+        CHECK_LINK(Project_BuildingCostProjectReference, Project_BuildingCost, Project);
+        CHECK_LINK(Project_GreatPersonPointGreatPersonClassReference, Project_GreatPersonPoint, GreatPersonClass);
+        CHECK_LINK(Project_GreatPersonPointProjectReference, Project_GreatPersonPoint, Project);
+        CHECK_LINK(Project_ResourceCostProjectReference, Project_ResourceCost, Project);
+        CHECK_LINK(Project_ResourceCostResourceReference, Project_ResourceCost, Resource);
+        CHECK_LINK(Project_XP2BuildingCostCollectionReference, Project_XP2, Project_BuildingCost);
+        CHECK_LINK(Project_XP2CreateBuildingReference, Project_XP2, Building);
+        CHECK_LINK(Project_XP2EmergencyScoreCollectionReference, Project_XP2, EmergencyScoreSource);
+        CHECK_LINK(Project_XP2RequiredBuildingReference, Project_XP2, Building);
+        CHECK_LINK(Project_YieldConversionProjectReference, Project_YieldConversion, Project);
+        CHECK_LINK(Project_YieldConversionYieldReference, Project_YieldConversion, Yield);
+        CHECK_LINK(ProjectPrereqPrereqProjectReference, ProjectPrereq, Project);
+        CHECK_LINK(ProjectPrereqProjectReference, ProjectPrereq, Project);
+        CHECK_LINK(RandomAgendaAgendaReference, RandomAgenda, Agenda);
+        CHECK_LINK(RandomAgendaLeaderCollection, RandomAgenda, Leader);
+        CHECK_LINK(RandomAgenda_XP2AgendaReference, RandomAgenda_XP2, Agenda);
+        CHECK_LINK(RandomAgenda_XP2RandomAgendaCollection, RandomAgenda_XP2, RandomAgenda);
+        CHECK_LINK(RandomAgendaForCivicAgendaTagCollection, RandomAgendaForCivic, AgendaTag);
+        CHECK_LINK(RandomAgendaForCivicCivicReference, RandomAgendaForCivic, Civic);
+        CHECK_LINK(RandomAgendaForCivicVisibilityReference, RandomAgendaForCivic, Visibility);
+        CHECK_LINK(RandomAgendaInEraAgendaTagCollection, RandomAgendaInEra, AgendaTag);
+        CHECK_LINK(RandomAgendaInEraEraReference, RandomAgendaInEra, Era);
+        CHECK_LINK(RandomAgendaInEraVisibilityReference, RandomAgendaInEra, Visibility);
+        CHECK_LINK(RandomEventDamageCollection, RandomEvent, RandomEvent_Damage);
+        CHECK_LINK(RandomEventFrequencyCollection, RandomEvent, RandomEvent_Frequency);
+        CHECK_LINK(RandomEventNaturalWonderReference, RandomEvent, Feature);
+        CHECK_LINK(RandomEventPillagedImprovementCollection, RandomEvent, RandomEvent_PillagedImprovement);
+        CHECK_LINK(RandomEventTerrainCollection, RandomEvent, RandomEvent_Terrain);
+        CHECK_LINK(RandomEventYieldCollection, RandomEvent, RandomEvent_Yield);
+        CHECK_LINK(RandomEvent_DamageRandomEventReference, RandomEvent_Damage, RandomEvent);
+        CHECK_LINK(ResolutionAiChangeCollectionReference, Resolution, CongressAiChange);
+        CHECK_LINK(ResolutionEffects, Resolution, ResolutionEffect);
+        CHECK_LINK(ResourceHarvests, Resource, Resource_Harvest);
+        CHECK_LINK(ResourceImprovementAdjacentResourceCollection, Resource, Improvement_ValidAdjacentResource);
+        CHECK_LINK(ResourceImprovementCollection, Resource, Improvement_ValidResource);
+        CHECK_LINK(ResourcePrereqCivicReference, Resource, Civic);
+        CHECK_LINK(ResourcePrereqTechReference, Resource, Technology);
+        CHECK_LINK(ResourceResourceProjectCollection, Resource, Project);
+        CHECK_LINK(ResourceStartBiasResourceCollection, Resource, StartBiasResource);
+        CHECK_LINK(ResourceStrategicUnitCollection, Resource, Unit);
+        CHECK_LINK(ResourceTradeRouteYieldChanges, Resource, Resource_TradeRouteYield);
+        CHECK_LINK(ResourceValidTerrains, Resource, Terrain);
+        CHECK_LINK(ResourceYieldChangeCollection, Resource, Resource_YieldChange);
+        CHECK_LINK(Resource_ConditionResourceReference, Resource_Condition, Resource);
+        CHECK_LINK(Resource_ConsumptionResourceReference, Resource_Consumption, Resource);
+        CHECK_LINK(Resource_ConsumptionTechnologyReference, Resource_Consumption, Technology);
+        CHECK_LINK(Resource_HarvestPrereqTechReference, Resource_Harvest, Technology);
+        CHECK_LINK(Resource_HarvestYieldReference, Resource_Harvest, Yield);
+        CHECK_LINK(Resource_TradeRouteYieldYieldReference, Resource_TradeRouteYield, Yield);
+        CHECK_LINK(Resource_YieldChangeYieldReference, Resource_YieldChange, Yield);
+        CHECK_LINK(RoutePrereqEraReference, Route, Era);
+        CHECK_LINK(RouteValidBuildUnits, Route, Route_ValidBuildUnit);
+        CHECK_LINK(Route_ResourceCostResourceReference, Route_ResourceCost, Resource);
+        CHECK_LINK(Route_ResourceCostRouteReference, Route_ResourceCost, Route);
+        CHECK_LINK(Route_ValidBuildUnitRouteReference, Route_ValidBuildUnit, Route);
+        CHECK_LINK(Route_ValidBuildUnitUnitReference, Route_ValidBuildUnit, Unit);
+        CHECK_LINK(Route_XP2PrereqTechReference, Route_XP2, Technology);
+        CHECK_LINK(Route_XP2RouteReference, Route_XP2, Route);
+        CHECK_LINK(ScoringCategoryScoringLineItemCollection, ScoringCategory, ScoringLineItem);
+        CHECK_LINK(ScoringLineItemCategoryReference, ScoringLineItem, ScoringCategory);
+        CHECK_LINK(SecretSocietyGovernorReference, SecretSociety, Governor);
+        CHECK_LINK(StartBiasFeatureCivilizationReference, StartBiasFeature, Civilization);
+        CHECK_LINK(StartBiasFeatureFeatureReference, StartBiasFeature, Feature);
+        CHECK_LINK(StartBiasResourceCivilizationReference, StartBiasResource, Civilization);
+        CHECK_LINK(StartBiasResourceResourceReference, StartBiasResource, Resource);
+        CHECK_LINK(StartBiasRiverCivilizationReference, StartBiasRiver, Civilization);
+        CHECK_LINK(StartBiasTerrainCivilizationReference, StartBiasTerrain, Civilization);
+        CHECK_LINK(StartBiasTerrainTerrainReference, StartBiasTerrain, Terrain);
+        CHECK_LINK(StartEraEraReference, StartEra, Era);
+        CHECK_LINK(StartingBoostedCivicCivicReference, StartingBoostedCivic, Civic);
+        CHECK_LINK(StartingBoostedCivicEraReference, StartingBoostedCivic, Era);
+        CHECK_LINK(StartingBoostedTechnologyEraReference, StartingBoostedTechnology, Era);
+        CHECK_LINK(StartingBoostedTechnologyTechnologyReference, StartingBoostedTechnology, Technology);
+        CHECK_LINK(StartingBuildingBuildingReference, StartingBuilding, Building);
+        CHECK_LINK(StartingBuildingDifficultyReference, StartingBuilding, Difficulty);
+        CHECK_LINK(StartingBuildingDistrictReference, StartingBuilding, District);
+        CHECK_LINK(StartingBuildingEraReference, StartingBuilding, Era);
+        CHECK_LINK(StartingCivicCivicReference, StartingCivic, Civic);
+        CHECK_LINK(StartingCivicEraReference, StartingCivic, Era);
+        CHECK_LINK(StartingGovernmentEraReference, StartingGovernment, Era);
+        CHECK_LINK(StartingGovernmentGovernmentReference, StartingGovernment, Government);
+        CHECK_LINK(StrategyConditionCollection, Strategy, StrategyCondition);
+        CHECK_LINK(StrategyPriorityCollection, Strategy, Strategy_Priority);
+        CHECK_LINK(StrategyVictoryReference, Strategy, Victory);
+        CHECK_LINK(StrategyYieldCollection, Strategy, Strategy_YieldPriority);
+        CHECK_LINK(Strategy_YieldPriorityPseudoYieldReference, Strategy_YieldPriority, PseudoYield);
+        CHECK_LINK(Strategy_YieldPriorityYieldReference, Strategy_YieldPriority, Yield);
+        CHECK_LINK(StrategyConditionStrategyReference, StrategyCondition, Strategy);
+        CHECK_LINK(TechnologyBoostCollectionReference, Technology, Boost);
+        CHECK_LINK(TechnologyBuildingCollectionReference, Technology, Building);
+        CHECK_LINK(TechnologyDistrictCollectionReference, Technology, District);
+        CHECK_LINK(TechnologyEmbarkUnitReference, Technology, Unit);
+        CHECK_LINK(TechnologyEraReference, Technology, Era);
+        CHECK_LINK(TechnologyImprovementCollection, Technology, Improvement);
+        CHECK_LINK(TechnologyImprovementTourismCollection, Technology, Improvement_Tourism);
+        CHECK_LINK(TechnologyMandatoryObsoleteTechCollection, Technology, Unit);
+        CHECK_LINK(TechnologyObsoleteTechCollection, Technology, Unit);
+        CHECK_LINK(TechnologyPolicyCollection, Technology, Policy);
+        CHECK_LINK(TechnologyPrereqTechCollection, Technology, TechnologyPrereq);
+        CHECK_LINK(TechnologyProjectCollection, Technology, Project);
+        CHECK_LINK(TechnologyUnitCollection, Technology, Unit);
+        CHECK_LINK(TechnologyPrereqPrereqTechReference, TechnologyPrereq, Technology);
+        CHECK_LINK(TechnologyPrereqTechnologyReference, TechnologyPrereq, Technology);
+        CHECK_LINK(TechnologyRandomCostTechnologyReference, TechnologyRandomCost, Technology);
+        CHECK_LINK(TerrainImprovementAdjacentTerrainCollection, Terrain, Improvement_ValidAdjacentTerrain);
+        CHECK_LINK(TerrainImprovementCollection, Terrain, Improvement_ValidTerrain);
+        CHECK_LINK(TerrainStartBiasTerrainCollection, Terrain, StartBiasTerrain);
+        CHECK_LINK(TerrainTerrainClasses, Terrain, TerrainClass);
+        CHECK_LINK(TerrainValidResources, Terrain, Resource);
+        CHECK_LINK(Terrain_YieldChangeYieldReference, Terrain_YieldChange, Yield);
+        CHECK_LINK(TerrainClassTerrains, TerrainClass, Terrain);
+        CHECK_LINK(TraitModifierCollection, Trait, TraitModifier);
+        CHECK_LINK(TriggeredBehaviorTreeEventReference, TriggeredBehaviorTree, AiEvent);
+        CHECK_LINK(TriggeredBehaviorTreeTreeReference, TriggeredBehaviorTree, BehaviorTree);
+        CHECK_LINK(TurnPhaseActiveSegment, TurnPhase, TurnSegment);
+        CHECK_LINK(TurnPhaseInactiveSegment, TurnPhase, TurnSegment);
+        CHECK_LINK(UnitAiInfoCollection, Unit, UnitAiInfo);
+        CHECK_LINK(UnitBaseUnitCollection, Unit, UnitUpgrade);
+        CHECK_LINK(UnitBonusMinorStartingUnitCollection, Unit, BonusMinorStartingUnit);
+        CHECK_LINK(UnitCaptureCollection, Unit, UnitCapture);
+        CHECK_LINK(UnitMajorStartingUnitCollection, Unit, MajorStartingUnit);
+        CHECK_LINK(UnitMandatoryObsoleteCivicReference, Unit, Civic);
+        CHECK_LINK(UnitMandatoryObsoleteTechReference, Unit, Technology);
+        CHECK_LINK(UnitObsoleteCivicReference, Unit, Civic);
+        CHECK_LINK(UnitObsoleteTechReference, Unit, Technology);
+        CHECK_LINK(UnitPrereqBuildingCollection, Unit, Building);
+        CHECK_LINK(UnitPrereqCivicReference, Unit, Civic);
+        CHECK_LINK(UnitPrereqDistrictReference, Unit, District);
+        CHECK_LINK(UnitPrereqTechReference, Unit, Technology);
+        CHECK_LINK(UnitPromotionClassReference, Unit, UnitPromotionClass);
+        CHECK_LINK(UnitPseudoYieldReference, Unit, PseudoYield);
+        CHECK_LINK(UnitReplacedByCollection, Unit, UnitReplace);
+        CHECK_LINK(UnitReplacesCollection, Unit, UnitReplace);
+        CHECK_LINK(UnitStrategicResourceReference, Unit, Resource);
+        CHECK_LINK(UnitTraitReference, Unit, Trait);
+        CHECK_LINK(UnitUpgradeUnitCollection, Unit, UnitUpgrade);
+        CHECK_LINK(UnitYieldReference, Unit, Yield);
+        CHECK_LINK(Unit_BuildingPrereqPrereqBuildingReference, Unit_BuildingPrereq, Building);
+        CHECK_LINK(Unit_BuildingPrereqUnitReference, Unit_BuildingPrereq, Unit);
+        CHECK_LINK(Unit_XP2ResourceReference, Unit_XP2, Resource);
+        CHECK_LINK(UnitAbilityUnitAbilityModifierCollection, UnitAbility, UnitAbilityModifier);
+        CHECK_LINK(UnitAiInfoUnitAiTypeReference, UnitAiInfo, UnitAiType);
+        CHECK_LINK(UnitCaptureBecomeUnitReference, UnitCapture, Unit);
+        CHECK_LINK(UnitCommandPrereqCivicReference, UnitCommand, Civic);
+        CHECK_LINK(UnitCommandPrereqTechReference, UnitCommand, Technology);
+        CHECK_LINK(UnitOperationPrereqCivicReference, UnitOperation, Civic);
+        CHECK_LINK(UnitOperationPrereqTechReference, UnitOperation, Technology);
+        CHECK_LINK(UnitOperationTargetDistrictReference, UnitOperation, District);
+        CHECK_LINK(UnitPromotionPrereqUnitPromotionCollection, UnitPromotion, UnitPromotionPrereq);
+        CHECK_LINK(UnitPromotionPromotionClassReference, UnitPromotion, UnitPromotionClass);
+        CHECK_LINK(UnitPromotionClassPromotionCollection, UnitPromotionClass, UnitPromotion);
+        CHECK_LINK(UnitPromotionClassUnitCollection, UnitPromotionClass, Unit);
+        CHECK_LINK(UnitPromotionPrereqPrereqUnitPromotionReference, UnitPromotionPrereq, UnitPromotion);
+        CHECK_LINK(UnitPromotionPrereqUnitPromotionReference, UnitPromotionPrereq, UnitPromotion);
+        CHECK_LINK(UnitReplaceBaseUnitReference, UnitReplace, Unit);
+        CHECK_LINK(UnitReplaceReplacementUnitReference, UnitReplace, Unit);
+        CHECK_LINK(UnitUpgradeUnitReference, UnitUpgrade, Unit);
+        CHECK_LINK(UnitUpgradeUpgradeUnitReference, UnitUpgrade, Unit);
+        CHECK_LINK(YieldFeatureChange_Refs, Yield, Feature_YieldChange);
+        CHECK_LINK(YieldImprovementChange_Refs, Yield, Improvement_BonusYieldChange);
+        CHECK_LINK(YieldResourceChange_Refs, Yield, Resource_YieldChange);
+        CHECK_LINK(YieldTerrainChange_Refs, Yield, Terrain_YieldChange);
+#undef CHECK_LINK
+    }
+};
+
+} // namespace GameCore::Definition
+
+int main() {
+    GameCore::Definition::RepositoryTest::links();
+}

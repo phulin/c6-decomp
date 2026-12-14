@@ -99,3 +99,35 @@ An absent binding keeps the previous default of no unit restriction
 and zero charges. The tests use synthetic data and do not establish
 native layout, constructor defaults for unresolved references or automatic
 binding of expansion rows.
+
+## Repository and lookup path
+
+[Repository](../../../include/GameCore/Definition/Repository.hpp) owns 324 typed
+collections. The constructor (0x220a250) visits members in declaration order.
+The destructor (0x220b180) reverses that order. Each collection releases its
+rows in insertion order. The fields occupy 0x2e80 bytes on the tested Linux
+build. The context owns the repository through a unique pointer at native
+offset 0x30. The host binds the current context and supplies its repository
+before calling namespace getters. Context startup and shutdown still have
+pending work outside this path.
+
+[Initialize](../../../src/GameCore/Definition/repository/initialize.cpp)
+uses a single borrowed connection. It builds every collection, resolves
+527 relationships against the loaded collections, then loads properties
+for every collection. Repeated calls append rows. Six source files group
+the template instantiations to limit compiler memory. The row and property
+representations retain the limitations in [property assignments](../../property_assignments.md).
+
+Run `python3 -B tools/definition_repository.py` to check DWARF field types
+and offsets, both complete lifetime listings, the 648 member and namespace
+getters, context lookup and AI city site access order. The check tracks
+register and stack values through Initialize and matches all 1,176 calls,
+including the builder constructor. It checks the forwarded template
+target of each relationship function.
+
+[Repository tests](../../../tests/GameCore/Definition/Repository.cpp)
+exercise context switches, release on replacement, primary and hash order,
+SQLite links, absent tables, properties and repeated initialization.
+[Link tests](../../../tests/GameCore/Definition/functions.cpp) call each
+forwarder with a connection that checks SQL and returns no query. These
+synthetic cases do not establish complete stock database equivalence.

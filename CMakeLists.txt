@@ -16,7 +16,8 @@ add_library(c6 STATIC ${sources})
 # Batch the many small native modules. Keep modules with local helpers in
 # separate translation units so their anonymous namespaces remain private.
 file(GLOB_RECURSE simulator CONFIGURE_DEPENDS src/c6/*.cpp)
-set_source_files_properties(${simulator}
+file(GLOB catalog_passes CONFIGURE_DEPENDS src/GameCore/Definition/repository/*.cpp)
+set_source_files_properties(${simulator} ${catalog_passes}
     src/GameCore/Definition/Repository.cpp
     src/GameCore/Definition/converter.cpp
     src/GameCore/Definition/i_properties.cpp
@@ -104,6 +105,7 @@ if(C6_CHECKS)
     c6_check(definition_properties GameCore/Definition/i_properties)
     c6_check(definition_property_assignments GameCore/Definition/property_assignments)
     c6_check(definition_property_builders GameCore/Definition/property_builders)
+    c6_check(definition_links GameCore/Definition/functions)
     c6_check(definition_repository GameCore/Definition/Repository)
     c6_check(definition_row_lifetimes GameCore/Definition/row_lifetimes)
     c6_check(definition_scalars GameCore/Definition/scalars)

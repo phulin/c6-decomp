@@ -17,7 +17,9 @@ def code(cache, addr):
 def layout(folder):
     owners = {'GameCore::Context::Instance', 'GameCore::Context::Globals', NS + 'Repository'}
     with (folder / 'types.jsonl').open() as stream:
-        rows = {r['name']: r for r in map(json.loads, stream) if r['name'] in owners}
+        candidates = (json.loads(line) for line in stream if 'm_pkDefinitions' in line or
+                      'm_Adjacency_YieldChangeDefinitions' in line or 'ms_pkCurrentContext' in line)
+        rows = {r['name']: r for r in candidates if r['name'] in owners}
     context = rows['GameCore::Context::Instance']
     current = rows['GameCore::Context::Globals']
     require(any(m['name'] == 'ms_pkCurrentContext' and m['static'] and m['access'] == 'public'
@@ -87,6 +89,82 @@ ret""", method)
             == ['Resource', 'Feature', 'Yield'], 'AI site lookup order')
 
 
+def calls(cache, fields):
+    """Track the repository pointers saved in registers and stack slots across PLT calls."""
+    code_lines = code(cache, '0x220c0b0').splitlines()
+    require(code_lines[:7] == ['push   ' + r for r in ('rbp', 'r15', 'r14', 'r13', 'r12', 'rbx')]
+            + ['sub    rsp,0xa28'], 'Initialize prologue')
+    require(code_lines[-8:] == ['add    rsp,0xa28'] + ['pop    ' + r for r in
+            ('rbx', 'r12', 'r13', 'r14', 'r15', 'rbp')] + ['ret'], 'Initialize epilogue')
+    offsets = {offset: name for name, offset in fields.items()}
+    state = {'rdi': offsets[0], 'rsi': 'db'}
+    for line in code_lines[7:-8]:
+        if line.startswith('mov    '):
+            dest, source = line[7:].split(',')
+            state[dest] = state[source]
+        elif line.startswith('lea    '):
+            dest, source = line[7:].split(',')
+            if source == '[rsp+0xa20]':
+                state[dest] = 'builder'
+            else:
+                match = re.fullmatch(r'\[r15\+(0x\w+)\]', source)
+                require(match and state['r15'] == offsets[0], line)
+                state[dest] = offsets[int(match[1], 16)]
+        else:
+            match = re.fullmatch(r'call <(.+)@plt>', line)
+            require(match, line)
+            yield match[1], state['rdi'], state['rsi'], state.get('rdx')
+            for reg in ('rax', 'rdi', 'rsi', 'rdx'):
+                state.pop(reg, None)
+
+
+def initialize(cache, symbols, fields, aliases):
+    folder = ROOT / 'src/GameCore/Definition/repository'
+    source = (folder / 'initialize.cpp').read_text()
+    groups = {p.stem: p.read_text() for p in folder.glob('*To*.cpp')}
+    native = list(calls(cache, fields))
+    require(native.pop(0) == ('DefinitionCollectionBuilder::DefinitionCollectionBuilder('
+                             'Database::IDatabaseConnection1*)', 'builder', 'db', None), 'builder')
+    require(len(native) == 1175, 'call count')
+
+    def collection(name):
+        return f'{aliases[name]}<{name}>'
+
+    def check_pass(name, op, sequence):
+        names = []
+        for part in re.findall(r'^    ' + name + r'(\w+)\(builder\);', source, re.M):
+            methods = groups[part].split('void Repository::' + name + part + '(')[1].split('}')[0]
+            names.extend(re.findall(r'builder\.' + op + r'<(\w+)CollectionBuilder>\(m_\1Definitions\);', methods))
+        require(names == list(fields), op + ' source order')
+        for row, (symbol, receiver, arg, _) in zip(names, sequence, strict=True):
+            coll = collection(row)
+            expected = f'void DefinitionCollectionBuilder::{op}<{row}CollectionBuilder, {coll} >({coll}&)'
+            require((symbol, receiver, arg) == (expected, 'builder', row), row + ' ' + op)
+
+    check_pass('Build', 'BuildCollection', native[:324])
+    check_pass('Resolve', 'ResolveProperties', native[-324:])
+    wrappers = '\n'.join(groups.values())
+    queries = re.findall(r'(ResolveReferences_\w+)\(db, m_(\w+)Definitions, m_(\w+)Definitions\);', source)
+    require(len(set(queries)) == 527, 'link count')
+    for (method, base, target), args in zip(queries, native[324:-324], strict=True):
+        a, b = collection(base), collection(target)
+        params = f'(Database::IDatabaseConnection1*, {a}&, {b} const&)'
+        require(args == (method + params, 'db', base, target), method + ' call or arguments')
+        address = symbols[method + params]
+        builder = method.removeprefix('ResolveReferences_') + 'PropertyBuilder'
+        header = (ROOT / 'include/GameCore/Definition' / (builder + '.hpp')).read_text()
+        if 'public ScalerPropertyBuilder<' in header:
+            owner = f'ScalerPropertyBuilder<{builder}>'
+        else:
+            owner = f'CollectionPropertyBuilder<{builder}, DefinitionReferenceCollection<{target}> >'
+        expected = f'jmp <void {owner}::ResolveReferences<{a}, {b} >{params}@plt>'
+        require(code(cache, address) == expected, method + ' PLT target')
+        body = wrappers.split('// Linux XP2 RVA ' + address + '\n')[1].split('}')[0]
+        require(body.startswith('void ' + method + '(') and body.split('{')[1].strip()
+                == builder + '::ResolveReferences(db, rows, targets);', method + ' forwarding')
+    print('324 builders, 527 typed relationship calls and forwarding targets, 324 property loads verified')
+
+
 def review():
     folder = evidence()
     cache = Listings(folder)
@@ -97,6 +175,7 @@ def review():
     lifetime(cache, fields, aliases, False)
     lifetime(cache, fields, aliases, True)
     access(cache, symbols, fields)
+    initialize(cache, symbols, fields, aliases)
     print('324 XP2 member lifetimes, 648 getters, context binding and AI site lookup order verified')
 
 
