@@ -484,8 +484,6 @@ int main() {
 
 // XP2 test 0x206de20 GlobalParameters::AI_TRADE_VALUE_FOR_AID
 // XP2 test 0x208e8e0 GlobalParameters::AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS
-// XP2 test 0x208ea50 GlobalParameters::AI_TURNS_BETWEEN_PEACE_OFFERS
-// XP2 test 0x208ebf0 GlobalParameters::AI_TURNS_BETWEEN_TRADES
 // XP2 test 0x2101ba0 GlobalParameters::AI_DISCOUNT_RATE
 // XP2 test 0x29b0e20 GlobalParameters::GetFloat
 // XP2 test 0x29b0e80 GlobalParameters::GetBool

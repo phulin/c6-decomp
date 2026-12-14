@@ -18,4 +18,3 @@
 // XP2 test 0x2038a70 TryToSubmitChoiceAndOption
 // XP2 test 0x2038b80 TryToSubmitChoiceAndOption
 // XP2 test 0x20601d0 LogIt
-// XP2 test 0x2086db0 PeaceDealValue

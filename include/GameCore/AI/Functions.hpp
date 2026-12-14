@@ -43,6 +43,5 @@ template<> bool TryToSubmitChoiceAndOption<GameCore::GovernorTypes>(GameCore::Co
 template<> bool TryToSubmitChoiceAndOption<GameCore::UnitOperationTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::UnitOperationTypes preferredChoice);
 // XP2 declaration 0x20601d0
 void LogIt(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes ePlayer, const char * pszMsg);
-// XP2 declaration 0x2086db0
 GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
 } // namespace GameCore::AI

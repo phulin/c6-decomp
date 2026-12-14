@@ -319,6 +319,7 @@ namespace Simulation::DealMessages {
 
 void Bind(GameCore::Exports::Context& context, GameCore::Diplomacy::Manager& sessions, GameCore::Diplomacy::Deal::Manager& manager) {
     sessions.deal_manager = &manager;
+    manager.GetContext().messages = &context;
     context.manager.DealMessage(manager.GetContext());
     context.manager.BindMessage<GameCore::Messages::DiplomacyDeal>(GameCore::Messages::DiplomacyDeal::type, Messages::Codec{},
         [&sessions, &manager, &turns = context.turns, &effects = context.effects](const auto& message) {

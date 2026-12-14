@@ -1,4 +1,7 @@
 #include "GameCore/Player/WMDs.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Types/Functions.hpp"
 
 namespace GameCore::Player {
 
@@ -25,92 +28,13 @@ int WMDs::GetWMDListSize() const {
     xp2::unimplemented(0x27f6370);
 }
 
-// XP2 pending 0x2bc6050
-WMDs::WMDs(GameCore::Player::Instance * pkParent) {
-    /* XP2 assembly
-    0x2bc6050: push   r15
-    0x2bc6052: push   r14
-    0x2bc6054: push   rbx
-    0x2bc6055: sub    rsp,0x20
-    0x2bc6059: mov    r14,rsi
-    0x2bc605c: mov    rbx,rdi
-    0x2bc605f: lea    rsi,[rip+0x27d9c6]        # 2e43a2c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xde0c>
-    0x2bc6066: mov    rdi,rsp
-    0x2bc6069: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2bc606e: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x2bc6073: mov    rdx,rsp
-    0x2bc6076: mov    rdi,rbx
-    0x2bc6079: mov    rsi,rbx
-    0x2bc607c: mov    rcx,rax
-    0x2bc607f: call   1fab560 <FAutoArchiveClassContainer<GameCore::Player::WMDs>::FAutoArchiveClassContainer(GameCore::Player::WMDs&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x2bc6084: mov    rdi,rsp
-    0x2bc6087: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2bc608c: mov    QWORD PTR [rbx+0x98],r14
-    0x2bc6093: lea    rsi,[rip+0x3a4f7e]        # 2f6b018 <Serialization::CurrentVersion+0x4>
-    0x2bc609a: mov    rdi,rsp
-    0x2bc609d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2bc60a2: lea    r14,[rbx+0xa0]
-    0x2bc60a9: mov    rsi,rsp
-    0x2bc60ac: mov    rdi,r14
-    0x2bc60af: mov    rdx,rbx
-    0x2bc60b2: call   1f28e00 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::WMDs>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x2bc60b7: mov    rdi,rsp
-    0x2bc60ba: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2bc60bf: lea    rsi,[rip+0x3a4f5b]        # 2f6b021 <Serialization::CurrentVersion+0xd>
-    0x2bc60c6: mov    rdi,rsp
-    0x2bc60c9: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2bc60ce: lea    rdi,[rbx+0xc8]
-    0x2bc60d5: mov    rsi,rsp
-    0x2bc60d8: mov    rdx,rbx
-    0x2bc60db: call   1f74520 <FAutoVariable<unsigned int, GameCore::Player::WMDs>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x2bc60e0: mov    rdi,rsp
-    0x2bc60e3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2bc60e8: add    rsp,0x20
-    0x2bc60ec: pop    rbx
-    0x2bc60ed: pop    r14
-    0x2bc60ef: pop    r15
-    0x2bc60f1: ret
-    0x2bc60f2: mov    r15,rax
-    0x2bc60f5: mov    rdi,rsp
-    0x2bc60f8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2bc60fd: jmp    2bc6102
-    0x2bc60ff: mov    r15,rax
-    0x2bc6102: mov    rdi,r14
-    0x2bc6105: call   1e70e70 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::WMDs>::~FAutoVariable()@plt>
-    0x2bc610a: jmp    2bc611c
-    0x2bc610c: mov    r15,rax
-    0x2bc610f: mov    rdi,rsp
-    0x2bc6112: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2bc6117: jmp    2bc611c
-    0x2bc6119: mov    r15,rax
-    0x2bc611c: mov    rdi,rbx
-    0x2bc611f: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2bc6124: mov    rdi,r15
-    0x2bc6127: call   1f76d40 <_Unwind_Resume@plt>
-    0x2bc612c: mov    r15,rax
-    0x2bc612f: mov    rdi,rsp
-    0x2bc6132: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2bc6137: mov    rdi,r15
-    0x2bc613a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2bc6050);
-}
+// Linux XP2 RVA 0x2bc6050
+WMDs::WMDs(GameCore::Player::Instance * pkParent)
+    : m_pkParent(pkParent), m_aiWMDs("m_aiWMDs", m_syncArchive),
+      m_uiWMDArraySize("m_uiWMDArraySize", m_syncArchive) {}
 
-// XP2 pending 0x2bc6140
-WMDs::~WMDs() {
-    /* XP2 assembly
-    0x2bc6140: push   rbx
-    0x2bc6141: mov    rbx,rdi
-    0x2bc6144: lea    rdi,[rbx+0xc8]
-    0x2bc614b: call   1e7bf50 <FAutoVariable<unsigned int, GameCore::Player::WMDs>::~FAutoVariable()@plt>
-    0x2bc6150: lea    rdi,[rbx+0xa0]
-    0x2bc6157: call   1e70e70 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::WMDs>::~FAutoVariable()@plt>
-    0x2bc615c: mov    rdi,rbx
-    0x2bc615f: pop    rbx
-    0x2bc6160: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    xp2::unimplemented(0x2bc6140);
-}
+// Linux XP2 RVA 0x2bc6140
+WMDs::~WMDs() = default;
 
 // XP2 pending 0x2bc6170
 void WMDs::Initialize(GameCore::Player::Instance * pkPlayer) {
@@ -151,42 +75,11 @@ void WMDs::Initialize(GameCore::Player::Instance * pkPlayer) {
     xp2::unimplemented(0x2bc6170);
 }
 
-// XP2 pending 0x2bc61e0
+// Linux XP2 RVA 0x2bc61e0
 void WMDs::Reset() {
-    /* XP2 assembly
-    0x2bc61e0: push   r14
-    0x2bc61e2: push   rbx
-    0x2bc61e3: push   rax
-    0x2bc61e4: mov    rbx,rdi
-    0x2bc61e7: lea    r14,[rbx+0xa0]
-    0x2bc61ee: mov    rdi,r14
-    0x2bc61f1: call   1f3ec30 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::WMDs>::edit()@plt>
-    0x2bc61f6: mov    rdi,rax
-    0x2bc61f9: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2bc61fe: mov    rdi,r14
-    0x2bc6201: call   1f3ec30 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::WMDs>::edit()@plt>
-    0x2bc6206: mov    r14,rax
-    0x2bc6209: call   1f62f10 <GameCore::Definitions::GetWMDDefinitions()@plt>
-    0x2bc620e: mov    rdi,rax
-    0x2bc6211: call   1e4cc00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>::GetCount() const@plt>
-    0x2bc6216: mov    DWORD PTR [rsp+0x4],0x0
-    0x2bc621e: lea    rdx,[rsp+0x4]
-    0x2bc6223: mov    rdi,r14
-    0x2bc6226: mov    esi,eax
-    0x2bc6228: call   1f88220 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned int, int const&)@plt>
-    0x2bc622d: lea    rdi,[rbx+0xb0]
-    0x2bc6234: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2bc6239: mov    DWORD PTR [rsp],eax
-    0x2bc623c: add    rbx,0xc8
-    0x2bc6243: mov    rsi,rsp
-    0x2bc6246: mov    rdi,rbx
-    0x2bc6249: call   1f1d960 <FAutoVariable<unsigned int, GameCore::Player::WMDs>::operator=(unsigned int&&)@plt>
-    0x2bc624e: add    rsp,0x8
-    0x2bc6252: pop    rbx
-    0x2bc6253: pop    r14
-    0x2bc6255: ret
-    */
-    xp2::unimplemented(0x2bc61e0);
+    m_aiWMDs.edit().clear();
+    m_aiWMDs.edit().resize(Definitions::GetWMDDefinitions().GetCount());
+    m_uiWMDArraySize.edit() = m_aiWMDs.m_value.size();
 }
 
 // XP2 pending 0x2bc6260
@@ -244,27 +137,10 @@ void WMDs::ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta) {
     xp2::unimplemented(0x2bc6270);
 }
 
-// XP2 pending 0x2bc6300
+// Linux XP2 RVA 0x2bc6300
 int WMDs::GetWeaponCount(GameCore::WMDTypes eWMD) const {
-    /* XP2 assembly
-    0x2bc6300: push   rbx
-    0x2bc6301: mov    rbx,rdi
-    0x2bc6304: mov    edi,esi
-    0x2bc6306: call   1f15330 <GameCore::Types::GetIndex(GameCore::WMDTypes)@plt>
-    0x2bc630b: cmp    eax,0xffffffff
-    0x2bc630e: je     2bc6326
-    0x2bc6310: add    rbx,0xb0
-    0x2bc6317: movsxd rsi,eax
-    0x2bc631a: mov    rdi,rbx
-    0x2bc631d: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2bc6322: mov    eax,DWORD PTR [rax]
-    0x2bc6324: pop    rbx
-    0x2bc6325: ret
-    0x2bc6326: mov    eax,0xffffffff
-    0x2bc632b: pop    rbx
-    0x2bc632c: ret
-    */
-    xp2::unimplemented(0x2bc6300);
+    const auto index = Types::GetIndex(eWMD);
+    return int(index) == -1 ? -1 : m_aiWMDs.m_value[int(index)];
 }
 
 // XP2 pending 0x2bc6330
@@ -326,45 +202,12 @@ bool WMDs::CanDeployWMD(GameCore::WMDTypes eWMD) const {
     xp2::unimplemented(0x2bc6390);
 }
 
-// XP2 pending 0x2bc63c0
+// Linux XP2 RVA 0x2bc63c0
 int WMDs::GetAllWMDCounts() const {
-    /* XP2 assembly
-    0x2bc63c0: push   rbp
-    0x2bc63c1: push   r15
-    0x2bc63c3: push   r14
-    0x2bc63c5: push   rbx
-    0x2bc63c6: push   rax
-    0x2bc63c7: mov    r14,rdi
-    0x2bc63ca: call   1f62f10 <GameCore::Definitions::GetWMDDefinitions()@plt>
-    0x2bc63cf: mov    rbp,rax
-    0x2bc63d2: mov    rdi,rbp
-    0x2bc63d5: call   1eed9c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>::begin() const@plt>
-    0x2bc63da: mov    rbx,rax
-    0x2bc63dd: mov    rdi,rbp
-    0x2bc63e0: call   1ec8430 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>::end() const@plt>
-    0x2bc63e5: mov    r15,rax
-    0x2bc63e8: xor    ebp,ebp
-    0x2bc63ea: cmp    rbx,r15
-    0x2bc63ed: je     2bc640d
-    0x2bc63ef: nop
-    0x2bc63f0: mov    rdi,QWORD PTR [rbx]
-    0x2bc63f3: call   1e16ef0 <GameCore::Definition::WMD::GetCollectionIndex() const@plt>
-    0x2bc63f8: mov    rdi,r14
-    0x2bc63fb: mov    esi,eax
-    0x2bc63fd: call   1f226d0 <GameCore::Player::WMDs::GetWeaponCount(GameCore::WMDTypes) const@plt>
-    0x2bc6402: add    ebp,eax
-    0x2bc6404: add    rbx,0x8
-    0x2bc6408: cmp    r15,rbx
-    0x2bc640b: jne    2bc63f0
-    0x2bc640d: mov    eax,ebp
-    0x2bc640f: add    rsp,0x8
-    0x2bc6413: pop    rbx
-    0x2bc6414: pop    r14
-    0x2bc6416: pop    r15
-    0x2bc6418: pop    rbp
-    0x2bc6419: ret
-    */
-    xp2::unimplemented(0x2bc63c0);
+    unsigned int total = 0;
+    for (const auto& row : Definitions::GetWMDDefinitions())
+        total += GetWeaponCount(static_cast<WMDTypes>(row->GetCollectionIndex()));
+    return static_cast<int>(total);
 }
 
 // XP2 pending 0x2bc6420

@@ -107,6 +107,7 @@ struct Context {
     // IsAllowDurationTrade. A missing definition is equivalent to false.
     bool gold_duration = false, resource_duration = false;
     GameCore::Diplomacy::Manager* sessions = nullptr;
+    GameCore::Exports::Context* messages = nullptr; // Borrowed from DealMessages::Bind.
     bool registered = true; // Standalone proposal streams use the initialized factories.
     std::function<void(Id event, Int from, Int to, Int action)> report_session{};
     std::function<Int(Int viewer, const GameCore::Diplomacy::Deal::Item::Instance&)> desirability{};
