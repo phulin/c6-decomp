@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x203b760	GameCore::Unit::Instance::GetArchaeology	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
-0x203b770	GameCore::Unit::Archaeology::GetHomeCityID	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
+0x203b770	GameCore::Unit::Archaeology::GetHomeCityID	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	XP2 DWARF resolves the GameCore::IDType return (DIE 0xa9e7) through uint (0x38419) to four-byte unsigned int (0xa9a3).
 0x203b7a0	GameCore::Unit::Archaeology::IsCanExtractSeaArtifacts	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
 0x203b910	GameCore::Game::Archaeology::GetGreatWorks	tests/GameCore/Game/Archaeology.cpp records	implemented	Shared Simulation::Relics::Culture list.
 0x203b930	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::At	tests/GameCore/Game/Archaeology.cpp catalog	implemented	Unsigned position in the supplied Great Work catalog.

@@ -11,7 +11,7 @@ public:
 
     int GetArtifactIndex() const;
     GameCore::GreatWorkListIndex GetGreatWorkIndex() const;
-    unsigned int GetHomeCityID() const;
+    GameCore::IDType GetHomeCityID() const;
     GameCore::BuildingTypes GetHomeBuilding() const;
     Archaeology(GameCore::Cache::Unit::Instance * pkParent);
     void Initialize(const GameCore::Unit::Archaeology * pkUnitArchaeology, bool bInitailizeChildObjects);

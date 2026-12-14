@@ -285,7 +285,7 @@ struct Archaeology {
     void Initialize(Simulation::PlayerOperations::Hash unit_id);
     void Reset();
 
-    [[nodiscard]] Simulation::PlayerOperations::Hash GetHomeCityID() const;
+    [[nodiscard]] GameCore::IDType GetHomeCityID() const;
     [[nodiscard]] Simulation::PlayerOperations::Id GetHomeBuilding() const;
     [[nodiscard]] Simulation::PlayerOperations::Id GetArtifactIndex() const;
     [[nodiscard]] Simulation::PlayerOperations::Id GetGreatWorkIndex() const;

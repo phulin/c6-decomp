@@ -15,7 +15,7 @@ GameCore::GreatWorkListIndex Archaeology::GetGreatWorkIndex() const {
 }
 
 // Linux XP2 RVA 0x27b0460
-unsigned int Archaeology::GetHomeCityID() const {
+GameCore::IDType Archaeology::GetHomeCityID() const {
     return m_Variants.m_kHomeCityID;
 }
 

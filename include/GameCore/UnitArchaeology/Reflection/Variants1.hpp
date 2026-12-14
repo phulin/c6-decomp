@@ -5,7 +5,7 @@
 namespace GameCore::UnitArchaeology::Reflection {
 
 struct Variants1 {
-    unsigned int m_kHomeCityID;  // 0x0, GameCore::IDType
+    GameCore::IDType m_kHomeCityID;  // 0x0
     GameCore::BuildingTypes m_eHomeBuilding;  // 0x4
     int m_iArtifactIndex;  // 0x8
     GameCore::GreatWorkListIndex m_iGreatWorkIndex;  // 0xc

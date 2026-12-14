@@ -113,7 +113,7 @@ void Archaeology::Reset() {
 }
 
 // Linux XP2 RVA 0x203b770
-Simulation::PlayerOperations::Hash Archaeology::GetHomeCityID() const { return home_city; }
+GameCore::IDType Archaeology::GetHomeCityID() const { return home_city; }
 
 // Linux XP2 RVA 0x26b2320
 Simulation::PlayerOperations::Id Archaeology::GetHomeBuilding() const { return home_building; }
