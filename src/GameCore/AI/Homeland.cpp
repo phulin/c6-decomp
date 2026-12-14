@@ -1,4 +1,5 @@
 #include "GameCore/AI/Homeland.hpp"
+#include "Simulation/UnitPromotionChoice.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
@@ -19,12 +20,8 @@
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Message/ISignal.hpp"
-#include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameEffects/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -3282,35 +3279,7 @@ void Homeland::PlotPromotionMoves() {
         auto& grants = *m_pPlayer->game->grants;
         if (!grants.GetExperience(*unit).can_promote) continue;
 
-        auto* game = Context::Globals::GetGame();
-        if (!game || !game->effects || !game->global_ai || !Context::Globals::GetContext() ||
-            !Context::Globals::GetDefinitions() || !Context::Globals::GetGameplayDatabase() ||
-            !m_pPlayer->grand_strategic_ai)
-            throw std::logic_error("promotion planning needs the active AI and gameplay catalog");
-        auto& database = game->effects->GetDatabaseUtility();
-        const auto* sql = GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql();
-        const auto& xp = grants.GetExperience(*unit);
-        FixedPoint best{0};
-        UnitPromotionTypes choice{-1};
-        const auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
-        for (const auto& row : Definitions::GetUnitPromotionDefinitions()) {
-            const auto type = UnitPromotionTypes(row->GetCollectionIndex());
-            if (!xp.CanEarnPromotion(int(type), false)) continue;
-            const auto definitions = database.GetModifierDefinitions(sql, row->GetUnitPromotionType());
-            ValueManager::ModList mods;
-            mods.reserve(definitions.size());
-            for (const auto& definition : definitions) {
-                auto& analyzer = mods.emplace_back();
-                game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
-                    std::make_shared<Simulation::Modifiers::DefinitionRef>(definition), analyzer);
-            }
-            const auto horizon = game->GetGlobalAi().GetHorizon(ValueHorizon::SHORT);
-            const auto value = ValueManager::Value(type, discount, 0, horizon, *unit, &mods);
-            if (value.raw > best.raw) {
-                best = value;
-                choice = type;
-            }
-        }
+        const auto choice = Simulation::ChooseUnitPromotion(*m_pPlayer, *unit);
         if (choice == UnitPromotionTypes{-1}) continue;
         Unit::Commands::Request command;
         Unit::Commands::Promote::MakeRequests(*m_pPlayer->game->commands, int(choice), command);

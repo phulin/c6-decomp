@@ -1,3 +1,4 @@
+#include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
@@ -879,6 +880,163 @@ void protectUnitNode() {
           "protection releases both shared input slots");
 }
 
+void operationProtectUnits(bool barbarian) {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using enum BT::DataTypes;
+    static_assert(sizeof(BT::OperationProtectUnitsData) == 0x28 &&
+                  offsetof(BT::OperationProtectUnitsData, ProtectOutsideRange) == 0x10 &&
+                  offsetof(BT::OperationProtectUnitsData, EndangeredUnits) == 0x20);
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.game.allocation = {0};
+    f.processor.players[0].valid = true;
+    f.grants.experience = f.military.experience;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Military military;
+    player.military_ai = &military;
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    auto& cells = influence.bindMap(f.map);
+    cells.resize(f.map.GetPlotCount());
+    BT::Manager manager;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PROTECT, {BT::OperationProtectUnitsData{}}};
+    auto& data = node.Data.get<BT::OperationProtectUnitsData>();
+    auto update = [&] { return BT::OperationProtectUnits::Update(node.Data, player, tree); };
+    auto execute = [&] { BT::OperationProtectUnits::Execute(node.Data, tree, manager, player); };
+    data.EndangeredUnits = true;
+    check(update() == BT_FAILURE && data.EndangeredUnits, "missing operation preserves protection flag");
+    auto& op = military.install(0x10003, player);
+    tree.AssignOperation(&op);
+    auto& slot = f.config.slots[0];
+    slot.status = 1;
+    check(update() == BT_FAILURE, "major protection remains external");
+    slot.level = barbarian ? Initialization::barbarian : Religion::minor_level;
+    check(update() == BT_SUCCESS && !data.EndangeredUnits, "empty operation resets protection flag");
+
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    const auto origin = unit.GetLocation();
+    const auto destination = f.neighbor(0)->location;
+    op.m_target.Location = destination;
+    auto& team = op.m_teams.emplace_back();
+    team.m_teamMembers = {UINT32_MAX, id ^ 0x10000u};
+    unit.health.damage = 32;
+    check(update() == BT_SUCCESS && !data.EndangeredUnits, "below default threshold");
+    unit.health.damage = 33;
+    check(update() == BT_SUCCESS && data.EndangeredUnits, "recycled lookup at default threshold");
+    unit.operations.delayed_death = true;
+    check(update() == BT_SUCCESS && !data.EndangeredUnits, "delayed death excluded");
+    unit.operations.delayed_death = false;
+    auto* ints = manager.EditBlackboard().GetList<int>(INT_DATA);
+    data.ProtectPercent.Initialize(ints, int(INT_DATA), ints->emplace(50));
+    auto& danger = cells.at(f.p->index);
+    danger = 4;
+    f.grants.types[0].formation_class = 0xfeeb5b2f;
+    check(update() == BT_SUCCESS && !data.EndangeredUnits, "naval formation member covers exposed land unit");
+    f.grants.types[0].formation_class = 0x9ad485f8;
+    check(update() == BT_SUCCESS && data.EndangeredUnits, "update checks influence even on dry land");
+    execute();
+    check(!unit.HasProcessedTurn(), "execution requires water or sufficient damage");
+    unit.health.damage = 50;
+    data.ProtectOutsideRange.Initialize(ints, int(INT_DATA), ints->emplace(2));
+    if (barbarian) team.AddEndangeredUnit(id);
+    execute();
+    check(!unit.HasProcessedTurn(), "strictly inside protected range skips both passes");
+    ints->at(data.ProtectOutsideRange.Index()) = 1;
+    f.grants.types[0].bombard = 10;
+    execute();
+    check(!unit.HasProcessedTurn(), "bombard unit skips protection moves");
+    f.grants.types[0].bombard = 0;
+
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    std::vector<GameCore::Map::Plot::Instance> views;
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    views.reserve(plots.size());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        views.emplace_back(terrain, *f.map.GetPlot(i));
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    GameCore::Game::Fallout::Manager fallout{f.map};
+    fallout.plots.resize(plots.size());
+    influence.bindMovement(views, fallout);
+    AI::Targets targets;
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 1);
+    unit.SetAiPlanner(&planner);
+    MovementOrders orders{f, a, rules, influence};
+    if (barbarian) {
+        a.operations.unit.domain = 0;
+        unit.SetAiController(tree.m_operationId);
+        team.m_endangeredMembers.clear();
+        execute();
+        check(unit.GetAiController() == UINT32_MAX && team.m_teamMembers.size() == 2 && !unit.HasProcessedTurn(),
+              "ship outside friendly territory is released after the team scan");
+        a.operations.unit.domain = 2;
+        team.AddEndangeredUnit(id);
+        f.cities.plots.at(f.p->index).city = true;
+        execute();
+        check(!unit.HasProcessedTurn(), "barbarian skips city and has no final retreat");
+        f.cities.plots.at(f.p->index).city = false;
+        execute();
+        check(unit.HasProcessedTurn() && a.operations.unit.CanMove() && unit.GetLocation() == origin,
+              "endangered search marks processed even without a destination");
+        roster.manager.SetProcessedTurn(id, false);
+        danger = unit.health.damage = 0;
+    }
+    planner.AddReachablePosition(destination, origin, 1, Q8{1}, false);
+    slot.status = 3;
+    execute();
+    slot.status = 1;
+    data.EndangeredUnits = false;
+    execute();
+    check(!unit.HasProcessedTurn() && unit.GetLocation() == origin, "human and cleared protection flag block orders");
+    tree.m_actionStates[0] = tree.UpdateNode(0, player, node, tree.m_decisionStates[0]);
+    check(tree.m_actionStates[0] == BT_SUCCESS && data.EndangeredUnits, "successful protection leaf dispatch");
+    tree.DoGameCoreActions(tree.m_requestPriority);
+    std::vector<int> inserted;
+    for (const auto& [key, event] : f.events)
+        if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
+    check(inserted == (barbarian ? std::vector<int>{1} : std::vector<int>{1, 2}) &&
+          unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.GetLocation() == destination &&
+          group.location == destination && !f.grants.occupants.GetUnitCount(origin, 0) &&
+          f.grants.occupants.GetUnitCount(destination, 0) == 1 && !f.gameplay.calls,
+          "range equality allows live retreat, only city-state follows with fortify, no RNG");
+    unit.SetAiPlanner(nullptr);
+    const auto percentSlot = data.ProtectPercent.Index(), rangeSlot = data.ProtectOutsideRange.Index();
+    tree.Uninitialize();
+    const auto first = ints->emplace(0), second = ints->emplace(0);
+    check(first != second && (first == percentSlot || second == percentSlot) &&
+          (first == rangeSlot || second == rangeSlot),
+          "both protection handles released");
+}
+
 void decodeUnits() {
     namespace bt = GameCore::AI::BehaviorTree;
     using enum bt::ACTION_STATE;
@@ -1441,6 +1599,35 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     scoutXp.can_promote = true;
     check(run() && scoutXp.HasPromotion(3) && !scoutXp.HasPromotion(4) && scout.unit.HasProcessedTurn() &&
           !f.gameplay.calls, "Ranger precedes Alpine on tied live terrain scores");
+
+    namespace BT = AI::BehaviorTree;
+    AI::Military military;
+    player.military_ai = &military;
+    AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    BT::Manager manager;
+    manager.Initialize(&player);
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PROTECT, {BT::OperationProtectUnitsData{}}};
+    auto& op = military.install(0x10003, player);
+    tree.AssignOperation(&op);
+    op.m_teams.emplace_back().m_teamMembers = {id};
+    xp.Reset();
+    xp.can_promote = true;
+    unit.health.damage = 60;
+    roster.manager.SetProcessedTurn(id, false);
+    a.operations.unit.remaining_q8 = 256;
+    unit.operations.queue.emplace_back(context.skip_id, 0, ops::awake, -1);
+    check(BT::OperationProtectUnits::Update(node.Data, player, tree) == BT::ACTION_STATE::BT_SUCCESS,
+          "operation promotion damage gate");
+    BT::OperationProtectUnits::Execute(node.Data, tree, manager, player);
+    check(xp.HasPromotion(0) && !xp.HasPromotion(1) && xp.level == 2 && !xp.can_promote &&
+          unit.health.damage == 10 && unit.operations.queue.empty() && unit.HasProcessedTurn() &&
+          !a.operations.unit.CanMove() && !f.gameplay.calls,
+          "protection clears pending order, promotes first tied choice, heals and exhausts before retreat");
     definitions.game.map_instance = previousMap;
     Globals::ms_pkParameters = previousParams;
     Globals::ms_pkCurrentGame = previousGame;
@@ -2067,6 +2254,8 @@ int main() {
     moveUnitNode();
     operationMoveNode();
     protectUnitNode();
+    operationProtectUnits(false);
+    operationProtectUnits(true);
     decodeUnits();
     homelandMoves();
     explorerMoves(definitions);

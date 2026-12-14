@@ -3848,6 +3848,12 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.DamagePercentage.Release();
         break;
     }
+    case NT_OPERATION_PROTECT: {
+        auto& data = get<OperationProtectUnitsData>();
+        data.ProtectPercent.Release();
+        data.ProtectOutsideRange.Release();
+        break;
+    }
     case NT_OPERATION_MOVE_ATTACK: {
         auto& data = get<OperationAttackUnitsData>();
         data.NearbyUnits.Release();

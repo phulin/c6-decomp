@@ -7,6 +7,7 @@
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
+#include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
@@ -2109,6 +2110,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_MAKE_FORMATION).execute = MakeFormationNode::Execute;
     slot(NT_PROTECT_UNIT).leaf = ProtectUnitNode::Update;
     slot(NT_PROTECT_UNIT).execute = ProtectUnitNode::Execute;
+    slot(NT_OPERATION_PROTECT).leaf = OperationProtectUnits::Update;
+    slot(NT_OPERATION_PROTECT).execute = OperationProtectUnits::Execute;
     slot(NT_OPERATION_MOVE).leaf = OperationMoveNode::Update;
     slot(NT_OPERATION_MOVE_ATTACK).leaf = OperationAttackUnits::Update;
     slot(NT_OPERATION_CITY_ATTACK).leaf = OperationAttackCityNode::Update;
