@@ -8,7 +8,13 @@
 #include "GameCore/AI/MoveList.hpp"
 #include "GameCore/AI/TacticalAiControlCallbacks.hpp"
 #include "GameCore/AI/TacticalUnit.hpp"
+#include <memory>
 #include <vector>
+
+namespace Simulation {
+template<class Receiver> struct UnitAiTurns;
+namespace Initialization { struct PlayerStorage; }
+}
 
 namespace GameCore::AI {
 
@@ -16,6 +22,8 @@ class Tactical {
 public:
     using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
     void bindTurn(Player::Instance& player, const IdList& units);
+    const MoveList& priorities() const { return m_prioritizedMoves.m_value; }
+    const IdList& remainingUnits() const { return m_CurrentTurnUnits; }
     const IdList& usedUnits() const { return m_usedUnits; }
 private:
     // XP2 declaration 0x2195480
@@ -25,34 +33,24 @@ private:
 public:
     Tactical();
     ~Tactical();
-    // XP2 declaration 0x2195b70
     bool Initialize(GameCore::Player::Instance * pPlayer);
 private:
-    // XP2 declaration 0x2195e90
     void InitArchive();
 public:
-    // XP2 declaration 0x2195f40
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x2195f60
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
-    // XP2 declaration 0x2195f90
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
 private:
-    // XP2 declaration 0x2196060
     void OnTurnDeactivate(GameCore::AI::Control::ControlPriority);
 public:
     // XP2 declaration 0x2196310
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x2196370
     bool IsInitialized() const;
-    // XP2 declaration 0x2196380
     void Uninitialize();
 private:
-    // XP2 declaration 0x2196470
     void EstablishPriorities();
     // XP2 declaration 0x2196490
     void RecruitUnits();
-    // XP2 declaration 0x2196510
     void AssignMoves();
     // XP2 declaration 0x2196920
     void PlotBarbarianCampMoves();
@@ -76,9 +74,7 @@ private:
     void PlotPillageMoves(GameCore::AI::AiTargetType targetType);
     // XP2 declaration 0x2198100
     void PlotPlunderTrader();
-    // XP2 declaration 0x21982e0
     void PlotPromotionMoves();
-    // XP2 declaration 0x21984a0
     void PlotMoveToSafety();
     // XP2 declaration 0x21987b0
     void PlotWanderMoves();
@@ -133,16 +129,13 @@ private:
     void ExecuteLeaderFormationMoves();
     // XP2 declaration 0x219fcb0
     void ExecuteMakeFormationMoves();
-    // XP2 declaration 0x219fe60
     void ExecuteMovesToSafety();
     // XP2 declaration 0x219fff0
     void ExecutePillage(const GameCore::AI::AiTarget & target);
     // XP2 declaration 0x21a0300
     void ExecutePlunder(const GameCore::AI::AiTarget & target);
-    // XP2 declaration 0x21a0590
     void ExecutePromotions();
     void RemoveUnitFromTurnList(GameCore::IDType unit);
-    // XP2 declaration 0x21a09f0
     void ExecuteMoveToPlot(GameCore::IDType id, GameCore::PlotCoord kLocation, bool bSaveMoves);
     // XP2 declaration 0x21a0b40
     GameCore::PlotCoord FindNearbyTarget(GameCore::Unit::Instance * pUnit, int iRange, GameCore::AI::AiTargetType eType);
@@ -155,6 +148,8 @@ private:
     ::FAutoVariable<unsigned int, GameCore::AI::Tactical> m_controlId;  // 0xe8
     GameCore::AI::TacticalAiControlCallbacks m_callbacks{this};  // 0x100
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical> m_controlPriority;  // 0x110
+    std::weak_ptr<Simulation::Initialization::PlayerStorage> players_;
+    std::unique_ptr<Simulation::UnitAiTurns<Tactical>> turns_;
     GameCore::Message::Handle m_turnActivateSignal;  // 0x128
     GameCore::Message::Handle m_turnSignal;  // 0x138
     GameCore::Message::Handle m_turnEndSignal;  // 0x148

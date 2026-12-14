@@ -2,18 +2,8 @@
 
 // XP2 test 0x2195480 Tactical::Write
 // XP2 test 0x2195510 Tactical::Read
-// XP2 test 0x2195b70 Tactical::Initialize
-// XP2 test 0x2195e90 Tactical::InitArchive
-// XP2 test 0x2195f40 Tactical::DoTurnActivate
-// XP2 test 0x2195f60 Tactical::DoTurn
-// XP2 test 0x2195f90 Tactical::DoTurnEnd
-// XP2 test 0x2196060 Tactical::OnTurnDeactivate
 // XP2 test 0x2196310 Tactical::AddPlayerAgenda
-// XP2 test 0x2196370 Tactical::IsInitialized
-// XP2 test 0x2196380 Tactical::Uninitialize
-// XP2 test 0x2196470 Tactical::EstablishPriorities
 // XP2 test 0x2196490 Tactical::RecruitUnits
-// XP2 test 0x2196510 Tactical::AssignMoves
 // XP2 test 0x2196920 Tactical::PlotBarbarianCampMoves
 // XP2 test 0x2196b40 Tactical::PlotCivilianAttackMoves
 // XP2 test 0x2196d80 Tactical::PlotAttackUnitMoves
@@ -25,8 +15,6 @@
 // XP2 test 0x2197c00 Tactical::PlotMakeFormationMoves
 // XP2 test 0x2197f40 Tactical::PlotPillageMoves
 // XP2 test 0x2198100 Tactical::PlotPlunderTrader
-// XP2 test 0x21982e0 Tactical::PlotPromotionMoves
-// XP2 test 0x21984a0 Tactical::PlotMoveToSafety
 // XP2 test 0x21987b0 Tactical::PlotWanderMoves
 // XP2 test 0x2198bd0 Tactical::PlotWanderNearCampMoves
 // XP2 test 0x21991a0 Tactical::PlotWanderNearCityMoves
@@ -51,10 +39,7 @@
 // XP2 test 0x219f750 Tactical::ExecuteHealMoves
 // XP2 test 0x219fa50 Tactical::ExecuteLeaderFormationMoves
 // XP2 test 0x219fcb0 Tactical::ExecuteMakeFormationMoves
-// XP2 test 0x219fe60 Tactical::ExecuteMovesToSafety
 // XP2 test 0x219fff0 Tactical::ExecutePillage
 // XP2 test 0x21a0300 Tactical::ExecutePlunder
-// XP2 test 0x21a0590 Tactical::ExecutePromotions
-// XP2 test 0x21a09f0 Tactical::ExecuteMoveToPlot
 // XP2 test 0x21a0b40 Tactical::FindNearbyTarget
 // XP2 test 0x21a1020 Tactical::EstimateDamageToTarget

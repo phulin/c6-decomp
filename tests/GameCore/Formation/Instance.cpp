@@ -2227,6 +2227,242 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     f.game.map_instance = nullptr;
 }
 
+// Stock entries from Base tactics.xml and XP2 expansion1_leaders.xml.
+// Collection indexes intentionally differ from AllowedMoves.Value.
+void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& global) {
+    namespace AI = GameCore::AI;
+    using namespace GameCore::Definition;
+    using Priority = AI::Control::ControlPriority;
+    check(!sqlite3_exec(db, R"(
+        CREATE TABLE Leaders(LeaderType, InheritFrom);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE Difficulties(DifficultyType);
+        CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
+        CREATE TABLE AiFavoredItems(ListType, Item, Favored DEFAULT 1, Value DEFAULT 0, StringVal, TooltipString);
+        CREATE TABLE AllowedMoves(AllowedMoveType, Value, IsHomeland, IsTactical);
+        CREATE TABLE AgendaTraits(AgendaType, TraitType);
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_DEFAULT',NULL), ('LEADER_BARBARIAN',NULL),
+            ('LEADER_FREE_CITIES',NULL);
+        INSERT INTO LeaderTraits VALUES ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT'),
+            ('LEADER_BARBARIAN','TRAIT_LEADER_BARBARIAN'), ('LEADER_FREE_CITIES','TRAIT_LEADER_FREE_CITIES');
+        INSERT INTO AiLists VALUES ('Minor Civ Tactical','MINOR_CIV_DEFAULT_TRAIT','Tactics',NULL,NULL,NULL),
+            ('Default Barbarian','TRAIT_LEADER_BARBARIAN','Tactics',NULL,NULL,NULL),
+            ('FreeCitiesTactics','TRAIT_LEADER_FREE_CITIES','Tactics',NULL,NULL,NULL);
+        INSERT INTO AllowedMoves VALUES
+            ('Move to Safety',1,1,1),
+            ('Attack High Priority',4,0,1),
+            ('Attack Medium Priority',5,0,1),
+            ('Attack Low Priority',6,0,1),
+            ('Attack Civilians',7,1,1),
+            ('Defend Camps',8,0,1),
+            ('Heal',10,0,1),
+            ('Chase Target',11,0,1),
+            ('Pillage Improvement',13,0,1),
+            ('Pillage District',14,0,1),
+            ('Promotion',17,1,1),
+            ('Wander Near Camp',19,0,1),
+            ('Wander Near City',21,0,1),
+            ('Coastal Raid',22,0,1),
+            ('Plunder Trader',23,1,1),
+            ('Make Military Formation',26,1,0),
+            ('Barbarian Rampage',32,0,1),
+            ('Support Formation',34,0,1);
+        INSERT INTO AiFavoredItems(ListType,Item) VALUES
+            ('Minor Civ Tactical','Support Formation'),
+            ('Minor Civ Tactical','Attack High Priority'),
+            ('Minor Civ Tactical','Move to Safety'),
+            ('Minor Civ Tactical','Attack Medium Priority'),
+            ('Minor Civ Tactical','Attack Civilians'),
+            ('Minor Civ Tactical','Promotion'),
+            ('Minor Civ Tactical','Make Military Formation'),
+            ('Minor Civ Tactical','Attack Low Priority'),
+            ('Minor Civ Tactical','Heal'),
+            ('Minor Civ Tactical','Chase Target'),
+            ('Minor Civ Tactical','Wander Near City'),
+            ('Default Barbarian','Barbarian Rampage'),
+            ('Default Barbarian','Attack High Priority'),
+            ('Default Barbarian','Defend Camps'),
+            ('Default Barbarian','Attack Civilians'),
+            ('Default Barbarian','Plunder Trader'),
+            ('Default Barbarian','Coastal Raid'),
+            ('Default Barbarian','Pillage District'),
+            ('Default Barbarian','Pillage Improvement'),
+            ('Default Barbarian','Attack Medium Priority'),
+            ('Default Barbarian','Move to Safety'),
+            ('Default Barbarian','Attack Low Priority'),
+            ('Default Barbarian','Chase Target'),
+            ('Default Barbarian','Wander Near Camp'),
+            ('FreeCitiesTactics','Attack High Priority'),
+            ('FreeCitiesTactics','Attack Medium Priority'),
+            ('FreeCitiesTactics','Move to Safety'),
+            ('FreeCitiesTactics','Attack Low Priority'),
+            ('FreeCitiesTactics','Wander Near Camp');
+    )", nullptr, nullptr, nullptr), "NPC tactical registrations");
+    auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
+    auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
+    for (auto name : {"LEADER_MINOR_CIV_DEFAULT", "LEADER_BARBARIAN", "LEADER_FREE_CITIES"}) {
+        auto row = std::make_unique<Leader>();
+        row->SetCollectionIndex(leaders.GetCount());
+        row->SetIsIsBarbarianLeader(leaders.GetCount() == 1);
+        row->SetLeaderType(name);
+        leaders.push_back(std::move(row));
+    }
+    auto statement = std::unique_ptr<Database::IDatabaseQuery1>(
+        GameCore::Context::Globals::GetGameplayDatabase()->Query("SELECT rowid,* FROM AllowedMoves ORDER BY rowid", -1));
+    check(bool(statement), "query configured moves");
+    while (statement->Step()) {
+        auto row = std::make_unique<AllowedMove>();
+        row->SetCollectionIndex(moves.GetCount());
+        row->SetDatabaseRowId(statement->GetInt(0));
+        row->SetAllowedMoveType(statement->GetText(1));
+        row->SetValue(statement->GetInt(2));
+        row->SetIsIsHomeland(statement->GetBool(3));
+        row->SetIsIsTactical(statement->GetBool(4));
+        moves.push_back(std::move(row));
+    }
+    global.Initialize();
+    auto& player = f.game.players[0];
+    auto& control = player.GetAiControlManager();
+    control.owner = &player;
+    control.players = f.game.player_view.storage;
+    control.initialized = true;
+    f.game.allocation = {0};
+    player.ever_alive = true;
+    auto& slot = f.config.slots[0];
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    control.findUnit(id)->SetAIType(4);
+    const auto activations = control.listeners.size();
+    const auto updates = control.update.size();
+    const auto finishes = control.finish.size();
+    const auto controllers = control.controllers.size();
+    AI::Tactical tactical;
+    const auto configure = [&](int leader, Hash level, std::vector<int> expected) {
+        slot.level = level;
+        slot.leader = leaders.At(leader)->GetTypeHash();
+        check(tactical.Initialize(&player) && tactical.Initialize(&player) && tactical.IsInitialized() &&
+              &player.GetTacticalAI() == &tactical && control.controllers.size() == controllers + 1 &&
+              control.controllers.back().run_priority == Priority{1} && control.listeners.size() == activations + 1 &&
+              control.update.size() == updates + 1 && control.finish.size() == finishes + 1 &&
+              !player.GetSignals().turn_deactivate.Empty(),
+              "one tactical controller and four subscriptions");
+        std::vector<int> actual;
+        for (const auto& move : tactical.priorities())
+            if (move.GetType() != AI::MoveType{-1}) actual.push_back(int(move.GetType()));
+        check(actual == expected, "SQL tactical order uses favored row IDs and definition indexes");
+    };
+    configure(0, Religion::minor_level, {17, 1, 0, 2, 4, 10, 15, 3, 6, 7, 12});
+    auto& xp = f.xp(unit);
+    xp.Reset();
+    xp.can_promote = true;
+    unit.health.damage = 60;
+    player.roster->manager.SetProcessedTurn(id, false);
+    a.operations.unit.remaining_q8 = 0;
+    unit.operations.queue.emplace_back(a.operations.context.skip_id, 0, ops::awake, -1);
+    slot.status = 3;
+    check(tactical.DoTurn(Priority{1}) && !unit.HasProcessedTurn(), "human orders remain external");
+    slot.status = 1;
+    slot.level = Initialization::major;
+    check(tactical.DoTurn(Priority{1}) && !unit.HasProcessedTurn(), "major orders remain external");
+    slot.level = Religion::minor_level;
+    check(tactical.DoTurn(Priority{2}) && !unit.HasProcessedTurn(), "tactical priority mismatch");
+    int polls = 0;
+    control.update.emplace_back([&](int priority) {
+        if (priority != 1) return true;
+        ++polls;
+        check(unit.HasProcessedTurn() && unit.GetAiController() == control.controllers.back().GetID(),
+              "controller retained across retry until all listeners complete");
+        return polls > 1;
+    });
+    control.DoTurnActivate(true, f.gameplay);
+    check(!unit.HasProcessedTurn() && !unit.operations.queue.empty(), "activation establishes priorities without orders");
+    control.DoTurn(true, f.gameplay);
+    check(polls == 2 && control.IsDoneTurn() && unit.operations.queue.empty() && xp.can_promote &&
+          unit.promotions.empty() && tactical.remainingUnits().empty() && unit.GetAiController() == UINT32_MAX &&
+          control.findUnit(id)->controller == UINT32_MAX, "rejected tactical promotion still consumes the assignment");
+    control.update.pop_back();
+    player.roster->manager.SetProcessedTurn(id, false);
+    a.operations.unit.remaining_q8 = 256;
+    control.DoTurnActivate(false, f.gameplay);
+    control.DoTurnDeactivate(true);
+    check(xp.HasPromotion(0) && !xp.HasPromotion(1) && unit.health.damage == 10 && unit.HasProcessedTurn() &&
+          !a.operations.unit.CanMove() && tactical.remainingUnits().empty() && unit.GetAiController() == UINT32_MAX &&
+          !f.gameplay.calls, "deactivation drains pending tactical priorities and promotes the first tied unit");
+    tactical.Uninitialize();
+
+    auto& influence = player.GetInfluenceMap();
+    auto& cells = player.influence_map->bindMap(f.map);
+    const auto origin = unit.GetLocation();
+    const auto destination = f.neighbor(1)->location;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, a.operations.formation->formation, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    MovementOrders orders{f, a, rules, influence};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    std::vector<GameCore::Map::Plot::Instance> views;
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    views.reserve(plots.size());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        views.emplace_back(terrain, *f.map.GetPlot(i));
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    GameCore::Game::Fallout::Manager fallout{f.map};
+    fallout.plots.resize(plots.size());
+    player.influence_map->bindMovement(views, fallout);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, *player.external_targets, 1);
+    unit.SetAiPlanner(&planner);
+    planner.AddReachablePosition(destination, origin, 1, Q8{1}, false);
+    configure(1, Initialization::barbarian, {16, 1, 5, 4, 14, 13, 9, 8, 2, 0, 3, 7, 11});
+    cells.at(f.map.GetPlotIndex(origin)) = 100;
+    unit.health.damage = 49;
+    a.operations.unit.remaining_q8 = 512;
+    a.operations.unit.activity = ops::awake;
+    player.roster->manager.SetProcessedTurn(id, false);
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    check(!unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{id} &&
+          unit.GetAiController() == UINT32_MAX, "barbarian with less than half damage stays available");
+    tactical.Uninitialize();
+    configure(2, Initialization::free_cities, {1, 2, 0, 3, 11});
+    unit.health.damage = 50;
+    unit.operations.timer = 1;
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.GetLocation() == origin &&
+          unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x10 &&
+          unit.operations.queue.front().parameters->target == destination && !a.operations.unit.CanMove() &&
+          unit.GetAiController() == UINT32_MAX && !f.gameplay.calls, "Free Cities safety reserves a live reachable tile");
+    a.operations.Clear();
+    unit.SetAiPlanner(nullptr);
+    // A second unit on the same layer triggers the deactivation repair pass.
+    auto other = f.add(0, 3);
+    f.grants.Set(other.unit, origin, 0);
+    f.grants.plot = [destination](const auto&, const auto& tile) {
+        return Initialization::PlacementPlot{.revealed = tile.location == destination};
+    };
+    check(f.grants.occupants.GetUnitCount(origin, 0) == 2, "two same-class units share the origin");
+    control.DoTurnDeactivate(false);
+    check(unit.GetLocation() == destination && other.unit.GetLocation() == origin &&
+          f.grants.occupants.GetUnitCount(origin, 0) == 1 && f.grants.occupants.GetUnitCount(destination, 0) == 1 &&
+          !f.gameplay.calls, "deactivation relocates the first formation before inspecting later units");
+    auto poll = control.update.back();
+    tactical.Uninitialize();
+    check(!tactical.IsInitialized() && !player.tactical_ai && player.GetSignals().turn_deactivate.Empty() &&
+          control.controllers.size() == controllers && control.listeners.size() == activations &&
+          control.update.size() == updates && control.finish.size() == finishes && poll(1), "shutdown disconnects every tactical receiver");
+    global.Uninitialize();
+    moves.clear();
+    leaders.clear();
+}
+
 void promotionMoves(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using GameCore::Context::Globals;
@@ -2457,6 +2693,8 @@ void promotionMoves(Test::DefinitionContext& definitions) {
           unit.health.damage == 10 && unit.operations.queue.empty() && unit.HasProcessedTurn() &&
           !a.operations.unit.CanMove() && !f.gameplay.calls,
           "protection clears pending order, promotes first tied choice, heals and exhausts before retreat");
+    homeland.DoTurnEnd(AI::Control::ControlPriority{0});
+    tacticalTurns(raw, f, a, *global);
     definitions.game.map_instance = previousMap;
     Globals::ms_pkParameters = previousParams;
     Globals::ms_pkCurrentGame = previousGame;

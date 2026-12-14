@@ -1,5 +1,6 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "Simulation/UnitPromotionChoice.hpp"
+#include "Simulation/UnitAiTurns.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
@@ -28,64 +29,6 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
-
-namespace Simulation {
-
-// The simulator stores these three player signals in Control::Manager.
-// Preserve the native handles and remove only this receiver's entries.
-struct HomelandTurns final : GameCore::Message::ISignal {
-    using Manager = GameCore::AI::Control::Manager;
-    using Homeland = GameCore::AI::Homeland;
-    using Priority = GameCore::AI::Control::ControlPriority;
-    std::weak_ptr<Manager> control;
-    std::shared_ptr<Homeland> receiver;
-
-    HomelandTurns(Manager& manager, Homeland& ai)
-        : control(std::shared_ptr<Manager>(manager.signal_lifetime, &manager)),
-          receiver(std::make_shared<int>(), &ai) {}
-
-    struct Slot {
-        std::weak_ptr<Homeland> receiver;
-        std::weak_ptr<Manager> control;
-        std::shared_ptr<Homeland> active() const {
-            return control.expired() ? nullptr : receiver.lock();
-        }
-        void operator()(int priority, bool first, GameCore::Random&) const {
-            if (auto ai = active()) ai->DoTurnActivate(Priority{priority}, first);
-        }
-    };
-    struct Poll : Slot {
-        bool operator()(int priority) const {
-            auto ai = active();
-            return !ai || ai->DoTurn(Priority{priority});
-        }
-    };
-    struct Finish : Slot {
-        void operator()(int priority) const {
-            if (auto ai = active()) ai->DoTurnEnd(Priority{priority});
-        }
-    };
-
-    enum Signal : std::size_t { activation = 1, poll, finish };
-    bool Unsubscribe(GameCore::Message::Handle& handle) override {
-        const auto signal = handle.clear();
-        auto manager = control.lock();
-        if (!manager) return false;
-        auto mine = [this](const Slot* slot) { return slot && slot->receiver.lock() == receiver; };
-        if (signal == activation)
-            return std::erase_if(manager->listeners, [&](const auto& entry) {
-                auto* callback = std::get_if<Manager::Listener>(&entry);
-                return callback && mine(callback->template target<Slot>());
-            }) != 0;
-        if (signal == poll)
-            return std::erase_if(manager->update, [&](const auto& fn) { return mine(fn.template target<Poll>()); }) != 0;
-        if (signal == finish)
-            return std::erase_if(manager->finish, [&](const auto& fn) { return mine(fn.template target<Finish>()); }) != 0;
-        return false;
-    }
-};
-
-} // namespace Simulation
 
 namespace GameCore::AI {
 
@@ -664,7 +607,7 @@ bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
         m_prioritizedMoves.m_value.Update();
     }
     auto& control = m_pPlayer->GetAiControlManager();
-    using Turns = Simulation::HomelandTurns;
+    using Turns = Simulation::UnitAiTurns<Homeland>;
     turns_ = std::make_unique<Turns>(control, *this);
     if (auto* controller = control.CreateController(&m_callbacks)) {
         controller->SetRunPriority(Control::ControlPriority{0});

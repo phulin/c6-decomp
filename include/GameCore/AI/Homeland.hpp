@@ -14,7 +14,7 @@
 #include <vector>
 
 namespace Simulation {
-struct HomelandTurns;
+template<class Receiver> struct UnitAiTurns;
 // The host may run several independent catalogs. Keep each set of resolved indices by value.
 struct HomelandMoves {
     using MoveType = GameCore::AI::MoveType;
@@ -121,7 +121,7 @@ private:
     GameCore::AI::HomelandAiControlCallbacks m_callbacks{this};  // 0xc0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_priority;  // 0xd0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_additionalPriority;  // 0xe8
-    std::unique_ptr<Simulation::HomelandTurns> turns_;
+    std::unique_ptr<Simulation::UnitAiTurns<Homeland>> turns_;
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x100
     GameCore::Message::Handle m_turnSignal;  // 0x110
     GameCore::Message::Handle m_turnEndSignal;  // 0x120
