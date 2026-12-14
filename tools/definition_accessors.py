@@ -1,13 +1,14 @@
 """Verify typed XP2 definition accessors against the complete native functions."""
-from collections import Counter, defaultdict
 import json
+import subprocess
+import tempfile
 from pathlib import Path
 import re
 
 from accessors import Access, decode, read
-from inline_assembly import Listings
-from inventory import MODULE, ROOT, digest, require
-from xp2 import evidence
+from inventory import ROOT, digest, require
+from row_lifetimes import TYPES
+from special_members import Native
 
 NS = "GameCore::Definition::"
 RECORDS = ROOT / "docs/functions/definition_accessors.tsv"
@@ -78,15 +79,10 @@ def matches(field, body, raw, setter):
     return False
 
 
-def verify(folder, selected):
-    listings = Listings(folder)
-    image = folder.parents[2] / "c6-assets-linux/libGameCore_XP2.so"
-    require(digest(image) == MODULE, "wrong Linux XP2 image")
-    symbols = defaultdict(list)
-    for row in read(folder.parent / "graph/symbols.tsv"):
-        if row["rva"] in selected:
-            symbols[row["rva"]].append(row)
-    with image.open("rb") as binary, (folder / "types.jsonl").open() as types:
+def verify(native, selected):
+    path = native.folder / "types.jsonl"
+    require(digest(path) == TYPES, "wrong XP2 DWARF")
+    with native.image.open("rb") as binary, path.open() as types:
         for line in types:
             if NS not in line:
                 continue
@@ -111,16 +107,12 @@ def verify(folder, selected):
                         if not m["const"] or m["params"] or not m["name"].startswith(("Get", "Is")):
                             continue
                         kind = m["type"]
-                    if len(symbols[rva]) != 1:
-                        continue
-                    symbol, = symbols[rva]
-                    if not symbol["symbol"].startswith(name + "::" + m["name"] + "("):
-                        continue
-                    start, length = listings.index[rva]
-                    listing = listings.data[start:start + length].decode()
-                    body = "; ".join(" ".join(row.split(": ", 1)[1].split()) for row in listing.splitlines())
+                    require(len(native.raw[rva]) == 1, f"{rva}: ambiguous ELF method")
+                    symbol, size = native.raw[rva][0]
+                    require(symbol == m["linkage"], f"{rva}: ELF and DWARF disagree")
+                    body = "; ".join(native.body(rva))
                     binary.seek(addr)
-                    raw = binary.read(int(symbol["size"]))
+                    raw = binary.read(size)
                     eligible = []
                     for field in fields:
                         expected = field["type"]
@@ -134,11 +126,103 @@ def verify(folder, selected):
                         yield rva, name[len(NS):], m, eligible[0]
 
 
-if __name__ == "__main__":
+def caller(rva, owner, method, field):
+    # Compile calls using the exact signedness and reference qualifiers.
+    kind = field["type"].replace("GameCore::Optional", "std::optional")
+    kind = {"int32": "std::int32_t", "uint32": "std::uint32_t"}.get(kind, kind)
+    operation = method["name"]
+    row = NS + owner
+    if method["const"]:
+        result = "const " + kind + "&" if kind.endswith("ReferenceCollection") else kind
+        return (f"static_assert(std::is_same_v<decltype(&{row}::{operation}), {result} ({row}::*)() const>);\n"
+                f'extern "C" {result} check_{rva}(const {row}* row) {{ return row->{operation}(); }}')
+    param = kind
+    if kind.endswith("ReferenceCollection"):
+        param += "&&"
+    if kind.startswith("std::optional"):
+        param = f"const {kind}&"
+    return (f"static_assert(std::is_same_v<decltype(&{row}::{operation}), void ({row}::*)({param})>);\n"
+            f'extern "C" void check_{rva}({row}* row, {param} input) '
+            f'{{ row->{operation}(std::forward<decltype(input)>(input)); }}')
+
+
+def compile_calls(entries):
+    modules = {row["rva"]: row["module"] for row in read(ROOT / "docs/scaffold_inventory.tsv")}
+    headers = sorted({modules[rva] for rva, *_ in entries})
+    lines = [f'#include "{path}.hpp"' for path in headers]
+    lines.extend(caller(*entry) for entry in entries)
+    with tempfile.TemporaryDirectory(dir=ROOT / "target") as tmp:
+        source = Path(tmp) / "accessors.cpp"
+        source.write_text("\n".join(lines))
+        obj = source.with_suffix(".o")
+        layout = subprocess.check_output(
+            ["clang++-18", "-std=c++20", "-O2", "-I", ROOT / "include", "-Wno-return-type-c-linkage",
+             "-Xclang", "-fdump-record-layouts", "-c", source, "-o", obj], text=True)
+        asm = subprocess.check_output(["objdump", "-dr", "-Mintel", "--no-show-raw-insn", obj], text=True)
+    offsets = {}
+    for block in layout.split("*** Dumping AST Record Layout"):
+        owner = re.match(r"\s*0 \| class GameCore::Definition::(\w+)\n", block)
+        if owner:
+            for offset, member in re.findall(r"^ +(\d+) \|   \S.* (m_\w+)$", block, re.M):
+                offsets[owner[1], member] = int(offset)
+    bodies = {}
+    for rva, block in re.findall(r"<check_(0x\w+)>:\n([^\n]+(?:\n[^\n]+)*)", asm):
+        instructions = []
+        for line in block.splitlines():
+            if "nop" in line:
+                continue
+            _, op = line.split(":", 1)
+            instructions.append(" ".join(op.split()))
+        end = re.search(r"^ +([0-9a-f]+):\s+ret$", block, re.M)
+        require(end, rva)
+        bodies[rva] = re.sub(rf" {end[1]} <check_{rva}\+0x[0-9a-f]+>", " end", "; ".join(instructions))
+    return offsets, bodies
+
+
+def compiled_body(kind, getter, offset):
+    mem = f"[rdi+{offset:#x}]"
+    if kind in ("int32", "uint32"):
+        return f"mov eax,DWORD PTR {mem}; ret" if getter else f"mov DWORD PTR {mem},esi; ret"
+    if kind == "float":
+        return f"movss xmm0,DWORD PTR {mem}; ret" if getter else f"movss DWORD PTR {mem},xmm0; ret"
+    if kind == "bool":
+        return f"movzx eax,BYTE PTR {mem}; ret" if getter else f"mov BYTE PTR {mem},sil; ret"
+    if kind.endswith("*"):
+        return f"mov rax,QWORD PTR {mem}; ret" if getter else f"mov QWORD PTR {mem},rsi; ret"
+    if kind.startswith("GameCore::Optional"):
+        if kind == "GameCore::Optional<bool>":
+            return (f"movzx eax,WORD PTR {mem}; ret" if getter else
+                    f"movzx eax,WORD PTR [rsi]; mov WORD PTR {mem},ax; ret")
+        return (f"mov rax,QWORD PTR {mem}; ret" if getter else
+                f"mov rax,QWORD PTR [rsi]; mov QWORD PTR {mem},rax; ret")
+    require(kind.endswith("ReferenceCollection"), kind)
+    if getter:
+        return f"lea rax,{mem}; ret"
+    # libstdc++ steals the three pointers, empties the source and releases
+    # the old allocation. The conditional tail call relocates to delete.
+    return (f"lea rax,{mem}; cmp rax,rsi; je end; mov rax,rdi; mov rdi,QWORD PTR {mem}; "
+            f"movups xmm0,XMMWORD PTR [rsi]; movups XMMWORD PTR [rax+{offset:#x}],xmm0; "
+            f"mov rcx,QWORD PTR [rsi+0x10]; mov QWORD PTR [rax+{offset+16:#x}],rcx; "
+            "xorps xmm0,xmm0; movups XMMWORD PTR [rsi],xmm0; mov QWORD PTR [rsi+0x10],0x0; "
+            "test rdi,rdi; jne end; R_X86_64_PLT32 _ZdlPv-0x4; ret")
+
+
+def review():
     records = {row["rva"]: row for row in read(RECORDS)}
-    for rva, owner, method, field in verify(evidence(), records.copy()):
+    entries = list(verify(Native(), records))
+    require(len(entries) == len(records) == 2134, "incomplete accessor coverage")
+    offsets, bodies = compile_calls(entries)
+    for rva, owner, method, field in entries:
         row = records.pop(rva)
         require(row["implementation"] == NS + owner + "::" + method["name"], rva)
-        require(field["name"] in row["limits"].split(), rva)
+        require(row["limits"].startswith(f'{field["name"]} at XP2 {field["offset"]:#x}'), rva)
+        offset = offsets[owner, field["name"]]
+        actual = bodies[rva]
+        expected = compiled_body(field["type"], method["const"], offset)
+        require(actual == expected, f"{rva}: {actual} != {expected}")
     require(not records, f"unverified accessors {list(records)}")
-    print(f"{sum(1 for row in read(RECORDS))} definition accessors verified")
+    print(f"{len(entries)} native and compiled definition accessors verified")
+
+
+if __name__ == "__main__":
+    review()

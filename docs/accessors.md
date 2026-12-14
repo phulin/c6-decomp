@@ -66,3 +66,30 @@ pairs. For example, the Congress completed turn getter and setter resolve
 to the same signed field at offset 724 even though the member name differs
 from the methods. The demonstration rejects ChangeWantsCongressToMeet
 (0x2a67120) and lists three direct calls for manual review.
+
+## Definition row methods
+
+Run `python3 tools/definition_accessors.py` with the pinned image, class
+and graph evidence, GNU objdump and Clang 18. This checks the
+[2,134 methods](functions/definition_accessors.tsv) on 299 definition rows
+independently of the prototype selection. The 1,663 setters and 471 getters
+include signed and unsigned values, packed flags, floats, optional scalars,
+borrowed definition pointers and collections of borrowed pointers.
+
+Each method needs a unique ELF symbol matching its DWARF linkage, a complete
+instruction match and one direct member of the right type. Flag checks
+translate DWARF's high-end bit numbering and check the shift, mask and
+read-modify-write width. Optional and collection routines must call the
+corresponding typed copy or move operation, or return the collection by
+reference. The checker also compiles each C++ call with a signature assertion
+and compares the emitted instructions to Clang's record layout for that
+named member. Linux XP2 offsets are evidence only. The C++ rows retain
+logical bool fields, standard optionals and vector storage, so instruction
+bytes, absolute offsets and object representations can differ.
+
+The `definition_accessors` C++ check exercises 1,877 addresses with boundary
+values, absent and present optionals, replacement and null pointers, and
+collection identity and move checks. The other 257 had no public way to
+initialize or observe the private field in isolation at recovery time.
+Their records identify the compiled checks. These checks use offline
+evidence and do not run the original engine.

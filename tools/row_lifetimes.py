@@ -176,7 +176,7 @@ def verify(native):
                 deleting)
         module = modules[ctor]
         header = (ROOT / f"include/{module}.hpp").read_text()
-        require(re.findall(r"\b(m_\w+);", header) == [m["name"] for m in fields], owner)
+        require(re.findall(r"\b(m_\w+);", header.split("private:")[-1]) == [m["name"] for m in fields], owner)
         require(all(declaration(m) in header for m in fields), f"{owner}: changed field lifetime")
         source = (ROOT / f"src/{module}.cpp").read_text()
         require(f"// Linux XP2 RVA {ctor}\n{name}::{name}() = default;" in source and
