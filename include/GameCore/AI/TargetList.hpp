@@ -20,10 +20,23 @@ public:
     AutoVariableString toString() const;
     TargetList();
     virtual ~TargetList();
-    // XP2 declaration 0x21a8ce0
     TargetList(GameCore::AI::TargetList && rhs);
-    // XP2 declaration 0x21a8d30
     GameCore::AI::TargetList & operator=(GameCore::AI::TargetList && rhs);
+    // Linux XP2 RVA 0x26f1cb0
+    // Linux XP2 RVA 0x26f1d60
+    // Linux XP2 RVA 0x26f1e20
+    // Linux XP2 RVA 0x26f1ee0
+    // Linux XP2 RVA 0x26f1fc0
+    // Linux XP2 RVA 0x26f5430
+    template<class Predicate>
+    TargetList Filter(Predicate accept) const {
+        TargetList result;
+        result.reserve(size());
+        for (auto candidate : *this)
+            if (accept(candidate)) result.push_back(candidate);
+        return result;
+    }
+
     void reserve(unsigned int elements);
     void clear();
     void push_back(GameCore::AI::AiTarget & target);

@@ -1,5 +1,7 @@
 #include "GameCore/AI/TargetList.hpp"
 
+#include <utility>
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20def50
@@ -58,49 +60,15 @@ TargetList::TargetList() = default;
 // Linux XP2 RVA 0x21a8ca0
 TargetList::~TargetList() = default;
 
-// XP2 pending 0x21a8ce0
-TargetList::TargetList(GameCore::AI::TargetList && rhs) {
-    /* XP2 assembly
-    0x21a8ce0: push   r15
-    0x21a8ce2: push   r14
-    0x21a8ce4: push   rbx
-    0x21a8ce5: mov    r15,rsi
-    0x21a8ce8: mov    rbx,rdi
-    0x21a8ceb: mov    rax,QWORD PTR [rip+0x1971aae]        # 3b1a7a0 <vtable for GameCore::AI::TargetList+0xf9510>
-    0x21a8cf2: add    rax,0x10
-    0x21a8cf6: mov    QWORD PTR [rbx],rax
-    0x21a8cf9: lea    r14,[rbx+0x8]
-    0x21a8cfd: mov    rdi,r14
-    0x21a8d00: call   1edc4f0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21a8d05: mov    rdi,rbx
-    0x21a8d08: mov    rsi,r15
-    0x21a8d0b: call   1f2bb00 <GameCore::AI::TargetList::operator=(GameCore::AI::TargetList&&)@plt>
-    0x21a8d10: pop    rbx
-    0x21a8d11: pop    r14
-    0x21a8d13: pop    r15
-    0x21a8d15: ret
-    0x21a8d16: mov    rbx,rax
-    0x21a8d19: mov    rdi,r14
-    0x21a8d1c: call   1ec7130 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21a8d21: mov    rdi,rbx
-    0x21a8d24: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21a8ce0);
+// Linux XP2 RVA 0x21a8ce0
+TargetList::TargetList(TargetList&& rhs) {
+    *this = std::move(rhs);
 }
 
-// XP2 pending 0x21a8d30
-GameCore::AI::TargetList & TargetList::operator=(GameCore::AI::TargetList && rhs) {
-    /* XP2 assembly
-    0x21a8d30: push   rbx
-    0x21a8d31: mov    rbx,rdi
-    0x21a8d34: add    rsi,0x8
-    0x21a8d38: lea    rdi,[rbx+0x8]
-    0x21a8d3c: call   1f066d0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x21a8d41: mov    rax,rbx
-    0x21a8d44: pop    rbx
-    0x21a8d45: ret
-    */
-    xp2::unimplemented(0x21a8d30);
+// Linux XP2 RVA 0x21a8d30
+TargetList& TargetList::operator=(TargetList&& rhs) {
+    if (this != &rhs) m_targets = std::move(rhs.m_targets);
+    return *this;
 }
 
 // Linux XP2 RVA 0x21ac5f0

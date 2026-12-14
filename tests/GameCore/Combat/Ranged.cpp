@@ -1056,7 +1056,32 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr) {
     for (auto* actor : {&a, &b, &c}) actor->unit.SetAiPlanner(nullptr);
 }
 
-void operation_units(bool nearby) {
+void attack_targets() {
+    GameCore::AI::TargetList source;
+    GameCore::AI::AiTarget target;
+    for (int n : {3, 1, 2, 3}) {
+        target.TargetPriority = n;
+        source.push_back(target);
+    }
+    auto filtered = source.Filter([](auto& t) {
+        t.TargetRange = 7;
+        return t.TargetPriority >= 2;
+    });
+    auto* first = filtered.begin();
+    GameCore::AI::TargetList moved(std::move(filtered));
+    check(!filtered.size() && moved.begin() == first && moved.size() == 3 && first[0].TargetPriority == 3 &&
+          first[1].TargetPriority == 2 && first[2].TargetPriority == 3 && first->TargetRange == 7 &&
+          source.begin()->TargetRange != 7, "filter tests copies, preserving order and duplicates");
+    auto& assigned = (source = std::move(moved));
+    check(&assigned == &source && !moved.size() && source.begin() == first && source.size() == 3,
+          "target assignment transfers storage and replaces the old entries");
+    source = std::move(assigned);
+    check(source.begin() == first && source.size() == 3, "target self move leaves storage intact");
+}
+
+enum class AttackMode { nearby, nearTarget, march, unrestricted };
+
+void operation_units(AttackMode mode) {
     namespace AI = GameCore::AI;
     namespace BT = AI::BehaviorTree;
     using enum BT::ACTION_STATE;
@@ -1118,6 +1143,7 @@ void operation_units(bool nearby) {
     op.m_target.TargetType = AI::AiTargetType{0};
     op.m_target.Enemy = GameCore::PlayerTypes{-1};
     op.m_target.Location = from;
+    op.m_teams.emplace_back();
     auto& team = op.m_teams.emplace_back();
     team.m_teamMembers = {UINT32_MAX, archer ^ 0x10000u};
     team.m_opPositions[1] = to;
@@ -1127,6 +1153,12 @@ void operation_units(bool nearby) {
     auto* flags = manager.EditBlackboard().GetList<bool>(boolean);
     state.AlwaysRunning.Initialize(flags, int(boolean), flags->emplace(true));
     check(update() == BT_RUNNING, "running without enemies");
+    flags->at(state.AlwaysRunning.Index()) = false;
+    op.m_teams.front().m_hasEnemiesNear = true;
+    check(update() == BT_FAILURE && state.EnemiesNear, "quiet last team does not erase an earlier enemy");
+    op.m_teams.front().m_hasEnemiesNear = false;
+    check(update() == BT_SUCCESS && !state.EnemiesNear, "explicit false and a fresh scan of both teams");
+    flags->at(state.AlwaysRunning.Index()) = true;
     team.m_hasEnemiesNear = true;
     check(update() == BT_FAILURE && state.EnemiesNear, "enemy requires a controlled unit");
     NpcUnit controlled{.controller = tree.GetControlId(), .record = &f.a.unit};
@@ -1181,6 +1213,9 @@ void operation_units(bool nearby) {
     team.m_hasEnemiesNear = false;
     execute();
     team.m_newTeamMembers = {archer};
+    f.a.unit.operations.delayed_death = true;
+    execute();
+    f.a.unit.operations.delayed_death = false;
     f.a.group.formation.members.push_back(9);
     execute();
     f.a.group.formation.members.pop_back();
@@ -1188,6 +1223,11 @@ void operation_units(bool nearby) {
     execute();
     f.a.move.bombard_combat = 0;
     auto& target = *list.begin();
+    target.TargetType = AI::AiTargetType{0};
+    execute();
+    target.TargetType = AI::AiTargetType{6};
+    execute();
+    target.TargetType = victim.TargetType;
     target.Location = {from.x + 3, from.y};
     execute();
     target.Location = to;
@@ -1204,23 +1244,58 @@ void operation_units(bool nearby) {
     execute();
     check(tactical.usedUnits().empty() && f.a.move.CanMove() && !f.d.unit.health.damage &&
           f.gameplay.calls == 601, "scope, readiness, formation, opponent, movement, march and radius gates");
-    if (nearby) {
+    target.TargetRange = 1;
+    f.placement.players.at(barbarian).alive = false;
+    execute();
+    flags->at(state.NearbyUnits.Index()) = true;
+    execute();
+    f.placement.players.at(barbarian).alive = true;
+    check(f.a.move.CanMove() && tactical.usedUnits().empty() && f.gameplay.calls == 601,
+          "stale war against a dead player fails both diplomacy filters");
+    flags->at(state.NearbyUnits.Index()) = false;
+    PlotYield::DistrictState center{0, true};
+    if (mode == AttackMode::nearby) {
         flags->at(state.NearbyUnits.Index()) = true;
         std::ranges::fill(f.placement.relations.war_types, -1);
         execute();
         check(f.a.move.CanMove() && f.gameplay.calls == 601, "unnamed opponent requires war");
         op.m_target.Enemy = GameCore::PlayerTypes{barbarian};
         std::ranges::fill(f.placement.relations.war_types, 0);
-    } else {
-        target.TargetRange = 1;
+    } else if (mode == AttackMode::nearTarget) {
         config.level = Religion::minor_level;
+    } else if (mode == AttackMode::march) {
+        flags->at(state.LineOfMarch.Index()) = true;
+        team.m_opPositions[1] = from;
+        team.m_opPositions[4] = {from.x, from.y - 1};
+        f.a.move.bombard_combat = 1;
+        op.m_target.Location.x += f.grid.GetGridWidth();
+        auto& cityPlot = f.tiles.plots.at(f.grid.GetPlotIndex(from));
+        cityPlot.district = &center;
+        cityPlot.owner = barbarian;
+        execute();
+        check(f.a.move.CanMove() && f.gameplay.calls == 601, "enemy city does not free bombard units");
+        cityPlot.owner = owner.id;
+        team.m_opPositions[1] = {from.x, from.y - 2};
+        execute();
+        check(f.a.move.CanMove() && f.gameplay.calls == 601, "negative march takes priority over near target");
+        team.m_opPositions[1] = to;
+        team.m_hasEnemiesNear = true;
+        team.m_newTeamMembers.clear();
+    } else {
+        flags->at(state.NearTarget.Index()) = false;
+        team.m_opPositions[1] = {to.x + 6, to.y};
+        f.a.move.bombard_combat = 1;
+        controlled.SetAIType(4);
+        target.TargetType = AI::AiTargetType{5};
     }
     state.AllowUnequalAttacks.Initialize(flags, int(boolean), flags->emplace(true));
     tree.m_actionStates[0] = update();
     tree.DoGameCoreActions(tree.m_requestPriority);
     check(f.d.unit.health.damage == 29 && f.gameplay.calls == 602 && f.gameplay.seed == 0x0b018ff3 &&
           !f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && tactical.usedUnits() == GameCore::IdList{archer, archer},
-          "new recruit attacks nearby or at inclusive target range with one gameplay draw");
+          "attack mode dispatch issues one ranged hit with one gameplay draw");
+    check(state.EnemiesNear == team.m_hasEnemiesNear && tree.m_actionsTaken,
+          "tree records the final team scan and consumes the action once");
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
     owner.m_pkTacticalAI = nullptr;
@@ -1910,6 +1985,30 @@ void operation_district() {
     check(update() == BT_FAILURE, "delayed death excluded from controlled units");
     f.a.unit.operations.delayed_death = false;
     check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_RUNNING, "city attack dispatch");
+    auto& definitions = const_cast<GameCore::Definition::DistrictCollection&>(
+        GameCore::Definitions::GetDistrictDefinitions());
+    check(!definitions.size(), "empty district catalog before loading attack rules");
+    auto center = std::make_unique<GameCore::Definition::District>();
+    center->SetDistrictType("DISTRICT_CITY_CENTER");
+    definitions.push_back(std::move(center));
+    auto camp = std::make_unique<GameCore::Definition::District>();
+    camp->SetDistrictType("DISTRICT_ENCAMPMENT");
+    camp->SetCollectionIndex(1);
+    auto& encampment = *camp;
+    definitions.push_back(std::move(camp));
+    const PlotCoord campLocation{location.x + 3, location.y};
+    PlotYield::DistrictState campState{1, true};
+    auto& campPlot = f.yields.plots.at(f.map.GetPlotIndex(campLocation));
+    campPlot.owner = barbarian;
+    campPlot.district = &campState;
+    assault.m_target.Location = observed.m_location = campLocation;
+    encampment.SetIsZOC(std::nullopt);
+    check(update() == BT_FAILURE, "non-city district missing ZOC data");
+    encampment.SetIsZOC(false);
+    check(update() == BT_RUNNING, "ZOC is present even when false");
+    encampment.SetIsZOC(true);
+    check(update() == BT_RUNNING, "non-city combat district with ZOC");
+    assault.m_target.Location = observed.m_location = location;
     GameCore::District::Combat fort;
     fort.hit_points = 200;
     work.defenses = &fort;
@@ -1972,14 +2071,26 @@ void operation_district() {
           f.gameplay.calls == 601 && !f.hp && !f.wall, "rejected city orders leave combat untouched");
     config.level = Religion::minor_level;
     list.begin()->TargetType = candidate.TargetType;
-    tree.m_actionStates[0] = update();
+    f.a.unit.operations.delayed_death = true;
+    execute();
+    f.a.unit.operations.delayed_death = false;
+    check(tactical.usedUnits().empty() && f.gameplay.calls == 601, "dying attacker skipped at execution");
+    assault.m_teams.emplace_back().m_teamMembers = {archer};
+    auto teardown = game.GetSignals().combat_occurred.Subscribe(
+        [&](const GameCore::Combat::Results&) { assault.Uninitialize(); });
+    assault.m_target.Location = observed.m_location = campLocation;
+    tree.m_actionStates[0] = tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]);
+    check(tree.m_actionStates[0] == BT_RUNNING, "encampment dispatch before nearby district attack");
     tree.DoGameCoreActions(tree.m_requestPriority);
     check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
           tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
           f.gameplay.calls == 603, "ranged hit then final pass consume the turn with two combat draws");
+    check(assault.m_teams.empty() && tree.m_actionsTaken, "distance-three hit tears down teams during combat");
     config.level = Initialization::barbarian;
+    assault.m_teams.emplace_back().m_teamMembers = {archer};
     execute();
     check(tactical.usedUnits().size() == 2 && f.gameplay.calls == 603, "exhausted team is skipped");
+    definitions.clear();
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
     owner.m_pkTacticalAI = nullptr;
@@ -3303,8 +3414,11 @@ int main() {
             tactical_priorities();
             tactical_assignment(&definitions.global_ai);
             tactical_assignment();
-            operation_units(true);
-            operation_units(false);
+            attack_targets();
+            operation_units(AttackMode::nearby);
+            operation_units(AttackMode::nearTarget);
+            operation_units(AttackMode::march);
+            operation_units(AttackMode::unrestricted);
             operation_district();
             operation_siege();
             camp_defense();
