@@ -2578,21 +2578,21 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     MovementOrders orders{f, a, rules, influence};
     auto& moving = a.operations.unit;
     auto& danger = cells.at(f.map.GetPlotIndex(origin));
-    const auto minorTurn = [&](int damage, int influenceValue) {
+    const auto minorTurn = [&](int damage, int influenceValue, int movement = 512) {
         player.roster->manager.SetProcessedTurn(id, false);
         moving.activity = ops::awake;
-        moving.remaining_q8 = 512;
+        moving.remaining_q8 = movement;
         unit.operations.timer = 1;
         unit.health.damage = damage;
         danger = influenceValue;
         control.DoTurnActivate(true, f.gameplay);
         control.DoTurn(true, f.gameplay);
         check(unit.GetAiController() == UINT32_MAX && !f.gameplay.calls &&
-              moving.remaining_q8 == 512 && unit.GetLocation() == origin,
+              moving.remaining_q8 == movement && unit.GetLocation() == origin,
               "busy city-state orders leave position, movement and RNG unchanged");
     };
-    const auto healTurn = [&](int damage, int influenceValue) {
-        minorTurn(damage, influenceValue);
+    const auto healTurn = [&](int damage, int influenceValue, int movement = 512) {
+        minorTurn(damage, influenceValue, movement);
         check(unit.health.damage == damage, "ordering healing does not apply it immediately");
     };
     const auto available = [&] {
@@ -2613,18 +2613,20 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
           unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(Fortify::fortify_hash),
           "the same unit can fortify for its residual damage on the next turn");
     a.operations.Clear();
-    healTurn(0, 0);
+    // Exhaustion prevents the later Wander Near City order at 0x2199361.
+    // Heal itself never checks movement.
+    healTurn(0, 0, 0);
     check(available(), "undamaged units remain available");
     moving.embarked = true;
-    healTurn(1, 0);
+    healTurn(1, 0, 0);
     check(available(), "embarked units cannot heal");
     moving.embarked = false;
-    healTurn(1, 1);
+    healTurn(1, 1, 0);
     check(available(), "any positive influence blocks healing even below the retreat threshold");
-    healTurn(1, -1);
+    healTurn(1, -1, 0);
     check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.size() == 1 &&
           unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(Fortify::fortify_hash),
-          "one damage at negative influence schedules fortification");
+          "one damage at negative influence schedules fortification even without movement");
     a.operations.Clear();
     moving.domain = 0;
     healTurn(20, 0);
