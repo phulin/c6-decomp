@@ -3,7 +3,17 @@
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
 #include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Unit/GreatPerson/Activation.hpp"
+#include "DefinitionContext.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -749,6 +759,156 @@ void JobDispatch() {
     check(second.runs == 3 && JobDispatchTest::detached(second));
 }
 
+void GreatPersonTargets(World& w, BehaviorTree& tree, NodeDefinition& node,
+                        GameCore::Unit::Instance& near, GameCore::Unit::Instance& far) {
+    using GameCore::PlotCoord;
+    using GameCore::DistrictTypes;
+    using GameCore::BuildingTypes;
+    using enum BEHAVIOR_TREE_PRIORITY;
+    auto& data = node.Data.get<FindTargetsData>();
+    auto update = [&] { return FindTargetsNode::Update(node.Data, BT_DEFERRED, true, w.player, tree); };
+    auto search = [&] {
+        NearestCityJob job;
+        job.Initialize(w.player, near.GetID(), DistrictTypes{-1});
+        job.Execute(0);
+        return job;
+    };
+    auto person = near.EditGreatPerson();
+    person.individual = person.person_class = 0;
+    person.charges = 1;
+    const auto prior = near.GetAiGoal();
+    try {
+        update();
+        check(false);
+    } catch (const std::logic_error& error) {
+        check(std::string_view(error.what()) == "nearest city search needs live Great Person activation rules");
+    }
+    check(!w.trees.game->GetGlobalAi().AreJobsRunning() && near.GetAiGoal() == prior);
+
+    Simulation::CityTransfer::World world{w.cities};
+    Simulation::CityTransfer::Player owner{world, 0};
+    Simulation::CityTransfer::Roster roster{owner};
+    GameCore::Game::GreatPeople people{.classes = {{.unit = 0}}, .individuals = {{0, 0, 1}}};
+    Simulation::Relics::Rules rules;
+    Simulation::Relics::Culture culture{w.gameplay, rules};
+    Simulation::GreatPeople::GreatActivation activation{people, w.cities, culture};
+    activation.actions.resize(1);
+    activation.types.resize(1);
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.great_people = &activation;
+    w.game.commands = &commands;
+    w.game.allocation = w.game.lists.ever_alive = {0};
+    GameCore::Map::Player::Visibility::Manager sight(w.game);
+    sight.Initialize(16, 12, true, false);
+    w.game.visibility = &sight;
+    GameCore::Player::Districts districts{};
+    w.player.districts = &districts;
+    GameCore::AI::InfluenceMap influence;
+    auto& cells = influence.bindMap(w.map);
+    cells.resize(w.map.GetPlotCount());
+    w.player.influence_map = &influence;
+    check(!search().GetPlot().IsValid());
+    auto reveal = [&](int x, int danger) {
+        const int index = w.map.GetPlotIndex(x, 4);
+        sight.EditVisibility(0).SetGroupRevealed(Simulation::Visibility::combined, index, true);
+        cells[index] = danger;
+    };
+    // From x=15 the safe equidistant plots wrap. Positive influence allows
+    // replacement by the next legal candidate even if it is farther away.
+    reveal(0, 0);
+    reveal(14, 0);
+    check(search().GetPlot() == PlotCoord{0, 4});
+    reveal(0, 1);
+    reveal(2, -1);
+    reveal(14, 1);
+    check(search().GetPlot() == PlotCoord{2, 4});
+    reveal(2, 1);
+    check(search().GetPlot() == PlotCoord{14, 4});
+    Simulation::PlotYield::DistrictState state{0, true};
+    Simulation::DistrictWork district{state, w.map.GetPlotIndex(1, 4)};
+    districts.districts.emplace(10, &district);
+    activation.sites[district.plot].district = &district;
+    check(update() == BT_SUCCESS && near.GetAiGoal() == PlotCoord{1, 4} && !near.processed_turn);
+
+    auto& action = activation.actions.front();
+    action.district = 0;
+    state.complete = false;
+    // Both requirements fail at the unrevealed district. The job keeps both
+    // diagnostics but Update processes the district request first.
+    action.works = {0};
+    culture.works.emplace_back(0, 0, "Writer", 1);
+    const auto blocked = search();
+    check(!blocked.GetPlot().IsValid() && blocked.GetNeededDistrict() == DistrictTypes{0} &&
+          blocked.GetNeedsGreatWorkBuilding());
+    auto other = far.EditGreatPerson();
+    other.individual = other.person_class = 0;
+    other.charges = 1;
+    std::vector<unsigned> processed;
+    roster.processed = [&](unsigned id) { processed.push_back(id); };
+    check(update() == BT_FAILURE && processed == std::vector<unsigned>{far.GetID(), near.GetID()});
+    check(near.processed_turn && far.processed_turn && data.Buildings.Get()->empty() &&
+          data.District.Get()->size() == 2 && near.GetAiGoal() == PlotCoord{1, 4});
+    for (const auto& row : *data.District.Get())
+        check(row.Item == DistrictTypes{0} && row.NumTurns == -1 && row.Priority == BTP_NO_PRIORITY);
+
+    // An omitted building output still consumes the units without consulting city AI.
+    NodeDefinition optional{NS_DECISION, NT_FIND_TARGETS, {FindTargetsData{}}};
+    w.bind(optional.Data.get<FindTargetsData>().NearestOwnedCity, BOOL_DATA, true);
+    action.district = -1;
+    near.processed_turn = far.processed_turn = false;
+    check(FindTargetsNode::Update(optional.Data, BT_FAILURE, false, w.player, tree) == BT_FAILURE);
+    check(near.processed_turn && far.processed_turn && processed.size() == 4);
+    optional.Data.UninitializeData(NT_FIND_TARGETS);
+
+    using namespace GameCore::Definitions;
+    struct RestoreContext {
+        GameCore::Context::Instance* previous = GameCore::Context::Globals::GetContext();
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    auto catalog = std::make_unique<Simulation::Test::DefinitionContext>();
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
+        auto row = std::make_unique<T>();
+        row->SetCollectionIndex(rows.GetCount());
+        auto& ref = *row;
+        const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+        return ref;
+    };
+    auto& individual = append(GetGreatPersonIndividualDefinitions());
+    auto& work = append(GetGreatWorkDefinitions());
+    individual.m_GreatWorkCollection.push_back(nullptr);
+    individual.m_GreatWorkCollection.push_back(&work);
+    work.m_BuildingCollection.push_back(&append(GetBuildingDefinitions()));
+    work.m_BuildingCollection.push_back(nullptr);
+    work.m_BuildingCollection.push_back(&append(GetBuildingDefinitions()));
+    Simulation::BuildingDefinition definitions[2]{};
+    Simulation::BuildingProduction production{definitions};
+    GameCore::AI::CityManager manager{roster};
+    auto& a = manager.state(42);
+    auto& b = manager.state(43);
+    a.city().queue.effects.buildings = b.city().queue.effects.buildings = &production;
+    a.buildings_q8 = {1, -1};
+    b.buildings_q8 = {0, 2};
+    near.processed_turn = far.processed_turn = false;
+    processed.clear();
+    check(update() == BT_FAILURE && data.District.Get()->empty() && data.Buildings.Get()->size() == 1 &&
+          data.Buildings.Get()->front().Item == BuildingTypes{1} && processed.size() == 2);
+    b.buildings_q8[1] = 1;
+    check(update() == BT_FAILURE && data.Buildings.Get()->size() == 1 && processed.size() == 2);
+    const auto& winner = data.Buildings.Get()->front();
+    check(winner.Item == BuildingTypes{0} && winner.NumTurns == -1 && winner.Priority == BTP_NO_PRIORITY);
+    b.buildings_q8[1] = a.buildings_q8[0] = 0;
+    check(update() == BT_FAILURE && data.Buildings.Get()->empty() && *data.ContractValue.Get() == 100);
+    a.city().queue.effects.buildings = b.city().queue.effects.buildings = nullptr;
+    near.processed_turn = far.processed_turn = false;
+    near.ResetGreatPerson();
+    far.ResetGreatPerson();
+    w.game.commands = nullptr;
+    w.game.visibility = nullptr;
+    w.player.influence_map = nullptr;
+    w.player.districts = nullptr;
+}
+
 void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
                  GameCore::Unit::Instance& far, Simulation::UnitTraining& training) {
     using GameCore::PlotCoord;
@@ -848,6 +1008,8 @@ void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
     near.operations.location = {15, 4};
     training.definitions = {};
     training.resources = nullptr;
+
+    GreatPersonTargets(w, tree, node, near, far);
 
     // The shipped Upgrade Units node only binds Nearest Owned City.
     node.Data.UninitializeData(NT_FIND_TARGETS);
