@@ -228,7 +228,9 @@ void CheckDynamicDistricts() {
     f.plot.appeal = 3;
     f.plot.river = true;
     Check(r.GetDistrictYieldFrom(campus, science, f.center) == 4
-        && r.GetDistrictYieldFrom(campus, science, f.center->location, plan) == 7,
+        && r.GetDistrictYieldFrom(campus, science, f.center->location, plan) == 7
+        && r.GetDistrictYieldFrom(campus, science, 8, 2, plan) == 7
+        && r.GetDistrictYieldFrom(campus, science, 0, -1, plan) == 0,
         "district, inclusive appeal and river share a divisor, static rows ignore plans");
     f.plot.owner = 0;
     Check(r.GetPlayerDistrictYieldFrom(player, city_id, campus, science, f.center, plan) == 3,

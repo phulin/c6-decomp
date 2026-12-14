@@ -1,5 +1,6 @@
 #include "c6/plot_yield/plot_views.hpp"
 #include "c6/map/instance.hpp"
+#include "c6/components/game_components.hpp"
 
 #include "c6/builder/builder_operations.hpp"
 #include "c6/teleport_operations/teleport_operations.hpp"
@@ -548,6 +549,133 @@ void wonder_notifications() {
           before == f.gameplay.calls, "eruption dispatch with no damage or fertility rolls");
 }
 
+void adjacency_yield() {
+    Fixture f;
+    components::Context context;
+    components::Game components{context, {}};
+    f.game.components = &components;
+    auto& manager = components::RuleManager::Get(components);
+    manager.Register("YIELDS", {});
+    manager.CreateRules();
+    map::Instance owner{f.map, f.terrain};
+    f.game.map_instance = &owner;
+    py::Player player;
+    constexpr Id campus = 2, science = 3;
+    constexpr Hash city = 0x81230007u;
+    f.yields.players.slots[2] = {0, &player};
+    f.yields.cities = {{{2, city}}};
+    f.defs.districts.resize(3);
+    // Base districts.xml and Expansion2_Districts.xml on a synthetic map.
+    f.defs.adjacency = {{"Jungle_Science", {science, 1}, 2}, {"District_Science", {science, 1}, 2},
+        {"Reef_Science", {science, 2}, 1}};
+    f.defs.adjacency[0].feature = 0;
+    f.defs.adjacency[1].other_district = true;
+    f.defs.adjacency[2].feature = 1;
+    f.defs.districts[campus].adjacency = {0, 1, 2};
+    for (Id d : {0, 1, 2}) f.yields.plots[f.neighbor(d)].feature = 0;
+    f.yields.plots[f.neighbor(3)].feature = 1;
+    py::DistrictState district{0, true};
+    auto& other = f.yields.plots[f.neighbor(4)];
+    other.owner = 2;
+    other.district = &district;
+    const auto before = f.gameplay.calls;
+    check(f.view.GetAdjacencyYield(2, city, campus, science) == 3,
+        "three rainforests and one district truncate separately, reef adds two");
+    f.yields.cities[0].AddDynamicAdjacencyBonus(campus, -1, 0, false, -1, false, science, 2, 3);
+    check(f.view.GetAdjacencyYield(2, city, campus, science) == 7 &&
+          f.view.GetAdjacencyYield(2, 7, campus, science) == 7 &&
+          f.view.GetAdjacencyYield(2, 8, campus, science) == 3 &&
+          f.view.GetAdjacencyYield(2, city, campus, 0) == 0,
+          "unowned preview uses explicit player, city slot, yield and dynamic 9/2 bonus");
+    py::CachedPlot cached{f.p};
+    cached.plot.index = f.neighbor(3);
+    auto* rules = components::YieldRules::Get(manager);
+    check(rules->GetAdjacencyYield(owner, cached, 2, city, campus, science) == 7 &&
+          rules->GetAdjacencyYield(owner, f.p, 2, city, -1, science) == 0 &&
+          f.gameplay.calls == before, "cached coordinates resolve to live plot without gameplay draws");
+}
+
+void adjacency_types() {
+    using enum GameCore::AdjacencyBonusTypes;
+    Fixture f;
+    py::Player player;
+    f.yields.players.slots[2] = {0, &player};
+    f.yields.cities = {{{2, 7}}};
+    auto& city = f.yields.cities.front();
+    f.defs.districts[0].adjacency = {-1, 0, 1};
+    f.defs.adjacency = {{"inactive", {3, 0}}, {"test", {3, 1}, 2}};
+    f.defs.adjacency[0].terrain = 0;
+    auto& row = f.defs.adjacency[1];
+    auto& tile = f.yields.plots[f.neighbor(1)];
+    Instance neighbor{f.terrain, *f.map.GetPlot(f.neighbor(1))};
+    Id subtype = 99;
+    f.game.allocation = f.game.lists.ever_alive = {0, 1, 2};
+    const auto bonus = [&](Id direction = 1) {
+        return f.yields.GetAdjacencyBonusType(2, 7, 0, neighbor, direction, subtype);
+    };
+    f.sight.Initialize(8, 6, true, false);
+    f.yields.visibility = &f.sight;
+    row.resource = row.sea_resource = true;
+    row.resource_class = "RESOURCECLASS_STRATEGIC";
+    tile.terrain = 3;
+    tile.resource = 0;
+    f.defs.resources = {{1, 123, row.resource_class}, {2, py::artifact_class, "RESOURCECLASS_ARTIFACT"}};
+    check(bonus() == NO_ADJACENCY && subtype == 99, "hidden resource, no subtype write");
+    f.sight.SetRevealedResourceType(2, neighbor.plot.index, 0);
+    check(bonus() == ADJACENCY_SEA_RESOURCE && subtype == 99, "sea before generic resource");
+    tile.terrain = 0;
+    check(bonus() == ADJACENCY_RESOURCE, "generic before class");
+    row.resource = false;
+    check(bonus() == ADJACENCY_RESOURCE_CLASS, "explicit class");
+    f.sight.SetRevealedResourceType(2, neighbor.plot.index, 1);
+    row.resource = true;
+    tile.terrain = 3;
+    check(bonus() == NO_ADJACENCY, "artifact excluded");
+    row.river = true;
+    f.terrain.edges[f.p.index].river_crossings = 1 << 1;
+    check(bonus() == ADJACENCY_RIVER && bonus(4) == NO_ADJACENCY && subtype == 99,
+          "crossing on the center edge facing the queried neighbor");
+    row.river = false;
+    row.natural_wonder = true;
+    f.defs.features[1].natural_wonder = true;
+    tile.feature = row.feature = 1;
+    tile.improvement = row.improvement = 5;
+    row.terrain = 3;
+    check(bonus() == ADJACENCY_NATURAL_WONDER && subtype == 99, "natural wonder before feature");
+    row.natural_wonder = false;
+    check(bonus() == ADJACENCY_FEATURE && subtype == 1, "matching feature");
+    row.feature = -1;
+    check(bonus() == ADJACENCY_IMPROVEMENT && subtype == 5, "matching improvement");
+    tile.pillaged = true;
+    check(bonus() == ADJACENCY_TERRAIN && subtype == 3, "pillaged static improvement skipped");
+    row.terrain = -1;
+    py::DistrictState district{1, false};
+    tile.district = &district;
+    row.district = 1;
+    check(bonus() == ADJACENCY_WONDER && subtype == 1, "specific internal district before completion");
+    row.district = -1;
+    row.other_district = true;
+    tile.owner = 2;
+    district = {0, true};
+    check(bonus() == ADJACENCY_DISTRICT && subtype == 0, "complete owned district");
+    district.pillaged = true;
+    check(bonus() == NO_ADJACENCY, "static generic district excludes pillage");
+    city.AddDynamicAdjacencyBonus(0, -1, -1, false, -1, true, 4, 1, 2);
+    check(bonus() == ADJACENCY_DISTRICT, "dynamic district accepts pillage");
+    tile.owner = 1;
+    city.AddImprovementAdjacencyBonus(0, 5, 2, 1, 1);
+    check(bonus() == ADJACENCY_IMPROVEMENT && subtype == 5, "dynamic pillaged improvement");
+    city.dynamic_adjacency.clear();
+    city.AddDynamicAdjacencyBonus(0, 3, 1, false, -1, false, 0, 1, 1);
+    city.AddDynamicAdjacencyBonus(0, -1, -1, true, -1, false, 0, 1, 1);
+    check(bonus() == ADJACENCY_RIVER && bonus(4) == NO_ADJACENCY, "mixed selectors cannot match");
+    city.AddDynamicAdjacencyBonus(0, -1, 1, false, -1, false, 0, 1, 1);
+    city.AddDynamicAdjacencyBonus(0, 3, -1, false, -1, false, 0, 1, 1);
+    check(bonus(4) == ADJACENCY_FEATURE && subtype == 1, "first matching dynamic row");
+    tile.feature = -1;
+    check(bonus(4) == ADJACENCY_TERRAIN && subtype == 3, "dynamic terrain");
+}
+
 void initialize() {
     Fixture f;
     map::Instance owner{f.map, f.terrain};
@@ -626,6 +754,8 @@ int main() {
         rivers();
         eruption_risk();
         wonder_notifications();
+        adjacency_yield();
+        adjacency_types();
         initialize();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
@@ -639,6 +769,5 @@ int main() {
 // XP2 test 0x2bc8d50 Instance::~Instance
 // XP2 test 0x2bcaa50 Instance::GetRoute
 // XP2 test 0x2bcaa70 Instance::EditRoute
-// XP2 test 0x2bcaa90 Instance::GetAdjacencyYield
 // XP2 test 0x2cc9890 Instance::GetComponentID
 // XP2 test 0x2d66fb0 Instance::GetRouteEra

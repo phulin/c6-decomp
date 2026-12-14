@@ -2,6 +2,7 @@
 #include "c6/initialization/game_stream.hpp"
 #include "c6/rules/rules_catalog.hpp"
 #include "c6/components/game_components.hpp"
+#include "c6/map/instance.hpp"
 #include "c6/components/game_name_manager.hpp"
 #include "c6/initialization/game_instance.hpp"
 #include <cstring>
@@ -1430,58 +1431,11 @@ void YieldRules::Uninitialize(::xp2::NativeCall) {
     ::xp2::unimplemented(0x2bf5aa0);
 }
 
-// XP2 pending 0x2bf6880
-int YieldRules::GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) {
-    /* XP2 assembly
-    0x2bf6880: push   rbp
-    0x2bf6881: push   r15
-    0x2bf6883: push   r14
-    0x2bf6885: push   r13
-    0x2bf6887: push   r12
-    0x2bf6889: push   rbx
-    0x2bf688a: sub    rsp,0x18
-    0x2bf688e: mov    r15d,r9d
-    0x2bf6891: mov    DWORD PTR [rsp+0xc],r8d
-    0x2bf6896: mov    r12d,ecx
-    0x2bf6899: mov    r13d,edx
-    0x2bf689c: mov    rbx,rsi
-    0x2bf689f: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2bf68a4: mov    rbp,rax
-    0x2bf68a7: mov    rax,QWORD PTR [rbx]
-    0x2bf68aa: xor    esi,esi
-    0x2bf68ac: mov    rdi,rbx
-    0x2bf68af: call   QWORD PTR [rax+0x18]
-    0x2bf68b2: test   al,al
-    0x2bf68b4: jne    2bf68d9
-    0x2bf68b6: mov    rax,QWORD PTR [rbp+0x0]
-    0x2bf68ba: mov    r14,QWORD PTR [rax+0x78]
-    0x2bf68be: lea    rdi,[rsp+0x10]
-    0x2bf68c3: mov    rsi,rbx
-    0x2bf68c6: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2bf68cb: mov    rdi,rbp
-    0x2bf68ce: lea    rsi,[rsp+0x10]
-    0x2bf68d3: call   r14
-    0x2bf68d6: mov    rbx,rax
-    0x2bf68d9: mov    rdi,rbp
-    0x2bf68dc: call   1f401c0 <GameCore::Map::Instance::GetImprovementYields() const@plt>
-    0x2bf68e1: mov    QWORD PTR [rsp],0x0
-    0x2bf68e9: mov    rdi,rax
-    0x2bf68ec: mov    esi,r13d
-    0x2bf68ef: mov    edx,r12d
-    0x2bf68f2: mov    ecx,DWORD PTR [rsp+0xc]
-    0x2bf68f6: mov    r8d,r15d
-    0x2bf68f9: mov    r9,rbx
-    0x2bf68fc: call   1f1b8f0 <GameCore::Map::Improvement::Yields::GetPlayerYieldFrom(GameCore::PlayerTypes, unsigned int, GameCore::DistrictTypes, GameCore::YieldTypes, GameCore::Map::Plot::Instance const*, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> > const*) const@plt>
-    0x2bf6901: add    rsp,0x18
-    0x2bf6905: pop    rbx
-    0x2bf6906: pop    r12
-    0x2bf6908: pop    r13
-    0x2bf690a: pop    r14
-    0x2bf690c: pop    r15
-    0x2bf690e: pop    rbp
-    0x2bf690f: ret
-    */
-    ::xp2::unimplemented(0x2bf6880);
+// Linux XP2 RVA 0x2bf6880
+Id YieldRules::GetAdjacencyYield(const map::Instance& owner, plot_yield::PlotInput input,
+    Id player, Hash city, Id district, Id yield) {
+    const auto* plot = input.is_final_kind_of(0) ? &input.plot : owner.grid.GetPlot(input.plot.GetLocation());
+    return owner.GetImprovementYields().GetPlayerDistrictYieldFrom(player, city, district, yield, plot);
 }
 
 // XP2 pending 0x2bf6ba0

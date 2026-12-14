@@ -20,6 +20,15 @@
 #include <variant>
 #include <vector>
 
+namespace GameCore {
+enum class AdjacencyBonusTypes : int {
+    NO_ADJACENCY = -1, ADJACENCY_DISTRICT = 0, ADJACENCY_FEATURE = 1,
+    ADJACENCY_IMPROVEMENT = 2, ADJACENCY_NATURAL_WONDER = 3, ADJACENCY_RESOURCE = 4,
+    ADJACENCY_RESOURCE_CLASS = 5, ADJACENCY_RIVER = 6, ADJACENCY_SEA_RESOURCE = 7,
+    ADJACENCY_TERRAIN = 8, ADJACENCY_WONDER = 9
+};
+}
+
 namespace GameCore::Definition {
 class Resource_Harvest;
 class Improvement_ValidResource;
@@ -1076,14 +1085,12 @@ private:
 
 public:
     class YieldContributions;
-    // XP2 declaration 0x2a3e910
-    int GetYieldFrom(GameCore::DistrictTypes district, GameCore::YieldTypes yield, int x, int y, const GameCore::AI::AiMapChanges * changes) const;
-    // XP2 declaration 0x2a3ed30
-    int GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, int x, int y) const;
-    // XP2 declaration 0x2a3edf0
-    int GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc) const;
-    // XP2 declaration 0x2a40190
-    GameCore::AdjacencyBonusTypes GetAdjacencyBonusType(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::DirectionTypes eDirection, int & iSubType) const;
+    [[nodiscard]] Index GetDistrictYieldFrom(Index district, Index yield, Index x, Index y,
+        std::span<const MapChange> changes = {}) const;
+    [[nodiscard]] Index GetYieldFrom(Index improvement, Index yield, Index x, Index y) const;
+    [[nodiscard]] Index GetYieldFrom(Index improvement, Index yield, PlotCoord location) const;
+    [[nodiscard]] GameCore::AdjacencyBonusTypes GetAdjacencyBonusType(Index player, Hash city,
+        Index district, const plot_views::Instance& neighbor, Index direction, Index& subtype) const;
     // XP2 declaration 0x2a409a0
     String::Basic GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes eYield) const;
 };

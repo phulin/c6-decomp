@@ -1,6 +1,7 @@
 #include "GameCore/Map/Route/Instance.hpp"
 #include "c6/plot_yield/plot_views.hpp"
 #include "c6/map/instance.hpp"
+#include "c6/components/game_components.hpp"
 
 #include "c6/builder/builder_operations.hpp"
 #include "c6/clan_actions.hpp"
@@ -808,34 +809,12 @@ GameCore::Map::Route::Instance Instance::EditRoute() {
     ::xp2::unimplemented(0x2bcaa70);
 }
 
-// XP2 pending 0x2bcaa90
-int Instance::GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const {
-    /* XP2 assembly
-    0x2bcaa90: push   rbp
-    0x2bcaa91: push   r15
-    0x2bcaa93: push   r14
-    0x2bcaa95: push   r12
-    0x2bcaa97: push   rbx
-    0x2bcaa98: mov    r14d,r8d
-    0x2bcaa9b: mov    r15d,ecx
-    0x2bcaa9e: mov    r12d,edx
-    0x2bcaaa1: mov    ebp,esi
-    0x2bcaaa3: mov    rbx,rdi
-    0x2bcaaa6: call   1e558b0 <GameCore::Rules::Yields::Get()@plt>
-    0x2bcaaab: mov    rdi,rax
-    0x2bcaaae: mov    rsi,rbx
-    0x2bcaab1: mov    edx,ebp
-    0x2bcaab3: mov    ecx,r12d
-    0x2bcaab6: mov    r8d,r15d
-    0x2bcaab9: mov    r9d,r14d
-    0x2bcaabc: pop    rbx
-    0x2bcaabd: pop    r12
-    0x2bcaabf: pop    r14
-    0x2bcaac1: pop    r15
-    0x2bcaac3: pop    rbp
-    0x2bcaac4: jmp    1f93490 <GameCore::Rules::Yields::Instance::GetAdjacencyYield(GameCore::Map::Plot::Instance const*, GameCore::PlayerTypes, unsigned int, GameCore::DistrictTypes, GameCore::YieldTypes)@plt>
-    */
-    ::xp2::unimplemented(0x2bcaa90);
+// Linux XP2 RVA 0x2bcaa90
+Id Instance::GetAdjacencyYield(Id player, Hash city, Id district, Id yield) const {
+    auto& game = terrain.world.build.game.grants.game;
+    auto& rules = components::RuleManager::Get(components::Game::Edit(game));
+    return components::YieldRules::Get(rules)->GetAdjacencyYield(map::Get(game), plot,
+        player, city, district, yield);
 }
 
 // XP2 pending 0x2cc9890

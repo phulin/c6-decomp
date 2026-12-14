@@ -28,7 +28,9 @@ rva	implementation	test	status	limits
 0x2a3e7d0	c6::plot_yield::ImprovementInstance::GetProperties	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
 0x2a3e7f0	c6::plot_yield::ImprovementInstance::GetDirections	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
 0x2a3e8c0	c6::plot_yield::ImprovementInstance::EditProperties	tests/c6/plot_effects.cpp properties	implemented	Requires a mutable improvement handle.
+0x2a3ed30	c6::plot_yield::Rules::GetYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Improvement XY lookup without contribution output.
 0x2a3ed90	c6::plot_yield::Rules::GetYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Uses political owner
+0x2a3edf0	c6::plot_yield::Rules::GetYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Improvement PlotCoord lookup without contribution output.
 0x2a3ee50	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Improvement overload with prehashed contribution IDs
 0x2a3f150	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Adjacency overload with resolved district and visibility data
 0x2a3fc60	c6::plot_yield::Rules::GetPlayerBonusYieldFromModifiers	tests/c6/plot_yield/plot_yield.cpp CheckAdjacency	implemented	Caller binds temporary effects manager, returns Q8

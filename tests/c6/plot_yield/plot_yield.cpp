@@ -703,6 +703,9 @@ void CheckBonuses() {
         && r.GetPlayerYieldFrom(-1, 1, 0, nullptr) == 2, "At, first match, normalization and no player");
     Check(r.GetYieldFrom(1, 0, &f.center) == 11 && r.GetYieldFrom(-1, 0, &f.center) == 0
         && r.GetYieldFrom(1, 0, nullptr) == 0, "political owner wrapper");
+    Check(r.GetYieldFrom(1, 0, 0, 2) == 11 && r.GetYieldFrom(1, 0, f.center.location) == 11
+        && r.GetYieldFrom(1, 0, 0, -1) == 0 && r.GetYieldFrom(1, 0, c6::PlotCoord{0, -1}) == 0,
+        "improvement coordinate overloads use the political owner and reject off-map plots");
     f.plot.improvement = 1;
     Check(r.GetYield(f.center, 1, 0) == 0, "no improvement bonus without declared yield");
     type.changes.push_back({1, 0});
@@ -1051,10 +1054,6 @@ int main() {
 // XP2 test 0x2a3e760 Instance::GetOwner
 // XP2 test 0x2a3e770 Instance::GetID
 
-// XP2 test 0x2a3e910 Yields::GetYieldFrom
-// XP2 test 0x2a3ed30 Yields::GetYieldFrom
-// XP2 test 0x2a3edf0 Yields::GetYieldFrom
-// XP2 test 0x2a40190 Yields::GetAdjacencyBonusType
 // XP2 test 0x2a409a0 Yields::GetAdjacencyBonusTooltip
 // XP2 test 0x2a412e0 YieldContributions::YieldContributions
 // XP2 test 0x2a412f0 YieldContributions::~YieldContributions

@@ -155,8 +155,7 @@ public:
     const GameCore::Map::Route::Instance GetRoute() const;
     // XP2 declaration 0x2bcaa70
     GameCore::Map::Route::Instance EditRoute();
-    // XP2 declaration 0x2bcaa90
-    int GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const;
+    [[nodiscard]] Id GetAdjacencyYield(Id player, Hash city, Id district, Id yield) const;
     // XP2 declaration 0x2cc9890
     GameCore::Map::Plot::PlotID GetComponentID() const;
     // XP2 declaration 0x2d66fb0

@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+namespace c6::plot_yield { struct PlotInput; }
 namespace c6::eras { struct GameEras; }
 namespace c6 { struct ArchiveSync; class Random; struct Map; }
 namespace c6::initialization { struct Initializer; struct PlayerStorage; struct Player; struct Configuration; struct Effects; struct GameState; }
@@ -142,8 +143,8 @@ public:
     using c6::components::Component::Uninitialize;
     // XP2 declaration 0x2bf5aa0
     void Uninitialize(::xp2::NativeCall);
-    // XP2 declaration 0x2bf6880
-    int GetAdjacencyYield(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield);
+    [[nodiscard]] Id GetAdjacencyYield(const map::Instance&, plot_yield::PlotInput,
+        Id player, Hash city, Id district, Id yield);
     // XP2 declaration 0x2bf6ba0
     void Destruct();
     // XP2 declaration 0x2bf6bc0
