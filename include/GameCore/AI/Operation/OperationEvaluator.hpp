@@ -1,12 +1,12 @@
 #pragma once
 
 #include "FixedPointT.hpp"
+#include "Platform/Job.hpp"
 #include "GameCore/Map/IInstance.hpp"
 
 namespace GameCore::AI::Operation {
 
-// Native base: public Platform::Job
-class OperationEvaluator {
+class OperationEvaluator : public Platform::Job {
 public:
     unsigned GetRunningOperation() const;
     const GameCore::AI::Operation::OperationDef * GetOp() const;
@@ -21,14 +21,12 @@ public:
     // XP2 declaration 0x216fdf0
     static void ShutdownGame();
     OperationEvaluator(const GameCore::Player::Instance * player);
-    virtual ~OperationEvaluator();
+    ~OperationEvaluator() override;
     void Reset();
     void Initialize(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy);
     void SetBackupTargetSearch(const Simulation::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op);
-    // XP2 declaration 0x216ff40
-    virtual void Execute(const uint32_t threadId);
+    void Execute(const uint32_t threadId) override;
 private:
-    // XP2 declaration 0x2170530
     bool GetNextPotentialTarget(int & i, GameCore::PlotCoord & location, int & strength, FixedPointT<8> & targetValue) const;
 public:
     GameCore::PlayerTypes GetEnemy() const;

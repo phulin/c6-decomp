@@ -23,6 +23,7 @@ public:
     // XP2 declaration 0x2134520
     CitySettleSiteEvaluation(const GameCore::AI::CitySettleSiteEvaluation &);
 private:
+    friend class GrandStrategic;
     GameCore::PlotCoord Location;  // 0x0
     GameCore::FixedPoint Score;  // 0x8
 };

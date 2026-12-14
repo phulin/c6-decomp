@@ -1279,63 +1279,11 @@ GameCore::AI::Operation::Operation * Military::EditOperation(unsigned id) {
     return operation && operation->GetControlId() == id ? operation : nullptr;
 }
 
-// XP2 pending 0x2148490
+// Linux XP2 RVA 0x2148490
 bool Military::IsActivelyTargeting(const GameCore::PlotCoord & location) const {
-    /* XP2 assembly
-    0x2148490: push   r15
-    0x2148492: push   r14
-    0x2148494: push   r12
-    0x2148496: push   rbx
-    0x2148497: sub    rsp,0x18
-    0x214849b: mov    r14,rsi
-    0x214849e: mov    rbx,rdi
-    0x21484a1: add    rbx,0x1c0
-    0x21484a8: mov    rdi,rbx
-    0x21484ab: call   1ecb910 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::begin() const@plt>
-    0x21484b0: mov    QWORD PTR [rsp+0x10],rax
-    0x21484b5: mov    rdi,rbx
-    0x21484b8: call   1f50010 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::end() const@plt>
-    0x21484bd: mov    QWORD PTR [rsp+0x8],rax
-    0x21484c2: lea    rdi,[rsp+0x10]
-    0x21484c7: lea    rsi,[rsp+0x8]
-    0x21484cc: call   1edbe30 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator const&)@plt>
-    0x21484d1: test   al,al
-    0x21484d3: je     2148525
-    0x21484d5: lea    r12,[rsp+0x10]
-    0x21484da: lea    r15,[rsp+0x8]
-    0x21484df: nop
-    0x21484e0: mov    rdi,r12
-    0x21484e3: call   1e8f560 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21484e8: mov    rbx,rax
-    0x21484eb: mov    rdi,rbx
-    0x21484ee: call   1f45910 <GameCore::AI::Operation::Operation::IsActive() const@plt>
-    0x21484f3: test   al,al
-    0x21484f5: je     214850e
-    0x21484f7: mov    rdi,rbx
-    0x21484fa: call   1efd1a0 <GameCore::AI::Operation::Operation::GetTargetPoint() const@plt>
-    0x21484ff: mov    rdi,rax
-    0x2148502: mov    rsi,r14
-    0x2148505: call   1f71b90 <GameCore::TPlotCoord2<int>::operator==(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x214850a: test   al,al
-    0x214850c: jne    2148533
-    0x214850e: mov    rdi,r12
-    0x2148511: call   1e30650 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator++()@plt>
-    0x2148516: mov    rdi,r12
-    0x2148519: mov    rsi,r15
-    0x214851c: call   1edbe30 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator const&)@plt>
-    0x2148521: test   al,al
-    0x2148523: jne    21484e0
-    0x2148525: xor    eax,eax
-    0x2148527: add    rsp,0x18
-    0x214852b: pop    rbx
-    0x214852c: pop    r12
-    0x214852e: pop    r14
-    0x2148530: pop    r15
-    0x2148532: ret
-    0x2148533: mov    al,0x1
-    0x2148535: jmp    2148527
-    */
-    xp2::unimplemented(0x2148490);
+    for (const auto& [slot, operation] : m_activeOperations.rows)
+        if (operation.IsActive() && operation.GetTargetPoint() == location) return true;
+    return false;
 }
 
 // XP2 pending 0x2148540
@@ -1527,7 +1475,7 @@ bool Military::NeedsMoreMilitary() const {
     xp2::unimplemented(0x2148990);
 }
 
-// XP2 pending 0x21489c0
+// Linux XP2 RVA 0x21489c0
 void Military::EvaluateNewOps() {
     /* XP2 assembly
     0x21489c0: push   rbp
@@ -1924,7 +1872,49 @@ void Military::EvaluateNewOps() {
     0x2148fda: mov    rdi,rbx
     0x2148fdd: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21489c0);
+    m_opEvaluators.clear();
+    if (m_currentOperationTypes.empty()) {
+        m_syncArchive.variables[3].dirty = true;
+        m_currentOperationTypes.assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+    }
+    for (auto& [slot, op] : m_activeOperations.rows) {
+        if (!op.IsActive()) continue;
+        op.ClearBackupTarget();
+        auto& evaluator = m_opEvaluators.emplace_back(m_player);
+        evaluator.Initialize(op.GetOpDef(), op.GetEnemyPlayer());
+        evaluator.SetBackupTargetSearch(op.GetTargetPoint(), op.GetCombatStrength(), &op);
+    }
+
+    // Each group reserves a full copy of the list, including uninitialized jobs.
+    const auto append = [&](PlayerTypes enemy, const char* kind) {
+        const auto first = m_opEvaluators.size();
+        m_opEvaluators.insert(m_opEvaluators.end(), m_allowedOperations.size(), Operation::OperationEvaluator(m_player));
+        for (unsigned i = 0; i < m_allowedOperations.size(); ++i) {
+            const auto& def = m_allowedOperations[i];
+            if (enemy == PlayerTypes{-1} && !def.ActiveEmergency.empty())
+                throw std::logic_error("emergency operation eligibility is pending");
+            if (def.EnemyType == kind) m_opEvaluators[first + i].Initialize(def, enemy);
+        }
+    };
+    const auto& game = *m_player->game;
+    const int owner = m_player->GetID();
+    for (int other : game.GetAliveIDs()) {
+        if (other == owner) continue;
+        const auto* state = game.player_lifecycle.diplomacy;
+        const auto* relations = state ? &state->contacts.relations :
+            game.components ? Game::DiplomaticRelations::Get(*game.components) : nullptr;
+        if (!relations) throw std::logic_error("missing operation diplomacy");
+        if (relations->IsAtWar(owner, other) || m_prepareForWarWith.at(other) || m_playerRivals.at(other))
+            append(PlayerTypes(other), "WAR");
+        else if (relations->IsAllied(owner, other) || relations->GetJointWarTarget(owner, other) != -1)
+            append(PlayerTypes(other), "ALLY");
+    }
+    append(PlayerTypes{-1}, "NONE");
+
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    Simulation::JobSubmission submission(ai.m_aiJobList);
+    for (auto& evaluator : m_opEvaluators) ai.SubmitJob(evaluator, "Op Evaluation");
+    ai.RunJobs();
 }
 
 // XP2 pending 0x2148ff0

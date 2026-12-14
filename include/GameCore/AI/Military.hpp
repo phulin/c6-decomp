@@ -45,6 +45,7 @@ public:
 
 class Military {
     friend struct GameCore::Barbarian::Manager;
+    friend struct MilitaryTest;
 public:
     bool CanConstructUnits() const;
     // XP2 declaration 0x1fe4a80
@@ -86,7 +87,6 @@ public:
     bool HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, GameCore::PlotCoord location, int range) const;
     const GameCore::AI::Operation::Operation * GetOperation(unsigned id) const;
     GameCore::AI::Operation::Operation * EditOperation(unsigned id);
-    // XP2 declaration 0x2148490
     bool IsActivelyTargeting(const GameCore::PlotCoord & location) const;
     // XP2 declaration 0x2148540
     void EndOperationsAgainst(GameCore::PlayerTypes player);
@@ -98,7 +98,6 @@ public:
     // XP2 declaration 0x2148990
     bool NeedsMoreMilitary() const;
 private:
-    // XP2 declaration 0x21489c0
     void EvaluateNewOps();
     // XP2 declaration 0x2148ff0
     void OnPlayerConnectionChanged(GameCore::PlayerTypes player);

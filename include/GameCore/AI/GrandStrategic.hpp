@@ -96,7 +96,6 @@ public:
     bool IsPursuingStrategy(int iStrategyIndex) const;
     // XP2 declaration 0x21217a0
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x2122b50
     int GetBestSettleLocation(GameCore::PlotCoord & location, GameCore::PlotCoord excludeLocation) const;
 private:
     // XP2 declaration 0x2122c30

@@ -73,7 +73,6 @@ public:
     void SwitchToBackupTarget();
     void SetBackupTarget(const GameCore::AI::Operation::OperationEvaluator & eval);
     bool IsTargetValid(bool checkForBlocked) const;
-    // XP2 declaration 0x2163c80
     void ClearBackupTarget();
     // XP2 declaration 0x2163cf0
     void LogStatus() const;

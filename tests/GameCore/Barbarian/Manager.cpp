@@ -1,5 +1,17 @@
 #include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"
+#include "ConstructionFixture.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/City/Training.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include <cmath>
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -20,6 +32,15 @@ extern "C" {
 int sqlite3_open(const char*, sqlite3**);
 int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
 int sqlite3_close(sqlite3*);
+}
+
+namespace GameCore::AI {
+struct MilitaryTest {
+    static const auto& Evaluate(Military& military) {
+        military.EvaluateNewOps();
+        return military.m_opEvaluators;
+    }
+};
 }
 
 namespace {
@@ -1385,6 +1406,162 @@ void clans() {
           f.rng.calls == 2 && f.rng.seed == 2524885223u, "duplicate theft still rolls cooldown jitter");
 }
 
+void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::AI::Military, 6>& controllers,
+                         GameCore::AI::GlobalAi& ai) {
+    using GameCore::PlayerTypes;
+    using GameCore::AI::Operation::OperationEvaluator;
+    using GameCore::AI::Operation::OperationDef;
+    auto& game = world.game;
+    game.grants = &world.grants;
+    world.grants.types = {{.combat = 20}};
+    CityTransfer::World transfers{world.cities};
+    CityTransfer::Player barbarian{transfers, 0}, free{transfers, 1}, minor{transfers, 2};
+    CityTransfer::Roster raiders{barbarian}, rebels{free}, defenders{minor};
+    GameCore::Player::Congress voter;
+    auto barbStats = GameCore::Player::Stats::Construct(raiders.grants, voter);
+    auto freeStats = GameCore::Player::Stats::Construct(rebels.grants, voter);
+    auto minorStats = GameCore::Player::Stats::Construct(defenders.grants, voter);
+    raiders.grants.statistics = &barbStats;
+    rebels.grants.statistics = &freeStats;
+    defenders.grants.statistics = &minorStats;
+    raiders.grants.max_melee = rebels.grants.max_melee = defenders.grants.max_melee = 20;
+
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{world.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
+    GameCore::Map::Instance map{world.map, terrain};
+    game.map_instance = &map;
+    game.visibility = &sight;
+    game.allocation = {0, 1, 2};
+    sight.Initialize(world.map.GetGridWidth(), world.map.GetGridHeight(), true, false);
+    DistrictConstruction::World sites{world.world, {}};
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{world.map, formation, raiders.grants.movement.units, 0, 0};
+    CityRangeAttack::DistrictStrength strength{world.grants, placement};
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Game::DiplomaticRelations relations{3};
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{game, relations, sessions, 0};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    game.player_lifecycle.diplomacy = &diplomacy;
+    game.lists.alive = {1, 0, 2};
+    game.lists.barbarians = {0};
+    relations.war_types[relations.index(1, 2)] = 0;
+    relations.war_types[relations.index(1, 0)] = 0;
+    auto& city = world.cities.players.at(2).cities.try_emplace(9, WorkerCityID{2, 9},
+        defenders.grants.religion).first->second;
+    const PlotCoord home{5, 6}, near{6, 6}, middle{10, 6}, last{11, 6};
+    city.identity.location = home;
+    world.builder.areas.try_emplace(4);
+    world.builder.definitions.resize(1);
+    world.builder.definitions[0].camp = true;
+    std::array<GameCore::AI::Targets, 3> targets;
+    for (int id : game.lists.alive) {
+        game.player_to_index[id] = id;
+        game.turn_state(id).valid = true;
+        sight.InitializePlayer(id);
+        auto& player = game.players[id];
+        player.external_targets = &targets[id];
+        auto& knowledge = targets[id].EditKnowledgeBase();
+        knowledge.game = &game;
+        knowledge.parameters = &parameters;
+        targets[id].relations = &relations;
+        for (auto location : {home, near, middle, last}) {
+            const auto index = world.map.GetPlotIndex(location);
+            world.builder.tiles.at(index).area = 4;
+            if (location != home) {
+                world.yields.plots.at(index).improvement = 0;
+                sight.EditVisibility(id).SetGroupRevealed(Visibility::combined, index, true);
+            }
+        }
+        if (id != 1) targets[id].UpdateKnowledgeBase({}, player, sites, strength);
+        knowledge.m_playerArmies[id].m_armySize.resize(1);
+        knowledge.UpdateUnit(PlayerTypes(id), GameCore::UnitTypes{0}, home, 0, GameCore::MilitaryFormationTypes{0}, 21);
+    }
+    const auto evaluate = [&](int id) -> const auto& {
+        const auto& jobs = GameCore::AI::MilitaryTest::Evaluate(controllers[id]);
+        check(ai.AreJobsRunning(), "operation evaluation runs until the caller barrier");
+        ai.WaitForJobs();
+        return jobs;
+    };
+    const auto& raids = evaluate(0);
+    check(raids.size() == 6 && !raids[0].GetOp() && !raids[1].GetOp() && !raids[2].GetOp() &&
+          raids[3].GetOp() == &controllers[0].allowedOperations()[0] && raids[3].IsValid() &&
+          raids[3].GetTarget() == last && raids[3].GetRally() == middle &&
+          raids[3].Value().raw == 150 * 256 && raids[3].GetOdds() == 0.9f &&
+          !raids[4].IsValid() && !raids[5].IsValid() && raids[5].GetOdds() == -1.0f,
+          "barbarian jobs keep empty war slots, ties favor later camps, explicit city orders need an enemy");
+    const auto& freeJobs = evaluate(1);
+    check(freeJobs.size() == 3 && freeJobs[0].GetEnemy() == PlayerTypes{0} &&
+          freeJobs[1].GetEnemy() == PlayerTypes{2} && !freeJobs[2].GetOp() &&
+          !freeJobs[0].IsValid() && !freeJobs[1].IsValid(), "Free Cities raids follow live enemy order");
+    GameCore::AI::GrandStrategic strategy;
+    game.players[2].grand_strategic_ai = &strategy;
+    auto& knowledge = targets[2].EditKnowledgeBase();
+    auto& known = knowledge.m_knownCities.emplace_back();
+    known.m_id = GameCore::Player::CityID{PlayerTypes{2}, 9};
+    known.m_location = home;
+    const PlotCoord sea{5, 7};
+    world.yields.plots.at(world.map.GetPlotIndex(sea)).terrain = 1;
+    city.city.population = 3;
+    PlayerUnitProduction costs;
+    UnitTraining training{{}, costs, &city.city};
+    CityTraining live{world.grants, minorStats, 2, 9, home};
+    training.creation = &live;
+    city.queue.effects.units = &training;
+    const auto& attacks = evaluate(2);
+    check(attacks.size() == 8 && attacks[4].IsValid() && attacks[4].GetRally() == home &&
+          attacks[4].GetTarget() == near && attacks[4].GetOdds() == 0.9f, "minor starts at its city");
+    check(attacks[5].IsValid() && attacks[5].GetTarget() == home && attacks[5].GetRally() == home &&
+          attacks[5].Value().raw == 0 && !attacks[6].IsValid(),
+          "friendly city permits zero distance and settlement requires a positive regional score");
+    knowledge.m_playerArmies[0].m_armySize.resize(1);
+    knowledge.UpdateUnit(PlayerTypes{0}, GameCore::UnitTypes{0}, near, 0, GameCore::MilitaryFormationTypes{0}, 22);
+    check(!attacks[7].IsValid(), "city has no sea production");
+    training.sea_domain_valid = true;
+    const auto& available = evaluate(2);
+    check(available[7].IsValid() && available[7].GetTarget() == sea &&
+          available[7].Value().raw == 100 * 256, "naval operation uses nearby water");
+    const auto& guarded = available[4];
+    check(guarded.GetTarget() == middle && guarded.GetOdds() == 0.9f * std::pow(0.97f, 3.0f) &&
+          guarded.Value().raw == 150 * 256, "a remembered defender shifts the attack to the next camp");
+    OperationDef strict = *guarded.GetOp();
+    strict.MinOddsOfSuccess = guarded.GetOdds();
+    OperationEvaluator rejected(&game.players[2]);
+    rejected.Initialize(strict, PlayerTypes{-1});
+    rejected.Execute(0);
+    check(!rejected.IsValid() && rejected.GetOdds() == -1.0f, "minimum success is exclusive");
+    strict.MustHaveMinUnits = 1;
+    OperationEvaluator missing(&game.players[2]);
+    missing.Initialize(strict, PlayerTypes{-1});
+    missing.Execute(0);
+    check(!missing.IsValid() && !missing.GetOdds(), "unit floor rejects before searching remembered armies");
+    strict.MustHaveMinUnits = 0;
+    strict.MustBeAtWar = true;
+    missing.Initialize(strict, PlayerTypes{0});
+    missing.Execute(0);
+    check(!missing.IsValid() && !missing.GetOdds(), "at-peace enemy fails the war guard");
+    OperationEvaluator backup(&game.players[2]);
+    auto& active = controllers[2].install(0x10000, game.players[2]);
+    backup.Initialize(*guarded.GetOp(), PlayerTypes{-1});
+    backup.SetBackupTargetSearch(middle, 20, &active);
+    backup.Execute(0);
+    check(backup.IsValid() && backup.GetTarget() == last && backup.GetRally() == middle &&
+          backup.GetOdds() == 0.9f, "backup strength and search location override the ordinary origin");
+    city.queue.effects.units = nullptr;
+    game.players[2].grand_strategic_ai = nullptr;
+    for (int id : game.lists.alive) {
+        game.players[id].external_targets = nullptr;
+        world.grants.State(id).statistics = nullptr;
+    }
+    game.player_lifecycle.diplomacy = nullptr;
+    game.visibility = nullptr;
+    game.map_instance = nullptr;
+}
+
 void military_lists() {
     using GameCore::AI::Military;
     using GameCore::Context::Globals;
@@ -1392,7 +1569,7 @@ void military_lists() {
     sqlite3* raw{};
     check(!sqlite3_open(":memory:", &raw), "open military catalog");
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
-    // XP2 NPC operation rows and limits, a one-row subset of Default_List, and synthetic agenda overlays.
+    // XP2 NPC operation rows and limits, a subset of Default_List, and synthetic agenda overlays.
     check(!sqlite3_exec(raw, R"(
         CREATE TABLE TypeProperties(Type, Name, Value);
         CREATE TABLE Leaders(LeaderType, Name DEFAULT 'Name', InheritFrom, OperationList,
@@ -1438,11 +1615,14 @@ void military_lists() {
         CREATE TABLE AgendaTraits(AgendaType, TraitType);
         INSERT INTO AgendaTraits VALUES ('AGENDA_CHANGE','TEST');
         CREATE TABLE TargetTypes(TargetType);
-        INSERT INTO TargetTypes VALUES ('TARGET_BARBARIAN_CAMP'),('TARGET_ENEMY_COMBAT_DISTRICT');
+        INSERT INTO TargetTypes VALUES ('TARGET_BARBARIAN_CAMP'),('TARGET_ENEMY_COMBAT_DISTRICT'),
+            ('TARGET_FRIENDLY_CITY'),('TARGET_SETTLE_LOCATION'),('TARGET_NAVAL_SUPERIORITY');
         CREATE TABLE AiOperationLists(ListType, BaseList);
         CREATE TABLE AllowedOperations(ListType, OperationDef, RemoveRef);
         INSERT INTO AllowedOperations VALUES
-            ('Default_List','Attack Barb Camp',0),('Barbarian Ops','Barbarian Builder Capture',0),
+            ('Default_List','Attack Barb Camp',0),('Default_List','Civilian Builder Capture',0),
+            ('Default_List','Settle New City',0),('Default_List','Naval Superiority',0),
+            ('Barbarian Ops','Barbarian Builder Capture',0),
             ('Barbarian Ops','Barbarian Attack',0),('Barbarian Ops','Barbarian City Assault',0),
             ('Free Cities Operations','Free Cities Raid',0),('Replace','Free Cities Raid',1),
             ('Replace','Attack Barb Camp',0);
@@ -1453,6 +1633,12 @@ void military_lists() {
         INSERT INTO AiOperationDefs VALUES
             ('Attack Barb Camp','TARGET_BARBARIAN_CAMP',0,'NONE','Simple Operation Attack',3,-1,25,0,-1,-1,
              0.5,1,0,0,-1,'ATTACK_BARBARIANS',1,NULL,NULL),
+            ('Civilian Builder Capture','TARGET_FRIENDLY_CITY',0,'NONE','Escort Worker To Camp',1,-1,-1,0,
+             -1,-1,0,0,0,0,-1,NULL,1,NULL,NULL),
+            ('Settle New City','TARGET_SETTLE_LOCATION',0,'NONE','Settle City Op',4,-1,-1,-1,
+             -1,-1,0,0,0,0,-1,'OP_SETTLE',1,NULL,NULL),
+            ('Naval Superiority','TARGET_NAVAL_SUPERIORITY',0,'NONE','Naval Superiority Tree',2,-1,-1,-1,
+             -1,-1,0,1,0,0,-1,'NAVAL_SUPERIORITY',1,NULL,NULL),
             ('Barbarian Builder Capture','TARGET_BARBARIAN_CAMP',0,'NONE','Escort Worker To Camp',3,-1,-1,0,
              -1,-1,0,0,0,0,-1,NULL,1,NULL,NULL),
             ('Barbarian Attack','TARGET_ENEMY_COMBAT_DISTRICT',0,'NONE','Raid City',3,10,5,0,-1,-1,
@@ -1470,23 +1656,24 @@ void military_lists() {
 
     auto* priorContext = Globals::ms_pkCurrentContext;
     Initialization::AgendaRules agenda_rules;
-    auto fixture = std::make_unique<Test::DefinitionContext>();
+    auto world = std::make_unique<Test::ConstructionFixture>();
+    auto fixture = std::make_unique<Test::DefinitionContext>(world->game);
     auto& context = fixture->context;
     context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
     context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     context.m_pkDefinitions->Initialize(context.GetGameplayDatabase());
     agenda_rules.agendas.resize(GameCore::Definitions::GetAgendaDefinitions().GetCount());
-    fixture->game.agenda_rules = &agenda_rules;
+    world->game.agenda_rules = &agenda_rules;
     GameCore::Game::Instance active;
     active.global_ai = &fixture->global_ai;
     auto* priorGame = std::exchange(Globals::ms_pkCurrentGame, &active);
     std::array<Military, 6> controllers;
     auto configure = [&](int id, unsigned level, unsigned leader, bool ever) -> GameCore::Player::Instance& {
-        auto& slot = fixture->config.slots[id];
+        auto& slot = world->config.slots[id];
         slot.level = level;
         slot.leader = leader;
-        auto& player = fixture->game.players[id];
-        player.game = &fixture->game;
+        auto& player = world->game.players[id];
+        player.game = &world->game;
         player.id = id;
         player.ever_alive = ever;
         player.difficulty = 1;
@@ -1518,16 +1705,17 @@ void military_lists() {
           limits[0] == 0 && limits[1] == 10 && military.perWarLimits()[1] == 0, "Free Cities raid and limits");
     check(controllers[3].allowedOperations().size() == 1 &&
           controllers[3].allowedOperations()[0].OpName == "Free Cities Raid", "inherited operation list");
-    check(controllers[2].allowedOperations().size() == 1 &&
+    check(controllers[2].allowedOperations().size() == 4 &&
           controllers[2].allowedOperations()[0].OpName == "Attack Barb Camp" &&
           controllers[2].GetAllowedOperationTypes()[1] == 1 &&
           controllers[2].GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 0,
           "minor uses default list with inherited trait limits and recon suppression");
-    check(controllers[4].allowedOperations().size() == 1 && controllers[4].GetAllowedOperationTypes().size() == 2 &&
+    check(controllers[4].allowedOperations().size() == 4 && controllers[4].GetAllowedOperationTypes().size() == 2 &&
           controllers[4].GetAllowedOperationTypes()[1] == 0 && controllers[4].GetScoutUses().size() == 1 &&
           controllers[4].GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 0 &&
           controllers[5].allowedOperations().empty() && controllers[5].GetAllowedOperationTypes().empty(),
           "missing leader resets arrays while inactive slot skips lists");
+    evaluate_operations(*world, controllers, fixture->global_ai);
     military.AddPlayerAgenda(GameCore::AgendaTypes{-1});
     free.InitializeAgenda(1);
     check(ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && limits[1] == 10, "no operation overlay");
@@ -1542,7 +1730,7 @@ void military_lists() {
           "agenda handicap gate is per player and per handler");
     military.Initialize(&free);
     check(ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && limits[1] == 10 &&
-          military.GetScoutUses()[0].raw == 0 && fixture->gameplay.GetCallCount() == 0, "reset without RNG");
+          military.GetScoutUses()[0].raw == 0 && world->gameplay.GetCallCount() == 0, "reset without RNG");
     fixture->global_ai.Uninitialize();
     free.InitializeAgenda(0);
     check(limits[1] == 10, "no agenda dispatch after global teardown");

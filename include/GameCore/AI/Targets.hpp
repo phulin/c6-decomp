@@ -96,6 +96,7 @@ private:
     friend class BehaviorTree::OperationAttackUnits;
     friend class Operation::OperationTeam;
     friend class Operation::Operation;
+    friend class Operation::OperationEvaluator;
     AiTargetType resolve(const char* name) const;
     void configureOwner(GameCore::Player::Instance& player, bool barbarian);
     std::unique_ptr<Simulation::TargetSignals> signals_;

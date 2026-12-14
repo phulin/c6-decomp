@@ -1237,36 +1237,13 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
            matchesTarget(*this, type, "TARGET_DISASTER_CAPABLE");
 }
 
-// XP2 pending 0x2163c80
+// Linux XP2 RVA 0x2163c80
 void Operation::ClearBackupTarget() {
-    /* XP2 assembly
-    0x2163c80: push   rbx
-    0x2163c81: sub    rsp,0x10
-    0x2163c85: mov    rbx,rdi
-    0x2163c88: add    rbx,0x1d0
-    0x2163c8f: mov    rdi,rbx
-    0x2163c92: call   1f5fcb0 <FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>::edit()@plt>
-    0x2163c97: mov    DWORD PTR [rax],0xffffffff
-    0x2163c9d: lea    rdi,[rsp+0x8]
-    0x2163ca2: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2163ca7: mov    rdi,rbx
-    0x2163caa: call   1f5fcb0 <FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>::edit()@plt>
-    0x2163caf: mov    rcx,QWORD PTR [rsp+0x8]
-    0x2163cb4: mov    QWORD PTR [rax+0x8],rcx
-    0x2163cb8: lea    rdi,[rsp+0x8]
-    0x2163cbd: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2163cc2: mov    rdi,rbx
-    0x2163cc5: call   1f5fcb0 <FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>::edit()@plt>
-    0x2163cca: mov    rcx,QWORD PTR [rsp+0x8]
-    0x2163ccf: mov    QWORD PTR [rax+0x10],rcx
-    0x2163cd3: mov    rdi,rbx
-    0x2163cd6: call   1f5fcb0 <FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>::edit()@plt>
-    0x2163cdb: mov    DWORD PTR [rax+0x4],0xffffffff
-    0x2163ce2: add    rsp,0x10
-    0x2163ce6: pop    rbx
-    0x2163ce7: ret
-    */
-    xp2::unimplemented(0x2163c80);
+    m_syncArchive.variables[6].dirty = true;
+    m_backupTarget.Enemy = PlayerTypes{-1};
+    m_backupTarget.Location = PlotCoord::Default();
+    m_backupTarget.Rally = PlotCoord::Default();
+    m_backupTarget.TargetType = AiTargetType{-1};
 }
 
 // XP2 pending 0x2163cf0

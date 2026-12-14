@@ -3133,74 +3133,17 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     xp2::unimplemented(0x21217a0);
 }
 
-// XP2 pending 0x2122b50
+// Linux XP2 RVA 0x2122b50
 int GrandStrategic::GetBestSettleLocation(GameCore::PlotCoord & location, GameCore::PlotCoord excludeLocation) const {
-    /* XP2 assembly
-    0x2122b50: push   r15
-    0x2122b52: push   r14
-    0x2122b54: push   r13
-    0x2122b56: push   r12
-    0x2122b58: push   rbx
-    0x2122b59: sub    rsp,0x10
-    0x2122b5d: mov    r15,rdx
-    0x2122b60: mov    r14,rsi
-    0x2122b63: mov    r12,rdi
-    0x2122b66: lea    rdi,[rsp+0x8]
-    0x2122b6b: xor    esi,esi
-    0x2122b6d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2122b72: add    r12,0xf8
-    0x2122b79: mov    rdi,r12
-    0x2122b7c: call   1e6a800 <Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2122b81: mov    rbx,rax
-    0x2122b84: mov    rdi,r12
-    0x2122b87: call   1ebd9e0 <Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2122b8c: mov    r12,rax
-    0x2122b8f: cmp    rbx,r12
-    0x2122b92: je     2122c0c
-    0x2122b94: lea    r13,[rsp+0x8]
-    0x2122b99: nop    DWORD PTR [rax+0x0]
-    0x2122ba0: mov    rdi,rbx
-    0x2122ba3: call   1f6dbe0 <GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>::HasLocation() const@plt>
-    0x2122ba8: test   al,al
-    0x2122baa: je     2122c00
-    0x2122bac: mov    rdi,rbx
-    0x2122baf: call   1f3eab0 <GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>::begin() const@plt>
-    0x2122bb4: lea    rdi,[rax+0x8]
-    0x2122bb8: mov    rsi,r13
-    0x2122bbb: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2122bc0: test   al,al
-    0x2122bc2: je     2122c00
-    0x2122bc4: mov    rdi,rbx
-    0x2122bc7: call   1f3eab0 <GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>::begin() const@plt>
-    0x2122bcc: mov    rdi,r15
-    0x2122bcf: mov    rsi,rax
-    0x2122bd2: call   1fac980 <GameCore::TPlotCoord2<int>::operator!=(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x2122bd7: test   al,al
-    0x2122bd9: je     2122c00
-    0x2122bdb: mov    rdi,rbx
-    0x2122bde: call   1f3eab0 <GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>::begin() const@plt>
-    0x2122be3: lea    rsi,[rax+0x8]
-    0x2122be7: mov    rdi,r13
-    0x2122bea: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2122bef: mov    rdi,rbx
-    0x2122bf2: call   1f3eab0 <GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>::begin() const@plt>
-    0x2122bf7: mov    rax,QWORD PTR [rax]
-    0x2122bfa: mov    QWORD PTR [r14],rax
-    0x2122bfd: nop    DWORD PTR [rax]
-    0x2122c00: add    rbx,0x160
-    0x2122c07: cmp    r12,rbx
-    0x2122c0a: jne    2122ba0
-    0x2122c0c: lea    rdi,[rsp+0x8]
-    0x2122c11: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x2122c16: add    rsp,0x10
-    0x2122c1a: pop    rbx
-    0x2122c1b: pop    r12
-    0x2122c1d: pop    r13
-    0x2122c1f: pop    r14
-    0x2122c21: pop    r15
-    0x2122c23: ret
-    */
-    xp2::unimplemented(0x2122b50);
+    FixedPoint best{0};
+    for (const auto& region : m_settleCities.m_value) {
+        if (!region.HasLocation()) continue;
+        const auto& site = *region.begin();
+        if (site.Score.raw <= best.raw || site.Location == excludeLocation) continue;
+        best = site.Score;
+        location = site.Location;
+    }
+    return best.AsInt();
 }
 
 // XP2 pending 0x2122c30
