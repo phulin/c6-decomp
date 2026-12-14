@@ -1,34 +1,19 @@
 #include "GameCore/Cache/Player/Districts.hpp"
+#include "GameCore/Cache/District/Instance.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27a38a0
-const Districts::DistrictList & Districts::GetList() const {
-    /* XP2 assembly
-    0x27a38a0: lea    rax,[rdi+0x8]
-    0x27a38a4: ret
-    */
-    xp2::unimplemented(0x27a38a0);
+// Linux XP2 RVA 0x27a38a0
+const Districts::DistrictList& Districts::GetList() const {
+    return m_kDistricts;
 }
 
-// XP2 pending 0x27d13d0
-Districts::Districts(GameCore::Cache::Player::Instance * pkParent) {
-    /* XP2 assembly
-    0x27d13d0: mov    QWORD PTR [rdi],rsi
-    0x27d13d3: add    rdi,0x8
-    0x27d13d7: jmp    1eb6ad0 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::ReflectedIDContainer()@plt>
-    */
-    xp2::unimplemented(0x27d13d0);
-}
+// Linux XP2 RVA 0x27d13d0
+Districts::Districts(GameCore::Cache::Player::Instance* pkParent)
+    : m_pkParent(pkParent) {}
 
-// XP2 pending 0x27d13e0
-Districts::~Districts() {
-    /* XP2 assembly
-    0x27d13e0: add    rdi,0x8
-    0x27d13e4: jmp    1e81a00 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::~ReflectedIDContainer()@plt>
-    */
-    xp2::unimplemented(0x27d13e0);
-}
+// Linux XP2 RVA 0x27d13e0
+Districts::~Districts() = default;
 
 // XP2 pending 0x27d13f0
 void Districts::Initialize(const GameCore::Player::Districts * pkPlayerDistricts, bool bInitailizeChildObjects) {
@@ -88,13 +73,9 @@ void Districts::Initialize(const GameCore::Player::Districts * pkPlayerDistricts
     xp2::unimplemented(0x27d13f0);
 }
 
-// XP2 pending 0x27d1490
+// Linux XP2 RVA 0x27d1490
 void Districts::Uninitialize() {
-    /* XP2 assembly
-    0x27d1490: add    rdi,0x8
-    0x27d1494: jmp    1ebc9d0 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::Clear()@plt>
-    */
-    xp2::unimplemented(0x27d1490);
+    m_kDistricts.Clear();
 }
 
 // XP2 pending 0x27d14a0
@@ -216,31 +197,19 @@ void Districts::Update(const GameCore::Cache::District::EventStream::Entry & kEv
     xp2::unimplemented(0x27d1560);
 }
 
-// XP2 pending 0x27d15f0
-GameCore::Cache::District::Instance * Districts::Find(GameCore::IDType id) const {
-    /* XP2 assembly
-    0x27d15f0: add    rdi,0x8
-    0x27d15f4: jmp    1e83920 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x27d15f0);
+// Linux XP2 RVA 0x27d15f0
+GameCore::Cache::District::Instance* Districts::Find(unsigned int id) const {
+    return m_kDistricts.Find(id);
 }
 
-// XP2 pending 0x2c8f5b0
+// Linux XP2 RVA 0x2c8f5b0
 ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::Begin() const {
-    /* XP2 assembly
-    0x2c8f5b0: add    rdi,0x8
-    0x2c8f5b4: jmp    1f45af0 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::Begin() const@plt>
-    */
-    xp2::unimplemented(0x2c8f5b0);
+    return m_kDistricts.Begin();
 }
 
-// XP2 pending 0x2c8f5e0
+// Linux XP2 RVA 0x2c8f5e0
 ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::End() const {
-    /* XP2 assembly
-    0x2c8f5e0: add    rdi,0x8
-    0x2c8f5e4: jmp    1e43f10 <ReflectedIDContainer<GameCore::Cache::District::Instance, 8u, 16u>::End() const@plt>
-    */
-    xp2::unimplemented(0x2c8f5e0);
+    return m_kDistricts.End();
 }
 
 } // namespace GameCore::Cache::Player

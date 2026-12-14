@@ -1,72 +1,37 @@
 #include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/Cache/District/EventStream/Entry.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 
 namespace GameCore::Cache::District {
 
-// XP2 pending 0x2715cc0
+// Linux XP2 RVA 0x2715cc0
 GameCore::DistrictTypes Instance::GetType() const {
-    /* XP2 assembly
-    0x2715cc0: mov    eax,DWORD PTR [rdi+0xc]
-    0x2715cc3: ret
-    */
-    xp2::unimplemented(0x2715cc0);
+    return m_kConstants.m_eDistrictType;
 }
 
-// XP2 pending 0x2715cd0
+// Linux XP2 RVA 0x2715cd0
 bool Instance::IsComplete() const {
-    /* XP2 assembly
-    0x2715cd0: mov    al,BYTE PTR [rdi+0x34]
-    0x2715cd3: ret
-    */
-    xp2::unimplemented(0x2715cd0);
+    return m_kVariants.m_bIsComplete;
 }
 
-// XP2 pending 0x2715ce0
+// Linux XP2 RVA 0x2715ce0
 bool Instance::IsPillaged() const {
-    /* XP2 assembly
-    0x2715ce0: mov    al,BYTE PTR [rdi+0x35]
-    0x2715ce3: ret
-    */
-    xp2::unimplemented(0x2715ce0);
+    return m_kVariants.m_bIsPillaged;
 }
 
-// XP2 pending 0x2715cf0
-GameCore::PlotCoord Instance::GetLocation() const {
-    /* XP2 assembly
-    0x2715cf0: push   rbx
-    0x2715cf1: mov    rbx,rdi
-    0x2715cf4: add    rsi,0x4
-    0x2715cf8: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2715cfd: mov    rax,rbx
-    0x2715d00: pop    rbx
-    0x2715d01: ret
-    */
-    xp2::unimplemented(0x2715cf0);
+// Linux XP2 RVA 0x2715cf0
+c6::PlotCoord Instance::GetLocation() const {
+    return m_kConstants.m_kLocation;
 }
 
-// XP2 pending 0x271b360
+// Linux XP2 RVA 0x271b360
 unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x271b360: mov    eax,DWORD PTR [rdi]
-    0x271b362: ret
-    */
-    xp2::unimplemented(0x271b360);
+    return m_kConstants.m_id;
 }
 
-// XP2 pending 0x2728100
-Instance::Instance() {
-    /* XP2 assembly
-    0x2728100: push   rbx
-    0x2728101: mov    rbx,rdi
-    0x2728104: call   1f82180 <GameCore::District::Reflection::Constants1::Constants1()@plt>
-    0x2728109: add    rbx,0x18
-    0x272810d: mov    rdi,rbx
-    0x2728110: pop    rbx
-    0x2728111: jmp    1ebcaa0 <GameCore::District::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x2728100);
-}
+// Linux XP2 RVA 0x2728100
+Instance::Instance() = default;
 
 // XP2 pending 0x2728120
 void Instance::Initialize(const GameCore::District::Instance * pkDistrict, bool bInitializeChildObjects) {
@@ -165,13 +130,9 @@ void Instance::Fill(const GameCore::District::Instance * pkDistrict, GameCore::D
     xp2::unimplemented(0x27281a0);
 }
 
-// XP2 pending 0x2728250
+// Linux XP2 RVA 0x2728250
 void Instance::Uninitialize() {
-    /* XP2 assembly
-    0x2728250: add    rdi,0x40
-    0x2728254: jmp    1e5af70 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x2728250);
+    m_kVariants.m_aChildUnits.clear();
 }
 
 // XP2 pending 0x2728260
@@ -221,43 +182,24 @@ void Instance::Update(const GameCore::District::Instance * pkDistrict, bool bUpd
     xp2::unimplemented(0x2728260);
 }
 
-// XP2 pending 0x27282f0
-void Instance::Update(const GameCore::Cache::District::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27282f0: mov    al,BYTE PTR [rsi+0x14]
-    0x27282f3: mov    BYTE PTR [rdi+0x10],al
-    0x27282f6: movups xmm0,XMMWORD PTR [rsi+0x4]
-    0x27282fa: movups XMMWORD PTR [rdi],xmm0
-    0x27282fd: add    rsi,0x18
-    0x2728301: add    rdi,0x18
-    0x2728305: jmp    1e5d180 <GameCore::District::Reflection::Variants1::operator=(GameCore::District::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27282f0);
+// Linux XP2 RVA 0x27282f0
+void Instance::Update(const GameCore::Cache::District::EventStream::Entry& kEventData, bool) {
+    m_kConstants = kEventData.m_kConstants;
+    m_kVariants = kEventData.m_kVariants;
 }
 
-// XP2 pending 0x2728310
+// Linux XP2 RVA 0x2728310
 GameCore::PlayerTypes Instance::GetOwner() const {
-    /* XP2 assembly
-    0x2728310: mov    eax,DWORD PTR [rdi+0x18]
-    0x2728313: ret
-    */
-    xp2::unimplemented(0x2728310);
+    return m_kVariants.m_eOwner;
 }
 
-// XP2 pending 0x2728320
+// Linux XP2 RVA 0x2728320
 int Instance::GetDamage(GameCore::DefenseTypes eDefenseType) const {
-    /* XP2 assembly
-    0x2728320: cmp    esi,0x6da56a3d
-    0x2728326: je     2728339
-    0x2728328: mov    eax,0xffffffff
-    0x272832d: cmp    esi,0x5e97d629
-    0x2728333: jne    272833c
-    0x2728335: mov    eax,DWORD PTR [rdi+0x20]
-    0x2728338: ret
-    0x2728339: mov    eax,DWORD PTR [rdi+0x24]
-    0x272833c: ret
-    */
-    xp2::unimplemented(0x2728320);
+    switch (static_cast<unsigned int>(eDefenseType)) {
+    case 0x5e97d629: return m_kVariants.m_iGarrisonDamage;
+    case 0x6da56a3d: return m_kVariants.m_iOuterDefensesDamage;
+    default: return -1;
+    }
 }
 
 // XP2 pending 0x2728340
@@ -541,13 +483,9 @@ int Instance::GetYieldIncludingBuildings(GameCore::YieldTypes eYield) const {
     xp2::unimplemented(0x27285d0);
 }
 
-// XP2 pending 0x2728610
+// Linux XP2 RVA 0x2728610
 int Instance::GetAirUnitCount() const {
-    /* XP2 assembly
-    0x2728610: add    rdi,0x40
-    0x2728614: jmp    1ea3d70 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x2728610);
+    return m_kVariants.m_aChildUnits.size();
 }
 
 // XP2 pending 0x2728620
@@ -626,13 +564,9 @@ bool Instance::GetAirUnits(Instance::ComponentIDArray & kUnitList) {
     xp2::unimplemented(0x2728620);
 }
 
-// XP2 pending 0x2728710
+// Linux XP2 RVA 0x2728710
 int Instance::GetAirSlots() const {
-    /* XP2 assembly
-    0x2728710: mov    eax,DWORD PTR [rdi+0x38]
-    0x2728713: ret
-    */
-    xp2::unimplemented(0x2728710);
+    return m_kVariants.m_iAirSlots;
 }
 
 // XP2 pending 0x2728750
@@ -650,83 +584,42 @@ GameCore::Player::DistrictID Instance::GetComponentID() const {
     xp2::unimplemented(0x2728750);
 }
 
-// XP2 pending 0x2770c40
+// Linux XP2 RVA 0x2770c40
 bool Instance::IsCityCenter() const {
-    /* XP2 assembly
-    0x2770c40: mov    al,BYTE PTR [rdi+0x10]
-    0x2770c43: ret
-    */
-    xp2::unimplemented(0x2770c40);
+    return m_kConstants.m_bIsCityCenter;
 }
 
-// XP2 pending 0x2770c50
+// Linux XP2 RVA 0x2770c50
 GameCore::Player::CityID Instance::GetCityID() const {
-    /* XP2 assembly
-    0x2770c50: push   rbx
-    0x2770c51: mov    rbx,rdi
-    0x2770c54: mov    eax,DWORD PTR [rsi+0x18]
-    0x2770c57: mov    edx,DWORD PTR [rsi+0x1c]
-    0x2770c5a: mov    esi,eax
-    0x2770c5c: call   1e09430 <GameCore::Player::CityID::CityID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x2770c61: mov    rax,rbx
-    0x2770c64: pop    rbx
-    0x2770c65: ret
-    */
-    xp2::unimplemented(0x2770c50);
+    return {m_kVariants.m_eOwner, m_kVariants.m_iCityID};
 }
 
-// XP2 pending 0x277ebe0
+// Linux XP2 RVA 0x277ebe0
 int Instance::GetExtraRegionalRange() const {
-    /* XP2 assembly
-    0x277ebe0: mov    eax,DWORD PTR [rdi+0x2c]
-    0x277ebe3: ret
-    */
-    xp2::unimplemented(0x277ebe0);
+    return m_kVariants.m_iExtraRegionalRange;
 }
 
-// XP2 pending 0x2781ff0
+// Linux XP2 RVA 0x2781ff0
 int Instance::GetX() const {
-    /* XP2 assembly
-    0x2781ff0: mov    eax,DWORD PTR [rdi+0x4]
-    0x2781ff3: ret
-    */
-    xp2::unimplemented(0x2781ff0);
+    return m_kConstants.m_kLocation.x;
 }
 
-// XP2 pending 0x2782000
+// Linux XP2 RVA 0x2782000
 int Instance::GetY() const {
-    /* XP2 assembly
-    0x2782000: mov    eax,DWORD PTR [rdi+0x8]
-    0x2782003: ret
-    */
-    xp2::unimplemented(0x2782000);
+    return m_kConstants.m_kLocation.y;
 }
 
-// XP2 pending 0x27822d0
+// Linux XP2 RVA 0x27822d0
 int Instance::GetExtraRegionalEntertainment() const {
-    /* XP2 assembly
-    0x27822d0: mov    eax,DWORD PTR [rdi+0x30]
-    0x27822d3: ret
-    */
-    xp2::unimplemented(0x27822d0);
+    return m_kVariants.m_iExtraRegionalEntertainment;
 }
 
-// XP2 pending 0x27822e0
+// Linux XP2 RVA 0x27822e0
 bool Instance::IsUnderSiege() const {
-    /* XP2 assembly
-    0x27822e0: mov    al,BYTE PTR [rdi+0x36]
-    0x27822e3: ret
-    */
-    xp2::unimplemented(0x27822e0);
+    return m_kVariants.m_bUnderSiege;
 }
 
-// XP2 pending 0x27d1e80
-Instance::~Instance() {
-    /* XP2 assembly
-    0x27d1e80: add    rdi,0x18
-    0x27d1e84: jmp    1e644d0 <GameCore::District::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x27d1e80);
-}
+// Linux XP2 RVA 0x27d1e80
+Instance::~Instance() = default;
 
 } // namespace GameCore::Cache::District

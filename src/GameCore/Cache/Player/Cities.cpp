@@ -1,52 +1,29 @@
 #include "GameCore/Cache/Player/Cities.hpp"
+#include "GameCore/Cache/City/Instance.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x279f270
-const Cities::CityList & Cities::GetList() const {
-    /* XP2 assembly
-    0x279f270: lea    rax,[rdi+0x8]
-    0x279f274: ret
-    */
-    xp2::unimplemented(0x279f270);
+// Linux XP2 RVA 0x279f270
+const Cities::CityList& Cities::GetList() const {
+    return m_kCities;
 }
 
-// XP2 pending 0x27c6dc0
+// Linux XP2 RVA 0x27c6dc0
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator Cities::begin() {
-    /* XP2 assembly
-    0x27c6dc0: add    rdi,0x8
-    0x27c6dc4: jmp    1ea46b0 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Begin()@plt>
-    */
-    xp2::unimplemented(0x27c6dc0);
+    return m_kCities.Begin();
 }
 
-// XP2 pending 0x27c6dd0
+// Linux XP2 RVA 0x27c6dd0
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::iterator Cities::end() {
-    /* XP2 assembly
-    0x27c6dd0: add    rdi,0x8
-    0x27c6dd4: jmp    1e00590 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::End()@plt>
-    */
-    xp2::unimplemented(0x27c6dd0);
+    return m_kCities.End();
 }
 
-// XP2 pending 0x27c8fe0
-Cities::Cities(GameCore::Cache::Player::Instance * pkParent) {
-    /* XP2 assembly
-    0x27c8fe0: mov    QWORD PTR [rdi],rsi
-    0x27c8fe3: add    rdi,0x8
-    0x27c8fe7: jmp    1ee9bc0 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::ReflectedIDContainer()@plt>
-    */
-    xp2::unimplemented(0x27c8fe0);
-}
+// Linux XP2 RVA 0x27c8fe0
+Cities::Cities(GameCore::Cache::Player::Instance* pkParent)
+    : m_pkParent(pkParent) {}
 
-// XP2 pending 0x27c8ff0
-Cities::~Cities() {
-    /* XP2 assembly
-    0x27c8ff0: add    rdi,0x8
-    0x27c8ff4: jmp    1e20d60 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::~ReflectedIDContainer()@plt>
-    */
-    xp2::unimplemented(0x27c8ff0);
-}
+// Linux XP2 RVA 0x27c8ff0
+Cities::~Cities() = default;
 
 // XP2 pending 0x27c9000
 void Cities::Initialize(const GameCore::Player::Cities * pkPlayerCities, bool bInitailizeChildObjects) {
@@ -106,13 +83,9 @@ void Cities::Initialize(const GameCore::Player::Cities * pkPlayerCities, bool bI
     xp2::unimplemented(0x27c9000);
 }
 
-// XP2 pending 0x27c90a0
+// Linux XP2 RVA 0x27c90a0
 void Cities::Uninitialize() {
-    /* XP2 assembly
-    0x27c90a0: add    rdi,0x8
-    0x27c90a4: jmp    1e91850 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Clear()@plt>
-    */
-    xp2::unimplemented(0x27c90a0);
+    m_kCities.Clear();
 }
 
 // XP2 pending 0x27c90b0
@@ -335,13 +308,9 @@ void Cities::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kE
     xp2::unimplemented(0x27c92c0);
 }
 
-// XP2 pending 0x27c9300
-GameCore::Cache::City::Instance * Cities::Find(GameCore::IDType id) const {
-    /* XP2 assembly
-    0x27c9300: add    rdi,0x8
-    0x27c9304: jmp    1ec1fc0 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x27c9300);
+// Linux XP2 RVA 0x27c9300
+GameCore::Cache::City::Instance* Cities::Find(unsigned int id) const {
+    return m_kCities.Find(id);
 }
 
 // XP2 pending 0x27c9310
@@ -644,54 +613,34 @@ bool Cities::IsCityWithinRange(const GameCore::PlotCoord kFromLocation, int iRan
     xp2::unimplemented(0x27c9590);
 }
 
-// XP2 pending 0x27c9980
+// Linux XP2 RVA 0x27c9980
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::End() const {
-    /* XP2 assembly
-    0x27c9980: add    rdi,0x8
-    0x27c9984: jmp    1e0da50 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::End() const@plt>
-    */
-    xp2::unimplemented(0x27c9980);
+    return m_kCities.End();
 }
 
-// XP2 pending 0x27c9990
+// Linux XP2 RVA 0x27c9990
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::Begin() const {
-    /* XP2 assembly
-    0x27c9990: add    rdi,0x8
-    0x27c9994: jmp    1e893b0 <ReflectedIDContainer<GameCore::Cache::City::Instance, 8u, 16u>::Begin() const@plt>
-    */
-    xp2::unimplemented(0x27c9990);
+    return m_kCities.Begin();
 }
 
-// XP2 pending 0x2c8d780
+// Linux XP2 RVA 0x2c8d780
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::begin() const {
-    /* XP2 assembly
-    0x2c8d780: jmp    1f67750 <GameCore::Cache::Player::Cities::cbegin() const@plt>
-    */
-    xp2::unimplemented(0x2c8d780);
+    return cbegin();
 }
 
-// XP2 pending 0x2c8d790
+// Linux XP2 RVA 0x2c8d790
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::end() const {
-    /* XP2 assembly
-    0x2c8d790: jmp    1e44460 <GameCore::Cache::Player::Cities::cend() const@plt>
-    */
-    xp2::unimplemented(0x2c8d790);
+    return cend();
 }
 
-// XP2 pending 0x2c8d7c0
+// Linux XP2 RVA 0x2c8d7c0
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::cbegin() const {
-    /* XP2 assembly
-    0x2c8d7c0: jmp    1e71040 <GameCore::Cache::Player::Cities::Begin() const@plt>
-    */
-    xp2::unimplemented(0x2c8d7c0);
+    return Begin();
 }
 
-// XP2 pending 0x2c8d7d0
+// Linux XP2 RVA 0x2c8d7d0
 ReflectedIDContainer<GameCore::Cache::City::Instance, 8, 16>::const_iterator Cities::cend() const {
-    /* XP2 assembly
-    0x2c8d7d0: jmp    1e5f300 <GameCore::Cache::Player::Cities::End() const@plt>
-    */
-    xp2::unimplemented(0x2c8d7d0);
+    return End();
 }
 
 } // namespace GameCore::Cache::Player

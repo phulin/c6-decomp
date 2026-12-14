@@ -1,48 +1,31 @@
 #include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x278a440
+// Linux XP2 RVA 0x278a440
 ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::begin() const {
-    /* XP2 assembly
-    0x278a440: jmp    1f4f1d0 <GameCore::Cache::Player::Units::Begin() const@plt>
-    */
-    xp2::unimplemented(0x278a440);
+    return Begin();
 }
 
-// XP2 pending 0x278a450
+// Linux XP2 RVA 0x278a450
 ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::end() const {
-    /* XP2 assembly
-    0x278a450: jmp    1e1d150 <GameCore::Cache::Player::Units::End() const@plt>
-    */
-    xp2::unimplemented(0x278a450);
+    return End();
 }
 
-// XP2 pending 0x278b050
+// Linux XP2 RVA 0x278b050
 ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::Begin() const {
-    /* XP2 assembly
-    0x278b050: add    rdi,0x8
-    0x278b054: jmp    1f4d130 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Begin() const@plt>
-    */
-    xp2::unimplemented(0x278b050);
+    return m_kUnits.Begin();
 }
 
-// XP2 pending 0x278b090
+// Linux XP2 RVA 0x278b090
 ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::End() const {
-    /* XP2 assembly
-    0x278b090: add    rdi,0x8
-    0x278b094: jmp    1ef07e0 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::End() const@plt>
-    */
-    xp2::unimplemented(0x278b090);
+    return m_kUnits.End();
 }
 
-// XP2 pending 0x27a9e80
-const Units::UnitList & Units::GetList() const {
-    /* XP2 assembly
-    0x27a9e80: lea    rax,[rdi+0x8]
-    0x27a9e84: ret
-    */
-    xp2::unimplemented(0x27a9e80);
+// Linux XP2 RVA 0x27a9e80
+const Units::UnitList& Units::GetList() const {
+    return m_kUnits;
 }
 
 // Linux XP2 RVA 0x27a9f10
@@ -50,24 +33,12 @@ const GameCore::Cache::Player::Instance * Units::GetParent() const {
     return m_pkParent;
 }
 
-// XP2 pending 0x27f31e0
-Units::Units(GameCore::Cache::Player::Instance * pkParent) {
-    /* XP2 assembly
-    0x27f31e0: mov    QWORD PTR [rdi],rsi
-    0x27f31e3: add    rdi,0x8
-    0x27f31e7: jmp    1f26220 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::ReflectedIDContainer()@plt>
-    */
-    xp2::unimplemented(0x27f31e0);
-}
+// Linux XP2 RVA 0x27f31e0
+Units::Units(GameCore::Cache::Player::Instance* pkParent)
+    : m_pkParent(pkParent) {}
 
-// XP2 pending 0x27f31f0
-Units::~Units() {
-    /* XP2 assembly
-    0x27f31f0: add    rdi,0x8
-    0x27f31f4: jmp    1f10260 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::~ReflectedIDContainer()@plt>
-    */
-    xp2::unimplemented(0x27f31f0);
-}
+// Linux XP2 RVA 0x27f31f0
+Units::~Units() = default;
 
 // XP2 pending 0x27f3200
 void Units::Initialize(const GameCore::Player::Units * pkPlayerUnits, bool bInitailizeChildObjects) {
@@ -127,13 +98,9 @@ void Units::Initialize(const GameCore::Player::Units * pkPlayerUnits, bool bInit
     xp2::unimplemented(0x27f3200);
 }
 
-// XP2 pending 0x27f32a0
+// Linux XP2 RVA 0x27f32a0
 void Units::Uninitialize() {
-    /* XP2 assembly
-    0x27f32a0: add    rdi,0x8
-    0x27f32a4: jmp    1f40b70 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Clear()@plt>
-    */
-    xp2::unimplemented(0x27f32a0);
+    m_kUnits.Clear();
 }
 
 // XP2 pending 0x27f32b0
@@ -680,13 +647,9 @@ void Units::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kE
     xp2::unimplemented(0x27f38c0);
 }
 
-// XP2 pending 0x27f3960
-GameCore::Cache::Unit::Instance * Units::Find(GameCore::IDType id) const {
-    /* XP2 assembly
-    0x27f3960: add    rdi,0x8
-    0x27f3964: jmp    1e9b310 <ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8u, 16u>::Find(unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x27f3960);
+// Linux XP2 RVA 0x27f3960
+GameCore::Cache::Unit::Instance* Units::Find(unsigned int id) const {
+    return m_kUnits.Find(id);
 }
 
 // XP2 pending 0x27f3970

@@ -9,7 +9,6 @@ namespace GameCore::PlayerReligion::Reflection {
 class Variants1 {
 public:
     Variants1();
-    // XP2 declaration 0x27e5aa0
     Variants1& operator=(const Variants1&);
 
     c6::FixedPointT<8> m_xFaithYield;  // 0x0

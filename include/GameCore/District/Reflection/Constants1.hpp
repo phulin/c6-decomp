@@ -1,20 +1,20 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/geometry.hpp"
 
 namespace GameCore::District::Reflection {
 
 class Constants1 {
 public:
-    // XP2 declaration 0x2726770
     Constants1();
-    // XP2 declaration 0x2726b60
     Constants1(GameCore::District::Reflection::Constants1 &&);
-    // XP2 declaration 0x27274f0
     Constants1(const GameCore::District::Reflection::Constants1 &);
-private:
+
+    Constants1& operator=(const Constants1&) = default;
+
     unsigned int m_id;  // 0x0
-    GameCore::PlotCoord m_kLocation;  // 0x4
+    c6::PlotCoord m_kLocation;  // 0x4
     GameCore::DistrictTypes m_eDistrictType;  // 0xc
     bool m_bIsCityCenter;  // 0x10
 };

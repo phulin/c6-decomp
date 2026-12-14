@@ -1,25 +1,14 @@
 #include "GameCore/Cache/Player/WMDs.hpp"
+#include "GameCore/Cache/PlayerWMDs/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27f6260
-WMDs::WMDs(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27f6260: mov    QWORD PTR [rdi],rsi
-    0x27f6263: add    rdi,0x8
-    0x27f6267: jmp    1ea3b50 <GameCore::Cache::Player::WMDs::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x27f6260);
-}
+// Linux XP2 RVA 0x27f6260
+WMDs::WMDs(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27f6270
-WMDs::~WMDs() {
-    /* XP2 assembly
-    0x27f6270: add    rdi,0x8
-    0x27f6274: jmp    1e49780 <GameCore::Cache::Player::WMDs::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x27f6270);
-}
+// Linux XP2 RVA 0x27f6270
+WMDs::~WMDs() = default;
 
 // XP2 pending 0x27f6280
 void WMDs::Initialize(const GameCore::Player::WMDs * pkPlayerWMDs) {
@@ -42,13 +31,8 @@ void WMDs::Update(const GameCore::Player::WMDs * pkPlayerWMDs, bool bUpdateChild
     xp2::unimplemented(0x27f6290);
 }
 
-// XP2 pending 0x27f62a0
-void WMDs::Uninitialize() {
-    /* XP2 assembly
-    0x27f62a0: ret
-    */
-    xp2::unimplemented(0x27f62a0);
-}
+// Linux XP2 RVA 0x27f62a0
+void WMDs::Uninitialize() {}
 
 // XP2 pending 0x27f62b0
 void WMDs::Fill(const GameCore::Player::WMDs * pkPlayerWMDs, WMDs::Values & kValues) {
@@ -76,96 +60,36 @@ void WMDs::Fill(const GameCore::Player::WMDs * pkPlayerWMDs, WMDs::Values & kVal
     xp2::unimplemented(0x27f62b0);
 }
 
-// XP2 pending 0x27f62f0
-void WMDs::Update(const GameCore::Cache::PlayerWMDs::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x27f62f0: add    rsi,0x8
-    0x27f62f4: add    rdi,0x8
-    0x27f62f8: jmp    1eebd90 <GameCore::Cache::Player::WMDs::Values::operator=(GameCore::Cache::Player::WMDs::Values const&)@plt>
-    */
-    xp2::unimplemented(0x27f62f0);
+// Linux XP2 RVA 0x27f62f0
+void WMDs::Update(const GameCore::Cache::PlayerWMDs::EventStream::Entry& kEventData) {
+    m_kValues = kEventData.m_kValues;
 }
 
-// XP2 pending 0x27f6300
+// Linux XP2 RVA 0x27f6300
 int WMDs::GetWeaponCount(GameCore::WMDTypes eType) const {
-    /* XP2 assembly
-    0x27f6300: cmp    esi,0xffffffff
-    0x27f6303: je     27f6319
-    0x27f6305: push   rax
-    0x27f6306: add    rdi,0x8
-    0x27f630a: movsxd rsi,esi
-    0x27f630d: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27f6312: mov    eax,DWORD PTR [rax]
-    0x27f6314: add    rsp,0x8
-    0x27f6318: ret
-    0x27f6319: mov    eax,0xffffffff
-    0x27f631e: ret
-    */
-    xp2::unimplemented(0x27f6300);
+    const int index = static_cast<int>(eType);
+    return index == -1 ? -1 : m_kValues.m_aiWMDs[index];
 }
 
-// XP2 pending 0x27f6320
+// Linux XP2 RVA 0x27f6320
 bool WMDs::CanDeployWMD(GameCore::WMDTypes eWMD) const {
-    /* XP2 assembly
-    0x27f6320: cmp    esi,0xffffffff
-    0x27f6323: je     27f633d
-    0x27f6325: push   rax
-    0x27f6326: add    rdi,0x8
-    0x27f632a: movsxd rsi,esi
-    0x27f632d: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27f6332: cmp    DWORD PTR [rax],0x0
-    0x27f6335: setg   al
-    0x27f6338: add    rsp,0x8
-    0x27f633c: ret
-    0x27f633d: xor    eax,eax
-    0x27f633f: ret
-    */
-    xp2::unimplemented(0x27f6320);
+    const int index = static_cast<int>(eWMD);
+    return index != -1 && m_kValues.m_aiWMDs[index] > 0;
 }
 
-// XP2 pending 0x27f6340
-WMDs::Values::Values() {
-    /* XP2 assembly
-    0x27f6340: jmp    1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x27f6340);
-}
+// Linux XP2 RVA 0x27f6340
+WMDs::Values::Values() = default;
 
-// XP2 pending 0x27f6350
-WMDs::Values::~Values() {
-    /* XP2 assembly
-    0x27f6350: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x27f6350);
-}
+// Linux XP2 RVA 0x27f6350
+WMDs::Values::~Values() = default;
 
-// XP2 pending 0x27f6360
-WMDs::Values & WMDs::Values::operator=(const WMDs::Values &) {
-    /* XP2 assembly
-    0x27f6360: push   rbx
-    0x27f6361: mov    rbx,rdi
-    0x27f6364: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27f6369: mov    rax,rbx
-    0x27f636c: pop    rbx
-    0x27f636d: ret
-    */
-    xp2::unimplemented(0x27f6360);
-}
+// Linux XP2 RVA 0x27f6360
+WMDs::Values& WMDs::Values::operator=(const WMDs::Values&) = default;
 
-// XP2 pending 0x27f6d30
-WMDs::Values::Values(WMDs::Values &&) {
-    /* XP2 assembly
-    0x27f6d30: jmp    1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    */
-    xp2::unimplemented(0x27f6d30);
-}
+// Linux XP2 RVA 0x27f6d30
+WMDs::Values::Values(WMDs::Values&&) = default;
 
-// XP2 pending 0x27f7320
-WMDs::Values::Values(const WMDs::Values &) {
-    /* XP2 assembly
-    0x27f7320: jmp    1eaacc0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    */
-    xp2::unimplemented(0x27f7320);
-}
+// Linux XP2 RVA 0x27f7320
+WMDs::Values::Values(const WMDs::Values&) = default;
 
 } // namespace GameCore::Cache::Player

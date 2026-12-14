@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/District/Reflection/Variants1.hpp"
+#include "GameCore/District/Reflection/Constants1.hpp"
 #include "Types/Vector.hpp"
 
 namespace GameCore::Cache::District {
@@ -9,17 +11,11 @@ class Instance {
 public:
     using ComponentIDArray = ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>>;
 
-    // XP2 declaration 0x2715cc0
     GameCore::DistrictTypes GetType() const;
-    // XP2 declaration 0x2715cd0
     bool IsComplete() const;
-    // XP2 declaration 0x2715ce0
     bool IsPillaged() const;
-    // XP2 declaration 0x2715cf0
-    GameCore::PlotCoord GetLocation() const;
-    // XP2 declaration 0x271b360
+    c6::PlotCoord GetLocation() const;
     unsigned int GetID() const;
-    // XP2 declaration 0x2728100
     Instance();
     // XP2 declaration 0x2728120
     void Initialize(const GameCore::District::Instance * pkDistrict, bool bInitializeChildObjects);
@@ -27,15 +23,11 @@ public:
     static void Fill(const GameCore::District::Instance * pkDistrict, GameCore::District::Reflection::Constants1 * pkData);
     // XP2 declaration 0x27281a0
     static void Fill(const GameCore::District::Instance * pkDistrict, GameCore::District::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    // XP2 declaration 0x2728250
     void Uninitialize();
     // XP2 declaration 0x2728260
     void Update(const GameCore::District::Instance * pkDistrict, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27282f0
     void Update(const GameCore::Cache::District::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2728310
     GameCore::PlayerTypes GetOwner() const;
-    // XP2 declaration 0x2728320
     int GetDamage(GameCore::DefenseTypes eDefenseType) const;
     // XP2 declaration 0x2728340
     int GetMaxDamage(GameCore::DefenseTypes eDefenseType) const;
@@ -55,34 +47,24 @@ public:
     GameCore::FixedPoint GetBaseYield(GameCore::YieldTypes eYield) const;
     // XP2 declaration 0x27285d0
     int GetYieldIncludingBuildings(GameCore::YieldTypes eYield) const;
-    // XP2 declaration 0x2728610
     int GetAirUnitCount() const;
     // XP2 declaration 0x2728620
     // DWARF: bool GetAirUnits(GameCore::Cache::District::Instance::ComponentIDArray & kUnitList);
     bool GetAirUnits(ComponentIDArray & kUnitList);
-    // XP2 declaration 0x2728710
     int GetAirSlots() const;
     // XP2 declaration 0x2728750
     GameCore::Player::DistrictID GetComponentID() const;
-    // XP2 declaration 0x2770c40
     bool IsCityCenter() const;
-    // XP2 declaration 0x2770c50
     GameCore::Player::CityID GetCityID() const;
-    // XP2 declaration 0x277ebe0
     int GetExtraRegionalRange() const;
-    // XP2 declaration 0x2781ff0
     int GetX() const;
-    // XP2 declaration 0x2782000
     int GetY() const;
-    // XP2 declaration 0x27822d0
     int GetExtraRegionalEntertainment() const;
-    // XP2 declaration 0x27822e0
     bool IsUnderSiege() const;
-    // XP2 declaration 0x27d1e80
     ~Instance();
-private:
-    xp2::Type<"GameCore::District::Reflection::Constants1"> m_kConstants;  // 0x0
-    xp2::Type<"GameCore::District::Reflection::Variants1"> m_kVariants;  // 0x18
+protected:
+    GameCore::District::Reflection::Constants1 m_kConstants;  // 0x0
+    GameCore::District::Reflection::Variants1 m_kVariants;  // 0x18
 };
 
 } // namespace GameCore::Cache::District

@@ -1,5 +1,6 @@
 #include "GameCore/Cache/Player/Religion.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Cache/PlayerReligion/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
@@ -89,13 +90,8 @@ void Religion::Update(const GameCore::Player::Religion * pkReligion, bool bUpdat
     xp2::unimplemented(0x27e5680);
 }
 
-// XP2 pending 0x27e5780
-void Religion::Uninitialize() {
-    /* XP2 assembly
-    0x27e5780: ret
-    */
-    xp2::unimplemented(0x27e5780);
-}
+// Linux XP2 RVA 0x27e5780
+void Religion::Uninitialize() {}
 
 // XP2 pending 0x27e5790
 void Religion::Fill(const GameCore::Player::Religion * pkReligion, GameCore::PlayerReligion::Reflection::Variants1 * pkBuffer) {
@@ -167,27 +163,10 @@ void Religion::Fill(const GameCore::Player::Religion * pkReligion, GameCore::Pla
     xp2::unimplemented(0x27e5790);
 }
 
-// XP2 pending 0x27e5880
-void Religion::Update(const GameCore::Cache::PlayerReligion::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27e5880: push   r14
-    0x27e5882: push   rbx
-    0x27e5883: push   rax
-    0x27e5884: mov    r14,rsi
-    0x27e5887: mov    rbx,rdi
-    0x27e588a: lea    rsi,[r14+0x8]
-    0x27e588e: lea    rdi,[rbx+0x68]
-    0x27e5892: call   1f90070 <GameCore::PlayerReligion::Reflection::Variants1::operator=(GameCore::PlayerReligion::Reflection::Variants1 const&)@plt>
-    0x27e5897: add    r14,0x38
-    0x27e589b: add    rbx,0x8
-    0x27e589f: mov    rdi,rbx
-    0x27e58a2: mov    rsi,r14
-    0x27e58a5: add    rsp,0x8
-    0x27e58a9: pop    rbx
-    0x27e58aa: pop    r14
-    0x27e58ac: jmp    1edb2b0 <GameAttribute::operator=(GameAttribute const&)@plt>
-    */
-    xp2::unimplemented(0x27e5880);
+// Linux XP2 RVA 0x27e5880
+void Religion::Update(const GameCore::Cache::PlayerReligion::EventStream::Entry& kEventData, bool) {
+    m_Variants = kEventData.m_kVariants;
+    m_FaithYield = kEventData.m_FaithYield;
 }
 
 // Linux XP2 RVA 0x27e58c0
@@ -249,18 +228,9 @@ int Religion::GetNumBeliefsEarned() const {
     return m_Variants.m_iGetNumBeliefsEarned;
 }
 
-// XP2 pending 0x27e5990
+// Linux XP2 RVA 0x27e5990
 GameCore::Player::CityID Religion::GetHolyCityID() const {
-    /* XP2 assembly
-    0x27e5990: push   rbx
-    0x27e5991: mov    rbx,rdi
-    0x27e5994: add    rsi,0x88
-    0x27e599b: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x27e59a0: mov    rax,rbx
-    0x27e59a3: pop    rbx
-    0x27e59a4: ret
-    */
-    xp2::unimplemented(0x27e5990);
+    return m_Variants.m_iHolyCityID;
 }
 
 // XP2 pending 0x27e59b0

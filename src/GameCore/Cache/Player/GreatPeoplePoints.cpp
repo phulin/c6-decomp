@@ -1,25 +1,14 @@
 #include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27dadb0
-GreatPeoplePoints::GreatPeoplePoints(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27dadb0: mov    QWORD PTR [rdi],rsi
-    0x27dadb3: add    rdi,0x8
-    0x27dadb7: jmp    1e16460 <GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x27dadb0);
-}
+// Linux XP2 RVA 0x27dadb0
+GreatPeoplePoints::GreatPeoplePoints(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27dadc0
-GreatPeoplePoints::~GreatPeoplePoints() {
-    /* XP2 assembly
-    0x27dadc0: add    rdi,0x8
-    0x27dadc4: jmp    1e383b0 <GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x27dadc0);
-}
+// Linux XP2 RVA 0x27dadc0
+GreatPeoplePoints::~GreatPeoplePoints() = default;
 
 // XP2 pending 0x27dadd0
 void GreatPeoplePoints::Initialize(const GameCore::Player::GreatPeoplePoints * pkGreatPeoplePoints, bool bInitializeChildObjects) {
@@ -70,13 +59,8 @@ void GreatPeoplePoints::Update(const GameCore::Player::GreatPeoplePoints * pkGre
     xp2::unimplemented(0x27dade0);
 }
 
-// XP2 pending 0x27dae50
-void GreatPeoplePoints::Uninitialize() {
-    /* XP2 assembly
-    0x27dae50: ret
-    */
-    xp2::unimplemented(0x27dae50);
-}
+// Linux XP2 RVA 0x27dae50
+void GreatPeoplePoints::Uninitialize() {}
 
 // XP2 pending 0x27dae60
 void GreatPeoplePoints::Fill(const GameCore::Player::GreatPeoplePoints * pkGreatPeoplePoints, GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 * pkBuffer, bool bUpdateChildObjects) {
@@ -151,50 +135,19 @@ void GreatPeoplePoints::Fill(const GameCore::Player::GreatPeoplePoints * pkGreat
     xp2::unimplemented(0x27dae60);
 }
 
-// XP2 pending 0x27daf30
-void GreatPeoplePoints::Update(const GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27daf30: add    rsi,0x8
-    0x27daf34: add    rdi,0x8
-    0x27daf38: jmp    1ebd0f0 <GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::operator=(GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27daf30);
+// Linux XP2 RVA 0x27daf30
+void GreatPeoplePoints::Update(const GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry& kEventData, bool) {
+    m_Variants = kEventData.m_kVariants;
 }
 
-// XP2 pending 0x27daf40
-GameCore::FixedPoint GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClassTypes eClass) const {
-    /* XP2 assembly
-    0x27daf40: push   rbx
-    0x27daf41: mov    rbx,rdi
-    0x27daf44: lea    rdi,[rsi+0x8]
-    0x27daf48: movsxd rsi,edx
-    0x27daf4b: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27daf50: mov    rdi,rbx
-    0x27daf53: mov    rsi,rax
-    0x27daf56: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27daf5b: mov    rax,rbx
-    0x27daf5e: pop    rbx
-    0x27daf5f: ret
-    */
-    xp2::unimplemented(0x27daf40);
+// Linux XP2 RVA 0x27daf40
+c6::FixedPointT<8> GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClassTypes eClass) const {
+    return m_Variants.m_axPointsTotal[static_cast<int>(eClass)];
 }
 
-// XP2 pending 0x27daf60
-GameCore::FixedPoint GreatPeoplePoints::GetPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const {
-    /* XP2 assembly
-    0x27daf60: push   rbx
-    0x27daf61: mov    rbx,rdi
-    0x27daf64: lea    rdi,[rsi+0x20]
-    0x27daf68: movsxd rsi,edx
-    0x27daf6b: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27daf70: mov    rdi,rbx
-    0x27daf73: mov    rsi,rax
-    0x27daf76: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27daf7b: mov    rax,rbx
-    0x27daf7e: pop    rbx
-    0x27daf7f: ret
-    */
-    xp2::unimplemented(0x27daf60);
+// Linux XP2 RVA 0x27daf60
+c6::FixedPointT<8> GreatPeoplePoints::GetPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const {
+    return m_Variants.m_axPointsPerTurn[static_cast<int>(eClass)];
 }
 
 // XP2 pending 0x27daf80

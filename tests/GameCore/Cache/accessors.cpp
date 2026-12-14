@@ -1,6 +1,11 @@
 #include "GameCore/Cache/AI/InfluenceMap.hpp"
 #include "GameCore/Cache/City/Culture.hpp"
 #include "GameCore/Cache/City/Growth.hpp"
+#include "GameCore/Cache/District/EventStream/Entry.hpp"
+#include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/Cache/Player/Cities.hpp"
+#include "GameCore/Cache/Player/Districts.hpp"
+#include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Cache/Player/Improvements.hpp"
 #include "GameCore/Cache/Player/Influence.hpp"
 #include "GameCore/Cache/Player/Religion.hpp"
@@ -8,12 +13,17 @@
 #include "GameCore/Cache/Player/Stats.hpp"
 #include "GameCore/Cache/Player/Trade.hpp"
 #include "GameCore/Cache/Player/Treasury.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Cache/Player/WMDs.hpp"
+#include "GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerImprovements/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp"
+#include "GameCore/Cache/PlayerReligion/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerResources/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerStats/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerTrade/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
+#include "GameCore/Cache/PlayerWMDs/EventStream/Entry.hpp"
 #include "GameCore/Cache/Unit/RockBand.hpp"
 
 #include <limits>
@@ -249,6 +259,186 @@ void religion_cache() {
     check(cache.GetFaithYield().raw == 0 && cache.GetFaithBalance().raw == 0
           && fields.m_xFaithYield.raw == 0 && fields.m_iHolyCityID.IsInvalid()
           && fields.m_iHolyCityID.GetType() == 2, "initial faith and holy city");
+    PlayerReligion::EventStream::Entry event;
+    check(event.m_FaithYield.Base().IncludeSteps() && event.m_FaithYield.Modifier().IncludeSteps()
+          && cache.GetHolyCityID().IsInvalid(), "religion event defaults");
+    event.m_ePlayer = GameCore::PlayerTypes(4);
+    event.m_FaithYield = GameAttribute(true, {1024}, {25 * 256});
+    auto& snapshot = event.m_kVariants;
+    snapshot.m_xFaithYield.raw = 41;
+    snapshot.m_xFaithBalance.raw = -7;
+    snapshot.m_eReligion = GameCore::ReligionTypes(3);
+    snapshot.m_ePantheonBelief = GameCore::BeliefTypes(5);
+    snapshot.m_bHasReligiousFoundingUnit = true;
+    snapshot.m_bHasLaunchedInquisition = false;
+    snapshot.m_eReligionMajorityOfCities = GameCore::ReligionTypes(8);
+    snapshot.m_iGetNumBeliefsEarned = 6;
+    snapshot.m_iHolyCityID = GameCore::Player::CityID(GameCore::PlayerTypes(9), 0xf0200011);
+    snapshot.m_bCanCreatePantheon = true;
+    check(&(fields = snapshot) == &fields && fields.m_xFaithYield.raw == 41, "reflection faith copy");
+    cache.Update(event, false);
+    const auto holy = cache.GetHolyCityID();
+    snapshot.m_iHolyCityID.Reset();
+    event.m_FaithYield = GameAttribute(true, {-33}, {});
+    cache.Uninitialize();
+    check(cache.GetFaithYield().raw == 1280 && cache.GetFaithBalance().raw == -7
+          && cache.GetReligionTypeCreated() == snapshot.m_eReligion
+          && cache.GetPantheon() == snapshot.m_ePantheonBelief && cache.CanCreatePantheon()
+          && cache.HasReligiousFoundingUnit() && !cache.HasLaunchedInquisition()
+          && cache.GetReligionInMajorityOfCities() == snapshot.m_eReligionMajorityOfCities
+          && cache.GetNumBeliefsEarned() == 6 && cache.GetHolyCityID() == holy
+          && holy.GetOwner() == 9 && holy.GetID() == 0xf0200011 && holy.GetType() == 2,
+          "religion event preserves tracked yield separately from reflection");
+    cache.Update(event, true);
+    check(cache.GetHolyCityID().IsInvalid() && cache.GetFaithYield().raw == -33, "faith replacement");
+}
+
+void wmd_cache() {
+    using GameCore::WMDTypes;
+    Player::WMDs cache(nullptr);
+    check(cache.GetWeaponCount(WMDTypes(-1)) == -1 && !cache.CanDeployWMD(WMDTypes(-1)), "empty sentinel");
+    PlayerWMDs::EventStream::Entry event;
+    event.m_ePlayer = GameCore::PlayerTypes(4);
+    const int counts[]{-3, 0, 7};
+    event.m_kValues.m_aiWMDs.push_back(counts, 3);
+    auto copy = event;
+    auto moved = std::move(copy);
+    event.m_kValues.m_aiWMDs.clear();
+    check(moved.m_ePlayer == event.m_ePlayer && moved.m_kValues.m_aiWMDs.size() == 3
+          && copy.m_kValues.m_aiWMDs.size() == 0, "event counts owned after copy and move");
+    cache.Update(moved);
+    moved.m_kValues.m_aiWMDs.clear();
+    cache.Uninitialize();
+    for (int i = 0; i < 3; ++i) {
+        check(cache.GetWeaponCount(WMDTypes(i)) == counts[i]
+              && cache.CanDeployWMD(WMDTypes(i)) == (counts[i] > 0), "signed counts");
+    }
+    moved.m_kValues.m_aiWMDs.push_back(2);
+    cache.Update(moved);
+    check(cache.GetWeaponCount(WMDTypes(0)) == 2, "replace counts");
+}
+
+void great_people_cache() {
+    using GameCore::GreatPersonClassTypes;
+    Player::GreatPeoplePoints cache(nullptr);
+    PlayerGreatPeoplePoints::EventStream::Entry event;
+    event.m_ePlayer = GameCore::PlayerTypes(2);
+    auto& fields = event.m_kVariants;
+    fields.m_axPointsTotal.push_back({513});
+    fields.m_axPointsTotal.push_back({-17});
+    fields.m_axPointsPerTurn.push_back({-9});
+    fields.m_axPointsPerTurn.push_back({25});
+    cache.Update(event, false);
+    fields.m_axPointsTotal.clear();
+    fields.m_axPointsPerTurn.clear();
+    cache.Uninitialize();
+    check(cache.GetPointsTotal(GreatPersonClassTypes(0)).raw == 513
+          && cache.GetPointsTotal(GreatPersonClassTypes(1)).raw == -17
+          && cache.GetPointsPerTurn(GreatPersonClassTypes(0)).raw == -9
+          && cache.GetPointsPerTurn(GreatPersonClassTypes(1)).raw == 25, "independent class totals and rates");
+    fields.m_axPointsTotal.push_back({0});
+    fields.m_axPointsPerTurn.push_back({-128});
+    cache.Update(event, true);
+    check(cache.GetPointsTotal(GreatPersonClassTypes(0)).raw == 0
+          && cache.GetPointsPerTurn(GreatPersonClassTypes(0)).raw == -128, "class replacement");
+}
+
+struct DistrictListCache : Player::Districts {
+    using Player::Districts::Districts;
+    using Player::Districts::m_kDistricts;
+};
+
+void player_lists() {
+    Player::Cities cities(nullptr);
+    const auto& view = cities;
+    check(!cities.GetList().Size() && !(cities.begin() != cities.end())
+          && !(view.Begin() != view.End()) && !(view.begin() != view.end())
+          && !(view.cbegin() != view.cend()) && !cities.Find(0), "empty cities");
+    cities.Uninitialize();
+    Player::Units units(nullptr);
+    check(!units.GetParent() && !units.GetList().Size() && !(units.Begin() != units.End())
+          && !(units.begin() != units.end()) && !units.Find(~0u), "empty units");
+    units.Uninitialize();
+
+    DistrictListCache cache(nullptr);
+    auto& list = cache.m_kDistricts;
+    check(&list == &cache.GetList() && !list.Capacity() && !cache.Find(1), "empty districts");
+    auto* a = list.AddAt(0x20011);
+    auto* b = list.AddAt(0);
+    auto* c = list.AddAt(7);
+    check(list.Size() == 3 && list.GetLastIndex() == 17 && list.Capacity() == 24
+          && list.AddAt(17) == a && cache.Find(0x30011) == a && !cache.Find(8)
+          && !cache.Find(24) && !cache.Find(~0u), "sparse reflected IDs and duplicate slots");
+    auto it = cache.Begin();
+    check(*it == a && *++it == b && *++it == c && !(++it != cache.End()), "allocation order");
+    list.Remove(0);
+    list.Remove(0);
+    list.Remove(32);
+    it = cache.Begin();
+    check(!cache.Find(0) && list.Size() == 2 && *++it == c, "unlink middle and ignore misses");
+    list.Remove(7);
+    list.AddAt(1);
+    list.Remove(17);
+    check(list.Size() == 1 && *cache.Begin() == cache.Find(1) && list.GetLastIndex() == 17,
+          "unlink tail and head without lowering last index");
+    list.Remove(1);
+    check(!list.Size() && !(cache.Begin() != cache.End()), "unlink only entry");
+    list.AddAt(17);
+    cache.Uninitialize();
+    check(!list.Size() && !list.GetLastIndex() && list.Capacity() == 24
+          && !cache.Find(17) && !cache.Begin().data(), "clear retains blocks");
+    list.AddAt(0);
+    check(cache.Find(0) && list.Size() == 1, "reuse cleared storage");
+}
+
+void district_cache() {
+    static_assert(sizeof(District::Instance) == 0x58 && sizeof(District::EventStream::Entry) == 0x58);
+    DistrictListCache cache(nullptr);
+    auto* district = cache.m_kDistricts.AddAt(9);
+    check(!district->GetAirUnitCount() && district->GetLocation() == c6::PlotCoord::Default(),
+          "district defaults");
+    District::EventStream::Entry event;
+    event.m_eCommand = District::EventStream::Command::UPDATE;
+    auto& constants = event.m_kConstants;
+    constants.m_id = 0x10009;
+    constants.m_kLocation = {-4, 35};
+    constants.m_eDistrictType = GameCore::DistrictTypes(15);
+    constants.m_bIsCityCenter = true;
+    auto& fields = event.m_kVariants;
+    fields.m_eOwner = GameCore::PlayerTypes(3);
+    fields.m_iCityID = 0x30006;
+    fields.m_iGarrisonDamage = 7;
+    fields.m_iOuterDefensesDamage = 19;
+    fields.m_iRemainingAttacks = 1;
+    fields.m_iExtraRegionalRange = 2;
+    fields.m_iExtraRegionalEntertainment = -3;
+    fields.m_bIsComplete = true;
+    fields.m_bIsPillaged = false;
+    fields.m_bUnderSiege = true;
+    fields.m_iAirSlots = 4;
+    fields.m_aChildUnits.push_back({3, 1, 10});
+    auto copy = event;
+    auto moved = std::move(copy);
+    fields.m_aChildUnits.clear();
+    check(moved.m_eCommand == event.m_eCommand && moved.m_kVariants.m_aChildUnits[0].GetID() == 10,
+          "district event move after deep copy");
+    district->Update(moved, false);
+    moved.m_kVariants.m_aChildUnits.clear();
+    check(district->GetID() == constants.m_id && district->GetLocation() == constants.m_kLocation
+          && district->GetX() == -4 && district->GetY() == 35 && district->IsCityCenter()
+          && district->GetType() == constants.m_eDistrictType && district->GetOwner() == fields.m_eOwner
+          && district->GetCityID() == GameCore::Player::CityID(fields.m_eOwner, fields.m_iCityID)
+          && district->GetExtraRegionalRange() == 2 && district->GetExtraRegionalEntertainment() == -3
+          && district->IsComplete() && !district->IsPillaged() && district->IsUnderSiege()
+          && district->GetAirSlots() == 4 && district->GetAirUnitCount() == 1, "district snapshot");
+    check(district->GetDamage(GameCore::DefenseTypes(0x5e97d629)) == 7
+          && district->GetDamage(GameCore::DefenseTypes(0x6da56a3d)) == 19
+          && district->GetDamage(GameCore::DefenseTypes(0)) == -1, "district defense selection");
+    district->Uninitialize();
+    check(!district->GetAirUnitCount() && district->GetAirSlots() == 4, "clear children only");
+    fields.m_aChildUnits.push_back({3, 1, 11});
+    district->Update(event, true);
+    check(district->GetAirUnitCount() == 1, "destroy populated district on scope exit");
 }
 
 void influence_cache() {
@@ -357,6 +547,10 @@ int main() {
     treasury_cache();
     stats_cache();
     religion_cache();
+    wmd_cache();
+    great_people_cache();
+    player_lists();
+    district_cache();
     influence_cache();
     resources_cache();
     improvements_cache();
