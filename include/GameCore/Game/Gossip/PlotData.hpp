@@ -1,15 +1,21 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "c6/geometry.hpp"
 
 namespace GameCore::Game::Gossip {
 
 class PlotData {
 public:
-    // XP2 declaration 0x29c8980
-    PlotData();
-private:
-    GameCore::PlotCoord kCoord;  // 0x0
+    c6::PlotCoord kCoord;
+
+    // Linux XP2 RVA 0x29c8980
+    PlotData() : kCoord(c6::PlotCoord::Default()) {}
+
+    // Linux XP2 RVA 0x29b6550 0x29b6580
+    static void Serialize(auto& stream, auto& data) {
+        stream.Version();
+        stream(data.kCoord);
+    }
 };
 
 } // namespace GameCore::Game::Gossip

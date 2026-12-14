@@ -2052,7 +2052,7 @@ enum class GameSpeedTypes : int;
 enum class GameSpeed_ScalingTypes : int;
 enum class GenderTypes : int;
 enum class GoodyHutTypes : int;
-enum class GossipTypes : int;
+enum class GossipTypes : std::uint32_t;
 enum class GovernmentBonusTypes : int;
 enum class GovernmentSlotTypes : int;
 enum class GovernmentTypes : int;
@@ -5911,7 +5911,7 @@ struct OccurrenceRef {};
 struct RegistrationMap {};
 struct SubscribeToSignalsFunc {};
 struct UnsubscribeFromSignalsFunc {};
-template<class> class OccurrenceInstance;
+template<class T, GossipTypes idTypeT> class OccurrenceInstance;
 }
 
 namespace GameCore::Game::History {

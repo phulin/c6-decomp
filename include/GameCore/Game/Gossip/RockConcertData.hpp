@@ -2,19 +2,30 @@
 
 #include "xp2/types.hpp"
 
+#include <string>
+
 namespace GameCore::Game::Gossip {
 
 class RockConcertData {
 public:
-    // XP2 declaration 0x29cbff0
-    RockConcertData();
-    // XP2 declaration 0x29cc0a0
-    ~RockConcertData();
-private:
-    GameCore::PlayerTypes eBandPlayer;  // 0x0
-    GameCore::IDType cityID;  // 0x4
-    String::Basic szBandName;  // 0x8
-    GameCore::RockBandResultTypes eResult;  // 0x10
+    PlayerTypes eBandPlayer;
+    std::uint32_t cityID;
+    std::string szBandName;
+    RockBandResultTypes eResult;
+
+    // Linux XP2 RVA 0x29cbff0
+    RockConcertData() {}
+    // Linux XP2 RVA 0x29cc0a0
+    ~RockConcertData() = default;
+
+    // Linux XP2 RVA 0x29b66f0 0x29b6750
+    static void Serialize(auto& stream, auto& data) {
+        stream.Version();
+        stream(data.eBandPlayer);
+        stream(data.cityID);
+        stream(data.szBandName);
+        stream(data.eResult, stream.rules.rockResults);
+    }
 };
 
 } // namespace GameCore::Game::Gossip

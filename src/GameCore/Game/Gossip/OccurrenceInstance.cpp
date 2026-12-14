@@ -1,9 +1,10 @@
 #include "GameCore/Game/Gossip/OccurrenceInstance.hpp"
 
-namespace GameCore::Game::Gossip {
+namespace GameCore::Game::Gossip::detail {
 
 // XP2 pending 0x29b6f40
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29b7280
+bool Describe(const Occurrence&, const AgendaData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b6f40: push   r15
     0x29b6f42: push   r14
@@ -76,161 +77,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore:
     0x29b7022: mov    rdi,rbx
     0x29b7025: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29b6f40);
-}
-
-// XP2 pending 0x29b7030
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29b7030: mov    eax,DWORD PTR [rdi+0x1c]
-    0x29b7033: ret
-    */
-    xp2::unimplemented(0x29b7030);
-}
-
-// XP2 pending 0x29b7040
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b7040: ret
-    */
-    xp2::unimplemented(0x29b7040);
-}
-
-// XP2 pending 0x29b7120
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b7120: push   r14
-    0x29b7122: push   rbx
-    0x29b7123: push   rax
-    0x29b7124: mov    r14,rsi
-    0x29b7127: mov    rbx,rdi
-    0x29b712a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b712f: lea    rsi,[rbx+0x14]
-    0x29b7133: mov    rdi,r14
-    0x29b7136: add    rsp,0x8
-    0x29b713a: pop    rbx
-    0x29b713b: pop    r14
-    0x29b713d: jmp    1ec9480 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::AgendaData&)@plt>
-    */
-    xp2::unimplemented(0x29b7120);
-}
-
-// XP2 pending 0x29b7150
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b7150: push   r14
-    0x29b7152: push   rbx
-    0x29b7153: push   rax
-    0x29b7154: mov    r14,rsi
-    0x29b7157: mov    rbx,rdi
-    0x29b715a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b715f: lea    rsi,[rbx+0x14]
-    0x29b7163: mov    rdi,r14
-    0x29b7166: add    rsp,0x8
-    0x29b716a: pop    rbx
-    0x29b716b: pop    r14
-    0x29b716d: jmp    1ebbc00 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::AgendaData const&)@plt>
-    */
-    xp2::unimplemented(0x29b7150);
-}
-
-// XP2 pending 0x29c3b00
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c3b00: push   rbp
-    0x29c3b01: push   rbx
-    0x29c3b02: push   rax
-    0x29c3b03: mov    ebp,edi
-    0x29c3b05: mov    edi,0x28
-    0x29c3b0a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3b0f: mov    rbx,rax
-    0x29c3b12: mov    rdi,rbx
-    0x29c3b15: mov    esi,ebp
-    0x29c3b17: call   1f57b20 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)2326925441>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c3b1c: mov    rax,rbx
-    0x29c3b1f: add    rsp,0x8
-    0x29c3b23: pop    rbx
-    0x29c3b24: pop    rbp
-    0x29c3b25: ret
-    0x29c3b26: mov    rbp,rax
-    0x29c3b29: mov    rdi,rbx
-    0x29c3b2c: call   1e79f60 <operator delete(void*)@plt>
-    0x29c3b31: mov    rdi,rbp
-    0x29c3b34: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c3b00);
-}
-
-// XP2 pending 0x29c3c20
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c3c20: mov    eax,0x8ab21081
-    0x29c3c25: ret
-    */
-    xp2::unimplemented(0x29c3c20);
-}
-
-// XP2 pending 0x29c3c30
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::CreateBase() {
-    /* XP2 assembly
-    0x29c3c30: push   r14
-    0x29c3c32: push   rbx
-    0x29c3c33: push   rax
-    0x29c3c34: mov    edi,0x28
-    0x29c3c39: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3c3e: mov    rbx,rax
-    0x29c3c41: mov    rdi,rbx
-    0x29c3c44: call   1e1fa20 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)2326925441>::OccurrenceInstance()@plt>
-    0x29c3c49: mov    rax,rbx
-    0x29c3c4c: add    rsp,0x8
-    0x29c3c50: pop    rbx
-    0x29c3c51: pop    r14
-    0x29c3c53: ret
-    0x29c3c54: mov    r14,rax
-    0x29c3c57: mov    rdi,rbx
-    0x29c3c5a: call   1e79f60 <operator delete(void*)@plt>
-    0x29c3c5f: mov    rdi,r14
-    0x29c3c62: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c3c30);
-}
-
-// XP2 pending 0x29c7df0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7df0: push   rbx
-    0x29c7df1: mov    eax,esi
-    0x29c7df3: mov    rbx,rdi
-    0x29c7df6: mov    esi,0x8ab21081
-    0x29c7dfb: mov    edx,eax
-    0x29c7dfd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c7e02: mov    rax,QWORD PTR [rip+0x114345f]        # 3b0b268 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)2326925441>+0x401f0>
-    0x29c7e09: add    rax,0x10
-    0x29c7e0d: mov    QWORD PTR [rbx],rax
-    0x29c7e10: pop    rbx
-    0x29c7e11: ret
-    */
-    xp2::unimplemented(0x29c7df0);
-}
-
-// XP2 pending 0x29c8010
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8010: push   rbx
-    0x29c8011: mov    rbx,rdi
-    0x29c8014: mov    esi,0x8ab21081
-    0x29c8019: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c801e: mov    rax,QWORD PTR [rip+0x1143243]        # 3b0b268 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)2326925441>+0x401f0>
-    0x29c8025: add    rax,0x10
-    0x29c8029: mov    QWORD PTR [rbx],rax
-    0x29c802c: pop    rbx
-    0x29c802d: ret
-    */
-    xp2::unimplemented(0x29c8010);
-}
-
-// XP2 pending 0x29b7280
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29b7280: push   r15
     0x29b7282: push   r14
@@ -303,147 +149,11 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore:
     0x29b7362: mov    rdi,rbx
     0x29b7365: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29b7280);
-}
-
-// XP2 pending 0x29b7370
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29b7370: mov    eax,DWORD PTR [rdi+0x1c]
-    0x29b7373: ret
-    */
-    xp2::unimplemented(0x29b7370);
-}
-
-// XP2 pending 0x29b7380
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b7380: ret
-    */
-    xp2::unimplemented(0x29b7380);
-}
-
-// XP2 pending 0x29b7460
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b7460: push   r14
-    0x29b7462: push   rbx
-    0x29b7463: push   rax
-    0x29b7464: mov    r14,rsi
-    0x29b7467: mov    rbx,rdi
-    0x29b746a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b746f: lea    rsi,[rbx+0x14]
-    0x29b7473: mov    rdi,r14
-    0x29b7476: add    rsp,0x8
-    0x29b747a: pop    rbx
-    0x29b747b: pop    r14
-    0x29b747d: jmp    1ec9480 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::AgendaData&)@plt>
-    */
-    xp2::unimplemented(0x29b7460);
-}
-
-// XP2 pending 0x29b7490
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b7490: push   r14
-    0x29b7492: push   rbx
-    0x29b7493: push   rax
-    0x29b7494: mov    r14,rsi
-    0x29b7497: mov    rbx,rdi
-    0x29b749a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b749f: lea    rsi,[rbx+0x14]
-    0x29b74a3: mov    rdi,r14
-    0x29b74a6: add    rsp,0x8
-    0x29b74aa: pop    rbx
-    0x29b74ab: pop    r14
-    0x29b74ad: jmp    1ebbc00 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::AgendaData const&)@plt>
-    */
-    xp2::unimplemented(0x29b7490);
-}
-
-// XP2 pending 0x29c3c70
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c3c70: push   rbp
-    0x29c3c71: push   rbx
-    0x29c3c72: push   rax
-    0x29c3c73: mov    ebp,edi
-    0x29c3c75: mov    edi,0x28
-    0x29c3c7a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3c7f: mov    rbx,rax
-    0x29c3c82: mov    rdi,rbx
-    0x29c3c85: mov    esi,ebp
-    0x29c3c87: call   1ebecf0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)3354988722>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c3c8c: mov    rax,rbx
-    0x29c3c8f: add    rsp,0x8
-    0x29c3c93: pop    rbx
-    0x29c3c94: pop    rbp
-    0x29c3c95: ret
-    */
-    xp2::unimplemented(0x29c3c70);
-}
-
-// XP2 pending 0x29c3d10
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c3d10: mov    eax,0xc7f910b2
-    0x29c3d15: ret
-    */
-    xp2::unimplemented(0x29c3d10);
-}
-
-// XP2 pending 0x29c3d20
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::CreateBase() {
-    /* XP2 assembly
-    0x29c3d20: push   rbx
-    0x29c3d21: mov    edi,0x28
-    0x29c3d26: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3d2b: mov    rbx,rax
-    0x29c3d2e: mov    rdi,rbx
-    0x29c3d31: call   1fa8a00 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)3354988722>::OccurrenceInstance()@plt>
-    0x29c3d36: mov    rax,rbx
-    0x29c3d39: pop    rbx
-    0x29c3d3a: ret
-    */
-    xp2::unimplemented(0x29c3d20);
-}
-
-// XP2 pending 0x29c8050
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8050: push   rbx
-    0x29c8051: mov    eax,esi
-    0x29c8053: mov    rbx,rdi
-    0x29c8056: mov    esi,0xc7f910b2
-    0x29c805b: mov    edx,eax
-    0x29c805d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8062: mov    rax,QWORD PTR [rip+0x1145a6f]        # 3b0dad8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)3354988722>+0x42918>
-    0x29c8069: add    rax,0x10
-    0x29c806d: mov    QWORD PTR [rbx],rax
-    0x29c8070: pop    rbx
-    0x29c8071: ret
-    */
-    xp2::unimplemented(0x29c8050);
-}
-
-// XP2 pending 0x29c80e0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_WARNING">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c80e0: push   rbx
-    0x29c80e1: mov    rbx,rdi
-    0x29c80e4: mov    esi,0xc7f910b2
-    0x29c80e9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c80ee: mov    rax,QWORD PTR [rip+0x11459e3]        # 3b0dad8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AgendaData, (GameCore::GossipTypes)3354988722>+0x42918>
-    0x29c80f5: add    rax,0x10
-    0x29c80f9: mov    QWORD PTR [rbx],rax
-    0x29c80fc: pop    rbx
-    0x29c80fd: ret
-    */
-    xp2::unimplemented(0x29c80e0);
+    xp2::unimplemented(0x29b6f40);
 }
 
 // XP2 pending 0x29b7820
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const AnarchyData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b7820: push   r15
     0x29b7822: push   r14
@@ -495,144 +205,9 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore
     xp2::unimplemented(0x29b7820);
 }
 
-// XP2 pending 0x29b78e0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b78e0: ret
-    */
-    xp2::unimplemented(0x29b78e0);
-}
-
-// XP2 pending 0x29b79c0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b79c0: push   r14
-    0x29b79c2: push   rbx
-    0x29b79c3: push   rax
-    0x29b79c4: mov    r14,rsi
-    0x29b79c7: mov    rbx,rdi
-    0x29b79ca: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b79cf: lea    rsi,[rbx+0x14]
-    0x29b79d3: mov    rdi,r14
-    0x29b79d6: add    rsp,0x8
-    0x29b79da: pop    rbx
-    0x29b79db: pop    r14
-    0x29b79dd: jmp    1f1ad10 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::AnarchyData&)@plt>
-    */
-    xp2::unimplemented(0x29b79c0);
-}
-
-// XP2 pending 0x29b79f0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b79f0: push   r14
-    0x29b79f2: push   rbx
-    0x29b79f3: push   rax
-    0x29b79f4: mov    r14,rsi
-    0x29b79f7: mov    rbx,rdi
-    0x29b79fa: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b79ff: lea    rsi,[rbx+0x14]
-    0x29b7a03: mov    rdi,r14
-    0x29b7a06: add    rsp,0x8
-    0x29b7a0a: pop    rbx
-    0x29b7a0b: pop    r14
-    0x29b7a0d: jmp    1e5e680 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::AnarchyData const&)@plt>
-    */
-    xp2::unimplemented(0x29b79f0);
-}
-
-// XP2 pending 0x29c3e40
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c3e40: push   rbp
-    0x29c3e41: push   rbx
-    0x29c3e42: push   rax
-    0x29c3e43: mov    ebp,edi
-    0x29c3e45: mov    edi,0x28
-    0x29c3e4a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3e4f: mov    rbx,rax
-    0x29c3e52: mov    rdi,rbx
-    0x29c3e55: mov    esi,ebp
-    0x29c3e57: call   1e10940 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, (GameCore::GossipTypes)1878998816>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c3e5c: mov    rax,rbx
-    0x29c3e5f: add    rsp,0x8
-    0x29c3e63: pop    rbx
-    0x29c3e64: pop    rbp
-    0x29c3e65: ret
-    */
-    xp2::unimplemented(0x29c3e40);
-}
-
-// XP2 pending 0x29c3f50
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c3f50: mov    eax,0x6fff3f20
-    0x29c3f55: ret
-    */
-    xp2::unimplemented(0x29c3f50);
-}
-
-// XP2 pending 0x29c3f60
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::CreateBase() {
-    /* XP2 assembly
-    0x29c3f60: push   rbx
-    0x29c3f61: mov    edi,0x28
-    0x29c3f66: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3f6b: mov    rbx,rax
-    0x29c3f6e: mov    rdi,rbx
-    0x29c3f71: call   1e95b10 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, (GameCore::GossipTypes)1878998816>::OccurrenceInstance()@plt>
-    0x29c3f76: mov    rax,rbx
-    0x29c3f79: pop    rbx
-    0x29c3f7a: ret
-    */
-    xp2::unimplemented(0x29c3f60);
-}
-
-// XP2 pending 0x29c8280
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8280: push   rbx
-    0x29c8281: mov    eax,esi
-    0x29c8283: mov    rbx,rdi
-    0x29c8286: mov    esi,0x6fff3f20
-    0x29c828b: mov    edx,eax
-    0x29c828d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8292: mov    rax,QWORD PTR [rip+0x1154077]        # 3b1c310 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, (GameCore::GossipTypes)1878998816>+0x50f98>
-    0x29c8299: add    rax,0x10
-    0x29c829d: mov    QWORD PTR [rbx],rax
-    0x29c82a0: pop    rbx
-    0x29c82a1: ret
-    */
-    xp2::unimplemented(0x29c8280);
-}
-
-// XP2 pending 0x29c82b0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c82b0: mov    eax,0xffffffff
-    0x29c82b5: ret
-    */
-    xp2::unimplemented(0x29c82b0);
-}
-
-// XP2 pending 0x29c84a0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::AnarchyData, GameCore::GOSSIP_ANARCHY_BEGINS">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c84a0: push   rbx
-    0x29c84a1: mov    rbx,rdi
-    0x29c84a4: mov    esi,0x6fff3f20
-    0x29c84a9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c84ae: mov    rax,QWORD PTR [rip+0x1153e5b]        # 3b1c310 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::AnarchyData, (GameCore::GossipTypes)1878998816>+0x50f98>
-    0x29c84b5: add    rax,0x10
-    0x29c84b9: mov    QWORD PTR [rbx],rax
-    0x29c84bc: pop    rbx
-    0x29c84bd: ret
-    */
-    xp2::unimplemented(0x29c84a0);
-}
-
 // XP2 pending 0x29b7ae0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29be2b0
+bool Describe(const Occurrence&, const ArtifactData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b7ae0: push   r15
     0x29b7ae2: push   r14
@@ -681,147 +256,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCor
     0x29b7b89: mov    rdi,rbx
     0x29b7b8c: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29b7ae0);
-}
-
-// XP2 pending 0x29b7ba0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b7ba0: ret
-    */
-    xp2::unimplemented(0x29b7ba0);
-}
-
-// XP2 pending 0x29b7c80
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b7c80: push   r14
-    0x29b7c82: push   rbx
-    0x29b7c83: push   rax
-    0x29b7c84: mov    r14,rsi
-    0x29b7c87: mov    rbx,rdi
-    0x29b7c8a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b7c8f: lea    rsi,[rbx+0x14]
-    0x29b7c93: mov    rdi,r14
-    0x29b7c96: add    rsp,0x8
-    0x29b7c9a: pop    rbx
-    0x29b7c9b: pop    r14
-    0x29b7c9d: jmp    1f95f80 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::ArtifactData&)@plt>
-    */
-    xp2::unimplemented(0x29b7c80);
-}
-
-// XP2 pending 0x29b7cb0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b7cb0: push   r14
-    0x29b7cb2: push   rbx
-    0x29b7cb3: push   rax
-    0x29b7cb4: mov    r14,rsi
-    0x29b7cb7: mov    rbx,rdi
-    0x29b7cba: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b7cbf: lea    rsi,[rbx+0x14]
-    0x29b7cc3: mov    rdi,r14
-    0x29b7cc6: add    rsp,0x8
-    0x29b7cca: pop    rbx
-    0x29b7ccb: pop    r14
-    0x29b7ccd: jmp    1f57d10 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::ArtifactData const&)@plt>
-    */
-    xp2::unimplemented(0x29b7cb0);
-}
-
-// XP2 pending 0x29c3f80
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c3f80: push   rbp
-    0x29c3f81: push   rbx
-    0x29c3f82: push   rax
-    0x29c3f83: mov    ebp,edi
-    0x29c3f85: mov    edi,0x20
-    0x29c3f8a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3f8f: mov    rbx,rax
-    0x29c3f92: mov    rdi,rbx
-    0x29c3f95: mov    esi,ebp
-    0x29c3f97: call   1fb0760 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2196298948>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c3f9c: mov    rax,rbx
-    0x29c3f9f: add    rsp,0x8
-    0x29c3fa3: pop    rbx
-    0x29c3fa4: pop    rbp
-    0x29c3fa5: ret
-    */
-    xp2::unimplemented(0x29c3f80);
-}
-
-// XP2 pending 0x29c4050
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4050: mov    eax,0x82e8dcc4
-    0x29c4055: ret
-    */
-    xp2::unimplemented(0x29c4050);
-}
-
-// XP2 pending 0x29c4060
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4060: push   rbx
-    0x29c4061: mov    edi,0x20
-    0x29c4066: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c406b: mov    rbx,rax
-    0x29c406e: mov    rdi,rbx
-    0x29c4071: call   1e2e2b0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2196298948>::OccurrenceInstance()@plt>
-    0x29c4076: mov    rax,rbx
-    0x29c4079: pop    rbx
-    0x29c407a: ret
-    */
-    xp2::unimplemented(0x29c4060);
-}
-
-// XP2 pending 0x29c84c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c84c0: push   rbx
-    0x29c84c1: mov    eax,esi
-    0x29c84c3: mov    rbx,rdi
-    0x29c84c6: mov    esi,0x82e8dcc4
-    0x29c84cb: mov    edx,eax
-    0x29c84cd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c84d2: mov    rax,QWORD PTR [rip+0x115866f]        # 3b20b48 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2196298948>+0x55678>
-    0x29c84d9: add    rax,0x10
-    0x29c84dd: mov    QWORD PTR [rbx],rax
-    0x29c84e0: pop    rbx
-    0x29c84e1: ret
-    */
-    xp2::unimplemented(0x29c84c0);
-}
-
-// XP2 pending 0x29c84f0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c84f0: mov    eax,0xffffffff
-    0x29c84f5: ret
-    */
-    xp2::unimplemented(0x29c84f0);
-}
-
-// XP2 pending 0x29c8630
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_ARTIFACT_EXTRACTED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8630: push   rbx
-    0x29c8631: mov    rbx,rdi
-    0x29c8634: mov    esi,0x82e8dcc4
-    0x29c8639: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c863e: mov    rax,QWORD PTR [rip+0x1158503]        # 3b20b48 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2196298948>+0x55678>
-    0x29c8645: add    rax,0x10
-    0x29c8649: mov    QWORD PTR [rbx],rax
-    0x29c864c: pop    rbx
-    0x29c864d: ret
-    */
-    xp2::unimplemented(0x29c8630);
-}
-
-// XP2 pending 0x29be2b0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29be2b0: push   r15
     0x29be2b2: push   r14
@@ -870,147 +304,11 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCor
     0x29be359: mov    rdi,rbx
     0x29be35c: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29be2b0);
-}
-
-// XP2 pending 0x29be370
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29be370: ret
-    */
-    xp2::unimplemented(0x29be370);
-}
-
-// XP2 pending 0x29be450
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29be450: push   r14
-    0x29be452: push   rbx
-    0x29be453: push   rax
-    0x29be454: mov    r14,rsi
-    0x29be457: mov    rbx,rdi
-    0x29be45a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29be45f: lea    rsi,[rbx+0x14]
-    0x29be463: mov    rdi,r14
-    0x29be466: add    rsp,0x8
-    0x29be46a: pop    rbx
-    0x29be46b: pop    r14
-    0x29be46d: jmp    1f95f80 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::ArtifactData&)@plt>
-    */
-    xp2::unimplemented(0x29be450);
-}
-
-// XP2 pending 0x29be480
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29be480: push   r14
-    0x29be482: push   rbx
-    0x29be483: push   rax
-    0x29be484: mov    r14,rsi
-    0x29be487: mov    rbx,rdi
-    0x29be48a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29be48f: lea    rsi,[rbx+0x14]
-    0x29be493: mov    rdi,r14
-    0x29be496: add    rsp,0x8
-    0x29be49a: pop    rbx
-    0x29be49b: pop    r14
-    0x29be49d: jmp    1f57d10 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::ArtifactData const&)@plt>
-    */
-    xp2::unimplemented(0x29be480);
-}
-
-// XP2 pending 0x29c62b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c62b0: push   rbp
-    0x29c62b1: push   rbx
-    0x29c62b2: push   rax
-    0x29c62b3: mov    ebp,edi
-    0x29c62b5: mov    edi,0x20
-    0x29c62ba: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c62bf: mov    rbx,rax
-    0x29c62c2: mov    rdi,rbx
-    0x29c62c5: mov    esi,ebp
-    0x29c62c7: call   1e66da0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2334537708>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c62cc: mov    rax,rbx
-    0x29c62cf: add    rsp,0x8
-    0x29c62d3: pop    rbx
-    0x29c62d4: pop    rbp
-    0x29c62d5: ret
-    */
-    xp2::unimplemented(0x29c62b0);
-}
-
-// XP2 pending 0x29c63c0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c63c0: mov    eax,0x8b2637ec
-    0x29c63c5: ret
-    */
-    xp2::unimplemented(0x29c63c0);
-}
-
-// XP2 pending 0x29c63d0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c63d0: push   rbx
-    0x29c63d1: mov    edi,0x20
-    0x29c63d6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c63db: mov    rbx,rax
-    0x29c63de: mov    rdi,rbx
-    0x29c63e1: call   1f35580 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2334537708>::OccurrenceInstance()@plt>
-    0x29c63e6: mov    rax,rbx
-    0x29c63e9: pop    rbx
-    0x29c63ea: ret
-    */
-    xp2::unimplemented(0x29c63d0);
-}
-
-// XP2 pending 0x29cb8e0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cb8e0: push   rbx
-    0x29cb8e1: mov    eax,esi
-    0x29cb8e3: mov    rbx,rdi
-    0x29cb8e6: mov    esi,0x8b2637ec
-    0x29cb8eb: mov    edx,eax
-    0x29cb8ed: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cb8f2: mov    rax,QWORD PTR [rip+0x114e897]        # 3b1a190 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2334537708>+0x4c380>
-    0x29cb8f9: add    rax,0x10
-    0x29cb8fd: mov    QWORD PTR [rbx],rax
-    0x29cb900: pop    rbx
-    0x29cb901: ret
-    */
-    xp2::unimplemented(0x29cb8e0);
-}
-
-// XP2 pending 0x29cb910
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cb910: mov    eax,0xffffffff
-    0x29cb915: ret
-    */
-    xp2::unimplemented(0x29cb910);
-}
-
-// XP2 pending 0x29cbb00
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ArtifactData, GameCore::GOSSIP_RELIC_RECEIVED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cbb00: push   rbx
-    0x29cbb01: mov    rbx,rdi
-    0x29cbb04: mov    esi,0x8b2637ec
-    0x29cbb09: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cbb0e: mov    rax,QWORD PTR [rip+0x114e67b]        # 3b1a190 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ArtifactData, (GameCore::GossipTypes)2334537708>+0x4c380>
-    0x29cbb15: add    rax,0x10
-    0x29cbb19: mov    QWORD PTR [rbx],rax
-    0x29cbb1c: pop    rbx
-    0x29cbb1d: ret
-    */
-    xp2::unimplemented(0x29cbb00);
+    xp2::unimplemented(0x29b7ae0);
 }
 
 // XP2 pending 0x29b8740
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const CityBuildingData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b8740: push   r15
     0x29b8742: push   r14
@@ -1082,144 +380,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, Gam
     xp2::unimplemented(0x29b8740);
 }
 
-// XP2 pending 0x29b8830
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b8830: ret
-    */
-    xp2::unimplemented(0x29b8830);
-}
-
-// XP2 pending 0x29b8910
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b8910: push   r14
-    0x29b8912: push   rbx
-    0x29b8913: push   rax
-    0x29b8914: mov    r14,rsi
-    0x29b8917: mov    rbx,rdi
-    0x29b891a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b891f: lea    rsi,[rbx+0x14]
-    0x29b8923: mov    rdi,r14
-    0x29b8926: add    rsp,0x8
-    0x29b892a: pop    rbx
-    0x29b892b: pop    r14
-    0x29b892d: jmp    1e75300 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityBuildingData&)@plt>
-    */
-    xp2::unimplemented(0x29b8910);
-}
-
-// XP2 pending 0x29b8940
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b8940: push   r14
-    0x29b8942: push   rbx
-    0x29b8943: push   rax
-    0x29b8944: mov    r14,rsi
-    0x29b8947: mov    rbx,rdi
-    0x29b894a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b894f: lea    rsi,[rbx+0x14]
-    0x29b8953: mov    rdi,r14
-    0x29b8956: add    rsp,0x8
-    0x29b895a: pop    rbx
-    0x29b895b: pop    r14
-    0x29b895d: jmp    1f96570 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityBuildingData const&)@plt>
-    */
-    xp2::unimplemented(0x29b8940);
-}
-
-// XP2 pending 0x29c43d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c43d0: push   rbp
-    0x29c43d1: push   rbx
-    0x29c43d2: push   rax
-    0x29c43d3: mov    ebp,edi
-    0x29c43d5: mov    edi,0x20
-    0x29c43da: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c43df: mov    rbx,rax
-    0x29c43e2: mov    rdi,rbx
-    0x29c43e5: mov    esi,ebp
-    0x29c43e7: call   1f97310 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)2978276111>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c43ec: mov    rax,rbx
-    0x29c43ef: add    rsp,0x8
-    0x29c43f3: pop    rbx
-    0x29c43f4: pop    rbp
-    0x29c43f5: ret
-    */
-    xp2::unimplemented(0x29c43d0);
-}
-
-// XP2 pending 0x29c44a0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c44a0: mov    eax,0xb184e30f
-    0x29c44a5: ret
-    */
-    xp2::unimplemented(0x29c44a0);
-}
-
-// XP2 pending 0x29c44b0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::CreateBase() {
-    /* XP2 assembly
-    0x29c44b0: push   rbx
-    0x29c44b1: mov    edi,0x20
-    0x29c44b6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c44bb: mov    rbx,rax
-    0x29c44be: mov    rdi,rbx
-    0x29c44c1: call   1ea6840 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)2978276111>::OccurrenceInstance()@plt>
-    0x29c44c6: mov    rax,rbx
-    0x29c44c9: pop    rbx
-    0x29c44ca: ret
-    */
-    xp2::unimplemented(0x29c44b0);
-}
-
-// XP2 pending 0x29c8b00
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8b00: push   rbx
-    0x29c8b01: mov    eax,esi
-    0x29c8b03: mov    rbx,rdi
-    0x29c8b06: mov    esi,0xb184e30f
-    0x29c8b0b: mov    edx,eax
-    0x29c8b0d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8b12: mov    rax,QWORD PTR [rip+0x11426c7]        # 3b0b1e0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)2978276111>+0x3f870>
-    0x29c8b19: add    rax,0x10
-    0x29c8b1d: mov    QWORD PTR [rbx],rax
-    0x29c8b20: pop    rbx
-    0x29c8b21: ret
-    */
-    xp2::unimplemented(0x29c8b00);
-}
-
-// XP2 pending 0x29c8b30
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c8b30: mov    eax,0xffffffff
-    0x29c8b35: ret
-    */
-    xp2::unimplemented(0x29c8b30);
-}
-
-// XP2 pending 0x29c8c70
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_CONSTRUCT_BUILDING">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8c70: push   rbx
-    0x29c8c71: mov    rbx,rdi
-    0x29c8c74: mov    esi,0xb184e30f
-    0x29c8c79: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c8c7e: mov    rax,QWORD PTR [rip+0x114255b]        # 3b0b1e0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)2978276111>+0x3f870>
-    0x29c8c85: add    rax,0x10
-    0x29c8c89: mov    QWORD PTR [rbx],rax
-    0x29c8c8c: pop    rbx
-    0x29c8c8d: ret
-    */
-    xp2::unimplemented(0x29c8c70);
-}
-
 // XP2 pending 0x29c3760
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool DescribeWonderStarted(const Occurrence&, const CityBuildingData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29c3760: push   r15
     0x29c3762: push   r14
@@ -1291,144 +453,11 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, Gam
     xp2::unimplemented(0x29c3760);
 }
 
-// XP2 pending 0x29c3850
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c3850: ret
-    */
-    xp2::unimplemented(0x29c3850);
-}
-
-// XP2 pending 0x29c3930
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c3930: push   r14
-    0x29c3932: push   rbx
-    0x29c3933: push   rax
-    0x29c3934: mov    r14,rsi
-    0x29c3937: mov    rbx,rdi
-    0x29c393a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c393f: lea    rsi,[rbx+0x14]
-    0x29c3943: mov    rdi,r14
-    0x29c3946: add    rsp,0x8
-    0x29c394a: pop    rbx
-    0x29c394b: pop    r14
-    0x29c394d: jmp    1e75300 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityBuildingData&)@plt>
-    */
-    xp2::unimplemented(0x29c3930);
-}
-
-// XP2 pending 0x29c3960
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c3960: push   r14
-    0x29c3962: push   rbx
-    0x29c3963: push   rax
-    0x29c3964: mov    r14,rsi
-    0x29c3967: mov    rbx,rdi
-    0x29c396a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c396f: lea    rsi,[rbx+0x14]
-    0x29c3973: mov    rdi,r14
-    0x29c3976: add    rsp,0x8
-    0x29c397a: pop    rbx
-    0x29c397b: pop    r14
-    0x29c397d: jmp    1f96570 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityBuildingData const&)@plt>
-    */
-    xp2::unimplemented(0x29c3960);
-}
-
-// XP2 pending 0x29c7c30
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7c30: push   rbp
-    0x29c7c31: push   rbx
-    0x29c7c32: push   rax
-    0x29c7c33: mov    ebp,edi
-    0x29c7c35: mov    edi,0x20
-    0x29c7c3a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c7c3f: mov    rbx,rax
-    0x29c7c42: mov    rdi,rbx
-    0x29c7c45: mov    esi,ebp
-    0x29c7c47: call   1e40f70 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)518018841>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c7c4c: mov    rax,rbx
-    0x29c7c4f: add    rsp,0x8
-    0x29c7c53: pop    rbx
-    0x29c7c54: pop    rbp
-    0x29c7c55: ret
-    */
-    xp2::unimplemented(0x29c7c30);
-}
-
-// XP2 pending 0x29c7d00
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7d00: mov    eax,0x1ee05719
-    0x29c7d05: ret
-    */
-    xp2::unimplemented(0x29c7d00);
-}
-
-// XP2 pending 0x29c7d10
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7d10: push   rbx
-    0x29c7d11: mov    edi,0x20
-    0x29c7d16: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c7d1b: mov    rbx,rax
-    0x29c7d1e: mov    rdi,rbx
-    0x29c7d21: call   1eec6e0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)518018841>::OccurrenceInstance()@plt>
-    0x29c7d26: mov    rax,rbx
-    0x29c7d29: pop    rbx
-    0x29c7d2a: ret
-    */
-    xp2::unimplemented(0x29c7d10);
-}
-
-// XP2 pending 0x29cdbc0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cdbc0: push   rbx
-    0x29cdbc1: mov    eax,esi
-    0x29cdbc3: mov    rbx,rdi
-    0x29cdbc6: mov    esi,0x1ee05719
-    0x29cdbcb: mov    edx,eax
-    0x29cdbcd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cdbd2: mov    rax,QWORD PTR [rip+0x113c76f]        # 3b0a348 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)518018841>+0x3ab48>
-    0x29cdbd9: add    rax,0x10
-    0x29cdbdd: mov    QWORD PTR [rbx],rax
-    0x29cdbe0: pop    rbx
-    0x29cdbe1: ret
-    */
-    xp2::unimplemented(0x29cdbc0);
-}
-
-// XP2 pending 0x29cdbf0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cdbf0: mov    eax,0xffffffff
-    0x29cdbf5: ret
-    */
-    xp2::unimplemented(0x29cdbf0);
-}
-
-// XP2 pending 0x29cdd30
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityBuildingData, GameCore::GOSSIP_WONDER_STARTED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cdd30: push   rbx
-    0x29cdd31: mov    rbx,rdi
-    0x29cdd34: mov    esi,0x1ee05719
-    0x29cdd39: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cdd3e: mov    rax,QWORD PTR [rip+0x113c603]        # 3b0a348 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityBuildingData, (GameCore::GossipTypes)518018841>+0x3ab48>
-    0x29cdd45: add    rax,0x10
-    0x29cdd49: mov    QWORD PTR [rbx],rax
-    0x29cdd4c: pop    rbx
-    0x29cdd4d: ret
-    */
-    xp2::unimplemented(0x29cdd30);
-}
-
 // XP2 pending 0x29b7da0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29b8080
+// XP2 pending 0x29b8fa0
+// XP2 pending 0x29bdcf0
+bool Describe(const Occurrence&, const CityData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b7da0: push   r15
     0x29b7da2: push   r14
@@ -1488,147 +517,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::G
     0x29b7e6e: mov    rdi,rbx
     0x29b7e71: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29b7da0);
-}
-
-// XP2 pending 0x29b7e80
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b7e80: ret
-    */
-    xp2::unimplemented(0x29b7e80);
-}
-
-// XP2 pending 0x29b7f60
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b7f60: push   r14
-    0x29b7f62: push   rbx
-    0x29b7f63: push   rax
-    0x29b7f64: mov    r14,rsi
-    0x29b7f67: mov    rbx,rdi
-    0x29b7f6a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b7f6f: lea    rsi,[rbx+0x14]
-    0x29b7f73: mov    rdi,r14
-    0x29b7f76: add    rsp,0x8
-    0x29b7f7a: pop    rbx
-    0x29b7f7b: pop    r14
-    0x29b7f7d: jmp    1f6c950 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityData&)@plt>
-    */
-    xp2::unimplemented(0x29b7f60);
-}
-
-// XP2 pending 0x29b7f90
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b7f90: push   r14
-    0x29b7f92: push   rbx
-    0x29b7f93: push   rax
-    0x29b7f94: mov    r14,rsi
-    0x29b7f97: mov    rbx,rdi
-    0x29b7f9a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b7f9f: lea    rsi,[rbx+0x14]
-    0x29b7fa3: mov    rdi,r14
-    0x29b7fa6: add    rsp,0x8
-    0x29b7faa: pop    rbx
-    0x29b7fab: pop    r14
-    0x29b7fad: jmp    1e841d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityData const&)@plt>
-    */
-    xp2::unimplemented(0x29b7f90);
-}
-
-// XP2 pending 0x29c4080
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4080: push   rbp
-    0x29c4081: push   rbx
-    0x29c4082: push   rax
-    0x29c4083: mov    ebp,edi
-    0x29c4085: mov    edi,0x20
-    0x29c408a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c408f: mov    rbx,rax
-    0x29c4092: mov    rdi,rbx
-    0x29c4095: mov    esi,ebp
-    0x29c4097: call   1ea83f0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)843182221>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c409c: mov    rax,rbx
-    0x29c409f: add    rsp,0x8
-    0x29c40a3: pop    rbx
-    0x29c40a4: pop    rbp
-    0x29c40a5: ret
-    */
-    xp2::unimplemented(0x29c4080);
-}
-
-// XP2 pending 0x29c4190
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4190: mov    eax,0x3241f08d
-    0x29c4195: ret
-    */
-    xp2::unimplemented(0x29c4190);
-}
-
-// XP2 pending 0x29c41a0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c41a0: push   rbx
-    0x29c41a1: mov    edi,0x20
-    0x29c41a6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c41ab: mov    rbx,rax
-    0x29c41ae: mov    rdi,rbx
-    0x29c41b1: call   1e8f750 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)843182221>::OccurrenceInstance()@plt>
-    0x29c41b6: mov    rax,rbx
-    0x29c41b9: pop    rbx
-    0x29c41ba: ret
-    */
-    xp2::unimplemented(0x29c41a0);
-}
-
-// XP2 pending 0x29c8650
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8650: push   rbx
-    0x29c8651: mov    eax,esi
-    0x29c8653: mov    rbx,rdi
-    0x29c8656: mov    esi,0x3241f08d
-    0x29c865b: mov    edx,eax
-    0x29c865d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8662: mov    rax,QWORD PTR [rip+0x1152d1f]        # 3b1b388 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)843182221>+0x4fd68>
-    0x29c8669: add    rax,0x10
-    0x29c866d: mov    QWORD PTR [rbx],rax
-    0x29c8670: pop    rbx
-    0x29c8671: ret
-    */
-    xp2::unimplemented(0x29c8650);
-}
-
-// XP2 pending 0x29c8680
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c8680: mov    eax,0xffffffff
-    0x29c8685: ret
-    */
-    xp2::unimplemented(0x29c8680);
-}
-
-// XP2 pending 0x29c8870
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_INVASION_STARTED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8870: push   rbx
-    0x29c8871: mov    rbx,rdi
-    0x29c8874: mov    esi,0x3241f08d
-    0x29c8879: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c887e: mov    rax,QWORD PTR [rip+0x1152b03]        # 3b1b388 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)843182221>+0x4fd68>
-    0x29c8885: add    rax,0x10
-    0x29c8889: mov    QWORD PTR [rbx],rax
-    0x29c888c: pop    rbx
-    0x29c888d: ret
-    */
-    xp2::unimplemented(0x29c8870);
-}
-
-// XP2 pending 0x29b8080
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29b8080: push   r15
     0x29b8082: push   r14
@@ -1688,332 +576,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::G
     0x29b814e: mov    rdi,rbx
     0x29b8151: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29b8080);
-}
-
-// XP2 pending 0x29b8160
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b8160: ret
-    */
-    xp2::unimplemented(0x29b8160);
-}
-
-// XP2 pending 0x29b8240
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b8240: push   r14
-    0x29b8242: push   rbx
-    0x29b8243: push   rax
-    0x29b8244: mov    r14,rsi
-    0x29b8247: mov    rbx,rdi
-    0x29b824a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b824f: lea    rsi,[rbx+0x14]
-    0x29b8253: mov    rdi,r14
-    0x29b8256: add    rsp,0x8
-    0x29b825a: pop    rbx
-    0x29b825b: pop    r14
-    0x29b825d: jmp    1f6c950 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityData&)@plt>
-    */
-    xp2::unimplemented(0x29b8240);
-}
-
-// XP2 pending 0x29b8270
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b8270: push   r14
-    0x29b8272: push   rbx
-    0x29b8273: push   rax
-    0x29b8274: mov    r14,rsi
-    0x29b8277: mov    rbx,rdi
-    0x29b827a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b827f: lea    rsi,[rbx+0x14]
-    0x29b8283: mov    rdi,r14
-    0x29b8286: add    rsp,0x8
-    0x29b828a: pop    rbx
-    0x29b828b: pop    r14
-    0x29b828d: jmp    1e841d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityData const&)@plt>
-    */
-    xp2::unimplemented(0x29b8270);
-}
-
-// XP2 pending 0x29c41c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c41c0: push   rbp
-    0x29c41c1: push   rbx
-    0x29c41c2: push   rax
-    0x29c41c3: mov    ebp,edi
-    0x29c41c5: mov    edi,0x20
-    0x29c41ca: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c41cf: mov    rbx,rax
-    0x29c41d2: mov    rdi,rbx
-    0x29c41d5: mov    esi,ebp
-    0x29c41d7: call   1f945f0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)607510360>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c41dc: mov    rax,rbx
-    0x29c41df: add    rsp,0x8
-    0x29c41e3: pop    rbx
-    0x29c41e4: pop    rbp
-    0x29c41e5: ret
-    */
-    xp2::unimplemented(0x29c41c0);
-}
-
-// XP2 pending 0x29c4260
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4260: mov    eax,0x2435df58
-    0x29c4265: ret
-    */
-    xp2::unimplemented(0x29c4260);
-}
-
-// XP2 pending 0x29c4270
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4270: push   rbx
-    0x29c4271: mov    edi,0x20
-    0x29c4276: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c427b: mov    rbx,rax
-    0x29c427e: mov    rdi,rbx
-    0x29c4281: call   1f4bfc0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)607510360>::OccurrenceInstance()@plt>
-    0x29c4286: mov    rax,rbx
-    0x29c4289: pop    rbx
-    0x29c428a: ret
-    */
-    xp2::unimplemented(0x29c4270);
-}
-
-// XP2 pending 0x29c8890
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8890: push   rbx
-    0x29c8891: mov    eax,esi
-    0x29c8893: mov    rbx,rdi
-    0x29c8896: mov    esi,0x2435df58
-    0x29c889b: mov    edx,eax
-    0x29c889d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c88a2: mov    rax,QWORD PTR [rip+0x11508df]        # 3b19188 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)607510360>+0x4da08>
-    0x29c88a9: add    rax,0x10
-    0x29c88ad: mov    QWORD PTR [rbx],rax
-    0x29c88b0: pop    rbx
-    0x29c88b1: ret
-    */
-    xp2::unimplemented(0x29c8890);
-}
-
-// XP2 pending 0x29c88c0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c88c0: mov    eax,0xffffffff
-    0x29c88c5: ret
-    */
-    xp2::unimplemented(0x29c88c0);
-}
-
-// XP2 pending 0x29c8930
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_BARBARIAN_RAID_STARTED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8930: push   rbx
-    0x29c8931: mov    rbx,rdi
-    0x29c8934: mov    esi,0x2435df58
-    0x29c8939: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c893e: mov    rax,QWORD PTR [rip+0x1150843]        # 3b19188 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)607510360>+0x4da08>
-    0x29c8945: add    rax,0x10
-    0x29c8949: mov    QWORD PTR [rbx],rax
-    0x29c894c: pop    rbx
-    0x29c894d: ret
-    */
-    xp2::unimplemented(0x29c8930);
-}
-
-// XP2 pending 0x29b8d10
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29b8d10: push   r15
-    0x29b8d12: push   r14
-    0x29b8d14: push   rbx
-    0x29b8d15: sub    rsp,0x80
-    0x29b8d1c: mov    r15,rsi
-    0x29b8d1f: mov    rbx,rdi
-    0x29b8d22: mov    rdi,rdx
-    0x29b8d25: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x29b8d2a: mov    esi,DWORD PTR [rbx+0x14]
-    0x29b8d2d: mov    rdi,rax
-    0x29b8d30: call   1f68b90 <GameCore::Player::Cities::Find(unsigned int) const@plt>
-    0x29b8d35: test   rax,rax
-    0x29b8d38: je     29b8d48
-    0x29b8d3a: mov    rcx,QWORD PTR [rax]
-    0x29b8d3d: mov    rdi,rax
-    0x29b8d40: call   QWORD PTR [rcx+0x30]
-    0x29b8d43: mov    r14,rax
-    0x29b8d46: jmp    29b8d4f
-    0x29b8d48: lea    r14,[rip+0x55820d]        # 2f10f5c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x3ec>
-    0x29b8d4f: lea    rsi,[rip+0x586a7f]        # 2f3f7d5 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x155>
-    0x29b8d56: mov    rbx,rsp
-    0x29b8d59: mov    rdi,rbx
-    0x29b8d5c: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29b8d61: mov    rdi,r15
-    0x29b8d64: mov    rsi,rbx
-    0x29b8d67: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29b8d6c: mov    rdi,rsp
-    0x29b8d6f: call   1e2f960 <Localization::String::~String()@plt>
-    0x29b8d74: mov    rdi,r15
-    0x29b8d77: mov    rsi,r14
-    0x29b8d7a: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29b8d7f: mov    al,0x1
-    0x29b8d81: add    rsp,0x80
-    0x29b8d88: pop    rbx
-    0x29b8d89: pop    r14
-    0x29b8d8b: pop    r15
-    0x29b8d8d: ret
-    0x29b8d8e: mov    rbx,rax
-    0x29b8d91: mov    rdi,rsp
-    0x29b8d94: call   1e2f960 <Localization::String::~String()@plt>
-    0x29b8d99: mov    rdi,rbx
-    0x29b8d9c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29b8d10);
-}
-
-// XP2 pending 0x29b8db0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b8db0: ret
-    */
-    xp2::unimplemented(0x29b8db0);
-}
-
-// XP2 pending 0x29b8e90
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b8e90: push   r14
-    0x29b8e92: push   rbx
-    0x29b8e93: push   rax
-    0x29b8e94: mov    r14,rsi
-    0x29b8e97: mov    rbx,rdi
-    0x29b8e9a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b8e9f: lea    rsi,[rbx+0x14]
-    0x29b8ea3: mov    rdi,r14
-    0x29b8ea6: add    rsp,0x8
-    0x29b8eaa: pop    rbx
-    0x29b8eab: pop    r14
-    0x29b8ead: jmp    1f6c950 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityData&)@plt>
-    */
-    xp2::unimplemented(0x29b8e90);
-}
-
-// XP2 pending 0x29b8ec0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b8ec0: push   r14
-    0x29b8ec2: push   rbx
-    0x29b8ec3: push   rax
-    0x29b8ec4: mov    r14,rsi
-    0x29b8ec7: mov    rbx,rdi
-    0x29b8eca: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b8ecf: lea    rsi,[rbx+0x14]
-    0x29b8ed3: mov    rdi,r14
-    0x29b8ed6: add    rsp,0x8
-    0x29b8eda: pop    rbx
-    0x29b8edb: pop    r14
-    0x29b8edd: jmp    1e841d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityData const&)@plt>
-    */
-    xp2::unimplemented(0x29b8ec0);
-}
-
-// XP2 pending 0x29c45d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c45d0: push   rbp
-    0x29c45d1: push   rbx
-    0x29c45d2: push   rax
-    0x29c45d3: mov    ebp,edi
-    0x29c45d5: mov    edi,0x20
-    0x29c45da: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c45df: mov    rbx,rax
-    0x29c45e2: mov    rdi,rbx
-    0x29c45e5: mov    esi,ebp
-    0x29c45e7: call   1ea4220 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1274348112>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c45ec: mov    rax,rbx
-    0x29c45ef: add    rsp,0x8
-    0x29c45f3: pop    rbx
-    0x29c45f4: pop    rbp
-    0x29c45f5: ret
-    */
-    xp2::unimplemented(0x29c45d0);
-}
-
-// XP2 pending 0x29c46a0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c46a0: mov    eax,0x4bf50250
-    0x29c46a5: ret
-    */
-    xp2::unimplemented(0x29c46a0);
-}
-
-// XP2 pending 0x29c46b0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c46b0: push   rbx
-    0x29c46b1: mov    edi,0x20
-    0x29c46b6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c46bb: mov    rbx,rax
-    0x29c46be: mov    rdi,rbx
-    0x29c46c1: call   1e7d480 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1274348112>::OccurrenceInstance()@plt>
-    0x29c46c6: mov    rax,rbx
-    0x29c46c9: pop    rbx
-    0x29c46ca: ret
-    */
-    xp2::unimplemented(0x29c46b0);
-}
-
-// XP2 pending 0x29c8e20
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8e20: push   rbx
-    0x29c8e21: mov    eax,esi
-    0x29c8e23: mov    rbx,rdi
-    0x29c8e26: mov    esi,0x4bf50250
-    0x29c8e2b: mov    edx,eax
-    0x29c8e2d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8e32: mov    rax,QWORD PTR [rip+0x115170f]        # 3b1a548 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1274348112>+0x4e938>
-    0x29c8e39: add    rax,0x10
-    0x29c8e3d: mov    QWORD PTR [rbx],rax
-    0x29c8e40: pop    rbx
-    0x29c8e41: ret
-    */
-    xp2::unimplemented(0x29c8e20);
-}
-
-// XP2 pending 0x29c8e50
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c8e50: mov    eax,0xffffffff
-    0x29c8e55: ret
-    */
-    xp2::unimplemented(0x29c8e50);
-}
-
-// XP2 pending 0x29c8f90
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_CITY_BESIEGED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8f90: push   rbx
-    0x29c8f91: mov    rbx,rdi
-    0x29c8f94: mov    esi,0x4bf50250
-    0x29c8f99: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c8f9e: mov    rax,QWORD PTR [rip+0x11515a3]        # 3b1a548 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1274348112>+0x4e938>
-    0x29c8fa5: add    rax,0x10
-    0x29c8fa9: mov    QWORD PTR [rbx],rax
-    0x29c8fac: pop    rbx
-    0x29c8fad: ret
-    */
-    xp2::unimplemented(0x29c8f90);
-}
-
-// XP2 pending 0x29b8fa0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29b8fa0: push   r15
     0x29b8fa2: push   r14
@@ -2073,147 +635,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::G
     0x29b906e: mov    rdi,rbx
     0x29b9071: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29b8fa0);
-}
-
-// XP2 pending 0x29b9080
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b9080: ret
-    */
-    xp2::unimplemented(0x29b9080);
-}
-
-// XP2 pending 0x29b9160
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b9160: push   r14
-    0x29b9162: push   rbx
-    0x29b9163: push   rax
-    0x29b9164: mov    r14,rsi
-    0x29b9167: mov    rbx,rdi
-    0x29b916a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b916f: lea    rsi,[rbx+0x14]
-    0x29b9173: mov    rdi,r14
-    0x29b9176: add    rsp,0x8
-    0x29b917a: pop    rbx
-    0x29b917b: pop    r14
-    0x29b917d: jmp    1f6c950 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityData&)@plt>
-    */
-    xp2::unimplemented(0x29b9160);
-}
-
-// XP2 pending 0x29b9190
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b9190: push   r14
-    0x29b9192: push   rbx
-    0x29b9193: push   rax
-    0x29b9194: mov    r14,rsi
-    0x29b9197: mov    rbx,rdi
-    0x29b919a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b919f: lea    rsi,[rbx+0x14]
-    0x29b91a3: mov    rdi,r14
-    0x29b91a6: add    rsp,0x8
-    0x29b91aa: pop    rbx
-    0x29b91ab: pop    r14
-    0x29b91ad: jmp    1e841d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityData const&)@plt>
-    */
-    xp2::unimplemented(0x29b9190);
-}
-
-// XP2 pending 0x29c46d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c46d0: push   rbp
-    0x29c46d1: push   rbx
-    0x29c46d2: push   rax
-    0x29c46d3: mov    ebp,edi
-    0x29c46d5: mov    edi,0x20
-    0x29c46da: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c46df: mov    rbx,rax
-    0x29c46e2: mov    rdi,rbx
-    0x29c46e5: mov    esi,ebp
-    0x29c46e7: call   1eb2ad0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1300653782>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c46ec: mov    rax,rbx
-    0x29c46ef: add    rsp,0x8
-    0x29c46f3: pop    rbx
-    0x29c46f4: pop    rbp
-    0x29c46f5: ret
-    */
-    xp2::unimplemented(0x29c46d0);
-}
-
-// XP2 pending 0x29c47a0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c47a0: mov    eax,0x4d8666d6
-    0x29c47a5: ret
-    */
-    xp2::unimplemented(0x29c47a0);
-}
-
-// XP2 pending 0x29c47b0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::CreateBase() {
-    /* XP2 assembly
-    0x29c47b0: push   rbx
-    0x29c47b1: mov    edi,0x20
-    0x29c47b6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c47bb: mov    rbx,rax
-    0x29c47be: mov    rdi,rbx
-    0x29c47c1: call   1edc380 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1300653782>::OccurrenceInstance()@plt>
-    0x29c47c6: mov    rax,rbx
-    0x29c47c9: pop    rbx
-    0x29c47ca: ret
-    */
-    xp2::unimplemented(0x29c47b0);
-}
-
-// XP2 pending 0x29c8fb0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8fb0: push   rbx
-    0x29c8fb1: mov    eax,esi
-    0x29c8fb3: mov    rbx,rdi
-    0x29c8fb6: mov    esi,0x4d8666d6
-    0x29c8fbb: mov    edx,eax
-    0x29c8fbd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8fc2: mov    rax,QWORD PTR [rip+0x1155057]        # 3b1e020 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1300653782>+0x522c0>
-    0x29c8fc9: add    rax,0x10
-    0x29c8fcd: mov    QWORD PTR [rbx],rax
-    0x29c8fd0: pop    rbx
-    0x29c8fd1: ret
-    */
-    xp2::unimplemented(0x29c8fb0);
-}
-
-// XP2 pending 0x29c8fe0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c8fe0: mov    eax,0xffffffff
-    0x29c8fe5: ret
-    */
-    xp2::unimplemented(0x29c8fe0);
-}
-
-// XP2 pending 0x29c9120
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_FOUND_CITY">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9120: push   rbx
-    0x29c9121: mov    rbx,rdi
-    0x29c9124: mov    esi,0x4d8666d6
-    0x29c9129: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c912e: mov    rax,QWORD PTR [rip+0x1154eeb]        # 3b1e020 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)1300653782>+0x522c0>
-    0x29c9135: add    rax,0x10
-    0x29c9139: mov    QWORD PTR [rbx],rax
-    0x29c913c: pop    rbx
-    0x29c913d: ret
-    */
-    xp2::unimplemented(0x29c9120);
-}
-
-// XP2 pending 0x29bdcf0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29bdcf0: push   r15
     0x29bdcf2: push   r14
@@ -2273,147 +694,60 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::G
     0x29bddbe: mov    rdi,rbx
     0x29bddc1: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bdcf0);
+    xp2::unimplemented(0x29b7da0);
 }
 
-// XP2 pending 0x29bddd0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::SendGossipToAi(GameCore::Player::Instance & p) const {
+// XP2 pending 0x29b8d10
+bool DescribeCityBesieged(const Occurrence&, const CityData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
-    0x29bddd0: ret
+    0x29b8d10: push   r15
+    0x29b8d12: push   r14
+    0x29b8d14: push   rbx
+    0x29b8d15: sub    rsp,0x80
+    0x29b8d1c: mov    r15,rsi
+    0x29b8d1f: mov    rbx,rdi
+    0x29b8d22: mov    rdi,rdx
+    0x29b8d25: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
+    0x29b8d2a: mov    esi,DWORD PTR [rbx+0x14]
+    0x29b8d2d: mov    rdi,rax
+    0x29b8d30: call   1f68b90 <GameCore::Player::Cities::Find(unsigned int) const@plt>
+    0x29b8d35: test   rax,rax
+    0x29b8d38: je     29b8d48
+    0x29b8d3a: mov    rcx,QWORD PTR [rax]
+    0x29b8d3d: mov    rdi,rax
+    0x29b8d40: call   QWORD PTR [rcx+0x30]
+    0x29b8d43: mov    r14,rax
+    0x29b8d46: jmp    29b8d4f
+    0x29b8d48: lea    r14,[rip+0x55820d]        # 2f10f5c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x3ec>
+    0x29b8d4f: lea    rsi,[rip+0x586a7f]        # 2f3f7d5 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x155>
+    0x29b8d56: mov    rbx,rsp
+    0x29b8d59: mov    rdi,rbx
+    0x29b8d5c: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29b8d61: mov    rdi,r15
+    0x29b8d64: mov    rsi,rbx
+    0x29b8d67: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29b8d6c: mov    rdi,rsp
+    0x29b8d6f: call   1e2f960 <Localization::String::~String()@plt>
+    0x29b8d74: mov    rdi,r15
+    0x29b8d77: mov    rsi,r14
+    0x29b8d7a: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29b8d7f: mov    al,0x1
+    0x29b8d81: add    rsp,0x80
+    0x29b8d88: pop    rbx
+    0x29b8d89: pop    r14
+    0x29b8d8b: pop    r15
+    0x29b8d8d: ret
+    0x29b8d8e: mov    rbx,rax
+    0x29b8d91: mov    rdi,rsp
+    0x29b8d94: call   1e2f960 <Localization::String::~String()@plt>
+    0x29b8d99: mov    rdi,rbx
+    0x29b8d9c: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bddd0);
-}
-
-// XP2 pending 0x29bdeb0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bdeb0: push   r14
-    0x29bdeb2: push   rbx
-    0x29bdeb3: push   rax
-    0x29bdeb4: mov    r14,rsi
-    0x29bdeb7: mov    rbx,rdi
-    0x29bdeba: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bdebf: lea    rsi,[rbx+0x14]
-    0x29bdec3: mov    rdi,r14
-    0x29bdec6: add    rsp,0x8
-    0x29bdeca: pop    rbx
-    0x29bdecb: pop    r14
-    0x29bdecd: jmp    1f6c950 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityData&)@plt>
-    */
-    xp2::unimplemented(0x29bdeb0);
-}
-
-// XP2 pending 0x29bdee0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bdee0: push   r14
-    0x29bdee2: push   rbx
-    0x29bdee3: push   rax
-    0x29bdee4: mov    r14,rsi
-    0x29bdee7: mov    rbx,rdi
-    0x29bdeea: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bdeef: lea    rsi,[rbx+0x14]
-    0x29bdef3: mov    rdi,r14
-    0x29bdef6: add    rsp,0x8
-    0x29bdefa: pop    rbx
-    0x29bdefb: pop    r14
-    0x29bdefd: jmp    1e841d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityData const&)@plt>
-    */
-    xp2::unimplemented(0x29bdee0);
-}
-
-// XP2 pending 0x29c6070
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6070: push   rbp
-    0x29c6071: push   rbx
-    0x29c6072: push   rax
-    0x29c6073: mov    ebp,edi
-    0x29c6075: mov    edi,0x20
-    0x29c607a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c607f: mov    rbx,rax
-    0x29c6082: mov    rdi,rbx
-    0x29c6085: mov    esi,ebp
-    0x29c6087: call   1fa3a50 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)2153904494>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c608c: mov    rax,rbx
-    0x29c608f: add    rsp,0x8
-    0x29c6093: pop    rbx
-    0x29c6094: pop    rbp
-    0x29c6095: ret
-    */
-    xp2::unimplemented(0x29c6070);
-}
-
-// XP2 pending 0x29c6140
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6140: mov    eax,0x8061f96e
-    0x29c6145: ret
-    */
-    xp2::unimplemented(0x29c6140);
-}
-
-// XP2 pending 0x29c6150
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6150: push   rbx
-    0x29c6151: mov    edi,0x20
-    0x29c6156: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c615b: mov    rbx,rax
-    0x29c615e: mov    rdi,rbx
-    0x29c6161: call   1efe9b0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)2153904494>::OccurrenceInstance()@plt>
-    0x29c6166: mov    rax,rbx
-    0x29c6169: pop    rbx
-    0x29c616a: ret
-    */
-    xp2::unimplemented(0x29c6150);
-}
-
-// XP2 pending 0x29cb510
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cb510: push   rbx
-    0x29cb511: mov    eax,esi
-    0x29cb513: mov    rbx,rdi
-    0x29cb516: mov    esi,0x8061f96e
-    0x29cb51b: mov    edx,eax
-    0x29cb51d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cb522: mov    rax,QWORD PTR [rip+0x1142857]        # 3b0dd80 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)2153904494>+0x401e0>
-    0x29cb529: add    rax,0x10
-    0x29cb52d: mov    QWORD PTR [rbx],rax
-    0x29cb530: pop    rbx
-    0x29cb531: ret
-    */
-    xp2::unimplemented(0x29cb510);
-}
-
-// XP2 pending 0x29cb540
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cb540: mov    eax,0xffffffff
-    0x29cb545: ret
-    */
-    xp2::unimplemented(0x29cb540);
-}
-
-// XP2 pending 0x29cb680
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityData, GameCore::GOSSIP_POWERED_CITY">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cb680: push   rbx
-    0x29cb681: mov    rbx,rdi
-    0x29cb684: mov    esi,0x8061f96e
-    0x29cb689: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cb68e: mov    rax,QWORD PTR [rip+0x11426eb]        # 3b0dd80 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityData, (GameCore::GossipTypes)2153904494>+0x401e0>
-    0x29cb695: add    rax,0x10
-    0x29cb699: mov    QWORD PTR [rbx],rax
-    0x29cb69c: pop    rbx
-    0x29cb69d: ret
-    */
-    xp2::unimplemented(0x29cb680);
+    xp2::unimplemented(0x29b8d10);
 }
 
 // XP2 pending 0x29bab30
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const CityDistrictData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bab30: push   r15
     0x29bab32: push   r14
@@ -2485,144 +819,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, Gam
     xp2::unimplemented(0x29bab30);
 }
 
-// XP2 pending 0x29bac20
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bac20: ret
-    */
-    xp2::unimplemented(0x29bac20);
-}
-
-// XP2 pending 0x29bad00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bad00: push   r14
-    0x29bad02: push   rbx
-    0x29bad03: push   rax
-    0x29bad04: mov    r14,rsi
-    0x29bad07: mov    rbx,rdi
-    0x29bad0a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bad0f: lea    rsi,[rbx+0x14]
-    0x29bad13: mov    rdi,r14
-    0x29bad16: add    rsp,0x8
-    0x29bad1a: pop    rbx
-    0x29bad1b: pop    r14
-    0x29bad1d: jmp    1f9ed10 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityDistrictData&)@plt>
-    */
-    xp2::unimplemented(0x29bad00);
-}
-
-// XP2 pending 0x29bad30
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bad30: push   r14
-    0x29bad32: push   rbx
-    0x29bad33: push   rax
-    0x29bad34: mov    r14,rsi
-    0x29bad37: mov    rbx,rdi
-    0x29bad3a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bad3f: lea    rsi,[rbx+0x14]
-    0x29bad43: mov    rdi,r14
-    0x29bad46: add    rsp,0x8
-    0x29bad4a: pop    rbx
-    0x29bad4b: pop    r14
-    0x29bad4d: jmp    1e2e510 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityDistrictData const&)@plt>
-    */
-    xp2::unimplemented(0x29bad30);
-}
-
-// XP2 pending 0x29c4f70
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4f70: push   rbp
-    0x29c4f71: push   rbx
-    0x29c4f72: push   rax
-    0x29c4f73: mov    ebp,edi
-    0x29c4f75: mov    edi,0x20
-    0x29c4f7a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4f7f: mov    rbx,rax
-    0x29c4f82: mov    rdi,rbx
-    0x29c4f85: mov    esi,ebp
-    0x29c4f87: call   1e0fef0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, (GameCore::GossipTypes)1630197340>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c4f8c: mov    rax,rbx
-    0x29c4f8f: add    rsp,0x8
-    0x29c4f93: pop    rbx
-    0x29c4f94: pop    rbp
-    0x29c4f95: ret
-    */
-    xp2::unimplemented(0x29c4f70);
-}
-
-// XP2 pending 0x29c5040
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5040: mov    eax,0x612ad65c
-    0x29c5045: ret
-    */
-    xp2::unimplemented(0x29c5040);
-}
-
-// XP2 pending 0x29c5050
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5050: push   rbx
-    0x29c5051: mov    edi,0x20
-    0x29c5056: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c505b: mov    rbx,rax
-    0x29c505e: mov    rdi,rbx
-    0x29c5061: call   1e92f10 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, (GameCore::GossipTypes)1630197340>::OccurrenceInstance()@plt>
-    0x29c5066: mov    rax,rbx
-    0x29c5069: pop    rbx
-    0x29c506a: ret
-    */
-    xp2::unimplemented(0x29c5050);
-}
-
-// XP2 pending 0x29c9bf0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9bf0: push   rbx
-    0x29c9bf1: mov    eax,esi
-    0x29c9bf3: mov    rbx,rdi
-    0x29c9bf6: mov    esi,0x612ad65c
-    0x29c9bfb: mov    edx,eax
-    0x29c9bfd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9c02: mov    rax,QWORD PTR [rip+0x11568d7]        # 3b204e0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, (GameCore::GossipTypes)1630197340>+0x53d88>
-    0x29c9c09: add    rax,0x10
-    0x29c9c0d: mov    QWORD PTR [rbx],rax
-    0x29c9c10: pop    rbx
-    0x29c9c11: ret
-    */
-    xp2::unimplemented(0x29c9bf0);
-}
-
-// XP2 pending 0x29c9c20
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c9c20: mov    eax,0xffffffff
-    0x29c9c25: ret
-    */
-    xp2::unimplemented(0x29c9c20);
-}
-
-// XP2 pending 0x29c9d60
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityDistrictData, GameCore::GOSSIP_CONSTRUCT_DISTRICT">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9d60: push   rbx
-    0x29c9d61: mov    rbx,rdi
-    0x29c9d64: mov    esi,0x612ad65c
-    0x29c9d69: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c9d6e: mov    rax,QWORD PTR [rip+0x115676b]        # 3b204e0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityDistrictData, (GameCore::GossipTypes)1630197340>+0x53d88>
-    0x29c9d75: add    rax,0x10
-    0x29c9d79: mov    QWORD PTR [rbx],rax
-    0x29c9d7c: pop    rbx
-    0x29c9d7d: ret
-    */
-    xp2::unimplemented(0x29c9d60);
-}
-
 // XP2 pending 0x29b9850
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const CityStateData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b9850: push   r15
     0x29b9852: push   r14
@@ -2678,144 +876,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCo
     xp2::unimplemented(0x29b9850);
 }
 
-// XP2 pending 0x29b9920
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b9920: ret
-    */
-    xp2::unimplemented(0x29b9920);
-}
-
-// XP2 pending 0x29b9a00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b9a00: push   r14
-    0x29b9a02: push   rbx
-    0x29b9a03: push   rax
-    0x29b9a04: mov    r14,rsi
-    0x29b9a07: mov    rbx,rdi
-    0x29b9a0a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b9a0f: lea    rsi,[rbx+0x14]
-    0x29b9a13: mov    rdi,r14
-    0x29b9a16: add    rsp,0x8
-    0x29b9a1a: pop    rbx
-    0x29b9a1b: pop    r14
-    0x29b9a1d: jmp    1fb6530 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::CityStateData&)@plt>
-    */
-    xp2::unimplemented(0x29b9a00);
-}
-
-// XP2 pending 0x29b9a30
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b9a30: push   r14
-    0x29b9a32: push   rbx
-    0x29b9a33: push   rax
-    0x29b9a34: mov    r14,rsi
-    0x29b9a37: mov    rbx,rdi
-    0x29b9a3a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b9a3f: lea    rsi,[rbx+0x14]
-    0x29b9a43: mov    rdi,r14
-    0x29b9a46: add    rsp,0x8
-    0x29b9a4a: pop    rbx
-    0x29b9a4b: pop    r14
-    0x29b9a4d: jmp    1e436f0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::CityStateData const&)@plt>
-    */
-    xp2::unimplemented(0x29b9a30);
-}
-
-// XP2 pending 0x29c49d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c49d0: push   rbp
-    0x29c49d1: push   rbx
-    0x29c49d2: push   rax
-    0x29c49d3: mov    ebp,edi
-    0x29c49d5: mov    edi,0x20
-    0x29c49da: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c49df: mov    rbx,rax
-    0x29c49e2: mov    rdi,rbx
-    0x29c49e5: mov    esi,ebp
-    0x29c49e7: call   1f50670 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, (GameCore::GossipTypes)84372384>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c49ec: mov    rax,rbx
-    0x29c49ef: add    rsp,0x8
-    0x29c49f3: pop    rbx
-    0x29c49f4: pop    rbp
-    0x29c49f5: ret
-    */
-    xp2::unimplemented(0x29c49d0);
-}
-
-// XP2 pending 0x29c4aa0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4aa0: mov    eax,0x5076ba0
-    0x29c4aa5: ret
-    */
-    xp2::unimplemented(0x29c4aa0);
-}
-
-// XP2 pending 0x29c4ab0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4ab0: push   rbx
-    0x29c4ab1: mov    edi,0x20
-    0x29c4ab6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4abb: mov    rbx,rax
-    0x29c4abe: mov    rdi,rbx
-    0x29c4ac1: call   1eb5af0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, (GameCore::GossipTypes)84372384>::OccurrenceInstance()@plt>
-    0x29c4ac6: mov    rax,rbx
-    0x29c4ac9: pop    rbx
-    0x29c4aca: ret
-    */
-    xp2::unimplemented(0x29c4ab0);
-}
-
-// XP2 pending 0x29c9450
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9450: push   rbx
-    0x29c9451: mov    eax,esi
-    0x29c9453: mov    rbx,rdi
-    0x29c9456: mov    esi,0x5076ba0
-    0x29c945b: mov    edx,eax
-    0x29c945d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9462: mov    rax,QWORD PTR [rip+0x114c03f]        # 3b154a8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, (GameCore::GossipTypes)84372384>+0x49390>
-    0x29c9469: add    rax,0x10
-    0x29c946d: mov    QWORD PTR [rbx],rax
-    0x29c9470: pop    rbx
-    0x29c9471: ret
-    */
-    xp2::unimplemented(0x29c9450);
-}
-
-// XP2 pending 0x29c9480
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c9480: mov    eax,0xffffffff
-    0x29c9485: ret
-    */
-    xp2::unimplemented(0x29c9480);
-}
-
-// XP2 pending 0x29c95d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::CityStateData, GameCore::GOSSIP_CITY_STATE_INFLUENCE">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c95d0: push   rbx
-    0x29c95d1: mov    rbx,rdi
-    0x29c95d4: mov    esi,0x5076ba0
-    0x29c95d9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c95de: mov    rax,QWORD PTR [rip+0x114bec3]        # 3b154a8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::CityStateData, (GameCore::GossipTypes)84372384>+0x49390>
-    0x29c95e5: add    rax,0x10
-    0x29c95e9: mov    QWORD PTR [rbx],rax
-    0x29c95ec: pop    rbx
-    0x29c95ed: ret
-    */
-    xp2::unimplemented(0x29c95d0);
-}
-
 // XP2 pending 0x29b9270
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const ConquerCityData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b9270: push   r15
     0x29b9272: push   r14
@@ -2890,144 +952,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, Game
     xp2::unimplemented(0x29b9270);
 }
 
-// XP2 pending 0x29b9370
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b9370: ret
-    */
-    xp2::unimplemented(0x29b9370);
-}
-
-// XP2 pending 0x29b9450
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b9450: push   r14
-    0x29b9452: push   rbx
-    0x29b9453: push   rax
-    0x29b9454: mov    r14,rsi
-    0x29b9457: mov    rbx,rdi
-    0x29b945a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b945f: lea    rsi,[rbx+0x14]
-    0x29b9463: mov    rdi,r14
-    0x29b9466: add    rsp,0x8
-    0x29b946a: pop    rbx
-    0x29b946b: pop    r14
-    0x29b946d: jmp    1e0cc00 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::ConquerCityData&)@plt>
-    */
-    xp2::unimplemented(0x29b9450);
-}
-
-// XP2 pending 0x29b9480
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b9480: push   r14
-    0x29b9482: push   rbx
-    0x29b9483: push   rax
-    0x29b9484: mov    r14,rsi
-    0x29b9487: mov    rbx,rdi
-    0x29b948a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b948f: lea    rsi,[rbx+0x14]
-    0x29b9493: mov    rdi,r14
-    0x29b9496: add    rsp,0x8
-    0x29b949a: pop    rbx
-    0x29b949b: pop    r14
-    0x29b949d: jmp    1e54120 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::ConquerCityData const&)@plt>
-    */
-    xp2::unimplemented(0x29b9480);
-}
-
-// XP2 pending 0x29c47d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c47d0: push   rbp
-    0x29c47d1: push   rbx
-    0x29c47d2: push   rax
-    0x29c47d3: mov    ebp,edi
-    0x29c47d5: mov    edi,0x20
-    0x29c47da: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c47df: mov    rbx,rax
-    0x29c47e2: mov    rdi,rbx
-    0x29c47e5: mov    esi,ebp
-    0x29c47e7: call   1e63700 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)3234026731>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c47ec: mov    rax,rbx
-    0x29c47ef: add    rsp,0x8
-    0x29c47f3: pop    rbx
-    0x29c47f4: pop    rbp
-    0x29c47f5: ret
-    */
-    xp2::unimplemented(0x29c47d0);
-}
-
-// XP2 pending 0x29c48a0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c48a0: mov    eax,0xc0c354eb
-    0x29c48a5: ret
-    */
-    xp2::unimplemented(0x29c48a0);
-}
-
-// XP2 pending 0x29c48b0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c48b0: push   rbx
-    0x29c48b1: mov    edi,0x20
-    0x29c48b6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c48bb: mov    rbx,rax
-    0x29c48be: mov    rdi,rbx
-    0x29c48c1: call   1e41480 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)3234026731>::OccurrenceInstance()@plt>
-    0x29c48c6: mov    rax,rbx
-    0x29c48c9: pop    rbx
-    0x29c48ca: ret
-    */
-    xp2::unimplemented(0x29c48b0);
-}
-
-// XP2 pending 0x29c9140
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9140: push   rbx
-    0x29c9141: mov    eax,esi
-    0x29c9143: mov    rbx,rdi
-    0x29c9146: mov    esi,0xc0c354eb
-    0x29c914b: mov    edx,eax
-    0x29c914d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9152: mov    rax,QWORD PTR [rip+0x1150467]        # 3b195c0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)3234026731>+0x4d710>
-    0x29c9159: add    rax,0x10
-    0x29c915d: mov    QWORD PTR [rbx],rax
-    0x29c9160: pop    rbx
-    0x29c9161: ret
-    */
-    xp2::unimplemented(0x29c9140);
-}
-
-// XP2 pending 0x29c9170
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c9170: mov    eax,0xffffffff
-    0x29c9175: ret
-    */
-    xp2::unimplemented(0x29c9170);
-}
-
-// XP2 pending 0x29c92b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CITY_LIBERATED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c92b0: push   rbx
-    0x29c92b1: mov    rbx,rdi
-    0x29c92b4: mov    esi,0xc0c354eb
-    0x29c92b9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c92be: mov    rax,QWORD PTR [rip+0x11502fb]        # 3b195c0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)3234026731>+0x4d710>
-    0x29c92c5: add    rax,0x10
-    0x29c92c9: mov    QWORD PTR [rbx],rax
-    0x29c92cc: pop    rbx
-    0x29c92cd: ret
-    */
-    xp2::unimplemented(0x29c92b0);
-}
-
 // XP2 pending 0x29b9b10
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::SendGossipToAi(GameCore::Player::Instance & viewer) const {
+void SendGossipToAi(const OccurrenceInstance<ConquerCityData, GossipTypes::GOSSIP_CONQUER_CITY>&, Player::Instance&) {
     /* XP2 assembly
     0x29b9b10: push   r15
     0x29b9b12: push   r14
@@ -3056,7 +982,7 @@ void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, Game
 }
 
 // XP2 pending 0x29b9b60
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool DescribeConquerCity(const Occurrence&, const ConquerCityData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b9b60: push   r15
     0x29b9b62: push   r14
@@ -3157,136 +1083,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, Game
     xp2::unimplemented(0x29b9b60);
 }
 
-// XP2 pending 0x29b9da0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b9da0: push   r14
-    0x29b9da2: push   rbx
-    0x29b9da3: push   rax
-    0x29b9da4: mov    r14,rsi
-    0x29b9da7: mov    rbx,rdi
-    0x29b9daa: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b9daf: lea    rsi,[rbx+0x14]
-    0x29b9db3: mov    rdi,r14
-    0x29b9db6: add    rsp,0x8
-    0x29b9dba: pop    rbx
-    0x29b9dbb: pop    r14
-    0x29b9dbd: jmp    1e0cc00 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::ConquerCityData&)@plt>
-    */
-    xp2::unimplemented(0x29b9da0);
-}
-
-// XP2 pending 0x29b9dd0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b9dd0: push   r14
-    0x29b9dd2: push   rbx
-    0x29b9dd3: push   rax
-    0x29b9dd4: mov    r14,rsi
-    0x29b9dd7: mov    rbx,rdi
-    0x29b9dda: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b9ddf: lea    rsi,[rbx+0x14]
-    0x29b9de3: mov    rdi,r14
-    0x29b9de6: add    rsp,0x8
-    0x29b9dea: pop    rbx
-    0x29b9deb: pop    r14
-    0x29b9ded: jmp    1e54120 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::ConquerCityData const&)@plt>
-    */
-    xp2::unimplemented(0x29b9dd0);
-}
-
-// XP2 pending 0x29c4ad0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4ad0: push   rbp
-    0x29c4ad1: push   rbx
-    0x29c4ad2: push   rax
-    0x29c4ad3: mov    ebp,edi
-    0x29c4ad5: mov    edi,0x20
-    0x29c4ada: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4adf: mov    rbx,rax
-    0x29c4ae2: mov    rdi,rbx
-    0x29c4ae5: mov    esi,ebp
-    0x29c4ae7: call   1f5a700 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)238720930>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c4aec: mov    rax,rbx
-    0x29c4aef: add    rsp,0x8
-    0x29c4af3: pop    rbx
-    0x29c4af4: pop    rbp
-    0x29c4af5: ret
-    */
-    xp2::unimplemented(0x29c4ad0);
-}
-
-// XP2 pending 0x29c4b70
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4b70: mov    eax,0xe3a97a2
-    0x29c4b75: ret
-    */
-    xp2::unimplemented(0x29c4b70);
-}
-
-// XP2 pending 0x29c4b80
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4b80: push   rbx
-    0x29c4b81: mov    edi,0x20
-    0x29c4b86: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4b8b: mov    rbx,rax
-    0x29c4b8e: mov    rdi,rbx
-    0x29c4b91: call   1f0a7e0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)238720930>::OccurrenceInstance()@plt>
-    0x29c4b96: mov    rax,rbx
-    0x29c4b99: pop    rbx
-    0x29c4b9a: ret
-    */
-    xp2::unimplemented(0x29c4b80);
-}
-
-// XP2 pending 0x29c95f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c95f0: push   rbx
-    0x29c95f1: mov    eax,esi
-    0x29c95f3: mov    rbx,rdi
-    0x29c95f6: mov    esi,0xe3a97a2
-    0x29c95fb: mov    edx,eax
-    0x29c95fd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9602: mov    rax,QWORD PTR [rip+0x11485f7]        # 3b11c00 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)238720930>+0x459a0>
-    0x29c9609: add    rax,0x10
-    0x29c960d: mov    QWORD PTR [rbx],rax
-    0x29c9610: pop    rbx
-    0x29c9611: ret
-    */
-    xp2::unimplemented(0x29c95f0);
-}
-
-// XP2 pending 0x29c9620
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c9620: mov    eax,0xffffffff
-    0x29c9625: ret
-    */
-    xp2::unimplemented(0x29c9620);
-}
-
-// XP2 pending 0x29c9690
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ConquerCityData, GameCore::GOSSIP_CONQUER_CITY">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9690: push   rbx
-    0x29c9691: mov    rbx,rdi
-    0x29c9694: mov    esi,0xe3a97a2
-    0x29c9699: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c969e: mov    rax,QWORD PTR [rip+0x114855b]        # 3b11c00 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ConquerCityData, (GameCore::GossipTypes)238720930>+0x459a0>
-    0x29c96a5: add    rax,0x10
-    0x29c96a9: mov    QWORD PTR [rbx],rax
-    0x29c96ac: pop    rbx
-    0x29c96ad: ret
-    */
-    xp2::unimplemented(0x29c9690);
-}
-
 // XP2 pending 0x29bbbd0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const GovernmentData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bbbd0: push   r15
     0x29bbbd2: push   r14
@@ -3338,144 +1136,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameC
     xp2::unimplemented(0x29bbbd0);
 }
 
-// XP2 pending 0x29bbc90
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bbc90: ret
-    */
-    xp2::unimplemented(0x29bbc90);
-}
-
-// XP2 pending 0x29bbd70
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bbd70: push   r14
-    0x29bbd72: push   rbx
-    0x29bbd73: push   rax
-    0x29bbd74: mov    r14,rsi
-    0x29bbd77: mov    rbx,rdi
-    0x29bbd7a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bbd7f: lea    rsi,[rbx+0x14]
-    0x29bbd83: mov    rdi,r14
-    0x29bbd86: add    rsp,0x8
-    0x29bbd8a: pop    rbx
-    0x29bbd8b: pop    r14
-    0x29bbd8d: jmp    1e56460 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::GovernmentData&)@plt>
-    */
-    xp2::unimplemented(0x29bbd70);
-}
-
-// XP2 pending 0x29bbda0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bbda0: push   r14
-    0x29bbda2: push   rbx
-    0x29bbda3: push   rax
-    0x29bbda4: mov    r14,rsi
-    0x29bbda7: mov    rbx,rdi
-    0x29bbdaa: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bbdaf: lea    rsi,[rbx+0x14]
-    0x29bbdb3: mov    rdi,r14
-    0x29bbdb6: add    rsp,0x8
-    0x29bbdba: pop    rbx
-    0x29bbdbb: pop    r14
-    0x29bbdbd: jmp    1e13260 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::GovernmentData const&)@plt>
-    */
-    xp2::unimplemented(0x29bbda0);
-}
-
-// XP2 pending 0x29c5510
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5510: push   rbp
-    0x29c5511: push   rbx
-    0x29c5512: push   rax
-    0x29c5513: mov    ebp,edi
-    0x29c5515: mov    edi,0x20
-    0x29c551a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c551f: mov    rbx,rax
-    0x29c5522: mov    rdi,rbx
-    0x29c5525: mov    esi,ebp
-    0x29c5527: call   1e1dc10 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, (GameCore::GossipTypes)1027546484>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c552c: mov    rax,rbx
-    0x29c552f: add    rsp,0x8
-    0x29c5533: pop    rbx
-    0x29c5534: pop    rbp
-    0x29c5535: ret
-    */
-    xp2::unimplemented(0x29c5510);
-}
-
-// XP2 pending 0x29c55e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c55e0: mov    eax,0x3d3f1d74
-    0x29c55e5: ret
-    */
-    xp2::unimplemented(0x29c55e0);
-}
-
-// XP2 pending 0x29c55f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::CreateBase() {
-    /* XP2 assembly
-    0x29c55f0: push   rbx
-    0x29c55f1: mov    edi,0x20
-    0x29c55f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c55fb: mov    rbx,rax
-    0x29c55fe: mov    rdi,rbx
-    0x29c5601: call   1f61710 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, (GameCore::GossipTypes)1027546484>::OccurrenceInstance()@plt>
-    0x29c5606: mov    rax,rbx
-    0x29c5609: pop    rbx
-    0x29c560a: ret
-    */
-    xp2::unimplemented(0x29c55f0);
-}
-
-// XP2 pending 0x29ca390
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ca390: push   rbx
-    0x29ca391: mov    eax,esi
-    0x29ca393: mov    rbx,rdi
-    0x29ca396: mov    esi,0x3d3f1d74
-    0x29ca39b: mov    edx,eax
-    0x29ca39d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ca3a2: mov    rax,QWORD PTR [rip+0x113f8cf]        # 3b09c78 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, (GameCore::GossipTypes)1027546484>+0x3cea8>
-    0x29ca3a9: add    rax,0x10
-    0x29ca3ad: mov    QWORD PTR [rbx],rax
-    0x29ca3b0: pop    rbx
-    0x29ca3b1: ret
-    */
-    xp2::unimplemented(0x29ca390);
-}
-
-// XP2 pending 0x29ca3c0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ca3c0: mov    eax,0xffffffff
-    0x29ca3c5: ret
-    */
-    xp2::unimplemented(0x29ca3c0);
-}
-
-// XP2 pending 0x29ca500
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GovernmentData, GameCore::GOSSIP_CHANGE_GOVERNMENT">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ca500: push   rbx
-    0x29ca501: mov    rbx,rdi
-    0x29ca504: mov    esi,0x3d3f1d74
-    0x29ca509: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ca50e: mov    rax,QWORD PTR [rip+0x113f763]        # 3b09c78 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GovernmentData, (GameCore::GossipTypes)1027546484>+0x3cea8>
-    0x29ca515: add    rax,0x10
-    0x29ca519: mov    QWORD PTR [rbx],rax
-    0x29ca51c: pop    rbx
-    0x29ca51d: ret
-    */
-    xp2::unimplemented(0x29ca500);
-}
-
 // XP2 pending 0x29bb920
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const GreatPersonData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bb920: push   r15
     0x29bb922: push   r14
@@ -3536,144 +1198,18 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, Game
     xp2::unimplemented(0x29bb920);
 }
 
-// XP2 pending 0x29bb9f0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bb9f0: ret
-    */
-    xp2::unimplemented(0x29bb9f0);
-}
-
-// XP2 pending 0x29bbad0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bbad0: push   r14
-    0x29bbad2: push   rbx
-    0x29bbad3: push   rax
-    0x29bbad4: mov    r14,rsi
-    0x29bbad7: mov    rbx,rdi
-    0x29bbada: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bbadf: lea    rsi,[rbx+0x14]
-    0x29bbae3: mov    rdi,r14
-    0x29bbae6: add    rsp,0x8
-    0x29bbaea: pop    rbx
-    0x29bbaeb: pop    r14
-    0x29bbaed: jmp    1fb2de0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::GreatPersonData&)@plt>
-    */
-    xp2::unimplemented(0x29bbad0);
-}
-
-// XP2 pending 0x29bbb00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bbb00: push   r14
-    0x29bbb02: push   rbx
-    0x29bbb03: push   rax
-    0x29bbb04: mov    r14,rsi
-    0x29bbb07: mov    rbx,rdi
-    0x29bbb0a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bbb0f: lea    rsi,[rbx+0x14]
-    0x29bbb13: mov    rdi,r14
-    0x29bbb16: add    rsp,0x8
-    0x29bbb1a: pop    rbx
-    0x29bbb1b: pop    r14
-    0x29bbb1d: jmp    1dff610 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::GreatPersonData const&)@plt>
-    */
-    xp2::unimplemented(0x29bbb00);
-}
-
-// XP2 pending 0x29c5410
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5410: push   rbp
-    0x29c5411: push   rbx
-    0x29c5412: push   rax
-    0x29c5413: mov    ebp,edi
-    0x29c5415: mov    edi,0x28
-    0x29c541a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c541f: mov    rbx,rax
-    0x29c5422: mov    rdi,rbx
-    0x29c5425: mov    esi,ebp
-    0x29c5427: call   1e61bb0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, (GameCore::GossipTypes)4237839488>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c542c: mov    rax,rbx
-    0x29c542f: add    rsp,0x8
-    0x29c5433: pop    rbx
-    0x29c5434: pop    rbp
-    0x29c5435: ret
-    */
-    xp2::unimplemented(0x29c5410);
-}
-
-// XP2 pending 0x29c54e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c54e0: mov    eax,0xfc984c80
-    0x29c54e5: ret
-    */
-    xp2::unimplemented(0x29c54e0);
-}
-
-// XP2 pending 0x29c54f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c54f0: push   rbx
-    0x29c54f1: mov    edi,0x28
-    0x29c54f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c54fb: mov    rbx,rax
-    0x29c54fe: mov    rdi,rbx
-    0x29c5501: call   1f1f470 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, (GameCore::GossipTypes)4237839488>::OccurrenceInstance()@plt>
-    0x29c5506: mov    rax,rbx
-    0x29c5509: pop    rbx
-    0x29c550a: ret
-    */
-    xp2::unimplemented(0x29c54f0);
-}
-
-// XP2 pending 0x29ca200
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ca200: push   rbx
-    0x29ca201: mov    eax,esi
-    0x29ca203: mov    rbx,rdi
-    0x29ca206: mov    esi,0xfc984c80
-    0x29ca20b: mov    edx,eax
-    0x29ca20d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ca212: mov    rax,QWORD PTR [rip+0x114a1cf]        # 3b143e8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, (GameCore::GossipTypes)4237839488>+0x47768>
-    0x29ca219: add    rax,0x10
-    0x29ca21d: mov    QWORD PTR [rbx],rax
-    0x29ca220: pop    rbx
-    0x29ca221: ret
-    */
-    xp2::unimplemented(0x29ca200);
-}
-
-// XP2 pending 0x29ca230
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ca230: mov    eax,0xffffffff
-    0x29ca235: ret
-    */
-    xp2::unimplemented(0x29ca230);
-}
-
-// XP2 pending 0x29ca370
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::GreatPersonData, GameCore::GOSSIP_GREATPERSON_CREATED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ca370: push   rbx
-    0x29ca371: mov    rbx,rdi
-    0x29ca374: mov    esi,0xfc984c80
-    0x29ca379: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ca37e: mov    rax,QWORD PTR [rip+0x114a063]        # 3b143e8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::GreatPersonData, (GameCore::GossipTypes)4237839488>+0x47768>
-    0x29ca385: add    rax,0x10
-    0x29ca389: mov    QWORD PTR [rbx],rax
-    0x29ca38c: pop    rbx
-    0x29ca38d: ret
-    */
-    xp2::unimplemented(0x29ca370);
-}
-
 // XP2 pending 0x29b7560
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29b9550
+// XP2 pending 0x29ba1e0
+// XP2 pending 0x29ba4b0
+// XP2 pending 0x29ba770
+// XP2 pending 0x29bb3a0
+// XP2 pending 0x29bae00
+// XP2 pending 0x29bb0d0
+// XP2 pending 0x29be830
+// XP2 pending 0x29c1b40
+// XP2 pending 0x29c1ea0
+bool Describe(const Occurrence&, const OtherPlayerData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b7560: push   r15
     0x29b7562: push   r14
@@ -3726,147 +1262,532 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, Game
     0x29b7619: mov    rdi,rbx
     0x29b761c: call   1f76d40 <_Unwind_Resume@plt>
     */
+    /* XP2 assembly
+    0x29b9550: push   r15
+    0x29b9552: push   r14
+    0x29b9554: push   r12
+    0x29b9556: push   rbx
+    0x29b9557: sub    rsp,0x108
+    0x29b955e: mov    r15,rcx
+    0x29b9561: mov    rbx,rsi
+    0x29b9564: mov    edi,DWORD PTR [rdi+0x14]
+    0x29b9567: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29b956c: mov    r14,rax
+    0x29b956f: lea    rsi,[rip+0x5862a8]        # 2f3f81e <typeinfo name for GameCore::Game::Gossip::Occurrence+0x19e>
+    0x29b9576: lea    r12,[rsp+0x88]
+    0x29b957e: mov    rdi,r12
+    0x29b9581: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29b9586: mov    rdi,rbx
+    0x29b9589: mov    rsi,r12
+    0x29b958c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29b9591: lea    rdi,[rsp+0x88]
+    0x29b9599: call   1e2f960 <Localization::String::~String()@plt>
+    0x29b959e: lea    r12,[rsp+0x8]
+    0x29b95a3: mov    rdi,r12
+    0x29b95a6: mov    rsi,r15
+    0x29b95a9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29b95ae: mov    rdi,rbx
+    0x29b95b1: mov    rsi,r12
+    0x29b95b4: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29b95b9: lea    rdi,[rsp+0x8]
+    0x29b95be: call   1e2f960 <Localization::String::~String()@plt>
+    0x29b95c3: mov    rdi,r14
+    0x29b95c6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29b95cb: mov    rdi,rax
+    0x29b95ce: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29b95d3: mov    rdi,rbx
+    0x29b95d6: mov    rsi,rax
+    0x29b95d9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29b95de: mov    al,0x1
+    0x29b95e0: add    rsp,0x108
+    0x29b95e7: pop    rbx
+    0x29b95e8: pop    r12
+    0x29b95ea: pop    r14
+    0x29b95ec: pop    r15
+    0x29b95ee: ret
+    0x29b95ef: mov    rbx,rax
+    0x29b95f2: lea    rdi,[rsp+0x8]
+    0x29b95f7: jmp    29b9604
+    0x29b95f9: mov    rbx,rax
+    0x29b95fc: lea    rdi,[rsp+0x88]
+    0x29b9604: call   1e2f960 <Localization::String::~String()@plt>
+    0x29b9609: mov    rdi,rbx
+    0x29b960c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29ba1e0: push   r15
+    0x29ba1e2: push   r14
+    0x29ba1e4: push   r12
+    0x29ba1e6: push   rbx
+    0x29ba1e7: sub    rsp,0x108
+    0x29ba1ee: mov    r15,rcx
+    0x29ba1f1: mov    rbx,rsi
+    0x29ba1f4: mov    edi,DWORD PTR [rdi+0x14]
+    0x29ba1f7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29ba1fc: mov    r14,rax
+    0x29ba1ff: lea    rsi,[rip+0x5856bb]        # 2f3f8c1 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x241>
+    0x29ba206: lea    r12,[rsp+0x88]
+    0x29ba20e: mov    rdi,r12
+    0x29ba211: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29ba216: mov    rdi,rbx
+    0x29ba219: mov    rsi,r12
+    0x29ba21c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29ba221: lea    rdi,[rsp+0x88]
+    0x29ba229: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba22e: lea    r12,[rsp+0x8]
+    0x29ba233: mov    rdi,r12
+    0x29ba236: mov    rsi,r15
+    0x29ba239: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29ba23e: mov    rdi,rbx
+    0x29ba241: mov    rsi,r12
+    0x29ba244: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29ba249: lea    rdi,[rsp+0x8]
+    0x29ba24e: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba253: mov    rdi,r14
+    0x29ba256: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29ba25b: mov    rdi,rax
+    0x29ba25e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29ba263: mov    rdi,rbx
+    0x29ba266: mov    rsi,rax
+    0x29ba269: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29ba26e: mov    al,0x1
+    0x29ba270: add    rsp,0x108
+    0x29ba277: pop    rbx
+    0x29ba278: pop    r12
+    0x29ba27a: pop    r14
+    0x29ba27c: pop    r15
+    0x29ba27e: ret
+    0x29ba27f: mov    rbx,rax
+    0x29ba282: lea    rdi,[rsp+0x8]
+    0x29ba287: jmp    29ba294
+    0x29ba289: mov    rbx,rax
+    0x29ba28c: lea    rdi,[rsp+0x88]
+    0x29ba294: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba299: mov    rdi,rbx
+    0x29ba29c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29ba4b0: push   r15
+    0x29ba4b2: push   r14
+    0x29ba4b4: push   r12
+    0x29ba4b6: push   rbx
+    0x29ba4b7: sub    rsp,0x108
+    0x29ba4be: mov    r15,rcx
+    0x29ba4c1: mov    rbx,rsi
+    0x29ba4c4: mov    edi,DWORD PTR [rdi+0x14]
+    0x29ba4c7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29ba4cc: mov    r14,rax
+    0x29ba4cf: lea    rsi,[rip+0x58540a]        # 2f3f8e0 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x260>
+    0x29ba4d6: lea    r12,[rsp+0x88]
+    0x29ba4de: mov    rdi,r12
+    0x29ba4e1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29ba4e6: mov    rdi,rbx
+    0x29ba4e9: mov    rsi,r12
+    0x29ba4ec: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29ba4f1: lea    rdi,[rsp+0x88]
+    0x29ba4f9: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba4fe: lea    r12,[rsp+0x8]
+    0x29ba503: mov    rdi,r12
+    0x29ba506: mov    rsi,r15
+    0x29ba509: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29ba50e: mov    rdi,rbx
+    0x29ba511: mov    rsi,r12
+    0x29ba514: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29ba519: lea    rdi,[rsp+0x8]
+    0x29ba51e: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba523: mov    rdi,r14
+    0x29ba526: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29ba52b: mov    rdi,rax
+    0x29ba52e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29ba533: mov    rdi,rbx
+    0x29ba536: mov    rsi,rax
+    0x29ba539: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29ba53e: mov    al,0x1
+    0x29ba540: add    rsp,0x108
+    0x29ba547: pop    rbx
+    0x29ba548: pop    r12
+    0x29ba54a: pop    r14
+    0x29ba54c: pop    r15
+    0x29ba54e: ret
+    0x29ba54f: mov    rbx,rax
+    0x29ba552: lea    rdi,[rsp+0x8]
+    0x29ba557: jmp    29ba564
+    0x29ba559: mov    rbx,rax
+    0x29ba55c: lea    rdi,[rsp+0x88]
+    0x29ba564: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba569: mov    rdi,rbx
+    0x29ba56c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29ba770: push   r15
+    0x29ba772: push   r14
+    0x29ba774: push   r12
+    0x29ba776: push   rbx
+    0x29ba777: sub    rsp,0x108
+    0x29ba77e: mov    r15,rcx
+    0x29ba781: mov    rbx,rsi
+    0x29ba784: mov    edi,DWORD PTR [rdi+0x14]
+    0x29ba787: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29ba78c: mov    r14,rax
+    0x29ba78f: lea    rsi,[rip+0x585160]        # 2f3f8f6 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x276>
+    0x29ba796: lea    r12,[rsp+0x88]
+    0x29ba79e: mov    rdi,r12
+    0x29ba7a1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29ba7a6: mov    rdi,rbx
+    0x29ba7a9: mov    rsi,r12
+    0x29ba7ac: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29ba7b1: lea    rdi,[rsp+0x88]
+    0x29ba7b9: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba7be: lea    r12,[rsp+0x8]
+    0x29ba7c3: mov    rdi,r12
+    0x29ba7c6: mov    rsi,r15
+    0x29ba7c9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29ba7ce: mov    rdi,rbx
+    0x29ba7d1: mov    rsi,r12
+    0x29ba7d4: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29ba7d9: lea    rdi,[rsp+0x8]
+    0x29ba7de: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba7e3: mov    rdi,r14
+    0x29ba7e6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29ba7eb: mov    rdi,rax
+    0x29ba7ee: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29ba7f3: mov    rdi,rbx
+    0x29ba7f6: mov    rsi,rax
+    0x29ba7f9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29ba7fe: mov    al,0x1
+    0x29ba800: add    rsp,0x108
+    0x29ba807: pop    rbx
+    0x29ba808: pop    r12
+    0x29ba80a: pop    r14
+    0x29ba80c: pop    r15
+    0x29ba80e: ret
+    0x29ba80f: mov    rbx,rax
+    0x29ba812: lea    rdi,[rsp+0x8]
+    0x29ba817: jmp    29ba824
+    0x29ba819: mov    rbx,rax
+    0x29ba81c: lea    rdi,[rsp+0x88]
+    0x29ba824: call   1e2f960 <Localization::String::~String()@plt>
+    0x29ba829: mov    rdi,rbx
+    0x29ba82c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29bb3a0: push   r15
+    0x29bb3a2: push   r14
+    0x29bb3a4: push   r12
+    0x29bb3a6: push   rbx
+    0x29bb3a7: sub    rsp,0x108
+    0x29bb3ae: mov    r15,rcx
+    0x29bb3b1: mov    rbx,rsi
+    0x29bb3b4: mov    edi,DWORD PTR [rdi+0x14]
+    0x29bb3b7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29bb3bc: mov    r14,rax
+    0x29bb3bf: lea    rsi,[rip+0x58458e]        # 2f3f954 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x2d4>
+    0x29bb3c6: lea    r12,[rsp+0x88]
+    0x29bb3ce: mov    rdi,r12
+    0x29bb3d1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29bb3d6: mov    rdi,rbx
+    0x29bb3d9: mov    rsi,r12
+    0x29bb3dc: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29bb3e1: lea    rdi,[rsp+0x88]
+    0x29bb3e9: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bb3ee: lea    r12,[rsp+0x8]
+    0x29bb3f3: mov    rdi,r12
+    0x29bb3f6: mov    rsi,r15
+    0x29bb3f9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29bb3fe: mov    rdi,rbx
+    0x29bb401: mov    rsi,r12
+    0x29bb404: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29bb409: lea    rdi,[rsp+0x8]
+    0x29bb40e: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bb413: mov    rdi,r14
+    0x29bb416: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29bb41b: mov    rdi,rax
+    0x29bb41e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29bb423: mov    rdi,rbx
+    0x29bb426: mov    rsi,rax
+    0x29bb429: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29bb42e: mov    al,0x1
+    0x29bb430: add    rsp,0x108
+    0x29bb437: pop    rbx
+    0x29bb438: pop    r12
+    0x29bb43a: pop    r14
+    0x29bb43c: pop    r15
+    0x29bb43e: ret
+    0x29bb43f: mov    rbx,rax
+    0x29bb442: lea    rdi,[rsp+0x8]
+    0x29bb447: jmp    29bb454
+    0x29bb449: mov    rbx,rax
+    0x29bb44c: lea    rdi,[rsp+0x88]
+    0x29bb454: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bb459: mov    rdi,rbx
+    0x29bb45c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29bae00: push   r15
+    0x29bae02: push   r14
+    0x29bae04: push   r12
+    0x29bae06: push   rbx
+    0x29bae07: sub    rsp,0x108
+    0x29bae0e: mov    r15,rcx
+    0x29bae11: mov    rbx,rsi
+    0x29bae14: mov    edi,DWORD PTR [rdi+0x14]
+    0x29bae17: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29bae1c: mov    r14,rax
+    0x29bae1f: lea    rsi,[rip+0x584b03]        # 2f3f929 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x2a9>
+    0x29bae26: lea    r12,[rsp+0x88]
+    0x29bae2e: mov    rdi,r12
+    0x29bae31: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29bae36: mov    rdi,rbx
+    0x29bae39: mov    rsi,r12
+    0x29bae3c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29bae41: lea    rdi,[rsp+0x88]
+    0x29bae49: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bae4e: lea    r12,[rsp+0x8]
+    0x29bae53: mov    rdi,r12
+    0x29bae56: mov    rsi,r15
+    0x29bae59: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29bae5e: mov    rdi,rbx
+    0x29bae61: mov    rsi,r12
+    0x29bae64: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29bae69: lea    rdi,[rsp+0x8]
+    0x29bae6e: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bae73: mov    rdi,r14
+    0x29bae76: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29bae7b: mov    rdi,rax
+    0x29bae7e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29bae83: mov    rdi,rbx
+    0x29bae86: mov    rsi,rax
+    0x29bae89: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29bae8e: mov    al,0x1
+    0x29bae90: add    rsp,0x108
+    0x29bae97: pop    rbx
+    0x29bae98: pop    r12
+    0x29bae9a: pop    r14
+    0x29bae9c: pop    r15
+    0x29bae9e: ret
+    0x29bae9f: mov    rbx,rax
+    0x29baea2: lea    rdi,[rsp+0x8]
+    0x29baea7: jmp    29baeb4
+    0x29baea9: mov    rbx,rax
+    0x29baeac: lea    rdi,[rsp+0x88]
+    0x29baeb4: call   1e2f960 <Localization::String::~String()@plt>
+    0x29baeb9: mov    rdi,rbx
+    0x29baebc: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29bb0d0: push   r15
+    0x29bb0d2: push   r14
+    0x29bb0d4: push   r12
+    0x29bb0d6: push   rbx
+    0x29bb0d7: sub    rsp,0x108
+    0x29bb0de: mov    r15,rcx
+    0x29bb0e1: mov    rbx,rsi
+    0x29bb0e4: mov    edi,DWORD PTR [rdi+0x14]
+    0x29bb0e7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29bb0ec: mov    r14,rax
+    0x29bb0ef: lea    rsi,[rip+0x584847]        # 2f3f93d <typeinfo name for GameCore::Game::Gossip::Occurrence+0x2bd>
+    0x29bb0f6: lea    r12,[rsp+0x88]
+    0x29bb0fe: mov    rdi,r12
+    0x29bb101: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29bb106: mov    rdi,rbx
+    0x29bb109: mov    rsi,r12
+    0x29bb10c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29bb111: lea    rdi,[rsp+0x88]
+    0x29bb119: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bb11e: lea    r12,[rsp+0x8]
+    0x29bb123: mov    rdi,r12
+    0x29bb126: mov    rsi,r15
+    0x29bb129: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29bb12e: mov    rdi,rbx
+    0x29bb131: mov    rsi,r12
+    0x29bb134: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29bb139: lea    rdi,[rsp+0x8]
+    0x29bb13e: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bb143: mov    rdi,r14
+    0x29bb146: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29bb14b: mov    rdi,rax
+    0x29bb14e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29bb153: mov    rdi,rbx
+    0x29bb156: mov    rsi,rax
+    0x29bb159: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29bb15e: mov    al,0x1
+    0x29bb160: add    rsp,0x108
+    0x29bb167: pop    rbx
+    0x29bb168: pop    r12
+    0x29bb16a: pop    r14
+    0x29bb16c: pop    r15
+    0x29bb16e: ret
+    0x29bb16f: mov    rbx,rax
+    0x29bb172: lea    rdi,[rsp+0x8]
+    0x29bb177: jmp    29bb184
+    0x29bb179: mov    rbx,rax
+    0x29bb17c: lea    rdi,[rsp+0x88]
+    0x29bb184: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bb189: mov    rdi,rbx
+    0x29bb18c: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29be830: push   r15
+    0x29be832: push   r14
+    0x29be834: push   r12
+    0x29be836: push   rbx
+    0x29be837: sub    rsp,0x108
+    0x29be83e: mov    r15,rcx
+    0x29be841: mov    rbx,rsi
+    0x29be844: mov    edi,DWORD PTR [rdi+0x14]
+    0x29be847: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29be84c: mov    r14,rax
+    0x29be84f: lea    rsi,[rip+0x5812e8]        # 2f3fb3e <typeinfo name for GameCore::Game::Gossip::Occurrence+0x4be>
+    0x29be856: lea    r12,[rsp+0x88]
+    0x29be85e: mov    rdi,r12
+    0x29be861: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29be866: mov    rdi,rbx
+    0x29be869: mov    rsi,r12
+    0x29be86c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29be871: lea    rdi,[rsp+0x88]
+    0x29be879: call   1e2f960 <Localization::String::~String()@plt>
+    0x29be87e: lea    r12,[rsp+0x8]
+    0x29be883: mov    rdi,r12
+    0x29be886: mov    rsi,r15
+    0x29be889: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29be88e: mov    rdi,rbx
+    0x29be891: mov    rsi,r12
+    0x29be894: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29be899: lea    rdi,[rsp+0x8]
+    0x29be89e: call   1e2f960 <Localization::String::~String()@plt>
+    0x29be8a3: mov    rdi,r14
+    0x29be8a6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29be8ab: mov    rdi,rax
+    0x29be8ae: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29be8b3: mov    rdi,rbx
+    0x29be8b6: mov    rsi,rax
+    0x29be8b9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29be8be: mov    al,0x1
+    0x29be8c0: add    rsp,0x108
+    0x29be8c7: pop    rbx
+    0x29be8c8: pop    r12
+    0x29be8ca: pop    r14
+    0x29be8cc: pop    r15
+    0x29be8ce: ret
+    0x29be8cf: mov    rbx,rax
+    0x29be8d2: lea    rdi,[rsp+0x8]
+    0x29be8d7: jmp    29be8e4
+    0x29be8d9: mov    rbx,rax
+    0x29be8dc: lea    rdi,[rsp+0x88]
+    0x29be8e4: call   1e2f960 <Localization::String::~String()@plt>
+    0x29be8e9: mov    rdi,rbx
+    0x29be8ec: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29c1b40: push   r15
+    0x29c1b42: push   r14
+    0x29c1b44: push   r12
+    0x29c1b46: push   rbx
+    0x29c1b47: sub    rsp,0x108
+    0x29c1b4e: mov    r15,rcx
+    0x29c1b51: mov    rbx,rsi
+    0x29c1b54: mov    edi,DWORD PTR [rdi+0x14]
+    0x29c1b57: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29c1b5c: mov    r14,rax
+    0x29c1b5f: lea    rsi,[rip+0x57e36b]        # 2f3fed1 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x851>
+    0x29c1b66: lea    r12,[rsp+0x88]
+    0x29c1b6e: mov    rdi,r12
+    0x29c1b71: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29c1b76: mov    rdi,rbx
+    0x29c1b79: mov    rsi,r12
+    0x29c1b7c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29c1b81: lea    rdi,[rsp+0x88]
+    0x29c1b89: call   1e2f960 <Localization::String::~String()@plt>
+    0x29c1b8e: lea    r12,[rsp+0x8]
+    0x29c1b93: mov    rdi,r12
+    0x29c1b96: mov    rsi,r15
+    0x29c1b99: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29c1b9e: mov    rdi,rbx
+    0x29c1ba1: mov    rsi,r12
+    0x29c1ba4: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29c1ba9: lea    rdi,[rsp+0x8]
+    0x29c1bae: call   1e2f960 <Localization::String::~String()@plt>
+    0x29c1bb3: mov    rdi,r14
+    0x29c1bb6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29c1bbb: mov    rdi,rax
+    0x29c1bbe: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29c1bc3: mov    rdi,rbx
+    0x29c1bc6: mov    rsi,rax
+    0x29c1bc9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29c1bce: mov    al,0x1
+    0x29c1bd0: add    rsp,0x108
+    0x29c1bd7: pop    rbx
+    0x29c1bd8: pop    r12
+    0x29c1bda: pop    r14
+    0x29c1bdc: pop    r15
+    0x29c1bde: ret
+    0x29c1bdf: mov    rbx,rax
+    0x29c1be2: lea    rdi,[rsp+0x8]
+    0x29c1be7: jmp    29c1bf4
+    0x29c1be9: mov    rbx,rax
+    0x29c1bec: lea    rdi,[rsp+0x88]
+    0x29c1bf4: call   1e2f960 <Localization::String::~String()@plt>
+    0x29c1bf9: mov    rdi,rbx
+    0x29c1bfc: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    /* XP2 assembly
+    0x29c1ea0: push   r15
+    0x29c1ea2: push   r14
+    0x29c1ea4: push   r12
+    0x29c1ea6: push   rbx
+    0x29c1ea7: sub    rsp,0x108
+    0x29c1eae: mov    r15,rcx
+    0x29c1eb1: mov    rbx,rsi
+    0x29c1eb4: mov    edi,DWORD PTR [rdi+0x14]
+    0x29c1eb7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29c1ebc: mov    r14,rax
+    0x29c1ebf: lea    rsi,[rip+0x57e00b]        # 2f3fed1 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x851>
+    0x29c1ec6: lea    r12,[rsp+0x88]
+    0x29c1ece: mov    rdi,r12
+    0x29c1ed1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29c1ed6: mov    rdi,rbx
+    0x29c1ed9: mov    rsi,r12
+    0x29c1edc: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29c1ee1: lea    rdi,[rsp+0x88]
+    0x29c1ee9: call   1e2f960 <Localization::String::~String()@plt>
+    0x29c1eee: lea    r12,[rsp+0x8]
+    0x29c1ef3: mov    rdi,r12
+    0x29c1ef6: mov    rsi,r15
+    0x29c1ef9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29c1efe: mov    rdi,rbx
+    0x29c1f01: mov    rsi,r12
+    0x29c1f04: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29c1f09: lea    rdi,[rsp+0x8]
+    0x29c1f0e: call   1e2f960 <Localization::String::~String()@plt>
+    0x29c1f13: mov    rdi,r14
+    0x29c1f16: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29c1f1b: mov    rdi,rax
+    0x29c1f1e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29c1f23: mov    rdi,rbx
+    0x29c1f26: mov    rsi,rax
+    0x29c1f29: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29c1f2e: mov    al,0x1
+    0x29c1f30: add    rsp,0x108
+    0x29c1f37: pop    rbx
+    0x29c1f38: pop    r12
+    0x29c1f3a: pop    r14
+    0x29c1f3c: pop    r15
+    0x29c1f3e: ret
+    0x29c1f3f: mov    rbx,rax
+    0x29c1f42: lea    rdi,[rsp+0x8]
+    0x29c1f47: jmp    29c1f54
+    0x29c1f49: mov    rbx,rax
+    0x29c1f4c: lea    rdi,[rsp+0x88]
+    0x29c1f54: call   1e2f960 <Localization::String::~String()@plt>
+    0x29c1f59: mov    rdi,rbx
+    0x29c1f5c: call   1f76d40 <_Unwind_Resume@plt>
+    */
     xp2::unimplemented(0x29b7560);
 }
 
-// XP2 pending 0x29b7630
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29b7630: mov    eax,DWORD PTR [rdi+0x14]
-    0x29b7633: ret
-    */
-    xp2::unimplemented(0x29b7630);
-}
-
-// XP2 pending 0x29b7640
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b7640: ret
-    */
-    xp2::unimplemented(0x29b7640);
-}
-
-// XP2 pending 0x29b7720
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b7720: push   r14
-    0x29b7722: push   rbx
-    0x29b7723: push   rax
-    0x29b7724: mov    r14,rsi
-    0x29b7727: mov    rbx,rdi
-    0x29b772a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b772f: lea    rsi,[rbx+0x14]
-    0x29b7733: mov    rdi,r14
-    0x29b7736: add    rsp,0x8
-    0x29b773a: pop    rbx
-    0x29b773b: pop    r14
-    0x29b773d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29b7720);
-}
-
-// XP2 pending 0x29b7750
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b7750: push   r14
-    0x29b7752: push   rbx
-    0x29b7753: push   rax
-    0x29b7754: mov    r14,rsi
-    0x29b7757: mov    rbx,rdi
-    0x29b775a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b775f: lea    rsi,[rbx+0x14]
-    0x29b7763: mov    rdi,r14
-    0x29b7766: add    rsp,0x8
-    0x29b776a: pop    rbx
-    0x29b776b: pop    r14
-    0x29b776d: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29b7750);
-}
-
-// XP2 pending 0x29c3d40
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c3d40: push   rbp
-    0x29c3d41: push   rbx
-    0x29c3d42: push   rax
-    0x29c3d43: mov    ebp,edi
-    0x29c3d45: mov    edi,0x20
-    0x29c3d4a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3d4f: mov    rbx,rax
-    0x29c3d52: mov    rdi,rbx
-    0x29c3d55: mov    esi,ebp
-    0x29c3d57: call   1f60730 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)944135207>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c3d5c: mov    rax,rbx
-    0x29c3d5f: add    rsp,0x8
-    0x29c3d63: pop    rbx
-    0x29c3d64: pop    rbp
-    0x29c3d65: ret
-    */
-    xp2::unimplemented(0x29c3d40);
-}
-
-// XP2 pending 0x29c3e10
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c3e10: mov    eax,0x38465c27
-    0x29c3e15: ret
-    */
-    xp2::unimplemented(0x29c3e10);
-}
-
-// XP2 pending 0x29c3e20
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c3e20: push   rbx
-    0x29c3e21: mov    edi,0x20
-    0x29c3e26: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c3e2b: mov    rbx,rax
-    0x29c3e2e: mov    rdi,rbx
-    0x29c3e31: call   1f2be90 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)944135207>::OccurrenceInstance()@plt>
-    0x29c3e36: mov    rax,rbx
-    0x29c3e39: pop    rbx
-    0x29c3e3a: ret
-    */
-    xp2::unimplemented(0x29c3e20);
-}
-
-// XP2 pending 0x29c8100
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8100: push   rbx
-    0x29c8101: mov    eax,esi
-    0x29c8103: mov    rbx,rdi
-    0x29c8106: mov    esi,0x38465c27
-    0x29c810b: mov    edx,eax
-    0x29c810d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8112: mov    rax,QWORD PTR [rip+0x1152967]        # 3b1aa80 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)944135207>+0x4f818>
-    0x29c8119: add    rax,0x10
-    0x29c811d: mov    QWORD PTR [rbx],rax
-    0x29c8120: pop    rbx
-    0x29c8121: ret
-    */
-    xp2::unimplemented(0x29c8100);
-}
-
-// XP2 pending 0x29c8260
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ALLIED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8260: push   rbx
-    0x29c8261: mov    rbx,rdi
-    0x29c8264: mov    esi,0x38465c27
-    0x29c8269: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c826e: mov    rax,QWORD PTR [rip+0x115280b]        # 3b1aa80 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)944135207>+0x4f818>
-    0x29c8275: add    rax,0x10
-    0x29c8279: mov    QWORD PTR [rbx],rax
-    0x29c827c: pop    rbx
-    0x29c827d: ret
-    */
-    xp2::unimplemented(0x29c8260);
-}
-
 // XP2 pending 0x29bc190
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29c3460
+bool DescribeWarPlans(const Occurrence&, const OtherPlayerData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bc190: push   r15
     0x29bc192: push   r14
@@ -3936,2153 +1857,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, Game
     0x29bc27a: mov    rdi,rbx
     0x29bc27d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bc190);
-}
-
-// XP2 pending 0x29bc290
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bc290: ret
-    */
-    xp2::unimplemented(0x29bc290);
-}
-
-// XP2 pending 0x29bc370
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bc370: push   r14
-    0x29bc372: push   rbx
-    0x29bc373: push   rax
-    0x29bc374: mov    r14,rsi
-    0x29bc377: mov    rbx,rdi
-    0x29bc37a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bc37f: lea    rsi,[rbx+0x14]
-    0x29bc383: mov    rdi,r14
-    0x29bc386: add    rsp,0x8
-    0x29bc38a: pop    rbx
-    0x29bc38b: pop    r14
-    0x29bc38d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29bc370);
-}
-
-// XP2 pending 0x29bc3a0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bc3a0: push   r14
-    0x29bc3a2: push   rbx
-    0x29bc3a3: push   rax
-    0x29bc3a4: mov    r14,rsi
-    0x29bc3a7: mov    rbx,rdi
-    0x29bc3aa: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bc3af: lea    rsi,[rbx+0x14]
-    0x29bc3b3: mov    rdi,r14
-    0x29bc3b6: add    rsp,0x8
-    0x29bc3ba: pop    rbx
-    0x29bc3bb: pop    r14
-    0x29bc3bd: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29bc3a0);
-}
-
-// XP2 pending 0x29c5720
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5720: push   rbp
-    0x29c5721: push   rbx
-    0x29c5722: push   rax
-    0x29c5723: mov    ebp,edi
-    0x29c5725: mov    edi,0x20
-    0x29c572a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c572f: mov    rbx,rax
-    0x29c5732: mov    rdi,rbx
-    0x29c5735: mov    esi,ebp
-    0x29c5737: call   1e26f90 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)235155835>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c573c: mov    rax,rbx
-    0x29c573f: add    rsp,0x8
-    0x29c5743: pop    rbx
-    0x29c5744: pop    rbp
-    0x29c5745: ret
-    */
-    xp2::unimplemented(0x29c5720);
-}
-
-// XP2 pending 0x29c5830
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5830: mov    eax,0xe04317b
-    0x29c5835: ret
-    */
-    xp2::unimplemented(0x29c5830);
-}
-
-// XP2 pending 0x29c5840
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5840: push   rbx
-    0x29c5841: mov    edi,0x20
-    0x29c5846: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c584b: mov    rbx,rax
-    0x29c584e: mov    rdi,rbx
-    0x29c5851: call   1f52fc0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)235155835>::OccurrenceInstance()@plt>
-    0x29c5856: mov    rax,rbx
-    0x29c5859: pop    rbx
-    0x29c585a: ret
-    */
-    xp2::unimplemented(0x29c5840);
-}
-
-// XP2 pending 0x29ca6b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ca6b0: push   rbx
-    0x29ca6b1: mov    eax,esi
-    0x29ca6b3: mov    rbx,rdi
-    0x29ca6b6: mov    esi,0xe04317b
-    0x29ca6bb: mov    edx,eax
-    0x29ca6bd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ca6c2: mov    rax,QWORD PTR [rip+0x113da07]        # 3b080d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)235155835>+0x3b060>
-    0x29ca6c9: add    rax,0x10
-    0x29ca6cd: mov    QWORD PTR [rbx],rax
-    0x29ca6d0: pop    rbx
-    0x29ca6d1: ret
-    */
-    xp2::unimplemented(0x29ca6b0);
-}
-
-// XP2 pending 0x29ca6e0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ca6e0: mov    eax,0xffffffff
-    0x29ca6e5: ret
-    */
-    xp2::unimplemented(0x29ca6e0);
-}
-
-// XP2 pending 0x29ca8d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_ATTACK_LAUNCHED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ca8d0: push   rbx
-    0x29ca8d1: mov    rbx,rdi
-    0x29ca8d4: mov    esi,0xe04317b
-    0x29ca8d9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ca8de: mov    rax,QWORD PTR [rip+0x113d7eb]        # 3b080d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)235155835>+0x3b060>
-    0x29ca8e5: add    rax,0x10
-    0x29ca8e9: mov    QWORD PTR [rbx],rax
-    0x29ca8ec: pop    rbx
-    0x29ca8ed: ret
-    */
-    xp2::unimplemented(0x29ca8d0);
-}
-
-// XP2 pending 0x29b9550
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29b9550: push   r15
-    0x29b9552: push   r14
-    0x29b9554: push   r12
-    0x29b9556: push   rbx
-    0x29b9557: sub    rsp,0x108
-    0x29b955e: mov    r15,rcx
-    0x29b9561: mov    rbx,rsi
-    0x29b9564: mov    edi,DWORD PTR [rdi+0x14]
-    0x29b9567: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29b956c: mov    r14,rax
-    0x29b956f: lea    rsi,[rip+0x5862a8]        # 2f3f81e <typeinfo name for GameCore::Game::Gossip::Occurrence+0x19e>
-    0x29b9576: lea    r12,[rsp+0x88]
-    0x29b957e: mov    rdi,r12
-    0x29b9581: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29b9586: mov    rdi,rbx
-    0x29b9589: mov    rsi,r12
-    0x29b958c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29b9591: lea    rdi,[rsp+0x88]
-    0x29b9599: call   1e2f960 <Localization::String::~String()@plt>
-    0x29b959e: lea    r12,[rsp+0x8]
-    0x29b95a3: mov    rdi,r12
-    0x29b95a6: mov    rsi,r15
-    0x29b95a9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29b95ae: mov    rdi,rbx
-    0x29b95b1: mov    rsi,r12
-    0x29b95b4: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29b95b9: lea    rdi,[rsp+0x8]
-    0x29b95be: call   1e2f960 <Localization::String::~String()@plt>
-    0x29b95c3: mov    rdi,r14
-    0x29b95c6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29b95cb: mov    rdi,rax
-    0x29b95ce: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29b95d3: mov    rdi,rbx
-    0x29b95d6: mov    rsi,rax
-    0x29b95d9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29b95de: mov    al,0x1
-    0x29b95e0: add    rsp,0x108
-    0x29b95e7: pop    rbx
-    0x29b95e8: pop    r12
-    0x29b95ea: pop    r14
-    0x29b95ec: pop    r15
-    0x29b95ee: ret
-    0x29b95ef: mov    rbx,rax
-    0x29b95f2: lea    rdi,[rsp+0x8]
-    0x29b95f7: jmp    29b9604
-    0x29b95f9: mov    rbx,rax
-    0x29b95fc: lea    rdi,[rsp+0x88]
-    0x29b9604: call   1e2f960 <Localization::String::~String()@plt>
-    0x29b9609: mov    rdi,rbx
-    0x29b960c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29b9550);
-}
-
-// XP2 pending 0x29b9620
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29b9620: mov    eax,DWORD PTR [rdi+0x14]
-    0x29b9623: ret
-    */
-    xp2::unimplemented(0x29b9620);
-}
-
-// XP2 pending 0x29b9630
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b9630: ret
-    */
-    xp2::unimplemented(0x29b9630);
-}
-
-// XP2 pending 0x29b9710
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b9710: push   r14
-    0x29b9712: push   rbx
-    0x29b9713: push   rax
-    0x29b9714: mov    r14,rsi
-    0x29b9717: mov    rbx,rdi
-    0x29b971a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b971f: lea    rsi,[rbx+0x14]
-    0x29b9723: mov    rdi,r14
-    0x29b9726: add    rsp,0x8
-    0x29b972a: pop    rbx
-    0x29b972b: pop    r14
-    0x29b972d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29b9710);
-}
-
-// XP2 pending 0x29b9740
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b9740: push   r14
-    0x29b9742: push   rbx
-    0x29b9743: push   rax
-    0x29b9744: mov    r14,rsi
-    0x29b9747: mov    rbx,rdi
-    0x29b974a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b974f: lea    rsi,[rbx+0x14]
-    0x29b9753: mov    rdi,r14
-    0x29b9756: add    rsp,0x8
-    0x29b975a: pop    rbx
-    0x29b975b: pop    r14
-    0x29b975d: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29b9740);
-}
-
-// XP2 pending 0x29c48d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c48d0: push   rbp
-    0x29c48d1: push   rbx
-    0x29c48d2: push   rax
-    0x29c48d3: mov    ebp,edi
-    0x29c48d5: mov    edi,0x20
-    0x29c48da: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c48df: mov    rbx,rax
-    0x29c48e2: mov    rdi,rbx
-    0x29c48e5: mov    esi,ebp
-    0x29c48e7: call   1f1d0a0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2740050500>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c48ec: mov    rax,rbx
-    0x29c48ef: add    rsp,0x8
-    0x29c48f3: pop    rbx
-    0x29c48f4: pop    rbp
-    0x29c48f5: ret
-    */
-    xp2::unimplemented(0x29c48d0);
-}
-
-// XP2 pending 0x29c49a0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c49a0: mov    eax,0xa351da44
-    0x29c49a5: ret
-    */
-    xp2::unimplemented(0x29c49a0);
-}
-
-// XP2 pending 0x29c49b0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c49b0: push   rbx
-    0x29c49b1: mov    edi,0x20
-    0x29c49b6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c49bb: mov    rbx,rax
-    0x29c49be: mov    rdi,rbx
-    0x29c49c1: call   1e3bc80 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2740050500>::OccurrenceInstance()@plt>
-    0x29c49c6: mov    rax,rbx
-    0x29c49c9: pop    rbx
-    0x29c49ca: ret
-    */
-    xp2::unimplemented(0x29c49b0);
-}
-
-// XP2 pending 0x29c92d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c92d0: push   rbx
-    0x29c92d1: mov    eax,esi
-    0x29c92d3: mov    rbx,rdi
-    0x29c92d6: mov    esi,0xa351da44
-    0x29c92db: mov    edx,eax
-    0x29c92dd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c92e2: mov    rax,QWORD PTR [rip+0x1154457]        # 3b1d740 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2740050500>+0x51740>
-    0x29c92e9: add    rax,0x10
-    0x29c92ed: mov    QWORD PTR [rbx],rax
-    0x29c92f0: pop    rbx
-    0x29c92f1: ret
-    */
-    xp2::unimplemented(0x29c92d0);
-}
-
-// XP2 pending 0x29c9430
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_CITY_RAZED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9430: push   rbx
-    0x29c9431: mov    rbx,rdi
-    0x29c9434: mov    esi,0xa351da44
-    0x29c9439: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c943e: mov    rax,QWORD PTR [rip+0x11542fb]        # 3b1d740 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2740050500>+0x51740>
-    0x29c9445: add    rax,0x10
-    0x29c9449: mov    QWORD PTR [rbx],rax
-    0x29c944c: pop    rbx
-    0x29c944d: ret
-    */
-    xp2::unimplemented(0x29c9430);
-}
-
-// XP2 pending 0x29ba1e0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29ba1e0: push   r15
-    0x29ba1e2: push   r14
-    0x29ba1e4: push   r12
-    0x29ba1e6: push   rbx
-    0x29ba1e7: sub    rsp,0x108
-    0x29ba1ee: mov    r15,rcx
-    0x29ba1f1: mov    rbx,rsi
-    0x29ba1f4: mov    edi,DWORD PTR [rdi+0x14]
-    0x29ba1f7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29ba1fc: mov    r14,rax
-    0x29ba1ff: lea    rsi,[rip+0x5856bb]        # 2f3f8c1 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x241>
-    0x29ba206: lea    r12,[rsp+0x88]
-    0x29ba20e: mov    rdi,r12
-    0x29ba211: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29ba216: mov    rdi,rbx
-    0x29ba219: mov    rsi,r12
-    0x29ba21c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29ba221: lea    rdi,[rsp+0x88]
-    0x29ba229: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba22e: lea    r12,[rsp+0x8]
-    0x29ba233: mov    rdi,r12
-    0x29ba236: mov    rsi,r15
-    0x29ba239: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29ba23e: mov    rdi,rbx
-    0x29ba241: mov    rsi,r12
-    0x29ba244: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29ba249: lea    rdi,[rsp+0x8]
-    0x29ba24e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba253: mov    rdi,r14
-    0x29ba256: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29ba25b: mov    rdi,rax
-    0x29ba25e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29ba263: mov    rdi,rbx
-    0x29ba266: mov    rsi,rax
-    0x29ba269: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29ba26e: mov    al,0x1
-    0x29ba270: add    rsp,0x108
-    0x29ba277: pop    rbx
-    0x29ba278: pop    r12
-    0x29ba27a: pop    r14
-    0x29ba27c: pop    r15
-    0x29ba27e: ret
-    0x29ba27f: mov    rbx,rax
-    0x29ba282: lea    rdi,[rsp+0x8]
-    0x29ba287: jmp    29ba294
-    0x29ba289: mov    rbx,rax
-    0x29ba28c: lea    rdi,[rsp+0x88]
-    0x29ba294: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba299: mov    rdi,rbx
-    0x29ba29c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29ba1e0);
-}
-
-// XP2 pending 0x29ba2b0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ba2b0: mov    eax,DWORD PTR [rdi+0x14]
-    0x29ba2b3: ret
-    */
-    xp2::unimplemented(0x29ba2b0);
-}
-
-// XP2 pending 0x29ba2c0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29ba2c0: ret
-    */
-    xp2::unimplemented(0x29ba2c0);
-}
-
-// XP2 pending 0x29ba3a0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29ba3a0: push   r14
-    0x29ba3a2: push   rbx
-    0x29ba3a3: push   rax
-    0x29ba3a4: mov    r14,rsi
-    0x29ba3a7: mov    rbx,rdi
-    0x29ba3aa: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29ba3af: lea    rsi,[rbx+0x14]
-    0x29ba3b3: mov    rdi,r14
-    0x29ba3b6: add    rsp,0x8
-    0x29ba3ba: pop    rbx
-    0x29ba3bb: pop    r14
-    0x29ba3bd: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29ba3a0);
-}
-
-// XP2 pending 0x29ba3d0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29ba3d0: push   r14
-    0x29ba3d2: push   rbx
-    0x29ba3d3: push   rax
-    0x29ba3d4: mov    r14,rsi
-    0x29ba3d7: mov    rbx,rdi
-    0x29ba3da: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29ba3df: lea    rsi,[rbx+0x14]
-    0x29ba3e3: mov    rdi,r14
-    0x29ba3e6: add    rsp,0x8
-    0x29ba3ea: pop    rbx
-    0x29ba3eb: pop    r14
-    0x29ba3ed: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29ba3d0);
-}
-
-// XP2 pending 0x29c4ca0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4ca0: push   rbp
-    0x29c4ca1: push   rbx
-    0x29c4ca2: push   rax
-    0x29c4ca3: mov    ebp,edi
-    0x29c4ca5: mov    edi,0x20
-    0x29c4caa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4caf: mov    rbx,rax
-    0x29c4cb2: mov    rdi,rbx
-    0x29c4cb5: mov    esi,ebp
-    0x29c4cb7: call   1ef9d70 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1046181038>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c4cbc: mov    rax,rbx
-    0x29c4cbf: add    rsp,0x8
-    0x29c4cc3: pop    rbx
-    0x29c4cc4: pop    rbp
-    0x29c4cc5: ret
-    */
-    xp2::unimplemented(0x29c4ca0);
-}
-
-// XP2 pending 0x29c4d70
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4d70: mov    eax,0x3e5b74ae
-    0x29c4d75: ret
-    */
-    xp2::unimplemented(0x29c4d70);
-}
-
-// XP2 pending 0x29c4d80
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4d80: push   rbx
-    0x29c4d81: mov    edi,0x20
-    0x29c4d86: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4d8b: mov    rbx,rax
-    0x29c4d8e: mov    rdi,rbx
-    0x29c4d91: call   1e972e0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1046181038>::OccurrenceInstance()@plt>
-    0x29c4d96: mov    rax,rbx
-    0x29c4d99: pop    rbx
-    0x29c4d9a: ret
-    */
-    xp2::unimplemented(0x29c4d80);
-}
-
-// XP2 pending 0x29c9840
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9840: push   rbx
-    0x29c9841: mov    eax,esi
-    0x29c9843: mov    rbx,rdi
-    0x29c9846: mov    esi,0x3e5b74ae
-    0x29c984b: mov    edx,eax
-    0x29c984d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9852: mov    rax,QWORD PTR [rip+0x1151417]        # 3b1ac70 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1046181038>+0x4e820>
-    0x29c9859: add    rax,0x10
-    0x29c985d: mov    QWORD PTR [rbx],rax
-    0x29c9860: pop    rbx
-    0x29c9861: ret
-    */
-    xp2::unimplemented(0x29c9840);
-}
-
-// XP2 pending 0x29c99a0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DECLARED_FRIENDSHIP">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c99a0: push   rbx
-    0x29c99a1: mov    rbx,rdi
-    0x29c99a4: mov    esi,0x3e5b74ae
-    0x29c99a9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c99ae: mov    rax,QWORD PTR [rip+0x11512bb]        # 3b1ac70 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1046181038>+0x4e820>
-    0x29c99b5: add    rax,0x10
-    0x29c99b9: mov    QWORD PTR [rbx],rax
-    0x29c99bc: pop    rbx
-    0x29c99bd: ret
-    */
-    xp2::unimplemented(0x29c99a0);
-}
-
-// XP2 pending 0x29ba4b0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29ba4b0: push   r15
-    0x29ba4b2: push   r14
-    0x29ba4b4: push   r12
-    0x29ba4b6: push   rbx
-    0x29ba4b7: sub    rsp,0x108
-    0x29ba4be: mov    r15,rcx
-    0x29ba4c1: mov    rbx,rsi
-    0x29ba4c4: mov    edi,DWORD PTR [rdi+0x14]
-    0x29ba4c7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29ba4cc: mov    r14,rax
-    0x29ba4cf: lea    rsi,[rip+0x58540a]        # 2f3f8e0 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x260>
-    0x29ba4d6: lea    r12,[rsp+0x88]
-    0x29ba4de: mov    rdi,r12
-    0x29ba4e1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29ba4e6: mov    rdi,rbx
-    0x29ba4e9: mov    rsi,r12
-    0x29ba4ec: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29ba4f1: lea    rdi,[rsp+0x88]
-    0x29ba4f9: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba4fe: lea    r12,[rsp+0x8]
-    0x29ba503: mov    rdi,r12
-    0x29ba506: mov    rsi,r15
-    0x29ba509: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29ba50e: mov    rdi,rbx
-    0x29ba511: mov    rsi,r12
-    0x29ba514: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29ba519: lea    rdi,[rsp+0x8]
-    0x29ba51e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba523: mov    rdi,r14
-    0x29ba526: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29ba52b: mov    rdi,rax
-    0x29ba52e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29ba533: mov    rdi,rbx
-    0x29ba536: mov    rsi,rax
-    0x29ba539: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29ba53e: mov    al,0x1
-    0x29ba540: add    rsp,0x108
-    0x29ba547: pop    rbx
-    0x29ba548: pop    r12
-    0x29ba54a: pop    r14
-    0x29ba54c: pop    r15
-    0x29ba54e: ret
-    0x29ba54f: mov    rbx,rax
-    0x29ba552: lea    rdi,[rsp+0x8]
-    0x29ba557: jmp    29ba564
-    0x29ba559: mov    rbx,rax
-    0x29ba55c: lea    rdi,[rsp+0x88]
-    0x29ba564: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba569: mov    rdi,rbx
-    0x29ba56c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29ba4b0);
-}
-
-// XP2 pending 0x29ba580
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ba580: mov    eax,DWORD PTR [rdi+0x14]
-    0x29ba583: ret
-    */
-    xp2::unimplemented(0x29ba580);
-}
-
-// XP2 pending 0x29ba590
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29ba590: ret
-    */
-    xp2::unimplemented(0x29ba590);
-}
-
-// XP2 pending 0x29ba670
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29ba670: push   r14
-    0x29ba672: push   rbx
-    0x29ba673: push   rax
-    0x29ba674: mov    r14,rsi
-    0x29ba677: mov    rbx,rdi
-    0x29ba67a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29ba67f: lea    rsi,[rbx+0x14]
-    0x29ba683: mov    rdi,r14
-    0x29ba686: add    rsp,0x8
-    0x29ba68a: pop    rbx
-    0x29ba68b: pop    r14
-    0x29ba68d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29ba670);
-}
-
-// XP2 pending 0x29ba6a0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29ba6a0: push   r14
-    0x29ba6a2: push   rbx
-    0x29ba6a3: push   rax
-    0x29ba6a4: mov    r14,rsi
-    0x29ba6a7: mov    rbx,rdi
-    0x29ba6aa: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29ba6af: lea    rsi,[rbx+0x14]
-    0x29ba6b3: mov    rdi,r14
-    0x29ba6b6: add    rsp,0x8
-    0x29ba6ba: pop    rbx
-    0x29ba6bb: pop    r14
-    0x29ba6bd: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29ba6a0);
-}
-
-// XP2 pending 0x29c4da0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4da0: push   rbp
-    0x29c4da1: push   rbx
-    0x29c4da2: push   rax
-    0x29c4da3: mov    ebp,edi
-    0x29c4da5: mov    edi,0x20
-    0x29c4daa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4daf: mov    rbx,rax
-    0x29c4db2: mov    rdi,rbx
-    0x29c4db5: mov    esi,ebp
-    0x29c4db7: call   1ed6ea0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)62994617>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c4dbc: mov    rax,rbx
-    0x29c4dbf: add    rsp,0x8
-    0x29c4dc3: pop    rbx
-    0x29c4dc4: pop    rbp
-    0x29c4dc5: ret
-    */
-    xp2::unimplemented(0x29c4da0);
-}
-
-// XP2 pending 0x29c4e70
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4e70: mov    eax,0x3c138b9
-    0x29c4e75: ret
-    */
-    xp2::unimplemented(0x29c4e70);
-}
-
-// XP2 pending 0x29c4e80
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4e80: push   rbx
-    0x29c4e81: mov    edi,0x20
-    0x29c4e86: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4e8b: mov    rbx,rax
-    0x29c4e8e: mov    rdi,rbx
-    0x29c4e91: call   1e19300 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)62994617>::OccurrenceInstance()@plt>
-    0x29c4e96: mov    rax,rbx
-    0x29c4e99: pop    rbx
-    0x29c4e9a: ret
-    */
-    xp2::unimplemented(0x29c4e80);
-}
-
-// XP2 pending 0x29c99c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c99c0: push   rbx
-    0x29c99c1: mov    eax,esi
-    0x29c99c3: mov    rbx,rdi
-    0x29c99c6: mov    esi,0x3c138b9
-    0x29c99cb: mov    edx,eax
-    0x29c99cd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c99d2: mov    rax,QWORD PTR [rip+0x1147cf7]        # 3b116d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)62994617>+0x45130>
-    0x29c99d9: add    rax,0x10
-    0x29c99dd: mov    QWORD PTR [rbx],rax
-    0x29c99e0: pop    rbx
-    0x29c99e1: ret
-    */
-    xp2::unimplemented(0x29c99c0);
-}
-
-// XP2 pending 0x29c9b20
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DELEGATION">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9b20: push   rbx
-    0x29c9b21: mov    rbx,rdi
-    0x29c9b24: mov    esi,0x3c138b9
-    0x29c9b29: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c9b2e: mov    rax,QWORD PTR [rip+0x1147b9b]        # 3b116d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)62994617>+0x45130>
-    0x29c9b35: add    rax,0x10
-    0x29c9b39: mov    QWORD PTR [rbx],rax
-    0x29c9b3c: pop    rbx
-    0x29c9b3d: ret
-    */
-    xp2::unimplemented(0x29c9b20);
-}
-
-// XP2 pending 0x29ba770
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29ba770: push   r15
-    0x29ba772: push   r14
-    0x29ba774: push   r12
-    0x29ba776: push   rbx
-    0x29ba777: sub    rsp,0x108
-    0x29ba77e: mov    r15,rcx
-    0x29ba781: mov    rbx,rsi
-    0x29ba784: mov    edi,DWORD PTR [rdi+0x14]
-    0x29ba787: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29ba78c: mov    r14,rax
-    0x29ba78f: lea    rsi,[rip+0x585160]        # 2f3f8f6 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x276>
-    0x29ba796: lea    r12,[rsp+0x88]
-    0x29ba79e: mov    rdi,r12
-    0x29ba7a1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29ba7a6: mov    rdi,rbx
-    0x29ba7a9: mov    rsi,r12
-    0x29ba7ac: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29ba7b1: lea    rdi,[rsp+0x88]
-    0x29ba7b9: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba7be: lea    r12,[rsp+0x8]
-    0x29ba7c3: mov    rdi,r12
-    0x29ba7c6: mov    rsi,r15
-    0x29ba7c9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29ba7ce: mov    rdi,rbx
-    0x29ba7d1: mov    rsi,r12
-    0x29ba7d4: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29ba7d9: lea    rdi,[rsp+0x8]
-    0x29ba7de: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba7e3: mov    rdi,r14
-    0x29ba7e6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29ba7eb: mov    rdi,rax
-    0x29ba7ee: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29ba7f3: mov    rdi,rbx
-    0x29ba7f6: mov    rsi,rax
-    0x29ba7f9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29ba7fe: mov    al,0x1
-    0x29ba800: add    rsp,0x108
-    0x29ba807: pop    rbx
-    0x29ba808: pop    r12
-    0x29ba80a: pop    r14
-    0x29ba80c: pop    r15
-    0x29ba80e: ret
-    0x29ba80f: mov    rbx,rax
-    0x29ba812: lea    rdi,[rsp+0x8]
-    0x29ba817: jmp    29ba824
-    0x29ba819: mov    rbx,rax
-    0x29ba81c: lea    rdi,[rsp+0x88]
-    0x29ba824: call   1e2f960 <Localization::String::~String()@plt>
-    0x29ba829: mov    rdi,rbx
-    0x29ba82c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29ba770);
-}
-
-// XP2 pending 0x29ba840
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ba840: mov    eax,DWORD PTR [rdi+0x14]
-    0x29ba843: ret
-    */
-    xp2::unimplemented(0x29ba840);
-}
-
-// XP2 pending 0x29ba850
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29ba850: ret
-    */
-    xp2::unimplemented(0x29ba850);
-}
-
-// XP2 pending 0x29ba930
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29ba930: push   r14
-    0x29ba932: push   rbx
-    0x29ba933: push   rax
-    0x29ba934: mov    r14,rsi
-    0x29ba937: mov    rbx,rdi
-    0x29ba93a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29ba93f: lea    rsi,[rbx+0x14]
-    0x29ba943: mov    rdi,r14
-    0x29ba946: add    rsp,0x8
-    0x29ba94a: pop    rbx
-    0x29ba94b: pop    r14
-    0x29ba94d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29ba930);
-}
-
-// XP2 pending 0x29ba960
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29ba960: push   r14
-    0x29ba962: push   rbx
-    0x29ba963: push   rax
-    0x29ba964: mov    r14,rsi
-    0x29ba967: mov    rbx,rdi
-    0x29ba96a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29ba96f: lea    rsi,[rbx+0x14]
-    0x29ba973: mov    rdi,r14
-    0x29ba976: add    rsp,0x8
-    0x29ba97a: pop    rbx
-    0x29ba97b: pop    r14
-    0x29ba97d: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29ba960);
-}
-
-// XP2 pending 0x29c4ea0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4ea0: push   rbp
-    0x29c4ea1: push   rbx
-    0x29c4ea2: push   rax
-    0x29c4ea3: mov    ebp,edi
-    0x29c4ea5: mov    edi,0x20
-    0x29c4eaa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4eaf: mov    rbx,rax
-    0x29c4eb2: mov    rdi,rbx
-    0x29c4eb5: mov    esi,ebp
-    0x29c4eb7: call   1f0eb10 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)563310662>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c4ebc: mov    rax,rbx
-    0x29c4ebf: add    rsp,0x8
-    0x29c4ec3: pop    rbx
-    0x29c4ec4: pop    rbp
-    0x29c4ec5: ret
-    */
-    xp2::unimplemented(0x29c4ea0);
-}
-
-// XP2 pending 0x29c4f40
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4f40: mov    eax,0x21937046
-    0x29c4f45: ret
-    */
-    xp2::unimplemented(0x29c4f40);
-}
-
-// XP2 pending 0x29c4f50
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4f50: push   rbx
-    0x29c4f51: mov    edi,0x20
-    0x29c4f56: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4f5b: mov    rbx,rax
-    0x29c4f5e: mov    rdi,rbx
-    0x29c4f61: call   1e41810 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)563310662>::OccurrenceInstance()@plt>
-    0x29c4f66: mov    rax,rbx
-    0x29c4f69: pop    rbx
-    0x29c4f6a: ret
-    */
-    xp2::unimplemented(0x29c4f50);
-}
-
-// XP2 pending 0x29c9b40
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9b40: push   rbx
-    0x29c9b41: mov    eax,esi
-    0x29c9b43: mov    rbx,rdi
-    0x29c9b46: mov    esi,0x21937046
-    0x29c9b4b: mov    edx,eax
-    0x29c9b4d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9b52: mov    rax,QWORD PTR [rip+0x11449e7]        # 3b0e540 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)563310662>+0x41e88>
-    0x29c9b59: add    rax,0x10
-    0x29c9b5d: mov    QWORD PTR [rbx],rax
-    0x29c9b60: pop    rbx
-    0x29c9b61: ret
-    */
-    xp2::unimplemented(0x29c9b40);
-}
-
-// XP2 pending 0x29c9bd0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_DENOUNCED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9bd0: push   rbx
-    0x29c9bd1: mov    rbx,rdi
-    0x29c9bd4: mov    esi,0x21937046
-    0x29c9bd9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c9bde: mov    rax,QWORD PTR [rip+0x114495b]        # 3b0e540 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)563310662>+0x41e88>
-    0x29c9be5: add    rax,0x10
-    0x29c9be9: mov    QWORD PTR [rbx],rax
-    0x29c9bec: pop    rbx
-    0x29c9bed: ret
-    */
-    xp2::unimplemented(0x29c9bd0);
-}
-
-// XP2 pending 0x29bb3a0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29bb3a0: push   r15
-    0x29bb3a2: push   r14
-    0x29bb3a4: push   r12
-    0x29bb3a6: push   rbx
-    0x29bb3a7: sub    rsp,0x108
-    0x29bb3ae: mov    r15,rcx
-    0x29bb3b1: mov    rbx,rsi
-    0x29bb3b4: mov    edi,DWORD PTR [rdi+0x14]
-    0x29bb3b7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29bb3bc: mov    r14,rax
-    0x29bb3bf: lea    rsi,[rip+0x58458e]        # 2f3f954 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x2d4>
-    0x29bb3c6: lea    r12,[rsp+0x88]
-    0x29bb3ce: mov    rdi,r12
-    0x29bb3d1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29bb3d6: mov    rdi,rbx
-    0x29bb3d9: mov    rsi,r12
-    0x29bb3dc: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29bb3e1: lea    rdi,[rsp+0x88]
-    0x29bb3e9: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bb3ee: lea    r12,[rsp+0x8]
-    0x29bb3f3: mov    rdi,r12
-    0x29bb3f6: mov    rsi,r15
-    0x29bb3f9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29bb3fe: mov    rdi,rbx
-    0x29bb401: mov    rsi,r12
-    0x29bb404: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29bb409: lea    rdi,[rsp+0x8]
-    0x29bb40e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bb413: mov    rdi,r14
-    0x29bb416: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29bb41b: mov    rdi,rax
-    0x29bb41e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29bb423: mov    rdi,rbx
-    0x29bb426: mov    rsi,rax
-    0x29bb429: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29bb42e: mov    al,0x1
-    0x29bb430: add    rsp,0x108
-    0x29bb437: pop    rbx
-    0x29bb438: pop    r12
-    0x29bb43a: pop    r14
-    0x29bb43c: pop    r15
-    0x29bb43e: ret
-    0x29bb43f: mov    rbx,rax
-    0x29bb442: lea    rdi,[rsp+0x8]
-    0x29bb447: jmp    29bb454
-    0x29bb449: mov    rbx,rax
-    0x29bb44c: lea    rdi,[rsp+0x88]
-    0x29bb454: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bb459: mov    rdi,rbx
-    0x29bb45c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29bb3a0);
-}
-
-// XP2 pending 0x29bb470
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29bb470: mov    eax,DWORD PTR [rdi+0x14]
-    0x29bb473: ret
-    */
-    xp2::unimplemented(0x29bb470);
-}
-
-// XP2 pending 0x29bb480
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bb480: ret
-    */
-    xp2::unimplemented(0x29bb480);
-}
-
-// XP2 pending 0x29bb560
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bb560: push   r14
-    0x29bb562: push   rbx
-    0x29bb563: push   rax
-    0x29bb564: mov    r14,rsi
-    0x29bb567: mov    rbx,rdi
-    0x29bb56a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bb56f: lea    rsi,[rbx+0x14]
-    0x29bb573: mov    rdi,r14
-    0x29bb576: add    rsp,0x8
-    0x29bb57a: pop    rbx
-    0x29bb57b: pop    r14
-    0x29bb57d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29bb560);
-}
-
-// XP2 pending 0x29bb590
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bb590: push   r14
-    0x29bb592: push   rbx
-    0x29bb593: push   rax
-    0x29bb594: mov    r14,rsi
-    0x29bb597: mov    rbx,rdi
-    0x29bb59a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bb59f: lea    rsi,[rbx+0x14]
-    0x29bb5a3: mov    rdi,r14
-    0x29bb5a6: add    rsp,0x8
-    0x29bb5aa: pop    rbx
-    0x29bb5ab: pop    r14
-    0x29bb5ad: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29bb590);
-}
-
-// XP2 pending 0x29c5240
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5240: push   rbp
-    0x29c5241: push   rbx
-    0x29c5242: push   rax
-    0x29c5243: mov    ebp,edi
-    0x29c5245: mov    edi,0x20
-    0x29c524a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c524f: mov    rbx,rax
-    0x29c5252: mov    rdi,rbx
-    0x29c5255: mov    esi,ebp
-    0x29c5257: call   1f24670 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)4013563915>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c525c: mov    rax,rbx
-    0x29c525f: add    rsp,0x8
-    0x29c5263: pop    rbx
-    0x29c5264: pop    rbp
-    0x29c5265: ret
-    */
-    xp2::unimplemented(0x29c5240);
-}
-
-// XP2 pending 0x29c52e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c52e0: mov    eax,0xef3a200b
-    0x29c52e5: ret
-    */
-    xp2::unimplemented(0x29c52e0);
-}
-
-// XP2 pending 0x29c52f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::CreateBase() {
-    /* XP2 assembly
-    0x29c52f0: push   rbx
-    0x29c52f1: mov    edi,0x20
-    0x29c52f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c52fb: mov    rbx,rax
-    0x29c52fe: mov    rdi,rbx
-    0x29c5301: call   1e93db0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)4013563915>::OccurrenceInstance()@plt>
-    0x29c5306: mov    rax,rbx
-    0x29c5309: pop    rbx
-    0x29c530a: ret
-    */
-    xp2::unimplemented(0x29c52f0);
-}
-
-// XP2 pending 0x29c9fc0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9fc0: push   rbx
-    0x29c9fc1: mov    eax,esi
-    0x29c9fc3: mov    rbx,rdi
-    0x29c9fc6: mov    esi,0xef3a200b
-    0x29c9fcb: mov    edx,eax
-    0x29c9fcd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9fd2: mov    rax,QWORD PTR [rip+0x1153c8f]        # 3b1dc68 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)4013563915>+0x511d0>
-    0x29c9fd9: add    rax,0x10
-    0x29c9fdd: mov    QWORD PTR [rbx],rax
-    0x29c9fe0: pop    rbx
-    0x29c9fe1: ret
-    */
-    xp2::unimplemented(0x29c9fc0);
-}
-
-// XP2 pending 0x29ca050
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_EMBASSY">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ca050: push   rbx
-    0x29ca051: mov    rbx,rdi
-    0x29ca054: mov    esi,0xef3a200b
-    0x29ca059: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ca05e: mov    rax,QWORD PTR [rip+0x1153c03]        # 3b1dc68 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)4013563915>+0x511d0>
-    0x29ca065: add    rax,0x10
-    0x29ca069: mov    QWORD PTR [rbx],rax
-    0x29ca06c: pop    rbx
-    0x29ca06d: ret
-    */
-    xp2::unimplemented(0x29ca050);
-}
-
-// XP2 pending 0x29bae00
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29bae00: push   r15
-    0x29bae02: push   r14
-    0x29bae04: push   r12
-    0x29bae06: push   rbx
-    0x29bae07: sub    rsp,0x108
-    0x29bae0e: mov    r15,rcx
-    0x29bae11: mov    rbx,rsi
-    0x29bae14: mov    edi,DWORD PTR [rdi+0x14]
-    0x29bae17: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29bae1c: mov    r14,rax
-    0x29bae1f: lea    rsi,[rip+0x584b03]        # 2f3f929 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x2a9>
-    0x29bae26: lea    r12,[rsp+0x88]
-    0x29bae2e: mov    rdi,r12
-    0x29bae31: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29bae36: mov    rdi,rbx
-    0x29bae39: mov    rsi,r12
-    0x29bae3c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29bae41: lea    rdi,[rsp+0x88]
-    0x29bae49: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bae4e: lea    r12,[rsp+0x8]
-    0x29bae53: mov    rdi,r12
-    0x29bae56: mov    rsi,r15
-    0x29bae59: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29bae5e: mov    rdi,rbx
-    0x29bae61: mov    rsi,r12
-    0x29bae64: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29bae69: lea    rdi,[rsp+0x8]
-    0x29bae6e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bae73: mov    rdi,r14
-    0x29bae76: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29bae7b: mov    rdi,rax
-    0x29bae7e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29bae83: mov    rdi,rbx
-    0x29bae86: mov    rsi,rax
-    0x29bae89: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29bae8e: mov    al,0x1
-    0x29bae90: add    rsp,0x108
-    0x29bae97: pop    rbx
-    0x29bae98: pop    r12
-    0x29bae9a: pop    r14
-    0x29bae9c: pop    r15
-    0x29bae9e: ret
-    0x29bae9f: mov    rbx,rax
-    0x29baea2: lea    rdi,[rsp+0x8]
-    0x29baea7: jmp    29baeb4
-    0x29baea9: mov    rbx,rax
-    0x29baeac: lea    rdi,[rsp+0x88]
-    0x29baeb4: call   1e2f960 <Localization::String::~String()@plt>
-    0x29baeb9: mov    rdi,rbx
-    0x29baebc: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29bae00);
-}
-
-// XP2 pending 0x29baed0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29baed0: mov    eax,DWORD PTR [rdi+0x14]
-    0x29baed3: ret
-    */
-    xp2::unimplemented(0x29baed0);
-}
-
-// XP2 pending 0x29baee0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29baee0: ret
-    */
-    xp2::unimplemented(0x29baee0);
-}
-
-// XP2 pending 0x29bafc0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bafc0: push   r14
-    0x29bafc2: push   rbx
-    0x29bafc3: push   rax
-    0x29bafc4: mov    r14,rsi
-    0x29bafc7: mov    rbx,rdi
-    0x29bafca: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bafcf: lea    rsi,[rbx+0x14]
-    0x29bafd3: mov    rdi,r14
-    0x29bafd6: add    rsp,0x8
-    0x29bafda: pop    rbx
-    0x29bafdb: pop    r14
-    0x29bafdd: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29bafc0);
-}
-
-// XP2 pending 0x29baff0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29baff0: push   r14
-    0x29baff2: push   rbx
-    0x29baff3: push   rax
-    0x29baff4: mov    r14,rsi
-    0x29baff7: mov    rbx,rdi
-    0x29baffa: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bafff: lea    rsi,[rbx+0x14]
-    0x29bb003: mov    rdi,r14
-    0x29bb006: add    rsp,0x8
-    0x29bb00a: pop    rbx
-    0x29bb00b: pop    r14
-    0x29bb00d: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29baff0);
-}
-
-// XP2 pending 0x29c5070
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5070: push   rbp
-    0x29c5071: push   rbx
-    0x29c5072: push   rax
-    0x29c5073: mov    ebp,edi
-    0x29c5075: mov    edi,0x20
-    0x29c507a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c507f: mov    rbx,rax
-    0x29c5082: mov    rdi,rbx
-    0x29c5085: mov    esi,ebp
-    0x29c5087: call   1ea0470 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)3957268140>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c508c: mov    rax,rbx
-    0x29c508f: add    rsp,0x8
-    0x29c5093: pop    rbx
-    0x29c5094: pop    rbp
-    0x29c5095: ret
-    */
-    xp2::unimplemented(0x29c5070);
-}
-
-// XP2 pending 0x29c5140
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5140: mov    eax,0xebdf1eac
-    0x29c5145: ret
-    */
-    xp2::unimplemented(0x29c5140);
-}
-
-// XP2 pending 0x29c5150
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5150: push   rbx
-    0x29c5151: mov    edi,0x20
-    0x29c5156: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c515b: mov    rbx,rax
-    0x29c515e: mov    rdi,rbx
-    0x29c5161: call   1f91630 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)3957268140>::OccurrenceInstance()@plt>
-    0x29c5166: mov    rax,rbx
-    0x29c5169: pop    rbx
-    0x29c516a: ret
-    */
-    xp2::unimplemented(0x29c5150);
-}
-
-// XP2 pending 0x29c9d80
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9d80: push   rbx
-    0x29c9d81: mov    eax,esi
-    0x29c9d83: mov    rbx,rdi
-    0x29c9d86: mov    esi,0xebdf1eac
-    0x29c9d8b: mov    edx,eax
-    0x29c9d8d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9d92: mov    rax,QWORD PTR [rip+0x1146f9f]        # 3b10d38 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)3957268140>+0x44498>
-    0x29c9d99: add    rax,0x10
-    0x29c9d9d: mov    QWORD PTR [rbx],rax
-    0x29c9da0: pop    rbx
-    0x29c9da1: ret
-    */
-    xp2::unimplemented(0x29c9d80);
-}
-
-// XP2 pending 0x29c9ef0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_MAKE_DOW">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9ef0: push   rbx
-    0x29c9ef1: mov    rbx,rdi
-    0x29c9ef4: mov    esi,0xebdf1eac
-    0x29c9ef9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c9efe: mov    rax,QWORD PTR [rip+0x1146e33]        # 3b10d38 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)3957268140>+0x44498>
-    0x29c9f05: add    rax,0x10
-    0x29c9f09: mov    QWORD PTR [rbx],rax
-    0x29c9f0c: pop    rbx
-    0x29c9f0d: ret
-    */
-    xp2::unimplemented(0x29c9ef0);
-}
-
-// XP2 pending 0x29bb0d0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29bb0d0: push   r15
-    0x29bb0d2: push   r14
-    0x29bb0d4: push   r12
-    0x29bb0d6: push   rbx
-    0x29bb0d7: sub    rsp,0x108
-    0x29bb0de: mov    r15,rcx
-    0x29bb0e1: mov    rbx,rsi
-    0x29bb0e4: mov    edi,DWORD PTR [rdi+0x14]
-    0x29bb0e7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29bb0ec: mov    r14,rax
-    0x29bb0ef: lea    rsi,[rip+0x584847]        # 2f3f93d <typeinfo name for GameCore::Game::Gossip::Occurrence+0x2bd>
-    0x29bb0f6: lea    r12,[rsp+0x88]
-    0x29bb0fe: mov    rdi,r12
-    0x29bb101: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29bb106: mov    rdi,rbx
-    0x29bb109: mov    rsi,r12
-    0x29bb10c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29bb111: lea    rdi,[rsp+0x88]
-    0x29bb119: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bb11e: lea    r12,[rsp+0x8]
-    0x29bb123: mov    rdi,r12
-    0x29bb126: mov    rsi,r15
-    0x29bb129: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29bb12e: mov    rdi,rbx
-    0x29bb131: mov    rsi,r12
-    0x29bb134: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29bb139: lea    rdi,[rsp+0x8]
-    0x29bb13e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bb143: mov    rdi,r14
-    0x29bb146: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29bb14b: mov    rdi,rax
-    0x29bb14e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29bb153: mov    rdi,rbx
-    0x29bb156: mov    rsi,rax
-    0x29bb159: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29bb15e: mov    al,0x1
-    0x29bb160: add    rsp,0x108
-    0x29bb167: pop    rbx
-    0x29bb168: pop    r12
-    0x29bb16a: pop    r14
-    0x29bb16c: pop    r15
-    0x29bb16e: ret
-    0x29bb16f: mov    rbx,rax
-    0x29bb172: lea    rdi,[rsp+0x8]
-    0x29bb177: jmp    29bb184
-    0x29bb179: mov    rbx,rax
-    0x29bb17c: lea    rdi,[rsp+0x88]
-    0x29bb184: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bb189: mov    rdi,rbx
-    0x29bb18c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29bb0d0);
-}
-
-// XP2 pending 0x29bb1a0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29bb1a0: mov    eax,DWORD PTR [rdi+0x14]
-    0x29bb1a3: ret
-    */
-    xp2::unimplemented(0x29bb1a0);
-}
-
-// XP2 pending 0x29bb1b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bb1b0: ret
-    */
-    xp2::unimplemented(0x29bb1b0);
-}
-
-// XP2 pending 0x29bb290
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bb290: push   r14
-    0x29bb292: push   rbx
-    0x29bb293: push   rax
-    0x29bb294: mov    r14,rsi
-    0x29bb297: mov    rbx,rdi
-    0x29bb29a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bb29f: lea    rsi,[rbx+0x14]
-    0x29bb2a3: mov    rdi,r14
-    0x29bb2a6: add    rsp,0x8
-    0x29bb2aa: pop    rbx
-    0x29bb2ab: pop    r14
-    0x29bb2ad: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29bb290);
-}
-
-// XP2 pending 0x29bb2c0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bb2c0: push   r14
-    0x29bb2c2: push   rbx
-    0x29bb2c3: push   rax
-    0x29bb2c4: mov    r14,rsi
-    0x29bb2c7: mov    rbx,rdi
-    0x29bb2ca: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bb2cf: lea    rsi,[rbx+0x14]
-    0x29bb2d3: mov    rdi,r14
-    0x29bb2d6: add    rsp,0x8
-    0x29bb2da: pop    rbx
-    0x29bb2db: pop    r14
-    0x29bb2dd: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29bb2c0);
-}
-
-// XP2 pending 0x29c5170
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5170: push   rbp
-    0x29c5171: push   rbx
-    0x29c5172: push   rax
-    0x29c5173: mov    ebp,edi
-    0x29c5175: mov    edi,0x20
-    0x29c517a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c517f: mov    rbx,rax
-    0x29c5182: mov    rdi,rbx
-    0x29c5185: mov    esi,ebp
-    0x29c5187: call   1f0d230 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2904288945>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c518c: mov    rax,rbx
-    0x29c518f: add    rsp,0x8
-    0x29c5193: pop    rbx
-    0x29c5194: pop    rbp
-    0x29c5195: ret
-    */
-    xp2::unimplemented(0x29c5170);
-}
-
-// XP2 pending 0x29c5210
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5210: mov    eax,0xad1beeb1
-    0x29c5215: ret
-    */
-    xp2::unimplemented(0x29c5210);
-}
-
-// XP2 pending 0x29c5220
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5220: push   rbx
-    0x29c5221: mov    edi,0x20
-    0x29c5226: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c522b: mov    rbx,rax
-    0x29c522e: mov    rdi,rbx
-    0x29c5231: call   1f36bf0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2904288945>::OccurrenceInstance()@plt>
-    0x29c5236: mov    rax,rbx
-    0x29c5239: pop    rbx
-    0x29c523a: ret
-    */
-    xp2::unimplemented(0x29c5220);
-}
-
-// XP2 pending 0x29c9f10
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c9f10: push   rbx
-    0x29c9f11: mov    eax,esi
-    0x29c9f13: mov    rbx,rdi
-    0x29c9f16: mov    esi,0xad1beeb1
-    0x29c9f1b: mov    edx,eax
-    0x29c9f1d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c9f22: mov    rax,QWORD PTR [rip+0x114151f]        # 3b0b448 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2904288945>+0x3ea58>
-    0x29c9f29: add    rax,0x10
-    0x29c9f2d: mov    QWORD PTR [rbx],rax
-    0x29c9f30: pop    rbx
-    0x29c9f31: ret
-    */
-    xp2::unimplemented(0x29c9f10);
-}
-
-// XP2 pending 0x29c9fa0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RECEIVE_DOW">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9fa0: push   rbx
-    0x29c9fa1: mov    rbx,rdi
-    0x29c9fa4: mov    esi,0xad1beeb1
-    0x29c9fa9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c9fae: mov    rax,QWORD PTR [rip+0x1141493]        # 3b0b448 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2904288945>+0x3ea58>
-    0x29c9fb5: add    rax,0x10
-    0x29c9fb9: mov    QWORD PTR [rbx],rax
-    0x29c9fbc: pop    rbx
-    0x29c9fbd: ret
-    */
-    xp2::unimplemented(0x29c9fa0);
-}
-
-// XP2 pending 0x29be830
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29be830: push   r15
-    0x29be832: push   r14
-    0x29be834: push   r12
-    0x29be836: push   rbx
-    0x29be837: sub    rsp,0x108
-    0x29be83e: mov    r15,rcx
-    0x29be841: mov    rbx,rsi
-    0x29be844: mov    edi,DWORD PTR [rdi+0x14]
-    0x29be847: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29be84c: mov    r14,rax
-    0x29be84f: lea    rsi,[rip+0x5812e8]        # 2f3fb3e <typeinfo name for GameCore::Game::Gossip::Occurrence+0x4be>
-    0x29be856: lea    r12,[rsp+0x88]
-    0x29be85e: mov    rdi,r12
-    0x29be861: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29be866: mov    rdi,rbx
-    0x29be869: mov    rsi,r12
-    0x29be86c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29be871: lea    rdi,[rsp+0x88]
-    0x29be879: call   1e2f960 <Localization::String::~String()@plt>
-    0x29be87e: lea    r12,[rsp+0x8]
-    0x29be883: mov    rdi,r12
-    0x29be886: mov    rsi,r15
-    0x29be889: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29be88e: mov    rdi,rbx
-    0x29be891: mov    rsi,r12
-    0x29be894: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29be899: lea    rdi,[rsp+0x8]
-    0x29be89e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29be8a3: mov    rdi,r14
-    0x29be8a6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29be8ab: mov    rdi,rax
-    0x29be8ae: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29be8b3: mov    rdi,rbx
-    0x29be8b6: mov    rsi,rax
-    0x29be8b9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29be8be: mov    al,0x1
-    0x29be8c0: add    rsp,0x108
-    0x29be8c7: pop    rbx
-    0x29be8c8: pop    r12
-    0x29be8ca: pop    r14
-    0x29be8cc: pop    r15
-    0x29be8ce: ret
-    0x29be8cf: mov    rbx,rax
-    0x29be8d2: lea    rdi,[rsp+0x8]
-    0x29be8d7: jmp    29be8e4
-    0x29be8d9: mov    rbx,rax
-    0x29be8dc: lea    rdi,[rsp+0x88]
-    0x29be8e4: call   1e2f960 <Localization::String::~String()@plt>
-    0x29be8e9: mov    rdi,rbx
-    0x29be8ec: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29be830);
-}
-
-// XP2 pending 0x29be900
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29be900: mov    eax,DWORD PTR [rdi+0x14]
-    0x29be903: ret
-    */
-    xp2::unimplemented(0x29be900);
-}
-
-// XP2 pending 0x29be910
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29be910: ret
-    */
-    xp2::unimplemented(0x29be910);
-}
-
-// XP2 pending 0x29be9f0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29be9f0: push   r14
-    0x29be9f2: push   rbx
-    0x29be9f3: push   rax
-    0x29be9f4: mov    r14,rsi
-    0x29be9f7: mov    rbx,rdi
-    0x29be9fa: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29be9ff: lea    rsi,[rbx+0x14]
-    0x29bea03: mov    rdi,r14
-    0x29bea06: add    rsp,0x8
-    0x29bea0a: pop    rbx
-    0x29bea0b: pop    r14
-    0x29bea0d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29be9f0);
-}
-
-// XP2 pending 0x29bea20
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bea20: push   r14
-    0x29bea22: push   rbx
-    0x29bea23: push   rax
-    0x29bea24: mov    r14,rsi
-    0x29bea27: mov    rbx,rdi
-    0x29bea2a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bea2f: lea    rsi,[rbx+0x14]
-    0x29bea33: mov    rdi,r14
-    0x29bea36: add    rsp,0x8
-    0x29bea3a: pop    rbx
-    0x29bea3b: pop    r14
-    0x29bea3d: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29bea20);
-}
-
-// XP2 pending 0x29c64c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c64c0: push   rbp
-    0x29c64c1: push   rbx
-    0x29c64c2: push   rax
-    0x29c64c3: mov    ebp,edi
-    0x29c64c5: mov    edi,0x20
-    0x29c64ca: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c64cf: mov    rbx,rax
-    0x29c64d2: mov    rdi,rbx
-    0x29c64d5: mov    esi,ebp
-    0x29c64d7: call   1ec7380 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1919056712>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c64dc: mov    rax,rbx
-    0x29c64df: add    rsp,0x8
-    0x29c64e3: pop    rbx
-    0x29c64e4: pop    rbp
-    0x29c64e5: ret
-    */
-    xp2::unimplemented(0x29c64c0);
-}
-
-// XP2 pending 0x29c6560
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6560: mov    eax,0x72627b48
-    0x29c6565: ret
-    */
-    xp2::unimplemented(0x29c6560);
-}
-
-// XP2 pending 0x29c6570
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6570: push   rbx
-    0x29c6571: mov    edi,0x20
-    0x29c6576: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c657b: mov    rbx,rax
-    0x29c657e: mov    rdi,rbx
-    0x29c6581: call   1fb3f50 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1919056712>::OccurrenceInstance()@plt>
-    0x29c6586: mov    rax,rbx
-    0x29c6589: pop    rbx
-    0x29c658a: ret
-    */
-    xp2::unimplemented(0x29c6570);
-}
-
-// XP2 pending 0x29cbbe0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cbbe0: push   rbx
-    0x29cbbe1: mov    eax,esi
-    0x29cbbe3: mov    rbx,rdi
-    0x29cbbe6: mov    esi,0x72627b48
-    0x29cbbeb: mov    edx,eax
-    0x29cbbed: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cbbf2: mov    rax,QWORD PTR [rip+0x113b7ff]        # 3b073f8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1919056712>+0x393e0>
-    0x29cbbf9: add    rax,0x10
-    0x29cbbfd: mov    QWORD PTR [rbx],rax
-    0x29cbc00: pop    rbx
-    0x29cbc01: ret
-    */
-    xp2::unimplemented(0x29cbbe0);
-}
-
-// XP2 pending 0x29cbc70
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_RESEARCH_AGREEMENT">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cbc70: push   rbx
-    0x29cbc71: mov    rbx,rdi
-    0x29cbc74: mov    esi,0x72627b48
-    0x29cbc79: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cbc7e: mov    rax,QWORD PTR [rip+0x113b773]        # 3b073f8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1919056712>+0x393e0>
-    0x29cbc85: add    rax,0x10
-    0x29cbc89: mov    QWORD PTR [rbx],rax
-    0x29cbc8c: pop    rbx
-    0x29cbc8d: ret
-    */
-    xp2::unimplemented(0x29cbc70);
-}
-
-// XP2 pending 0x29c1b40
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29c1b40: push   r15
-    0x29c1b42: push   r14
-    0x29c1b44: push   r12
-    0x29c1b46: push   rbx
-    0x29c1b47: sub    rsp,0x108
-    0x29c1b4e: mov    r15,rcx
-    0x29c1b51: mov    rbx,rsi
-    0x29c1b54: mov    edi,DWORD PTR [rdi+0x14]
-    0x29c1b57: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29c1b5c: mov    r14,rax
-    0x29c1b5f: lea    rsi,[rip+0x57e36b]        # 2f3fed1 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x851>
-    0x29c1b66: lea    r12,[rsp+0x88]
-    0x29c1b6e: mov    rdi,r12
-    0x29c1b71: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29c1b76: mov    rdi,rbx
-    0x29c1b79: mov    rsi,r12
-    0x29c1b7c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29c1b81: lea    rdi,[rsp+0x88]
-    0x29c1b89: call   1e2f960 <Localization::String::~String()@plt>
-    0x29c1b8e: lea    r12,[rsp+0x8]
-    0x29c1b93: mov    rdi,r12
-    0x29c1b96: mov    rsi,r15
-    0x29c1b99: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29c1b9e: mov    rdi,rbx
-    0x29c1ba1: mov    rsi,r12
-    0x29c1ba4: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29c1ba9: lea    rdi,[rsp+0x8]
-    0x29c1bae: call   1e2f960 <Localization::String::~String()@plt>
-    0x29c1bb3: mov    rdi,r14
-    0x29c1bb6: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29c1bbb: mov    rdi,rax
-    0x29c1bbe: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29c1bc3: mov    rdi,rbx
-    0x29c1bc6: mov    rsi,rax
-    0x29c1bc9: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29c1bce: mov    al,0x1
-    0x29c1bd0: add    rsp,0x108
-    0x29c1bd7: pop    rbx
-    0x29c1bd8: pop    r12
-    0x29c1bda: pop    r14
-    0x29c1bdc: pop    r15
-    0x29c1bde: ret
-    0x29c1bdf: mov    rbx,rax
-    0x29c1be2: lea    rdi,[rsp+0x8]
-    0x29c1be7: jmp    29c1bf4
-    0x29c1be9: mov    rbx,rax
-    0x29c1bec: lea    rdi,[rsp+0x88]
-    0x29c1bf4: call   1e2f960 <Localization::String::~String()@plt>
-    0x29c1bf9: mov    rdi,rbx
-    0x29c1bfc: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c1b40);
-}
-
-// XP2 pending 0x29c1c10
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::SendGossipToAi(GameCore::Player::Instance & viewer) const {
-    /* XP2 assembly
-    0x29c1c10: push   rbp
-    0x29c1c11: push   r15
-    0x29c1c13: push   r14
-    0x29c1c15: push   r12
-    0x29c1c17: push   rbx
-    0x29c1c18: sub    rsp,0x10
-    0x29c1c1c: mov    rbx,rsi
-    0x29c1c1f: mov    r14,rdi
-    0x29c1c22: mov    rdi,rbx
-    0x29c1c25: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29c1c2a: cmp    eax,DWORD PTR [r14+0x14]
-    0x29c1c2e: je     29c1c98
-    0x29c1c30: mov    rdi,rbx
-    0x29c1c33: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29c1c38: cmp    eax,DWORD PTR [r14+0x10]
-    0x29c1c3c: je     29c1c98
-    0x29c1c3e: mov    rdi,rbx
-    0x29c1c41: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
-    0x29c1c46: mov    r15,rax
-    0x29c1c49: mov    ebp,DWORD PTR [r14+0x10]
-    0x29c1c4d: lea    r12,[rsp+0x8]
-    0x29c1c52: mov    esi,0x1
-    0x29c1c57: mov    rdi,r12
-    0x29c1c5a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x29c1c5f: mov    rdi,r15
-    0x29c1c62: mov    esi,ebp
-    0x29c1c64: mov    rdx,r12
-    0x29c1c67: call   1ee6490 <GameCore::AI::Diplomatic::AdjustTrustValue(GameCore::PlayerTypes, FixedPointT<8u>)@plt>
-    0x29c1c6c: mov    rdi,rbx
-    0x29c1c6f: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
-    0x29c1c74: mov    rbx,rax
-    0x29c1c77: mov    ebp,DWORD PTR [r14+0x14]
-    0x29c1c7b: mov    r14,rsp
-    0x29c1c7e: mov    esi,0x1
-    0x29c1c83: mov    rdi,r14
-    0x29c1c86: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x29c1c8b: mov    rdi,rbx
-    0x29c1c8e: mov    esi,ebp
-    0x29c1c90: mov    rdx,r14
-    0x29c1c93: call   1ee6490 <GameCore::AI::Diplomatic::AdjustTrustValue(GameCore::PlayerTypes, FixedPointT<8u>)@plt>
-    0x29c1c98: add    rsp,0x10
-    0x29c1c9c: pop    rbx
-    0x29c1c9d: pop    r12
-    0x29c1c9f: pop    r14
-    0x29c1ca1: pop    r15
-    0x29c1ca3: pop    rbp
-    0x29c1ca4: ret
-    */
-    xp2::unimplemented(0x29c1c10);
-}
-
-// XP2 pending 0x29c1cb0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c1cb0: mov    eax,DWORD PTR [rdi+0x14]
-    0x29c1cb3: ret
-    */
-    xp2::unimplemented(0x29c1cb0);
-}
-
-// XP2 pending 0x29c1d90
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c1d90: push   r14
-    0x29c1d92: push   rbx
-    0x29c1d93: push   rax
-    0x29c1d94: mov    r14,rsi
-    0x29c1d97: mov    rbx,rdi
-    0x29c1d9a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c1d9f: lea    rsi,[rbx+0x14]
-    0x29c1da3: mov    rdi,r14
-    0x29c1da6: add    rsp,0x8
-    0x29c1daa: pop    rbx
-    0x29c1dab: pop    r14
-    0x29c1dad: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29c1d90);
-}
-
-// XP2 pending 0x29c1dc0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c1dc0: push   r14
-    0x29c1dc2: push   rbx
-    0x29c1dc3: push   rax
-    0x29c1dc4: mov    r14,rsi
-    0x29c1dc7: mov    rbx,rdi
-    0x29c1dca: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c1dcf: lea    rsi,[rbx+0x14]
-    0x29c1dd3: mov    rdi,r14
-    0x29c1dd6: add    rsp,0x8
-    0x29c1dda: pop    rbx
-    0x29c1ddb: pop    r14
-    0x29c1ddd: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29c1dc0);
-}
-
-// XP2 pending 0x29c7210
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7210: push   rbp
-    0x29c7211: push   rbx
-    0x29c7212: push   rax
-    0x29c7213: mov    ebp,edi
-    0x29c7215: mov    edi,0x20
-    0x29c721a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c721f: mov    rbx,rax
-    0x29c7222: mov    rdi,rbx
-    0x29c7225: mov    esi,ebp
-    0x29c7227: call   1e630b0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1781195325>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c722c: mov    rax,rbx
-    0x29c722f: add    rsp,0x8
-    0x29c7233: pop    rbx
-    0x29c7234: pop    rbp
-    0x29c7235: ret
-    */
-    xp2::unimplemented(0x29c7210);
-}
-
-// XP2 pending 0x29c72e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c72e0: mov    eax,0x6a2ae23d
-    0x29c72e5: ret
-    */
-    xp2::unimplemented(0x29c72e0);
-}
-
-// XP2 pending 0x29c72f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::CreateBase() {
-    /* XP2 assembly
-    0x29c72f0: push   rbx
-    0x29c72f1: mov    edi,0x20
-    0x29c72f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c72fb: mov    rbx,rax
-    0x29c72fe: mov    rdi,rbx
-    0x29c7301: call   1e98a30 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1781195325>::OccurrenceInstance()@plt>
-    0x29c7306: mov    rax,rbx
-    0x29c7309: pop    rbx
-    0x29c730a: ret
-    */
-    xp2::unimplemented(0x29c72f0);
-}
-
-// XP2 pending 0x29ccbd0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ccbd0: push   rbx
-    0x29ccbd1: mov    eax,esi
-    0x29ccbd3: mov    rbx,rdi
-    0x29ccbd6: mov    esi,0x6a2ae23d
-    0x29ccbdb: mov    edx,eax
-    0x29ccbdd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ccbe2: mov    rax,QWORD PTR [rip+0x113c277]        # 3b08e60 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1781195325>+0x3a1b8>
-    0x29ccbe9: add    rax,0x10
-    0x29ccbed: mov    QWORD PTR [rbx],rax
-    0x29ccbf0: pop    rbx
-    0x29ccbf1: ret
-    */
-    xp2::unimplemented(0x29ccbd0);
-}
-
-// XP2 pending 0x29ccd30
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_DEAL">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ccd30: push   rbx
-    0x29ccd31: mov    rbx,rdi
-    0x29ccd34: mov    esi,0x6a2ae23d
-    0x29ccd39: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ccd3e: mov    rax,QWORD PTR [rip+0x113c11b]        # 3b08e60 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)1781195325>+0x3a1b8>
-    0x29ccd45: add    rax,0x10
-    0x29ccd49: mov    QWORD PTR [rbx],rax
-    0x29ccd4c: pop    rbx
-    0x29ccd4d: ret
-    */
-    xp2::unimplemented(0x29ccd30);
-}
-
-// XP2 pending 0x29c1ea0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29c1ea0: push   r15
-    0x29c1ea2: push   r14
-    0x29c1ea4: push   r12
-    0x29c1ea6: push   rbx
-    0x29c1ea7: sub    rsp,0x108
-    0x29c1eae: mov    r15,rcx
-    0x29c1eb1: mov    rbx,rsi
-    0x29c1eb4: mov    edi,DWORD PTR [rdi+0x14]
-    0x29c1eb7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29c1ebc: mov    r14,rax
-    0x29c1ebf: lea    rsi,[rip+0x57e00b]        # 2f3fed1 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x851>
-    0x29c1ec6: lea    r12,[rsp+0x88]
-    0x29c1ece: mov    rdi,r12
-    0x29c1ed1: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29c1ed6: mov    rdi,rbx
-    0x29c1ed9: mov    rsi,r12
-    0x29c1edc: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29c1ee1: lea    rdi,[rsp+0x88]
-    0x29c1ee9: call   1e2f960 <Localization::String::~String()@plt>
-    0x29c1eee: lea    r12,[rsp+0x8]
-    0x29c1ef3: mov    rdi,r12
-    0x29c1ef6: mov    rsi,r15
-    0x29c1ef9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29c1efe: mov    rdi,rbx
-    0x29c1f01: mov    rsi,r12
-    0x29c1f04: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29c1f09: lea    rdi,[rsp+0x8]
-    0x29c1f0e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29c1f13: mov    rdi,r14
-    0x29c1f16: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29c1f1b: mov    rdi,rax
-    0x29c1f1e: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29c1f23: mov    rdi,rbx
-    0x29c1f26: mov    rsi,rax
-    0x29c1f29: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29c1f2e: mov    al,0x1
-    0x29c1f30: add    rsp,0x108
-    0x29c1f37: pop    rbx
-    0x29c1f38: pop    r12
-    0x29c1f3a: pop    r14
-    0x29c1f3c: pop    r15
-    0x29c1f3e: ret
-    0x29c1f3f: mov    rbx,rax
-    0x29c1f42: lea    rdi,[rsp+0x8]
-    0x29c1f47: jmp    29c1f54
-    0x29c1f49: mov    rbx,rax
-    0x29c1f4c: lea    rdi,[rsp+0x88]
-    0x29c1f54: call   1e2f960 <Localization::String::~String()@plt>
-    0x29c1f59: mov    rdi,rbx
-    0x29c1f5c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c1ea0);
-}
-
-// XP2 pending 0x29c1f70
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::SendGossipToAi(GameCore::Player::Instance & viewer) const {
-    /* XP2 assembly
-    0x29c1f70: push   rbp
-    0x29c1f71: push   r14
-    0x29c1f73: push   rbx
-    0x29c1f74: sub    rsp,0x10
-    0x29c1f78: mov    rbx,rsi
-    0x29c1f7b: mov    r14,rdi
-    0x29c1f7e: mov    rdi,rbx
-    0x29c1f81: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29c1f86: cmp    eax,DWORD PTR [r14+0x14]
-    0x29c1f8a: je     29c1fc8
-    0x29c1f8c: mov    rdi,rbx
-    0x29c1f8f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29c1f94: cmp    eax,DWORD PTR [r14+0x10]
-    0x29c1f98: je     29c1fc8
-    0x29c1f9a: mov    rdi,rbx
-    0x29c1f9d: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
-    0x29c1fa2: mov    rbx,rax
-    0x29c1fa5: mov    ebp,DWORD PTR [r14+0x10]
-    0x29c1fa9: lea    r14,[rsp+0x8]
-    0x29c1fae: mov    esi,0xfffffffb
-    0x29c1fb3: mov    rdi,r14
-    0x29c1fb6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x29c1fbb: mov    rdi,rbx
-    0x29c1fbe: mov    esi,ebp
-    0x29c1fc0: mov    rdx,r14
-    0x29c1fc3: call   1ee6490 <GameCore::AI::Diplomatic::AdjustTrustValue(GameCore::PlayerTypes, FixedPointT<8u>)@plt>
-    0x29c1fc8: add    rsp,0x10
-    0x29c1fcc: pop    rbx
-    0x29c1fcd: pop    r14
-    0x29c1fcf: pop    rbp
-    0x29c1fd0: ret
-    */
-    xp2::unimplemented(0x29c1f70);
-}
-
-// XP2 pending 0x29c20b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c20b0: push   r14
-    0x29c20b2: push   rbx
-    0x29c20b3: push   rax
-    0x29c20b4: mov    r14,rsi
-    0x29c20b7: mov    rbx,rdi
-    0x29c20ba: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c20bf: lea    rsi,[rbx+0x14]
-    0x29c20c3: mov    rdi,r14
-    0x29c20c6: add    rsp,0x8
-    0x29c20ca: pop    rbx
-    0x29c20cb: pop    r14
-    0x29c20cd: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
-    */
-    xp2::unimplemented(0x29c20b0);
-}
-
-// XP2 pending 0x29c20e0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c20e0: push   r14
-    0x29c20e2: push   rbx
-    0x29c20e3: push   rax
-    0x29c20e4: mov    r14,rsi
-    0x29c20e7: mov    rbx,rdi
-    0x29c20ea: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c20ef: lea    rsi,[rbx+0x14]
-    0x29c20f3: mov    rdi,r14
-    0x29c20f6: add    rsp,0x8
-    0x29c20fa: pop    rbx
-    0x29c20fb: pop    r14
-    0x29c20fd: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29c20e0);
-}
-
-// XP2 pending 0x29c7310
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7310: push   rbp
-    0x29c7311: push   rbx
-    0x29c7312: push   rax
-    0x29c7313: mov    ebp,edi
-    0x29c7315: mov    edi,0x20
-    0x29c731a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c731f: mov    rbx,rax
-    0x29c7322: mov    rdi,rbx
-    0x29c7325: mov    esi,ebp
-    0x29c7327: call   1f97480 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)526321474>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c732c: mov    rax,rbx
-    0x29c732f: add    rsp,0x8
-    0x29c7333: pop    rbx
-    0x29c7334: pop    rbp
-    0x29c7335: ret
-    */
-    xp2::unimplemented(0x29c7310);
-}
-
-// XP2 pending 0x29c73e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c73e0: mov    eax,0x1f5f0742
-    0x29c73e5: ret
-    */
-    xp2::unimplemented(0x29c73e0);
-}
-
-// XP2 pending 0x29c73f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::CreateBase() {
-    /* XP2 assembly
-    0x29c73f0: push   rbx
-    0x29c73f1: mov    edi,0x20
-    0x29c73f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c73fb: mov    rbx,rax
-    0x29c73fe: mov    rdi,rbx
-    0x29c7401: call   1ec5600 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)526321474>::OccurrenceInstance()@plt>
-    0x29c7406: mov    rax,rbx
-    0x29c7409: pop    rbx
-    0x29c740a: ret
-    */
-    xp2::unimplemented(0x29c73f0);
-}
-
-// XP2 pending 0x29ccd50
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ccd50: push   rbx
-    0x29ccd51: mov    eax,esi
-    0x29ccd53: mov    rbx,rdi
-    0x29ccd56: mov    esi,0x1f5f0742
-    0x29ccd5b: mov    edx,eax
-    0x29ccd5d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ccd62: mov    rax,QWORD PTR [rip+0x113de2f]        # 3b0ab98 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)526321474>+0x3bda8>
-    0x29ccd69: add    rax,0x10
-    0x29ccd6d: mov    QWORD PTR [rbx],rax
-    0x29ccd70: pop    rbx
-    0x29ccd71: ret
-    */
-    xp2::unimplemented(0x29ccd50);
-}
-
-// XP2 pending 0x29ccd80
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ccd80: mov    eax,0xffffffff
-    0x29ccd85: ret
-    */
-    xp2::unimplemented(0x29ccd80);
-}
-
-// XP2 pending 0x29ccec0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_TRADE_RENEGE">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ccec0: push   rbx
-    0x29ccec1: mov    rbx,rdi
-    0x29ccec4: mov    esi,0x1f5f0742
-    0x29ccec9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ccece: mov    rax,QWORD PTR [rip+0x113dcc3]        # 3b0ab98 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)526321474>+0x3bda8>
-    0x29cced5: add    rax,0x10
-    0x29cced9: mov    QWORD PTR [rbx],rax
-    0x29ccedc: pop    rbx
-    0x29ccedd: ret
-    */
-    xp2::unimplemented(0x29ccec0);
-}
-
-// XP2 pending 0x29c3460
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c3460: push   r15
     0x29c3462: push   r14
@@ -6152,147 +1926,103 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, Game
     0x29c354a: mov    rdi,rbx
     0x29c354d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c3460);
+    xp2::unimplemented(0x29bc190);
 }
 
-// XP2 pending 0x29c3560
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::SendGossipToAi(GameCore::Player::Instance & p) const {
+// XP2 pending 0x29c1c10
+void SendGossipToAi(const OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_DEAL>&, Player::Instance&) {
     /* XP2 assembly
-    0x29c3560: ret
+    0x29c1c10: push   rbp
+    0x29c1c11: push   r15
+    0x29c1c13: push   r14
+    0x29c1c15: push   r12
+    0x29c1c17: push   rbx
+    0x29c1c18: sub    rsp,0x10
+    0x29c1c1c: mov    rbx,rsi
+    0x29c1c1f: mov    r14,rdi
+    0x29c1c22: mov    rdi,rbx
+    0x29c1c25: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x29c1c2a: cmp    eax,DWORD PTR [r14+0x14]
+    0x29c1c2e: je     29c1c98
+    0x29c1c30: mov    rdi,rbx
+    0x29c1c33: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x29c1c38: cmp    eax,DWORD PTR [r14+0x10]
+    0x29c1c3c: je     29c1c98
+    0x29c1c3e: mov    rdi,rbx
+    0x29c1c41: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
+    0x29c1c46: mov    r15,rax
+    0x29c1c49: mov    ebp,DWORD PTR [r14+0x10]
+    0x29c1c4d: lea    r12,[rsp+0x8]
+    0x29c1c52: mov    esi,0x1
+    0x29c1c57: mov    rdi,r12
+    0x29c1c5a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x29c1c5f: mov    rdi,r15
+    0x29c1c62: mov    esi,ebp
+    0x29c1c64: mov    rdx,r12
+    0x29c1c67: call   1ee6490 <GameCore::AI::Diplomatic::AdjustTrustValue(GameCore::PlayerTypes, FixedPointT<8u>)@plt>
+    0x29c1c6c: mov    rdi,rbx
+    0x29c1c6f: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
+    0x29c1c74: mov    rbx,rax
+    0x29c1c77: mov    ebp,DWORD PTR [r14+0x14]
+    0x29c1c7b: mov    r14,rsp
+    0x29c1c7e: mov    esi,0x1
+    0x29c1c83: mov    rdi,r14
+    0x29c1c86: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x29c1c8b: mov    rdi,rbx
+    0x29c1c8e: mov    esi,ebp
+    0x29c1c90: mov    rdx,r14
+    0x29c1c93: call   1ee6490 <GameCore::AI::Diplomatic::AdjustTrustValue(GameCore::PlayerTypes, FixedPointT<8u>)@plt>
+    0x29c1c98: add    rsp,0x10
+    0x29c1c9c: pop    rbx
+    0x29c1c9d: pop    r12
+    0x29c1c9f: pop    r14
+    0x29c1ca1: pop    r15
+    0x29c1ca3: pop    rbp
+    0x29c1ca4: ret
     */
-    xp2::unimplemented(0x29c3560);
+    xp2::unimplemented(0x29c1c10);
 }
 
-// XP2 pending 0x29c3640
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::Read(Serialization::IStream & kLoadFrom) {
+// XP2 pending 0x29c1f70
+void SendGossipToAi(const OccurrenceInstance<OtherPlayerData, GossipTypes::GOSSIP_TRADE_RENEGE>&, Player::Instance&) {
     /* XP2 assembly
-    0x29c3640: push   r14
-    0x29c3642: push   rbx
-    0x29c3643: push   rax
-    0x29c3644: mov    r14,rsi
-    0x29c3647: mov    rbx,rdi
-    0x29c364a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c364f: lea    rsi,[rbx+0x14]
-    0x29c3653: mov    rdi,r14
-    0x29c3656: add    rsp,0x8
-    0x29c365a: pop    rbx
-    0x29c365b: pop    r14
-    0x29c365d: jmp    1f7c8c0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::OtherPlayerData&)@plt>
+    0x29c1f70: push   rbp
+    0x29c1f71: push   r14
+    0x29c1f73: push   rbx
+    0x29c1f74: sub    rsp,0x10
+    0x29c1f78: mov    rbx,rsi
+    0x29c1f7b: mov    r14,rdi
+    0x29c1f7e: mov    rdi,rbx
+    0x29c1f81: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x29c1f86: cmp    eax,DWORD PTR [r14+0x14]
+    0x29c1f8a: je     29c1fc8
+    0x29c1f8c: mov    rdi,rbx
+    0x29c1f8f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x29c1f94: cmp    eax,DWORD PTR [r14+0x10]
+    0x29c1f98: je     29c1fc8
+    0x29c1f9a: mov    rdi,rbx
+    0x29c1f9d: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
+    0x29c1fa2: mov    rbx,rax
+    0x29c1fa5: mov    ebp,DWORD PTR [r14+0x10]
+    0x29c1fa9: lea    r14,[rsp+0x8]
+    0x29c1fae: mov    esi,0xfffffffb
+    0x29c1fb3: mov    rdi,r14
+    0x29c1fb6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x29c1fbb: mov    rdi,rbx
+    0x29c1fbe: mov    esi,ebp
+    0x29c1fc0: mov    rdx,r14
+    0x29c1fc3: call   1ee6490 <GameCore::AI::Diplomatic::AdjustTrustValue(GameCore::PlayerTypes, FixedPointT<8u>)@plt>
+    0x29c1fc8: add    rsp,0x10
+    0x29c1fcc: pop    rbx
+    0x29c1fcd: pop    r14
+    0x29c1fcf: pop    rbp
+    0x29c1fd0: ret
     */
-    xp2::unimplemented(0x29c3640);
-}
-
-// XP2 pending 0x29c3670
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c3670: push   r14
-    0x29c3672: push   rbx
-    0x29c3673: push   rax
-    0x29c3674: mov    r14,rsi
-    0x29c3677: mov    rbx,rdi
-    0x29c367a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c367f: lea    rsi,[rbx+0x14]
-    0x29c3683: mov    rdi,r14
-    0x29c3686: add    rsp,0x8
-    0x29c368a: pop    rbx
-    0x29c368b: pop    r14
-    0x29c368d: jmp    1e526d0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::OtherPlayerData const&)@plt>
-    */
-    xp2::unimplemented(0x29c3670);
-}
-
-// XP2 pending 0x29c7af0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7af0: push   rbp
-    0x29c7af1: push   rbx
-    0x29c7af2: push   rax
-    0x29c7af3: mov    ebp,edi
-    0x29c7af5: mov    edi,0x20
-    0x29c7afa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c7aff: mov    rbx,rax
-    0x29c7b02: mov    rdi,rbx
-    0x29c7b05: mov    esi,ebp
-    0x29c7b07: call   1eaa010 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2021101175>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c7b0c: mov    rax,rbx
-    0x29c7b0f: add    rsp,0x8
-    0x29c7b13: pop    rbx
-    0x29c7b14: pop    rbp
-    0x29c7b15: ret
-    */
-    xp2::unimplemented(0x29c7af0);
-}
-
-// XP2 pending 0x29c7c00
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7c00: mov    eax,0x78778e77
-    0x29c7c05: ret
-    */
-    xp2::unimplemented(0x29c7c00);
-}
-
-// XP2 pending 0x29c7c10
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7c10: push   rbx
-    0x29c7c11: mov    edi,0x20
-    0x29c7c16: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c7c1b: mov    rbx,rax
-    0x29c7c1e: mov    rdi,rbx
-    0x29c7c21: call   1e73060 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2021101175>::OccurrenceInstance()@plt>
-    0x29c7c26: mov    rax,rbx
-    0x29c7c29: pop    rbx
-    0x29c7c2a: ret
-    */
-    xp2::unimplemented(0x29c7c10);
-}
-
-// XP2 pending 0x29cd980
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cd980: push   rbx
-    0x29cd981: mov    eax,esi
-    0x29cd983: mov    rbx,rdi
-    0x29cd986: mov    esi,0x78778e77
-    0x29cd98b: mov    edx,eax
-    0x29cd98d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cd992: mov    rax,QWORD PTR [rip+0x114b99f]        # 3b19338 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2021101175>+0x49c98>
-    0x29cd999: add    rax,0x10
-    0x29cd99d: mov    QWORD PTR [rbx],rax
-    0x29cd9a0: pop    rbx
-    0x29cd9a1: ret
-    */
-    xp2::unimplemented(0x29cd980);
-}
-
-// XP2 pending 0x29cd9b0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cd9b0: mov    eax,0xffffffff
-    0x29cd9b5: ret
-    */
-    xp2::unimplemented(0x29cd9b0);
-}
-
-// XP2 pending 0x29cdba0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::OtherPlayerData, GameCore::GOSSIP_WAR_PREPARATION">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cdba0: push   rbx
-    0x29cdba1: mov    rbx,rdi
-    0x29cdba4: mov    esi,0x78778e77
-    0x29cdba9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cdbae: mov    rax,QWORD PTR [rip+0x114b783]        # 3b19338 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::OtherPlayerData, (GameCore::GossipTypes)2021101175>+0x49c98>
-    0x29cdbb5: add    rax,0x10
-    0x29cdbb9: mov    QWORD PTR [rbx],rax
-    0x29cdbbc: pop    rbx
-    0x29cdbbd: ret
-    */
-    xp2::unimplemented(0x29cdba0);
+    xp2::unimplemented(0x29c1f70);
 }
 
 // XP2 pending 0x29bd340
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PlayerBeliefData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bd340: push   r15
     0x29bd342: push   r14
@@ -6346,144 +2076,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, Gam
     xp2::unimplemented(0x29bd340);
 }
 
-// XP2 pending 0x29bd400
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bd400: ret
-    */
-    xp2::unimplemented(0x29bd400);
-}
-
-// XP2 pending 0x29bd4e0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bd4e0: push   r14
-    0x29bd4e2: push   rbx
-    0x29bd4e3: push   rax
-    0x29bd4e4: mov    r14,rsi
-    0x29bd4e7: mov    rbx,rdi
-    0x29bd4ea: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bd4ef: lea    rsi,[rbx+0x14]
-    0x29bd4f3: mov    rdi,r14
-    0x29bd4f6: add    rsp,0x8
-    0x29bd4fa: pop    rbx
-    0x29bd4fb: pop    r14
-    0x29bd4fd: jmp    1f918f0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerBeliefData&)@plt>
-    */
-    xp2::unimplemented(0x29bd4e0);
-}
-
-// XP2 pending 0x29bd510
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bd510: push   r14
-    0x29bd512: push   rbx
-    0x29bd513: push   rax
-    0x29bd514: mov    r14,rsi
-    0x29bd517: mov    rbx,rdi
-    0x29bd51a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bd51f: lea    rsi,[rbx+0x14]
-    0x29bd523: mov    rdi,r14
-    0x29bd526: add    rsp,0x8
-    0x29bd52a: pop    rbx
-    0x29bd52b: pop    r14
-    0x29bd52d: jmp    1ec68b0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerBeliefData const&)@plt>
-    */
-    xp2::unimplemented(0x29bd510);
-}
-
-// XP2 pending 0x29c5d60
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5d60: push   rbp
-    0x29c5d61: push   rbx
-    0x29c5d62: push   rax
-    0x29c5d63: mov    ebp,edi
-    0x29c5d65: mov    edi,0x20
-    0x29c5d6a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5d6f: mov    rbx,rax
-    0x29c5d72: mov    rdi,rbx
-    0x29c5d75: mov    esi,ebp
-    0x29c5d77: call   1e8cda0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, (GameCore::GossipTypes)56826145>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c5d7c: mov    rax,rbx
-    0x29c5d7f: add    rsp,0x8
-    0x29c5d83: pop    rbx
-    0x29c5d84: pop    rbp
-    0x29c5d85: ret
-    */
-    xp2::unimplemented(0x29c5d60);
-}
-
-// XP2 pending 0x29c5e30
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5e30: mov    eax,0x3631921
-    0x29c5e35: ret
-    */
-    xp2::unimplemented(0x29c5e30);
-}
-
-// XP2 pending 0x29c5e40
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5e40: push   rbx
-    0x29c5e41: mov    edi,0x20
-    0x29c5e46: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5e4b: mov    rbx,rax
-    0x29c5e4e: mov    rdi,rbx
-    0x29c5e51: call   1f1ef00 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, (GameCore::GossipTypes)56826145>::OccurrenceInstance()@plt>
-    0x29c5e56: mov    rax,rbx
-    0x29c5e59: pop    rbx
-    0x29c5e5a: ret
-    */
-    xp2::unimplemented(0x29c5e40);
-}
-
-// XP2 pending 0x29cb050
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cb050: push   rbx
-    0x29cb051: mov    eax,esi
-    0x29cb053: mov    rbx,rdi
-    0x29cb056: mov    esi,0x3631921
-    0x29cb05b: mov    edx,eax
-    0x29cb05d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cb062: mov    rax,QWORD PTR [rip+0x1154627]        # 3b1f690 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, (GameCore::GossipTypes)56826145>+0x51ee0>
-    0x29cb069: add    rax,0x10
-    0x29cb06d: mov    QWORD PTR [rbx],rax
-    0x29cb070: pop    rbx
-    0x29cb071: ret
-    */
-    xp2::unimplemented(0x29cb050);
-}
-
-// XP2 pending 0x29cb080
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cb080: mov    eax,0xffffffff
-    0x29cb085: ret
-    */
-    xp2::unimplemented(0x29cb080);
-}
-
-// XP2 pending 0x29cb1c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerBeliefData, GameCore::GOSSIP_CREATE_PANTHEON">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cb1c0: push   rbx
-    0x29cb1c1: mov    rbx,rdi
-    0x29cb1c4: mov    esi,0x3631921
-    0x29cb1c9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cb1ce: mov    rax,QWORD PTR [rip+0x11544bb]        # 3b1f690 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerBeliefData, (GameCore::GossipTypes)56826145>+0x51ee0>
-    0x29cb1d5: add    rax,0x10
-    0x29cb1d9: mov    QWORD PTR [rbx],rax
-    0x29cb1dc: pop    rbx
-    0x29cb1dd: ret
-    */
-    xp2::unimplemented(0x29cb1c0);
-}
-
 // XP2 pending 0x29b9f40
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PlayerCivicData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b9f40: push   r15
     0x29b9f42: push   r14
@@ -6535,144 +2129,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, Game
     xp2::unimplemented(0x29b9f40);
 }
 
-// XP2 pending 0x29ba000
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29ba000: ret
-    */
-    xp2::unimplemented(0x29ba000);
-}
-
-// XP2 pending 0x29ba0e0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29ba0e0: push   r14
-    0x29ba0e2: push   rbx
-    0x29ba0e3: push   rax
-    0x29ba0e4: mov    r14,rsi
-    0x29ba0e7: mov    rbx,rdi
-    0x29ba0ea: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29ba0ef: lea    rsi,[rbx+0x14]
-    0x29ba0f3: mov    rdi,r14
-    0x29ba0f6: add    rsp,0x8
-    0x29ba0fa: pop    rbx
-    0x29ba0fb: pop    r14
-    0x29ba0fd: jmp    1e51700 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerCivicData&)@plt>
-    */
-    xp2::unimplemented(0x29ba0e0);
-}
-
-// XP2 pending 0x29ba110
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29ba110: push   r14
-    0x29ba112: push   rbx
-    0x29ba113: push   rax
-    0x29ba114: mov    r14,rsi
-    0x29ba117: mov    rbx,rdi
-    0x29ba11a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29ba11f: lea    rsi,[rbx+0x14]
-    0x29ba123: mov    rdi,r14
-    0x29ba126: add    rsp,0x8
-    0x29ba12a: pop    rbx
-    0x29ba12b: pop    r14
-    0x29ba12d: jmp    1f3e5a0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerCivicData const&)@plt>
-    */
-    xp2::unimplemented(0x29ba110);
-}
-
-// XP2 pending 0x29c4ba0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4ba0: push   rbp
-    0x29c4ba1: push   rbx
-    0x29c4ba2: push   rax
-    0x29c4ba3: mov    ebp,edi
-    0x29c4ba5: mov    edi,0x20
-    0x29c4baa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4baf: mov    rbx,rax
-    0x29c4bb2: mov    rdi,rbx
-    0x29c4bb5: mov    esi,ebp
-    0x29c4bb7: call   1f821d0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, (GameCore::GossipTypes)558761677>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c4bbc: mov    rax,rbx
-    0x29c4bbf: add    rsp,0x8
-    0x29c4bc3: pop    rbx
-    0x29c4bc4: pop    rbp
-    0x29c4bc5: ret
-    */
-    xp2::unimplemented(0x29c4ba0);
-}
-
-// XP2 pending 0x29c4c70
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4c70: mov    eax,0x214e06cd
-    0x29c4c75: ret
-    */
-    xp2::unimplemented(0x29c4c70);
-}
-
-// XP2 pending 0x29c4c80
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4c80: push   rbx
-    0x29c4c81: mov    edi,0x20
-    0x29c4c86: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c4c8b: mov    rbx,rax
-    0x29c4c8e: mov    rdi,rbx
-    0x29c4c91: call   1ef4d00 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, (GameCore::GossipTypes)558761677>::OccurrenceInstance()@plt>
-    0x29c4c96: mov    rax,rbx
-    0x29c4c99: pop    rbx
-    0x29c4c9a: ret
-    */
-    xp2::unimplemented(0x29c4c80);
-}
-
-// XP2 pending 0x29c96b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c96b0: push   rbx
-    0x29c96b1: mov    eax,esi
-    0x29c96b3: mov    rbx,rdi
-    0x29c96b6: mov    esi,0x214e06cd
-    0x29c96bb: mov    edx,eax
-    0x29c96bd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c96c2: mov    rax,QWORD PTR [rip+0x114cfbf]        # 3b16688 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, (GameCore::GossipTypes)558761677>+0x4a380>
-    0x29c96c9: add    rax,0x10
-    0x29c96cd: mov    QWORD PTR [rbx],rax
-    0x29c96d0: pop    rbx
-    0x29c96d1: ret
-    */
-    xp2::unimplemented(0x29c96b0);
-}
-
-// XP2 pending 0x29c96e0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c96e0: mov    eax,0xffffffff
-    0x29c96e5: ret
-    */
-    xp2::unimplemented(0x29c96e0);
-}
-
-// XP2 pending 0x29c9820
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerCivicData, GameCore::GOSSIP_CULTUREVATE_CIVIC">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c9820: push   rbx
-    0x29c9821: mov    rbx,rdi
-    0x29c9824: mov    esi,0x214e06cd
-    0x29c9829: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c982e: mov    rax,QWORD PTR [rip+0x114ce53]        # 3b16688 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerCivicData, (GameCore::GossipTypes)558761677>+0x4a380>
-    0x29c9835: add    rax,0x10
-    0x29c9839: mov    QWORD PTR [rbx],rax
-    0x29c983c: pop    rbx
-    0x29c983d: ret
-    */
-    xp2::unimplemented(0x29c9820);
-}
-
 // XP2 pending 0x29bb660
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PlayerEraData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bb660: push   r15
     0x29bb662: push   r14
@@ -6733,144 +2191,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCo
     xp2::unimplemented(0x29bb660);
 }
 
-// XP2 pending 0x29bb730
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bb730: ret
-    */
-    xp2::unimplemented(0x29bb730);
-}
-
-// XP2 pending 0x29bb810
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bb810: push   r14
-    0x29bb812: push   rbx
-    0x29bb813: push   rax
-    0x29bb814: mov    r14,rsi
-    0x29bb817: mov    rbx,rdi
-    0x29bb81a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bb81f: lea    rsi,[rbx+0x14]
-    0x29bb823: mov    rdi,r14
-    0x29bb826: add    rsp,0x8
-    0x29bb82a: pop    rbx
-    0x29bb82b: pop    r14
-    0x29bb82d: jmp    1ea4280 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerEraData&)@plt>
-    */
-    xp2::unimplemented(0x29bb810);
-}
-
-// XP2 pending 0x29bb840
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bb840: push   r14
-    0x29bb842: push   rbx
-    0x29bb843: push   rax
-    0x29bb844: mov    r14,rsi
-    0x29bb847: mov    rbx,rdi
-    0x29bb84a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bb84f: lea    rsi,[rbx+0x14]
-    0x29bb853: mov    rdi,r14
-    0x29bb856: add    rsp,0x8
-    0x29bb85a: pop    rbx
-    0x29bb85b: pop    r14
-    0x29bb85d: jmp    1e1e140 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerEraData const&)@plt>
-    */
-    xp2::unimplemented(0x29bb840);
-}
-
-// XP2 pending 0x29c5310
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5310: push   rbp
-    0x29c5311: push   rbx
-    0x29c5312: push   rax
-    0x29c5313: mov    ebp,edi
-    0x29c5315: mov    edi,0x20
-    0x29c531a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c531f: mov    rbx,rax
-    0x29c5322: mov    rdi,rbx
-    0x29c5325: mov    esi,ebp
-    0x29c5327: call   1f2eb40 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, (GameCore::GossipTypes)3501661599>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c532c: mov    rax,rbx
-    0x29c532f: add    rsp,0x8
-    0x29c5333: pop    rbx
-    0x29c5334: pop    rbp
-    0x29c5335: ret
-    */
-    xp2::unimplemented(0x29c5310);
-}
-
-// XP2 pending 0x29c53e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c53e0: mov    eax,0xd0b71d9f
-    0x29c53e5: ret
-    */
-    xp2::unimplemented(0x29c53e0);
-}
-
-// XP2 pending 0x29c53f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c53f0: push   rbx
-    0x29c53f1: mov    edi,0x20
-    0x29c53f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c53fb: mov    rbx,rax
-    0x29c53fe: mov    rdi,rbx
-    0x29c5401: call   1ec0190 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, (GameCore::GossipTypes)3501661599>::OccurrenceInstance()@plt>
-    0x29c5406: mov    rax,rbx
-    0x29c5409: pop    rbx
-    0x29c540a: ret
-    */
-    xp2::unimplemented(0x29c53f0);
-}
-
-// XP2 pending 0x29ca070
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ca070: push   rbx
-    0x29ca071: mov    eax,esi
-    0x29ca073: mov    rbx,rdi
-    0x29ca076: mov    esi,0xd0b71d9f
-    0x29ca07b: mov    edx,eax
-    0x29ca07d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ca082: mov    rax,QWORD PTR [rip+0x1145127]        # 3b0f1b0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, (GameCore::GossipTypes)3501661599>+0x42678>
-    0x29ca089: add    rax,0x10
-    0x29ca08d: mov    QWORD PTR [rbx],rax
-    0x29ca090: pop    rbx
-    0x29ca091: ret
-    */
-    xp2::unimplemented(0x29ca070);
-}
-
-// XP2 pending 0x29ca0a0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ca0a0: mov    eax,0xffffffff
-    0x29ca0a5: ret
-    */
-    xp2::unimplemented(0x29ca0a0);
-}
-
-// XP2 pending 0x29ca1e0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerEraData, GameCore::GOSSIP_ERA_CHANGED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ca1e0: push   rbx
-    0x29ca1e1: mov    rbx,rdi
-    0x29ca1e4: mov    esi,0xd0b71d9f
-    0x29ca1e9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ca1ee: mov    rax,QWORD PTR [rip+0x1144fbb]        # 3b0f1b0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerEraData, (GameCore::GossipTypes)3501661599>+0x42678>
-    0x29ca1f5: add    rax,0x10
-    0x29ca1f9: mov    QWORD PTR [rbx],rax
-    0x29ca1fc: pop    rbx
-    0x29ca1fd: ret
-    */
-    xp2::unimplemented(0x29ca1e0);
-}
-
 // XP2 pending 0x29bca30
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PlayerFeatureData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bca30: push   r15
     0x29bca32: push   r14
@@ -6922,144 +2244,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, Ga
     xp2::unimplemented(0x29bca30);
 }
 
-// XP2 pending 0x29bcaf0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bcaf0: ret
-    */
-    xp2::unimplemented(0x29bcaf0);
-}
-
-// XP2 pending 0x29bcbd0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bcbd0: push   r14
-    0x29bcbd2: push   rbx
-    0x29bcbd3: push   rax
-    0x29bcbd4: mov    r14,rsi
-    0x29bcbd7: mov    rbx,rdi
-    0x29bcbda: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bcbdf: lea    rsi,[rbx+0x14]
-    0x29bcbe3: mov    rdi,r14
-    0x29bcbe6: add    rsp,0x8
-    0x29bcbea: pop    rbx
-    0x29bcbeb: pop    r14
-    0x29bcbed: jmp    1e4c060 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerFeatureData&)@plt>
-    */
-    xp2::unimplemented(0x29bcbd0);
-}
-
-// XP2 pending 0x29bcc00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bcc00: push   r14
-    0x29bcc02: push   rbx
-    0x29bcc03: push   rax
-    0x29bcc04: mov    r14,rsi
-    0x29bcc07: mov    rbx,rdi
-    0x29bcc0a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bcc0f: lea    rsi,[rbx+0x14]
-    0x29bcc13: mov    rdi,r14
-    0x29bcc16: add    rsp,0x8
-    0x29bcc1a: pop    rbx
-    0x29bcc1b: pop    r14
-    0x29bcc1d: jmp    1f84bf0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerFeatureData const&)@plt>
-    */
-    xp2::unimplemented(0x29bcc00);
-}
-
-// XP2 pending 0x29c5a90
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5a90: push   rbp
-    0x29c5a91: push   rbx
-    0x29c5a92: push   rax
-    0x29c5a93: mov    ebp,edi
-    0x29c5a95: mov    edi,0x20
-    0x29c5a9a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5a9f: mov    rbx,rax
-    0x29c5aa2: mov    rdi,rbx
-    0x29c5aa5: mov    esi,ebp
-    0x29c5aa7: call   1f06c30 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, (GameCore::GossipTypes)1987996187>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c5aac: mov    rax,rbx
-    0x29c5aaf: add    rsp,0x8
-    0x29c5ab3: pop    rbx
-    0x29c5ab4: pop    rbp
-    0x29c5ab5: ret
-    */
-    xp2::unimplemented(0x29c5a90);
-}
-
-// XP2 pending 0x29c5b60
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5b60: mov    eax,0x767e6a1b
-    0x29c5b65: ret
-    */
-    xp2::unimplemented(0x29c5b60);
-}
-
-// XP2 pending 0x29c5b70
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5b70: push   rbx
-    0x29c5b71: mov    edi,0x20
-    0x29c5b76: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5b7b: mov    rbx,rax
-    0x29c5b7e: mov    rdi,rbx
-    0x29c5b81: call   1ec07e0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, (GameCore::GossipTypes)1987996187>::OccurrenceInstance()@plt>
-    0x29c5b86: mov    rax,rbx
-    0x29c5b89: pop    rbx
-    0x29c5b8a: ret
-    */
-    xp2::unimplemented(0x29c5b70);
-}
-
-// XP2 pending 0x29cac40
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cac40: push   rbx
-    0x29cac41: mov    eax,esi
-    0x29cac43: mov    rbx,rdi
-    0x29cac46: mov    esi,0x767e6a1b
-    0x29cac4b: mov    edx,eax
-    0x29cac4d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cac52: mov    rax,QWORD PTR [rip+0x114972f]        # 3b14388 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, (GameCore::GossipTypes)1987996187>+0x46f18>
-    0x29cac59: add    rax,0x10
-    0x29cac5d: mov    QWORD PTR [rbx],rax
-    0x29cac60: pop    rbx
-    0x29cac61: ret
-    */
-    xp2::unimplemented(0x29cac40);
-}
-
-// XP2 pending 0x29cac70
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cac70: mov    eax,0xffffffff
-    0x29cac75: ret
-    */
-    xp2::unimplemented(0x29cac70);
-}
-
-// XP2 pending 0x29cade0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerFeatureData, GameCore::GOSSIP_FIND_NATURAL_WONDER">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cade0: push   rbx
-    0x29cade1: mov    rbx,rdi
-    0x29cade4: mov    esi,0x767e6a1b
-    0x29cade9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cadee: mov    rax,QWORD PTR [rip+0x1149593]        # 3b14388 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerFeatureData, (GameCore::GossipTypes)1987996187>+0x46f18>
-    0x29cadf5: add    rax,0x10
-    0x29cadf9: mov    QWORD PTR [rbx],rax
-    0x29cadfc: pop    rbx
-    0x29cadfd: ret
-    */
-    xp2::unimplemented(0x29cade0);
-}
-
 // XP2 pending 0x29be540
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PlayerReligionData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29be540: push   r15
     0x29be542: push   r14
@@ -7139,144 +2325,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, G
     xp2::unimplemented(0x29be540);
 }
 
-// XP2 pending 0x29be650
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29be650: ret
-    */
-    xp2::unimplemented(0x29be650);
-}
-
-// XP2 pending 0x29be730
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29be730: push   r14
-    0x29be732: push   rbx
-    0x29be733: push   rax
-    0x29be734: mov    r14,rsi
-    0x29be737: mov    rbx,rdi
-    0x29be73a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29be73f: lea    rsi,[rbx+0x14]
-    0x29be743: mov    rdi,r14
-    0x29be746: add    rsp,0x8
-    0x29be74a: pop    rbx
-    0x29be74b: pop    r14
-    0x29be74d: jmp    1e12250 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerReligionData&)@plt>
-    */
-    xp2::unimplemented(0x29be730);
-}
-
-// XP2 pending 0x29be760
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29be760: push   r14
-    0x29be762: push   rbx
-    0x29be763: push   rax
-    0x29be764: mov    r14,rsi
-    0x29be767: mov    rbx,rdi
-    0x29be76a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29be76f: lea    rsi,[rbx+0x14]
-    0x29be773: mov    rdi,r14
-    0x29be776: add    rsp,0x8
-    0x29be77a: pop    rbx
-    0x29be77b: pop    r14
-    0x29be77d: jmp    1f62b90 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerReligionData const&)@plt>
-    */
-    xp2::unimplemented(0x29be760);
-}
-
-// XP2 pending 0x29c63f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c63f0: push   rbp
-    0x29c63f1: push   rbx
-    0x29c63f2: push   rax
-    0x29c63f3: mov    ebp,edi
-    0x29c63f5: mov    edi,0x20
-    0x29c63fa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c63ff: mov    rbx,rax
-    0x29c6402: mov    rdi,rbx
-    0x29c6405: mov    esi,ebp
-    0x29c6407: call   1e9aab0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)1292432916>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c640c: mov    rax,rbx
-    0x29c640f: add    rsp,0x8
-    0x29c6413: pop    rbx
-    0x29c6414: pop    rbp
-    0x29c6415: ret
-    */
-    xp2::unimplemented(0x29c63f0);
-}
-
-// XP2 pending 0x29c6490
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6490: mov    eax,0x4d08f614
-    0x29c6495: ret
-    */
-    xp2::unimplemented(0x29c6490);
-}
-
-// XP2 pending 0x29c64a0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::CreateBase() {
-    /* XP2 assembly
-    0x29c64a0: push   rbx
-    0x29c64a1: mov    edi,0x20
-    0x29c64a6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c64ab: mov    rbx,rax
-    0x29c64ae: mov    rdi,rbx
-    0x29c64b1: call   1f23e50 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)1292432916>::OccurrenceInstance()@plt>
-    0x29c64b6: mov    rax,rbx
-    0x29c64b9: pop    rbx
-    0x29c64ba: ret
-    */
-    xp2::unimplemented(0x29c64a0);
-}
-
-// XP2 pending 0x29cbb20
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cbb20: push   rbx
-    0x29cbb21: mov    eax,esi
-    0x29cbb23: mov    rbx,rdi
-    0x29cbb26: mov    esi,0x4d08f614
-    0x29cbb2b: mov    edx,eax
-    0x29cbb2d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cbb32: mov    rax,QWORD PTR [rip+0x11518df]        # 3b1d418 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)1292432916>+0x4f4a8>
-    0x29cbb39: add    rax,0x10
-    0x29cbb3d: mov    QWORD PTR [rbx],rax
-    0x29cbb40: pop    rbx
-    0x29cbb41: ret
-    */
-    xp2::unimplemented(0x29cbb20);
-}
-
-// XP2 pending 0x29cbb50
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cbb50: mov    eax,0xffffffff
-    0x29cbb55: ret
-    */
-    xp2::unimplemented(0x29cbb50);
-}
-
-// XP2 pending 0x29cbbc0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_FOUND_RELIGION">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cbbc0: push   rbx
-    0x29cbbc1: mov    rbx,rdi
-    0x29cbbc4: mov    esi,0x4d08f614
-    0x29cbbc9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cbbce: mov    rax,QWORD PTR [rip+0x1151843]        # 3b1d418 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)1292432916>+0x4f4a8>
-    0x29cbbd5: add    rax,0x10
-    0x29cbbd9: mov    QWORD PTR [rbx],rax
-    0x29cbbdc: pop    rbx
-    0x29cbbdd: ret
-    */
-    xp2::unimplemented(0x29cbbc0);
-}
-
 // XP2 pending 0x29bc460
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool DescribeInquisitionLaunched(const Occurrence&, const PlayerReligionData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bc460: push   r15
     0x29bc462: push   r14
@@ -7328,144 +2378,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, G
     xp2::unimplemented(0x29bc460);
 }
 
-// XP2 pending 0x29bc520
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bc520: ret
-    */
-    xp2::unimplemented(0x29bc520);
-}
-
-// XP2 pending 0x29bc600
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bc600: push   r14
-    0x29bc602: push   rbx
-    0x29bc603: push   rax
-    0x29bc604: mov    r14,rsi
-    0x29bc607: mov    rbx,rdi
-    0x29bc60a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bc60f: lea    rsi,[rbx+0x14]
-    0x29bc613: mov    rdi,r14
-    0x29bc616: add    rsp,0x8
-    0x29bc61a: pop    rbx
-    0x29bc61b: pop    r14
-    0x29bc61d: jmp    1e12250 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerReligionData&)@plt>
-    */
-    xp2::unimplemented(0x29bc600);
-}
-
-// XP2 pending 0x29bc630
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bc630: push   r14
-    0x29bc632: push   rbx
-    0x29bc633: push   rax
-    0x29bc634: mov    r14,rsi
-    0x29bc637: mov    rbx,rdi
-    0x29bc63a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bc63f: lea    rsi,[rbx+0x14]
-    0x29bc643: mov    rdi,r14
-    0x29bc646: add    rsp,0x8
-    0x29bc64a: pop    rbx
-    0x29bc64b: pop    r14
-    0x29bc64d: jmp    1f62b90 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerReligionData const&)@plt>
-    */
-    xp2::unimplemented(0x29bc630);
-}
-
-// XP2 pending 0x29c5860
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5860: push   rbp
-    0x29c5861: push   rbx
-    0x29c5862: push   rax
-    0x29c5863: mov    ebp,edi
-    0x29c5865: mov    edi,0x20
-    0x29c586a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c586f: mov    rbx,rax
-    0x29c5872: mov    rdi,rbx
-    0x29c5875: mov    esi,ebp
-    0x29c5877: call   1ed0b30 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)2003196433>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c587c: mov    rax,rbx
-    0x29c587f: add    rsp,0x8
-    0x29c5883: pop    rbx
-    0x29c5884: pop    rbp
-    0x29c5885: ret
-    */
-    xp2::unimplemented(0x29c5860);
-}
-
-// XP2 pending 0x29c5930
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5930: mov    eax,0x77665a11
-    0x29c5935: ret
-    */
-    xp2::unimplemented(0x29c5930);
-}
-
-// XP2 pending 0x29c5940
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5940: push   rbx
-    0x29c5941: mov    edi,0x20
-    0x29c5946: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c594b: mov    rbx,rax
-    0x29c594e: mov    rdi,rbx
-    0x29c5951: call   1e16650 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)2003196433>::OccurrenceInstance()@plt>
-    0x29c5956: mov    rax,rbx
-    0x29c5959: pop    rbx
-    0x29c595a: ret
-    */
-    xp2::unimplemented(0x29c5940);
-}
-
-// XP2 pending 0x29ca8f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ca8f0: push   rbx
-    0x29ca8f1: mov    eax,esi
-    0x29ca8f3: mov    rbx,rdi
-    0x29ca8f6: mov    esi,0x77665a11
-    0x29ca8fb: mov    edx,eax
-    0x29ca8fd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ca902: mov    rax,QWORD PTR [rip+0x114110f]        # 3b0ba18 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)2003196433>+0x3e848>
-    0x29ca909: add    rax,0x10
-    0x29ca90d: mov    QWORD PTR [rbx],rax
-    0x29ca910: pop    rbx
-    0x29ca911: ret
-    */
-    xp2::unimplemented(0x29ca8f0);
-}
-
-// XP2 pending 0x29ca920
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ca920: mov    eax,0xffffffff
-    0x29ca925: ret
-    */
-    xp2::unimplemented(0x29ca920);
-}
-
-// XP2 pending 0x29caa60
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_INQUISITION_LAUNCHED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29caa60: push   rbx
-    0x29caa61: mov    rbx,rdi
-    0x29caa64: mov    esi,0x77665a11
-    0x29caa69: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29caa6e: mov    rax,QWORD PTR [rip+0x1140fa3]        # 3b0ba18 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)2003196433>+0x3e848>
-    0x29caa75: add    rax,0x10
-    0x29caa79: mov    QWORD PTR [rbx],rax
-    0x29caa7c: pop    rbx
-    0x29caa7d: ret
-    */
-    xp2::unimplemented(0x29caa60);
-}
-
 // XP2 pending 0x29bd050
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool DescribeNewReligiousMajority(const Occurrence&, const PlayerReligionData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bd050: push   r15
     0x29bd052: push   r14
@@ -7538,144 +2452,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, G
     xp2::unimplemented(0x29bd050);
 }
 
-// XP2 pending 0x29bd170
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bd170: ret
-    */
-    xp2::unimplemented(0x29bd170);
-}
-
-// XP2 pending 0x29bd250
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bd250: push   r14
-    0x29bd252: push   rbx
-    0x29bd253: push   rax
-    0x29bd254: mov    r14,rsi
-    0x29bd257: mov    rbx,rdi
-    0x29bd25a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bd25f: lea    rsi,[rbx+0x14]
-    0x29bd263: mov    rdi,r14
-    0x29bd266: add    rsp,0x8
-    0x29bd26a: pop    rbx
-    0x29bd26b: pop    r14
-    0x29bd26d: jmp    1e12250 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerReligionData&)@plt>
-    */
-    xp2::unimplemented(0x29bd250);
-}
-
-// XP2 pending 0x29bd280
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bd280: push   r14
-    0x29bd282: push   rbx
-    0x29bd283: push   rax
-    0x29bd284: mov    r14,rsi
-    0x29bd287: mov    rbx,rdi
-    0x29bd28a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bd28f: lea    rsi,[rbx+0x14]
-    0x29bd293: mov    rdi,r14
-    0x29bd296: add    rsp,0x8
-    0x29bd29a: pop    rbx
-    0x29bd29b: pop    r14
-    0x29bd29d: jmp    1f62b90 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerReligionData const&)@plt>
-    */
-    xp2::unimplemented(0x29bd280);
-}
-
-// XP2 pending 0x29c5c60
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5c60: push   rbp
-    0x29c5c61: push   rbx
-    0x29c5c62: push   rax
-    0x29c5c63: mov    ebp,edi
-    0x29c5c65: mov    edi,0x20
-    0x29c5c6a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5c6f: mov    rbx,rax
-    0x29c5c72: mov    rdi,rbx
-    0x29c5c75: mov    esi,ebp
-    0x29c5c77: call   1ebf320 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)3738986836>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c5c7c: mov    rax,rbx
-    0x29c5c7f: add    rsp,0x8
-    0x29c5c83: pop    rbx
-    0x29c5c84: pop    rbp
-    0x29c5c85: ret
-    */
-    xp2::unimplemented(0x29c5c60);
-}
-
-// XP2 pending 0x29c5d30
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5d30: mov    eax,0xdedc6954
-    0x29c5d35: ret
-    */
-    xp2::unimplemented(0x29c5d30);
-}
-
-// XP2 pending 0x29c5d40
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5d40: push   rbx
-    0x29c5d41: mov    edi,0x20
-    0x29c5d46: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5d4b: mov    rbx,rax
-    0x29c5d4e: mov    rdi,rbx
-    0x29c5d51: call   1e707a0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)3738986836>::OccurrenceInstance()@plt>
-    0x29c5d56: mov    rax,rbx
-    0x29c5d59: pop    rbx
-    0x29c5d5a: ret
-    */
-    xp2::unimplemented(0x29c5d40);
-}
-
-// XP2 pending 0x29caec0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29caec0: push   rbx
-    0x29caec1: mov    eax,esi
-    0x29caec3: mov    rbx,rdi
-    0x29caec6: mov    esi,0xdedc6954
-    0x29caecb: mov    edx,eax
-    0x29caecd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29caed2: mov    rax,QWORD PTR [rip+0x11417f7]        # 3b0c6d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)3738986836>+0x3f068>
-    0x29caed9: add    rax,0x10
-    0x29caedd: mov    QWORD PTR [rbx],rax
-    0x29caee0: pop    rbx
-    0x29caee1: ret
-    */
-    xp2::unimplemented(0x29caec0);
-}
-
-// XP2 pending 0x29caef0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29caef0: mov    eax,0xffffffff
-    0x29caef5: ret
-    */
-    xp2::unimplemented(0x29caef0);
-}
-
-// XP2 pending 0x29cb030
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerReligionData, GameCore::GOSSIP_NEW_RELIGIOUS_MAJORITY">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cb030: push   rbx
-    0x29cb031: mov    rbx,rdi
-    0x29cb034: mov    esi,0xdedc6954
-    0x29cb039: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cb03e: mov    rax,QWORD PTR [rip+0x114168b]        # 3b0c6d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerReligionData, (GameCore::GossipTypes)3738986836>+0x3f068>
-    0x29cb045: add    rax,0x10
-    0x29cb049: mov    QWORD PTR [rbx],rax
-    0x29cb04c: pop    rbx
-    0x29cb04d: ret
-    */
-    xp2::unimplemented(0x29cb030);
-}
-
 // XP2 pending 0x29beb90
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PlayerTechData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29beb90: push   r15
     0x29beb92: push   r14
@@ -7727,144 +2505,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameC
     xp2::unimplemented(0x29beb90);
 }
 
-// XP2 pending 0x29bec50
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bec50: ret
-    */
-    xp2::unimplemented(0x29bec50);
-}
-
-// XP2 pending 0x29bed30
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bed30: push   r14
-    0x29bed32: push   rbx
-    0x29bed33: push   rax
-    0x29bed34: mov    r14,rsi
-    0x29bed37: mov    rbx,rdi
-    0x29bed3a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bed3f: lea    rsi,[rbx+0x14]
-    0x29bed43: mov    rdi,r14
-    0x29bed46: add    rsp,0x8
-    0x29bed4a: pop    rbx
-    0x29bed4b: pop    r14
-    0x29bed4d: jmp    1e7d9b0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlayerTechData&)@plt>
-    */
-    xp2::unimplemented(0x29bed30);
-}
-
-// XP2 pending 0x29bed60
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bed60: push   r14
-    0x29bed62: push   rbx
-    0x29bed63: push   rax
-    0x29bed64: mov    r14,rsi
-    0x29bed67: mov    rbx,rdi
-    0x29bed6a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bed6f: lea    rsi,[rbx+0x14]
-    0x29bed73: mov    rdi,r14
-    0x29bed76: add    rsp,0x8
-    0x29bed7a: pop    rbx
-    0x29bed7b: pop    r14
-    0x29bed7d: jmp    1e0e7c0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlayerTechData const&)@plt>
-    */
-    xp2::unimplemented(0x29bed60);
-}
-
-// XP2 pending 0x29c6590
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6590: push   rbp
-    0x29c6591: push   rbx
-    0x29c6592: push   rax
-    0x29c6593: mov    ebp,edi
-    0x29c6595: mov    edi,0x20
-    0x29c659a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c659f: mov    rbx,rax
-    0x29c65a2: mov    rdi,rbx
-    0x29c65a5: mov    esi,ebp
-    0x29c65a7: call   1e1a8d0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, (GameCore::GossipTypes)2060601050>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c65ac: mov    rax,rbx
-    0x29c65af: add    rsp,0x8
-    0x29c65b3: pop    rbx
-    0x29c65b4: pop    rbp
-    0x29c65b5: ret
-    */
-    xp2::unimplemented(0x29c6590);
-}
-
-// XP2 pending 0x29c6660
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6660: mov    eax,0x7ad246da
-    0x29c6665: ret
-    */
-    xp2::unimplemented(0x29c6660);
-}
-
-// XP2 pending 0x29c6670
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6670: push   rbx
-    0x29c6671: mov    edi,0x20
-    0x29c6676: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c667b: mov    rbx,rax
-    0x29c667e: mov    rdi,rbx
-    0x29c6681: call   1f91320 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, (GameCore::GossipTypes)2060601050>::OccurrenceInstance()@plt>
-    0x29c6686: mov    rax,rbx
-    0x29c6689: pop    rbx
-    0x29c668a: ret
-    */
-    xp2::unimplemented(0x29c6670);
-}
-
-// XP2 pending 0x29cbc90
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cbc90: push   rbx
-    0x29cbc91: mov    eax,esi
-    0x29cbc93: mov    rbx,rdi
-    0x29cbc96: mov    esi,0x7ad246da
-    0x29cbc9b: mov    edx,eax
-    0x29cbc9d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cbca2: mov    rax,QWORD PTR [rip+0x113ac5f]        # 3b06908 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, (GameCore::GossipTypes)2060601050>+0x38850>
-    0x29cbca9: add    rax,0x10
-    0x29cbcad: mov    QWORD PTR [rbx],rax
-    0x29cbcb0: pop    rbx
-    0x29cbcb1: ret
-    */
-    xp2::unimplemented(0x29cbc90);
-}
-
-// XP2 pending 0x29cbcc0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cbcc0: mov    eax,0xffffffff
-    0x29cbcc5: ret
-    */
-    xp2::unimplemented(0x29cbcc0);
-}
-
-// XP2 pending 0x29cbe00
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlayerTechData, GameCore::GOSSIP_RESEARCH_TECH">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cbe00: push   rbx
-    0x29cbe01: mov    rbx,rdi
-    0x29cbe04: mov    esi,0x7ad246da
-    0x29cbe09: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cbe0e: mov    rax,QWORD PTR [rip+0x113aaf3]        # 3b06908 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlayerTechData, (GameCore::GossipTypes)2060601050>+0x38850>
-    0x29cbe15: add    rax,0x10
-    0x29cbe19: mov    QWORD PTR [rbx],rax
-    0x29cbe1c: pop    rbx
-    0x29cbe1d: ret
-    */
-    xp2::unimplemented(0x29cbe00);
-}
-
 // XP2 pending 0x29b8390
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PlotData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b8390: push   r15
     0x29b8392: push   r14
@@ -7943,162 +2585,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::G
     xp2::unimplemented(0x29b8390);
 }
 
-// XP2 pending 0x29b84a0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b84a0: ret
-    */
-    xp2::unimplemented(0x29b84a0);
-}
-
-// XP2 pending 0x29b8580
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b8580: push   r14
-    0x29b8582: push   rbx
-    0x29b8583: push   rax
-    0x29b8584: mov    r14,rsi
-    0x29b8587: mov    rbx,rdi
-    0x29b858a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b858f: lea    rsi,[rbx+0x14]
-    0x29b8593: mov    rdi,r14
-    0x29b8596: add    rsp,0x8
-    0x29b859a: pop    rbx
-    0x29b859b: pop    r14
-    0x29b859d: jmp    1e14c40 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlotData&)@plt>
-    */
-    xp2::unimplemented(0x29b8580);
-}
-
-// XP2 pending 0x29b85b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b85b0: push   r14
-    0x29b85b2: push   rbx
-    0x29b85b3: push   rax
-    0x29b85b4: mov    r14,rsi
-    0x29b85b7: mov    rbx,rdi
-    0x29b85ba: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b85bf: lea    rsi,[rbx+0x14]
-    0x29b85c3: mov    rdi,r14
-    0x29b85c6: add    rsp,0x8
-    0x29b85ca: pop    rbx
-    0x29b85cb: pop    r14
-    0x29b85cd: jmp    1f5e630 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlotData const&)@plt>
-    */
-    xp2::unimplemented(0x29b85b0);
-}
-
-// XP2 pending 0x29c4290
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c4290: push   rbp
-    0x29c4291: push   rbx
-    0x29c4292: push   rax
-    0x29c4293: mov    ebp,edi
-    0x29c4295: mov    edi,0x20
-    0x29c429a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c429f: mov    rbx,rax
-    0x29c42a2: mov    rdi,rbx
-    0x29c42a5: mov    esi,ebp
-    0x29c42a7: call   1eadbc0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)855647858>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c42ac: mov    rax,rbx
-    0x29c42af: add    rsp,0x8
-    0x29c42b3: pop    rbx
-    0x29c42b4: pop    rbp
-    0x29c42b5: ret
-    0x29c42b6: mov    rbp,rax
-    0x29c42b9: mov    rdi,rbx
-    0x29c42bc: call   1e79f60 <operator delete(void*)@plt>
-    0x29c42c1: mov    rdi,rbp
-    0x29c42c4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c4290);
-}
-
-// XP2 pending 0x29c4370
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c4370: mov    eax,0x33002672
-    0x29c4375: ret
-    */
-    xp2::unimplemented(0x29c4370);
-}
-
-// XP2 pending 0x29c4380
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c4380: push   r14
-    0x29c4382: push   rbx
-    0x29c4383: push   rax
-    0x29c4384: mov    edi,0x20
-    0x29c4389: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c438e: mov    rbx,rax
-    0x29c4391: mov    rdi,rbx
-    0x29c4394: call   1e7ae20 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)855647858>::OccurrenceInstance()@plt>
-    0x29c4399: mov    rax,rbx
-    0x29c439c: add    rsp,0x8
-    0x29c43a0: pop    rbx
-    0x29c43a1: pop    r14
-    0x29c43a3: ret
-    0x29c43a4: mov    r14,rax
-    0x29c43a7: mov    rdi,rbx
-    0x29c43aa: call   1e79f60 <operator delete(void*)@plt>
-    0x29c43af: mov    rdi,r14
-    0x29c43b2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c4380);
-}
-
-// XP2 pending 0x29c8950
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8950: push   rbx
-    0x29c8951: mov    eax,esi
-    0x29c8953: mov    rbx,rdi
-    0x29c8956: mov    esi,0x33002672
-    0x29c895b: mov    edx,eax
-    0x29c895d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8962: mov    rax,QWORD PTR [rip+0x114039f]        # 3b08d08 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)855647858>+0x3d4e0>
-    0x29c8969: add    rax,0x10
-    0x29c896d: mov    QWORD PTR [rbx],rax
-    0x29c8970: add    rbx,0x14
-    0x29c8974: mov    rdi,rbx
-    0x29c8977: pop    rbx
-    0x29c8978: jmp    1e16440 <GameCore::Game::Gossip::PlotData::PlotData()@plt>
-    */
-    xp2::unimplemented(0x29c8950);
-}
-
-// XP2 pending 0x29c8990
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c8990: mov    eax,0xffffffff
-    0x29c8995: ret
-    */
-    xp2::unimplemented(0x29c8990);
-}
-
-// XP2 pending 0x29c8ad0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_BEACH_RESORT_CREATED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8ad0: push   rbx
-    0x29c8ad1: mov    rbx,rdi
-    0x29c8ad4: mov    esi,0x33002672
-    0x29c8ad9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c8ade: mov    rax,QWORD PTR [rip+0x1140223]        # 3b08d08 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)855647858>+0x3d4e0>
-    0x29c8ae5: add    rax,0x10
-    0x29c8ae9: mov    QWORD PTR [rbx],rax
-    0x29c8aec: add    rbx,0x14
-    0x29c8af0: mov    rdi,rbx
-    0x29c8af3: pop    rbx
-    0x29c8af4: jmp    1e16440 <GameCore::Game::Gossip::PlotData::PlotData()@plt>
-    */
-    xp2::unimplemented(0x29c8ad0);
-}
-
 // XP2 pending 0x29bc710
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool DescribeNationalParkCreated(const Occurrence&, const PlotData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bc710: push   r15
     0x29bc712: push   r14
@@ -8171,162 +2659,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::G
     xp2::unimplemented(0x29bc710);
 }
 
-// XP2 pending 0x29bc840
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bc840: ret
-    */
-    xp2::unimplemented(0x29bc840);
-}
-
-// XP2 pending 0x29bc920
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bc920: push   r14
-    0x29bc922: push   rbx
-    0x29bc923: push   rax
-    0x29bc924: mov    r14,rsi
-    0x29bc927: mov    rbx,rdi
-    0x29bc92a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bc92f: lea    rsi,[rbx+0x14]
-    0x29bc933: mov    rdi,r14
-    0x29bc936: add    rsp,0x8
-    0x29bc93a: pop    rbx
-    0x29bc93b: pop    r14
-    0x29bc93d: jmp    1e14c40 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PlotData&)@plt>
-    */
-    xp2::unimplemented(0x29bc920);
-}
-
-// XP2 pending 0x29bc950
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bc950: push   r14
-    0x29bc952: push   rbx
-    0x29bc953: push   rax
-    0x29bc954: mov    r14,rsi
-    0x29bc957: mov    rbx,rdi
-    0x29bc95a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bc95f: lea    rsi,[rbx+0x14]
-    0x29bc963: mov    rdi,r14
-    0x29bc966: add    rsp,0x8
-    0x29bc96a: pop    rbx
-    0x29bc96b: pop    r14
-    0x29bc96d: jmp    1f5e630 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PlotData const&)@plt>
-    */
-    xp2::unimplemented(0x29bc950);
-}
-
-// XP2 pending 0x29c5960
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5960: push   rbp
-    0x29c5961: push   rbx
-    0x29c5962: push   rax
-    0x29c5963: mov    ebp,edi
-    0x29c5965: mov    edi,0x20
-    0x29c596a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c596f: mov    rbx,rax
-    0x29c5972: mov    rdi,rbx
-    0x29c5975: mov    esi,ebp
-    0x29c5977: call   1edaca0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)1467001846>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c597c: mov    rax,rbx
-    0x29c597f: add    rsp,0x8
-    0x29c5983: pop    rbx
-    0x29c5984: pop    rbp
-    0x29c5985: ret
-    0x29c5986: mov    rbp,rax
-    0x29c5989: mov    rdi,rbx
-    0x29c598c: call   1e79f60 <operator delete(void*)@plt>
-    0x29c5991: mov    rdi,rbp
-    0x29c5994: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c5960);
-}
-
-// XP2 pending 0x29c5a40
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5a40: mov    eax,0x5770abf6
-    0x29c5a45: ret
-    */
-    xp2::unimplemented(0x29c5a40);
-}
-
-// XP2 pending 0x29c5a50
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5a50: push   r14
-    0x29c5a52: push   rbx
-    0x29c5a53: push   rax
-    0x29c5a54: mov    edi,0x20
-    0x29c5a59: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5a5e: mov    rbx,rax
-    0x29c5a61: mov    rdi,rbx
-    0x29c5a64: call   1f1e680 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)1467001846>::OccurrenceInstance()@plt>
-    0x29c5a69: mov    rax,rbx
-    0x29c5a6c: add    rsp,0x8
-    0x29c5a70: pop    rbx
-    0x29c5a71: pop    r14
-    0x29c5a73: ret
-    0x29c5a74: mov    r14,rax
-    0x29c5a77: mov    rdi,rbx
-    0x29c5a7a: call   1e79f60 <operator delete(void*)@plt>
-    0x29c5a7f: mov    rdi,r14
-    0x29c5a82: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c5a50);
-}
-
-// XP2 pending 0x29caa80
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29caa80: push   rbx
-    0x29caa81: mov    eax,esi
-    0x29caa83: mov    rbx,rdi
-    0x29caa86: mov    esi,0x5770abf6
-    0x29caa8b: mov    edx,eax
-    0x29caa8d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29caa92: mov    rax,QWORD PTR [rip+0x114745f]        # 3b11ef8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)1467001846>+0x44bd8>
-    0x29caa99: add    rax,0x10
-    0x29caa9d: mov    QWORD PTR [rbx],rax
-    0x29caaa0: add    rbx,0x14
-    0x29caaa4: mov    rdi,rbx
-    0x29caaa7: pop    rbx
-    0x29caaa8: jmp    1e16440 <GameCore::Game::Gossip::PlotData::PlotData()@plt>
-    */
-    xp2::unimplemented(0x29caa80);
-}
-
-// XP2 pending 0x29caab0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29caab0: mov    eax,0xffffffff
-    0x29caab5: ret
-    */
-    xp2::unimplemented(0x29caab0);
-}
-
-// XP2 pending 0x29cac10
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PlotData, GameCore::GOSSIP_NATIONAL_PARK_CREATED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cac10: push   rbx
-    0x29cac11: mov    rbx,rdi
-    0x29cac14: mov    esi,0x5770abf6
-    0x29cac19: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cac1e: mov    rax,QWORD PTR [rip+0x11472d3]        # 3b11ef8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PlotData, (GameCore::GossipTypes)1467001846>+0x44bd8>
-    0x29cac25: add    rax,0x10
-    0x29cac29: mov    QWORD PTR [rbx],rax
-    0x29cac2c: add    rbx,0x14
-    0x29cac30: mov    rdi,rbx
-    0x29cac33: pop    rbx
-    0x29cac34: jmp    1e16440 <GameCore::Game::Gossip::PlotData::PlotData()@plt>
-    */
-    xp2::unimplemented(0x29cac10);
-}
-
 // XP2 pending 0x29bd9f0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const PolicyData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bd9f0: push   r15
     0x29bd9f2: push   r14
@@ -8406,144 +2740,9 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore:
     xp2::unimplemented(0x29bd9f0);
 }
 
-// XP2 pending 0x29bdb00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bdb00: ret
-    */
-    xp2::unimplemented(0x29bdb00);
-}
-
-// XP2 pending 0x29bdbe0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bdbe0: push   r14
-    0x29bdbe2: push   rbx
-    0x29bdbe3: push   rax
-    0x29bdbe4: mov    r14,rsi
-    0x29bdbe7: mov    rbx,rdi
-    0x29bdbea: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bdbef: lea    rsi,[rbx+0x14]
-    0x29bdbf3: mov    rdi,r14
-    0x29bdbf6: add    rsp,0x8
-    0x29bdbfa: pop    rbx
-    0x29bdbfb: pop    r14
-    0x29bdbfd: jmp    1e04750 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::PolicyData&)@plt>
-    */
-    xp2::unimplemented(0x29bdbe0);
-}
-
-// XP2 pending 0x29bdc10
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bdc10: push   r14
-    0x29bdc12: push   rbx
-    0x29bdc13: push   rax
-    0x29bdc14: mov    r14,rsi
-    0x29bdc17: mov    rbx,rdi
-    0x29bdc1a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bdc1f: lea    rsi,[rbx+0x14]
-    0x29bdc23: mov    rdi,r14
-    0x29bdc26: add    rsp,0x8
-    0x29bdc2a: pop    rbx
-    0x29bdc2b: pop    r14
-    0x29bdc2d: jmp    1e53f50 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::PolicyData const&)@plt>
-    */
-    xp2::unimplemented(0x29bdc10);
-}
-
-// XP2 pending 0x29c5f60
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5f60: push   rbp
-    0x29c5f61: push   rbx
-    0x29c5f62: push   rax
-    0x29c5f63: mov    ebp,edi
-    0x29c5f65: mov    edi,0x20
-    0x29c5f6a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5f6f: mov    rbx,rax
-    0x29c5f72: mov    rdi,rbx
-    0x29c5f75: mov    esi,ebp
-    0x29c5f77: call   1e2c1e0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, (GameCore::GossipTypes)2637133864>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c5f7c: mov    rax,rbx
-    0x29c5f7f: add    rsp,0x8
-    0x29c5f83: pop    rbx
-    0x29c5f84: pop    rbp
-    0x29c5f85: ret
-    */
-    xp2::unimplemented(0x29c5f60);
-}
-
-// XP2 pending 0x29c6040
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6040: mov    eax,0x9d2f7828
-    0x29c6045: ret
-    */
-    xp2::unimplemented(0x29c6040);
-}
-
-// XP2 pending 0x29c6050
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6050: push   rbx
-    0x29c6051: mov    edi,0x20
-    0x29c6056: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c605b: mov    rbx,rax
-    0x29c605e: mov    rdi,rbx
-    0x29c6061: call   1fb6370 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, (GameCore::GossipTypes)2637133864>::OccurrenceInstance()@plt>
-    0x29c6066: mov    rax,rbx
-    0x29c6069: pop    rbx
-    0x29c606a: ret
-    */
-    xp2::unimplemented(0x29c6050);
-}
-
-// XP2 pending 0x29cb380
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cb380: push   rbx
-    0x29cb381: mov    eax,esi
-    0x29cb383: mov    rbx,rdi
-    0x29cb386: mov    esi,0x9d2f7828
-    0x29cb38b: mov    edx,eax
-    0x29cb38d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cb392: mov    rax,QWORD PTR [rip+0x113e76f]        # 3b09b08 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, (GameCore::GossipTypes)2637133864>+0x3c0b8>
-    0x29cb399: add    rax,0x10
-    0x29cb39d: mov    QWORD PTR [rbx],rax
-    0x29cb3a0: pop    rbx
-    0x29cb3a1: ret
-    */
-    xp2::unimplemented(0x29cb380);
-}
-
-// XP2 pending 0x29cb3b0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cb3b0: mov    eax,0xffffffff
-    0x29cb3b5: ret
-    */
-    xp2::unimplemented(0x29cb3b0);
-}
-
-// XP2 pending 0x29cb4f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::PolicyData, GameCore::GOSSIP_POLICY_ENACTED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cb4f0: push   rbx
-    0x29cb4f1: mov    rbx,rdi
-    0x29cb4f4: mov    esi,0x9d2f7828
-    0x29cb4f9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cb4fe: mov    rax,QWORD PTR [rip+0x113e603]        # 3b09b08 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::PolicyData, (GameCore::GossipTypes)2637133864>+0x3c0b8>
-    0x29cb505: add    rax,0x10
-    0x29cb509: mov    QWORD PTR [rbx],rax
-    0x29cb50c: pop    rbx
-    0x29cb50d: ret
-    */
-    xp2::unimplemented(0x29cb4f0);
-}
-
 // XP2 pending 0x29bdff0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29bf4b0
+bool Describe(const Occurrence&, const ProjectData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bdff0: push   r15
     0x29bdff2: push   r14
@@ -8601,147 +2800,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore
     0x29be0b5: mov    rdi,rbx
     0x29be0b8: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bdff0);
-}
-
-// XP2 pending 0x29be0c0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29be0c0: ret
-    */
-    xp2::unimplemented(0x29be0c0);
-}
-
-// XP2 pending 0x29be1a0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29be1a0: push   r14
-    0x29be1a2: push   rbx
-    0x29be1a3: push   rax
-    0x29be1a4: mov    r14,rsi
-    0x29be1a7: mov    rbx,rdi
-    0x29be1aa: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29be1af: lea    rsi,[rbx+0x14]
-    0x29be1b3: mov    rdi,r14
-    0x29be1b6: add    rsp,0x8
-    0x29be1ba: pop    rbx
-    0x29be1bb: pop    r14
-    0x29be1bd: jmp    1e9efc0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::ProjectData&)@plt>
-    */
-    xp2::unimplemented(0x29be1a0);
-}
-
-// XP2 pending 0x29be1d0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29be1d0: push   r14
-    0x29be1d2: push   rbx
-    0x29be1d3: push   rax
-    0x29be1d4: mov    r14,rsi
-    0x29be1d7: mov    rbx,rdi
-    0x29be1da: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29be1df: lea    rsi,[rbx+0x14]
-    0x29be1e3: mov    rdi,r14
-    0x29be1e6: add    rsp,0x8
-    0x29be1ea: pop    rbx
-    0x29be1eb: pop    r14
-    0x29be1ed: jmp    1eaf910 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::ProjectData const&)@plt>
-    */
-    xp2::unimplemented(0x29be1d0);
-}
-
-// XP2 pending 0x29c6170
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6170: push   rbp
-    0x29c6171: push   rbx
-    0x29c6172: push   rax
-    0x29c6173: mov    ebp,edi
-    0x29c6175: mov    edi,0x20
-    0x29c617a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c617f: mov    rbx,rax
-    0x29c6182: mov    rdi,rbx
-    0x29c6185: mov    esi,ebp
-    0x29c6187: call   1ec6520 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)3872654018>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c618c: mov    rax,rbx
-    0x29c618f: add    rsp,0x8
-    0x29c6193: pop    rbx
-    0x29c6194: pop    rbp
-    0x29c6195: ret
-    */
-    xp2::unimplemented(0x29c6170);
-}
-
-// XP2 pending 0x29c6280
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6280: mov    eax,0xe6d402c2
-    0x29c6285: ret
-    */
-    xp2::unimplemented(0x29c6280);
-}
-
-// XP2 pending 0x29c6290
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6290: push   rbx
-    0x29c6291: mov    edi,0x20
-    0x29c6296: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c629b: mov    rbx,rax
-    0x29c629e: mov    rdi,rbx
-    0x29c62a1: call   1eebde0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)3872654018>::OccurrenceInstance()@plt>
-    0x29c62a6: mov    rax,rbx
-    0x29c62a9: pop    rbx
-    0x29c62aa: ret
-    */
-    xp2::unimplemented(0x29c6290);
-}
-
-// XP2 pending 0x29cb6a0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cb6a0: push   rbx
-    0x29cb6a1: mov    eax,esi
-    0x29cb6a3: mov    rbx,rdi
-    0x29cb6a6: mov    esi,0xe6d402c2
-    0x29cb6ab: mov    edx,eax
-    0x29cb6ad: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cb6b2: mov    rax,QWORD PTR [rip+0x11449ef]        # 3b100a8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)3872654018>+0x423f0>
-    0x29cb6b9: add    rax,0x10
-    0x29cb6bd: mov    QWORD PTR [rbx],rax
-    0x29cb6c0: pop    rbx
-    0x29cb6c1: ret
-    */
-    xp2::unimplemented(0x29cb6a0);
-}
-
-// XP2 pending 0x29cb6d0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cb6d0: mov    eax,0xffffffff
-    0x29cb6d5: ret
-    */
-    xp2::unimplemented(0x29cb6d0);
-}
-
-// XP2 pending 0x29cb8c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_PROJECT_STARTED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cb8c0: push   rbx
-    0x29cb8c1: mov    rbx,rdi
-    0x29cb8c4: mov    esi,0xe6d402c2
-    0x29cb8c9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cb8ce: mov    rax,QWORD PTR [rip+0x11447d3]        # 3b100a8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)3872654018>+0x423f0>
-    0x29cb8d5: add    rax,0x10
-    0x29cb8d9: mov    QWORD PTR [rbx],rax
-    0x29cb8dc: pop    rbx
-    0x29cb8dd: ret
-    */
-    xp2::unimplemented(0x29cb8c0);
-}
-
-// XP2 pending 0x29bf4b0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29bf4b0: push   r15
     0x29bf4b2: push   r14
@@ -8799,147 +2857,11 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore
     0x29bf575: mov    rdi,rbx
     0x29bf578: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bf4b0);
-}
-
-// XP2 pending 0x29bf580
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bf580: ret
-    */
-    xp2::unimplemented(0x29bf580);
-}
-
-// XP2 pending 0x29bf660
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bf660: push   r14
-    0x29bf662: push   rbx
-    0x29bf663: push   rax
-    0x29bf664: mov    r14,rsi
-    0x29bf667: mov    rbx,rdi
-    0x29bf66a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bf66f: lea    rsi,[rbx+0x14]
-    0x29bf673: mov    rdi,r14
-    0x29bf676: add    rsp,0x8
-    0x29bf67a: pop    rbx
-    0x29bf67b: pop    r14
-    0x29bf67d: jmp    1e9efc0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::ProjectData&)@plt>
-    */
-    xp2::unimplemented(0x29bf660);
-}
-
-// XP2 pending 0x29bf690
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bf690: push   r14
-    0x29bf692: push   rbx
-    0x29bf693: push   rax
-    0x29bf694: mov    r14,rsi
-    0x29bf697: mov    rbx,rdi
-    0x29bf69a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bf69f: lea    rsi,[rbx+0x14]
-    0x29bf6a3: mov    rdi,r14
-    0x29bf6a6: add    rsp,0x8
-    0x29bf6aa: pop    rbx
-    0x29bf6ab: pop    r14
-    0x29bf6ad: jmp    1eaf910 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::ProjectData const&)@plt>
-    */
-    xp2::unimplemented(0x29bf690);
-}
-
-// XP2 pending 0x29c68c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c68c0: push   rbp
-    0x29c68c1: push   rbx
-    0x29c68c2: push   rax
-    0x29c68c3: mov    ebp,edi
-    0x29c68c5: mov    edi,0x20
-    0x29c68ca: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c68cf: mov    rbx,rax
-    0x29c68d2: mov    rdi,rbx
-    0x29c68d5: mov    esi,ebp
-    0x29c68d7: call   1ebe2f0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)79918836>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c68dc: mov    rax,rbx
-    0x29c68df: add    rsp,0x8
-    0x29c68e3: pop    rbx
-    0x29c68e4: pop    rbp
-    0x29c68e5: ret
-    */
-    xp2::unimplemented(0x29c68c0);
-}
-
-// XP2 pending 0x29c6990
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6990: mov    eax,0x4c376f4
-    0x29c6995: ret
-    */
-    xp2::unimplemented(0x29c6990);
-}
-
-// XP2 pending 0x29c69a0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c69a0: push   rbx
-    0x29c69a1: mov    edi,0x20
-    0x29c69a6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c69ab: mov    rbx,rax
-    0x29c69ae: mov    rdi,rbx
-    0x29c69b1: call   1eb1dd0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)79918836>::OccurrenceInstance()@plt>
-    0x29c69b6: mov    rax,rbx
-    0x29c69b9: pop    rbx
-    0x29c69ba: ret
-    */
-    xp2::unimplemented(0x29c69a0);
-}
-
-// XP2 pending 0x29cc1f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc1f0: push   rbx
-    0x29cc1f1: mov    eax,esi
-    0x29cc1f3: mov    rbx,rdi
-    0x29cc1f6: mov    esi,0x4c376f4
-    0x29cc1fb: mov    edx,eax
-    0x29cc1fd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc202: mov    rax,QWORD PTR [rip+0x1152b7f]        # 3b1ed88 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)79918836>+0x508e8>
-    0x29cc209: add    rax,0x10
-    0x29cc20d: mov    QWORD PTR [rbx],rax
-    0x29cc210: pop    rbx
-    0x29cc211: ret
-    */
-    xp2::unimplemented(0x29cc1f0);
-}
-
-// XP2 pending 0x29cc220
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc220: mov    eax,0xffffffff
-    0x29cc225: ret
-    */
-    xp2::unimplemented(0x29cc220);
-}
-
-// XP2 pending 0x29cc360
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::ProjectData, GameCore::GOSSIP_SPACE_RACE_PROJECT_COMPLETED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc360: push   rbx
-    0x29cc361: mov    rbx,rdi
-    0x29cc364: mov    esi,0x4c376f4
-    0x29cc369: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc36e: mov    rax,QWORD PTR [rip+0x1152a13]        # 3b1ed88 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::ProjectData, (GameCore::GossipTypes)79918836>+0x508e8>
-    0x29cc375: add    rax,0x10
-    0x29cc379: mov    QWORD PTR [rbx],rax
-    0x29cc37c: pop    rbx
-    0x29cc37d: ret
-    */
-    xp2::unimplemented(0x29cc360);
+    xp2::unimplemented(0x29bdff0);
 }
 
 // XP2 pending 0x29bee80
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const RandomEventData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bee80: push   r15
     0x29bee82: push   r14
@@ -9000,144 +2922,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, Game
     xp2::unimplemented(0x29bee80);
 }
 
-// XP2 pending 0x29bef50
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bef50: ret
-    */
-    xp2::unimplemented(0x29bef50);
-}
-
-// XP2 pending 0x29bf030
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bf030: push   r14
-    0x29bf032: push   rbx
-    0x29bf033: push   rax
-    0x29bf034: mov    r14,rsi
-    0x29bf037: mov    rbx,rdi
-    0x29bf03a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bf03f: lea    rsi,[rbx+0x14]
-    0x29bf043: mov    rdi,r14
-    0x29bf046: add    rsp,0x8
-    0x29bf04a: pop    rbx
-    0x29bf04b: pop    r14
-    0x29bf04d: jmp    1eeeb60 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::RandomEventData&)@plt>
-    */
-    xp2::unimplemented(0x29bf030);
-}
-
-// XP2 pending 0x29bf060
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bf060: push   r14
-    0x29bf062: push   rbx
-    0x29bf063: push   rax
-    0x29bf064: mov    r14,rsi
-    0x29bf067: mov    rbx,rdi
-    0x29bf06a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bf06f: lea    rsi,[rbx+0x14]
-    0x29bf073: mov    rdi,r14
-    0x29bf076: add    rsp,0x8
-    0x29bf07a: pop    rbx
-    0x29bf07b: pop    r14
-    0x29bf07d: jmp    1e4d830 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::RandomEventData const&)@plt>
-    */
-    xp2::unimplemented(0x29bf060);
-}
-
-// XP2 pending 0x29c6690
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6690: push   rbp
-    0x29c6691: push   rbx
-    0x29c6692: push   rax
-    0x29c6693: mov    ebp,edi
-    0x29c6695: mov    edi,0x20
-    0x29c669a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c669f: mov    rbx,rax
-    0x29c66a2: mov    rdi,rbx
-    0x29c66a5: mov    esi,ebp
-    0x29c66a7: call   1f352a0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, (GameCore::GossipTypes)3317513695>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c66ac: mov    rax,rbx
-    0x29c66af: add    rsp,0x8
-    0x29c66b3: pop    rbx
-    0x29c66b4: pop    rbp
-    0x29c66b5: ret
-    */
-    xp2::unimplemented(0x29c6690);
-}
-
-// XP2 pending 0x29c6760
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6760: mov    eax,0xc5bd3ddf
-    0x29c6765: ret
-    */
-    xp2::unimplemented(0x29c6760);
-}
-
-// XP2 pending 0x29c6770
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6770: push   rbx
-    0x29c6771: mov    edi,0x20
-    0x29c6776: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c677b: mov    rbx,rax
-    0x29c677e: mov    rdi,rbx
-    0x29c6781: call   1f09320 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, (GameCore::GossipTypes)3317513695>::OccurrenceInstance()@plt>
-    0x29c6786: mov    rax,rbx
-    0x29c6789: pop    rbx
-    0x29c678a: ret
-    */
-    xp2::unimplemented(0x29c6770);
-}
-
-// XP2 pending 0x29cbe20
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cbe20: push   rbx
-    0x29cbe21: mov    eax,esi
-    0x29cbe23: mov    rbx,rdi
-    0x29cbe26: mov    esi,0xc5bd3ddf
-    0x29cbe2b: mov    edx,eax
-    0x29cbe2d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cbe32: mov    rax,QWORD PTR [rip+0x114a5ff]        # 3b16438 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, (GameCore::GossipTypes)3317513695>+0x48238>
-    0x29cbe39: add    rax,0x10
-    0x29cbe3d: mov    QWORD PTR [rbx],rax
-    0x29cbe40: pop    rbx
-    0x29cbe41: ret
-    */
-    xp2::unimplemented(0x29cbe20);
-}
-
-// XP2 pending 0x29cbe50
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cbe50: mov    eax,0xffffffff
-    0x29cbe55: ret
-    */
-    xp2::unimplemented(0x29cbe50);
-}
-
-// XP2 pending 0x29cbfa0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RandomEventData, GameCore::GOSSIP_RANDOM_EVENT">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cbfa0: push   rbx
-    0x29cbfa1: mov    rbx,rdi
-    0x29cbfa4: mov    esi,0xc5bd3ddf
-    0x29cbfa9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cbfae: mov    rax,QWORD PTR [rip+0x114a483]        # 3b16438 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RandomEventData, (GameCore::GossipTypes)3317513695>+0x48238>
-    0x29cbfb5: add    rax,0x10
-    0x29cbfb9: mov    QWORD PTR [rbx],rax
-    0x29cbfbc: pop    rbx
-    0x29cbfbd: ret
-    */
-    xp2::unimplemented(0x29cbfa0);
-}
-
 // XP2 pending 0x29bf1b0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const RockConcertData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bf1b0: push   r15
     0x29bf1b2: push   r14
@@ -9210,174 +2996,16 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, Game
     xp2::unimplemented(0x29bf1b0);
 }
 
-// XP2 pending 0x29bf2a0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bf2a0: ret
-    */
-    xp2::unimplemented(0x29bf2a0);
-}
-
-// XP2 pending 0x29bf380
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bf380: push   r14
-    0x29bf382: push   rbx
-    0x29bf383: push   rax
-    0x29bf384: mov    r14,rsi
-    0x29bf387: mov    rbx,rdi
-    0x29bf38a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bf38f: lea    rsi,[rbx+0x18]
-    0x29bf393: mov    rdi,r14
-    0x29bf396: add    rsp,0x8
-    0x29bf39a: pop    rbx
-    0x29bf39b: pop    r14
-    0x29bf39d: jmp    1ed9d60 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::RockConcertData&)@plt>
-    */
-    xp2::unimplemented(0x29bf380);
-}
-
-// XP2 pending 0x29bf3b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bf3b0: push   r14
-    0x29bf3b2: push   rbx
-    0x29bf3b3: push   rax
-    0x29bf3b4: mov    r14,rsi
-    0x29bf3b7: mov    rbx,rdi
-    0x29bf3ba: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bf3bf: lea    rsi,[rbx+0x18]
-    0x29bf3c3: mov    rdi,r14
-    0x29bf3c6: add    rsp,0x8
-    0x29bf3ca: pop    rbx
-    0x29bf3cb: pop    r14
-    0x29bf3cd: jmp    1e49bb0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::RockConcertData const&)@plt>
-    */
-    xp2::unimplemented(0x29bf3b0);
-}
-
-// XP2 pending 0x29c6790
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6790: push   rbp
-    0x29c6791: push   rbx
-    0x29c6792: push   rax
-    0x29c6793: mov    ebp,edi
-    0x29c6795: mov    edi,0x38
-    0x29c679a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c679f: mov    rbx,rax
-    0x29c67a2: mov    rdi,rbx
-    0x29c67a5: mov    esi,ebp
-    0x29c67a7: call   1f8bf90 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, (GameCore::GossipTypes)1690227124>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c67ac: mov    rax,rbx
-    0x29c67af: add    rsp,0x8
-    0x29c67b3: pop    rbx
-    0x29c67b4: pop    rbp
-    0x29c67b5: ret
-    0x29c67b6: mov    rbp,rax
-    0x29c67b9: mov    rdi,rbx
-    0x29c67bc: call   1e79f60 <operator delete(void*)@plt>
-    0x29c67c1: mov    rdi,rbp
-    0x29c67c4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c6790);
-}
-
-// XP2 pending 0x29c6870
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6870: mov    eax,0x64bed1b4
-    0x29c6875: ret
-    */
-    xp2::unimplemented(0x29c6870);
-}
-
-// XP2 pending 0x29c6880
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6880: push   r14
-    0x29c6882: push   rbx
-    0x29c6883: push   rax
-    0x29c6884: mov    edi,0x38
-    0x29c6889: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c688e: mov    rbx,rax
-    0x29c6891: mov    rdi,rbx
-    0x29c6894: call   1e82a80 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, (GameCore::GossipTypes)1690227124>::OccurrenceInstance()@plt>
-    0x29c6899: mov    rax,rbx
-    0x29c689c: add    rsp,0x8
-    0x29c68a0: pop    rbx
-    0x29c68a1: pop    r14
-    0x29c68a3: ret
-    0x29c68a4: mov    r14,rax
-    0x29c68a7: mov    rdi,rbx
-    0x29c68aa: call   1e79f60 <operator delete(void*)@plt>
-    0x29c68af: mov    rdi,r14
-    0x29c68b2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29c6880);
-}
-
-// XP2 pending 0x29cbfc0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cbfc0: push   rbx
-    0x29cbfc1: mov    eax,esi
-    0x29cbfc3: mov    rbx,rdi
-    0x29cbfc6: mov    esi,0x64bed1b4
-    0x29cbfcb: mov    edx,eax
-    0x29cbfcd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cbfd2: mov    rax,QWORD PTR [rip+0x113d3d7]        # 3b093b0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, (GameCore::GossipTypes)1690227124>+0x3b060>
-    0x29cbfd9: add    rax,0x10
-    0x29cbfdd: mov    QWORD PTR [rbx],rax
-    0x29cbfe0: add    rbx,0x18
-    0x29cbfe4: mov    rdi,rbx
-    0x29cbfe7: pop    rbx
-    0x29cbfe8: jmp    1e48990 <GameCore::Game::Gossip::RockConcertData::RockConcertData()@plt>
-    */
-    xp2::unimplemented(0x29cbfc0);
-}
-
-// XP2 pending 0x29cc000
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc000: mov    eax,0xffffffff
-    0x29cc005: ret
-    */
-    xp2::unimplemented(0x29cc000);
-}
-
-// XP2 pending 0x29cc080
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::~OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc080: mov    rax,QWORD PTR [rip+0x113d329]        # 3b093b0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, (GameCore::GossipTypes)1690227124>+0x3b060>
-    0x29cc087: add    rax,0x10
-    0x29cc08b: mov    QWORD PTR [rdi],rax
-    0x29cc08e: add    rdi,0x18
-    0x29cc092: jmp    1f2e180 <GameCore::Game::Gossip::RockConcertData::~RockConcertData()@plt>
-    */
-    xp2::unimplemented(0x29cc080);
-}
-
-// XP2 pending 0x29cc1c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::RockConcertData, GameCore::GOSSIP_ROCK_CONCERT">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc1c0: push   rbx
-    0x29cc1c1: mov    rbx,rdi
-    0x29cc1c4: mov    esi,0x64bed1b4
-    0x29cc1c9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc1ce: mov    rax,QWORD PTR [rip+0x113d1db]        # 3b093b0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::RockConcertData, (GameCore::GossipTypes)1690227124>+0x3b060>
-    0x29cc1d5: add    rax,0x10
-    0x29cc1d9: mov    QWORD PTR [rbx],rax
-    0x29cc1dc: add    rbx,0x18
-    0x29cc1e0: mov    rdi,rbx
-    0x29cc1e3: pop    rbx
-    0x29cc1e4: jmp    1e48990 <GameCore::Game::Gossip::RockConcertData::RockConcertData()@plt>
-    */
-    xp2::unimplemented(0x29cc1c0);
-}
-
 // XP2 pending 0x29bf7a0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29bfe70
+// XP2 pending 0x29c0210
+// XP2 pending 0x29c05b0
+// XP2 pending 0x29c0950
+// XP2 pending 0x29c0cf0
+// XP2 pending 0x29c1090
+// XP2 pending 0x29c1430
+// XP2 pending 0x29c17d0
+bool Describe(const Occurrence&, const SpyData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bf7a0: push   r15
     0x29bf7a2: push   r14
@@ -9476,366 +3104,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29bf90c: mov    rdi,rbx
     0x29bf90f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bf7a0);
-}
-
-// XP2 pending 0x29bf920
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bf920: ret
-    */
-    xp2::unimplemented(0x29bf920);
-}
-
-// XP2 pending 0x29bfa00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bfa00: push   r14
-    0x29bfa02: push   rbx
-    0x29bfa03: push   rax
-    0x29bfa04: mov    r14,rsi
-    0x29bfa07: mov    rbx,rdi
-    0x29bfa0a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bfa0f: lea    rsi,[rbx+0x14]
-    0x29bfa13: mov    rdi,r14
-    0x29bfa16: add    rsp,0x8
-    0x29bfa1a: pop    rbx
-    0x29bfa1b: pop    r14
-    0x29bfa1d: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29bfa00);
-}
-
-// XP2 pending 0x29bfa30
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bfa30: push   r14
-    0x29bfa32: push   rbx
-    0x29bfa33: push   rax
-    0x29bfa34: mov    r14,rsi
-    0x29bfa37: mov    rbx,rdi
-    0x29bfa3a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bfa3f: lea    rsi,[rbx+0x14]
-    0x29bfa43: mov    rdi,r14
-    0x29bfa46: add    rsp,0x8
-    0x29bfa4a: pop    rbx
-    0x29bfa4b: pop    r14
-    0x29bfa4d: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29bfa30);
-}
-
-// XP2 pending 0x29c69c0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c69c0: push   rbp
-    0x29c69c1: push   rbx
-    0x29c69c2: push   rax
-    0x29c69c3: mov    ebp,edi
-    0x29c69c5: mov    edi,0x28
-    0x29c69ca: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c69cf: mov    rbx,rax
-    0x29c69d2: mov    rdi,rbx
-    0x29c69d5: mov    esi,ebp
-    0x29c69d7: call   1f615c0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)2125791539>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c69dc: mov    rax,rbx
-    0x29c69df: add    rsp,0x8
-    0x29c69e3: pop    rbx
-    0x29c69e4: pop    rbp
-    0x29c69e5: ret
-    */
-    xp2::unimplemented(0x29c69c0);
-}
-
-// XP2 pending 0x29c6a90
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6a90: mov    eax,0x7eb50133
-    0x29c6a95: ret
-    */
-    xp2::unimplemented(0x29c6a90);
-}
-
-// XP2 pending 0x29c6aa0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6aa0: push   rbx
-    0x29c6aa1: mov    edi,0x28
-    0x29c6aa6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6aab: mov    rbx,rax
-    0x29c6aae: mov    rdi,rbx
-    0x29c6ab1: call   1ef74f0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)2125791539>::OccurrenceInstance()@plt>
-    0x29c6ab6: mov    rax,rbx
-    0x29c6ab9: pop    rbx
-    0x29c6aba: ret
-    */
-    xp2::unimplemented(0x29c6aa0);
-}
-
-// XP2 pending 0x29cc380
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc380: push   rbx
-    0x29cc381: mov    eax,esi
-    0x29cc383: mov    rbx,rdi
-    0x29cc386: mov    esi,0x7eb50133
-    0x29cc38b: mov    edx,eax
-    0x29cc38d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc392: mov    rax,QWORD PTR [rip+0x1147d5f]        # 3b140f8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)2125791539>+0x45b40>
-    0x29cc399: add    rax,0x10
-    0x29cc39d: mov    QWORD PTR [rbx],rax
-    0x29cc3a0: pop    rbx
-    0x29cc3a1: ret
-    */
-    xp2::unimplemented(0x29cc380);
-}
-
-// XP2 pending 0x29cc3b0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc3b0: mov    eax,0xffffffff
-    0x29cc3b5: ret
-    */
-    xp2::unimplemented(0x29cc3b0);
-}
-
-// XP2 pending 0x29cc4f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_BREACH_DAM">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc4f0: push   rbx
-    0x29cc4f1: mov    rbx,rdi
-    0x29cc4f4: mov    esi,0x7eb50133
-    0x29cc4f9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc4fe: mov    rax,QWORD PTR [rip+0x1147bf3]        # 3b140f8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)2125791539>+0x45b40>
-    0x29cc505: add    rax,0x10
-    0x29cc509: mov    QWORD PTR [rbx],rax
-    0x29cc50c: pop    rbx
-    0x29cc50d: ret
-    */
-    xp2::unimplemented(0x29cc4f0);
-}
-
-// XP2 pending 0x29bfb40
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
-    /* XP2 assembly
-    0x29bfb40: push   r15
-    0x29bfb42: push   r14
-    0x29bfb44: push   r13
-    0x29bfb46: push   r12
-    0x29bfb48: push   rbx
-    0x29bfb49: sub    rsp,0x100
-    0x29bfb50: mov    r15,rcx
-    0x29bfb53: mov    r13,rsi
-    0x29bfb56: mov    r14,rdi
-    0x29bfb59: mov    rdi,rdx
-    0x29bfb5c: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x29bfb61: mov    esi,DWORD PTR [r14+0x18]
-    0x29bfb65: mov    rdi,rax
-    0x29bfb68: call   1f68b90 <GameCore::Player::Cities::Find(unsigned int) const@plt>
-    0x29bfb6d: test   rax,rax
-    0x29bfb70: je     29bfb80
-    0x29bfb72: mov    rcx,QWORD PTR [rax]
-    0x29bfb75: mov    rdi,rax
-    0x29bfb78: call   QWORD PTR [rcx+0x30]
-    0x29bfb7b: mov    r12,rax
-    0x29bfb7e: jmp    29bfb87
-    0x29bfb80: lea    r12,[rip+0x5513d5]        # 2f10f5c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x3ec>
-    0x29bfb87: lea    rsi,[rip+0x58008b]        # 2f3fc19 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x599>
-    0x29bfb8e: lea    rbx,[rsp+0x80]
-    0x29bfb96: mov    rdi,rbx
-    0x29bfb99: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x29bfb9e: mov    rdi,r13
-    0x29bfba1: mov    rsi,rbx
-    0x29bfba4: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x29bfba9: lea    rdi,[rsp+0x80]
-    0x29bfbb1: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bfbb6: mov    rbx,rsp
-    0x29bfbb9: mov    rdi,rbx
-    0x29bfbbc: mov    rsi,r15
-    0x29bfbbf: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x29bfbc4: mov    rdi,r13
-    0x29bfbc7: mov    rsi,rbx
-    0x29bfbca: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x29bfbcf: mov    rdi,rsp
-    0x29bfbd2: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bfbd7: mov    rdi,r13
-    0x29bfbda: mov    rsi,r12
-    0x29bfbdd: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29bfbe2: mov    edi,DWORD PTR [r14+0x14]
-    0x29bfbe6: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29bfbeb: mov    rdi,rax
-    0x29bfbee: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x29bfbf3: mov    rdi,rax
-    0x29bfbf6: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x29bfbfb: mov    rdi,r13
-    0x29bfbfe: mov    rsi,rax
-    0x29bfc01: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x29bfc06: mov    al,0x1
-    0x29bfc08: add    rsp,0x100
-    0x29bfc0f: pop    rbx
-    0x29bfc10: pop    r12
-    0x29bfc12: pop    r13
-    0x29bfc14: pop    r14
-    0x29bfc16: pop    r15
-    0x29bfc18: ret
-    0x29bfc19: mov    rbx,rax
-    0x29bfc1c: mov    rdi,rsp
-    0x29bfc1f: jmp    29bfc2c
-    0x29bfc21: mov    rbx,rax
-    0x29bfc24: lea    rdi,[rsp+0x80]
-    0x29bfc2c: call   1e2f960 <Localization::String::~String()@plt>
-    0x29bfc31: mov    rdi,rbx
-    0x29bfc34: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x29bfb40);
-}
-
-// XP2 pending 0x29bfc40
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::SendGossipToAi(GameCore::Player::Instance & viewer) const {
-    /* XP2 assembly
-    0x29bfc40: push   rbx
-    0x29bfc41: mov    rbx,rdi
-    0x29bfc44: mov    rdi,rsi
-    0x29bfc47: call   1e48680 <GameCore::Player::Instance::GetEspionageAI()@plt>
-    0x29bfc4c: mov    edx,DWORD PTR [rbx+0x14]
-    0x29bfc4f: lea    rsi,[rbx+0x18]
-    0x29bfc53: mov    rdi,rax
-    0x29bfc56: pop    rbx
-    0x29bfc57: jmp    1ecde80 <GameCore::AI::Espionage::NoteCapturedSpy(GameCore::Player::CityID const&, GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x29bfc40);
-}
-
-// XP2 pending 0x29bfd30
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bfd30: push   r14
-    0x29bfd32: push   rbx
-    0x29bfd33: push   rax
-    0x29bfd34: mov    r14,rsi
-    0x29bfd37: mov    rbx,rdi
-    0x29bfd3a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bfd3f: lea    rsi,[rbx+0x14]
-    0x29bfd43: mov    rdi,r14
-    0x29bfd46: add    rsp,0x8
-    0x29bfd4a: pop    rbx
-    0x29bfd4b: pop    r14
-    0x29bfd4d: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29bfd30);
-}
-
-// XP2 pending 0x29bfd60
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bfd60: push   r14
-    0x29bfd62: push   rbx
-    0x29bfd63: push   rax
-    0x29bfd64: mov    r14,rsi
-    0x29bfd67: mov    rbx,rdi
-    0x29bfd6a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bfd6f: lea    rsi,[rbx+0x14]
-    0x29bfd73: mov    rdi,r14
-    0x29bfd76: add    rsp,0x8
-    0x29bfd7a: pop    rbx
-    0x29bfd7b: pop    r14
-    0x29bfd7d: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29bfd60);
-}
-
-// XP2 pending 0x29c6ac0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6ac0: push   rbp
-    0x29c6ac1: push   rbx
-    0x29c6ac2: push   rax
-    0x29c6ac3: mov    ebp,edi
-    0x29c6ac5: mov    edi,0x28
-    0x29c6aca: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6acf: mov    rbx,rax
-    0x29c6ad2: mov    rdi,rbx
-    0x29c6ad5: mov    esi,ebp
-    0x29c6ad7: call   1f58f30 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)331451630>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c6adc: mov    rax,rbx
-    0x29c6adf: add    rsp,0x8
-    0x29c6ae3: pop    rbx
-    0x29c6ae4: pop    rbp
-    0x29c6ae5: ret
-    */
-    xp2::unimplemented(0x29c6ac0);
-}
-
-// XP2 pending 0x29c6b60
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6b60: mov    eax,0x13c18cee
-    0x29c6b65: ret
-    */
-    xp2::unimplemented(0x29c6b60);
-}
-
-// XP2 pending 0x29c6b70
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6b70: push   rbx
-    0x29c6b71: mov    edi,0x28
-    0x29c6b76: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6b7b: mov    rbx,rax
-    0x29c6b7e: mov    rdi,rbx
-    0x29c6b81: call   1e7ad40 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)331451630>::OccurrenceInstance()@plt>
-    0x29c6b86: mov    rax,rbx
-    0x29c6b89: pop    rbx
-    0x29c6b8a: ret
-    */
-    xp2::unimplemented(0x29c6b70);
-}
-
-// XP2 pending 0x29cc510
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc510: push   rbx
-    0x29cc511: mov    eax,esi
-    0x29cc513: mov    rbx,rdi
-    0x29cc516: mov    esi,0x13c18cee
-    0x29cc51b: mov    edx,eax
-    0x29cc51d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc522: mov    rax,QWORD PTR [rip+0x11520b7]        # 3b1e5e0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)331451630>+0x4fee0>
-    0x29cc529: add    rax,0x10
-    0x29cc52d: mov    QWORD PTR [rbx],rax
-    0x29cc530: pop    rbx
-    0x29cc531: ret
-    */
-    xp2::unimplemented(0x29cc510);
-}
-
-// XP2 pending 0x29cc540
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc540: mov    eax,0xffffffff
-    0x29cc545: ret
-    */
-    xp2::unimplemented(0x29cc540);
-}
-
-// XP2 pending 0x29cc5b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_CAPTURED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc5b0: push   rbx
-    0x29cc5b1: mov    rbx,rdi
-    0x29cc5b4: mov    esi,0x13c18cee
-    0x29cc5b9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc5be: mov    rax,QWORD PTR [rip+0x115201b]        # 3b1e5e0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)331451630>+0x4fee0>
-    0x29cc5c5: add    rax,0x10
-    0x29cc5c9: mov    QWORD PTR [rbx],rax
-    0x29cc5cc: pop    rbx
-    0x29cc5cd: ret
-    */
-    xp2::unimplemented(0x29cc5b0);
-}
-
-// XP2 pending 0x29bfe70
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29bfe70: push   r15
     0x29bfe72: push   r14
@@ -9934,147 +3202,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29bffdc: mov    rdi,rbx
     0x29bffdf: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bfe70);
-}
-
-// XP2 pending 0x29bfff0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bfff0: ret
-    */
-    xp2::unimplemented(0x29bfff0);
-}
-
-// XP2 pending 0x29c00d0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c00d0: push   r14
-    0x29c00d2: push   rbx
-    0x29c00d3: push   rax
-    0x29c00d4: mov    r14,rsi
-    0x29c00d7: mov    rbx,rdi
-    0x29c00da: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c00df: lea    rsi,[rbx+0x14]
-    0x29c00e3: mov    rdi,r14
-    0x29c00e6: add    rsp,0x8
-    0x29c00ea: pop    rbx
-    0x29c00eb: pop    r14
-    0x29c00ed: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29c00d0);
-}
-
-// XP2 pending 0x29c0100
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c0100: push   r14
-    0x29c0102: push   rbx
-    0x29c0103: push   rax
-    0x29c0104: mov    r14,rsi
-    0x29c0107: mov    rbx,rdi
-    0x29c010a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c010f: lea    rsi,[rbx+0x14]
-    0x29c0113: mov    rdi,r14
-    0x29c0116: add    rsp,0x8
-    0x29c011a: pop    rbx
-    0x29c011b: pop    r14
-    0x29c011d: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c0100);
-}
-
-// XP2 pending 0x29c6b90
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6b90: push   rbp
-    0x29c6b91: push   rbx
-    0x29c6b92: push   rax
-    0x29c6b93: mov    ebp,edi
-    0x29c6b95: mov    edi,0x28
-    0x29c6b9a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6b9f: mov    rbx,rax
-    0x29c6ba2: mov    rdi,rbx
-    0x29c6ba5: mov    esi,ebp
-    0x29c6ba7: call   1dfe450 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)714329741>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c6bac: mov    rax,rbx
-    0x29c6baf: add    rsp,0x8
-    0x29c6bb3: pop    rbx
-    0x29c6bb4: pop    rbp
-    0x29c6bb5: ret
-    */
-    xp2::unimplemented(0x29c6b90);
-}
-
-// XP2 pending 0x29c6c30
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6c30: mov    eax,0x2a93ce8d
-    0x29c6c35: ret
-    */
-    xp2::unimplemented(0x29c6c30);
-}
-
-// XP2 pending 0x29c6c40
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6c40: push   rbx
-    0x29c6c41: mov    edi,0x28
-    0x29c6c46: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6c4b: mov    rbx,rax
-    0x29c6c4e: mov    rdi,rbx
-    0x29c6c51: call   1ea8190 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)714329741>::OccurrenceInstance()@plt>
-    0x29c6c56: mov    rax,rbx
-    0x29c6c59: pop    rbx
-    0x29c6c5a: ret
-    */
-    xp2::unimplemented(0x29c6c40);
-}
-
-// XP2 pending 0x29cc5d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc5d0: push   rbx
-    0x29cc5d1: mov    eax,esi
-    0x29cc5d3: mov    rbx,rdi
-    0x29cc5d6: mov    esi,0x2a93ce8d
-    0x29cc5db: mov    edx,eax
-    0x29cc5dd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc5e2: mov    rax,QWORD PTR [rip+0x11421e7]        # 3b0e7d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)714329741>+0x40028>
-    0x29cc5e9: add    rax,0x10
-    0x29cc5ed: mov    QWORD PTR [rbx],rax
-    0x29cc5f0: pop    rbx
-    0x29cc5f1: ret
-    */
-    xp2::unimplemented(0x29cc5d0);
-}
-
-// XP2 pending 0x29cc600
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc600: mov    eax,0xffffffff
-    0x29cc605: ret
-    */
-    xp2::unimplemented(0x29cc600);
-}
-
-// XP2 pending 0x29cc670
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_DISRUPT_ROCKETRY">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc670: push   rbx
-    0x29cc671: mov    rbx,rdi
-    0x29cc674: mov    esi,0x2a93ce8d
-    0x29cc679: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc67e: mov    rax,QWORD PTR [rip+0x114214b]        # 3b0e7d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)714329741>+0x40028>
-    0x29cc685: add    rax,0x10
-    0x29cc689: mov    QWORD PTR [rbx],rax
-    0x29cc68c: pop    rbx
-    0x29cc68d: ret
-    */
-    xp2::unimplemented(0x29cc670);
-}
-
-// XP2 pending 0x29c0210
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c0210: push   r15
     0x29c0212: push   r14
@@ -10173,147 +3300,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29c037c: mov    rdi,rbx
     0x29c037f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c0210);
-}
-
-// XP2 pending 0x29c0390
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c0390: ret
-    */
-    xp2::unimplemented(0x29c0390);
-}
-
-// XP2 pending 0x29c0470
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c0470: push   r14
-    0x29c0472: push   rbx
-    0x29c0473: push   rax
-    0x29c0474: mov    r14,rsi
-    0x29c0477: mov    rbx,rdi
-    0x29c047a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c047f: lea    rsi,[rbx+0x14]
-    0x29c0483: mov    rdi,r14
-    0x29c0486: add    rsp,0x8
-    0x29c048a: pop    rbx
-    0x29c048b: pop    r14
-    0x29c048d: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29c0470);
-}
-
-// XP2 pending 0x29c04a0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c04a0: push   r14
-    0x29c04a2: push   rbx
-    0x29c04a3: push   rax
-    0x29c04a4: mov    r14,rsi
-    0x29c04a7: mov    rbx,rdi
-    0x29c04aa: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c04af: lea    rsi,[rbx+0x14]
-    0x29c04b3: mov    rdi,r14
-    0x29c04b6: add    rsp,0x8
-    0x29c04ba: pop    rbx
-    0x29c04bb: pop    r14
-    0x29c04bd: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c04a0);
-}
-
-// XP2 pending 0x29c6c60
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6c60: push   rbp
-    0x29c6c61: push   rbx
-    0x29c6c62: push   rax
-    0x29c6c63: mov    ebp,edi
-    0x29c6c65: mov    edi,0x28
-    0x29c6c6a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6c6f: mov    rbx,rax
-    0x29c6c72: mov    rdi,rbx
-    0x29c6c75: mov    esi,ebp
-    0x29c6c77: call   1f469e0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)1981938698>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c6c7c: mov    rax,rbx
-    0x29c6c7f: add    rsp,0x8
-    0x29c6c83: pop    rbx
-    0x29c6c84: pop    rbp
-    0x29c6c85: ret
-    */
-    xp2::unimplemented(0x29c6c60);
-}
-
-// XP2 pending 0x29c6d00
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6d00: mov    eax,0x7621fc0a
-    0x29c6d05: ret
-    */
-    xp2::unimplemented(0x29c6d00);
-}
-
-// XP2 pending 0x29c6d10
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6d10: push   rbx
-    0x29c6d11: mov    edi,0x28
-    0x29c6d16: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6d1b: mov    rbx,rax
-    0x29c6d1e: mov    rdi,rbx
-    0x29c6d21: call   1f64140 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)1981938698>::OccurrenceInstance()@plt>
-    0x29c6d26: mov    rax,rbx
-    0x29c6d29: pop    rbx
-    0x29c6d2a: ret
-    */
-    xp2::unimplemented(0x29c6d10);
-}
-
-// XP2 pending 0x29cc690
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc690: push   rbx
-    0x29cc691: mov    eax,esi
-    0x29cc693: mov    rbx,rdi
-    0x29cc696: mov    esi,0x7621fc0a
-    0x29cc69b: mov    edx,eax
-    0x29cc69d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc6a2: mov    rax,QWORD PTR [rip+0x1145967]        # 3b12010 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)1981938698>+0x437c8>
-    0x29cc6a9: add    rax,0x10
-    0x29cc6ad: mov    QWORD PTR [rbx],rax
-    0x29cc6b0: pop    rbx
-    0x29cc6b1: ret
-    */
-    xp2::unimplemented(0x29cc690);
-}
-
-// XP2 pending 0x29cc6c0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc6c0: mov    eax,0xffffffff
-    0x29cc6c5: ret
-    */
-    xp2::unimplemented(0x29cc6c0);
-}
-
-// XP2 pending 0x29cc730
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_FOMENT_UNREST">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc730: push   rbx
-    0x29cc731: mov    rbx,rdi
-    0x29cc734: mov    esi,0x7621fc0a
-    0x29cc739: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc73e: mov    rax,QWORD PTR [rip+0x11458cb]        # 3b12010 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)1981938698>+0x437c8>
-    0x29cc745: add    rax,0x10
-    0x29cc749: mov    QWORD PTR [rbx],rax
-    0x29cc74c: pop    rbx
-    0x29cc74d: ret
-    */
-    xp2::unimplemented(0x29cc730);
-}
-
-// XP2 pending 0x29c05b0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c05b0: push   r15
     0x29c05b2: push   r14
@@ -10412,147 +3398,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29c071c: mov    rdi,rbx
     0x29c071f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c05b0);
-}
-
-// XP2 pending 0x29c0730
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c0730: ret
-    */
-    xp2::unimplemented(0x29c0730);
-}
-
-// XP2 pending 0x29c0810
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c0810: push   r14
-    0x29c0812: push   rbx
-    0x29c0813: push   rax
-    0x29c0814: mov    r14,rsi
-    0x29c0817: mov    rbx,rdi
-    0x29c081a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c081f: lea    rsi,[rbx+0x14]
-    0x29c0823: mov    rdi,r14
-    0x29c0826: add    rsp,0x8
-    0x29c082a: pop    rbx
-    0x29c082b: pop    r14
-    0x29c082d: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29c0810);
-}
-
-// XP2 pending 0x29c0840
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c0840: push   r14
-    0x29c0842: push   rbx
-    0x29c0843: push   rax
-    0x29c0844: mov    r14,rsi
-    0x29c0847: mov    rbx,rdi
-    0x29c084a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c084f: lea    rsi,[rbx+0x14]
-    0x29c0853: mov    rdi,r14
-    0x29c0856: add    rsp,0x8
-    0x29c085a: pop    rbx
-    0x29c085b: pop    r14
-    0x29c085d: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c0840);
-}
-
-// XP2 pending 0x29c6d30
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6d30: push   rbp
-    0x29c6d31: push   rbx
-    0x29c6d32: push   rax
-    0x29c6d33: mov    ebp,edi
-    0x29c6d35: mov    edi,0x28
-    0x29c6d3a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6d3f: mov    rbx,rax
-    0x29c6d42: mov    rdi,rbx
-    0x29c6d45: mov    esi,ebp
-    0x29c6d47: call   1f2f130 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4118109735>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c6d4c: mov    rax,rbx
-    0x29c6d4f: add    rsp,0x8
-    0x29c6d53: pop    rbx
-    0x29c6d54: pop    rbp
-    0x29c6d55: ret
-    */
-    xp2::unimplemented(0x29c6d30);
-}
-
-// XP2 pending 0x29c6dd0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6dd0: mov    eax,0xf5755e27
-    0x29c6dd5: ret
-    */
-    xp2::unimplemented(0x29c6dd0);
-}
-
-// XP2 pending 0x29c6de0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6de0: push   rbx
-    0x29c6de1: mov    edi,0x28
-    0x29c6de6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6deb: mov    rbx,rax
-    0x29c6dee: mov    rdi,rbx
-    0x29c6df1: call   1f876b0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4118109735>::OccurrenceInstance()@plt>
-    0x29c6df6: mov    rax,rbx
-    0x29c6df9: pop    rbx
-    0x29c6dfa: ret
-    */
-    xp2::unimplemented(0x29c6de0);
-}
-
-// XP2 pending 0x29cc750
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc750: push   rbx
-    0x29cc751: mov    eax,esi
-    0x29cc753: mov    rbx,rdi
-    0x29cc756: mov    esi,0xf5755e27
-    0x29cc75b: mov    edx,eax
-    0x29cc75d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc762: mov    rax,QWORD PTR [rip+0x113a41f]        # 3b06b88 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4118109735>+0x382a0>
-    0x29cc769: add    rax,0x10
-    0x29cc76d: mov    QWORD PTR [rbx],rax
-    0x29cc770: pop    rbx
-    0x29cc771: ret
-    */
-    xp2::unimplemented(0x29cc750);
-}
-
-// XP2 pending 0x29cc780
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc780: mov    eax,0xffffffff
-    0x29cc785: ret
-    */
-    xp2::unimplemented(0x29cc780);
-}
-
-// XP2 pending 0x29cc7f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_GREAT_WORK_HEIST">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc7f0: push   rbx
-    0x29cc7f1: mov    rbx,rdi
-    0x29cc7f4: mov    esi,0xf5755e27
-    0x29cc7f9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc7fe: mov    rax,QWORD PTR [rip+0x113a383]        # 3b06b88 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4118109735>+0x382a0>
-    0x29cc805: add    rax,0x10
-    0x29cc809: mov    QWORD PTR [rbx],rax
-    0x29cc80c: pop    rbx
-    0x29cc80d: ret
-    */
-    xp2::unimplemented(0x29cc7f0);
-}
-
-// XP2 pending 0x29c0950
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c0950: push   r15
     0x29c0952: push   r14
@@ -10651,147 +3496,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29c0abc: mov    rdi,rbx
     0x29c0abf: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c0950);
-}
-
-// XP2 pending 0x29c0ad0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c0ad0: ret
-    */
-    xp2::unimplemented(0x29c0ad0);
-}
-
-// XP2 pending 0x29c0bb0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c0bb0: push   r14
-    0x29c0bb2: push   rbx
-    0x29c0bb3: push   rax
-    0x29c0bb4: mov    r14,rsi
-    0x29c0bb7: mov    rbx,rdi
-    0x29c0bba: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c0bbf: lea    rsi,[rbx+0x14]
-    0x29c0bc3: mov    rdi,r14
-    0x29c0bc6: add    rsp,0x8
-    0x29c0bca: pop    rbx
-    0x29c0bcb: pop    r14
-    0x29c0bcd: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29c0bb0);
-}
-
-// XP2 pending 0x29c0be0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c0be0: push   r14
-    0x29c0be2: push   rbx
-    0x29c0be3: push   rax
-    0x29c0be4: mov    r14,rsi
-    0x29c0be7: mov    rbx,rdi
-    0x29c0bea: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c0bef: lea    rsi,[rbx+0x14]
-    0x29c0bf3: mov    rdi,r14
-    0x29c0bf6: add    rsp,0x8
-    0x29c0bfa: pop    rbx
-    0x29c0bfb: pop    r14
-    0x29c0bfd: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c0be0);
-}
-
-// XP2 pending 0x29c6e00
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6e00: push   rbp
-    0x29c6e01: push   rbx
-    0x29c6e02: push   rax
-    0x29c6e03: mov    ebp,edi
-    0x29c6e05: mov    edi,0x28
-    0x29c6e0a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6e0f: mov    rbx,rax
-    0x29c6e12: mov    rdi,rbx
-    0x29c6e15: mov    esi,ebp
-    0x29c6e17: call   1f10360 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4177905494>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c6e1c: mov    rax,rbx
-    0x29c6e1f: add    rsp,0x8
-    0x29c6e23: pop    rbx
-    0x29c6e24: pop    rbp
-    0x29c6e25: ret
-    */
-    xp2::unimplemented(0x29c6e00);
-}
-
-// XP2 pending 0x29c6ea0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6ea0: mov    eax,0xf905c756
-    0x29c6ea5: ret
-    */
-    xp2::unimplemented(0x29c6ea0);
-}
-
-// XP2 pending 0x29c6eb0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6eb0: push   rbx
-    0x29c6eb1: mov    edi,0x28
-    0x29c6eb6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6ebb: mov    rbx,rax
-    0x29c6ebe: mov    rdi,rbx
-    0x29c6ec1: call   1e5b950 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4177905494>::OccurrenceInstance()@plt>
-    0x29c6ec6: mov    rax,rbx
-    0x29c6ec9: pop    rbx
-    0x29c6eca: ret
-    */
-    xp2::unimplemented(0x29c6eb0);
-}
-
-// XP2 pending 0x29cc810
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc810: push   rbx
-    0x29cc811: mov    eax,esi
-    0x29cc813: mov    rbx,rdi
-    0x29cc816: mov    esi,0xf905c756
-    0x29cc81b: mov    edx,eax
-    0x29cc81d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc822: mov    rax,QWORD PTR [rip+0x113a177]        # 3b069a0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4177905494>+0x38018>
-    0x29cc829: add    rax,0x10
-    0x29cc82d: mov    QWORD PTR [rbx],rax
-    0x29cc830: pop    rbx
-    0x29cc831: ret
-    */
-    xp2::unimplemented(0x29cc810);
-}
-
-// XP2 pending 0x29cc840
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc840: mov    eax,0xffffffff
-    0x29cc845: ret
-    */
-    xp2::unimplemented(0x29cc840);
-}
-
-// XP2 pending 0x29cc8b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_NEUTRALIZE_GOVERNOR">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc8b0: push   rbx
-    0x29cc8b1: mov    rbx,rdi
-    0x29cc8b4: mov    esi,0xf905c756
-    0x29cc8b9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc8be: mov    rax,QWORD PTR [rip+0x113a0db]        # 3b069a0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)4177905494>+0x38018>
-    0x29cc8c5: add    rax,0x10
-    0x29cc8c9: mov    QWORD PTR [rbx],rax
-    0x29cc8cc: pop    rbx
-    0x29cc8cd: ret
-    */
-    xp2::unimplemented(0x29cc8b0);
-}
-
-// XP2 pending 0x29c0cf0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c0cf0: push   r15
     0x29c0cf2: push   r14
@@ -10890,147 +3594,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29c0e5c: mov    rdi,rbx
     0x29c0e5f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c0cf0);
-}
-
-// XP2 pending 0x29c0e70
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c0e70: ret
-    */
-    xp2::unimplemented(0x29c0e70);
-}
-
-// XP2 pending 0x29c0f50
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c0f50: push   r14
-    0x29c0f52: push   rbx
-    0x29c0f53: push   rax
-    0x29c0f54: mov    r14,rsi
-    0x29c0f57: mov    rbx,rdi
-    0x29c0f5a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c0f5f: lea    rsi,[rbx+0x14]
-    0x29c0f63: mov    rdi,r14
-    0x29c0f66: add    rsp,0x8
-    0x29c0f6a: pop    rbx
-    0x29c0f6b: pop    r14
-    0x29c0f6d: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29c0f50);
-}
-
-// XP2 pending 0x29c0f80
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c0f80: push   r14
-    0x29c0f82: push   rbx
-    0x29c0f83: push   rax
-    0x29c0f84: mov    r14,rsi
-    0x29c0f87: mov    rbx,rdi
-    0x29c0f8a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c0f8f: lea    rsi,[rbx+0x14]
-    0x29c0f93: mov    rdi,r14
-    0x29c0f96: add    rsp,0x8
-    0x29c0f9a: pop    rbx
-    0x29c0f9b: pop    r14
-    0x29c0f9d: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c0f80);
-}
-
-// XP2 pending 0x29c6ed0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6ed0: push   rbp
-    0x29c6ed1: push   rbx
-    0x29c6ed2: push   rax
-    0x29c6ed3: mov    ebp,edi
-    0x29c6ed5: mov    edi,0x28
-    0x29c6eda: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6edf: mov    rbx,rax
-    0x29c6ee2: mov    rdi,rbx
-    0x29c6ee5: mov    esi,ebp
-    0x29c6ee7: call   1e40040 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)3896805381>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c6eec: mov    rax,rbx
-    0x29c6eef: add    rsp,0x8
-    0x29c6ef3: pop    rbx
-    0x29c6ef4: pop    rbp
-    0x29c6ef5: ret
-    */
-    xp2::unimplemented(0x29c6ed0);
-}
-
-// XP2 pending 0x29c6f70
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c6f70: mov    eax,0xe8448805
-    0x29c6f75: ret
-    */
-    xp2::unimplemented(0x29c6f70);
-}
-
-// XP2 pending 0x29c6f80
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::CreateBase() {
-    /* XP2 assembly
-    0x29c6f80: push   rbx
-    0x29c6f81: mov    edi,0x28
-    0x29c6f86: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6f8b: mov    rbx,rax
-    0x29c6f8e: mov    rdi,rbx
-    0x29c6f91: call   1e837f0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)3896805381>::OccurrenceInstance()@plt>
-    0x29c6f96: mov    rax,rbx
-    0x29c6f99: pop    rbx
-    0x29c6f9a: ret
-    */
-    xp2::unimplemented(0x29c6f80);
-}
-
-// XP2 pending 0x29cc8d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc8d0: push   rbx
-    0x29cc8d1: mov    eax,esi
-    0x29cc8d3: mov    rbx,rdi
-    0x29cc8d6: mov    esi,0xe8448805
-    0x29cc8db: mov    edx,eax
-    0x29cc8dd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc8e2: mov    rax,QWORD PTR [rip+0x11475f7]        # 3b13ee0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)3896805381>+0x454b8>
-    0x29cc8e9: add    rax,0x10
-    0x29cc8ed: mov    QWORD PTR [rbx],rax
-    0x29cc8f0: pop    rbx
-    0x29cc8f1: ret
-    */
-    xp2::unimplemented(0x29cc8d0);
-}
-
-// XP2 pending 0x29cc900
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc900: mov    eax,0xffffffff
-    0x29cc905: ret
-    */
-    xp2::unimplemented(0x29cc900);
-}
-
-// XP2 pending 0x29cc970
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_RECRUIT_PARTISANS">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cc970: push   rbx
-    0x29cc971: mov    rbx,rdi
-    0x29cc974: mov    esi,0xe8448805
-    0x29cc979: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cc97e: mov    rax,QWORD PTR [rip+0x114755b]        # 3b13ee0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)3896805381>+0x454b8>
-    0x29cc985: add    rax,0x10
-    0x29cc989: mov    QWORD PTR [rbx],rax
-    0x29cc98c: pop    rbx
-    0x29cc98d: ret
-    */
-    xp2::unimplemented(0x29cc970);
-}
-
-// XP2 pending 0x29c1090
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c1090: push   r15
     0x29c1092: push   r14
@@ -11129,147 +3692,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29c11fc: mov    rdi,rbx
     0x29c11ff: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c1090);
-}
-
-// XP2 pending 0x29c1210
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c1210: ret
-    */
-    xp2::unimplemented(0x29c1210);
-}
-
-// XP2 pending 0x29c12f0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c12f0: push   r14
-    0x29c12f2: push   rbx
-    0x29c12f3: push   rax
-    0x29c12f4: mov    r14,rsi
-    0x29c12f7: mov    rbx,rdi
-    0x29c12fa: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c12ff: lea    rsi,[rbx+0x14]
-    0x29c1303: mov    rdi,r14
-    0x29c1306: add    rsp,0x8
-    0x29c130a: pop    rbx
-    0x29c130b: pop    r14
-    0x29c130d: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29c12f0);
-}
-
-// XP2 pending 0x29c1320
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c1320: push   r14
-    0x29c1322: push   rbx
-    0x29c1323: push   rax
-    0x29c1324: mov    r14,rsi
-    0x29c1327: mov    rbx,rdi
-    0x29c132a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c132f: lea    rsi,[rbx+0x14]
-    0x29c1333: mov    rdi,r14
-    0x29c1336: add    rsp,0x8
-    0x29c133a: pop    rbx
-    0x29c133b: pop    r14
-    0x29c133d: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c1320);
-}
-
-// XP2 pending 0x29c6fa0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c6fa0: push   rbp
-    0x29c6fa1: push   rbx
-    0x29c6fa2: push   rax
-    0x29c6fa3: mov    ebp,edi
-    0x29c6fa5: mov    edi,0x28
-    0x29c6faa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c6faf: mov    rbx,rax
-    0x29c6fb2: mov    rdi,rbx
-    0x29c6fb5: mov    esi,ebp
-    0x29c6fb7: call   1f868a0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)810463566>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c6fbc: mov    rax,rbx
-    0x29c6fbf: add    rsp,0x8
-    0x29c6fc3: pop    rbx
-    0x29c6fc4: pop    rbp
-    0x29c6fc5: ret
-    */
-    xp2::unimplemented(0x29c6fa0);
-}
-
-// XP2 pending 0x29c7040
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7040: mov    eax,0x304eb14e
-    0x29c7045: ret
-    */
-    xp2::unimplemented(0x29c7040);
-}
-
-// XP2 pending 0x29c7050
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7050: push   rbx
-    0x29c7051: mov    edi,0x28
-    0x29c7056: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c705b: mov    rbx,rax
-    0x29c705e: mov    rdi,rbx
-    0x29c7061: call   1e048b0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)810463566>::OccurrenceInstance()@plt>
-    0x29c7066: mov    rax,rbx
-    0x29c7069: pop    rbx
-    0x29c706a: ret
-    */
-    xp2::unimplemented(0x29c7050);
-}
-
-// XP2 pending 0x29cc990
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cc990: push   rbx
-    0x29cc991: mov    eax,esi
-    0x29cc993: mov    rbx,rdi
-    0x29cc996: mov    esi,0x304eb14e
-    0x29cc99b: mov    edx,eax
-    0x29cc99d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cc9a2: mov    rax,QWORD PTR [rip+0x114a1ef]        # 3b16b98 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)810463566>+0x480d0>
-    0x29cc9a9: add    rax,0x10
-    0x29cc9ad: mov    QWORD PTR [rbx],rax
-    0x29cc9b0: pop    rbx
-    0x29cc9b1: ret
-    */
-    xp2::unimplemented(0x29cc990);
-}
-
-// XP2 pending 0x29cc9c0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cc9c0: mov    eax,0xffffffff
-    0x29cc9c5: ret
-    */
-    xp2::unimplemented(0x29cc9c0);
-}
-
-// XP2 pending 0x29cca30
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SABOTAGE_PRODUCTION">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cca30: push   rbx
-    0x29cca31: mov    rbx,rdi
-    0x29cca34: mov    esi,0x304eb14e
-    0x29cca39: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cca3e: mov    rax,QWORD PTR [rip+0x114a153]        # 3b16b98 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)810463566>+0x480d0>
-    0x29cca45: add    rax,0x10
-    0x29cca49: mov    QWORD PTR [rbx],rax
-    0x29cca4c: pop    rbx
-    0x29cca4d: ret
-    */
-    xp2::unimplemented(0x29cca30);
-}
-
-// XP2 pending 0x29c1430
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c1430: push   r15
     0x29c1432: push   r14
@@ -11368,147 +3790,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29c159c: mov    rdi,rbx
     0x29c159f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c1430);
-}
-
-// XP2 pending 0x29c15b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c15b0: ret
-    */
-    xp2::unimplemented(0x29c15b0);
-}
-
-// XP2 pending 0x29c1690
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c1690: push   r14
-    0x29c1692: push   rbx
-    0x29c1693: push   rax
-    0x29c1694: mov    r14,rsi
-    0x29c1697: mov    rbx,rdi
-    0x29c169a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c169f: lea    rsi,[rbx+0x14]
-    0x29c16a3: mov    rdi,r14
-    0x29c16a6: add    rsp,0x8
-    0x29c16aa: pop    rbx
-    0x29c16ab: pop    r14
-    0x29c16ad: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
-    */
-    xp2::unimplemented(0x29c1690);
-}
-
-// XP2 pending 0x29c16c0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c16c0: push   r14
-    0x29c16c2: push   rbx
-    0x29c16c3: push   rax
-    0x29c16c4: mov    r14,rsi
-    0x29c16c7: mov    rbx,rdi
-    0x29c16ca: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c16cf: lea    rsi,[rbx+0x14]
-    0x29c16d3: mov    rdi,r14
-    0x29c16d6: add    rsp,0x8
-    0x29c16da: pop    rbx
-    0x29c16db: pop    r14
-    0x29c16dd: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c16c0);
-}
-
-// XP2 pending 0x29c7070
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7070: push   rbp
-    0x29c7071: push   rbx
-    0x29c7072: push   rax
-    0x29c7073: mov    ebp,edi
-    0x29c7075: mov    edi,0x28
-    0x29c707a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c707f: mov    rbx,rax
-    0x29c7082: mov    rdi,rbx
-    0x29c7085: mov    esi,ebp
-    0x29c7087: call   1f65b80 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)30913075>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c708c: mov    rax,rbx
-    0x29c708f: add    rsp,0x8
-    0x29c7093: pop    rbx
-    0x29c7094: pop    rbp
-    0x29c7095: ret
-    */
-    xp2::unimplemented(0x29c7070);
-}
-
-// XP2 pending 0x29c7110
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7110: mov    eax,0x1d7b233
-    0x29c7115: ret
-    */
-    xp2::unimplemented(0x29c7110);
-}
-
-// XP2 pending 0x29c7120
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7120: push   rbx
-    0x29c7121: mov    edi,0x28
-    0x29c7126: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c712b: mov    rbx,rax
-    0x29c712e: mov    rdi,rbx
-    0x29c7131: call   1ec9fb0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)30913075>::OccurrenceInstance()@plt>
-    0x29c7136: mov    rax,rbx
-    0x29c7139: pop    rbx
-    0x29c713a: ret
-    */
-    xp2::unimplemented(0x29c7120);
-}
-
-// XP2 pending 0x29cca50
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cca50: push   rbx
-    0x29cca51: mov    eax,esi
-    0x29cca53: mov    rbx,rdi
-    0x29cca56: mov    esi,0x1d7b233
-    0x29cca5b: mov    edx,eax
-    0x29cca5d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cca62: mov    rax,QWORD PTR [rip+0x114d8e7]        # 3b1a350 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)30913075>+0x4b7e8>
-    0x29cca69: add    rax,0x10
-    0x29cca6d: mov    QWORD PTR [rbx],rax
-    0x29cca70: pop    rbx
-    0x29cca71: ret
-    */
-    xp2::unimplemented(0x29cca50);
-}
-
-// XP2 pending 0x29cca80
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cca80: mov    eax,0xffffffff
-    0x29cca85: ret
-    */
-    xp2::unimplemented(0x29cca80);
-}
-
-// XP2 pending 0x29ccaf0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_SIPHON_FUNDS">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ccaf0: push   rbx
-    0x29ccaf1: mov    rbx,rdi
-    0x29ccaf4: mov    esi,0x1d7b233
-    0x29ccaf9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ccafe: mov    rax,QWORD PTR [rip+0x114d84b]        # 3b1a350 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)30913075>+0x4b7e8>
-    0x29ccb05: add    rax,0x10
-    0x29ccb09: mov    QWORD PTR [rbx],rax
-    0x29ccb0c: pop    rbx
-    0x29ccb0d: ret
-    */
-    xp2::unimplemented(0x29ccaf0);
-}
-
-// XP2 pending 0x29c17d0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29c17d0: push   r15
     0x29c17d2: push   r14
@@ -11607,147 +3888,102 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GO
     0x29c193c: mov    rdi,rbx
     0x29c193f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c17d0);
+    xp2::unimplemented(0x29bf7a0);
 }
 
-// XP2 pending 0x29c1950
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::SendGossipToAi(GameCore::Player::Instance & p) const {
+// XP2 pending 0x29bfb40
+bool DescribeSpyCaptured(const Occurrence&, const SpyData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
-    0x29c1950: ret
+    0x29bfb40: push   r15
+    0x29bfb42: push   r14
+    0x29bfb44: push   r13
+    0x29bfb46: push   r12
+    0x29bfb48: push   rbx
+    0x29bfb49: sub    rsp,0x100
+    0x29bfb50: mov    r15,rcx
+    0x29bfb53: mov    r13,rsi
+    0x29bfb56: mov    r14,rdi
+    0x29bfb59: mov    rdi,rdx
+    0x29bfb5c: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
+    0x29bfb61: mov    esi,DWORD PTR [r14+0x18]
+    0x29bfb65: mov    rdi,rax
+    0x29bfb68: call   1f68b90 <GameCore::Player::Cities::Find(unsigned int) const@plt>
+    0x29bfb6d: test   rax,rax
+    0x29bfb70: je     29bfb80
+    0x29bfb72: mov    rcx,QWORD PTR [rax]
+    0x29bfb75: mov    rdi,rax
+    0x29bfb78: call   QWORD PTR [rcx+0x30]
+    0x29bfb7b: mov    r12,rax
+    0x29bfb7e: jmp    29bfb87
+    0x29bfb80: lea    r12,[rip+0x5513d5]        # 2f10f5c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x3ec>
+    0x29bfb87: lea    rsi,[rip+0x58008b]        # 2f3fc19 <typeinfo name for GameCore::Game::Gossip::Occurrence+0x599>
+    0x29bfb8e: lea    rbx,[rsp+0x80]
+    0x29bfb96: mov    rdi,rbx
+    0x29bfb99: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x29bfb9e: mov    rdi,r13
+    0x29bfba1: mov    rsi,rbx
+    0x29bfba4: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x29bfba9: lea    rdi,[rsp+0x80]
+    0x29bfbb1: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bfbb6: mov    rbx,rsp
+    0x29bfbb9: mov    rdi,rbx
+    0x29bfbbc: mov    rsi,r15
+    0x29bfbbf: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
+    0x29bfbc4: mov    rdi,r13
+    0x29bfbc7: mov    rsi,rbx
+    0x29bfbca: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
+    0x29bfbcf: mov    rdi,rsp
+    0x29bfbd2: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bfbd7: mov    rdi,r13
+    0x29bfbda: mov    rsi,r12
+    0x29bfbdd: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29bfbe2: mov    edi,DWORD PTR [r14+0x14]
+    0x29bfbe6: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x29bfbeb: mov    rdi,rax
+    0x29bfbee: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
+    0x29bfbf3: mov    rdi,rax
+    0x29bfbf6: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
+    0x29bfbfb: mov    rdi,r13
+    0x29bfbfe: mov    rsi,rax
+    0x29bfc01: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x29bfc06: mov    al,0x1
+    0x29bfc08: add    rsp,0x100
+    0x29bfc0f: pop    rbx
+    0x29bfc10: pop    r12
+    0x29bfc12: pop    r13
+    0x29bfc14: pop    r14
+    0x29bfc16: pop    r15
+    0x29bfc18: ret
+    0x29bfc19: mov    rbx,rax
+    0x29bfc1c: mov    rdi,rsp
+    0x29bfc1f: jmp    29bfc2c
+    0x29bfc21: mov    rbx,rax
+    0x29bfc24: lea    rdi,[rsp+0x80]
+    0x29bfc2c: call   1e2f960 <Localization::String::~String()@plt>
+    0x29bfc31: mov    rdi,rbx
+    0x29bfc34: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29c1950);
+    xp2::unimplemented(0x29bfb40);
 }
 
-// XP2 pending 0x29c1a30
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::Read(Serialization::IStream & kLoadFrom) {
+// XP2 pending 0x29bfc40
+void SendGossipToAi(const OccurrenceInstance<SpyData, GossipTypes::GOSSIP_SPY_CAPTURED>&, Player::Instance&) {
     /* XP2 assembly
-    0x29c1a30: push   r14
-    0x29c1a32: push   rbx
-    0x29c1a33: push   rax
-    0x29c1a34: mov    r14,rsi
-    0x29c1a37: mov    rbx,rdi
-    0x29c1a3a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c1a3f: lea    rsi,[rbx+0x14]
-    0x29c1a43: mov    rdi,r14
-    0x29c1a46: add    rsp,0x8
-    0x29c1a4a: pop    rbx
-    0x29c1a4b: pop    r14
-    0x29c1a4d: jmp    1e2ebe0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::SpyData&)@plt>
+    0x29bfc40: push   rbx
+    0x29bfc41: mov    rbx,rdi
+    0x29bfc44: mov    rdi,rsi
+    0x29bfc47: call   1e48680 <GameCore::Player::Instance::GetEspionageAI()@plt>
+    0x29bfc4c: mov    edx,DWORD PTR [rbx+0x14]
+    0x29bfc4f: lea    rsi,[rbx+0x18]
+    0x29bfc53: mov    rdi,rax
+    0x29bfc56: pop    rbx
+    0x29bfc57: jmp    1ecde80 <GameCore::AI::Espionage::NoteCapturedSpy(GameCore::Player::CityID const&, GameCore::PlayerTypes)@plt>
     */
-    xp2::unimplemented(0x29c1a30);
-}
-
-// XP2 pending 0x29c1a60
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c1a60: push   r14
-    0x29c1a62: push   rbx
-    0x29c1a63: push   rax
-    0x29c1a64: mov    r14,rsi
-    0x29c1a67: mov    rbx,rdi
-    0x29c1a6a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c1a6f: lea    rsi,[rbx+0x14]
-    0x29c1a73: mov    rdi,r14
-    0x29c1a76: add    rsp,0x8
-    0x29c1a7a: pop    rbx
-    0x29c1a7b: pop    r14
-    0x29c1a7d: jmp    1f135e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::SpyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c1a60);
-}
-
-// XP2 pending 0x29c7140
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7140: push   rbp
-    0x29c7141: push   rbx
-    0x29c7142: push   rax
-    0x29c7143: mov    ebp,edi
-    0x29c7145: mov    edi,0x28
-    0x29c714a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c714f: mov    rbx,rax
-    0x29c7152: mov    rdi,rbx
-    0x29c7155: mov    esi,ebp
-    0x29c7157: call   1f2dad0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)837680396>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c715c: mov    rax,rbx
-    0x29c715f: add    rsp,0x8
-    0x29c7163: pop    rbx
-    0x29c7164: pop    rbp
-    0x29c7165: ret
-    */
-    xp2::unimplemented(0x29c7140);
-}
-
-// XP2 pending 0x29c71e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c71e0: mov    eax,0x31edfd0c
-    0x29c71e5: ret
-    */
-    xp2::unimplemented(0x29c71e0);
-}
-
-// XP2 pending 0x29c71f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::CreateBase() {
-    /* XP2 assembly
-    0x29c71f0: push   rbx
-    0x29c71f1: mov    edi,0x28
-    0x29c71f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c71fb: mov    rbx,rax
-    0x29c71fe: mov    rdi,rbx
-    0x29c7201: call   1e70110 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)837680396>::OccurrenceInstance()@plt>
-    0x29c7206: mov    rax,rbx
-    0x29c7209: pop    rbx
-    0x29c720a: ret
-    */
-    xp2::unimplemented(0x29c71f0);
-}
-
-// XP2 pending 0x29ccb10
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ccb10: push   rbx
-    0x29ccb11: mov    eax,esi
-    0x29ccb13: mov    rbx,rdi
-    0x29ccb16: mov    esi,0x31edfd0c
-    0x29ccb1b: mov    edx,eax
-    0x29ccb1d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ccb22: mov    rax,QWORD PTR [rip+0x11397ef]        # 3b06318 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)837680396>+0x37710>
-    0x29ccb29: add    rax,0x10
-    0x29ccb2d: mov    QWORD PTR [rbx],rax
-    0x29ccb30: pop    rbx
-    0x29ccb31: ret
-    */
-    xp2::unimplemented(0x29ccb10);
-}
-
-// XP2 pending 0x29ccb40
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ccb40: mov    eax,0xffffffff
-    0x29ccb45: ret
-    */
-    xp2::unimplemented(0x29ccb40);
-}
-
-// XP2 pending 0x29ccbb0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::SpyData, GameCore::GOSSIP_SPY_STEAL_TECH_BOOST">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ccbb0: push   rbx
-    0x29ccbb1: mov    rbx,rdi
-    0x29ccbb4: mov    esi,0x31edfd0c
-    0x29ccbb9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ccbbe: mov    rax,QWORD PTR [rip+0x1139753]        # 3b06318 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::SpyData, (GameCore::GossipTypes)837680396>+0x37710>
-    0x29ccbc5: add    rax,0x10
-    0x29ccbc9: mov    QWORD PTR [rbx],rax
-    0x29ccbcc: pop    rbx
-    0x29ccbcd: ret
-    */
-    xp2::unimplemented(0x29ccbb0);
+    xp2::unimplemented(0x29bfc40);
 }
 
 // XP2 pending 0x29c28b0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const StrategyData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29c28b0: push   r15
     0x29c28b2: push   r14
@@ -11841,144 +4077,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCor
     xp2::unimplemented(0x29c28b0);
 }
 
-// XP2 pending 0x29c2a00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c2a00: ret
-    */
-    xp2::unimplemented(0x29c2a00);
-}
-
-// XP2 pending 0x29c2ae0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c2ae0: push   r14
-    0x29c2ae2: push   rbx
-    0x29c2ae3: push   rax
-    0x29c2ae4: mov    r14,rsi
-    0x29c2ae7: mov    rbx,rdi
-    0x29c2aea: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c2aef: lea    rsi,[rbx+0x14]
-    0x29c2af3: mov    rdi,r14
-    0x29c2af6: add    rsp,0x8
-    0x29c2afa: pop    rbx
-    0x29c2afb: pop    r14
-    0x29c2afd: jmp    1f72e30 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::StrategyData&)@plt>
-    */
-    xp2::unimplemented(0x29c2ae0);
-}
-
-// XP2 pending 0x29c2b10
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c2b10: push   r14
-    0x29c2b12: push   rbx
-    0x29c2b13: push   rax
-    0x29c2b14: mov    r14,rsi
-    0x29c2b17: mov    rbx,rdi
-    0x29c2b1a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c2b1f: lea    rsi,[rbx+0x14]
-    0x29c2b23: mov    rdi,r14
-    0x29c2b26: add    rsp,0x8
-    0x29c2b2a: pop    rbx
-    0x29c2b2b: pop    r14
-    0x29c2b2d: jmp    1e145f0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::StrategyData const&)@plt>
-    */
-    xp2::unimplemented(0x29c2b10);
-}
-
-// XP2 pending 0x29c7630
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7630: push   rbp
-    0x29c7631: push   rbx
-    0x29c7632: push   rax
-    0x29c7633: mov    ebp,edi
-    0x29c7635: mov    edi,0x20
-    0x29c763a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c763f: mov    rbx,rax
-    0x29c7642: mov    rdi,rbx
-    0x29c7645: mov    esi,ebp
-    0x29c7647: call   1e06b90 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, (GameCore::GossipTypes)977617119>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c764c: mov    rax,rbx
-    0x29c764f: add    rsp,0x8
-    0x29c7653: pop    rbx
-    0x29c7654: pop    rbp
-    0x29c7655: ret
-    */
-    xp2::unimplemented(0x29c7630);
-}
-
-// XP2 pending 0x29c7740
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7740: mov    eax,0x3a4540df
-    0x29c7745: ret
-    */
-    xp2::unimplemented(0x29c7740);
-}
-
-// XP2 pending 0x29c7750
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7750: push   rbx
-    0x29c7751: mov    edi,0x20
-    0x29c7756: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c775b: mov    rbx,rax
-    0x29c775e: mov    rdi,rbx
-    0x29c7761: call   1e29690 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, (GameCore::GossipTypes)977617119>::OccurrenceInstance()@plt>
-    0x29c7766: mov    rax,rbx
-    0x29c7769: pop    rbx
-    0x29c776a: ret
-    */
-    xp2::unimplemented(0x29c7750);
-}
-
-// XP2 pending 0x29cd130
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cd130: push   rbx
-    0x29cd131: mov    eax,esi
-    0x29cd133: mov    rbx,rdi
-    0x29cd136: mov    esi,0x3a4540df
-    0x29cd13b: mov    edx,eax
-    0x29cd13d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cd142: mov    rax,QWORD PTR [rip+0x113f43f]        # 3b0c588 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, (GameCore::GossipTypes)977617119>+0x3d450>
-    0x29cd149: add    rax,0x10
-    0x29cd14d: mov    QWORD PTR [rbx],rax
-    0x29cd150: pop    rbx
-    0x29cd151: ret
-    */
-    xp2::unimplemented(0x29cd130);
-}
-
-// XP2 pending 0x29cd160
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cd160: mov    eax,0xffffffff
-    0x29cd165: ret
-    */
-    xp2::unimplemented(0x29cd160);
-}
-
-// XP2 pending 0x29cd350
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::StrategyData, GameCore::GOSSIP_VICTORY_STRATEGY_CHANGED">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cd350: push   rbx
-    0x29cd351: mov    rbx,rdi
-    0x29cd354: mov    esi,0x3a4540df
-    0x29cd359: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cd35e: mov    rax,QWORD PTR [rip+0x113f223]        # 3b0c588 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::StrategyData, (GameCore::GossipTypes)977617119>+0x3d450>
-    0x29cd365: add    rax,0x10
-    0x29cd369: mov    QWORD PTR [rbx],rax
-    0x29cd36c: pop    rbx
-    0x29cd36d: ret
-    */
-    xp2::unimplemented(0x29cd350);
-}
-
 // XP2 pending 0x29c21f0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const UnitData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29c21f0: push   r15
     0x29c21f2: push   r14
@@ -12030,144 +4130,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::G
     xp2::unimplemented(0x29c21f0);
 }
 
-// XP2 pending 0x29c22b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c22b0: ret
-    */
-    xp2::unimplemented(0x29c22b0);
-}
-
-// XP2 pending 0x29c2390
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c2390: push   r14
-    0x29c2392: push   rbx
-    0x29c2393: push   rax
-    0x29c2394: mov    r14,rsi
-    0x29c2397: mov    rbx,rdi
-    0x29c239a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c239f: lea    rsi,[rbx+0x14]
-    0x29c23a3: mov    rdi,r14
-    0x29c23a6: add    rsp,0x8
-    0x29c23aa: pop    rbx
-    0x29c23ab: pop    r14
-    0x29c23ad: jmp    1e1a510 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::UnitData&)@plt>
-    */
-    xp2::unimplemented(0x29c2390);
-}
-
-// XP2 pending 0x29c23c0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c23c0: push   r14
-    0x29c23c2: push   rbx
-    0x29c23c3: push   rax
-    0x29c23c4: mov    r14,rsi
-    0x29c23c7: mov    rbx,rdi
-    0x29c23ca: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c23cf: lea    rsi,[rbx+0x14]
-    0x29c23d3: mov    rdi,r14
-    0x29c23d6: add    rsp,0x8
-    0x29c23da: pop    rbx
-    0x29c23db: pop    r14
-    0x29c23dd: jmp    1f6dc80 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::UnitData const&)@plt>
-    */
-    xp2::unimplemented(0x29c23c0);
-}
-
-// XP2 pending 0x29c7410
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7410: push   rbp
-    0x29c7411: push   rbx
-    0x29c7412: push   rax
-    0x29c7413: mov    ebp,edi
-    0x29c7415: mov    edi,0x20
-    0x29c741a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c741f: mov    rbx,rax
-    0x29c7422: mov    rdi,rbx
-    0x29c7425: mov    esi,ebp
-    0x29c7427: call   1f941f0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)47448450>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c742c: mov    rax,rbx
-    0x29c742f: add    rsp,0x8
-    0x29c7433: pop    rbx
-    0x29c7434: pop    rbp
-    0x29c7435: ret
-    */
-    xp2::unimplemented(0x29c7410);
-}
-
-// XP2 pending 0x29c74e0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c74e0: mov    eax,0x2d40182
-    0x29c74e5: ret
-    */
-    xp2::unimplemented(0x29c74e0);
-}
-
-// XP2 pending 0x29c74f0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::CreateBase() {
-    /* XP2 assembly
-    0x29c74f0: push   rbx
-    0x29c74f1: mov    edi,0x20
-    0x29c74f6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c74fb: mov    rbx,rax
-    0x29c74fe: mov    rdi,rbx
-    0x29c7501: call   1ebc4c0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)47448450>::OccurrenceInstance()@plt>
-    0x29c7506: mov    rax,rbx
-    0x29c7509: pop    rbx
-    0x29c750a: ret
-    */
-    xp2::unimplemented(0x29c74f0);
-}
-
-// XP2 pending 0x29ccee0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ccee0: push   rbx
-    0x29ccee1: mov    eax,esi
-    0x29ccee3: mov    rbx,rdi
-    0x29ccee6: mov    esi,0x2d40182
-    0x29cceeb: mov    edx,eax
-    0x29cceed: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ccef2: mov    rax,QWORD PTR [rip+0x114d527]        # 3b1a420 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)47448450>+0x4b4e0>
-    0x29ccef9: add    rax,0x10
-    0x29ccefd: mov    QWORD PTR [rbx],rax
-    0x29ccf00: pop    rbx
-    0x29ccf01: ret
-    */
-    xp2::unimplemented(0x29ccee0);
-}
-
-// XP2 pending 0x29ccf10
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ccf10: mov    eax,0xffffffff
-    0x29ccf15: ret
-    */
-    xp2::unimplemented(0x29ccf10);
-}
-
-// XP2 pending 0x29cd050
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_SETTLER">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cd050: push   rbx
-    0x29cd051: mov    rbx,rdi
-    0x29cd054: mov    esi,0x2d40182
-    0x29cd059: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cd05e: mov    rax,QWORD PTR [rip+0x114d3bb]        # 3b1a420 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)47448450>+0x4b4e0>
-    0x29cd065: add    rax,0x10
-    0x29cd069: mov    QWORD PTR [rbx],rax
-    0x29cd06c: pop    rbx
-    0x29cd06d: ret
-    */
-    xp2::unimplemented(0x29cd050);
-}
-
 // XP2 pending 0x29c2530
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool DescribeTrainUnit(const Occurrence&, const UnitData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29c2530: push   r15
     0x29c2532: push   r14
@@ -12255,144 +4219,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::G
     xp2::unimplemented(0x29c2530);
 }
 
-// XP2 pending 0x29c2670
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c2670: ret
-    */
-    xp2::unimplemented(0x29c2670);
-}
-
-// XP2 pending 0x29c2750
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c2750: push   r14
-    0x29c2752: push   rbx
-    0x29c2753: push   rax
-    0x29c2754: mov    r14,rsi
-    0x29c2757: mov    rbx,rdi
-    0x29c275a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c275f: lea    rsi,[rbx+0x14]
-    0x29c2763: mov    rdi,r14
-    0x29c2766: add    rsp,0x8
-    0x29c276a: pop    rbx
-    0x29c276b: pop    r14
-    0x29c276d: jmp    1e1a510 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::UnitData&)@plt>
-    */
-    xp2::unimplemented(0x29c2750);
-}
-
-// XP2 pending 0x29c2780
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c2780: push   r14
-    0x29c2782: push   rbx
-    0x29c2783: push   rax
-    0x29c2784: mov    r14,rsi
-    0x29c2787: mov    rbx,rdi
-    0x29c278a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c278f: lea    rsi,[rbx+0x14]
-    0x29c2793: mov    rdi,r14
-    0x29c2796: add    rsp,0x8
-    0x29c279a: pop    rbx
-    0x29c279b: pop    r14
-    0x29c279d: jmp    1f6dc80 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::UnitData const&)@plt>
-    */
-    xp2::unimplemented(0x29c2780);
-}
-
-// XP2 pending 0x29c7530
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7530: push   rbp
-    0x29c7531: push   rbx
-    0x29c7532: push   rax
-    0x29c7533: mov    ebp,edi
-    0x29c7535: mov    edi,0x20
-    0x29c753a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c753f: mov    rbx,rax
-    0x29c7542: mov    rdi,rbx
-    0x29c7545: mov    esi,ebp
-    0x29c7547: call   1fadf40 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)1585430139>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c754c: mov    rax,rbx
-    0x29c754f: add    rsp,0x8
-    0x29c7553: pop    rbx
-    0x29c7554: pop    rbp
-    0x29c7555: ret
-    */
-    xp2::unimplemented(0x29c7530);
-}
-
-// XP2 pending 0x29c7600
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7600: mov    eax,0x5e7fbe7b
-    0x29c7605: ret
-    */
-    xp2::unimplemented(0x29c7600);
-}
-
-// XP2 pending 0x29c7610
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7610: push   rbx
-    0x29c7611: mov    edi,0x20
-    0x29c7616: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c761b: mov    rbx,rax
-    0x29c761e: mov    rdi,rbx
-    0x29c7621: call   1f5d550 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)1585430139>::OccurrenceInstance()@plt>
-    0x29c7626: mov    rax,rbx
-    0x29c7629: pop    rbx
-    0x29c762a: ret
-    */
-    xp2::unimplemented(0x29c7610);
-}
-
-// XP2 pending 0x29cd070
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cd070: push   rbx
-    0x29cd071: mov    eax,esi
-    0x29cd073: mov    rbx,rdi
-    0x29cd076: mov    esi,0x5e7fbe7b
-    0x29cd07b: mov    edx,eax
-    0x29cd07d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cd082: mov    rax,QWORD PTR [rip+0x114e7ff]        # 3b1b888 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)1585430139>+0x4c7f8>
-    0x29cd089: add    rax,0x10
-    0x29cd08d: mov    QWORD PTR [rbx],rax
-    0x29cd090: pop    rbx
-    0x29cd091: ret
-    */
-    xp2::unimplemented(0x29cd070);
-}
-
-// XP2 pending 0x29cd0a0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cd0a0: mov    eax,0xffffffff
-    0x29cd0a5: ret
-    */
-    xp2::unimplemented(0x29cd0a0);
-}
-
-// XP2 pending 0x29cd110
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_TRAIN_UNIT">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cd110: push   rbx
-    0x29cd111: mov    rbx,rdi
-    0x29cd114: mov    esi,0x5e7fbe7b
-    0x29cd119: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cd11e: mov    rax,QWORD PTR [rip+0x114e763]        # 3b1b888 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)1585430139>+0x4c7f8>
-    0x29cd125: add    rax,0x10
-    0x29cd129: mov    QWORD PTR [rbx],rax
-    0x29cd12c: pop    rbx
-    0x29cd12d: ret
-    */
-    xp2::unimplemented(0x29cd110);
-}
-
 // XP2 pending 0x29c31a0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool DescribeWmdStrike(const Occurrence&, const UnitData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29c31a0: push   rbp
     0x29c31a1: push   r15
@@ -12452,144 +4280,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::G
     xp2::unimplemented(0x29c31a0);
 }
 
-// XP2 pending 0x29c3270
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c3270: ret
-    */
-    xp2::unimplemented(0x29c3270);
-}
-
-// XP2 pending 0x29c3350
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c3350: push   r14
-    0x29c3352: push   rbx
-    0x29c3353: push   rax
-    0x29c3354: mov    r14,rsi
-    0x29c3357: mov    rbx,rdi
-    0x29c335a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c335f: lea    rsi,[rbx+0x14]
-    0x29c3363: mov    rdi,r14
-    0x29c3366: add    rsp,0x8
-    0x29c336a: pop    rbx
-    0x29c336b: pop    r14
-    0x29c336d: jmp    1e1a510 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::UnitData&)@plt>
-    */
-    xp2::unimplemented(0x29c3350);
-}
-
-// XP2 pending 0x29c3380
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c3380: push   r14
-    0x29c3382: push   rbx
-    0x29c3383: push   rax
-    0x29c3384: mov    r14,rsi
-    0x29c3387: mov    rbx,rdi
-    0x29c338a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c338f: lea    rsi,[rbx+0x14]
-    0x29c3393: mov    rdi,r14
-    0x29c3396: add    rsp,0x8
-    0x29c339a: pop    rbx
-    0x29c339b: pop    r14
-    0x29c339d: jmp    1f6dc80 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::UnitData const&)@plt>
-    */
-    xp2::unimplemented(0x29c3380);
-}
-
-// XP2 pending 0x29c79f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c79f0: push   rbp
-    0x29c79f1: push   rbx
-    0x29c79f2: push   rax
-    0x29c79f3: mov    ebp,edi
-    0x29c79f5: mov    edi,0x20
-    0x29c79fa: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c79ff: mov    rbx,rax
-    0x29c7a02: mov    rdi,rbx
-    0x29c7a05: mov    esi,ebp
-    0x29c7a07: call   1e1b240 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)2186896208>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c7a0c: mov    rax,rbx
-    0x29c7a0f: add    rsp,0x8
-    0x29c7a13: pop    rbx
-    0x29c7a14: pop    rbp
-    0x29c7a15: ret
-    */
-    xp2::unimplemented(0x29c79f0);
-}
-
-// XP2 pending 0x29c7ac0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7ac0: mov    eax,0x82596350
-    0x29c7ac5: ret
-    */
-    xp2::unimplemented(0x29c7ac0);
-}
-
-// XP2 pending 0x29c7ad0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7ad0: push   rbx
-    0x29c7ad1: mov    edi,0x20
-    0x29c7ad6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c7adb: mov    rbx,rax
-    0x29c7ade: mov    rdi,rbx
-    0x29c7ae1: call   1f9b2b0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)2186896208>::OccurrenceInstance()@plt>
-    0x29c7ae6: mov    rax,rbx
-    0x29c7ae9: pop    rbx
-    0x29c7aea: ret
-    */
-    xp2::unimplemented(0x29c7ad0);
-}
-
-// XP2 pending 0x29cd7f0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cd7f0: push   rbx
-    0x29cd7f1: mov    eax,esi
-    0x29cd7f3: mov    rbx,rdi
-    0x29cd7f6: mov    esi,0x82596350
-    0x29cd7fb: mov    edx,eax
-    0x29cd7fd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cd802: mov    rax,QWORD PTR [rip+0x1141bef]        # 3b0f3f8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)2186896208>+0x3fea8>
-    0x29cd809: add    rax,0x10
-    0x29cd80d: mov    QWORD PTR [rbx],rax
-    0x29cd810: pop    rbx
-    0x29cd811: ret
-    */
-    xp2::unimplemented(0x29cd7f0);
-}
-
-// XP2 pending 0x29cd820
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cd820: mov    eax,0xffffffff
-    0x29cd825: ret
-    */
-    xp2::unimplemented(0x29cd820);
-}
-
-// XP2 pending 0x29cd960
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitData, GameCore::GOSSIP_WMD_STRIKE">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cd960: push   rbx
-    0x29cd961: mov    rbx,rdi
-    0x29cd964: mov    esi,0x82596350
-    0x29cd969: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cd96e: mov    rax,QWORD PTR [rip+0x1141a83]        # 3b0f3f8 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitData, (GameCore::GossipTypes)2186896208>+0x3fea8>
-    0x29cd975: add    rax,0x10
-    0x29cd979: mov    QWORD PTR [rbx],rax
-    0x29cd97c: pop    rbx
-    0x29cd97d: ret
-    */
-    xp2::unimplemented(0x29cd960);
-}
-
 // XP2 pending 0x29bd600
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const UnitImprovementBuildingData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bd600: push   r15
     0x29bd602: push   r14
@@ -12704,144 +4396,8 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildi
     xp2::unimplemented(0x29bd600);
 }
 
-// XP2 pending 0x29bd7b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bd7b0: ret
-    */
-    xp2::unimplemented(0x29bd7b0);
-}
-
-// XP2 pending 0x29bd890
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bd890: push   r14
-    0x29bd892: push   rbx
-    0x29bd893: push   rax
-    0x29bd894: mov    r14,rsi
-    0x29bd897: mov    rbx,rdi
-    0x29bd89a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bd89f: lea    rsi,[rbx+0x14]
-    0x29bd8a3: mov    rdi,r14
-    0x29bd8a6: add    rsp,0x8
-    0x29bd8aa: pop    rbx
-    0x29bd8ab: pop    r14
-    0x29bd8ad: jmp    1f7aa90 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::UnitImprovementBuildingData&)@plt>
-    */
-    xp2::unimplemented(0x29bd890);
-}
-
-// XP2 pending 0x29bd8c0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bd8c0: push   r14
-    0x29bd8c2: push   rbx
-    0x29bd8c3: push   rax
-    0x29bd8c4: mov    r14,rsi
-    0x29bd8c7: mov    rbx,rdi
-    0x29bd8ca: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bd8cf: lea    rsi,[rbx+0x14]
-    0x29bd8d3: mov    rdi,r14
-    0x29bd8d6: add    rsp,0x8
-    0x29bd8da: pop    rbx
-    0x29bd8db: pop    r14
-    0x29bd8dd: jmp    1e28560 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::UnitImprovementBuildingData const&)@plt>
-    */
-    xp2::unimplemented(0x29bd8c0);
-}
-
-// XP2 pending 0x29c5e60
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5e60: push   rbp
-    0x29c5e61: push   rbx
-    0x29c5e62: push   rax
-    0x29c5e63: mov    ebp,edi
-    0x29c5e65: mov    edi,0x28
-    0x29c5e6a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5e6f: mov    rbx,rax
-    0x29c5e72: mov    rdi,rbx
-    0x29c5e75: mov    esi,ebp
-    0x29c5e77: call   1ec0780 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, (GameCore::GossipTypes)689589196>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c5e7c: mov    rax,rbx
-    0x29c5e7f: add    rsp,0x8
-    0x29c5e83: pop    rbx
-    0x29c5e84: pop    rbp
-    0x29c5e85: ret
-    */
-    xp2::unimplemented(0x29c5e60);
-}
-
-// XP2 pending 0x29c5f30
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5f30: mov    eax,0x291a4bcc
-    0x29c5f35: ret
-    */
-    xp2::unimplemented(0x29c5f30);
-}
-
-// XP2 pending 0x29c5f40
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5f40: push   rbx
-    0x29c5f41: mov    edi,0x28
-    0x29c5f46: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5f4b: mov    rbx,rax
-    0x29c5f4e: mov    rdi,rbx
-    0x29c5f51: call   1ec3480 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, (GameCore::GossipTypes)689589196>::OccurrenceInstance()@plt>
-    0x29c5f56: mov    rax,rbx
-    0x29c5f59: pop    rbx
-    0x29c5f5a: ret
-    */
-    xp2::unimplemented(0x29c5f40);
-}
-
-// XP2 pending 0x29cb1e0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cb1e0: push   rbx
-    0x29cb1e1: mov    eax,esi
-    0x29cb1e3: mov    rbx,rdi
-    0x29cb1e6: mov    esi,0x291a4bcc
-    0x29cb1eb: mov    edx,eax
-    0x29cb1ed: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cb1f2: mov    rax,QWORD PTR [rip+0x115615f]        # 3b21358 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, (GameCore::GossipTypes)689589196>+0x53a58>
-    0x29cb1f9: add    rax,0x10
-    0x29cb1fd: mov    QWORD PTR [rbx],rax
-    0x29cb200: pop    rbx
-    0x29cb201: ret
-    */
-    xp2::unimplemented(0x29cb1e0);
-}
-
-// XP2 pending 0x29cb210
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cb210: mov    eax,0xffffffff
-    0x29cb215: ret
-    */
-    xp2::unimplemented(0x29cb210);
-}
-
-// XP2 pending 0x29cb360
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementBuildingData, GameCore::GOSSIP_PILLAGE">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cb360: push   rbx
-    0x29cb361: mov    rbx,rdi
-    0x29cb364: mov    esi,0x291a4bcc
-    0x29cb369: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cb36e: mov    rax,QWORD PTR [rip+0x1155fe3]        # 3b21358 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementBuildingData, (GameCore::GossipTypes)689589196>+0x53a58>
-    0x29cb375: add    rax,0x10
-    0x29cb379: mov    QWORD PTR [rbx],rax
-    0x29cb37c: pop    rbx
-    0x29cb37d: ret
-    */
-    xp2::unimplemented(0x29cb360);
-}
-
 // XP2 pending 0x29b8a50
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const UnitImprovementData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29b8a50: push   r15
     0x29b8a52: push   r14
@@ -12906,144 +4462,9 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, 
     xp2::unimplemented(0x29b8a50);
 }
 
-// XP2 pending 0x29b8b30
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29b8b30: ret
-    */
-    xp2::unimplemented(0x29b8b30);
-}
-
-// XP2 pending 0x29b8c10
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29b8c10: push   r14
-    0x29b8c12: push   rbx
-    0x29b8c13: push   rax
-    0x29b8c14: mov    r14,rsi
-    0x29b8c17: mov    rbx,rdi
-    0x29b8c1a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29b8c1f: lea    rsi,[rbx+0x14]
-    0x29b8c23: mov    rdi,r14
-    0x29b8c26: add    rsp,0x8
-    0x29b8c2a: pop    rbx
-    0x29b8c2b: pop    r14
-    0x29b8c2d: jmp    1e4ba00 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::UnitImprovementData&)@plt>
-    */
-    xp2::unimplemented(0x29b8c10);
-}
-
-// XP2 pending 0x29b8c40
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29b8c40: push   r14
-    0x29b8c42: push   rbx
-    0x29b8c43: push   rax
-    0x29b8c44: mov    r14,rsi
-    0x29b8c47: mov    rbx,rdi
-    0x29b8c4a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29b8c4f: lea    rsi,[rbx+0x14]
-    0x29b8c53: mov    rdi,r14
-    0x29b8c56: add    rsp,0x8
-    0x29b8c5a: pop    rbx
-    0x29b8c5b: pop    r14
-    0x29b8c5d: jmp    1e66810 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::UnitImprovementData const&)@plt>
-    */
-    xp2::unimplemented(0x29b8c40);
-}
-
-// XP2 pending 0x29c44d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c44d0: push   rbp
-    0x29c44d1: push   rbx
-    0x29c44d2: push   rax
-    0x29c44d3: mov    ebp,edi
-    0x29c44d5: mov    edi,0x20
-    0x29c44da: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c44df: mov    rbx,rax
-    0x29c44e2: mov    rdi,rbx
-    0x29c44e5: mov    esi,ebp
-    0x29c44e7: call   1e53040 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, (GameCore::GossipTypes)563179799>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c44ec: mov    rax,rbx
-    0x29c44ef: add    rsp,0x8
-    0x29c44f3: pop    rbx
-    0x29c44f4: pop    rbp
-    0x29c44f5: ret
-    */
-    xp2::unimplemented(0x29c44d0);
-}
-
-// XP2 pending 0x29c45a0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c45a0: mov    eax,0x21917117
-    0x29c45a5: ret
-    */
-    xp2::unimplemented(0x29c45a0);
-}
-
-// XP2 pending 0x29c45b0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::CreateBase() {
-    /* XP2 assembly
-    0x29c45b0: push   rbx
-    0x29c45b1: mov    edi,0x20
-    0x29c45b6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c45bb: mov    rbx,rax
-    0x29c45be: mov    rdi,rbx
-    0x29c45c1: call   1e3cb90 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, (GameCore::GossipTypes)563179799>::OccurrenceInstance()@plt>
-    0x29c45c6: mov    rax,rbx
-    0x29c45c9: pop    rbx
-    0x29c45ca: ret
-    */
-    xp2::unimplemented(0x29c45b0);
-}
-
-// XP2 pending 0x29c8c90
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c8c90: push   rbx
-    0x29c8c91: mov    eax,esi
-    0x29c8c93: mov    rbx,rdi
-    0x29c8c96: mov    esi,0x21917117
-    0x29c8c9b: mov    edx,eax
-    0x29c8c9d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29c8ca2: mov    rax,QWORD PTR [rip+0x1144427]        # 3b0d0d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, (GameCore::GossipTypes)563179799>+0x41610>
-    0x29c8ca9: add    rax,0x10
-    0x29c8cad: mov    QWORD PTR [rbx],rax
-    0x29c8cb0: pop    rbx
-    0x29c8cb1: ret
-    */
-    xp2::unimplemented(0x29c8c90);
-}
-
-// XP2 pending 0x29c8cc0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29c8cc0: mov    eax,0xffffffff
-    0x29c8cc5: ret
-    */
-    xp2::unimplemented(0x29c8cc0);
-}
-
-// XP2 pending 0x29c8e00
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitImprovementData, GameCore::GOSSIP_CLEAR_CAMP">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29c8e00: push   rbx
-    0x29c8e01: mov    rbx,rdi
-    0x29c8e04: mov    esi,0x21917117
-    0x29c8e09: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29c8e0e: mov    rax,QWORD PTR [rip+0x11442bb]        # 3b0d0d0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitImprovementData, (GameCore::GossipTypes)563179799>+0x41610>
-    0x29c8e15: add    rax,0x10
-    0x29c8e19: mov    QWORD PTR [rbx],rax
-    0x29c8e1c: pop    rbx
-    0x29c8e1d: ret
-    */
-    xp2::unimplemented(0x29c8e00);
-}
-
 // XP2 pending 0x29bbed0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+// XP2 pending 0x29bcd30
+bool Describe(const Occurrence&, const UnitPromotionData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29bbed0: push   r15
     0x29bbed2: push   r14
@@ -13101,147 +4522,6 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, Ga
     0x29bbf90: mov    rdi,rbx
     0x29bbf93: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bbed0);
-}
-
-// XP2 pending 0x29bbfa0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bbfa0: ret
-    */
-    xp2::unimplemented(0x29bbfa0);
-}
-
-// XP2 pending 0x29bc080
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bc080: push   r14
-    0x29bc082: push   rbx
-    0x29bc083: push   rax
-    0x29bc084: mov    r14,rsi
-    0x29bc087: mov    rbx,rdi
-    0x29bc08a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bc08f: lea    rsi,[rbx+0x14]
-    0x29bc093: mov    rdi,r14
-    0x29bc096: add    rsp,0x8
-    0x29bc09a: pop    rbx
-    0x29bc09b: pop    r14
-    0x29bc09d: jmp    1e886e0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::UnitPromotionData&)@plt>
-    */
-    xp2::unimplemented(0x29bc080);
-}
-
-// XP2 pending 0x29bc0b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bc0b0: push   r14
-    0x29bc0b2: push   rbx
-    0x29bc0b3: push   rax
-    0x29bc0b4: mov    r14,rsi
-    0x29bc0b7: mov    rbx,rdi
-    0x29bc0ba: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bc0bf: lea    rsi,[rbx+0x14]
-    0x29bc0c3: mov    rdi,r14
-    0x29bc0c6: add    rsp,0x8
-    0x29bc0ca: pop    rbx
-    0x29bc0cb: pop    r14
-    0x29bc0cd: jmp    1e2feb0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::UnitPromotionData const&)@plt>
-    */
-    xp2::unimplemented(0x29bc0b0);
-}
-
-// XP2 pending 0x29c5620
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5620: push   rbp
-    0x29c5621: push   rbx
-    0x29c5622: push   rax
-    0x29c5623: mov    ebp,edi
-    0x29c5625: mov    edi,0x20
-    0x29c562a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c562f: mov    rbx,rax
-    0x29c5632: mov    rdi,rbx
-    0x29c5635: mov    esi,ebp
-    0x29c5637: call   1ef1a90 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)3146089312>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c563c: mov    rax,rbx
-    0x29c563f: add    rsp,0x8
-    0x29c5643: pop    rbx
-    0x29c5644: pop    rbp
-    0x29c5645: ret
-    */
-    xp2::unimplemented(0x29c5620);
-}
-
-// XP2 pending 0x29c56f0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c56f0: mov    eax,0xbb858360
-    0x29c56f5: ret
-    */
-    xp2::unimplemented(0x29c56f0);
-}
-
-// XP2 pending 0x29c5700
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5700: push   rbx
-    0x29c5701: mov    edi,0x20
-    0x29c5706: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c570b: mov    rbx,rax
-    0x29c570e: mov    rdi,rbx
-    0x29c5711: call   1f5f3e0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)3146089312>::OccurrenceInstance()@plt>
-    0x29c5716: mov    rax,rbx
-    0x29c5719: pop    rbx
-    0x29c571a: ret
-    */
-    xp2::unimplemented(0x29c5700);
-}
-
-// XP2 pending 0x29ca520
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29ca520: push   rbx
-    0x29ca521: mov    eax,esi
-    0x29ca523: mov    rbx,rdi
-    0x29ca526: mov    esi,0xbb858360
-    0x29ca52b: mov    edx,eax
-    0x29ca52d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29ca532: mov    rax,QWORD PTR [rip+0x11429d7]        # 3b0cf10 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)3146089312>+0x3fff0>
-    0x29ca539: add    rax,0x10
-    0x29ca53d: mov    QWORD PTR [rbx],rax
-    0x29ca540: pop    rbx
-    0x29ca541: ret
-    */
-    xp2::unimplemented(0x29ca520);
-}
-
-// XP2 pending 0x29ca550
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29ca550: mov    eax,0xffffffff
-    0x29ca555: ret
-    */
-    xp2::unimplemented(0x29ca550);
-}
-
-// XP2 pending 0x29ca690
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_LAND_UNIT_LEVEL">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29ca690: push   rbx
-    0x29ca691: mov    rbx,rdi
-    0x29ca694: mov    esi,0xbb858360
-    0x29ca699: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29ca69e: mov    rax,QWORD PTR [rip+0x114286b]        # 3b0cf10 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)3146089312>+0x3fff0>
-    0x29ca6a5: add    rax,0x10
-    0x29ca6a9: mov    QWORD PTR [rbx],rax
-    0x29ca6ac: pop    rbx
-    0x29ca6ad: ret
-    */
-    xp2::unimplemented(0x29ca690);
-}
-
-// XP2 pending 0x29bcd30
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
     /* XP2 assembly
     0x29bcd30: push   r15
     0x29bcd32: push   r14
@@ -13299,147 +4579,11 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, Ga
     0x29bcdf0: mov    rdi,rbx
     0x29bcdf3: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x29bcd30);
-}
-
-// XP2 pending 0x29bce00
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29bce00: ret
-    */
-    xp2::unimplemented(0x29bce00);
-}
-
-// XP2 pending 0x29bcee0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29bcee0: push   r14
-    0x29bcee2: push   rbx
-    0x29bcee3: push   rax
-    0x29bcee4: mov    r14,rsi
-    0x29bcee7: mov    rbx,rdi
-    0x29bceea: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29bceef: lea    rsi,[rbx+0x14]
-    0x29bcef3: mov    rdi,r14
-    0x29bcef6: add    rsp,0x8
-    0x29bcefa: pop    rbx
-    0x29bcefb: pop    r14
-    0x29bcefd: jmp    1e886e0 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::UnitPromotionData&)@plt>
-    */
-    xp2::unimplemented(0x29bcee0);
-}
-
-// XP2 pending 0x29bcf10
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29bcf10: push   r14
-    0x29bcf12: push   rbx
-    0x29bcf13: push   rax
-    0x29bcf14: mov    r14,rsi
-    0x29bcf17: mov    rbx,rdi
-    0x29bcf1a: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29bcf1f: lea    rsi,[rbx+0x14]
-    0x29bcf23: mov    rdi,r14
-    0x29bcf26: add    rsp,0x8
-    0x29bcf2a: pop    rbx
-    0x29bcf2b: pop    r14
-    0x29bcf2d: jmp    1e2feb0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::UnitPromotionData const&)@plt>
-    */
-    xp2::unimplemented(0x29bcf10);
-}
-
-// XP2 pending 0x29c5b90
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c5b90: push   rbp
-    0x29c5b91: push   rbx
-    0x29c5b92: push   rax
-    0x29c5b93: mov    ebp,edi
-    0x29c5b95: mov    edi,0x20
-    0x29c5b9a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5b9f: mov    rbx,rax
-    0x29c5ba2: mov    rdi,rbx
-    0x29c5ba5: mov    esi,ebp
-    0x29c5ba7: call   1e8db70 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)1071911233>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c5bac: mov    rax,rbx
-    0x29c5baf: add    rsp,0x8
-    0x29c5bb3: pop    rbx
-    0x29c5bb4: pop    rbp
-    0x29c5bb5: ret
-    */
-    xp2::unimplemented(0x29c5b90);
-}
-
-// XP2 pending 0x29c5c30
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c5c30: mov    eax,0x3fe41141
-    0x29c5c35: ret
-    */
-    xp2::unimplemented(0x29c5c30);
-}
-
-// XP2 pending 0x29c5c40
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::CreateBase() {
-    /* XP2 assembly
-    0x29c5c40: push   rbx
-    0x29c5c41: mov    edi,0x20
-    0x29c5c46: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c5c4b: mov    rbx,rax
-    0x29c5c4e: mov    rdi,rbx
-    0x29c5c51: call   1e4b6a0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)1071911233>::OccurrenceInstance()@plt>
-    0x29c5c56: mov    rax,rbx
-    0x29c5c59: pop    rbx
-    0x29c5c5a: ret
-    */
-    xp2::unimplemented(0x29c5c40);
-}
-
-// XP2 pending 0x29cae00
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cae00: push   rbx
-    0x29cae01: mov    eax,esi
-    0x29cae03: mov    rbx,rdi
-    0x29cae06: mov    esi,0x3fe41141
-    0x29cae0b: mov    edx,eax
-    0x29cae0d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cae12: mov    rax,QWORD PTR [rip+0x1143f87]        # 3b0eda0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)1071911233>+0x417e0>
-    0x29cae19: add    rax,0x10
-    0x29cae1d: mov    QWORD PTR [rbx],rax
-    0x29cae20: pop    rbx
-    0x29cae21: ret
-    */
-    xp2::unimplemented(0x29cae00);
-}
-
-// XP2 pending 0x29cae30
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cae30: mov    eax,0xffffffff
-    0x29cae35: ret
-    */
-    xp2::unimplemented(0x29cae30);
-}
-
-// XP2 pending 0x29caea0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::UnitPromotionData, GameCore::GOSSIP_NAVAL_UNIT_LEVEL">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29caea0: push   rbx
-    0x29caea1: mov    rbx,rdi
-    0x29caea4: mov    esi,0x3fe41141
-    0x29caea9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29caeae: mov    rax,QWORD PTR [rip+0x1143eeb]        # 3b0eda0 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::UnitPromotionData, (GameCore::GossipTypes)1071911233>+0x417e0>
-    0x29caeb5: add    rax,0x10
-    0x29caeb9: mov    QWORD PTR [rbx],rax
-    0x29caebc: pop    rbx
-    0x29caebd: ret
-    */
-    xp2::unimplemented(0x29caea0);
+    xp2::unimplemented(0x29bbed0);
 }
 
 // XP2 pending 0x29c2bf0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const WMDData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29c2bf0: push   r15
     0x29c2bf2: push   r14
@@ -13490,7 +4634,7 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GO
 }
 
 // XP2 pending 0x29c2ca0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::SendGossipToAi(GameCore::Player::Instance & viewer) const {
+void SendGossipToAi(const OccurrenceInstance<WMDData, GossipTypes::GOSSIP_WMD_BUILT>&, Player::Instance&) {
     /* XP2 assembly
     0x29c2ca0: push   r15
     0x29c2ca2: push   r14
@@ -13513,136 +4657,8 @@ void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GO
     xp2::unimplemented(0x29c2ca0);
 }
 
-// XP2 pending 0x29c2db0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c2db0: push   r14
-    0x29c2db2: push   rbx
-    0x29c2db3: push   rax
-    0x29c2db4: mov    r14,rsi
-    0x29c2db7: mov    rbx,rdi
-    0x29c2dba: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c2dbf: lea    rsi,[rbx+0x14]
-    0x29c2dc3: mov    rdi,r14
-    0x29c2dc6: add    rsp,0x8
-    0x29c2dca: pop    rbx
-    0x29c2dcb: pop    r14
-    0x29c2dcd: jmp    1f40a10 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::WMDData&)@plt>
-    */
-    xp2::unimplemented(0x29c2db0);
-}
-
-// XP2 pending 0x29c2de0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c2de0: push   r14
-    0x29c2de2: push   rbx
-    0x29c2de3: push   rax
-    0x29c2de4: mov    r14,rsi
-    0x29c2de7: mov    rbx,rdi
-    0x29c2dea: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c2def: lea    rsi,[rbx+0x14]
-    0x29c2df3: mov    rdi,r14
-    0x29c2df6: add    rsp,0x8
-    0x29c2dfa: pop    rbx
-    0x29c2dfb: pop    r14
-    0x29c2dfd: jmp    1e8cd50 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::WMDData const&)@plt>
-    */
-    xp2::unimplemented(0x29c2de0);
-}
-
-// XP2 pending 0x29c7770
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c7770: push   rbp
-    0x29c7771: push   rbx
-    0x29c7772: push   rax
-    0x29c7773: mov    ebp,edi
-    0x29c7775: mov    edi,0x20
-    0x29c777a: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c777f: mov    rbx,rax
-    0x29c7782: mov    rdi,rbx
-    0x29c7785: mov    esi,ebp
-    0x29c7787: call   1efac50 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, (GameCore::GossipTypes)1420295525>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c778c: mov    rax,rbx
-    0x29c778f: add    rsp,0x8
-    0x29c7793: pop    rbx
-    0x29c7794: pop    rbp
-    0x29c7795: ret
-    */
-    xp2::unimplemented(0x29c7770);
-}
-
-// XP2 pending 0x29c7880
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c7880: mov    eax,0x54a7fd65
-    0x29c7885: ret
-    */
-    xp2::unimplemented(0x29c7880);
-}
-
-// XP2 pending 0x29c7890
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::CreateBase() {
-    /* XP2 assembly
-    0x29c7890: push   rbx
-    0x29c7891: mov    edi,0x20
-    0x29c7896: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c789b: mov    rbx,rax
-    0x29c789e: mov    rdi,rbx
-    0x29c78a1: call   1e9d2b0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, (GameCore::GossipTypes)1420295525>::OccurrenceInstance()@plt>
-    0x29c78a6: mov    rax,rbx
-    0x29c78a9: pop    rbx
-    0x29c78aa: ret
-    */
-    xp2::unimplemented(0x29c7890);
-}
-
-// XP2 pending 0x29cd370
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cd370: push   rbx
-    0x29cd371: mov    eax,esi
-    0x29cd373: mov    rbx,rdi
-    0x29cd376: mov    esi,0x54a7fd65
-    0x29cd37b: mov    edx,eax
-    0x29cd37d: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cd382: mov    rax,QWORD PTR [rip+0x11396b7]        # 3b06a40 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, (GameCore::GossipTypes)1420295525>+0x377b0>
-    0x29cd389: add    rax,0x10
-    0x29cd38d: mov    QWORD PTR [rbx],rax
-    0x29cd390: pop    rbx
-    0x29cd391: ret
-    */
-    xp2::unimplemented(0x29cd370);
-}
-
-// XP2 pending 0x29cd3a0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cd3a0: mov    eax,0xffffffff
-    0x29cd3a5: ret
-    */
-    xp2::unimplemented(0x29cd3a0);
-}
-
-// XP2 pending 0x29cd590
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDData, GameCore::GOSSIP_WMD_BUILT">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cd590: push   rbx
-    0x29cd591: mov    rbx,rdi
-    0x29cd594: mov    esi,0x54a7fd65
-    0x29cd599: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cd59e: mov    rax,QWORD PTR [rip+0x113949b]        # 3b06a40 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDData, (GameCore::GossipTypes)1420295525>+0x377b0>
-    0x29cd5a5: add    rax,0x10
-    0x29cd5a9: mov    QWORD PTR [rbx],rax
-    0x29cd5ac: pop    rbx
-    0x29cd5ad: ret
-    */
-    xp2::unimplemented(0x29cd590);
-}
-
 // XP2 pending 0x29c2ed0
-bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::GetDescription(xp2::Type<"Localization::String"> & szGossip, const GameCore::Player::Instance & kViewedPlayer, xp2::Type<"Localization::String"> & szCivInfo) const {
+bool Describe(const Occurrence&, const WMDStrikeData&, Localization::String&, const Player::Instance&, Localization::String&) {
     /* XP2 assembly
     0x29c2ed0: push   r15
     0x29c2ed2: push   r14
@@ -13699,140 +4715,4 @@ bool OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCo
     xp2::unimplemented(0x29c2ed0);
 }
 
-// XP2 pending 0x29c2fa0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::SendGossipToAi(GameCore::Player::Instance & p) const {
-    /* XP2 assembly
-    0x29c2fa0: ret
-    */
-    xp2::unimplemented(0x29c2fa0);
-}
-
-// XP2 pending 0x29c3080
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x29c3080: push   r14
-    0x29c3082: push   rbx
-    0x29c3083: push   rax
-    0x29c3084: mov    r14,rsi
-    0x29c3087: mov    rbx,rdi
-    0x29c308a: call   1ee3240 <GameCore::Game::Gossip::Occurrence::Read(Serialization::IStream&)@plt>
-    0x29c308f: lea    rsi,[rbx+0x14]
-    0x29c3093: mov    rdi,r14
-    0x29c3096: add    rsp,0x8
-    0x29c309a: pop    rbx
-    0x29c309b: pop    r14
-    0x29c309d: jmp    1e30e40 <Serialization::operator>>(Serialization::IStream&, GameCore::Game::Gossip::WMDStrikeData&)@plt>
-    */
-    xp2::unimplemented(0x29c3080);
-}
-
-// XP2 pending 0x29c30b0
-void OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x29c30b0: push   r14
-    0x29c30b2: push   rbx
-    0x29c30b3: push   rax
-    0x29c30b4: mov    r14,rsi
-    0x29c30b7: mov    rbx,rdi
-    0x29c30ba: call   1f2bf90 <GameCore::Game::Gossip::Occurrence::Write(Serialization::OStream&) const@plt>
-    0x29c30bf: lea    rsi,[rbx+0x14]
-    0x29c30c3: mov    rdi,r14
-    0x29c30c6: add    rsp,0x8
-    0x29c30ca: pop    rbx
-    0x29c30cb: pop    r14
-    0x29c30cd: jmp    1f8c9b0 <Serialization::operator<<(Serialization::OStream&, GameCore::Game::Gossip::WMDStrikeData const&)@plt>
-    */
-    xp2::unimplemented(0x29c30b0);
-}
-
-// XP2 pending 0x29c78b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">> * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::Create(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29c78b0: push   rbp
-    0x29c78b1: push   rbx
-    0x29c78b2: push   rax
-    0x29c78b3: mov    ebp,edi
-    0x29c78b5: mov    edi,0x20
-    0x29c78ba: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c78bf: mov    rbx,rax
-    0x29c78c2: mov    rdi,rbx
-    0x29c78c5: mov    esi,ebp
-    0x29c78c7: call   1ea57a0 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, (GameCore::GossipTypes)2292620293>::OccurrenceInstance(GameCore::PlayerTypes)@plt>
-    0x29c78cc: mov    rax,rbx
-    0x29c78cf: add    rsp,0x8
-    0x29c78d3: pop    rbx
-    0x29c78d4: pop    rbp
-    0x29c78d5: ret
-    */
-    xp2::unimplemented(0x29c78b0);
-}
-
-// XP2 pending 0x29c79c0
-GameCore::GossipTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::GetInstanceType() {
-    /* XP2 assembly
-    0x29c79c0: mov    eax,0x88a69c05
-    0x29c79c5: ret
-    */
-    xp2::unimplemented(0x29c79c0);
-}
-
-// XP2 pending 0x29c79d0
-GameCore::Game::Gossip::Occurrence * OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::CreateBase() {
-    /* XP2 assembly
-    0x29c79d0: push   rbx
-    0x29c79d1: mov    edi,0x20
-    0x29c79d6: call   1e72570 <operator new(unsigned long)@plt>
-    0x29c79db: mov    rbx,rax
-    0x29c79de: mov    rdi,rbx
-    0x29c79e1: call   1e51f70 <GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, (GameCore::GossipTypes)2292620293>::OccurrenceInstance()@plt>
-    0x29c79e6: mov    rax,rbx
-    0x29c79e9: pop    rbx
-    0x29c79ea: ret
-    */
-    xp2::unimplemented(0x29c79d0);
-}
-
-// XP2 pending 0x29cd5b0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::OccurrenceInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x29cd5b0: push   rbx
-    0x29cd5b1: mov    eax,esi
-    0x29cd5b3: mov    rbx,rdi
-    0x29cd5b6: mov    esi,0x88a69c05
-    0x29cd5bb: mov    edx,eax
-    0x29cd5bd: call   1ed8570 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes, GameCore::PlayerTypes)@plt>
-    0x29cd5c2: mov    rax,QWORD PTR [rip+0x114f287]        # 3b1c850 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, (GameCore::GossipTypes)2292620293>+0x4d460>
-    0x29cd5c9: add    rax,0x10
-    0x29cd5cd: mov    QWORD PTR [rbx],rax
-    0x29cd5d0: pop    rbx
-    0x29cd5d1: ret
-    */
-    xp2::unimplemented(0x29cd5b0);
-}
-
-// XP2 pending 0x29cd5e0
-GameCore::PlayerTypes OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::GetOtherPlayer() const {
-    /* XP2 assembly
-    0x29cd5e0: mov    eax,0xffffffff
-    0x29cd5e5: ret
-    */
-    xp2::unimplemented(0x29cd5e0);
-}
-
-// XP2 pending 0x29cd7d0
-OccurrenceInstance<xp2::Type<"GameCore::Game::Gossip::WMDStrikeData, GameCore::GOSSIP_WMD_CITY_STRIKE">>::OccurrenceInstance() {
-    /* XP2 assembly
-    0x29cd7d0: push   rbx
-    0x29cd7d1: mov    rbx,rdi
-    0x29cd7d4: mov    esi,0x88a69c05
-    0x29cd7d9: call   1f1d540 <GameCore::Game::Gossip::Occurrence::Occurrence(GameCore::GossipTypes)@plt>
-    0x29cd7de: mov    rax,QWORD PTR [rip+0x114f06b]        # 3b1c850 <vtable for GameCore::Game::Gossip::OccurrenceInstance<GameCore::Game::Gossip::WMDStrikeData, (GameCore::GossipTypes)2292620293>+0x4d460>
-    0x29cd7e5: add    rax,0x10
-    0x29cd7e9: mov    QWORD PTR [rbx],rax
-    0x29cd7ec: pop    rbx
-    0x29cd7ed: ret
-    */
-    xp2::unimplemented(0x29cd7d0);
-}
-
-} // namespace GameCore::Game::Gossip
+} // namespace GameCore::Game::Gossip::detail
