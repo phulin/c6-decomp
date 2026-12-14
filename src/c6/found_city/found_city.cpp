@@ -2014,19 +2014,9 @@ int Record::GetYieldModifier(GameCore::YieldTypes eYield) const {
     ::xp2::unimplemented(0x21d5240);
 }
 
-// XP2 pending 0x2422c30
+// Linux XP2 RVA 0x2422c30
 void Record::ChangeMaxUnitLevel(int iDelta) {
-    /* XP2 assembly
-    0x2422c30: push   rax
-    0x2422c31: add    esi,DWORD PTR [rdi+0x878]
-    0x2422c37: add    rdi,0x868
-    0x2422c3e: mov    DWORD PTR [rsp+0x4],esi
-    0x2422c42: lea    rsi,[rsp+0x4]
-    0x2422c47: call   1f40a30 <FAutoVariable<int, GameCore::City::Instance>::operator=(int&&)@plt>
-    0x2422c4c: pop    rax
-    0x2422c4d: ret
-    */
-    ::xp2::unimplemented(0x2422c30);
+    max_unit_level = Id(Hash(max_unit_level) + Hash(iDelta));
 }
 
 // XP2 pending 0x2717930

@@ -402,7 +402,6 @@ public:
     GameCore::AI::CityBuild & EditCityBuildAI();
     // XP2 declaration 0x21d5240
     int GetYieldModifier(GameCore::YieldTypes eYield) const;
-    // XP2 declaration 0x2422c30
     void ChangeMaxUnitLevel(int iDelta);
     // XP2 declaration 0x2717930
     bool HasCityBuildAI() const;

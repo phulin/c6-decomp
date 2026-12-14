@@ -1,4 +1,5 @@
 #include "c6/modifiers/attachment_effects.hpp"
+#include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
 #include "GameEffects/Effects/AssignCityProperty.hpp"
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
@@ -128,6 +129,8 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [this] { return std::make_shared<RestoreUnitMovement>(*this); };
     else if (name == AdjustUnitIgnoreResourceMaintenance::GetTypeName())
         make = [this] { return std::make_shared<AdjustUnitIgnoreResourceMaintenance>(*this); };
+    else if (name == GameEffects::Effects::AdjustUnitMaxLevel::GetTypeName())
+        make = [] { return std::make_shared<GameEffects::Effects::AdjustUnitMaxLevel>(); };
     else if (name == GameEffects::Effects::AssignUnitProperty::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AssignUnitProperty>(*this); };
     else if (name == GameEffects::Effects::AssignCityProperty::GetTypeName())

@@ -1,5 +1,12 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/unit_promotion.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "c6/espionage.hpp"
+#include "c6/initialization/starting_grants.hpp"
+#include "c6/modifiers/modifier_arguments.hpp"
+
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2396fb0
@@ -8,95 +15,29 @@ const char* UnitHasPromotion::GetTypeName() { return "REQUIREMENT_UNIT_HAS_PROMO
 // Linux XP2 RVA 0x2396fc0
 void UnitHasPromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2396fd0
-bool UnitHasPromotion::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    /* XP2 assembly
-    0x2396fd0: push   rbp
-    0x2396fd1: push   r14
-    0x2396fd3: push   rbx
-    0x2396fd4: sub    rsp,0x30
-    0x2396fd8: mov    rbx,rdi
-    0x2396fdb: lea    rdi,[rsp+0x10]
-    0x2396fe0: call   1e2fde0 <GameEffects::ArgumentProcessor::ArgumentProcessor(GameEffects::RequirementParameters const&)@plt>
-    0x2396fe5: lea    rsi,[rip+0xa717aa]        # 2e08796 <typeinfo name for GameCore::AI::StateVector+0x8e6>
-    0x2396fec: mov    rdi,rsp
-    0x2396fef: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x2396ff4: call   1e0f950 <GameCore::Definitions::GetUnitPromotionDefinitions()@plt>
-    0x2396ff9: mov    rsi,QWORD PTR [rsp]
-    0x2396ffd: mov    rdx,QWORD PTR [rsp+0x8]
-    0x2397002: lea    rdi,[rsp+0x10]
-    0x2397007: mov    r8d,0xffffffff
-    0x239700d: mov    rcx,rax
-    0x2397010: call   1e44050 <unsigned int GameEffects::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion> >(eastl::basic_string_view<char>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion> const&, unsigned int) const@plt>
-    0x2397015: mov    r14d,eax
-    0x2397018: mov    rdi,rbx
-    0x239701b: call   1effa70 <GameEffects::Requirements::ConstRequirement::GetSubject() const@plt>
-    0x2397020: mov    rdi,QWORD PTR [rax]
-    0x2397023: call   1e5e290 <GameEffects::IUnitInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IUnitInterface>()@plt>
-    0x2397028: mov    ebp,0x3
-    0x239702d: test   rax,rax
-    0x2397030: je     239705d
-    0x2397032: mov    rcx,QWORD PTR [rax]
-    0x2397035: mov    rdi,rax
-    0x2397038: call   QWORD PTR [rcx+0x8]
-    0x239703b: test   rax,rax
-    0x239703e: je     239705d
-    0x2397040: mov    rdi,rax
-    0x2397043: call   1f52b00 <GameCore::Unit::Instance::GetExperience() const@plt>
-    0x2397048: mov    rdi,rax
-    0x239704b: mov    esi,r14d
-    0x239704e: call   1fb8f18 <GameCore::Unit::Experience::HasPromotion(GameCore::UnitPromotionTypes) const@plt>
-    0x2397053: movzx  eax,al
-    0x2397056: mov    ebp,0x3
-    0x239705b: sub    ebp,eax
-    0x239705d: mov    rdi,rbx
-    0x2397060: mov    esi,ebp
-    0x2397062: call   1e0c670 <GameEffects::Requirements::ConstRequirement::SetState(GameEffects::RequirementState)@plt>
-    0x2397067: lea    rdi,[rsp+0x10]
-    0x239706c: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x2397071: mov    al,0x1
-    0x2397073: add    rsp,0x30
-    0x2397077: pop    rbx
-    0x2397078: pop    r14
-    0x239707a: pop    rbp
-    0x239707b: ret
-    0x239707c: jmp    2397080
-    0x239707e: jmp    2397080
-    0x2397080: mov    rbx,rax
-    0x2397083: lea    rdi,[rsp+0x10]
-    0x2397088: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x239708d: mov    rdi,rbx
-    0x2397090: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2396fd0);
-}
+// Linux XP2 RVA 0x255a630
+UnitHasPromotion::UnitHasPromotion(c6::requirements::UnitConditions& data) : UnitConstant(data) {}
 
-// XP2 pending 0x2435690
-UnitHasPromotion::~UnitHasPromotion() {
-    /* XP2 assembly
-    0x2435690: push   rbx
-    0x2435691: mov    rbx,rdi
-    0x2435694: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2435699: mov    rdi,rbx
-    0x243569c: pop    rbx
-    0x243569d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2435690);
-}
+// Linux XP2 RVA 0x2435690
+UnitHasPromotion::~UnitHasPromotion() = default;
 
-// XP2 pending 0x255a630
-UnitHasPromotion::UnitHasPromotion() {
-    /* XP2 assembly
-    0x255a630: push   rbx
-    0x255a631: mov    rbx,rdi
-    0x255a634: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x255a639: mov    rax,QWORD PTR [rip+0x15c5a40]        # 3b20080 <vtable for GameEffects::Requirements::UnitHasPromotion+0xd0f88>
-    0x255a640: add    rax,0x10
-    0x255a644: mov    QWORD PTR [rbx],rax
-    0x255a647: pop    rbx
-    0x255a648: ret
-    */
-    xp2::unimplemented(0x255a630);
+// Linux XP2 RVA 0x2396fd0
+bool UnitHasPromotion::OnInitialize(const c6::requirements::Parameters& parameters) {
+    c6::modifiers::ArgumentProcessor arguments(parameters.definition->GetArguments(), {});
+    const auto promotion = arguments.GetDefinitionIndex(
+        "UnitPromotionType", GameCore::Definitions::GetUnitPromotionDefinitions(), UINT32_MAX);
+    auto state = c6::requirements::NeverMet;
+    const auto& subject = GetSubject();
+    const auto* unit = data_.has_unit && !data_.HasUnit(subject) ? nullptr : data_.Unit(subject);
+    if (unit) {
+        // The roster's experience lookup takes a mutable unit even for read-only queries.
+        const auto& experience = data_.Grants().GetExperience(
+            const_cast<c6::initialization::StartingUnit&>(*unit));
+        if (experience.HasPromotion(static_cast<std::int32_t>(promotion)))
+            state = c6::requirements::AlwaysMet;
+    }
+    SetState(state);
+    return true;
 }
 
 } // namespace GameEffects::Requirements

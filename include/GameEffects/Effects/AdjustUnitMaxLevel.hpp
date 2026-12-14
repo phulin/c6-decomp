@@ -9,16 +9,13 @@ class AdjustUnitMaxLevel : public GameEffects::Effects::CityEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2359620
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23596a0
-    virtual bool Apply(GameEffects::CityReference object);
-    // XP2 declaration 0x23596c0
-    virtual bool Remove(GameEffects::CityReference object);
-    // XP2 declaration 0x24332d0
-    virtual ~AdjustUnitMaxLevel();
-    // XP2 declaration 0x24c0e20
     AdjustUnitMaxLevel();
+    ~AdjustUnitMaxLevel() override;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(c6::found_city::Record&) override;
+    bool Remove(c6::found_city::Record&) override;
 private:
     int m_Amount;  // 0x8
 };

@@ -2229,7 +2229,6 @@ int main() {
 // XP2 test 0x20214b0 Instance::GetAiController
 // XP2 test 0x21274c0 Instance::EditCityBuildAI
 // XP2 test 0x21d5240 Instance::GetYieldModifier
-// XP2 test 0x2422c30 Instance::ChangeMaxUnitLevel
 // XP2 test 0x2717930 Instance::HasCityBuildAI
 // XP2 test 0x2894350 Instance::~Instance
 // XP2 test 0x2894370 Instance::IsKindOf

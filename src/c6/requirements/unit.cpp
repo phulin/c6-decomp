@@ -1,4 +1,5 @@
 #include "c6/requirements/unit.hpp"
+#include "GameEffects/Requirements/UnitHasPromotion.hpp"
 
 #include "c6/congress/congress.hpp"
 #include "c6/dismissal_commands/dismissal_commands.hpp"
@@ -499,6 +500,8 @@ bool UnitConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<UnitDomainMatches>(*this); };
     else if (name == UnitEraTypeMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<UnitEraTypeMatches>(*this); };
+    else if (name == GameEffects::Requirements::UnitHasPromotion::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitHasPromotion>(*this); };
     else if (name == UnitInEnemyTerritory::GetTypeName())
         factory.create = [this] { return std::make_shared<UnitInEnemyTerritory>(*this); };
     else if (name == UnitInFormation::GetTypeName())

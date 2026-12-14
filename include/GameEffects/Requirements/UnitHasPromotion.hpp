@@ -1,22 +1,18 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "c6/requirements/requirements.hpp"
+#include "c6/requirements/unit.hpp"
 
 namespace GameEffects::Requirements {
 
-class UnitHasPromotion : public GameEffects::Requirements::ConstRequirement {
+class UnitHasPromotion : public c6::requirements::UnitConstant {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit UnitHasPromotion(c6::requirements::UnitConditions&);
+    ~UnitHasPromotion() override;
 private:
-    // XP2 declaration 0x2396fd0
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    // XP2 declaration 0x2435690
-    virtual ~UnitHasPromotion();
-    // XP2 declaration 0x255a630
-    UnitHasPromotion();
+    bool OnInitialize(const c6::requirements::Parameters&) override;
 };
 
 } // namespace GameEffects::Requirements

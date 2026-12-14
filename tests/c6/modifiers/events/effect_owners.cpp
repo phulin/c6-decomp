@@ -1,3 +1,9 @@
+#include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
+#include "GameEffects/Requirements/UnitHasPromotion.hpp"
+#include "GameCore/Definition/unit_promotion.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "c6/espionage.hpp"
+#include "definition_context.hpp"
 #include "effect_owner_fixture.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/requirements/requirement_system.hpp"
@@ -6,6 +12,110 @@
 #include <bit>
 
 namespace {
+void city_level() {
+    OwnerFixture f;
+    const auto calls = f.gameplay.calls;
+    auto& city = f.city;
+    city.max_unit_level = INT32_MAX;
+    city.ChangeMaxUnitLevel(1);
+    check(city.max_unit_level == INT32_MIN, "32-bit city field wraps");
+    city.ChangeMaxUnitLevel(-1);
+    check(city.max_unit_level == INT32_MAX, "negative delta wraps back");
+    city.max_unit_level = 2;
+
+    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    std::unique_ptr<modifiers::CityEffect> level =
+        std::make_unique<GameEffects::Effects::AdjustUnitMaxLevel>();
+    auto& direct = *level;
+    check(direct.Initialize(def) && direct.Apply(city) && city.max_unit_level == 2 &&
+          direct.Remove(city) && direct.SupportsRemove(), "missing Amount defaults to zero");
+    def->arguments = {{"Amount", "-1.25"}};
+    check(direct.Initialize(def) && direct.Apply(city) && city.max_unit_level == 0 &&
+          direct.Apply(city) && city.max_unit_level == -2 && direct.Remove(city) &&
+          city.max_unit_level == 0, "arithmetic Q8 shift and unclamped stacking");
+
+    init::MinorCivBonuses bonuses;
+    modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    auto factory = bindings.Factory(42, "EFFECT_ADJUST_CITY_UNIT_MAX_LEVEL");
+    check(factory && factory->validate(def) == 0, "city level factory");
+    auto object = f.objects.MakeObject(&city);
+    auto unit = f.objects.MakeObject(&f.unit);
+    def->arguments = {{"Amount", "3.75"}};
+    auto effect = factory->create(def, unit);
+    check(effect && !effect->apply(unit, 7) && !effect->remove(unit, 7) && city.max_unit_level == 0,
+          "non-city cannot receive level effect");
+    check(effect->apply(object, 7) && city.max_unit_level == 3 && direct.Remove(city) &&
+          city.max_unit_level == 5 && effect->remove(object, 7) && city.max_unit_level == 2,
+          "independent amounts unwind on the same city");
+    check(f.gameplay.calls == calls, "gameplay RNG unchanged");
+}
+
+void promotion_requirement() {
+    using namespace c6::requirements;
+    OwnerFixture f;
+    const auto calls = f.gameplay.calls;
+    test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::UnitPromotionCollection&>(
+        GameCore::Definitions::GetUnitPromotionDefinitions());
+    for (const char* name : {"PROMOTION_OTHER", "PROMOTION_BATTLECRY"}) {
+        auto row = std::make_unique<GameCore::Definition::UnitPromotion>();
+        row->SetUnitPromotionType(name);
+        row->SetCollectionIndex(rows.size());
+        rows.push_back(std::move(row));
+    }
+    PlayerPromotions player{f.gameplay, 5, {}, {}};
+    bool ready = false, notify = false;
+    UnitExperience xp{f.unit, f.unit.health, player, ready, notify};
+    f.grants.experience = [&](init::StartingUnit& unit) -> UnitExperience& {
+        check(&unit == &f.unit, "experience of subject");
+        return xp;
+    };
+    auto context = f.objects.MakeObject(&f.city);
+    auto subject = f.objects.MakeObject(&f.unit);
+    const auto& owner = dynamic_cast<const ev::UnitInterface&>(*subject);
+    PlotConditions plots{f.b, {}};
+    plots.unit = [&](const Object& object) { return object == subject ? owner.GetUnit() : nullptr; };
+    UnitConditions conditions{plots};
+    conditions.has_unit = [&](const Object& object) { return object == subject; };
+    modifiers::RequirementSystem system;
+    auto def = std::make_shared<Definition>();
+    def->id = "REQUIRES_BATTLECRY";
+    def->type = init::MakeHash("REQUIREMENT_UNIT_HAS_PROMOTION");
+    def->arguments = {{"UnitPromotionType", "PROMOTION_BATTLECRY"}};
+    check(conditions.Register(system, def->type, "REQUIREMENT_UNIT_HAS_PROMOTION"), "promotion factory");
+    system.AddRequirementDefinition(def);
+    xp.SetPromotion(0);
+    auto leaf = system.GetRequirement(context, subject, def->id);
+    check(leaf && leaf->GetState() == NeverMet && !leaf->IsMet(), "different promotion");
+    leaf->Activate();
+    xp.SetPromotion(1);
+    check(!leaf->IsActive() && leaf->GetOnStateChanged().Empty() && leaf->Test() == NeverMet &&
+          system.GetRequirement(context, subject, def->id) == leaf, "constant cached without observers");
+    std::weak_ptr<SimpleRequirement> old = leaf;
+    leaf.reset();
+    check(old.expired(), "no retained promotion listener");
+    leaf = system.GetRequirement(context, subject, def->id);
+    check(leaf && leaf->GetState() == AlwaysMet && leaf->IsMet(), "fresh evaluation reads live promotion");
+    std::unique_ptr<SimpleRequirement> requirement =
+        std::make_unique<GameEffects::Requirements::UnitHasPromotion>(conditions);
+    auto& direct = *requirement;
+    auto other = std::make_shared<Definition>(*def);
+    other->inverse = true;
+    check(direct.Initialize({other, context, subject}) && direct.GetState() == NeverMet,
+          "inverse applied by constant base");
+    other->inverse = false;
+    other->arguments = {{"UnitPromotionType", "UNKNOWN"}};
+    check(direct.Initialize({other, context, subject}) && !direct.IsMet(), "undefined promotion");
+    other->arguments.clear();
+    check(direct.Initialize({other, context, subject}) && !direct.IsMet(), "missing argument");
+    check(direct.Initialize({def, subject, context}) && !direct.IsMet(), "non-unit subject");
+    f.grants.State(0).units.clear();
+    check(direct.Initialize({def, context, subject}) && !direct.IsMet() && leaf->IsMet(),
+          "expired component cannot satisfy a new requirement");
+    check(f.gameplay.calls == calls, "gameplay RNG unchanged");
+}
+
 void player_owners() {
     OwnerFixture f;
     auto& o = f.objects;
@@ -360,6 +470,8 @@ void interface_queries() {
 } // namespace
 
 int main() {
+    city_level();
+    promotion_requirement();
     player_owners();
     component_owners();
     player_improvement();
