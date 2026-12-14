@@ -1,3 +1,4 @@
+#include "GameCore/Map/CityContainer.hpp"
 #include "fixture.hpp"
 
 namespace {
@@ -240,7 +241,19 @@ void storage() {
     f.defs.districts = {{py::city_center}};
     const py::DistrictState center{0};
     live.district = &center;
-    check(w.GetCity(7) == NotificationTarget{0, 2, key.id}, "city center identity");
+    const NotificationTarget identity{0, 2, key.id};
+    GameCore::Map::CityContainer container(&f.yields);
+    container.Initialize(f.map.GetGridWidth(), f.map.GetGridHeight());
+    check(w.GetCity(7) == identity && container.GetCity(p.location.x, p.location.y) == identity &&
+          !container.GetCity(-1, -1).IsValid(), "city center identity");
+    container.RemoveCity(identity, p.location);
+    container.Clear();
+    container.Uninitialize();
+    check(container.GetCity(p.location) == identity, "return-only mutations leave the district authoritative");
+    live.district = nullptr;
+    container.AddCity(identity, p.location);
+    check(!container.GetCity(p.location).IsValid(), "addition cannot manufacture a city center");
+    live.district = &center;
     const auto id = f.cities.AddPlotYields(p, city, -1);
     tile.SetPlotYieldEffect(id);
     check(cities.GetPlotYieldData(7) && cities.GetPlotYieldData(7) == f.cities.GetPlotYields(id),
@@ -1479,15 +1492,6 @@ int main(int argc, char** argv) try {
 
 // XP2 test 0x2d01420 Instance::~Instance
 
-// XP2 test 0x2a41830 CityPlots::CityPlots
-// XP2 test 0x2a41870 CityPlots::~CityPlots
-// XP2 test 0x2a41ce0 CityPlots::SetWorkingCity
-// XP2 test 0x2a41da0 CityPlots::EditWorkingCity
-// XP2 test 0x2a41e20 CityPlots::GetWorkingCityID
-// XP2 test 0x2a41f70 CityPlots::SetPurchasedByCity
-// XP2 test 0x2a42040 CityPlots::EditPurchasedByCity
-// XP2 test 0x2a42370 CityPlots::Clear
-// XP2 test 0x2a423a0 CityPlots::Clear
 
 // XP2 test 0x2a44120 FeatureLayout::~FeatureLayout
 // XP2 test 0x2a44220 FeatureLayout::FeatureLayout

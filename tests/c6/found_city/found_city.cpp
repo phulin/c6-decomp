@@ -1187,7 +1187,7 @@ void test_wrapped_buyable() {
     for (auto& plot : rules.plots) plot.improvement = 0;
     std::vector<Id> reads;
     rules.unowned_appeal = [&](const auto& plot) { reads.push_back(plot.index); return 0; };
-    const map::CityPlots purchases{world};
+    const map::CityPlotView purchases{world};
     const PlotInfluence::Live live{rules, purchases};
     PlotInfluence influence{{}, 2, 0, city.GetID(), {.max_distance = 1}, -1, &live};
     std::vector<Id> candidates{90};
@@ -1280,6 +1280,57 @@ void test_culture_acquisitions() {
           culture.next_plot == following && f.gameplay.calls == calls + 1 &&
           culture.GetCultureCostNextPlot(border, speed) == 14 && culture.GetTurnsLeft(border, speed) == 7,
           "one culture acquisition and one singleton draw after cached annexation");
+}
+
+void test_city_plots() {
+    Fixture f;
+    auto& w = f.w;
+    auto& buyer = *w.Create(0, {});
+    auto& worker = *w.Create(0, {});
+    const auto draws = f.gameplay.calls;
+    const auto* plot = f.map.GetPlot(center);
+    const PlotCoord diagonal{2, 2}, off_axis{2, 3};
+    {
+        map::CityPlots plots(w);
+        check(!plots.initialized && w.free_attributes.capacity() >= 256 &&
+              plots.Initialize(), "reserve live city slots before initialization");
+        plots.SetPurchasedByCity(init::invalid, buyer.key);
+        plots.SetWorkingCity(init::invalid, worker.key);
+        check(!plots.EditWorkingCity(init::invalid) && !plots.EditPurchasedByCity(init::invalid) &&
+              plots.GetWorkingCityID(init::invalid) == WorkerCityID{-1, UINT32_MAX} &&
+              w.next_attribute == 1, "invalid coordinates leave allocation untouched");
+        plots.SetPurchasedByCity(center, buyer.key);
+        const auto handle = f.tile(center).attributes;
+        plots.SetWorkingCity(center, {1, worker.key.id + 0x10000});
+        check(handle == 1 && f.tile(center).attributes == handle &&
+              plots.GetWorkingCityID(center) == WorkerCityID{0, worker.key.id + 0x10000} &&
+              plots.EditWorkingCity(center) == &worker && plots.EditPurchasedByCity(center) == &buyer &&
+              f.tile(center).valid_domains == 22 && w.yield_effects.size() == 1,
+              "purchase establishes owner, working ID resolves a different live slot");
+        plots.SetWorkingCity(center, {0, UINT32_MAX});
+        check(!plots.EditWorkingCity(center) && plots.EditPurchasedByCity(center) == &buyer,
+              "invalid working city retains purchase");
+        plots.SetWorkingCity(center, {0, 321});
+        check(!plots.EditWorkingCity(center), "unallocated working slot");
+        plots.SetPurchasedByCity(diagonal, buyer.key);
+        plots.SetPurchasedByCity(off_axis, worker.key);
+        plots.Clear(2, 3);
+        check(!plots.EditPurchasedByCity(diagonal) && plots.EditPurchasedByCity(off_axis) == &worker &&
+              w.yield_effects.size() == 2, "XP2 coordinate clear passes x twice");
+        std::vector<Id> removed;
+        w.owner_report = [&](PlotCoord location, Id) { removed.push_back(f.map.GetPlotIndex(location)); };
+        const auto other = f.map.GetPlotIndex(off_axis);
+        plots.Clear(GameCore::Map::CityPlotArray{-1, other, other, 999999, plot->index});
+        check(removed == std::vector<Id>{other, plot->index} && !f.tile(center).HasCityAttributes() &&
+              w.yield_effects.empty() && !plots.EditPurchasedByCity(center) && !plots.EditWorkingCity(center),
+              "indexed clear skips missing plots, releases effects and reports changes in input order");
+        plots.SetWorkingCity(center, worker.key);
+        check(f.tile(center).attributes == handle && !plots.EditWorkingCity(center),
+              "unowned recycled attributes have no valid working player");
+        plots.Uninitialize();
+    }
+    check(w.next_attribute == 1 && !w.free_attributes.capacity() && f.gameplay.calls == draws,
+          "destroy sparse allocation without gameplay draws");
 }
 
 void test_ownership() {
@@ -2200,6 +2251,7 @@ int main() {
         test_live_buyable();
         test_founding_bonus_plots();
         test_wrapped_buyable();
+        test_city_plots();
         test_ownership();
         test_attributes();
         test_annex_transition();

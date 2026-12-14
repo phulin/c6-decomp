@@ -51,35 +51,31 @@ public:
     static const char * GetOwnerName(const GameCore::Player::ComponentID & kID);
 };
 
-struct CityPlots {
+// Border ranking borrows the attributes without owning their allocation.
+struct CityPlotView {
     found_city::World& world;
-    void RestorePlotYieldData();
-    [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYieldData(Id) const;
+    static constexpr WorkerCityID empty{-1, UINT32_MAX};
     [[nodiscard]] WorkerCityID GetPurchasedByCityID(PlotCoord) const;
-    [[nodiscard]] found_city::Plot& EditAttributes(found_city::Plot&);
+};
+
+struct CityPlots : CityPlotView {
+    explicit CityPlots(found_city::World&);
+    ~CityPlots();
+    CityPlots(const CityPlots&) = delete;
+    CityPlots& operator=(const CityPlots&) = delete;
     bool initialized = false;
     bool Initialize();
     void Uninitialize();
-
-public:
-    // XP2 declaration 0x2a41830
-    static void Construct(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2a41870
-    void Destruct();
-    // XP2 declaration 0x2a41ce0
-    void SetWorkingCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
-    // XP2 declaration 0x2a41da0
-    GameCore::City::Instance * EditWorkingCity(GameCore::PlotCoord kLocation);
-    // XP2 declaration 0x2a41e20
-    GameCore::Player::CityID GetWorkingCityID(GameCore::PlotCoord kLocation) const;
-    // XP2 declaration 0x2a41f70
-    void SetPurchasedByCity(GameCore::PlotCoord kLocation, const GameCore::Player::CityID & kID);
-    // XP2 declaration 0x2a42040
-    GameCore::City::Instance * EditPurchasedByCity(GameCore::PlotCoord kLocation);
-    // XP2 declaration 0x2a42370
-    void Clear(int iX, int iY);
-    // XP2 declaration 0x2a423a0
-    void Clear(const GameCore::Map::CityPlotArray & kPlots);
+    void RestorePlotYieldData();
+    [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYieldData(Id) const;
+    [[nodiscard]] found_city::Plot& EditAttributes(found_city::Plot&);
+    void SetWorkingCity(PlotCoord, const WorkerCityID&);
+    [[nodiscard]] found_city::Record* EditWorkingCity(PlotCoord);
+    [[nodiscard]] WorkerCityID GetWorkingCityID(PlotCoord) const;
+    void SetPurchasedByCity(PlotCoord, const WorkerCityID&);
+    [[nodiscard]] found_city::Record* EditPurchasedByCity(PlotCoord);
+    void Clear(int x, int y);
+    void Clear(const GameCore::Map::CityPlotArray&);
 };
 
 struct FeatureLayout {

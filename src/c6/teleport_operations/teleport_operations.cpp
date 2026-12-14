@@ -1,3 +1,4 @@
+#include "GameCore/Map/CityContainer.hpp"
 #include "c6/recycled_id_container.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 #include "c6/teleport_operations/teleport_operations.hpp"
@@ -40,13 +41,8 @@ Id GetOperation(const ops::Operations& operations) {
     return operations.espionage_operation;
 }
 
-// Linux XP2 RVA 0x2a416a0
 NotificationTarget World::GetCity(PlotCoord location) const {
-    const auto& rules = terrain.builder.yields;
-    const auto* plot = rules.map.GetPlot(location);
-    if (!plot) return ObjectPairing::invalid;
-    const auto& tile = rules.plots.at(plot->index);
-    return tile.IsCity(rules.defs) ? GetOwningCity(tile) : ObjectPairing::invalid;
+    return GameCore::Map::CityContainer(&terrain.builder.yields).GetCity(location);
 }
 
 // Linux XP2 RVA 0x2a5cc90

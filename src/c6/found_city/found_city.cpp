@@ -996,7 +996,7 @@ std::vector<Id> World::BuyablePlots(const Record& city) {
     if (!rules || &rules->map != &grid) throw std::logic_error("border expansion requires matching plot rules");
     const auto* center = city.GetPlot(grid);
     if (!center) throw std::logic_error("border expansion requires a placed city");
-    const map::CityPlots purchases{*this};
+    const map::CityPlotView purchases{*this};
     const PlotInfluence::Live live{*rules, purchases};
     const Id camp = grants.entry ? grants.entry->build.GetBarbarianCampImprovement() : barbarian_camp;
     const PlotInfluence influence{{}, center->index, city.GetOwner(), city.GetID(), plot_influence, camp, &live};

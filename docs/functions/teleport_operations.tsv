@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x23fcec0	c6::teleport_operations::UnitTeleport::Destinations::operator()	tests/c6/teleport_operations/teleport_operations.cpp teleport_limit	implemented	Shared TeleportTo destination checks with supplied placement validation.
 0x286dc40	c6::teleport_operations::World::GetCity	tests/c6/teleport_operations/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x286dc80	c6::teleport_operations::World::GetCityAt	tests/c6/teleport_operations/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
-0x2a416a0	c6::teleport_operations::World::GetCity	tests/c6/teleport_operations/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
+0x2a416a0	GameCore::Map::CityContainer::GetCity(PlotCoord)	tests/c6/teleport_operations/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2a597e0	c6::teleport_operations::FindCity	tests/c6/teleport_operations/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2a5cc90	c6::teleport_operations::FindSlot	tests/c6/teleport_operations/teleport_operations.cpp lookup	implemented	Uses live plot attributes, player mappings and city slots.
 0x2c41520	c6::teleport_operations::World::SetUnit	tests/c6/teleport_operations/teleport_operations.cpp placement, ocean_start, city_start	implemented	Shared UnitPlacement::Set with options 0 and 8, movement rules and live carrier view. External listeners.

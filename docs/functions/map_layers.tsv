@@ -3,10 +3,25 @@ rva	implementation	test	status	limits
 0x26618f0	c6::map::Instance::GameRestoreVisibility	tests/c6/map/instance.cpp observer	implemented	Uses the game-bound map.
 0x2661910	c6::map::Instance::GameSwapVisibility	tests/c6/map/instance.cpp observer	implemented	Uses the game-bound map.
 0x27c4550	c6::initialization::UnitLayer::GetGrid	tests/c6/map/instance.cpp storage	implemented	Layer entries own their grids directly.
+0x2a415f0	GameCore::Map::CityContainer::CityContainer	tests/c6/map/instance.cpp storage	implemented	Live plot rules bind geometry and city attributes. Width and height start at zero.
+0x2a41610	GameCore::Map::CityContainer::Initialize	tests/c6/map/instance.cpp storage	implemented	Stores both dimensions.
+0x2a41620	GameCore::Map::CityContainer::Uninitialize	tests/c6/map/instance.cpp storage	implemented	Single ret.
 0x2a41630	c6::map::Instance::GetCity	tests/c6/map/instance.cpp storage	implemented	Reads the live district and owner from plot rules.
 0x2a417d0	c6::map::Instance::GetCityAttributes	tests/c6/map/instance.cpp storage	implemented	Plot-backed sparse city attributes.
+0x2a41800	GameCore::Map::CityContainer::AddCity	tests/c6/map/instance.cpp storage	implemented	Single ret. City identity stays on the plot.
+0x2a41810	GameCore::Map::CityContainer::RemoveCity	tests/c6/map/instance.cpp storage	implemented	Single ret. City identity stays on the plot.
+0x2a41820	GameCore::Map::CityContainer::Clear	tests/c6/map/instance.cpp storage	implemented	Single ret. City identity stays on the plot.
+0x2a41830	c6::map::CityPlots::CityPlots	tests/c6/found_city/found_city.cpp test_city_plots	implemented	Existing world-backed sparse allocator reserves 256 recycled handles. Empty city is a shared immutable WorkerCityID.
+0x2a41870	c6::map::CityPlots::~CityPlots	tests/c6/found_city/found_city.cpp test_city_plots	implemented	Releases sparse handle storage. Plot data is embedded in the world and live effects are removed at Uninitialize.
 0x2a41890	c6::map::CityPlots::GetPlotYieldData	tests/c6/map/instance.cpp storage	implemented	BindPlotYields supplies the game effects store.
-0x2a420c0	c6::map::CityPlots::GetPurchasedByCityID	tests/c6/map/instance.cpp storage	implemented	Plot-backed owner and purchasing city.
+0x2a41ce0	c6::map::CityPlots::SetWorkingCity	tests/c6/found_city/found_city.cpp test_city_plots	implemented	Only the city ID changes. Ownership supplies the player.
+0x2a41da0	c6::map::CityPlots::EditWorkingCity	tests/c6/found_city/found_city.cpp test_city_plots	implemented	Borrow mutable founding record by owner and recycled slot. Missing roster returns null.
+0x2a41e20	c6::map::CityPlots::GetWorkingCityID	tests/c6/found_city/found_city.cpp test_city_plots	implemented	Missing plot uses the invalid city.
+0x2a41f70	c6::map::CityPlots::SetPurchasedByCity	tests/c6/found_city/found_city.cpp test_city_plots	implemented	WorkerCityID forwards owner and full ID into live purchase, yield and domain updates.
+0x2a42040	c6::map::CityPlots::EditPurchasedByCity	tests/c6/found_city/found_city.cpp test_city_plots	implemented	Borrow mutable founding record by owner and recycled slot. Missing roster returns null.
+0x2a420c0	c6::map::CityPlotView::GetPurchasedByCityID	tests/c6/map/instance.cpp storage	implemented	Plot-backed owner and purchasing city.
+0x2a42370	c6::map::CityPlots::Clear(int,int)	tests/c6/found_city/found_city.cpp test_city_plots	implemented	0x2a42378 passes x for both coordinates. Uses live SetOwner.
+0x2a423a0	c6::map::CityPlots::Clear(CityPlotArray)	tests/c6/found_city/found_city.cpp test_city_plots	implemented	Visit dense indices in input order and skip missing plots.
 0x2a42540	c6::map::CityPlots::EditAttributes	tests/c6/map/instance.cpp storage	implemented	Pass the plot bearing the handle. The plot retains the new slot.
 0x2a42840	c6::map::FeatureLayout::Add	tests/c6/map/instance.cpp storage	implemented	Minimum tracked during insertion and derived on lookup from shared plot lists.
 0x2a428b0	c6::map::FeatureLayout::Clear	tests/c6/map/instance.cpp storage	implemented	-
@@ -23,6 +38,7 @@ rva	implementation	test	status	limits
 0x2bce280	c6::builder::Routes::RestoreVisibility(const Plot&)	tests/c6/map/instance.cpp observer	implemented	Live route table and observer visibility. Host report sink.
 0x2bce340	c6::builder::Routes::RestoreVisibility()	tests/c6/map/instance.cpp observer	implemented	Live route table.
 0x2bce390	c6::builder::Routes::SwapVisibility	tests/c6/map/instance.cpp observer	implemented	Live route table and observer visibility. Host report sink.
+0x2c8a870	GameCore::Map::CityContainer::GetCity(int,int)	tests/c6/map/instance.cpp storage	implemented	Delegates through the coordinate overload.
 0x2d01730	c6::map::Area::ResetPlayerYields	tests/c6/map/instance.cpp storage	implemented	Definition count from live map rules.
 0x2d0c8b0	c6::resource_reveal::Builder::RestoreVisibility(const Plot&)	tests/c6/map/instance.cpp observer	implemented	Host report sink.
 0x2d0c9c0	c6::resource_reveal::Builder::RestoreVisibility()	tests/c6/map/instance.cpp observer	implemented	-

@@ -15,7 +15,7 @@
 #include <vector>
 
 namespace c6::found_city { struct Record; }
-namespace c6::map { struct CityPlots; }
+namespace c6::map { struct CityPlotView; }
 namespace c6::plot_yield { struct Rules; }
 namespace c6::unit_lifetime { struct Manager; }
 namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
@@ -49,7 +49,7 @@ struct PlotInfluenceParameters {
 struct PlotInfluence {
     struct Live {
         const plot_yield::Rules& yields;
-        const map::CityPlots& purchases;
+        const map::CityPlotView& purchases;
     };
     std::span<const CulturePlot> plots;
     std::int32_t center;
