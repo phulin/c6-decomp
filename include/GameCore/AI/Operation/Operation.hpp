@@ -57,10 +57,8 @@ public:
     static int ModifyDefinitionList(const char * listName, GameCore::AI::Operation::OperationDefList & list);
     // XP2 declaration 0x215d5b0
     GameCore::UnitTypes GetNeededUnit() const;
-    // XP2 declaration 0x215d620
     bool MatchUnitsForFormation(int teamIndex, unsigned int combatTag, unsigned int civilianTag, unsigned int supportTag, unsigned int navalTag);
-    // XP2 declaration 0x215dd70
-    bool DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const;
+    bool DoesUnitNeedFormation(unsigned unit, unsigned& partner, GameCore::PlotCoord & location) const;
 private:
     // XP2 declaration 0x215de60
     // DWARF: static void SyncTeamDefs(FAutoVariableBase * teams);

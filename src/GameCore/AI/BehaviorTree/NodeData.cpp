@@ -3829,6 +3829,15 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         get<BarbarianRaidingScoreData>().NeededScore.Release();
         get<BarbarianRaidingScoreData>().SignalAtStart.Release();
         break;
+    case NT_MAKE_FORMATION: {
+        auto& data = get<MakeFormationData>();
+        data.DestroyFormation.Release();
+        data.CombatUnitTag.Release();
+        data.CivilianUnitTag.Release();
+        data.SupportUnitTag.Release();
+        data.NavalUnitTag.Release();
+        break;
+    }
     case NT_UPGRADE_UNITS: get<UpgradeUnitsData>().CanDelete.Release(); break;
     case NT_NOTIFY_OWNER: get<NotifyOwnerData>().ExtraData.Release(); break;
     case NT_TURNLIMIT_DECORATOR:

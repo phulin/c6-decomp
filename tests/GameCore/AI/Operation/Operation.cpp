@@ -10,8 +10,6 @@
 // XP2 test 0x215d1d0 Operation::FillInList
 // XP2 test 0x215d580 Operation::ModifyDefinitionList
 // XP2 test 0x215d5b0 Operation::GetNeededUnit
-// XP2 test 0x215d620 Operation::MatchUnitsForFormation
-// XP2 test 0x215dd70 Operation::DoesUnitNeedFormation
 // XP2 test 0x215de60 Operation::SyncTeamDefs
 // XP2 test 0x2162f10 Operation::IsActive
 // XP2 test 0x2163060 Operation::IsFullStrength

@@ -4,8 +4,6 @@
 // XP2 test 0x214f370 OperationTeam::begin
 // XP2 test 0x214f380 OperationTeam::end
 // XP2 test 0x215cd50 OperationTeam::toString
-// XP2 test 0x215d910 OperationTeam::MatchUnitsForFormation
-// XP2 test 0x215dde0 OperationTeam::DoesUnitNeedFormation
 // XP2 test 0x215ef50 OperationTeam::ChooseForRecruiting
 // XP2 test 0x215f340 OperationTeam::RecruitToMinimums
 // XP2 test 0x215fa40 OperationTeam::RecruitToStrength
@@ -23,6 +21,7 @@
 // XP2 test 0x2702c40 OperationTeam::HasUnitList
 // XP2 test 0x2702cb0 OperationTeam::HasUnitListLocation
 
+#include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
 #include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
@@ -147,6 +146,108 @@ void Selection(UnitProduction& production, const Definitions& defs) {
     check(production.GetBestUnitWith({defs.ranged}, {}, PlayerTypes{0}) == UnitTypes{2});
     check(production.GetBestUnitWith({defs.ranged}, {}, noEnemy) == UnitTypes{1});
     check(rows[0].UnitType == UnitTypes{0} && rows[2].UnitType == UnitTypes{2});
+}
+
+void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
+                       const Definitions& defs) {
+    namespace BT = GameCore::AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using enum BT::DataTypes;
+    static_assert(sizeof(BT::MakeFormationData) == 0x50);
+    auto& grants = world.grants;
+    auto& roster = *player.EditUnits();
+    auto& movement = roster.movement;
+    grants.types.resize(3);
+    grants.types[0].formation_class = 0x9ad485f8;
+    grants.types[0].base_moves = 2;
+    grants.types[1].formation_class = 0xf1c32241;
+    grants.types[2].formation_class = 0xc2510aa7;
+    auto add = [&](unsigned id, int type, int x) -> GameCore::Unit::Instance& {
+        auto& unit = roster.units.try_emplace(id, 0, type, id).first->second;
+        unit.operations.location = {x, 5};
+        auto& actor = movement.units[id];
+        actor.type = type;
+        actor.owner = 0;
+        actor.domain = 2;
+        actor.base_moves = 2;
+        actor.formation = id;
+        movement.formations[id].members = {id};
+        return unit;
+    };
+    auto& first = add(51, 0, 5);
+    auto& second = add(52, 0, 6);
+    auto& support = add(53, 1, 7);
+    auto& civilian = add(54, 2, 8);
+    add(55, 1, 7).operations.delayed_death = true;
+
+    auto& op = player.GetMilitaryAI().install(0x10017, player);
+    op.m_teams.resize(2);
+    auto& team = op.m_teams[0];
+    auto& next = op.m_teams[1];
+    team.m_player = next.m_player = &player;
+    team.m_teamMembers = {999, 55, 51, 52, 53, 54};
+    next.m_formationPairs.push_back({3, 4, {1, 2}});
+    check(op.MatchUnitsForFormation(9, defs.melee, defs.ranged, UINT32_MAX, UINT32_MAX));
+    check(op.MatchUnitsForFormation(0, defs.melee, defs.ranged, UINT32_MAX, UINT32_MAX));
+    check(team.m_formationPairs.empty() && next.m_formationPairs.size() == 1);
+    unsigned partner = 88;
+    GameCore::PlotCoord point{2, 1};
+    check(!op.DoesUnitNeedFormation(51, partner, point) && partner == 88 && point == GameCore::PlotCoord{2, 1});
+    check(op.DoesUnitNeedFormation(4, partner, point) && partner == 3 && point == GameCore::PlotCoord{1, 2});
+
+    std::vector<Simulation::Movement::Plot> plots(world.map.GetPlotCount());
+    GameCore::Rules::Players::Shared::Instance rulesA{world.map, movement.formations.at(51), movement.units, 0, 0};
+    GameCore::Rules::Players::Shared::Instance rulesB{world.map, movement.formations.at(52), movement.units, 0, 0};
+    Planning::Instance a, b;
+    auto plan = [&](auto& planner, auto& unit, auto& rules, int raw) {
+        rules.players[0].player = &movement;
+        rules.players[0].alive = true;
+        rules.definitions[0].formation_class_hash = grants.types[0].formation_class;
+        planner.bindPlacement(unit, grants, rules, plots);
+        planner.Initialize(&unit, player.GetTargets(), 4);
+        unit.SetAiPlanner(&planner);
+        planner.AddReachablePosition(support.GetLocation(), unit.GetLocation(), 2, {raw}, false);
+        planner.AddReachablePosition(civilian.GetLocation(), unit.GetLocation(), 1, {raw}, false);
+    };
+    plan(a, first, rulesA, 129);
+    plan(b, second, rulesB, 128);
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    Control::Manager control;
+    player.ai_control = &control;
+    BT::Manager manager;
+    manager.Initialize(&player);
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_MAKE_FORMATION, {BT::MakeFormationData{}}};
+    auto& data = node.Data.get<BT::MakeFormationData>();
+    auto update = [&] { return BT::MakeFormationNode::Update(node.Data, player, tree); };
+    check(update() == BT_ERROR);
+    tree.AssignOperation(&op);
+    auto* tags = manager.EditBlackboard().GetList<std::string>(STRING_DATA);
+    data.CombatUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_COMBAT"));
+    data.SupportUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_RANGED"));
+    data.NavalUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_SIEGE"));
+    check(tree.UpdateNode(0, player, node, tree.m_decisionStates[0]) == BT_RUNNING);
+    check(next.m_formationPairs.empty() && team.m_formationPairs.size() == 2);
+    check(team.DoesUnitNeedFormation(53, partner, point) && partner == 52 && point == support.GetLocation());
+    check(team.DoesUnitNeedFormation(54, partner, point) && partner == 52 && point == civilian.GetLocation());
+    check(op.DoesUnitNeedFormation(52, partner, point) && partner == 53 && point == support.GetLocation());
+    tags->at(data.SupportUnitTag.Index()) = "MISSING";
+    check(update() == BT_SUCCESS && team.m_formationPairs.empty());
+    data.CivilianUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_SIEGE"));
+    check(update() == BT_SUCCESS && team.m_formationPairs.size() == 1);
+    auto* flags = manager.EditBlackboard().GetList<bool>(BOOL_DATA);
+    data.DestroyFormation.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
+    movement.formations.at(54).members.push_back(51);
+    check(update() == BT_SUCCESS && team.m_formationPairs.size() == 1);
+    check(team.MatchUnitsForFormation(GameCore::UnitAITypes{0}, GameCore::UnitAITypes{2},
+                                      GameCore::UnitAITypes{-1}, GameCore::UnitAITypes{-1}));
+    check(team.m_formationPairs.empty());
+    first.SetAiPlanner(nullptr);
+    second.SetAiPlanner(nullptr);
+    tree.Uninitialize();
+    player.ai_control = nullptr;
 }
 
 void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
@@ -554,5 +655,6 @@ int main() {
     Selection(production, defs);
     Tick(world, player, defs);
     OperationNodes(world, player);
+    FormationMatching(world, player, defs);
     production.Uninitialize();
 }

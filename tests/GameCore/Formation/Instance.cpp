@@ -1,4 +1,11 @@
 #include "GameCore/Formation/Instance.hpp"
+#include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "ConstructionFixture.hpp"
 
 #include <array>
@@ -101,6 +108,78 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
     void ClearOperations(Combat::MeleeUnit&) override {}
     void UnitHealed(const Combat::MeleeUnit&, Int, Int) override {}
 };
+
+void formationNode() {
+    namespace BT = GameCore::AI::BehaviorTree;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    GameCore::AI::Military military;
+    player.military_ai = &military;
+    GameCore::AI::Control::Manager control;
+    player.ai_control = &control;
+    BT::Manager manager;
+    manager.Initialize(&player);
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    tree.m_controlId = 18;
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_MAKE_FORMATION, {BT::MakeFormationData{}}};
+    auto& op = military.install(0x10003, player);
+    op.m_teams.resize(1);
+    tree.AssignOperation(&op);
+
+    auto a = f.add(0);
+    auto b = f.add(1);
+    Simulation::NpcUnit view{tree.GetControlId()};
+    view.record = &a.unit;
+    control.units.push_back(&view);
+    auto joined = [&] { return a.operations.unit.formation == b.operations.unit.formation; };
+    auto execute = [&] { BT::MakeFormationNode::Execute(node.Data, tree, manager, player); };
+    f.processor.players[0].active = true;
+    execute();
+    check(!joined(), "unpaired unit");
+    op.m_teams.front().m_formationPairs.push_back({a.unit.id, b.unit.id, a.unit.GetLocation()});
+    execute();
+    check(!joined(), "human player");
+    f.config.slots[0].status = 1;
+    f.processor.players[0].active = false;
+    execute();
+    check(!joined(), "inactive player command rejected");
+    f.processor.players[0].active = true;
+    tree.m_actionStates[0] = BT::ACTION_STATE::BT_RUNNING;
+    tree.m_markForDestroy = true; // Isolate execution from ReleaseUnusedUnits.
+    tree.DoGameCoreActions(tree.m_requestPriority);
+    check(joined() && !a.unit.processed_turn && !b.unit.processed_turn, "running leaf enters formation");
+    auto* flags = manager.EditBlackboard().GetList<bool>(BT::DataTypes::BOOL_DATA);
+    node.Data.get<BT::MakeFormationData>().DestroyFormation.Initialize(
+        flags, int(BT::DataTypes::BOOL_DATA), flags->emplace(true));
+    execute();
+    check(!joined(), "exit formation");
+    const auto events = f.events.size();
+    execute();
+    check(f.events.size() == events && f.gameplay.calls == 0, "single unit exit leaves state unchanged");
+
+    // Missing movement handlers reject each request. Both processed flags still commit.
+    UnitOperations::Definitions rows{{}};
+    UnitOperations::Registry registry{rows};
+    auto c = f.add(1, 0);
+    registry.Bind(f.contexts.at(a.unit.id));
+    registry.Bind(f.contexts.at(c.unit.id));
+    flags->at(node.Data.get<BT::MakeFormationData>().DestroyFormation.Index()) = false;
+    op.m_teams.front().m_formationPairs.front() = {a.unit.id, c.unit.id, c.unit.GetLocation()};
+    execute();
+    check(a.unit.processed_turn && c.unit.processed_turn && !b.unit.processed_turn &&
+          a.unit.operations.queue.empty() && c.unit.operations.queue.empty() &&
+          a.unit.GetLocation() != c.unit.GetLocation() && !f.gameplay.calls, "failed approach and swap");
+}
 
 void factories() {
     Fixture f;
@@ -454,6 +533,7 @@ void merge_army() {
 }
 
 int main() {
+    formationNode();
     factories();
     requests();
     membership();

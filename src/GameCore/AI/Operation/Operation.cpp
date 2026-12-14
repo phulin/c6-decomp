@@ -9,6 +9,8 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include <algorithm>
@@ -607,266 +609,34 @@ GameCore::UnitTypes Operation::GetNeededUnit() const {
     xp2::unimplemented(0x215d5b0);
 }
 
-// XP2 pending 0x215d620
-bool Operation::MatchUnitsForFormation(int teamIndex, unsigned int combatTag, unsigned int civilianTag, unsigned int supportTag, unsigned int navalTag) {
-    /* XP2 assembly
-    0x215d620: push   rbp
-    0x215d621: push   r15
-    0x215d623: push   r14
-    0x215d625: push   r13
-    0x215d627: push   r12
-    0x215d629: push   rbx
-    0x215d62a: sub    rsp,0x38
-    0x215d62e: mov    ebx,ecx
-    0x215d630: mov    ebp,edx
-    0x215d632: mov    DWORD PTR [rsp+0x28],esi
-    0x215d636: mov    QWORD PTR [rsp+0x30],rdi
-    0x215d63b: mov    DWORD PTR [rsp+0x2c],ebp
-    0x215d63f: mov    DWORD PTR [rsp+0x24],ebx
-    0x215d643: mov    DWORD PTR [rsp+0x20],r8d
-    0x215d648: mov    DWORD PTR [rsp+0x1c],r9d
-    0x215d64d: call   1ebab60 <GameCore::Definitions::GetUnitAiTypeDefinitions()@plt>
-    0x215d652: mov    QWORD PTR [rsp],rax
-    0x215d656: mov    r13d,0xffffffff
-    0x215d65c: mov    r15d,0xffffffff
-    0x215d662: cmp    ebp,0xffffffff
-    0x215d665: je     215d6e5
-    0x215d667: mov    rbp,QWORD PTR [rsp]
-    0x215d66b: mov    rdi,rbp
-    0x215d66e: call   1f5ad50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::begin() const@plt>
-    0x215d673: mov    rbx,rax
-    0x215d676: mov    rdi,rbp
-    0x215d679: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d67e: mov    rbp,rax
-    0x215d681: lea    rax,[rsp+0x2c]
-    0x215d686: mov    QWORD PTR [rsp+0x10],rax
-    0x215d68b: cmp    rbx,rbp
-    0x215d68e: je     215d6c0
-    0x215d690: lea    r14,[rsp+0x10]
-    0x215d695: lea    r15,[rsp+0x8]
-    0x215d69a: nop    WORD PTR [rax+rax*1+0x0]
-    0x215d6a0: mov    rax,QWORD PTR [rbx]
-    0x215d6a3: mov    QWORD PTR [rsp+0x8],rax
-    0x215d6a8: mov    rdi,r14
-    0x215d6ab: mov    rsi,r15
-    0x215d6ae: call   2164220 <GameCore::AI::Operation::Operation::MatchUnitsForFormation(int, unsigned int, unsigned int, unsigned int, unsigned int)::$_0::operator()(GameCore::Definition::UnitAiType const* const&) const>
-    0x215d6b3: test   al,al
-    0x215d6b5: jne    215d6c0
-    0x215d6b7: add    rbx,0x8
-    0x215d6bb: cmp    rbp,rbx
-    0x215d6be: jne    215d6a0
-    0x215d6c0: mov    rdi,QWORD PTR [rsp]
-    0x215d6c4: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d6c9: cmp    rbx,rax
-    0x215d6cc: je     215d6db
-    0x215d6ce: mov    rdi,QWORD PTR [rbx]
-    0x215d6d1: call   1e85010 <GameCore::Definition::UnitAiType::GetCollectionIndex() const@plt>
-    0x215d6d6: mov    r15d,eax
-    0x215d6d9: jmp    215d6e1
-    0x215d6db: mov    r15d,0xffffffff
-    0x215d6e1: mov    ebx,DWORD PTR [rsp+0x24]
-    0x215d6e5: cmp    ebx,0xffffffff
-    0x215d6e8: je     215d759
-    0x215d6ea: mov    rbp,QWORD PTR [rsp]
-    0x215d6ee: mov    rdi,rbp
-    0x215d6f1: call   1f5ad50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::begin() const@plt>
-    0x215d6f6: mov    rbx,rax
-    0x215d6f9: mov    rdi,rbp
-    0x215d6fc: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d701: mov    rbp,rax
-    0x215d704: lea    rax,[rsp+0x24]
-    0x215d709: mov    QWORD PTR [rsp+0x10],rax
-    0x215d70e: cmp    rbx,rbp
-    0x215d711: je     215d740
-    0x215d713: lea    r14,[rsp+0x10]
-    0x215d718: lea    r12,[rsp+0x8]
-    0x215d71d: nop    DWORD PTR [rax]
-    0x215d720: mov    rax,QWORD PTR [rbx]
-    0x215d723: mov    QWORD PTR [rsp+0x8],rax
-    0x215d728: mov    rdi,r14
-    0x215d72b: mov    rsi,r12
-    0x215d72e: call   2164240 <GameCore::AI::Operation::Operation::MatchUnitsForFormation(int, unsigned int, unsigned int, unsigned int, unsigned int)::$_1::operator()(GameCore::Definition::UnitAiType const* const&) const>
-    0x215d733: test   al,al
-    0x215d735: jne    215d740
-    0x215d737: add    rbx,0x8
-    0x215d73b: cmp    rbp,rbx
-    0x215d73e: jne    215d720
-    0x215d740: mov    rdi,QWORD PTR [rsp]
-    0x215d744: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d749: cmp    rbx,rax
-    0x215d74c: je     215d759
-    0x215d74e: mov    rdi,QWORD PTR [rbx]
-    0x215d751: call   1e85010 <GameCore::Definition::UnitAiType::GetCollectionIndex() const@plt>
-    0x215d756: mov    r13d,eax
-    0x215d759: mov    r12d,0xffffffff
-    0x215d75f: cmp    DWORD PTR [rsp+0x20],0xffffffff
-    0x215d764: mov    DWORD PTR [rsp+0x18],r13d
-    0x215d769: je     215d7de
-    0x215d76b: mov    rbx,QWORD PTR [rsp]
-    0x215d76f: mov    rdi,rbx
-    0x215d772: call   1f5ad50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::begin() const@plt>
-    0x215d777: mov    r14,rax
-    0x215d77a: mov    rdi,rbx
-    0x215d77d: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d782: mov    rbx,rax
-    0x215d785: lea    rax,[rsp+0x20]
-    0x215d78a: mov    QWORD PTR [rsp+0x10],rax
-    0x215d78f: cmp    r14,rbx
-    0x215d792: je     215d7c0
-    0x215d794: lea    rbp,[rsp+0x10]
-    0x215d799: lea    r13,[rsp+0x8]
-    0x215d79e: xchg   ax,ax
-    0x215d7a0: mov    rax,QWORD PTR [r14]
-    0x215d7a3: mov    QWORD PTR [rsp+0x8],rax
-    0x215d7a8: mov    rdi,rbp
-    0x215d7ab: mov    rsi,r13
-    0x215d7ae: call   2164260 <GameCore::AI::Operation::Operation::MatchUnitsForFormation(int, unsigned int, unsigned int, unsigned int, unsigned int)::$_2::operator()(GameCore::Definition::UnitAiType const* const&) const>
-    0x215d7b3: test   al,al
-    0x215d7b5: jne    215d7c0
-    0x215d7b7: add    r14,0x8
-    0x215d7bb: cmp    rbx,r14
-    0x215d7be: jne    215d7a0
-    0x215d7c0: mov    rdi,QWORD PTR [rsp]
-    0x215d7c4: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d7c9: cmp    r14,rax
-    0x215d7cc: mov    r13d,DWORD PTR [rsp+0x18]
-    0x215d7d1: je     215d7de
-    0x215d7d3: mov    rdi,QWORD PTR [r14]
-    0x215d7d6: call   1e85010 <GameCore::Definition::UnitAiType::GetCollectionIndex() const@plt>
-    0x215d7db: mov    r12d,eax
-    0x215d7de: cmp    DWORD PTR [rsp+0x1c],0xffffffff
-    0x215d7e3: je     215d85d
-    0x215d7e5: mov    rbx,QWORD PTR [rsp]
-    0x215d7e9: mov    rdi,rbx
-    0x215d7ec: call   1f5ad50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::begin() const@plt>
-    0x215d7f1: mov    rbp,rax
-    0x215d7f4: mov    rdi,rbx
-    0x215d7f7: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d7fc: mov    rbx,rax
-    0x215d7ff: lea    rax,[rsp+0x1c]
-    0x215d804: mov    QWORD PTR [rsp+0x10],rax
-    0x215d809: cmp    rbp,rbx
-    0x215d80c: je     215d841
-    0x215d80e: lea    r14,[rsp+0x10]
-    0x215d813: lea    r13,[rsp+0x8]
-    0x215d818: nop    DWORD PTR [rax+rax*1+0x0]
-    0x215d820: mov    rax,QWORD PTR [rbp+0x0]
-    0x215d824: mov    QWORD PTR [rsp+0x8],rax
-    0x215d829: mov    rdi,r14
-    0x215d82c: mov    rsi,r13
-    0x215d82f: call   2164280 <GameCore::AI::Operation::Operation::MatchUnitsForFormation(int, unsigned int, unsigned int, unsigned int, unsigned int)::$_3::operator()(GameCore::Definition::UnitAiType const* const&) const>
-    0x215d834: test   al,al
-    0x215d836: jne    215d841
-    0x215d838: add    rbp,0x8
-    0x215d83c: cmp    rbx,rbp
-    0x215d83f: jne    215d820
-    0x215d841: mov    rdi,QWORD PTR [rsp]
-    0x215d845: call   1e53350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::end() const@plt>
-    0x215d84a: cmp    rbp,rax
-    0x215d84d: mov    r13d,DWORD PTR [rsp+0x18]
-    0x215d852: je     215d85d
-    0x215d854: mov    rdi,QWORD PTR [rbp+0x0]
-    0x215d858: call   1e85010 <GameCore::Definition::UnitAiType::GetCollectionIndex() const@plt>
-    0x215d85d: mov    rdi,QWORD PTR [rsp+0x30]
-    0x215d862: lea    r14,[rdi+0x148]
-    0x215d869: mov    ebp,DWORD PTR [rsp+0x28]
-    0x215d86d: test   ebp,ebp
-    0x215d86f: js     215d8ab
-    0x215d871: add    rdi,0x158
-    0x215d878: call   1e78070 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x215d87d: mov    bl,0x1
-    0x215d87f: cmp    eax,ebp
-    0x215d881: jle    215d8ff
-    0x215d883: mov    rdi,r14
-    0x215d886: call   1e647f0 <FAutoVariable<Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Operation::Operation>::edit()@plt>
-    0x215d88b: movsxd rsi,ebp
-    0x215d88e: mov    rdi,rax
-    0x215d891: call   1e2de00 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x215d896: mov    rdi,rax
-    0x215d899: mov    esi,r15d
-    0x215d89c: mov    edx,r13d
-    0x215d89f: mov    ecx,r12d
-    0x215d8a2: call   1f265d0 <GameCore::AI::Operation::OperationTeam::MatchUnitsForFormation(GameCore::UnitAITypes, GameCore::UnitAITypes, GameCore::UnitAITypes, GameCore::UnitAITypes)@plt>
-    0x215d8a7: mov    ebx,eax
-    0x215d8a9: jmp    215d8ff
-    0x215d8ab: mov    rdi,r14
-    0x215d8ae: call   1e647f0 <FAutoVariable<Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Operation::Operation>::edit()@plt>
-    0x215d8b3: mov    rbx,rax
-    0x215d8b6: mov    rdi,rbx
-    0x215d8b9: call   1e49480 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x215d8be: mov    rbp,rax
-    0x215d8c1: mov    rdi,rbx
-    0x215d8c4: call   1e952e0 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x215d8c9: mov    r14,rax
-    0x215d8cc: mov    bl,0x1
-    0x215d8ce: cmp    rbp,r14
-    0x215d8d1: je     215d8ff
-    0x215d8d3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x215d8e0: mov    rdi,rbp
-    0x215d8e3: mov    esi,r15d
-    0x215d8e6: mov    edx,r13d
-    0x215d8e9: mov    ecx,r12d
-    0x215d8ec: call   1f265d0 <GameCore::AI::Operation::OperationTeam::MatchUnitsForFormation(GameCore::UnitAITypes, GameCore::UnitAITypes, GameCore::UnitAITypes, GameCore::UnitAITypes)@plt>
-    0x215d8f1: and    bl,al
-    0x215d8f3: add    rbp,0x118
-    0x215d8fa: cmp    r14,rbp
-    0x215d8fd: jne    215d8e0
-    0x215d8ff: mov    eax,ebx
-    0x215d901: add    rsp,0x38
-    0x215d905: pop    rbx
-    0x215d906: pop    r12
-    0x215d908: pop    r13
-    0x215d90a: pop    r14
-    0x215d90c: pop    r15
-    0x215d90e: pop    rbp
-    0x215d90f: ret
-    */
-    xp2::unimplemented(0x215d620);
+// Linux XP2 RVA 0x215d620
+bool Operation::MatchUnitsForFormation(int teamIndex, unsigned combatTag, unsigned civilianTag,
+                                       unsigned supportTag, unsigned navalTag) {
+    const auto& definitions = Definitions::GetUnitAiTypeDefinitions();
+    auto resolve = [&](unsigned hash) {
+        if (hash != UINT32_MAX)
+            for (const auto& type : definitions)
+                if (type->GetAiTypeHash() == hash) return UnitAITypes(type->GetCollectionIndex());
+        return UnitAITypes{-1};
+    };
+    const auto combat = resolve(combatTag);
+    const auto civilian = resolve(civilianTag);
+    const auto support = resolve(supportTag);
+    const auto naval = resolve(navalTag);
+    if (teamIndex >= 0)
+        return teamIndex >= static_cast<int>(m_teams.size()) ||
+               m_teams[teamIndex].MatchUnitsForFormation(combat, civilian, support, naval);
+    bool ready = true;
+    for (auto& team : m_teams)
+        ready &= team.MatchUnitsForFormation(combat, civilian, support, naval);
+    return ready;
 }
 
-// XP2 pending 0x215dd70
-bool Operation::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const {
-    /* XP2 assembly
-    0x215dd70: push   rbp
-    0x215dd71: push   r15
-    0x215dd73: push   r14
-    0x215dd75: push   r12
-    0x215dd77: push   rbx
-    0x215dd78: mov    r14,rcx
-    0x215dd7b: mov    r15,rdx
-    0x215dd7e: mov    r12d,esi
-    0x215dd81: mov    rbp,rdi
-    0x215dd84: add    rbp,0x158
-    0x215dd8b: mov    rdi,rbp
-    0x215dd8e: call   1f74ed0 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x215dd93: mov    rbx,rax
-    0x215dd96: mov    rdi,rbp
-    0x215dd99: call   1f78920 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x215dd9e: mov    rbp,rax
-    0x215dda1: cmp    rbx,rbp
-    0x215dda4: je     215ddd1
-    0x215dda6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x215ddb0: mov    rdi,rbx
-    0x215ddb3: mov    esi,r12d
-    0x215ddb6: mov    rdx,r15
-    0x215ddb9: mov    rcx,r14
-    0x215ddbc: call   1f781e0 <GameCore::AI::Operation::OperationTeam::DoesUnitNeedFormation(unsigned int, unsigned int&, GameCore::PlotCoord&) const@plt>
-    0x215ddc1: test   al,al
-    0x215ddc3: jne    215ddd5
-    0x215ddc5: add    rbx,0x118
-    0x215ddcc: cmp    rbp,rbx
-    0x215ddcf: jne    215ddb0
-    0x215ddd1: xor    eax,eax
-    0x215ddd3: jmp    215ddd7
-    0x215ddd5: mov    al,0x1
-    0x215ddd7: pop    rbx
-    0x215ddd8: pop    r12
-    0x215ddda: pop    r14
-    0x215dddc: pop    r15
-    0x215ddde: pop    rbp
-    0x215dddf: ret
-    */
-    xp2::unimplemented(0x215dd70);
+// Linux XP2 RVA 0x215dd70
+bool Operation::DoesUnitNeedFormation(unsigned unit, unsigned& partner, PlotCoord& location) const {
+    for (const auto& team : m_teams)
+        if (team.DoesUnitNeedFormation(unit, partner, location)) return true;
+    return false;
 }
 
 // XP2 pending 0x215de60

@@ -731,6 +731,12 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.IntervalDuration);
         } else if constexpr (std::is_same_v<T, UpgradeUnitsData>) {
             visit(d.CanDelete);
+        } else if constexpr (std::is_same_v<T, MakeFormationData>) {
+            visit(d.DestroyFormation);
+            visit(d.CombatUnitTag);
+            visit(d.CivilianUnitTag);
+            visit(d.SupportUnitTag);
+            visit(d.NavalUnitTag);
         } else if constexpr (std::is_same_v<T, NotifyOwnerData>) {
             visit(d.ExtraData);
         } else if constexpr (std::is_same_v<T, FindTargetsData>) {

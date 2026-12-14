@@ -31,10 +31,8 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     GameCore::UnitTypes GetNeededUnit() const;
-    // XP2 declaration 0x215d910
     bool MatchUnitsForFormation(GameCore::UnitAITypes combatTag, GameCore::UnitAITypes civilianTag, GameCore::UnitAITypes supportTag, GameCore::UnitAITypes navalTag);
-    // XP2 declaration 0x215dde0
-    bool DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const;
+    bool DoesUnitNeedFormation(unsigned unit, unsigned& partner, GameCore::PlotCoord & location) const;
     OperationTeam();
     ~OperationTeam();
     bool IsReady(const GameCore::Player::Instance * player, bool isEmergency) const;
