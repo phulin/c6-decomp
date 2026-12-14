@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Barbarian {
 
 class Manager {
@@ -55,7 +57,7 @@ public:
     int GetTribeInciteCost(int iIndex, GameCore::PlayerTypes eByPlayer, GameCore::PlayerTypes eAgainstPlayer) const;
     // XP2 declaration 0x2708db0
     // DWARF: eastl::vector<GameCore::PlayerTypes, eastl::allocator> GetTribeInciteTargets(int iIndex, GameCore::PlayerTypes eForPlayerType) const;
-    xp2::Type<"eastl::vector<GameCore::PlayerTypes, eastl::allocator>"> GetTribeInciteTargets(int iIndex, GameCore::PlayerTypes eForPlayerType) const;
+    eastl::vector<GameCore::PlayerTypes> GetTribeInciteTargets(int iIndex, GameCore::PlayerTypes eForPlayerType) const;
     // XP2 declaration 0x2708f10
     bool IsClanExcludeUnitType(GameCore::UnitTypes eUnitType) const;
 private:

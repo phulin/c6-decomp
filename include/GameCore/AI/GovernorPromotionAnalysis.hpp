@@ -3,6 +3,8 @@
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::AI {
 
 class GovernorPromotionAnalysis {
@@ -33,7 +35,7 @@ public:
 private:
     const GameCore::Player::Instance * m_player;  // 0x0
     GameCore::GovernorPromotionTypes m_promotion;  // 0x8
-    xp2::Type<"eastl::vector<GameCore::GovernorTypes, eastl::allocator>"> m_forGovernors;  // 0x10
+    eastl::vector<GameCore::GovernorTypes> m_forGovernors;  // 0x10
     GameCore::FixedPoint m_value;  // 0x30
 };
 

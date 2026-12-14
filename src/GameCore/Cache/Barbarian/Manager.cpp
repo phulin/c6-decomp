@@ -454,7 +454,7 @@ int Manager::GetTribeInciteCost(int iIndex, GameCore::PlayerTypes eByPlayer, Gam
 }
 
 // XP2 pending 0x2708db0
-xp2::Type<"eastl::vector<GameCore::PlayerTypes, eastl::allocator>"> Manager::GetTribeInciteTargets(int iIndex, GameCore::PlayerTypes eForPlayerType) const {
+eastl::vector<GameCore::PlayerTypes> Manager::GetTribeInciteTargets(int iIndex, GameCore::PlayerTypes eForPlayerType) const {
     /* XP2 assembly
     0x2708db0: push   rbp
     0x2708db1: push   r15

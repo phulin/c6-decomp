@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Player {
 
 class Governors {
@@ -59,7 +61,7 @@ public:
     const GameCore::Cache::Governor::Instance * GetGovernor(GameCore::HashID eGovernorHash) const;
     // XP2 declaration 0x27d7e80
     // DWARF: bool GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *, eastl::allocator> * pGovernorList) const;
-    bool GetGovernorList(xp2::Type<"eastl::vector<const GameCore::Cache::Governor::Instance *, eastl::allocator>"> * pGovernorList) const;
+    bool GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *> * pGovernorList) const;
     // XP2 declaration 0x27d7f00
     bool HasTitleBeenConsidered() const;
     // XP2 declaration 0x27d7f20

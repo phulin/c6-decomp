@@ -3,6 +3,9 @@
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
+#include "GameCore/AI/ExplorationInfo.hpp"
+#include <EASTL/map.h>
+
 namespace GameCore::AI {
 
 class Targets {
@@ -106,8 +109,8 @@ private:
     xp2::Type<"GameCore::Message::Handle"> m_unitDamagedBySignal;  // 0x1b0
     xp2::Type<"GameCore::Message::Handle"> m_warStartedSignal;  // 0x1c0
     xp2::Type<"GameCore::Message::Handle"> m_playerIntroducedSignal;  // 0x1d0
-    xp2::Type<"eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>"> m_mapVisibility;  // 0x1e0
-    xp2::Type<"eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>"> m_mapAreaVisibility;  // 0x210
+    eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapVisibility;  // 0x1e0
+    eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapAreaVisibility;  // 0x210
     xp2::Type<"FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>"> m_targets;  // 0x240
     xp2::Type<"FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>"> m_knowledgeBase;  // 0x270
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Targets>"> m_operationStartPoints;  // 0x9a0

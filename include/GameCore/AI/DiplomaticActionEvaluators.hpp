@@ -2,6 +2,10 @@
 
 #include "xp2/types.hpp"
 
+#include "c6/fixed_point.hpp"
+#include <EASTL/vector.h>
+#include <functional>
+
 namespace GameCore::AI {
 
 class DiplomaticActionEvaluators {
@@ -101,13 +105,13 @@ public:
     void TakeAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b);
 private:
     bool m_isInitialized;  // 0x0
-    xp2::Type<"eastl::vector<std::__1::function<FixedPointT<8> (const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>, eastl::allocator>"> m_costs;  // 0x8
-    xp2::Type<"eastl::vector<std::__1::function<FixedPointT<8> (const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>, eastl::allocator>"> m_desirabilities;  // 0x28
-    xp2::Type<"eastl::vector<std::__1::function<bool (const GameCore::Player::Instance &, const GameCore::Player::Instance &, bool)>, eastl::allocator>"> m_isReadies;  // 0x48
-    xp2::Type<"eastl::vector<std::__1::function<void (GameCore::Player::Instance &, const GameCore::Player::Instance &)>, eastl::allocator>"> m_prepareActions;  // 0x68
-    xp2::Type<"eastl::vector<std::__1::function<void (GameCore::Player::Instance &, const GameCore::Player::Instance &)>, eastl::allocator>"> m_takeActions;  // 0x88
-    xp2::Type<"eastl::vector<std::__1::function<FixedPointT<8> (const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, unsigned int &, GameCore::AI::DealDirection)>, eastl::allocator>"> m_dealEvaluatorActions;  // 0xa8
-    xp2::Type<"eastl::vector<bool, eastl::allocator>"> m_reevaluateForDeals;  // 0xc8
+    eastl::vector<std::function<c6::FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>> m_costs;  // 0x8
+    eastl::vector<std::function<c6::FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>> m_desirabilities;  // 0x28
+    eastl::vector<std::function<bool(const GameCore::Player::Instance &, const GameCore::Player::Instance &, bool)>> m_isReadies;  // 0x48
+    eastl::vector<std::function<void(GameCore::Player::Instance &, const GameCore::Player::Instance &)>> m_prepareActions;  // 0x68
+    eastl::vector<std::function<void(GameCore::Player::Instance &, const GameCore::Player::Instance &)>> m_takeActions;  // 0x88
+    eastl::vector<std::function<c6::FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, unsigned int &, GameCore::AI::DealDirection)>> m_dealEvaluatorActions;  // 0xa8
+    eastl::vector<bool> m_reevaluateForDeals;  // 0xc8
 };
 
 } // namespace GameCore::AI

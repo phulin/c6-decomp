@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::GameNationalParks::Reflection {
 
 class ParkData1 {
@@ -21,7 +23,7 @@ public:
 private:
     GameCore::PlayerTypes m_eFounder;  // 0x0
     int m_iTurnFounded;  // 0x4
-    xp2::Type<"eastl::vector<int, eastl::allocator>"> m_aPlotIndices;  // 0x8
+    eastl::vector<int> m_aPlotIndices;  // 0x8
     xp2::Type<"GameCore::NationalParkID"> m_kID;  // 0x28
     String::Basic m_szName;  // 0x30
 };

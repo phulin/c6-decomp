@@ -3,6 +3,9 @@
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
+#include "GameCore/Player/TouristCount.hpp"
+#include <EASTL/vector.h>
+
 namespace GameCore::Player {
 
 class TourismLocation {
@@ -25,7 +28,7 @@ public:
 private:
     int m_iPlotIndex;  // 0x0
     int m_iLifetimeTourism;  // 0x4
-    xp2::Type<"eastl::vector<GameCore::Player::TouristCount, eastl::allocator>"> m_aTouristCounts;  // 0x8
+    eastl::vector<GameCore::Player::TouristCount> m_aTouristCounts;  // 0x8
 };
 
 } // namespace GameCore::Player

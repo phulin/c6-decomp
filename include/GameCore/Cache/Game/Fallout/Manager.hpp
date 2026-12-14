@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include "c6/world/fallout.hpp"
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Game::Fallout {
 
 class Manager {
@@ -54,7 +57,7 @@ public:
     // XP2 declaration 0x27525c0
     ~Values();
 private:
-    xp2::Type<"eastl::vector<GameCore::Game::Fallout::Instance, eastl::allocator>"> m_Plots;  // 0x0
+    eastl::vector<GameCore::Game::Fallout::Instance> m_Plots;  // 0x0
     int m_damageOverride;  // 0x20
     GameCore::Cache::Game::Fallout::ReactorList m_aNuclearReactors;  // 0x28
 };

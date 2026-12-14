@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/hash_map.h>
+#include <functional>
+
 namespace GameCore::AI {
 
 class VictorySupportFunctions {
@@ -83,7 +86,7 @@ private:
     bool LeadsDiploPoints(const GameCore::Player::Instance & player, int threshold, const char *);
     // XP2 declaration 0x21dc0f0
     bool PercentDiploPoints(const GameCore::Player::Instance & player, int threshold, const char *);
-    xp2::Type<"eastl::hash_map<unsigned int, std::__1::function<bool (const GameCore::Player::Instance &, int, const char *)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>"> m_victoryConditionFunctions;  // 0x0
+    eastl::hash_map<unsigned int, std::function<bool(const GameCore::Player::Instance &, int, const char *)>> m_victoryConditionFunctions;  // 0x0
 };
 
 } // namespace GameCore::AI

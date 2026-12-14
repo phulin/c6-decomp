@@ -3,6 +3,10 @@
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
+#include "GameCore/AI/DiplomaticTransition.hpp"
+#include "GameCore/AI/TriggeredTransition.hpp"
+#include <EASTL/vector.h>
+
 namespace GameCore::AI {
 
 class DiplomaticState {
@@ -65,8 +69,8 @@ private:
     GameCore::AI::ActionList m_allowedActions;  // 0x20
     GameCore::AI::ActionList m_responseActions;  // 0x40
     GameCore::AI::ActionList m_desiredActions;  // 0x60
-    xp2::Type<"eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>"> m_transitions;  // 0x80
-    xp2::Type<"eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>"> m_triggers;  // 0xa0
+    eastl::vector<GameCore::AI::DiplomaticTransition> m_transitions;  // 0x80
+    eastl::vector<GameCore::AI::TriggeredTransition> m_triggers;  // 0xa0
     GameCore::PlayerTypes m_owner;  // 0xc0
 };
 

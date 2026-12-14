@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/hash_map.h>
+#include <functional>
+
 namespace GameCore::AI {
 
 class CongressSupport {
@@ -65,7 +68,7 @@ public:
     // XP2 declaration 0x21018c0
     ~CongressSupport();
 private:
-    xp2::Type<"eastl::hash_map<unsigned int, std::__1::function<bool (const GameCore::Player::Instance &, int, GameCore::AI::GameModifierAnalysis &)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>"> m_selectorFunctions;  // 0x0
+    eastl::hash_map<unsigned int, std::function<bool(const GameCore::Player::Instance &, int, GameCore::AI::GameModifierAnalysis &)>> m_selectorFunctions;  // 0x0
 };
 
 } // namespace GameCore::AI

@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include "c6/fixed_point.hpp"
+#include <EASTL/vector.h>
+
 namespace GameCore::CityTrade::Reflection {
 
 class CityRouteInfo1 {
@@ -22,8 +25,8 @@ private:
     xp2::Type<"GameCore::Player::CityID"> m_kOriginCity;  // 0x0
     xp2::Type<"GameCore::Player::CityID"> m_kDestinationCity;  // 0x8
     xp2::Type<"GameCore::Player::UnitID"> m_kTraderUnit;  // 0x10
-    xp2::Type<"eastl::vector<FixedPointT<8>, eastl::allocator>"> m_axOriginYields;  // 0x18
-    xp2::Type<"eastl::vector<FixedPointT<8>, eastl::allocator>"> m_axDestinationYields;  // 0x38
+    eastl::vector<c6::FixedPointT<8>> m_axOriginYields;  // 0x18
+    eastl::vector<c6::FixedPointT<8>> m_axDestinationYields;  // 0x38
 };
 
 } // namespace GameCore::CityTrade::Reflection

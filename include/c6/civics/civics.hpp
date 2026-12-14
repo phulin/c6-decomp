@@ -3,6 +3,8 @@
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 #include "c6/research/research.hpp"
 
 #include <array>
@@ -245,10 +247,10 @@ private:
 public:
     // XP2 declaration 0x21dffe0
     // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator begin() const;
-    ::xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator"> begin() const;
+    eastl::vector<GameCore::CivicTypes>::const_iterator begin() const;
     // XP2 declaration 0x21dfff0
     // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator end() const;
-    ::xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator"> end() const;
+    eastl::vector<GameCore::CivicTypes>::const_iterator end() const;
     // XP2 declaration 0x27467b0
     const GameCore::Game::CivicList & GetActiveCivics() const;
     // XP2 declaration 0x2977380

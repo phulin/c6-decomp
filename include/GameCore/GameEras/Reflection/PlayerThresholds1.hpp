@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::GameEras::Reflection {
 
 class PlayerThresholds1 {
@@ -22,7 +24,7 @@ private:
     int iGoldenAgeBaseThreshold;  // 0x8
     int iDarkAgeBaseThreshold;  // 0xc
     int iBaseline;  // 0x10
-    xp2::Type<"eastl::vector<int, eastl::allocator>"> vThresholdShifts;  // 0x18
+    eastl::vector<int> vThresholdShifts;  // 0x18
 };
 
 } // namespace GameCore::GameEras::Reflection

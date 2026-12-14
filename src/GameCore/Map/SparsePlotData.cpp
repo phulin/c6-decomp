@@ -299,7 +299,7 @@ SparsePlotData<xp2::Type<"GameCore::IndexList<int, GameCore::Definition::Definit
 }
 
 // XP2 pending 0x2dd8d50
-void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Initialize(int numEntries, const xp2::Type<"eastl::vector<int, eastl::allocator>"> & emptyData) {
+void SparsePlotData<eastl::vector<int>>::Initialize(int numEntries, const eastl::vector<int> & emptyData) {
     /* XP2 assembly
     0x2dd8d50: push   r14
     0x2dd8d52: push   rbx
@@ -322,7 +322,7 @@ void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Initiali
 }
 
 // XP2 pending 0x2ddecd0
-SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::SparsePlotData() {
+SparsePlotData<eastl::vector<int>>::SparsePlotData() {
     /* XP2 assembly
     0x2ddecd0: push   r15
     0x2ddecd2: push   r14
@@ -352,7 +352,7 @@ SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::SparsePlotDat
 }
 
 // XP2 pending 0x2ddf900
-void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Deserialize(Serialization::IStream & kLoadFrom, SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & kWriteTo) {
+void SparsePlotData<eastl::vector<int>>::Deserialize(Serialization::IStream & kLoadFrom, SparsePlotData<eastl::vector<int>> & kWriteTo) {
     /* XP2 assembly
     0x2ddf900: push   r14
     0x2ddf902: push   rbx
@@ -380,7 +380,7 @@ void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Deserial
 }
 
 // XP2 pending 0x2ddfbd0
-SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::~SparsePlotData() {
+SparsePlotData<eastl::vector<int>>::~SparsePlotData() {
     /* XP2 assembly
     0x2ddfbd0: push   rbx
     0x2ddfbd1: mov    rbx,rdi
@@ -396,7 +396,7 @@ SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::~SparsePlotDa
 }
 
 // XP2 pending 0x2ddfc00
-void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Serialize(Serialization::OStream & kSaveTo, const SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & kReadFrom) {
+void SparsePlotData<eastl::vector<int>>::Serialize(Serialization::OStream & kSaveTo, const SparsePlotData<eastl::vector<int>> & kReadFrom) {
     /* XP2 assembly
     0x2ddfc00: push   r14
     0x2ddfc02: push   rbx
@@ -425,7 +425,7 @@ void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Serializ
 }
 
 // XP2 pending 0x2ddfde0
-AutoVariableString SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::toString() const {
+AutoVariableString SparsePlotData<eastl::vector<int>>::toString() const {
     /* XP2 assembly
     0x2ddfde0: push   rbx
     0x2ddfde1: mov    rbx,rdi
@@ -438,7 +438,7 @@ AutoVariableString SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator
 }
 
 // XP2 pending 0x2ddfdf0
-SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::operator=(SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> &&) {
+SparsePlotData<eastl::vector<int>> & SparsePlotData<eastl::vector<int>>::operator=(SparsePlotData<eastl::vector<int>> &&) {
     /* XP2 assembly
     0x2ddfdf0: push   r14
     0x2ddfdf2: push   rbx
@@ -463,7 +463,7 @@ SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & SparsePlotDa
 }
 
 // XP2 pending 0x2de27c0
-SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::operator=(const SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> &) {
+SparsePlotData<eastl::vector<int>> & SparsePlotData<eastl::vector<int>>::operator=(const SparsePlotData<eastl::vector<int>> &) {
     /* XP2 assembly
     0x2de27c0: push   r14
     0x2de27c2: push   rbx
@@ -488,7 +488,7 @@ SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">> & SparsePlotDa
 }
 
 // XP2 pending 0x2de9b50
-void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Clear() {
+void SparsePlotData<eastl::vector<int>>::Clear() {
     /* XP2 assembly
     0x2de9b50: push   rbx
     0x2de9b51: mov    rbx,rdi
@@ -502,7 +502,7 @@ void SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Clear() 
 }
 
 // XP2 pending 0x2de9c50
-unsigned int SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::Size() const {
+unsigned int SparsePlotData<eastl::vector<int>>::Size() const {
     /* XP2 assembly
     0x2de9c50: jmp    1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
     */
@@ -510,7 +510,7 @@ unsigned int SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::
 }
 
 // XP2 pending 0x2de9c60
-const xp2::Type<"eastl::vector<int, eastl::allocator>"> & SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::operator[](int index) const {
+const eastl::vector<int> & SparsePlotData<eastl::vector<int>>::operator[](int index) const {
     /* XP2 assembly
     0x2de9c60: push   rbp
     0x2de9c61: push   r14
@@ -553,7 +553,7 @@ const xp2::Type<"eastl::vector<int, eastl::allocator>"> & SparsePlotData<xp2::Ty
 }
 
 // XP2 pending 0x2de9f70
-bool SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::IsEmpty() const {
+bool SparsePlotData<eastl::vector<int>>::IsEmpty() const {
     /* XP2 assembly
     0x2de9f70: push   rax
     0x2de9f71: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
@@ -566,7 +566,7 @@ bool SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::IsEmpty(
 }
 
 // XP2 pending 0x2de9f80
-bool SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::IsAllocated(int index) const {
+bool SparsePlotData<eastl::vector<int>>::IsAllocated(int index) const {
     /* XP2 assembly
     0x2de9f80: push   rbp
     0x2de9f81: push   rbx
@@ -595,7 +595,7 @@ bool SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::IsAlloca
 }
 
 // XP2 pending 0x2de9fc0
-xp2::Type<"eastl::vector<int, eastl::allocator>"> & SparsePlotData<xp2::Type<"eastl::vector<int, eastl::allocator>">>::operator[](int index) {
+eastl::vector<int> & SparsePlotData<eastl::vector<int>>::operator[](int index) {
     /* XP2 assembly
     0x2de9fc0: push   rbp
     0x2de9fc1: push   r15

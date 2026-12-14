@@ -1790,7 +1790,7 @@ void GameEras::SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, ::xp
 }
 
 // XP2 pending 0x299a620
-void GameEras::LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const ::xp2::Type<"eastl::vector<bool, eastl::allocator>"> & vPreviousGoldenAges, const ::xp2::Type<"eastl::vector<bool, eastl::allocator>"> & vPreviousDarkAges) {
+void GameEras::LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool> & vPreviousGoldenAges, const eastl::vector<bool> & vPreviousDarkAges) {
     /* XP2 assembly
     0x299a620: push   rbp
     0x299a621: push   r15

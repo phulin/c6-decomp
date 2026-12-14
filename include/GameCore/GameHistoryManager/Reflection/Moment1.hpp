@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/utility.h>
+#include <EASTL/vector.h>
+
 namespace GameCore::GameHistoryManager::Reflection {
 
 class Moment1 {
@@ -31,7 +34,7 @@ private:
     int m_iID;  // 0x18
     int m_iEraScore;  // 0x1c
     bool m_bHasEverBeenCommemorated;  // 0x20
-    xp2::Type<"eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>, eastl::allocator>"> m_vExtraData;  // 0x28
+    eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>> m_vExtraData;  // 0x28
     String::Basic m_kInstanceDescription;  // 0x48
 };
 

@@ -825,7 +825,7 @@ bool Eras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x274acb0
-void Eras::GetPlayerCommemorateChoices(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<GameCore::CommemorationTypes, eastl::allocator>"> & vChoices) const {
+void Eras::GetPlayerCommemorateChoices(GameCore::PlayerTypes ePlayer, eastl::vector<GameCore::CommemorationTypes> & vChoices) const {
     /* XP2 assembly
     0x274acb0: push   rbp
     0x274acb1: push   r14
@@ -857,7 +857,7 @@ void Eras::GetPlayerCommemorateChoices(GameCore::PlayerTypes ePlayer, xp2::Type<
 }
 
 // XP2 pending 0x274ad00
-void Eras::GetPlayerComplimentChoices(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vChoices) const {
+void Eras::GetPlayerComplimentChoices(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vChoices) const {
     /* XP2 assembly
     0x274ad00: push   rbp
     0x274ad01: push   r14
@@ -973,7 +973,7 @@ int Eras::GetPlayerPreviousScore(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x274ae30
-void Eras::GetPlayerCurrentEraScores(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vScores) const {
+void Eras::GetPlayerCurrentEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vScores) const {
     /* XP2 assembly
     0x274ae30: push   rbp
     0x274ae31: push   r14
@@ -1614,7 +1614,7 @@ int Eras::GetPlayerCurrentEraScorePerUnitPromotionEarned(GameCore::PlayerTypes e
 }
 
 // XP2 pending 0x274b3c0
-void Eras::GetPlayerPreviousEraScores(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vScores) const {
+void Eras::GetPlayerPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vScores) const {
     /* XP2 assembly
     0x274b3c0: push   rbp
     0x274b3c1: push   r14
@@ -2255,7 +2255,7 @@ int Eras::GetPlayerPreviousEraScorePerUnitPromotionEarned(GameCore::PlayerTypes 
 }
 
 // XP2 pending 0x274b950
-void Eras::GetPlayerPreviousPreviousEraScores(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vScores) const {
+void Eras::GetPlayerPreviousPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vScores) const {
     /* XP2 assembly
     0x274b950: push   rbp
     0x274b951: push   r14
@@ -2287,7 +2287,7 @@ void Eras::GetPlayerPreviousPreviousEraScores(GameCore::PlayerTypes ePlayer, xp2
 }
 
 // XP2 pending 0x274b9a0
-void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<GameCore::CommemorationTypes, eastl::allocator>"> & vCommemorations) const {
+void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, eastl::vector<GameCore::CommemorationTypes> & vCommemorations) const {
     /* XP2 assembly
     0x274b9a0: push   rbp
     0x274b9a1: push   r14
@@ -2493,7 +2493,7 @@ int Eras::GetPlayerThresholdBaseline(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x274bb70
-void Eras::GetPlayerThresholdShifts(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vShifts) const {
+void Eras::GetPlayerThresholdShifts(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vShifts) const {
     /* XP2 assembly
     0x274bb70: push   rbp
     0x274bb71: push   r14

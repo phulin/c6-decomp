@@ -3,6 +3,8 @@
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 #include "c6/civics/civics.hpp"
 #include "c6/great_people/great_people.hpp"
 #include "c6/identity/identity.hpp"
@@ -332,7 +334,7 @@ public:
     void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, ::xp2::Type<"Localization::String"> szEra, ::xp2::Type<"GameCore::Game::Eras::EraScoreTypes"> eScore);
     // XP2 declaration 0x299a620
     // DWARF: void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool, eastl::allocator> & vPreviousGoldenAges, const eastl::vector<bool, eastl::allocator> & vPreviousDarkAges);
-    void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const ::xp2::Type<"eastl::vector<bool, eastl::allocator>"> & vPreviousGoldenAges, const ::xp2::Type<"eastl::vector<bool, eastl::allocator>"> & vPreviousDarkAges);
+    void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool> & vPreviousGoldenAges, const eastl::vector<bool> & vPreviousDarkAges);
     // XP2 declaration 0x299ab90
     void LogPrideMoment(int momentId, GameCore::MomentTypes momentType, GameCore::PlayerTypes player);
     // XP2 declaration 0x299e4d0

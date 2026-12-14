@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Game {
 
 class HeroesManager {
@@ -72,7 +74,7 @@ public:
     PlayerHeroesCacheData(const HeroesManager::PlayerHeroesCacheData &);
 private:
     GameCore::PlayerTypes ePlayer;  // 0x0
-    xp2::Type<"eastl::vector<bool, eastl::allocator>"> abHeroesDiscovered;  // 0x8
+    eastl::vector<bool> abHeroesDiscovered;  // 0x8
     GameCore::BuildingTypes eOriginBuildingType;  // 0x28
 };
 
@@ -87,8 +89,8 @@ public:
     // XP2 declaration 0x275afb0
     HeroesManager::Values & operator=(const HeroesManager::Values &);
 private:
-    xp2::Type<"eastl::vector<GameCore::Cache::Game::HeroesManager::PlayerHeroesCacheData, eastl::allocator>"> m_aPlayerHeroesCache;  // 0x0
-    xp2::Type<"eastl::vector<GameCore::Cache::Game::HeroesManager::HeroCacheData, eastl::allocator>"> m_aHeroCache;  // 0x20
+    eastl::vector<GameCore::Cache::Game::HeroesManager::PlayerHeroesCacheData> m_aPlayerHeroesCache;  // 0x0
+    eastl::vector<GameCore::Cache::Game::HeroesManager::HeroCacheData> m_aHeroCache;  // 0x20
 };
 
 } // namespace GameCore::Cache::Game

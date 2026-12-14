@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::GameEras::Reflection {
 
 class PlayerScores1 {
@@ -17,7 +19,7 @@ public:
     // XP2 declaration 0x274c630
     bool operator==(const GameCore::GameEras::Reflection::PlayerScores1 & rhs) const;
 private:
-    xp2::Type<"eastl::vector<int, eastl::allocator>"> vEraScores;  // 0x0
+    eastl::vector<int> vEraScores;  // 0x0
     int iEraScorePerTechBoost;  // 0x20
     int iEraScorePerCivicBoost;  // 0x24
     int iEraScorePerCurrentTech;  // 0x28

@@ -395,7 +395,7 @@ const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * NationalPark
 }
 
 // XP2 pending 0x27645c0
-xp2::Type<"eastl::vector<int, eastl::allocator>"> NationalParks::GetPossibleParks(GameCore::PlayerTypes ePlayer) const {
+eastl::vector<int> NationalParks::GetPossibleParks(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x27645c0: push   rbp
     0x27645c1: push   rbx

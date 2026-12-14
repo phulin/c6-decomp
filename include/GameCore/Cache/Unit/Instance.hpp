@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Unit {
 
 class Instance {
@@ -174,7 +176,7 @@ public:
     int GetBarbarianTribeIndex() const;
     // XP2 declaration 0x28059d0
     // DWARF: bool GetAirUnits(eastl::vector<const GameCore::Cache::Unit::Instance *, eastl::allocator> * pkUnitList) const;
-    bool GetAirUnits(xp2::Type<"eastl::vector<const GameCore::Cache::Unit::Instance *, eastl::allocator>"> * pkUnitList) const;
+    bool GetAirUnits(eastl::vector<const GameCore::Cache::Unit::Instance *> * pkUnitList) const;
     // XP2 declaration 0x2805ab0
     GameCore::Definition::UnitReference GetDefinition() const;
     // XP2 declaration 0x2814960

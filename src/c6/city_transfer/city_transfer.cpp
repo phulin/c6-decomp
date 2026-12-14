@@ -9531,7 +9531,7 @@ GameCore::AI::DiplomaticActions Diplomacy::GetBestAction(const ::xp2::Type<"Type
 }
 
 // XP2 pending 0x2063f10
-GameCore::FixedPoint Diplomacy::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, ::xp2::Type<"eastl::vector<int, eastl::allocator>"> * invalidDealItems) const {
+GameCore::FixedPoint Diplomacy::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const {
     /* XP2 assembly
     0x2063f10: push   rbp
     0x2063f11: push   r15

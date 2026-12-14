@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/hash_map.h>
+#include <functional>
+
 namespace GameCore::AI {
 
 class DiplomaticSupport {
@@ -51,8 +54,8 @@ public:
     // XP2 declaration 0x21018d0
     ~DiplomaticSupport();
 private:
-    xp2::Type<"eastl::hash_map<unsigned int, std::__1::function<bool (const GameCore::Player::Instance &, const GameCore::Player::Instance &)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>"> m_conditionFunctions;  // 0x0
-    xp2::Type<"eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance &, const GameCore::Player::Instance &)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>"> m_transitionFunctions;  // 0x28
+    eastl::hash_map<unsigned int, std::function<bool(const GameCore::Player::Instance &, const GameCore::Player::Instance &)>> m_conditionFunctions;  // 0x0
+    eastl::hash_map<unsigned int, std::function<bool(GameCore::Player::Instance &, const GameCore::Player::Instance &)>> m_transitionFunctions;  // 0x28
 };
 
 } // namespace GameCore::AI

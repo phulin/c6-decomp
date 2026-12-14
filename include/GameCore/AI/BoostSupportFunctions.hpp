@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/hash_map.h>
+#include <functional>
+
 namespace GameCore::AI {
 
 class BoostSupportFunctions {
@@ -38,7 +41,7 @@ public:
     // XP2 declaration 0x21018f0
     ~BoostSupportFunctions();
 private:
-    xp2::Type<"eastl::hash_map<unsigned int, std::__1::function<bool (const GameCore::Definition::Boost &, const GameCore::Player::Instance &)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>"> m_techBoostFunctions;  // 0x0
+    eastl::hash_map<unsigned int, std::function<bool(const GameCore::Definition::Boost &, const GameCore::Player::Instance &)>> m_techBoostFunctions;  // 0x0
 };
 
 } // namespace GameCore::AI

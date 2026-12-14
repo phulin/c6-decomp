@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Game {
 
 class Eras {
@@ -47,17 +49,17 @@ public:
     bool HasDarkAge(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274acb0
     // DWARF: void GetPlayerCommemorateChoices(GameCore::PlayerTypes ePlayer, eastl::vector<GameCore::CommemorationTypes, eastl::allocator> & vChoices) const;
-    void GetPlayerCommemorateChoices(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<GameCore::CommemorationTypes, eastl::allocator>"> & vChoices) const;
+    void GetPlayerCommemorateChoices(GameCore::PlayerTypes ePlayer, eastl::vector<GameCore::CommemorationTypes> & vChoices) const;
     // XP2 declaration 0x274ad00
     // DWARF: void GetPlayerComplimentChoices(GameCore::PlayerTypes ePlayer, eastl::vector<int, eastl::allocator> & vChoices) const;
-    void GetPlayerComplimentChoices(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vChoices) const;
+    void GetPlayerComplimentChoices(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vChoices) const;
     // XP2 declaration 0x274ad50
     int GetPlayerCurrentScore(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274adc0
     int GetPlayerPreviousScore(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274ae30
     // DWARF: void GetPlayerCurrentEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int, eastl::allocator> & vScores) const;
-    void GetPlayerCurrentEraScores(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vScores) const;
+    void GetPlayerCurrentEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vScores) const;
     // XP2 declaration 0x274ae80
     int GetPlayerCurrentEraScorePerTechBoost(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274aec0
@@ -102,7 +104,7 @@ public:
     int GetPlayerCurrentEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274b3c0
     // DWARF: void GetPlayerPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int, eastl::allocator> & vScores) const;
-    void GetPlayerPreviousEraScores(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vScores) const;
+    void GetPlayerPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vScores) const;
     // XP2 declaration 0x274b410
     int GetPlayerPreviousEraScorePerTechBoost(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274b450
@@ -147,10 +149,10 @@ public:
     int GetPlayerPreviousEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274b950
     // DWARF: void GetPlayerPreviousPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int, eastl::allocator> & vScores) const;
-    void GetPlayerPreviousPreviousEraScores(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vScores) const;
+    void GetPlayerPreviousPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vScores) const;
     // XP2 declaration 0x274b9a0
     // DWARF: void GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, eastl::vector<GameCore::CommemorationTypes, eastl::allocator> & vCommemorations) const;
-    void GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<GameCore::CommemorationTypes, eastl::allocator>"> & vCommemorations) const;
+    void GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, eastl::vector<GameCore::CommemorationTypes> & vCommemorations) const;
     // XP2 declaration 0x274b9f0
     int GetPlayerNumAllowedCommemorations(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274ba30
@@ -165,7 +167,7 @@ public:
     int GetPlayerThresholdBaseline(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274bb70
     // DWARF: void GetPlayerThresholdShifts(GameCore::PlayerTypes ePlayer, eastl::vector<int, eastl::allocator> & vShifts) const;
-    void GetPlayerThresholdShifts(GameCore::PlayerTypes ePlayer, xp2::Type<"eastl::vector<int, eastl::allocator>"> & vShifts) const;
+    void GetPlayerThresholdShifts(GameCore::PlayerTypes ePlayer, eastl::vector<int> & vShifts) const;
     // XP2 declaration 0x274bbc0
     int GetPlayerPreviousGoldenAgeThreshold(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x274bc00

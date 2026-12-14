@@ -2113,7 +2113,7 @@ GameCore::Game::CivicNode & CivicNode::Assign(GameCore::Game::CivicNode &&) {
 namespace c6::civics {
 
 // XP2 pending 0x21dffe0
-::xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator"> GameCulture::begin() const {
+eastl::vector<GameCore::CivicTypes>::const_iterator GameCulture::begin() const {
     /* XP2 assembly
     0x21dffe0: add    rdi,0xf0
     0x21dffe7: jmp    1e6c440 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::begin() const@plt>
@@ -2122,7 +2122,7 @@ namespace c6::civics {
 }
 
 // XP2 pending 0x21dfff0
-::xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator"> GameCulture::end() const {
+eastl::vector<GameCore::CivicTypes>::const_iterator GameCulture::end() const {
     /* XP2 assembly
     0x21dfff0: add    rdi,0xf0
     0x21dfff7: jmp    1f493c0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::end() const@plt>

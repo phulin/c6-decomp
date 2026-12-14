@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/utility.h>
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Game::History {
 
 class Manager {
@@ -42,7 +45,7 @@ public:
     GameCore::PlayerTypes GetMomentActingPlayer(int iID) const;
     // XP2 declaration 0x275dfc0
     // DWARF: void GetMomentExtraData(int iID, eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>, eastl::allocator> & vExtraData) const;
-    void GetMomentExtraData(int iID, xp2::Type<"eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>, eastl::allocator>"> & vExtraData) const;
+    void GetMomentExtraData(int iID, eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>> & vExtraData) const;
     // XP2 declaration 0x275e000
     int GetMomentCount() const;
 protected:

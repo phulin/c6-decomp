@@ -1,6 +1,9 @@
 #pragma once
 
 #include "xp2/types.hpp"
+
+#include "c6/fixed_point.hpp"
+#include <EASTL/vector.h>
 #include "GameCore/Lua/ScopedVirtualInstance.hpp"
 
 namespace GameCore::Cache::Lua {
@@ -29,7 +32,7 @@ protected:
     static int32_t lRoutesHelper(lua_State * L, const xp2::Type<"GameCore::Cache::City::Trade::RoutesVector"> & routes);
     // XP2 declaration 0x277fd90
     // DWARF: static int32 lRouteYieldsHelper(lua_State * L, const eastl::vector<FixedPointT<8>, eastl::allocator> & yields);
-    static int32_t lRouteYieldsHelper(lua_State * L, const xp2::Type<"eastl::vector<FixedPointT<8>, eastl::allocator>"> & yields);
+    static int32_t lRouteYieldsHelper(lua_State * L, const eastl::vector<c6::FixedPointT<8>> & yields);
 public:
     // XP2 declaration 0x277fe70
     ICityTrade();

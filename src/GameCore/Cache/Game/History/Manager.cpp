@@ -275,7 +275,7 @@ GameCore::PlayerTypes Manager::GetMomentActingPlayer(int iID) const {
 }
 
 // XP2 pending 0x275dfc0
-void Manager::GetMomentExtraData(int iID, xp2::Type<"eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>, eastl::allocator>"> & vExtraData) const {
+void Manager::GetMomentExtraData(int iID, eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>> & vExtraData) const {
     /* XP2 assembly
     0x275dfc0: push   rbp
     0x275dfc1: push   r14

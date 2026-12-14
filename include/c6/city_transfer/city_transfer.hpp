@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/npc.hpp"
@@ -249,7 +251,7 @@ public:
     GameCore::AI::DiplomaticActions GetBestAction(const ::xp2::Type<"Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0> >"> & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const;
     // XP2 declaration 0x2063f10
     // DWARF: GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int, eastl::allocator> * invalidDealItems) const;
-    GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, ::xp2::Type<"eastl::vector<int, eastl::allocator>"> * invalidDealItems) const;
+    GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const;
     // XP2 declaration 0x20641a0
     GameCore::FixedPoint EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const;
     // XP2 declaration 0x20642b0

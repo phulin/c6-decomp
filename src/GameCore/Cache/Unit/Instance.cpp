@@ -1452,7 +1452,7 @@ int Instance::GetBarbarianTribeIndex() const {
 }
 
 // XP2 pending 0x28059d0
-bool Instance::GetAirUnits(xp2::Type<"eastl::vector<const GameCore::Cache::Unit::Instance *, eastl::allocator>"> * pkUnitList) const {
+bool Instance::GetAirUnits(eastl::vector<const GameCore::Cache::Unit::Instance *> * pkUnitList) const {
     /* XP2 assembly
     0x28059d0: push   rbp
     0x28059d1: push   r15

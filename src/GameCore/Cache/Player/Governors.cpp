@@ -661,7 +661,7 @@ const GameCore::Cache::Governor::Instance * Governors::GetGovernor(GameCore::Has
 }
 
 // XP2 pending 0x27d7e80
-bool Governors::GetGovernorList(xp2::Type<"eastl::vector<const GameCore::Cache::Governor::Instance *, eastl::allocator>"> * pGovernorList) const {
+bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *> * pGovernorList) const {
     /* XP2 assembly
     0x27d7e80: push   r15
     0x27d7e82: push   r14

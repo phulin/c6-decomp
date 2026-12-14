@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Analysis {
 
 class Technology {
@@ -47,7 +49,7 @@ private:
     GameCore::TechTypes nodeID;  // 0x0
     GameCore::TechTypes previousNodeID;  // 0x4
     int distanceCost;  // 0x8
-    xp2::Type<"eastl::vector<GameCore::TechTypes, eastl::allocator>"> preReqs;  // 0x10
+    eastl::vector<GameCore::TechTypes> preReqs;  // 0x10
 };
 
 } // namespace GameCore::Analysis

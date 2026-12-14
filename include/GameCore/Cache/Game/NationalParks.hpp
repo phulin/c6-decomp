@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Cache::Game {
 
 class NationalParks {
@@ -52,7 +54,7 @@ public:
     const xp2::Type<"GameCore::Cache::Game::NationalParks::ParkData"> * FindParkID(GameCore::NationalParkID kID) const;
     // XP2 declaration 0x27645c0
     // DWARF: eastl::vector<int, eastl::allocator> GetPossibleParks(GameCore::PlayerTypes ePlayer) const;
-    xp2::Type<"eastl::vector<int, eastl::allocator>"> GetPossibleParks(GameCore::PlayerTypes ePlayer) const;
+    eastl::vector<int> GetPossibleParks(GameCore::PlayerTypes ePlayer) const;
 private:
     xp2::Type<"GameCore::Cache::Game::NationalParks::Values"> m_kValues;  // 0x0
 };

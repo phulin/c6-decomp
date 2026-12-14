@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Analysis {
 
 class Civic {
@@ -47,7 +49,7 @@ private:
     GameCore::CivicTypes nodeID;  // 0x0
     GameCore::CivicTypes previousNodeID;  // 0x4
     int distanceCost;  // 0x8
-    xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>"> preReqs;  // 0x10
+    eastl::vector<GameCore::CivicTypes> preReqs;  // 0x10
 };
 
 } // namespace GameCore::Analysis

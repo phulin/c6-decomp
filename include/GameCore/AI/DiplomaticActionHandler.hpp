@@ -3,6 +3,9 @@
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
+#include "c6/fixed_point.hpp"
+#include <EASTL/vector.h>
+
 namespace GameCore::AI {
 
 class DiplomaticActionHandler {
@@ -59,9 +62,9 @@ private:
     GameCore::FixedPoint m_allianceValue;  // 0x18
     GameCore::FixedPoint m_warValue;  // 0x1c
     GameCore::FixedPoint m_warValuePenalties;  // 0x20
-    xp2::Type<"eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>"> m_desirabilityEvaluators;  // 0x28
-    xp2::Type<"eastl::vector<FixedPointT<8>, eastl::allocator>"> m_desirability;  // 0x48
-    xp2::Type<"eastl::vector<FixedPointT<8>, eastl::allocator>"> m_cost;  // 0x68
+    eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator> m_desirabilityEvaluators;  // 0x28
+    eastl::vector<c6::FixedPointT<8>> m_desirability;  // 0x48
+    eastl::vector<c6::FixedPointT<8>> m_cost;  // 0x68
 };
 
 class DiplomaticActionHandler::DesirabilityEvaluator {

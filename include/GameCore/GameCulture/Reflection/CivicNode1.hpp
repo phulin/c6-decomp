@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::GameCulture::Reflection {
 
 class CivicNode1 {
@@ -23,7 +25,7 @@ public:
 private:
     GameCore::CivicTypes m_eType;  // 0x0
     GameCore::FixedPoint m_xCost;  // 0x4
-    xp2::Type<"eastl::vector<GameCore::CivicTypes, eastl::allocator>"> m_vPrereqs;  // 0x8
+    eastl::vector<GameCore::CivicTypes> m_vPrereqs;  // 0x8
 };
 
 } // namespace GameCore::GameCulture::Reflection
