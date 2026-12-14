@@ -4881,6 +4881,14 @@ void cityStateOpening(int monumentCulture) {
     DismissalCommands::State levies{ownership, founders};
     levies.players[0].production = &f.costs;
     upkeep.levies = &levies;
+    GameCore::Trade::Manager routes{f.map};
+    routes.yield_count = 6;
+    routes.base_range = 6;
+    routes.players[0].Initialize(0, true, {6, 1, 0});
+    routes.players[0].major = false;
+    routes.players[0].city_state = true;
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) routes.players[0].revealed.insert(i);
+    upkeep.trade.emplace(routes, 0);
     roster.manager.upkeep = &upkeep;
     GameCore::Game::DiplomaticRelations relations{1};
     GameCore::Diplomacy::Manager sessions;
@@ -4985,6 +4993,10 @@ void cityStateOpening(int monumentCulture) {
         } else if (step == FoundCity::Step::city_ai) {
             foundedAt = control.priority;
             const auto& build = city->GetCityBuildAI();
+            check(routes.cities.empty() && routes.FindCityTrade(city->key) == &city->GetTrade() &&
+                  &city->GetTrade().GetCity() == city && city->GetTrade().plot == work.center &&
+                  city->yields->trade == &city->GetTrade() && city->yields->trade_manager == &routes,
+                  "placement binds the city-owned trade component and its yield queries");
             check(city->yields->GetYieldFromTiles(1) == 2 * 256 && build.HasAnalyzedSurroundings() && !definitions.global_ai.AreJobsRunning() &&
                   build.evaluators.size() == 37 && build.evaluators[0].GetEvaluation().Owned &&
                   std::ranges::count(build.plots, true, &AICities::PlotEvaluation::owned) == 7 &&
@@ -5090,8 +5102,22 @@ void cityStateOpening(int monumentCulture) {
     check(pass() && culture.HasAnalyzedPolicyTree() &&
           !player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations() && blocked(),
           "city evaluation still waits for diplomacy after policy analysis");
-    for (int i = 0; i < 4 && !cityManager.IsDoneOffTurn(); ++i) pass();
-    check(player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations() && cityManager.IsDoneOffTurn() &&
+    for (int i = 0; i < 3 && !player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations(); ++i) pass();
+    check(player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations() && !build.doneOffTurn(),
+          "diplomatic completion releases the city on its next visit");
+
+    routes.players[1].Initialize(1, true, {6, 1, 0});
+    const WorkerCityID key{1, 42};
+    auto& destination = f.cities.players[1].cities.try_emplace(key.id, key, f.grants.State(1).religion).first->second;
+    destination.identity.location = {10, 6};
+    destination.EditTrade().plot = f.map.GetPlotIndex(destination.GetLocation());
+    auto& known = targets.EditKnowledgeBase().m_knownCities.emplace_back();
+    known.m_id = GameCore::Player::CityID(GameCore::PlayerTypes{1}, key.id);
+    known.m_location = destination.GetLocation();
+    check(routes.FindCityTrade(key) == &destination.GetTrade() && !build.GetTrade().HasTradePathTo(known.GetId()),
+          "a newly observed destination has no cached path");
+    pass();
+    check(cityManager.IsDoneOffTurn() && build.GetTrade().HasTradePathTo(known.GetId()) &&
           city.queue.entries.size() == 1 && city.queue.Front()->item == expected &&
           f.gameplay.calls == beforeTurn.calls && f.gameplay.seed == beforeTurn.seed,
           "the joined city job leaves the existing order and gameplay RNG alone");

@@ -378,7 +378,9 @@ bids before any order, one order at priority two and zero progress
 through priority zero. The synthetic map has no improvement definitions.
 The next turn resets the analyses. The city waits for technology,
 policy and diplomatic analysis before its job can run again. The check
-verifies that the previous order survives this work without a gameplay draw.
+adds a revealed destination to the live roster and verifies that the city
+finds a trade path on its first eligible pass. Its previous production order
+survives this work without a gameplay draw.
 These cases exercise the order of the archived opening on different inputs.
 
 The separate `firstTurnSettler` check supplies movement and cache records

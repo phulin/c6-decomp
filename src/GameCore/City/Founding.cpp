@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
@@ -1501,10 +1502,17 @@ void Placement::Initialize(Instance& city, const Simulation::FoundCity::Paramete
         city.yields.reset();
     }
     city.gold.rates = city.yields ? &*city.yields : nullptr;
+    const auto& owner = grants.game.players.at(city.key.owner);
     if (city.yields) {
         city.yields->gold = &city.gold;
+        city.yields->trade = &city.GetTrade();
         if (grants.game.player_lifecycle.diplomacy)
-            city.yields->diplomacy = grants.game.players.at(city.key.owner).GetDiplomacy();
+            city.yields->diplomacy = owner.GetDiplomacy();
+    }
+    if (auto* upkeep = owner.active_upkeep(); upkeep && upkeep->trade) {
+        auto& routes = upkeep->trade->manager;
+        routes.Bind(*this);
+        if (city.yields) routes.Bind(*city.yields);
     }
     city.fallback = {};
     city.per_building_fallback = city.per_unit_fallback = city.per_terrain_class_fallback = 0;
