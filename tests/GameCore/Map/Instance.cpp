@@ -1102,8 +1102,17 @@ void initialization_order() {
     f.harvest.resource_count[0] = 4;
     f.terrain.land_plots = 8;
     f.harvest.natural_wonders = 9;
+    const auto* surface = w.GetUnits().FindLayer(0);
+    w.EditUnits().AddUnit({7, 1, 0x10000}, first->location, 0);
+    w.EditUnits().AddUnit({7, 1, 0x10001}, first->location, 8);
+    f.grants.layer_zero_counts[0] = 1;
+    w.View(0).EditImprovement().SetDirection(GameCore::DirectionTypes{2}, true);
     log.clear();
     w.Reset({5, 4, -111, 120, false, false, 21});
+    check(w.GetUnits().FindLayer(0) == surface && w.GetUnits().GetLayerCount() == 2 &&
+          !w.GetUnits().GetUnitCount(first->location, 0) && !w.GetUnits().GetUnitCount(first->location, 8) &&
+          w.View(0).IsUnit() && w.View(0).GetImprovement().GetDirections() == 4,
+          "reset clears unit grids before per-plot counts and properties");
     check(!w.cities.initialized && !w.features.initialized && f.harvest.layouts.empty() &&
           !f.cities.plots[0].HasCityAttributes() && !w.GetRegions().GetCount() &&
           w.terrain.continents.empty() && w.GetOwnedPlotCount() == 0 && !w.GetResourceCount(0) &&
@@ -1112,6 +1121,9 @@ void initialization_order() {
           f.map.GetTopLatitude() == -90 && f.map.GetBottomLatitude() == 90 &&
           f.map.GetMapSize() == 21 && f.sight.GetPlayerCount() == 1, "same shape, independent clamp");
     w.InitPlots();
+    check(!w.View(0).IsUnit() && !w.View(0).GetImprovement().GetDirections() &&
+          !f.yields.plots[0].properties && w.GetUnits().FindLayer(0) == surface,
+          "plot initialization clears counts and typed properties without reallocating the surface");
     check(w.cities.initialized && w.features.initialized && f.map.GetPlot(0) == first &&
           f.sight.GetVisibility(7).IsRevealedToGroup(Visibility::own, 4), "retained visibility");
     w.cities.Uninitialize();
