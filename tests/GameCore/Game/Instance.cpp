@@ -379,6 +379,7 @@ void test_hotseat_camps() {
               "camp evaluation waits for barbarian activation");
     };
     // Use the same terrain, sight and seed with and without a trainable defender.
+    unsigned scoutReveals = 0;
     const auto spawn = [&](const char* command, bool defender, int interval) {
         Simulation::GameSession game;
         start(game, command);
@@ -410,6 +411,25 @@ void test_hotseat_camps() {
         check(owner.unit_planning && owner.external_targets && owner.influence_map &&
               manager.control->controllers.size() == 1 && owner.roster,
               "camp scenario binds the player planner, targets, influence and Homeland controller");
+        int unseen = -1, fog = -1;
+        const auto& targets = owner.GetTargets();
+        const auto& visibility = units.game.visibility->GetVisibility(63);
+        auto activation = owner.GetSignals().turn_activate.SubscribeHandle([&](int priority, bool first) {
+            if (priority != 4 || !first) return;
+            unseen = fog = 0;
+            for (unsigned i = 0; i < map.GetPlotCount(); ++i) {
+                unseen += !visibility.IsRevealed(i);
+                fog += !visibility.IsVisible(i);
+            }
+            check(targets.IsInitialized() && unseen == targets.NumUnrevealedTiles() &&
+                  fog == targets.NumNotVisibleTiles(), "target counters match the activation sight snapshot");
+        });
+        auto revealed = units.game.GetSignals().plot_revealed.SubscribeHandle([&](const auto* unit, const auto* plot) {
+            if (unit->GetOwner() != 63 || unit->ai_type != 2) return;
+            check(visibility.IsVisible(plot->index) && targets.NumUnrevealedTiles() == unseen &&
+                  targets.NumNotVisibleTiles() == fog, "scout sight precedes the next collection");
+            ++scoutReveals;
+        });
         unsigned processed = 0;
         owner.roster->processed = [&](unsigned id) {
             const auto& unit = roster.units.at(id);
@@ -467,6 +487,8 @@ void test_hotseat_camps() {
               owner.GetInfluenceMap().NumCells() == map.GetPlotCount() &&
               owner.GetTargets().GetReleaseTurn() == 1 && owner.GetTargets().GetTargetList().size(),
               "barbarian activation builds targets and influence and finishes all orders");
+        check(unseen >= 0 && targets.NumUnrevealedTiles() == unseen && targets.NumNotVisibleTiles() == fog,
+              "deactivation preserves the activation counters");
         std::ostringstream listing;
         listing << types.size();
         for (std::size_t i = 0; i < types.size(); ++i) {
@@ -518,6 +540,7 @@ void test_hotseat_camps() {
     spawn("hotseat-camps 9 6 1 3 units -1 2", true, 2);
     spawn("hotseat-camps 9 6 1 3 units 1 15", false, 15);
     spawn("hotseat-camps 9 6 1 3 units -1 1", true, 1);
+    check(scoutReveals > 0, "moving scouts bring plots into sight");
 
     Simulation::GameSession session;
     start(session, "hotseat-camps 9 6 1 3");

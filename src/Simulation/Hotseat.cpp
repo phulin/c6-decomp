@@ -684,6 +684,12 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     auto& barbarian = barbarian_owner.emplace(*this, 63);
     npc_game.occupants = &grants.occupants;
     npc_game.subscribe = [this](NpcGame::Signal signal, NpcGame::Receiver receiver) -> NpcGame::Handle {
+        if (signal == NpcGame::Signal::city_spotted) {
+            auto* manager = std::get<GameCore::Barbarian::Manager*>(receiver);
+            return game.GetSignals().plot_revealed.Subscribe([manager](const auto* unit, const auto* plot) {
+                manager->UnitSawPlot(*unit, *plot);
+            });
+        }
         if (signal != NpcGame::Signal::turn_activate) return {};
         auto* manager = std::get<GameCore::Barbarian::Manager*>(receiver);
         auto& listeners = barbarian_owner->control.listeners;
@@ -728,6 +734,9 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     barbarians.min_camp = rules.BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
     barbarians.extra_distance = rules.BARBARIAN_CAMP_EXTRA_DISTANCE_PER_LOW_DIFFICULTY();
     barbarians.boldness_per_turn = rules.BARBARIAN_BOLDNESS_PER_TURN();
+    barbarians.max_throttle_per_raid = rules.BARBARIAN_MAX_THROTTLE_PER_RAID();
+    barbarians.lower_throttle_per_difficulty = rules.BARBARIAN_LOWER_THROTTLE_PER_DIFFICULTY();
+    barbarians.handicap = [handicap](Id) { return handicap; };
     // One inland tribe definition and name on this single continuous land area.
     if (barbarians.types.empty()) barbarians.types = {{.names = {0}}};
     barbarians.names = {{0}};

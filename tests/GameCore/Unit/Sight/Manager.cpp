@@ -228,6 +228,12 @@ void apply() {
     constexpr PlotCoord origin{5, 5};
     unit.vision.see_hidden = ship.vision.see_hidden = 0;
     f.visibility.AddOutgoingVisibility(0, 1);
+    std::vector<Index> seen;
+    auto reveal = f.game.GetSignals().plot_revealed.SubscribeHandle([&](const Unit* observer, const auto* plot) {
+        check(observer == (seen.size() < 4 ? &unit : &ship) && view.IsVisible(plot->index) &&
+              f.visibility.GetVisibility(1).IsVisible(plot->index), "shared views updated before one observer dispatch");
+        seen.push_back(plot->index);
+    });
     m.DoUpdateMap(unit, origin, entries, true);
     const auto& shared = f.visibility.GetVisibility(1);
     check(view.IsLayerVisible(60, hidden) && view.IsLayerVisible(61, hidden) &&
@@ -242,8 +248,10 @@ void apply() {
     m.DoUpdateMap(ship, origin, entries, false);
     check(!view.IsVisible(62) && !shared.IsLayerVisible(62, hidden) && shared.IsRevealed(58),
           "withdrawal retains exploration");
+    check(seen == std::vector<Index>{60, 61, 62, 58}, "overlap and removal produce no extra plot signals");
     f.units.State(0).movement.units.at(ship.id).domain = 1;
     m.DoUpdateMap(ship, origin, entries, true);
+    check(seen == std::vector<Index>{60, 61, 62, 58, 60, 61, 62, 58}, "return from fog dispatches again");
     check(!view.IsLayerVisible(58, hidden) && !view.IsLayerVisible(62, hidden) &&
           view.IsLayerVisible(61, hidden), "non-land and non-sea domain");
 }
@@ -278,10 +286,10 @@ void discovery() {
               "source and first reveal reported after discovery");
         trace += 'V';
     };
-    m.unit_saw_plot = [&](const Unit& u, const GameCore::Map::IInstance::Plot& p) {
-        check(&u == &unit && (p.index == 61 || p.index == 62), "unit and plot signal");
+    auto reveal = f.game.GetSignals().plot_revealed.SubscribeHandle([&](const Unit* u, const auto* p) {
+        check(u == &unit && (p->index == 61 || p->index == 62), "unit and plot signal");
         trace += 'S';
-    };
+    });
     const std::vector<GameCore::Unit::Sight::PlotEntry> entries{{61, 1}, {62, 2}};
     m.DoUpdateMap(unit, {5, 5}, entries, true);
     m.DoUpdateMap(unit, {5, 5}, entries, true);
@@ -323,7 +331,8 @@ void scout_discovery() {
     f.tiles.cities.push_back({{1,21},62});
     std::string trace;
     f.sight.visibility_changed = [&](const auto&, auto...) { trace += 'V'; };
-    f.sight.unit_saw_plot = [&](const Unit& u, const GameCore::Map::IInstance::Plot& p) { m.UnitSawPlot(u, p); };
+    auto reveal = f.game.GetSignals().plot_revealed.SubscribeHandle(
+        [&](const Unit* u, const auto* p) { m.UnitSawPlot(*u, *p); });
     GameCore::Game::Religion religion{f.map, f};
     GameCore::City::Placement cities{f.units, religion};
     auto& target = cities.players[1].cities.try_emplace(21, WorkerCityID{1, 21}, state.religion).first->second;

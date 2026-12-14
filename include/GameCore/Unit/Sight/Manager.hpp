@@ -83,7 +83,6 @@ struct Manager {
     std::function<Simulation::UnitSight::Id(const Simulation::UnitSight::Unit&)> experience_modifier_q8{};
     std::function<GameCore::Unit::Experience&(Simulation::UnitSight::Unit&)> experience{};
     std::function<void(const GameCore::Map::IInstance::Plot&, Simulation::UnitSight::Id, GameCore::Player::ComponentID, Simulation::UnitSight::Id, bool)> visibility_changed{};
-    std::function<void(const Simulation::UnitSight::Unit&, const GameCore::Map::IInstance::Plot&)> unit_saw_plot{};
 
     static Simulation::UnitSight::Index GetSightPlotBufferSize(Simulation::UnitSight::Id range);
     [[nodiscard]] Simulation::UnitSight::Id GetSightDistanceModifier(Simulation::UnitSight::Id owner, Simulation::UnitSight::Id x, Simulation::UnitSight::Id y) const;

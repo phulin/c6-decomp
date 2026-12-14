@@ -901,7 +901,7 @@ void Manager::Uninitialize() {
     archive_id = Simulation::none;
 }
 
-// Local adapter for unit_sight::Manager::unit_saw_plot.
+// Resolve the live unit view for the game plot-revealed signal.
 void Manager::UnitSawPlot(const GameCore::Unit::Instance& unit, const GameCore::Map::IInstance::Plot& tile) {
     if (!player || unit.owner != player->id || unit.GetBarbarianTribeIndex() < 0) return;
     const auto view = std::ranges::find(player->units, &unit, &Simulation::NpcUnit::record);

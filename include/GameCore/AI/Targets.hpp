@@ -15,7 +15,10 @@ namespace Simulation::Movement { struct Relations; }
 #include "GameCore/AI/ExplorationInfo.hpp"
 #include <EASTL/map.h>
 #include "GameCore/Map/IInstance.hpp"
+#include <memory>
 #include <vector>
+
+namespace Simulation { struct TargetSignals; }
 
 namespace GameCore {
 template<class T>
@@ -42,18 +45,15 @@ public:
 private:
     void PrioritizeUnitsNearCamps();
     void PrioritizeUnitsNearMyCities();
-    // XP2 declaration 0x21a7f20
     void InitializeSignals();
-    // XP2 declaration 0x21a8570
     void InitArchive();
 public:
     Targets();
     ~Targets();
-    // XP2 declaration 0x21a8e60
-    bool Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x21a8f80
+    // DWARF: bool Initialize(GameCore::Player::Instance* player);
+    bool Initialize(GameCore::Player::Instance* player, Simulation::DistrictConstruction::World& sites,
+                    const Simulation::CityRangeAttack::DistrictStrength& strength);
     bool IsInitialized() const;
-    // XP2 declaration 0x21a8f90
     void Uninitialize();
     // XP2 declaration 0x21a9150
     void InitializePostLoad();
@@ -78,7 +78,6 @@ private:
     void UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId);
     // XP2 declaration 0x21ab5a0
     void WarStarted(GameCore::Player::Instance * a, GameCore::Player::Instance * b, GameCore::WarTypes war, bool bIsJointWar);
-    // XP2 declaration 0x21ab630
     void RevealedPlot(const GameCore::Unit::Instance * unit, const GameCore::Map::Plot::Instance * plot);
     // XP2 declaration 0x21ab6b0
     void PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
@@ -98,6 +97,8 @@ private:
     friend class Operation::OperationTeam;
     friend class Operation::Operation;
     AiTargetType resolve(const char* name) const;
+    void configureOwner(GameCore::Player::Instance& player, bool barbarian);
+    std::unique_ptr<Simulation::TargetSignals> signals_;
     Simulation::DistrictConstruction::World* sites_{};
     const Simulation::CityRangeAttack::DistrictStrength* strength_{};
     static const int ESTIMATE_NUMBER_TARGETS = 25;

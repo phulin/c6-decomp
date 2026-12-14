@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Sight/Manager.hpp"
 
 #include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -296,7 +297,7 @@ void Manager::DoUpdateMap(Simulation::UnitSight::Unit& unit, Simulation::PlotCoo
         }
         const auto& plot = *tiles.map.GetPlot(entry.plot);
         if (visibility_changed) visibility_changed(plot, owner, source, -1, !revealed);
-        if (unit_saw_plot) unit_saw_plot(unit, plot);
+        units.game.GetSignals().plot_revealed.Emit(&unit, &plot);
     }
 }
 

@@ -40,7 +40,6 @@ namespace mv = Movement;
 namespace ops = SkipTurn;
 using Unit = GameCore::Unit::Instance;
 using Rules = GameCore::Rules::Players::Shared::Instance;
-using Priority = AI::Control::ControlPriority;
 using Hash = std::uint32_t;
 using Id = std::int32_t;
 constexpr mv::Parameters costs{1, 2, 2, 2};
@@ -160,7 +159,6 @@ struct HotseatScouts::World final : ops::Effects {
     AI::Targets targets;
     AI::Planning::Manager planning;
     AI::Homeland homeland;
-    std::function<void()> deactivate, activate;
     std::vector<mv::Plot> plots;
     GameCore::Formation::Movement pool{{false, true}};
     UnitOperations::Definitions rows{{{ops::move_to_hash}, {ops::skip_hash}}};
@@ -265,14 +263,7 @@ void HotseatScouts::World::initialize() {
     strategy.bind(player);
     player.external_targets = &targets;
     targets.relations = &diplomacy;
-    targets.EditKnowledgeBase().Initialize(&player);
-    auto& signals = player.GetSignals();
-    activate = signals.turn_activate.Subscribe([this](int priority, bool first) {
-        targets.DoTurnActivate(Priority{priority}, first, player, sites, strength);
-    });
-    deactivate = signals.turn_deactivate.Subscribe([this](int priority) {
-        targets.UpdateKnowledgeBase(Priority{priority}, player, sites, strength);
-    });
+    if (!targets.Initialize(&player, sites, strength)) throw std::logic_error("missing scout target services");
     planning.bindUnit = [this](auto& planner, Unit& unit) {
         // Failed placements remain on the roster until delayed death and never search.
         if (unit.operations.IsDelayedDeath()) {
@@ -295,8 +286,7 @@ HotseatScouts::World::~World() {
     if (homeland.IsInitialized()) homeland.Uninitialize();
     control.initialized = false;
     planning.Uninitialize();
-    if (activate) activate();
-    if (deactivate) deactivate();
+    targets.Uninitialize();
     player.external_targets = nullptr;
     player.grand_strategic_ai = nullptr;
     player.influence_map = nullptr;

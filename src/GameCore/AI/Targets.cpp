@@ -14,11 +14,31 @@
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
+
+namespace Simulation {
+
+// The initializer can replace both signal tables on reset. Keep their weak
+// disconnectors behind the native handles so either side can be torn down first.
+struct TargetSignals final : GameCore::Message::ISignal {
+    std::array<Requirements::Unsubscribe, 3> slots;
+    GameCore::Message::Handle bind(std::size_t index, Requirements::Unsubscribe disconnect) {
+        slots.at(index) = std::move(disconnect);
+        return {index + 1, this};
+    }
+    bool Unsubscribe(GameCore::Message::Handle& handle) override {
+        auto disconnect = std::move(slots.at(handle.clear() - 1));
+        disconnect();
+        return true;
+    }
+};
+
+} // namespace Simulation
 
 namespace GameCore::AI {
 
@@ -160,7 +180,7 @@ void Targets::PrioritizeUnitsNearMyCities() {
     }
 }
 
-// XP2 pending 0x21a7f20
+// Linux XP2 RVA 0x21a7f20
 void Targets::InitializeSignals() {
     /* XP2 assembly
     0x21a7f20: push   r15
@@ -526,10 +546,28 @@ void Targets::InitializeSignals() {
     0x21a8561: mov    rdi,rbx
     0x21a8564: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21a7f20);
+    auto signals = std::make_unique<Simulation::TargetSignals>();
+    auto& player = m_player->GetSignals();
+    auto& game = m_player->game->GetSignals();
+    auto activate = signals->bind(0, player.turn_activate.Subscribe([this](int priority, bool first) {
+        DoTurnActivate(Control::ControlPriority{priority}, first, *m_player, *sites_, *strength_);
+    }));
+    auto deactivate = signals->bind(1, player.turn_deactivate.Subscribe([this](int priority) {
+        UpdateKnowledgeBase(Control::ControlPriority{priority}, *m_player, *sites_, *strength_);
+    }));
+    auto revealed = signals->bind(2, game.plot_revealed.Subscribe([this](const auto* unit, const auto* tile) {
+        const auto* map = m_player->game->map_instance;
+        if (!map) return;
+        const auto plot = map->View(tile->index);
+        RevealedPlot(unit, &plot);
+    }));
+    signals_ = std::move(signals);
+    m_turnActivatedSignal = std::move(activate);
+    m_turnDeactivatedSignal = std::move(deactivate);
+    m_plotVisibilitySignal = std::move(revealed);
 }
 
-// XP2 pending 0x21a8570
+// Linux XP2 RVA 0x21a8570
 void Targets::InitArchive() {
     /* XP2 assembly
     0x21a8570: push   r14
@@ -566,7 +604,9 @@ void Targets::InitArchive() {
     0x21a85e0: pop    r14
     0x21a85e2: ret
     */
-    xp2::unimplemented(0x21a8570);
+    const Player::ComponentID id{static_cast<short>(m_player->GetID()), 0x3c, 0};
+    m_syncArchive.SetID(m_player->IsParticipant() ? id.GetBits() : UINT32_MAX);
+    // CivKnowledge::InitLogging remains pending.
 }
 
 // Linux XP2 RVA 0x21a8720
@@ -909,8 +949,17 @@ Targets::~Targets() {
     m_syncArchive.Close();
 }
 
-// XP2 pending 0x21a8e60
-bool Targets::Initialize(GameCore::Player::Instance * player) {
+void Targets::configureOwner(Player::Instance& player, bool barbarian) {
+    m_player = &player;
+    m_prioritizeUnits = barbarian ? &Targets::PrioritizeUnitsNearCamps : &Targets::PrioritizeUnitsNearMyCities;
+    m_desiredTargets.fallback = true;
+    m_desiredTargets.values.assign(targetTypes ? targetTypes->GetCount() :
+        Context::Globals::GetContext() ? Definitions::GetTargetTypeDefinitions().GetCount() : 0, true);
+    m_releaseTurn.m_value = barbarian ? 1 : 0;
+}
+
+// Linux XP2 RVA 0x21a8e60
+bool Targets::Initialize(GameCore::Player::Instance* player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength) {
     /* XP2 assembly
     0x21a8e60: push   r15
     0x21a8e62: push   r14
@@ -976,19 +1025,32 @@ bool Targets::Initialize(GameCore::Player::Instance * player) {
     0x21a8f78: pop    r15
     0x21a8f7a: ret
     */
-    xp2::unimplemented(0x21a8e60);
+    if (m_Initialized) return true;
+    auto& game = sites.terrain.builder.game.grants.game;
+    if (!player || player->game != &game || !player->player_signals || !game.map_instance || !game.visibility)
+        return false;
+    const auto& config = game.GetConfiguration(player->GetID());
+    const bool barbarian = config.level == Simulation::Initialization::barbarian;
+    if (!config.IsMinor() && !barbarian) return false;
+    sites_ = &sites;
+    strength_ = &strength;
+    m_player = player;
+    m_newWarStarted = false;
+    m_syncArchive.variables.at(4).dirty = true;
+    m_targets.reserve(ESTIMATE_NUMBER_TARGETS);
+    InitArchive();
+    configureOwner(*player, barbarian);
+    EditKnowledgeBase().Initialize(player);
+    m_knowledgeBase.relations = relations;
+    InitializeSignals();
+    m_Initialized = true;
+    return true;
 }
 
-// XP2 pending 0x21a8f80
-bool Targets::IsInitialized() const {
-    /* XP2 assembly
-    0x21a8f80: mov    al,BYTE PTR [rdi+0x98]
-    0x21a8f86: ret
-    */
-    xp2::unimplemented(0x21a8f80);
-}
+// Linux XP2 RVA 0x21a8f80
+bool Targets::IsInitialized() const { return m_Initialized; }
 
-// XP2 pending 0x21a8f90
+// Linux XP2 RVA 0x21a8f90
 void Targets::Uninitialize() {
     /* XP2 assembly
     0x21a8f90: push   r14
@@ -1075,7 +1137,27 @@ void Targets::Uninitialize() {
     0x21a9148: pop    r14
     0x21a914a: ret
     */
-    xp2::unimplemented(0x21a8f90);
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    m_syncArchive.variables.at(1).dirty = true;
+    m_operationStartPoints.clear();
+    m_syncArchive.variables.at(4).dirty = true;
+    m_targets.clear();
+    EditKnowledgeBase().Uninitialize();
+    m_newWarStarted = false;
+    m_turnActivatedSignal.Unsubscribe();
+    m_turnDeactivatedSignal.Unsubscribe();
+    m_plotVisibilitySignal.Unsubscribe();
+    signals_.reset();
+    // A simulator host can reuse this instance with a different map and player.
+    m_mapVisibility.clear();
+    m_mapAreaVisibility.clear();
+    m_knowledgeBase.game = nullptr;
+    m_knowledgeBase.relations = nullptr;
+    m_player = nullptr;
+    sites_ = nullptr;
+    strength_ = nullptr;
 }
 
 // XP2 pending 0x21a9150
@@ -2575,8 +2657,10 @@ void Targets::CollectTargets() {
                 knownRegions.insert(region->GetID());
             }
             if (visible) {
-                if (const auto* area = live.GetArea()) {
-                    auto& counts = m_mapAreaVisibility.try_emplace(area->first, 0u).first->second;
+                // Plot storage may hold the slot alone. XP2 counts by the
+                // ID of the live area, including its generation.
+                if (const auto* area = map->areas.Get(builder.tiles.at(i).area)) {
+                    auto& counts = m_mapAreaVisibility.try_emplace(area->GetID(), 0u).first->second;
                     ++counts.CellsRevealed;
                     ++counts.CellsVisible;
                 }
@@ -3091,6 +3175,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
     0x21aaead: pop    rbp
     0x21aaeae: ret
     */
+    if (m_Initialized && (m_player != &player || sites_ != &sites || strength_ != &strength)) return;
     auto& builder = sites.terrain.builder;
     auto& world = builder.game;
     auto& grants = world.grants;
@@ -3101,16 +3186,10 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
     if (!game.visibility) throw std::logic_error("missing target visibility");
     sites_ = &sites;
     strength_ = &strength;
-    // Targets::Initialize (0x21a8eba) selects this member function once per owner.
-    const auto policy = barbarian ? &Targets::PrioritizeUnitsNearCamps : &Targets::PrioritizeUnitsNearMyCities;
-    if (m_player != &player || m_prioritizeUnits != policy) {
-        m_prioritizeUnits = policy;
-        m_desiredTargets.fallback = true;
-        m_desiredTargets.values.assign(targetTypes ? targetTypes->GetCount() :
-            Context::Globals::GetContext() ? Definitions::GetTargetTypeDefinitions().GetCount() : 0, true);
-        m_releaseTurn.m_value = barbarian ? 1 : 0;
-    }
-    m_player = &player;
+    // Standalone observations can also run without the turn subscriptions.
+    if (!m_Initialized && (m_player != &player || m_prioritizeUnits !=
+            (barbarian ? &Targets::PrioritizeUnitsNearCamps : &Targets::PrioritizeUnitsNearMyCities)))
+        configureOwner(player, barbarian);
     m_knowledgeBase.game = &game;
     const int camp = builder.GetBarbarianCampImprovement();
     const auto& visibility = m_player->GetVisibility(*game.visibility);
@@ -3195,6 +3274,7 @@ void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bo
     0x21aaf14: ret
     */
     if (!firstActivation || m_priority != priority) return;
+    if (m_Initialized && (m_player != &player || sites_ != &sites || strength_ != &strength)) return;
     auto& game = sites.terrain.builder.game.grants.game;
     const auto& config = game.GetConfiguration(player.GetID());
     if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return;
@@ -3755,50 +3835,12 @@ void Targets::WarStarted(GameCore::Player::Instance * a, GameCore::Player::Insta
     xp2::unimplemented(0x21ab5a0);
 }
 
-// XP2 pending 0x21ab630
+// Linux XP2 RVA 0x21ab630
 void Targets::RevealedPlot(const GameCore::Unit::Instance * unit, const GameCore::Map::Plot::Instance * plot) {
-    /* XP2 assembly
-    0x21ab630: push   rbp
-    0x21ab631: push   r14
-    0x21ab633: push   rbx
-    0x21ab634: sub    rsp,0x10
-    0x21ab638: mov    r14,rdx
-    0x21ab63b: mov    rbx,rdi
-    0x21ab63e: mov    rdi,rsi
-    0x21ab641: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21ab646: mov    ebp,eax
-    0x21ab648: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21ab64f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab654: cmp    ebp,eax
-    0x21ab656: jne    21ab6a4
-    0x21ab658: mov    rax,QWORD PTR [r14]
-    0x21ab65b: mov    rdi,r14
-    0x21ab65e: call   QWORD PTR [rax+0x38]
-    0x21ab661: mov    rdi,rax
-    0x21ab664: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x21ab669: cmp    eax,0xffffffff
-    0x21ab66c: je     21ab6a4
-    0x21ab66e: add    rbx,0x270
-    0x21ab675: mov    rdi,rbx
-    0x21ab678: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab67d: mov    rbx,rax
-    0x21ab680: mov    rax,QWORD PTR [r14]
-    0x21ab683: mov    rdi,r14
-    0x21ab686: call   QWORD PTR [rax+0x38]
-    0x21ab689: lea    rbp,[rsp+0x8]
-    0x21ab68e: mov    rdi,rbp
-    0x21ab691: mov    rsi,rax
-    0x21ab694: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x21ab699: mov    rdi,rbx
-    0x21ab69c: mov    rsi,rbp
-    0x21ab69f: call   1f39b70 <GameCore::AI::CivKnowledge::UpdateCity(GameCore::Player::ComponentID const&)@plt>
-    0x21ab6a4: add    rsp,0x10
-    0x21ab6a8: pop    rbx
-    0x21ab6a9: pop    r14
-    0x21ab6ab: pop    rbp
-    0x21ab6ac: ret
-    */
-    xp2::unimplemented(0x21ab630);
+    if (unit->GetOwner() != m_player->GetID()) return;
+    const auto& attributes = plot->terrain.world.build.game.plots.at(plot->plot.index);
+    if (attributes.district == -1 && plot->GetDistrictType() == -1) return;
+    EditKnowledgeBase().UpdateCity(attributes.GetDistrict(), *sites_, *strength_);
 }
 
 // XP2 pending 0x21ab6b0

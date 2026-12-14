@@ -47,6 +47,7 @@ struct HomelandRegionTest {
 };
 
 struct TargetsTest {
+    static std::uint64_t Archive(const Targets& targets) { return targets.m_syncArchive.GetID(); }
     static void Escorts(Targets& targets) { targets.PrioritizeCivilianEscorts(); }
     static void Camps(Targets& targets) { targets.PrioritizeUnitsNearCamps(); }
     static void Cities(Targets& targets) { targets.PrioritizeUnitsNearMyCities(); }
@@ -710,7 +711,16 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     knowledge.Initialize(&player);
     check(knowledge.m_owner == Enemy{0} && !knowledge.m_playerKnowledge.size() && !army.size());
     game.turn_state(0).alive = true;
-    knowledge.Initialize(&player);
+    Simulation::DistrictConstruction::World sites{world.world, {}};
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{world.map, formation, grants.State(0).movement.units, 0, 0};
+    Simulation::CityRangeAttack::DistrictStrength strength{grants, placement};
+    const bool wasParticipant = std::exchange(player.ever_alive, true);
+    check(!targets.IsInitialized() && targets.Initialize(&player, sites, strength));
+    check(GameCore::AI::TargetsTest::Archive(targets) == 0x3c0000);
+    player.ever_alive = wasParticipant;
+    check(targets.IsInitialized() && targets.Initialize(&player, sites, strength));
+    check(!game.GetSignals().plot_revealed.Empty() && targets.GetReleaseTurn() == 1);
     static_assert(sizeof(GameCore::AI::WarKnowledge) == 16 && sizeof(GameCore::AI::PlayerKnowledge) == 8);
     check(knowledge.m_playerKnowledge.size() == 64 && knowledge.m_warKnowledge.size() == 64 &&
           army.size() == 2 && !knowledge.m_playerArmies[0].size());
@@ -871,15 +881,10 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     auto& hidden = add(0x10009, 1, 8, 0);
     hidden.operations.location = target;
     grants.State(1).movement.units.at(0x10009).hidden_visibility = true;
-    Simulation::DistrictConstruction::World sites{world.world, {}};
-    GameCore::Formation::Instance formation;
-    GameCore::Rules::Players::Shared::Instance placement{world.map, formation, grants.State(0).movement.units, 0, 0};
-    Simulation::CityRangeAttack::DistrictStrength strength{grants, placement};
-    using Priority = GameCore::AI::Control::ControlPriority;
-    targets.DoTurnActivate(Priority{4}, false, player, sites, strength);
-    targets.DoTurnActivate(Priority{3}, true, player, sites, strength);
+    player.GetSignals().turn_activate.Emit(4, false);
+    player.GetSignals().turn_activate.Emit(3, true);
     check(army.m_armySize[0][0].TurnsSinceObservation == 21 && camps.size() == 1 && tertiary.empty());
-    targets.DoTurnActivate(Priority{4}, true, player, sites, strength);
+    player.GetSignals().turn_activate.Emit(4, true);
     check(tertiary == IDs{a, b} && targets.GetRegionPercentRevealed(a) == 0.5f &&
           targets.GetRegionPercentRevealed(b) == 0.5f && !targets.GetRegionPercentRevealed(unknown->GetID()) &&
           !targets.GetRegionPercentRevealed(UINT32_MAX) && targets.GetAreaPercentRevealed(area->GetID()) == 0.2f &&
@@ -916,6 +921,20 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
           collected.begin()[1].TargetRange == 3 && !collected.begin()[1].RefreshLocation &&
           !collected.begin()[1].RefreshPriority && !collected.begin()[1].IsCurrentlyVisible);
     check(targets.NumNotVisibleTiles() == 4 && targets.NumUnrevealedTiles() == 3);
+
+    // A fresh observation at deactivation never performs the collection pass.
+    check(knowledge.GetKnownCity(0u).TimeSinceSeen() == 2);
+    world.builder.tiles.at(eastIndex).area = 0;
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, eastIndex, 1);
+    player.GetSignals().turn_deactivate.Emit(-1);
+    player.GetSignals().turn_activate.Emit(4, false);
+    check(knowledge.GetKnownCity(0u).TimeSinceSeen() == 2 && targets.GetRegionPercentRevealed(a) == 0.5f &&
+          targets.NumNotVisibleTiles() == 4);
+    targets.CollectTargets();
+    targets.CollectTargets();
+    check(targets.GetRegionPercentRevealed(a) == 1.0f && targets.GetAreaPercentRevealed(area->GetID()) == 0.4f &&
+          targets.NumNotVisibleTiles() == 3 && targets.NumUnrevealedTiles() == 2);
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, eastIndex, 0);
 
     // Revealed fog still supplies a region. Once both cells disappear, the next
     // scan clears the entire borrowed list and zeros the previous counters.
@@ -1104,7 +1123,12 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     player.influence_map = nullptr;
     world.config.slots[0].level = Simulation::Initialization::barbarian;
     Simulation::Test::CheckLiveTrade(world, targets, sites, strength);
-    knowledge.Uninitialize();
+    targets.Uninitialize();
+    targets.Uninitialize();
+    check(!targets.IsInitialized() && TargetChecks::Archive(targets) == UINT32_MAX &&
+          game.GetSignals().plot_revealed.Empty() &&
+          !targets.NumUnrevealedTiles() && !targets.NumNotVisibleTiles() && targets.GetOperationStartPoints().empty() &&
+          !targets.GetTargetList().size() && !knowledge.NumKnownCamps());
     check(!knowledge.m_playerKnowledge.size() && !knowledge.m_warKnowledge.size());
     knowledge.relations = nullptr;
     game.allocation = allocation;

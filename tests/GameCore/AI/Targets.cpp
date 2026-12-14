@@ -1,11 +1,6 @@
 #include "GameCore/AI/Targets.hpp"
 
 // XP2 test 0x213ce60 Targets::TargetName
-// XP2 test 0x21a7f20 Targets::InitializeSignals
-// XP2 test 0x21a8570 Targets::InitArchive
-// XP2 test 0x21a8e60 Targets::Initialize
-// XP2 test 0x21a8f80 Targets::IsInitialized
-// XP2 test 0x21a8f90 Targets::Uninitialize
 // XP2 test 0x21a9150 Targets::InitializePostLoad
 // XP2 test 0x21aaf20 Targets::DoTurn
 // XP2 test 0x21aaf90 Targets::CityDestroyed
@@ -13,5 +8,4 @@
 // XP2 test 0x21ab1a0 Targets::UnitKilled
 // XP2 test 0x21ab510 Targets::UnitCreated
 // XP2 test 0x21ab5a0 Targets::WarStarted
-// XP2 test 0x21ab630 Targets::RevealedPlot
 // XP2 test 0x21ab6b0 Targets::PlayerIntroduced

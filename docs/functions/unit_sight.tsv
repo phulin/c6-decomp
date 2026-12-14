@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x2c2c560	GameCore::Unit::SightModifiers::SetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
 0x2c459f0	GameCore::Unit::Sight::Manager::GetSightPlotBufferSize	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Nonnegative range
 0x2c45a30	GameCore::Unit::Sight::Manager::UpdateMap	tests/GameCore/Unit/Sight/Manager.cpp movement_updates	implemented	Stable unit and cache during callbacks
-0x2c45c40	GameCore::Unit::Sight::Manager::DoUpdateMap	tests/GameCore/Unit/Sight/Manager.cpp apply, discovery	implemented	Host XP parameter, modifier, experience resolver and visibility listeners
+0x2c45c40	GameCore::Unit::Sight::Manager::DoUpdateMap	tests/GameCore/Unit/Sight/Manager.cpp apply, discovery	implemented	Host XP parameter, modifier, experience resolver and rules visibility callback. Dispatch game OnPlotRevealed after OnPlotVisibilityChanged for each visible ChangeVisibilityCount result, including returns from fog. Shared sight produces one dispatch for the source unit. Also tested by scout_discovery, CityBuild.cpp observe and Game/Instance.cpp test_hotseat_camps.
 0x2c45f70	GameCore::Unit::Sight::Manager::GetSightPlots	tests/GameCore/Unit/Sight/Manager.cpp plots	implemented	Ordered cache on game-sized maps
 0x2c46af0	GameCore::Unit::Sight::Manager::PolulateSight	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Preexisting visibility counts
 0x2c46bb0	GameCore::Unit::Sight::Manager::GetSightDistanceModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Live tile and resolved district defensibility

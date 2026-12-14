@@ -35,6 +35,8 @@
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -3988,6 +3990,63 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     city.buildings.entries[1].location = -1;
     fresh.Update(wonder, PlotCoord::Default(), builder);
     check(fresh.TimeSinceSeen() == -1 && !fresh.GetNumWonders(f.building_defs), "missing wonder plot ignored");
+
+    {
+        Harvest::World harvest{builder, visibility};
+        GameCore::Map::Terrain::Builder ground{harvest, terrain};
+        GameCore::Map::Instance map{f.map, ground};
+        f.game.map_instance = &map;
+        GameCore::AI::Targets live;
+        auto& signal = f.game.GetSignals().plot_revealed;
+        f.config.slots[0].level = init::major;
+        check(!live.Initialize(&player, sites, strength) && signal.Empty(), "major target decisions stay external");
+        f.config.slots[0].level = Simulation::Religion::minor_level;
+        check(live.Initialize(&player, sites, strength) && live.IsInitialized() && !signal.Empty(),
+              "minor subscribes before its first activation");
+        GameCore::Unit::Instance foreign{1, 0, 18};
+        signal.Emit(&foreign, f.map.GetPlot(index));
+        GameCore::Unit::Instance scout{0, 0, 19};
+        f.grants.State(0).movement.units[scout.id].domain = 2;
+        GameCore::Unit::Sight::Manager vision{f.grants, f.rules, visibility};
+        const std::vector<GameCore::Unit::Sight::PlotEntry> disk{{static_cast<unsigned>(index), 1}};
+        const auto& observed = live.GetKnowledgeBase();
+        f.rules.plots.at(index).district = nullptr;
+        vision.DoUpdateMap(scout, location, disk, true);
+        check(view.IsVisible(index) && !observed.NumKnownCities(),
+              "foreign unit and valid district ID without a district type are ignored");
+        f.rules.plots.at(index).district = &state;
+        vision.DoUpdateMap(scout, location, disk, true);
+        vision.DoUpdateMap(scout, location, disk, false);
+        check(!observed.NumKnownCities(), "overlapping sight does not redispatch a visible district");
+        vision.DoUpdateMap(scout, location, disk, false);
+        check(!view.IsVisible(index) && view.IsRevealed(index), "withdrawal keeps the district revealed");
+        vision.DoUpdateMap(scout, location, disk, true);
+        check(observed.NumKnownCities() == 1 && observed.GetKnownCity(0u).GetPopulation() == 10 &&
+              observed.GetKnownCity(0u).m_cityDistricts.at(0) && live.GetOperationStartPoints().empty(),
+              "return from fog refreshes district knowledge immediately without the map scan");
+        vision.DoUpdateMap(scout, location, disk, false);
+        player.GetSignals().turn_deactivate.Emit(-1);
+        check(observed.NumKnownCities() == 1 && live.GetOperationStartPoints() == std::vector{center},
+              "deactivation observes the revealed district without duplicating it");
+        live.Uninitialize();
+        check(signal.Empty() && !observed.NumKnownCities(), "explicit disconnect clears observations");
+        // Destroy temporary signal banks before their subscriber, as on game reset.
+        auto previousGame = std::exchange(f.game.signals, init::make_signals());
+        auto previousPlayer = std::exchange(player.player_signals, std::make_unique<GameCore::Player::Signals>());
+        check(live.Initialize(&player, sites, strength) && !f.game.GetSignals().plot_revealed.Empty() &&
+              !player.GetSignals().turn_activate.Empty() && !player.GetSignals().turn_deactivate.Empty(),
+              "observer binds to the replacement game and player");
+        f.game.signals = std::move(previousGame);
+        player.player_signals = std::move(previousPlayer);
+        live.Uninitialize();
+        check(live.Initialize(&player, sites, strength), "reattach observer");
+        vision.DoUpdateMap(scout, location, disk, true);
+        check(observed.NumKnownCities() == 1, "reattached observer sees the live district once");
+        vision.DoUpdateMap(scout, location, disk, false);
+        f.grants.State(0).movement.units.erase(scout.id);
+        view.SetGroupRevealed(Simulation::Visibility::combined, index, false);
+    }
+    check(f.game.GetSignals().plot_revealed.Empty(), "destruction detaches the plot observer");
 
     auto scan = [&] { targets.UpdateKnowledgeBase({}, player, sites, strength); };
     auto& knowledge = targets.EditKnowledgeBase();
