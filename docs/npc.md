@@ -92,7 +92,9 @@ exercise formation execution separately.
 
 [Homeland dispatch](functions/homeland.tsv) uses `bindTurn` with a live NPC player, a controller ID and one resolved priority per allowed move. Supply the player's control manager, signals, targets, influence map, formation operations and roster. The dispatcher reads `Targets::GetReleaseTurn` and processes enabled moves in ascending priority order, keeping the input order for ties. Negative priorities disable moves.
 
-Move to Safety reserves retreat destinations within the batch. A barbarian with no destination attempts to fortify. End Turn queues SkipTurn for remaining eligible units. Operations run before commands, and deferred requests retain their parameters until the queue releases them. The [formation checks](../tests/GameCore/Formation/Instance.cpp) exercise these two move types. The other recognized move handlers still reach pending native bodies if enabled. Scheduler registration and leader priority queries remain external.
+Explore Land resolves the unit's live planner, formation and placement rules for a one-turn search. Bind the current context to the same map as the player and supply visibility, unit sight, terrain, climate and strategic regions. Keep the movement plots and finder pool alive through dispatch. The first pass can fall back to an unrevealed area or region destination. Up to three passes share reservations. MoveTo requests use flags `0x42` before release and `0x40` from the release turn onward. Explorers remain available for subsequent moves.
+
+Move to Safety reserves retreat destinations within the batch. A barbarian with no destination attempts to fortify. End Turn queues SkipTurn for remaining eligible units. Operations run before commands, and deferred requests retain their parameters until the queue releases them. The [formation checks](../tests/GameCore/Formation/Instance.cpp) exercise these three move types. The other recognized move handlers still reach pending native bodies if enabled. Scheduler registration and leader priority queries remain external.
 
 ## Tribe turns
 

@@ -2256,6 +2256,10 @@ void cityDefense() {
     a.CalculateDefendersNeeded();
     check(a.DefendersNeeded() == -2 && !f.gameplay.calls, "surplus remains signed without dismissals or RNG");
     f.control.units.clear();
+    f.manager.district_strength = nullptr;
+    player.culture_ai = nullptr;
+    player.external_targets = nullptr;
+    f.zoning.districts.pop_back();
 }
 
 void activation() {
