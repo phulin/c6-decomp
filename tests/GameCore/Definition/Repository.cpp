@@ -1,329 +1,402 @@
-#include "GameCore/Definition/Repository.hpp"
+#include "definition_context.hpp"
+#include "GameCore/Definition/agenda.hpp"
+#include "GameCore/Definitions/functions.hpp"
 
-// XP2 test 0x220a250 Repository::Repository
-// XP2 test 0x220b180 Repository::~Repository
+#include <stdexcept>
+
+namespace GameCore::Definition {
+
+static void check(bool ok, const char* what) {
+    if (!ok) throw std::runtime_error(what);
+}
+
+struct RepositoryTest {
+    static void getters() {
+        using Context::Globals;
+        static_assert(sizeof(Repository) == 0x2e80);
+        check(!Globals::GetContext() && !Globals::EditContext(), "unbound context");
+        c6::test::DefinitionContext fixture;
+        auto& context = fixture.context;
+        check(Globals::GetContext() == &context && Globals::EditContext() == &context &&
+              !context.GetDefinitions() && !Globals::GetDefinitions(), "context before startup");
+        context.m_pkDefinitions = std::make_unique<Repository>();
+        const Repository& repo = *context.m_pkDefinitions;
+        check(context.GetDefinitions() == &repo && Globals::GetDefinitions() == &repo, "owned repository");
+        const auto base = reinterpret_cast<std::uintptr_t>(&repo);
+#define CHECK_COLLECTION(Row, Offset) \
+        check(reinterpret_cast<std::uintptr_t>(&repo.Get##Row##Definitions()) == base + Offset && \
+              &repo.Get##Row##Definitions() == &Definitions::Get##Row##Definitions() && \
+              repo.Get##Row##Definitions().GetCount() == 0, #Row)
+        CHECK_COLLECTION(Adjacency_YieldChange, 0x0);
+        CHECK_COLLECTION(Adjacent_AppealYieldChange, 0x18);
+        CHECK_COLLECTION(Agenda, 0x30);
+        CHECK_COLLECTION(AgendaPreferredLeader, 0x60);
+        CHECK_COLLECTION(AgendaTag, 0x78);
+        CHECK_COLLECTION(AgendaTrait, 0xa8);
+        CHECK_COLLECTION(AiBuildSpecialization, 0xc0);
+        CHECK_COLLECTION(AiEvent, 0xd8);
+        CHECK_COLLECTION(AiList, 0x108);
+        CHECK_COLLECTION(AiOperationType, 0x120);
+        CHECK_COLLECTION(AiScoutUse, 0x150);
+        CHECK_COLLECTION(Alliance, 0x180);
+        CHECK_COLLECTION(AllianceEffect, 0x1b0);
+        CHECK_COLLECTION(AllowedMove, 0x1c8);
+        CHECK_COLLECTION(AppealHousingChange, 0x1f8);
+        CHECK_COLLECTION(BarbarianAttackForce, 0x210);
+        CHECK_COLLECTION(BarbarianTribe, 0x240);
+        CHECK_COLLECTION(BarbarianTribe_ExtraUnit, 0x270);
+        CHECK_COLLECTION(BarbarianTribe_MapCondition, 0x288);
+        CHECK_COLLECTION(BarbarianTribe_MapConditionSet, 0x2a0);
+        CHECK_COLLECTION(BarbarianTribe_UnitCondition, 0x2d0);
+        CHECK_COLLECTION(BarbarianTribeForce, 0x2e8);
+        CHECK_COLLECTION(BarbarianTribeName, 0x300);
+        CHECK_COLLECTION(BehaviorTree, 0x330);
+        CHECK_COLLECTION(Belief, 0x348);
+        CHECK_COLLECTION(BeliefClass, 0x378);
+        CHECK_COLLECTION(BonusMinorStartingUnit, 0x3a8);
+        CHECK_COLLECTION(Boost, 0x3c0);
+        CHECK_COLLECTION(BoostHandler, 0x3d8);
+        CHECK_COLLECTION(BoostName, 0x3f0);
+        CHECK_COLLECTION(Building, 0x420);
+        CHECK_COLLECTION(Building_BuildChargeProduction, 0x450);
+        CHECK_COLLECTION(Building_CitizenYieldChange, 0x468);
+        CHECK_COLLECTION(Building_GreatPersonPoint, 0x480);
+        CHECK_COLLECTION(Building_GreatWork, 0x498);
+        CHECK_COLLECTION(Building_ResourceCost, 0x4b0);
+        CHECK_COLLECTION(Building_TourismBomb_XP2, 0x4c8);
+        CHECK_COLLECTION(Building_XP2, 0x4f8);
+        CHECK_COLLECTION(Building_YieldChange, 0x528);
+        CHECK_COLLECTION(Building_YieldChangeBonusWithPower, 0x540);
+        CHECK_COLLECTION(Building_YieldDistrictCopy, 0x558);
+        CHECK_COLLECTION(Building_YieldPerEra, 0x570);
+        CHECK_COLLECTION(BuildingCondition, 0x588);
+        CHECK_COLLECTION(BuildingPrereq, 0x5b8);
+        CHECK_COLLECTION(BuildingReplace, 0x5d0);
+        CHECK_COLLECTION(Calendar, 0x5e8);
+        CHECK_COLLECTION(CityEvent, 0x618);
+        CHECK_COLLECTION(CityName, 0x648);
+        CHECK_COLLECTION(Civic, 0x660);
+        CHECK_COLLECTION(Civic_XP2, 0x690);
+        CHECK_COLLECTION(CivicPrereq, 0x6c0);
+        CHECK_COLLECTION(CivicRandomCost, 0x6d8);
+        CHECK_COLLECTION(Civilization, 0x6f0);
+        CHECK_COLLECTION(CivilizationCitizenName, 0x720);
+        CHECK_COLLECTION(CivilizationLeader, 0x738);
+        CHECK_COLLECTION(CivilizationLevel, 0x750);
+        CHECK_COLLECTION(CivilizationTrait, 0x780);
+        CHECK_COLLECTION(CoastalLowland, 0x798);
+        CHECK_COLLECTION(CommemorationModifiers, 0x7c8);
+        CHECK_COLLECTION(CommemorationType, 0x7e0);
+        CHECK_COLLECTION(ComplimentModifiers, 0x810);
+        CHECK_COLLECTION(CongressAiChange, 0x828);
+        CHECK_COLLECTION(Continent, 0x840);
+        CHECK_COLLECTION(CorporationName, 0x870);
+        CHECK_COLLECTION(DealItem, 0x888);
+        CHECK_COLLECTION(Defeat, 0x8b8);
+        CHECK_COLLECTION(DeforestationEffect, 0x8e8);
+        CHECK_COLLECTION(DeforestationLevel, 0x918);
+        CHECK_COLLECTION(Difficulty, 0x948);
+        CHECK_COLLECTION(DiplomaticAction, 0x978);
+        CHECK_COLLECTION(DiplomaticAction_XP1, 0x9a8);
+        CHECK_COLLECTION(DiplomaticAction_XP2, 0x9d8);
+        CHECK_COLLECTION(DiplomaticStartState, 0xa08);
+        CHECK_COLLECTION(DiplomaticState, 0xa20);
+        CHECK_COLLECTION(DiplomaticStateAction, 0xa50);
+        CHECK_COLLECTION(DiplomaticStateTransition, 0xa68);
+        CHECK_COLLECTION(DiplomaticTrigger, 0xa80);
+        CHECK_COLLECTION(DiplomaticTriggeredTransition, 0xab0);
+        CHECK_COLLECTION(DiplomaticTriggers_RequiredState, 0xac8);
+        CHECK_COLLECTION(DiplomaticVisibilitySource, 0xae0);
+        CHECK_COLLECTION(DiplomaticVisibilitySource_XP1, 0xb10);
+        CHECK_COLLECTION(Discussion, 0xb40);
+        CHECK_COLLECTION(District, 0xb70);
+        CHECK_COLLECTION(District_Adjacency, 0xba0);
+        CHECK_COLLECTION(District_BuildChargeProduction, 0xbb8);
+        CHECK_COLLECTION(District_CitizenGreatPersonPoint, 0xbd0);
+        CHECK_COLLECTION(District_CitizenYieldChange, 0xbe8);
+        CHECK_COLLECTION(District_GreatPersonPoint, 0xc00);
+        CHECK_COLLECTION(District_TradeRouteYield, 0xc18);
+        CHECK_COLLECTION(District_XP2, 0xc30);
+        CHECK_COLLECTION(DistrictReplace, 0xc60);
+        CHECK_COLLECTION(EmergencyAlliance, 0xc90);
+        CHECK_COLLECTION(EmergencyAlliance_XP2, 0xcc0);
+        CHECK_COLLECTION(EmergencyBuff, 0xcf0);
+        CHECK_COLLECTION(EmergencyGoalText, 0xd08);
+        CHECK_COLLECTION(EmergencyReward, 0xd38);
+        CHECK_COLLECTION(EmergencyScoreSource, 0xd50);
+        CHECK_COLLECTION(EmergencyText, 0xd80);
+        CHECK_COLLECTION(Era, 0xdb0);
+        CHECK_COLLECTION(Era_XP1, 0xde0);
+        CHECK_COLLECTION(Era_XP2, 0xe10);
+        CHECK_COLLECTION(ExcludedAdjacency, 0xe40);
+        CHECK_COLLECTION(ExcludedDistrict, 0xe58);
+        CHECK_COLLECTION(ExcludedGreatPersonClass, 0xe70);
+        CHECK_COLLECTION(ExclusiveAgenda, 0xe88);
+        CHECK_COLLECTION(FavoredReligion, 0xea0);
+        CHECK_COLLECTION(Feature, 0xeb8);
+        CHECK_COLLECTION(Feature_AdjacentYield, 0xee8);
+        CHECK_COLLECTION(Feature_Floodplain, 0xf00);
+        CHECK_COLLECTION(Feature_Remove, 0xf30);
+        CHECK_COLLECTION(Feature_UnitMovement, 0xf48);
+        CHECK_COLLECTION(Feature_XP2, 0xf78);
+        CHECK_COLLECTION(Feature_YieldChange, 0xfa8);
+        CHECK_COLLECTION(Flavor, 0xfc0);
+        CHECK_COLLECTION(GameSpeed, 0xff0);
+        CHECK_COLLECTION(GameSpeed_Duration, 0x1020);
+        CHECK_COLLECTION(GameSpeed_Scaling, 0x1038);
+        CHECK_COLLECTION(GameSpeed_Turn, 0x1068);
+        CHECK_COLLECTION(GoodyHut, 0x1080);
+        CHECK_COLLECTION(GoodyHutSubType, 0x10b0);
+        CHECK_COLLECTION(GoodyHutSubType_XP2, 0x10e0);
+        CHECK_COLLECTION(Gossip, 0x1110);
+        CHECK_COLLECTION(Government, 0x1140);
+        CHECK_COLLECTION(Government_SlotCount, 0x1170);
+        CHECK_COLLECTION(Government_XP2, 0x1188);
+        CHECK_COLLECTION(GovernmentBonusName, 0x11b8);
+        CHECK_COLLECTION(GovernmentSlot, 0x11e8);
+        CHECK_COLLECTION(GovernmentTier, 0x1218);
+        CHECK_COLLECTION(Governor, 0x1248);
+        CHECK_COLLECTION(Governor_XP2, 0x1278);
+        CHECK_COLLECTION(GovernorCannotAssign, 0x12a8);
+        CHECK_COLLECTION(GovernorModifiers, 0x12d8);
+        CHECK_COLLECTION(GovernorPromotion, 0x12f0);
+        CHECK_COLLECTION(GovernorPromotionCondition, 0x1320);
+        CHECK_COLLECTION(GovernorPromotionModifier, 0x1350);
+        CHECK_COLLECTION(GovernorPromotionPrereq, 0x1368);
+        CHECK_COLLECTION(GovernorPromotionSet, 0x1380);
+        CHECK_COLLECTION(GovernorReplace, 0x1398);
+        CHECK_COLLECTION(GreatPersonClass, 0x13b0);
+        CHECK_COLLECTION(GreatPersonIndividual, 0x13e0);
+        CHECK_COLLECTION(GreatWork, 0x1410);
+        CHECK_COLLECTION(GreatWork_ImprovementType, 0x1440);
+        CHECK_COLLECTION(GreatWork_MODE, 0x1470);
+        CHECK_COLLECTION(GreatWork_ValidSubType, 0x14a0);
+        CHECK_COLLECTION(GreatWork_YieldChange, 0x14b8);
+        CHECK_COLLECTION(GreatWorkModifier, 0x14d0);
+        CHECK_COLLECTION(GreatWorkObjectType, 0x14e8);
+        CHECK_COLLECTION(GreatWorkSlotType, 0x1518);
+        CHECK_COLLECTION(Happiness, 0x1548);
+        CHECK_COLLECTION(Happiness_XP1, 0x1578);
+        CHECK_COLLECTION(HeroClass, 0x15a8);
+        CHECK_COLLECTION(HeroClassProgression, 0x15d8);
+        CHECK_COLLECTION(HeroClassUnitCommand, 0x15f0);
+        CHECK_COLLECTION(Improvement, 0x1608);
+        CHECK_COLLECTION(Improvement_Adjacency, 0x1638);
+        CHECK_COLLECTION(Improvement_BonusYieldChange, 0x1650);
+        CHECK_COLLECTION(Improvement_InvalidAdjacentFeature, 0x1668);
+        CHECK_COLLECTION(Improvement_MODE, 0x1680);
+        CHECK_COLLECTION(Improvement_Tourism, 0x16b0);
+        CHECK_COLLECTION(Improvement_ValidAdjacentResource, 0x16e0);
+        CHECK_COLLECTION(Improvement_ValidAdjacentTerrain, 0x16f8);
+        CHECK_COLLECTION(Improvement_ValidBuildUnit, 0x1710);
+        CHECK_COLLECTION(Improvement_ValidFeature, 0x1728);
+        CHECK_COLLECTION(Improvement_ValidResource, 0x1740);
+        CHECK_COLLECTION(Improvement_ValidTerrain, 0x1758);
+        CHECK_COLLECTION(Improvement_XP2, 0x1770);
+        CHECK_COLLECTION(Improvement_YieldChange, 0x17a0);
+        CHECK_COLLECTION(Improvement_YieldsOutsideTerritory, 0x17b8);
+        CHECK_COLLECTION(Kind, 0x17e8);
+        CHECK_COLLECTION(Leader, 0x1800);
+        CHECK_COLLECTION(Leader_XP2, 0x1830);
+        CHECK_COLLECTION(LeaderTrait, 0x1860);
+        CHECK_COLLECTION(LoyaltyLevel, 0x1878);
+        CHECK_COLLECTION(MajorStartingUnit, 0x18a8);
+        CHECK_COLLECTION(Map, 0x18c0);
+        CHECK_COLLECTION(Map_GreatPersonClass, 0x18f0);
+        CHECK_COLLECTION(Map_XP2, 0x1908);
+        CHECK_COLLECTION(MapTemperature, 0x1938);
+        CHECK_COLLECTION(MinorCivBonus, 0x1968);
+        CHECK_COLLECTION(Moment, 0x1998);
+        CHECK_COLLECTION(MomentDataType, 0x19c8);
+        CHECK_COLLECTION(MomentIllustration, 0x19f8);
+        CHECK_COLLECTION(MomentIllustrationType, 0x1a10);
+        CHECK_COLLECTION(Month, 0x1a40);
+        CHECK_COLLECTION(MutuallyExclusiveBuilding, 0x1a70);
+        CHECK_COLLECTION(MutuallyExclusiveDistrict, 0x1a88);
+        CHECK_COLLECTION(NamedDesert, 0x1aa0);
+        CHECK_COLLECTION(NamedDesertCivilization, 0x1ad0);
+        CHECK_COLLECTION(NamedLake, 0x1ae8);
+        CHECK_COLLECTION(NamedLakeCivilization, 0x1b18);
+        CHECK_COLLECTION(NamedMountain, 0x1b30);
+        CHECK_COLLECTION(NamedMountainCivilization, 0x1b60);
+        CHECK_COLLECTION(NamedOcean, 0x1b78);
+        CHECK_COLLECTION(NamedOceanCivilization, 0x1ba8);
+        CHECK_COLLECTION(NamedRiver, 0x1bc0);
+        CHECK_COLLECTION(NamedRiverCivilization, 0x1bf0);
+        CHECK_COLLECTION(NamedSea, 0x1c08);
+        CHECK_COLLECTION(NamedSeaCivilization, 0x1c38);
+        CHECK_COLLECTION(NamedVolcano, 0x1c50);
+        CHECK_COLLECTION(NamedVolcanoCivilization, 0x1c80);
+        CHECK_COLLECTION(NodeDefinition, 0x1c98);
+        CHECK_COLLECTION(Notification, 0x1cc8);
+        CHECK_COLLECTION(ObsoletePolicy, 0x1cf8);
+        CHECK_COLLECTION(PlotEvalCondition, 0x1d10);
+        CHECK_COLLECTION(Policy, 0x1d40);
+        CHECK_COLLECTION(Policy_GovernmentExclusive_XP2, 0x1d70);
+        CHECK_COLLECTION(Policy_XP1, 0x1d88);
+        CHECK_COLLECTION(PolicyModifier, 0x1db8);
+        CHECK_COLLECTION(PrevailingWind, 0x1dd0);
+        CHECK_COLLECTION(Project, 0x1de8);
+        CHECK_COLLECTION(Project_BuildingCost, 0x1e18);
+        CHECK_COLLECTION(Project_GreatPersonPoint, 0x1e30);
+        CHECK_COLLECTION(Project_MODE, 0x1e48);
+        CHECK_COLLECTION(Project_ResourceCost, 0x1e78);
+        CHECK_COLLECTION(Project_XP1, 0x1e90);
+        CHECK_COLLECTION(Project_XP2, 0x1ec0);
+        CHECK_COLLECTION(Project_YieldConversion, 0x1ef0);
+        CHECK_COLLECTION(ProjectPrereq, 0x1f08);
+        CHECK_COLLECTION(ProposalBlocker, 0x1f20);
+        CHECK_COLLECTION(ProposalType, 0x1f50);
+        CHECK_COLLECTION(PseudoYield, 0x1f80);
+        CHECK_COLLECTION(Quest, 0x1fb0);
+        CHECK_COLLECTION(RandomAgenda, 0x1fe0);
+        CHECK_COLLECTION(RandomAgenda_XP2, 0x2010);
+        CHECK_COLLECTION(RandomAgendaCivicTag, 0x2040);
+        CHECK_COLLECTION(RandomAgendaEraTag, 0x2058);
+        CHECK_COLLECTION(RandomAgendaForCivic, 0x2070);
+        CHECK_COLLECTION(RandomAgendaInEra, 0x20a0);
+        CHECK_COLLECTION(RandomEvent, 0x20d0);
+        CHECK_COLLECTION(RandomEvent_Damage, 0x2100);
+        CHECK_COLLECTION(RandomEvent_DamagedUnit, 0x2118);
+        CHECK_COLLECTION(RandomEvent_Feature, 0x2130);
+        CHECK_COLLECTION(RandomEvent_Frequency, 0x2148);
+        CHECK_COLLECTION(RandomEvent_ImprovementPlacement, 0x2160);
+        CHECK_COLLECTION(RandomEvent_Notification, 0x2178);
+        CHECK_COLLECTION(RandomEvent_PillagedBuilding, 0x2190);
+        CHECK_COLLECTION(RandomEvent_PillagedDistrict, 0x21a8);
+        CHECK_COLLECTION(RandomEvent_PillagedImprovement, 0x21c0);
+        CHECK_COLLECTION(RandomEvent_Terrain, 0x21d8);
+        CHECK_COLLECTION(RandomEvent_Yield, 0x21f0);
+        CHECK_COLLECTION(RealismSetting, 0x2208);
+        CHECK_COLLECTION(Religion, 0x2238);
+        CHECK_COLLECTION(Resolution, 0x2268);
+        CHECK_COLLECTION(ResolutionEffect, 0x2298);
+        CHECK_COLLECTION(Resource, 0x22b0);
+        CHECK_COLLECTION(Resource_Condition, 0x22e0);
+        CHECK_COLLECTION(Resource_Consumption, 0x2310);
+        CHECK_COLLECTION(Resource_Distribution, 0x2340);
+        CHECK_COLLECTION(Resource_Harvest, 0x2358);
+        CHECK_COLLECTION(Resource_SeaLuxury, 0x2370);
+        CHECK_COLLECTION(Resource_SeaStrategic, 0x2388);
+        CHECK_COLLECTION(Resource_TradeRouteYield, 0x23a0);
+        CHECK_COLLECTION(Resource_ValidFeature, 0x23b8);
+        CHECK_COLLECTION(Resource_YieldChange, 0x23d0);
+        CHECK_COLLECTION(ResourceCorporation, 0x23e8);
+        CHECK_COLLECTION(ResourceIndustry, 0x2418);
+        CHECK_COLLECTION(Route, 0x2448);
+        CHECK_COLLECTION(Route_ResourceCost, 0x2478);
+        CHECK_COLLECTION(Route_ValidBuildUnit, 0x2490);
+        CHECK_COLLECTION(Route_XP2, 0x24a8);
+        CHECK_COLLECTION(SavingType, 0x24d8);
+        CHECK_COLLECTION(ScenarioSpecificCommand, 0x2508);
+        CHECK_COLLECTION(ScoringCategory, 0x2520);
+        CHECK_COLLECTION(ScoringLineItem, 0x2550);
+        CHECK_COLLECTION(Season, 0x2580);
+        CHECK_COLLECTION(SecretSociety, 0x25b0);
+        CHECK_COLLECTION(SettlementPreference, 0x25e0);
+        CHECK_COLLECTION(StartBiasFeature, 0x2610);
+        CHECK_COLLECTION(StartBiasResource, 0x2628);
+        CHECK_COLLECTION(StartBiasRiver, 0x2640);
+        CHECK_COLLECTION(StartBiasTerrain, 0x2670);
+        CHECK_COLLECTION(StartEra, 0x2688);
+        CHECK_COLLECTION(StartEra_XP2, 0x26b8);
+        CHECK_COLLECTION(StartingBoostedCivic, 0x26e8);
+        CHECK_COLLECTION(StartingBoostedTechnology, 0x2700);
+        CHECK_COLLECTION(StartingBuilding, 0x2718);
+        CHECK_COLLECTION(StartingCivic, 0x2730);
+        CHECK_COLLECTION(StartingGovernment, 0x2748);
+        CHECK_COLLECTION(Strategy, 0x2760);
+        CHECK_COLLECTION(Strategy_Priority, 0x2790);
+        CHECK_COLLECTION(Strategy_YieldPriority, 0x27a8);
+        CHECK_COLLECTION(StrategyCondition, 0x27c0);
+        CHECK_COLLECTION(TargetType, 0x27d8);
+        CHECK_COLLECTION(Technology, 0x2808);
+        CHECK_COLLECTION(Technology_XP2, 0x2838);
+        CHECK_COLLECTION(TechnologyPrereq, 0x2868);
+        CHECK_COLLECTION(TechnologyRandomCost, 0x2880);
+        CHECK_COLLECTION(Terrain, 0x2898);
+        CHECK_COLLECTION(Terrain_YieldChange, 0x28c8);
+        CHECK_COLLECTION(TerrainClass, 0x28e0);
+        CHECK_COLLECTION(Trait, 0x2910);
+        CHECK_COLLECTION(TraitModifier, 0x2940);
+        CHECK_COLLECTION(TriggeredBehaviorTree, 0x2958);
+        CHECK_COLLECTION(TurnPhase, 0x2988);
+        CHECK_COLLECTION(TurnSegment, 0x29a0);
+        CHECK_COLLECTION(TurnTimer, 0x29d0);
+        CHECK_COLLECTION(Type, 0x2a00);
+        CHECK_COLLECTION(Unit, 0x2a30);
+        CHECK_COLLECTION(Unit_BuildingPrereq, 0x2a60);
+        CHECK_COLLECTION(Unit_MODE, 0x2a78);
+        CHECK_COLLECTION(Unit_RebellionTag, 0x2aa8);
+        CHECK_COLLECTION(Unit_RockbandResult_XP2, 0x2ac0);
+        CHECK_COLLECTION(Unit_XP2, 0x2af0);
+        CHECK_COLLECTION(UnitAbility, 0x2b20);
+        CHECK_COLLECTION(UnitAbilityModifier, 0x2b50);
+        CHECK_COLLECTION(UnitAiInfo, 0x2b68);
+        CHECK_COLLECTION(UnitAiType, 0x2b80);
+        CHECK_COLLECTION(UnitCapture, 0x2bb0);
+        CHECK_COLLECTION(UnitCommand, 0x2bc8);
+        CHECK_COLLECTION(UnitOperation, 0x2bf8);
+        CHECK_COLLECTION(UnitOperation_XP2, 0x2c28);
+        CHECK_COLLECTION(UnitPromotion, 0x2c58);
+        CHECK_COLLECTION(UnitPromotionClass, 0x2c88);
+        CHECK_COLLECTION(UnitPromotionPrereq, 0x2cb8);
+        CHECK_COLLECTION(UnitReplace, 0x2cd0);
+        CHECK_COLLECTION(UnitRetreat_XP1, 0x2d00);
+        CHECK_COLLECTION(UnitUpgrade, 0x2d18);
+        CHECK_COLLECTION(Victory, 0x2d30);
+        CHECK_COLLECTION(Visibility, 0x2d60);
+        CHECK_COLLECTION(Visibility_XP2, 0x2d90);
+        CHECK_COLLECTION(VotingBlocker, 0x2dc0);
+        CHECK_COLLECTION(War, 0x2df0);
+        CHECK_COLLECTION(WMD, 0x2e20);
+        CHECK_COLLECTION(Yield, 0x2e50);
+#undef CHECK_COLLECTION
+        initialization_switch(fixture.stream, repo);
+        context.m_pkDefinitions.reset();
+        check(!Globals::GetDefinitions(), "released repository");
+    }
+
+    static void initialization_switch(c6::initialization::GameStream& stream, const Repository& previous) {
+        c6::initialization::ContextStream other{stream};
+        other.m_pkDefinitions = std::make_unique<Repository>();
+        auto* original = std::exchange(Context::Globals::ms_pkCurrentContext, &other);
+        check(&Definitions::GetYieldDefinitions() != &previous.GetYieldDefinitions() &&
+              &Definitions::GetYieldDefinitions() == &other.GetDefinitions()->GetYieldDefinitions(),
+              "lookups follow context switches");
+        Context::Globals::ms_pkCurrentContext = original;
+    }
+
+    template<class Row>
+    struct Tracked : Row {
+        std::vector<int>& order;
+        int id;
+        Tracked(std::vector<int>& order, int id) : order(order), id(id) {}
+        ~Tracked() override { order.push_back(id); }
+    };
+
+    static void release() {
+        std::vector<int> order;
+        {
+            c6::test::DefinitionContext fixture;
+            auto& owner = fixture.context.m_pkDefinitions;
+            owner = std::make_unique<Repository>();
+            owner->m_AgendaDefinitions.push_back(std::make_unique<Tracked<Agenda>>(order, 1));
+            owner->m_AgendaDefinitions.push_back(std::make_unique<Tracked<Agenda>>(order, 2));
+            owner->m_YieldDefinitions.push_back(std::make_unique<Tracked<Yield>>(order, 3));
+            owner = std::make_unique<Repository>();
+            check(order == std::vector{3, 1, 2}, "reverse collections and forward rows on replacement");
+            owner->m_YieldDefinitions.push_back(std::make_unique<Tracked<Yield>>(order, 4));
+        }
+        check(order == std::vector{3, 1, 2, 4}, "context releases last catalog");
+    }
+};
+
+} // namespace GameCore::Definition
+
+int main() {
+    GameCore::Definition::RepositoryTest::getters();
+    GameCore::Definition::RepositoryTest::release();
+}
+
 // XP2 test 0x220c0b0 Repository::Initialize
-// XP2 test 0x2212110 Repository::GetAdjacency_YieldChangeDefinitions
-// XP2 test 0x2212120 Repository::GetAdjacent_AppealYieldChangeDefinitions
-// XP2 test 0x2212130 Repository::GetAgendaDefinitions
-// XP2 test 0x2212140 Repository::GetAgendaPreferredLeaderDefinitions
-// XP2 test 0x2212150 Repository::GetAgendaTagDefinitions
-// XP2 test 0x2212160 Repository::GetAgendaTraitDefinitions
-// XP2 test 0x2212170 Repository::GetAiBuildSpecializationDefinitions
-// XP2 test 0x2212180 Repository::GetAiEventDefinitions
-// XP2 test 0x2212190 Repository::GetAiListDefinitions
-// XP2 test 0x22121a0 Repository::GetAiOperationTypeDefinitions
-// XP2 test 0x22121b0 Repository::GetAiScoutUseDefinitions
-// XP2 test 0x22121c0 Repository::GetAllianceDefinitions
-// XP2 test 0x22121d0 Repository::GetAllianceEffectDefinitions
-// XP2 test 0x22121e0 Repository::GetAllowedMoveDefinitions
-// XP2 test 0x22121f0 Repository::GetAppealHousingChangeDefinitions
-// XP2 test 0x2212200 Repository::GetBarbarianAttackForceDefinitions
-// XP2 test 0x2212210 Repository::GetBarbarianTribeDefinitions
-// XP2 test 0x2212220 Repository::GetBarbarianTribe_ExtraUnitDefinitions
-// XP2 test 0x2212230 Repository::GetBarbarianTribe_MapConditionDefinitions
-// XP2 test 0x2212240 Repository::GetBarbarianTribe_MapConditionSetDefinitions
-// XP2 test 0x2212250 Repository::GetBarbarianTribe_UnitConditionDefinitions
-// XP2 test 0x2212260 Repository::GetBarbarianTribeForceDefinitions
-// XP2 test 0x2212270 Repository::GetBarbarianTribeNameDefinitions
-// XP2 test 0x2212280 Repository::GetBehaviorTreeDefinitions
-// XP2 test 0x2212290 Repository::GetBeliefDefinitions
-// XP2 test 0x22122a0 Repository::GetBeliefClassDefinitions
-// XP2 test 0x22122b0 Repository::GetBonusMinorStartingUnitDefinitions
-// XP2 test 0x22122c0 Repository::GetBoostDefinitions
-// XP2 test 0x22122d0 Repository::GetBoostHandlerDefinitions
-// XP2 test 0x22122e0 Repository::GetBoostNameDefinitions
-// XP2 test 0x22122f0 Repository::GetBuildingDefinitions
-// XP2 test 0x2212300 Repository::GetBuilding_BuildChargeProductionDefinitions
-// XP2 test 0x2212310 Repository::GetBuilding_CitizenYieldChangeDefinitions
-// XP2 test 0x2212320 Repository::GetBuilding_GreatPersonPointDefinitions
-// XP2 test 0x2212330 Repository::GetBuilding_GreatWorkDefinitions
-// XP2 test 0x2212340 Repository::GetBuilding_ResourceCostDefinitions
-// XP2 test 0x2212350 Repository::GetBuilding_TourismBomb_XP2Definitions
-// XP2 test 0x2212360 Repository::GetBuilding_XP2Definitions
-// XP2 test 0x2212370 Repository::GetBuilding_YieldChangeDefinitions
-// XP2 test 0x2212380 Repository::GetBuilding_YieldChangeBonusWithPowerDefinitions
-// XP2 test 0x2212390 Repository::GetBuilding_YieldDistrictCopyDefinitions
-// XP2 test 0x22123a0 Repository::GetBuilding_YieldPerEraDefinitions
-// XP2 test 0x22123b0 Repository::GetBuildingConditionDefinitions
-// XP2 test 0x22123c0 Repository::GetBuildingPrereqDefinitions
-// XP2 test 0x22123d0 Repository::GetBuildingReplaceDefinitions
-// XP2 test 0x22123e0 Repository::GetCalendarDefinitions
-// XP2 test 0x22123f0 Repository::GetCityEventDefinitions
-// XP2 test 0x2212400 Repository::GetCityNameDefinitions
-// XP2 test 0x2212410 Repository::GetCivicDefinitions
-// XP2 test 0x2212420 Repository::GetCivic_XP2Definitions
-// XP2 test 0x2212430 Repository::GetCivicPrereqDefinitions
-// XP2 test 0x2212440 Repository::GetCivicRandomCostDefinitions
-// XP2 test 0x2212450 Repository::GetCivilizationDefinitions
-// XP2 test 0x2212460 Repository::GetCivilizationCitizenNameDefinitions
-// XP2 test 0x2212470 Repository::GetCivilizationLeaderDefinitions
-// XP2 test 0x2212480 Repository::GetCivilizationLevelDefinitions
-// XP2 test 0x2212490 Repository::GetCivilizationTraitDefinitions
-// XP2 test 0x22124a0 Repository::GetCoastalLowlandDefinitions
-// XP2 test 0x22124b0 Repository::GetCommemorationModifiersDefinitions
-// XP2 test 0x22124c0 Repository::GetCommemorationTypeDefinitions
-// XP2 test 0x22124d0 Repository::GetComplimentModifiersDefinitions
-// XP2 test 0x22124e0 Repository::GetCongressAiChangeDefinitions
-// XP2 test 0x22124f0 Repository::GetContinentDefinitions
-// XP2 test 0x2212500 Repository::GetCorporationNameDefinitions
-// XP2 test 0x2212510 Repository::GetDealItemDefinitions
-// XP2 test 0x2212520 Repository::GetDefeatDefinitions
-// XP2 test 0x2212530 Repository::GetDeforestationEffectDefinitions
-// XP2 test 0x2212540 Repository::GetDeforestationLevelDefinitions
-// XP2 test 0x2212550 Repository::GetDifficultyDefinitions
-// XP2 test 0x2212560 Repository::GetDiplomaticActionDefinitions
-// XP2 test 0x2212570 Repository::GetDiplomaticAction_XP1Definitions
-// XP2 test 0x2212580 Repository::GetDiplomaticAction_XP2Definitions
-// XP2 test 0x2212590 Repository::GetDiplomaticStartStateDefinitions
-// XP2 test 0x22125a0 Repository::GetDiplomaticStateDefinitions
-// XP2 test 0x22125b0 Repository::GetDiplomaticStateActionDefinitions
-// XP2 test 0x22125c0 Repository::GetDiplomaticStateTransitionDefinitions
-// XP2 test 0x22125d0 Repository::GetDiplomaticTriggerDefinitions
-// XP2 test 0x22125e0 Repository::GetDiplomaticTriggeredTransitionDefinitions
-// XP2 test 0x22125f0 Repository::GetDiplomaticTriggers_RequiredStateDefinitions
-// XP2 test 0x2212600 Repository::GetDiplomaticVisibilitySourceDefinitions
-// XP2 test 0x2212610 Repository::GetDiplomaticVisibilitySource_XP1Definitions
-// XP2 test 0x2212620 Repository::GetDiscussionDefinitions
-// XP2 test 0x2212630 Repository::GetDistrictDefinitions
-// XP2 test 0x2212640 Repository::GetDistrict_AdjacencyDefinitions
-// XP2 test 0x2212650 Repository::GetDistrict_BuildChargeProductionDefinitions
-// XP2 test 0x2212660 Repository::GetDistrict_CitizenGreatPersonPointDefinitions
-// XP2 test 0x2212670 Repository::GetDistrict_CitizenYieldChangeDefinitions
-// XP2 test 0x2212680 Repository::GetDistrict_GreatPersonPointDefinitions
-// XP2 test 0x2212690 Repository::GetDistrict_TradeRouteYieldDefinitions
-// XP2 test 0x22126a0 Repository::GetDistrict_XP2Definitions
-// XP2 test 0x22126b0 Repository::GetDistrictReplaceDefinitions
-// XP2 test 0x22126c0 Repository::GetEmergencyAllianceDefinitions
-// XP2 test 0x22126d0 Repository::GetEmergencyAlliance_XP2Definitions
-// XP2 test 0x22126e0 Repository::GetEmergencyBuffDefinitions
-// XP2 test 0x22126f0 Repository::GetEmergencyGoalTextDefinitions
-// XP2 test 0x2212700 Repository::GetEmergencyRewardDefinitions
-// XP2 test 0x2212710 Repository::GetEmergencyScoreSourceDefinitions
-// XP2 test 0x2212720 Repository::GetEmergencyTextDefinitions
-// XP2 test 0x2212730 Repository::GetEraDefinitions
-// XP2 test 0x2212740 Repository::GetEra_XP1Definitions
-// XP2 test 0x2212750 Repository::GetEra_XP2Definitions
-// XP2 test 0x2212760 Repository::GetExcludedAdjacencyDefinitions
-// XP2 test 0x2212770 Repository::GetExcludedDistrictDefinitions
-// XP2 test 0x2212780 Repository::GetExcludedGreatPersonClassDefinitions
-// XP2 test 0x2212790 Repository::GetExclusiveAgendaDefinitions
-// XP2 test 0x22127a0 Repository::GetFavoredReligionDefinitions
-// XP2 test 0x22127b0 Repository::GetFeatureDefinitions
-// XP2 test 0x22127c0 Repository::GetFeature_AdjacentYieldDefinitions
-// XP2 test 0x22127d0 Repository::GetFeature_FloodplainDefinitions
-// XP2 test 0x22127e0 Repository::GetFeature_RemoveDefinitions
-// XP2 test 0x22127f0 Repository::GetFeature_UnitMovementDefinitions
-// XP2 test 0x2212800 Repository::GetFeature_XP2Definitions
-// XP2 test 0x2212810 Repository::GetFeature_YieldChangeDefinitions
-// XP2 test 0x2212820 Repository::GetFlavorDefinitions
-// XP2 test 0x2212830 Repository::GetGameSpeedDefinitions
-// XP2 test 0x2212840 Repository::GetGameSpeed_DurationDefinitions
-// XP2 test 0x2212850 Repository::GetGameSpeed_ScalingDefinitions
-// XP2 test 0x2212860 Repository::GetGameSpeed_TurnDefinitions
-// XP2 test 0x2212870 Repository::GetGoodyHutDefinitions
-// XP2 test 0x2212880 Repository::GetGoodyHutSubTypeDefinitions
-// XP2 test 0x2212890 Repository::GetGoodyHutSubType_XP2Definitions
-// XP2 test 0x22128a0 Repository::GetGossipDefinitions
-// XP2 test 0x22128b0 Repository::GetGovernmentDefinitions
-// XP2 test 0x22128c0 Repository::GetGovernment_SlotCountDefinitions
-// XP2 test 0x22128d0 Repository::GetGovernment_XP2Definitions
-// XP2 test 0x22128e0 Repository::GetGovernmentBonusNameDefinitions
-// XP2 test 0x22128f0 Repository::GetGovernmentSlotDefinitions
-// XP2 test 0x2212900 Repository::GetGovernmentTierDefinitions
-// XP2 test 0x2212910 Repository::GetGovernorDefinitions
-// XP2 test 0x2212920 Repository::GetGovernor_XP2Definitions
-// XP2 test 0x2212930 Repository::GetGovernorCannotAssignDefinitions
-// XP2 test 0x2212940 Repository::GetGovernorModifiersDefinitions
-// XP2 test 0x2212950 Repository::GetGovernorPromotionDefinitions
-// XP2 test 0x2212960 Repository::GetGovernorPromotionConditionDefinitions
-// XP2 test 0x2212970 Repository::GetGovernorPromotionModifierDefinitions
-// XP2 test 0x2212980 Repository::GetGovernorPromotionPrereqDefinitions
-// XP2 test 0x2212990 Repository::GetGovernorPromotionSetDefinitions
-// XP2 test 0x22129a0 Repository::GetGovernorReplaceDefinitions
-// XP2 test 0x22129b0 Repository::GetGreatPersonClassDefinitions
-// XP2 test 0x22129c0 Repository::GetGreatPersonIndividualDefinitions
-// XP2 test 0x22129d0 Repository::GetGreatWorkDefinitions
-// XP2 test 0x22129e0 Repository::GetGreatWork_ImprovementTypeDefinitions
-// XP2 test 0x22129f0 Repository::GetGreatWork_MODEDefinitions
-// XP2 test 0x2212a00 Repository::GetGreatWork_ValidSubTypeDefinitions
-// XP2 test 0x2212a10 Repository::GetGreatWork_YieldChangeDefinitions
-// XP2 test 0x2212a20 Repository::GetGreatWorkModifierDefinitions
-// XP2 test 0x2212a30 Repository::GetGreatWorkObjectTypeDefinitions
-// XP2 test 0x2212a40 Repository::GetGreatWorkSlotTypeDefinitions
-// XP2 test 0x2212a50 Repository::GetHappinessDefinitions
-// XP2 test 0x2212a60 Repository::GetHappiness_XP1Definitions
-// XP2 test 0x2212a70 Repository::GetHeroClassDefinitions
-// XP2 test 0x2212a80 Repository::GetHeroClassProgressionDefinitions
-// XP2 test 0x2212a90 Repository::GetHeroClassUnitCommandDefinitions
-// XP2 test 0x2212aa0 Repository::GetImprovementDefinitions
-// XP2 test 0x2212ab0 Repository::GetImprovement_AdjacencyDefinitions
-// XP2 test 0x2212ac0 Repository::GetImprovement_BonusYieldChangeDefinitions
-// XP2 test 0x2212ad0 Repository::GetImprovement_InvalidAdjacentFeatureDefinitions
-// XP2 test 0x2212ae0 Repository::GetImprovement_MODEDefinitions
-// XP2 test 0x2212af0 Repository::GetImprovement_TourismDefinitions
-// XP2 test 0x2212b00 Repository::GetImprovement_ValidAdjacentResourceDefinitions
-// XP2 test 0x2212b10 Repository::GetImprovement_ValidAdjacentTerrainDefinitions
-// XP2 test 0x2212b20 Repository::GetImprovement_ValidBuildUnitDefinitions
-// XP2 test 0x2212b30 Repository::GetImprovement_ValidFeatureDefinitions
-// XP2 test 0x2212b40 Repository::GetImprovement_ValidResourceDefinitions
-// XP2 test 0x2212b50 Repository::GetImprovement_ValidTerrainDefinitions
-// XP2 test 0x2212b60 Repository::GetImprovement_XP2Definitions
-// XP2 test 0x2212b70 Repository::GetImprovement_YieldChangeDefinitions
-// XP2 test 0x2212b80 Repository::GetImprovement_YieldsOutsideTerritoryDefinitions
-// XP2 test 0x2212b90 Repository::GetKindDefinitions
-// XP2 test 0x2212ba0 Repository::GetLeaderDefinitions
-// XP2 test 0x2212bb0 Repository::GetLeader_XP2Definitions
-// XP2 test 0x2212bc0 Repository::GetLeaderTraitDefinitions
-// XP2 test 0x2212bd0 Repository::GetLoyaltyLevelDefinitions
-// XP2 test 0x2212be0 Repository::GetMajorStartingUnitDefinitions
-// XP2 test 0x2212bf0 Repository::GetMapDefinitions
-// XP2 test 0x2212c00 Repository::GetMap_GreatPersonClassDefinitions
-// XP2 test 0x2212c10 Repository::GetMap_XP2Definitions
-// XP2 test 0x2212c20 Repository::GetMapTemperatureDefinitions
-// XP2 test 0x2212c30 Repository::GetMinorCivBonusDefinitions
-// XP2 test 0x2212c40 Repository::GetMomentDefinitions
-// XP2 test 0x2212c50 Repository::GetMomentDataTypeDefinitions
-// XP2 test 0x2212c60 Repository::GetMomentIllustrationDefinitions
-// XP2 test 0x2212c70 Repository::GetMomentIllustrationTypeDefinitions
-// XP2 test 0x2212c80 Repository::GetMonthDefinitions
-// XP2 test 0x2212c90 Repository::GetMutuallyExclusiveBuildingDefinitions
-// XP2 test 0x2212ca0 Repository::GetMutuallyExclusiveDistrictDefinitions
-// XP2 test 0x2212cb0 Repository::GetNamedDesertDefinitions
-// XP2 test 0x2212cc0 Repository::GetNamedDesertCivilizationDefinitions
-// XP2 test 0x2212cd0 Repository::GetNamedLakeDefinitions
-// XP2 test 0x2212ce0 Repository::GetNamedLakeCivilizationDefinitions
-// XP2 test 0x2212cf0 Repository::GetNamedMountainDefinitions
-// XP2 test 0x2212d00 Repository::GetNamedMountainCivilizationDefinitions
-// XP2 test 0x2212d10 Repository::GetNamedOceanDefinitions
-// XP2 test 0x2212d20 Repository::GetNamedOceanCivilizationDefinitions
-// XP2 test 0x2212d30 Repository::GetNamedRiverDefinitions
-// XP2 test 0x2212d40 Repository::GetNamedRiverCivilizationDefinitions
-// XP2 test 0x2212d50 Repository::GetNamedSeaDefinitions
-// XP2 test 0x2212d60 Repository::GetNamedSeaCivilizationDefinitions
-// XP2 test 0x2212d70 Repository::GetNamedVolcanoDefinitions
-// XP2 test 0x2212d80 Repository::GetNamedVolcanoCivilizationDefinitions
-// XP2 test 0x2212d90 Repository::GetNodeDefinitionDefinitions
-// XP2 test 0x2212da0 Repository::GetNotificationDefinitions
-// XP2 test 0x2212db0 Repository::GetObsoletePolicyDefinitions
-// XP2 test 0x2212dc0 Repository::GetPlotEvalConditionDefinitions
-// XP2 test 0x2212dd0 Repository::GetPolicyDefinitions
-// XP2 test 0x2212de0 Repository::GetPolicy_GovernmentExclusive_XP2Definitions
-// XP2 test 0x2212df0 Repository::GetPolicy_XP1Definitions
-// XP2 test 0x2212e00 Repository::GetPolicyModifierDefinitions
-// XP2 test 0x2212e10 Repository::GetPrevailingWindDefinitions
-// XP2 test 0x2212e20 Repository::GetProjectDefinitions
-// XP2 test 0x2212e30 Repository::GetProject_BuildingCostDefinitions
-// XP2 test 0x2212e40 Repository::GetProject_GreatPersonPointDefinitions
-// XP2 test 0x2212e50 Repository::GetProject_MODEDefinitions
-// XP2 test 0x2212e60 Repository::GetProject_ResourceCostDefinitions
-// XP2 test 0x2212e70 Repository::GetProject_XP1Definitions
-// XP2 test 0x2212e80 Repository::GetProject_XP2Definitions
-// XP2 test 0x2212e90 Repository::GetProject_YieldConversionDefinitions
-// XP2 test 0x2212ea0 Repository::GetProjectPrereqDefinitions
-// XP2 test 0x2212eb0 Repository::GetProposalBlockerDefinitions
-// XP2 test 0x2212ec0 Repository::GetProposalTypeDefinitions
-// XP2 test 0x2212ed0 Repository::GetPseudoYieldDefinitions
-// XP2 test 0x2212ee0 Repository::GetQuestDefinitions
-// XP2 test 0x2212ef0 Repository::GetRandomAgendaDefinitions
-// XP2 test 0x2212f00 Repository::GetRandomAgenda_XP2Definitions
-// XP2 test 0x2212f10 Repository::GetRandomAgendaCivicTagDefinitions
-// XP2 test 0x2212f20 Repository::GetRandomAgendaEraTagDefinitions
-// XP2 test 0x2212f30 Repository::GetRandomAgendaForCivicDefinitions
-// XP2 test 0x2212f40 Repository::GetRandomAgendaInEraDefinitions
-// XP2 test 0x2212f50 Repository::GetRandomEventDefinitions
-// XP2 test 0x2212f60 Repository::GetRandomEvent_DamageDefinitions
-// XP2 test 0x2212f70 Repository::GetRandomEvent_DamagedUnitDefinitions
-// XP2 test 0x2212f80 Repository::GetRandomEvent_FeatureDefinitions
-// XP2 test 0x2212f90 Repository::GetRandomEvent_FrequencyDefinitions
-// XP2 test 0x2212fa0 Repository::GetRandomEvent_ImprovementPlacementDefinitions
-// XP2 test 0x2212fb0 Repository::GetRandomEvent_NotificationDefinitions
-// XP2 test 0x2212fc0 Repository::GetRandomEvent_PillagedBuildingDefinitions
-// XP2 test 0x2212fd0 Repository::GetRandomEvent_PillagedDistrictDefinitions
-// XP2 test 0x2212fe0 Repository::GetRandomEvent_PillagedImprovementDefinitions
-// XP2 test 0x2212ff0 Repository::GetRandomEvent_TerrainDefinitions
-// XP2 test 0x2213000 Repository::GetRandomEvent_YieldDefinitions
-// XP2 test 0x2213010 Repository::GetRealismSettingDefinitions
-// XP2 test 0x2213020 Repository::GetReligionDefinitions
-// XP2 test 0x2213030 Repository::GetResolutionDefinitions
-// XP2 test 0x2213040 Repository::GetResolutionEffectDefinitions
-// XP2 test 0x2213050 Repository::GetResourceDefinitions
-// XP2 test 0x2213060 Repository::GetResource_ConditionDefinitions
-// XP2 test 0x2213070 Repository::GetResource_ConsumptionDefinitions
-// XP2 test 0x2213080 Repository::GetResource_DistributionDefinitions
-// XP2 test 0x2213090 Repository::GetResource_HarvestDefinitions
-// XP2 test 0x22130a0 Repository::GetResource_SeaLuxuryDefinitions
-// XP2 test 0x22130b0 Repository::GetResource_SeaStrategicDefinitions
-// XP2 test 0x22130c0 Repository::GetResource_TradeRouteYieldDefinitions
-// XP2 test 0x22130d0 Repository::GetResource_ValidFeatureDefinitions
-// XP2 test 0x22130e0 Repository::GetResource_YieldChangeDefinitions
-// XP2 test 0x22130f0 Repository::GetResourceCorporationDefinitions
-// XP2 test 0x2213100 Repository::GetResourceIndustryDefinitions
-// XP2 test 0x2213110 Repository::GetRouteDefinitions
-// XP2 test 0x2213120 Repository::GetRoute_ResourceCostDefinitions
-// XP2 test 0x2213130 Repository::GetRoute_ValidBuildUnitDefinitions
-// XP2 test 0x2213140 Repository::GetRoute_XP2Definitions
-// XP2 test 0x2213150 Repository::GetSavingTypeDefinitions
-// XP2 test 0x2213160 Repository::GetScenarioSpecificCommandDefinitions
-// XP2 test 0x2213170 Repository::GetScoringCategoryDefinitions
-// XP2 test 0x2213180 Repository::GetScoringLineItemDefinitions
-// XP2 test 0x2213190 Repository::GetSeasonDefinitions
-// XP2 test 0x22131a0 Repository::GetSecretSocietyDefinitions
-// XP2 test 0x22131b0 Repository::GetSettlementPreferenceDefinitions
-// XP2 test 0x22131c0 Repository::GetStartBiasFeatureDefinitions
-// XP2 test 0x22131d0 Repository::GetStartBiasResourceDefinitions
-// XP2 test 0x22131e0 Repository::GetStartBiasRiverDefinitions
-// XP2 test 0x22131f0 Repository::GetStartBiasTerrainDefinitions
-// XP2 test 0x2213200 Repository::GetStartEraDefinitions
-// XP2 test 0x2213210 Repository::GetStartEra_XP2Definitions
-// XP2 test 0x2213220 Repository::GetStartingBoostedCivicDefinitions
-// XP2 test 0x2213230 Repository::GetStartingBoostedTechnologyDefinitions
-// XP2 test 0x2213240 Repository::GetStartingBuildingDefinitions
-// XP2 test 0x2213250 Repository::GetStartingCivicDefinitions
-// XP2 test 0x2213260 Repository::GetStartingGovernmentDefinitions
-// XP2 test 0x2213270 Repository::GetStrategyDefinitions
-// XP2 test 0x2213280 Repository::GetStrategy_PriorityDefinitions
-// XP2 test 0x2213290 Repository::GetStrategy_YieldPriorityDefinitions
-// XP2 test 0x22132a0 Repository::GetStrategyConditionDefinitions
-// XP2 test 0x22132b0 Repository::GetTargetTypeDefinitions
-// XP2 test 0x22132c0 Repository::GetTechnologyDefinitions
-// XP2 test 0x22132d0 Repository::GetTechnology_XP2Definitions
-// XP2 test 0x22132e0 Repository::GetTechnologyPrereqDefinitions
-// XP2 test 0x22132f0 Repository::GetTechnologyRandomCostDefinitions
-// XP2 test 0x2213300 Repository::GetTerrainDefinitions
-// XP2 test 0x2213310 Repository::GetTerrain_YieldChangeDefinitions
-// XP2 test 0x2213320 Repository::GetTerrainClassDefinitions
-// XP2 test 0x2213330 Repository::GetTraitDefinitions
-// XP2 test 0x2213340 Repository::GetTraitModifierDefinitions
-// XP2 test 0x2213350 Repository::GetTriggeredBehaviorTreeDefinitions
-// XP2 test 0x2213360 Repository::GetTurnPhaseDefinitions
-// XP2 test 0x2213370 Repository::GetTurnSegmentDefinitions
-// XP2 test 0x2213380 Repository::GetTurnTimerDefinitions
-// XP2 test 0x2213390 Repository::GetTypeDefinitions
-// XP2 test 0x22133a0 Repository::GetUnitDefinitions
-// XP2 test 0x22133b0 Repository::GetUnit_BuildingPrereqDefinitions
-// XP2 test 0x22133c0 Repository::GetUnit_MODEDefinitions
-// XP2 test 0x22133d0 Repository::GetUnit_RebellionTagDefinitions
-// XP2 test 0x22133e0 Repository::GetUnit_RockbandResult_XP2Definitions
-// XP2 test 0x22133f0 Repository::GetUnit_XP2Definitions
-// XP2 test 0x2213400 Repository::GetUnitAbilityDefinitions
-// XP2 test 0x2213410 Repository::GetUnitAbilityModifierDefinitions
-// XP2 test 0x2213420 Repository::GetUnitAiInfoDefinitions
-// XP2 test 0x2213430 Repository::GetUnitAiTypeDefinitions
-// XP2 test 0x2213440 Repository::GetUnitCaptureDefinitions
-// XP2 test 0x2213450 Repository::GetUnitCommandDefinitions
-// XP2 test 0x2213460 Repository::GetUnitOperationDefinitions
-// XP2 test 0x2213470 Repository::GetUnitOperation_XP2Definitions
-// XP2 test 0x2213480 Repository::GetUnitPromotionDefinitions
-// XP2 test 0x2213490 Repository::GetUnitPromotionClassDefinitions
-// XP2 test 0x22134a0 Repository::GetUnitPromotionPrereqDefinitions
-// XP2 test 0x22134b0 Repository::GetUnitReplaceDefinitions
-// XP2 test 0x22134c0 Repository::GetUnitRetreat_XP1Definitions
-// XP2 test 0x22134d0 Repository::GetUnitUpgradeDefinitions
-// XP2 test 0x22134e0 Repository::GetVictoryDefinitions
-// XP2 test 0x22134f0 Repository::GetVisibilityDefinitions
-// XP2 test 0x2213500 Repository::GetVisibility_XP2Definitions
-// XP2 test 0x2213510 Repository::GetVotingBlockerDefinitions
-// XP2 test 0x2213520 Repository::GetWarDefinitions
-// XP2 test 0x2213530 Repository::GetWMDDefinitions
-// XP2 test 0x2213540 Repository::GetYieldDefinitions

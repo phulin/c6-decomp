@@ -14,7 +14,6 @@ public:
     static const GameCore::Game::GlobalParameters * GetParameters();
     // XP2 declaration 0x2003e60
     static const GameCore::Configuration::Game::Instance * GetConfiguration();
-    // XP2 declaration 0x206d4f0
     static GameCore::Context::Instance * GetContext();
     // XP2 declaration 0x2103fb0
     static GameCore::Interfaces::IEngineUtility1 * GetEngineUtility();
@@ -24,7 +23,6 @@ public:
     static GameCore::Game::Instance * EditGame();
     // XP2 declaration 0x263d820
     static GameCore::Configuration::Game::Instance * EditConfiguration();
-    // XP2 declaration 0x263d880
     static GameCore::Context::Instance * EditContext();
     // XP2 declaration 0x290b8a0
     static const GameCore::Map::Instance * GetMap();
@@ -36,7 +34,6 @@ public:
     static Database::IDatabaseConnection1 * GetConfigurationDatabase();
     // XP2 declaration 0x290b8f0
     static Database::IDatabaseConnection1 * GetGameplayDatabase();
-    // XP2 declaration 0x290b900
     static const GameCore::Definition::Repository * GetDefinitions();
     // XP2 declaration 0x290b910
     static const GameCore::Tag::Repository * GetTags();
@@ -66,15 +63,14 @@ public:
     static bool IsGenerating();
     // XP2 declaration 0x290bb80
     static bool IsShuttingDown();
-private:
-    GameCore::Context::Instance * ms_pkCurrentContext;
-    GameCore::Game::Instance * ms_pkCurrentGame;
-    GameCore::Map::Instance * ms_pkCurrentMap;
-    const GameCore::Game::GlobalParameters * ms_pkParameters;
-    GameCore::Configuration::Game::Instance * ms_pkConfiguration;
-    GameCore::Interfaces::IEngineUtility1 * ms_pkEngineUtility;
-    GameCore::Interfaces::IScriptSystem1 * ms_pkScriptSystem;
-    GameCore::Interfaces::ILoggingManager1 * ms_pkLoggingManager;
+    inline static GameCore::Context::Instance* ms_pkCurrentContext = nullptr;
+    inline static GameCore::Game::Instance * ms_pkCurrentGame = nullptr;
+    inline static GameCore::Map::Instance * ms_pkCurrentMap = nullptr;
+    inline static const GameCore::Game::GlobalParameters * ms_pkParameters = nullptr;
+    inline static GameCore::Configuration::Game::Instance * ms_pkConfiguration = nullptr;
+    inline static GameCore::Interfaces::IEngineUtility1 * ms_pkEngineUtility = nullptr;
+    inline static GameCore::Interfaces::IScriptSystem1 * ms_pkScriptSystem = nullptr;
+    inline static GameCore::Interfaces::ILoggingManager1 * ms_pkLoggingManager = nullptr;
 };
 
 } // namespace GameCore::Context

@@ -1,1323 +1,327 @@
 #include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/AgendaTrait.hpp"
+#include "GameCore/Definition/AiBuildSpecialization.hpp"
+#include "GameCore/Definition/AiEvent.hpp"
+#include "GameCore/Definition/AiList.hpp"
+#include "GameCore/Definition/AllianceEffect.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/BarbarianAttackForce.hpp"
+#include "GameCore/Definition/BarbarianTribeForce.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
+#include "GameCore/Definition/BarbarianTribe_UnitCondition.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/BoostHandler.hpp"
+#include "GameCore/Definition/BuildingPrereq.hpp"
+#include "GameCore/Definition/Calendar.hpp"
+#include "GameCore/Definition/CityEvent.hpp"
+#include "GameCore/Definition/CityName.hpp"
+#include "GameCore/Definition/CivilizationLeader.hpp"
+#include "GameCore/Definition/CivilizationTrait.hpp"
+#include "GameCore/Definition/CommemorationModifiers.hpp"
+#include "GameCore/Definition/ComplimentModifiers.hpp"
+#include "GameCore/Definition/CongressAiChange.hpp"
+#include "GameCore/Definition/CorporationName.hpp"
+#include "GameCore/Definition/DiplomaticStartState.hpp"
+#include "GameCore/Definition/DiplomaticTrigger.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
+#include "GameCore/Definition/DiplomaticTriggers_RequiredState.hpp"
+#include "GameCore/Definition/EmergencyGoalText.hpp"
+#include "GameCore/Definition/EmergencyText.hpp"
+#include "GameCore/Definition/ExclusiveAgenda.hpp"
+#include "GameCore/Definition/FavoredReligion.hpp"
+#include "GameCore/Definition/Feature_UnitMovement.hpp"
+#include "GameCore/Definition/Flavor.hpp"
+#include "GameCore/Definition/Gossip.hpp"
+#include "GameCore/Definition/GovernorModifiers.hpp"
+#include "GameCore/Definition/GovernorPromotionPrereq.hpp"
+#include "GameCore/Definition/GovernorPromotionSet.hpp"
+#include "GameCore/Definition/GreatWorkModifier.hpp"
+#include "GameCore/Definition/GreatWork_ImprovementType.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Definition/HeroClassProgression.hpp"
+#include "GameCore/Definition/HeroClassUnitCommand.hpp"
+#include "GameCore/Definition/Kind.hpp"
+#include "GameCore/Definition/LeaderTrait.hpp"
+#include "GameCore/Definition/MapTemperature.hpp"
+#include "GameCore/Definition/MomentDataType.hpp"
+#include "GameCore/Definition/MomentIllustration.hpp"
+#include "GameCore/Definition/MomentIllustrationType.hpp"
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include "GameCore/Definition/PlotEvalCondition.hpp"
+#include "GameCore/Definition/PolicyModifier.hpp"
+#include "GameCore/Definition/ProposalBlocker.hpp"
+#include "GameCore/Definition/ProposalType.hpp"
+#include "GameCore/Definition/RandomAgendaCivicTag.hpp"
+#include "GameCore/Definition/RandomAgendaEraTag.hpp"
+#include "GameCore/Definition/ResourceCorporation.hpp"
+#include "GameCore/Definition/Resource_Distribution.hpp"
+#include "GameCore/Definition/Resource_SeaLuxury.hpp"
+#include "GameCore/Definition/Resource_SeaStrategic.hpp"
+#include "GameCore/Definition/Resource_TradeRouteYield.hpp"
+#include "GameCore/Definition/SavingType.hpp"
+#include "GameCore/Definition/ScenarioSpecificCommand.hpp"
+#include "GameCore/Definition/SecretSociety.hpp"
+#include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Definition/StartBiasFeature.hpp"
+#include "GameCore/Definition/StartBiasResource.hpp"
+#include "GameCore/Definition/StartBiasRiver.hpp"
+#include "GameCore/Definition/StartBiasTerrain.hpp"
+#include "GameCore/Definition/Strategy.hpp"
+#include "GameCore/Definition/StrategyCondition.hpp"
+#include "GameCore/Definition/Strategy_Priority.hpp"
+#include "GameCore/Definition/Strategy_YieldPriority.hpp"
+#include "GameCore/Definition/TraitModifier.hpp"
+#include "GameCore/Definition/TriggeredBehaviorTree.hpp"
+#include "GameCore/Definition/TurnTimer.hpp"
+#include "GameCore/Definition/Type.hpp"
+#include "GameCore/Definition/UnitAbilityModifier.hpp"
+#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Definition/Visibility_XP2.hpp"
+#include "GameCore/Definition/VotingBlocker.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definition/adjacency_yield_change.hpp"
+#include "GameCore/Definition/adjacent_appeal_yield_change.hpp"
+#include "GameCore/Definition/agenda.hpp"
+#include "GameCore/Definition/agenda_preferred_leader.hpp"
+#include "GameCore/Definition/agenda_tag.hpp"
+#include "GameCore/Definition/ai_operation_type.hpp"
+#include "GameCore/Definition/ai_scout_use.hpp"
+#include "GameCore/Definition/alliance.hpp"
+#include "GameCore/Definition/appeal_housing_change.hpp"
+#include "GameCore/Definition/barbarian_tribe.hpp"
+#include "GameCore/Definition/barbarian_tribe_extra_unit.hpp"
+#include "GameCore/Definition/barbarian_tribe_name.hpp"
+#include "GameCore/Definition/belief.hpp"
+#include "GameCore/Definition/belief_class.hpp"
+#include "GameCore/Definition/bonus_minor_starting_unit.hpp"
+#include "GameCore/Definition/boost_name.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/building_build_charge_production.hpp"
+#include "GameCore/Definition/building_citizen_yield_change.hpp"
+#include "GameCore/Definition/building_condition.hpp"
+#include "GameCore/Definition/building_great_person_point.hpp"
+#include "GameCore/Definition/building_great_work.hpp"
+#include "GameCore/Definition/building_replace.hpp"
+#include "GameCore/Definition/building_resource_cost.hpp"
+#include "GameCore/Definition/building_tourism_bomb_xp2.hpp"
+#include "GameCore/Definition/building_yield_change.hpp"
+#include "GameCore/Definition/building_yield_change_bonus_with_power.hpp"
+#include "GameCore/Definition/building_yield_district_copy.hpp"
+#include "GameCore/Definition/building_yield_per_era.hpp"
+#include "GameCore/Definition/civic_prereq.hpp"
+#include "GameCore/Definition/civic_random_cost.hpp"
+#include "GameCore/Definition/civic_xp2.hpp"
+#include "GameCore/Definition/civilization.hpp"
+#include "GameCore/Definition/civilization_citizen_name.hpp"
+#include "GameCore/Definition/civilization_level.hpp"
+#include "GameCore/Definition/coastal_lowland.hpp"
+#include "GameCore/Definition/commemoration_type.hpp"
+#include "GameCore/Definition/continent.hpp"
+#include "GameCore/Definition/deal_item.hpp"
+#include "GameCore/Definition/defeat.hpp"
+#include "GameCore/Definition/deforestation_effect.hpp"
+#include "GameCore/Definition/deforestation_level.hpp"
+#include "GameCore/Definition/difficulty.hpp"
+#include "GameCore/Definition/diplomatic_action.hpp"
+#include "GameCore/Definition/diplomatic_action_xp1.hpp"
+#include "GameCore/Definition/diplomatic_action_xp2.hpp"
+#include "GameCore/Definition/diplomatic_state.hpp"
+#include "GameCore/Definition/diplomatic_state_action.hpp"
+#include "GameCore/Definition/diplomatic_state_transition.hpp"
+#include "GameCore/Definition/diplomatic_visibility_source.hpp"
+#include "GameCore/Definition/diplomatic_visibility_source_xp1.hpp"
+#include "GameCore/Definition/discussion.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/district_adjacency.hpp"
+#include "GameCore/Definition/district_build_charge_production.hpp"
+#include "GameCore/Definition/district_citizen_great_person_point.hpp"
+#include "GameCore/Definition/district_citizen_yield_change.hpp"
+#include "GameCore/Definition/district_great_person_point.hpp"
+#include "GameCore/Definition/district_replace.hpp"
+#include "GameCore/Definition/district_trade_route_yield.hpp"
+#include "GameCore/Definition/district_xp2.hpp"
+#include "GameCore/Definition/emergency_alliance.hpp"
+#include "GameCore/Definition/emergency_alliance_xp2.hpp"
+#include "GameCore/Definition/emergency_buff.hpp"
+#include "GameCore/Definition/emergency_reward.hpp"
+#include "GameCore/Definition/emergency_score_source.hpp"
+#include "GameCore/Definition/era.hpp"
+#include "GameCore/Definition/era_xp1.hpp"
+#include "GameCore/Definition/era_xp2.hpp"
+#include "GameCore/Definition/excluded_adjacency.hpp"
+#include "GameCore/Definition/excluded_district.hpp"
+#include "GameCore/Definition/excluded_great_person_class.hpp"
+#include "GameCore/Definition/feature_adjacent_yield.hpp"
+#include "GameCore/Definition/feature_floodplain.hpp"
+#include "GameCore/Definition/feature_remove.hpp"
+#include "GameCore/Definition/feature_xp2.hpp"
+#include "GameCore/Definition/feature_yield_change.hpp"
+#include "GameCore/Definition/game_speed_duration.hpp"
+#include "GameCore/Definition/game_speed_scaling.hpp"
+#include "GameCore/Definition/game_speed_turn.hpp"
+#include "GameCore/Definition/goody_hut.hpp"
+#include "GameCore/Definition/goody_hut_sub_type.hpp"
+#include "GameCore/Definition/goody_hut_sub_type_xp2.hpp"
+#include "GameCore/Definition/government_bonus_name.hpp"
+#include "GameCore/Definition/government_slot.hpp"
+#include "GameCore/Definition/government_slot_count.hpp"
+#include "GameCore/Definition/government_tier.hpp"
+#include "GameCore/Definition/government_xp2.hpp"
+#include "GameCore/Definition/governor_promotion.hpp"
+#include "GameCore/Definition/governor_promotion_condition.hpp"
+#include "GameCore/Definition/governor_promotion_modifier.hpp"
+#include "GameCore/Definition/governor_replace.hpp"
+#include "GameCore/Definition/governor_xp2.hpp"
+#include "GameCore/Definition/great_person_class.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definition/great_work.hpp"
+#include "GameCore/Definition/great_work_mode.hpp"
+#include "GameCore/Definition/great_work_object_type.hpp"
+#include "GameCore/Definition/great_work_slot_type.hpp"
+#include "GameCore/Definition/great_work_valid_sub_type.hpp"
+#include "GameCore/Definition/great_work_yield_change.hpp"
+#include "GameCore/Definition/happiness.hpp"
+#include "GameCore/Definition/happiness_xp1.hpp"
+#include "GameCore/Definition/improvement.hpp"
+#include "GameCore/Definition/improvement_adjacency.hpp"
+#include "GameCore/Definition/improvement_bonus_yield_change.hpp"
+#include "GameCore/Definition/improvement_invalid_adjacent_feature.hpp"
+#include "GameCore/Definition/improvement_mode.hpp"
+#include "GameCore/Definition/improvement_tourism.hpp"
+#include "GameCore/Definition/improvement_valid_adjacent_resource.hpp"
+#include "GameCore/Definition/improvement_valid_adjacent_terrain.hpp"
+#include "GameCore/Definition/improvement_valid_build_unit.hpp"
+#include "GameCore/Definition/improvement_valid_feature.hpp"
+#include "GameCore/Definition/improvement_valid_resource.hpp"
+#include "GameCore/Definition/improvement_valid_terrain.hpp"
+#include "GameCore/Definition/improvement_yield_change.hpp"
+#include "GameCore/Definition/improvement_yields_outside_territory.hpp"
+#include "GameCore/Definition/leader.hpp"
+#include "GameCore/Definition/leader_xp2.hpp"
+#include "GameCore/Definition/loyalty_level.hpp"
+#include "GameCore/Definition/major_starting_unit.hpp"
+#include "GameCore/Definition/map.hpp"
+#include "GameCore/Definition/map_great_person_class.hpp"
+#include "GameCore/Definition/map_xp2.hpp"
+#include "GameCore/Definition/minor_civ_bonus.hpp"
+#include "GameCore/Definition/moment.hpp"
+#include "GameCore/Definition/month.hpp"
+#include "GameCore/Definition/mutually_exclusive_building.hpp"
+#include "GameCore/Definition/mutually_exclusive_district.hpp"
+#include "GameCore/Definition/named_desert.hpp"
+#include "GameCore/Definition/named_desert_civilization.hpp"
+#include "GameCore/Definition/named_lake.hpp"
+#include "GameCore/Definition/named_lake_civilization.hpp"
+#include "GameCore/Definition/named_mountain.hpp"
+#include "GameCore/Definition/named_mountain_civilization.hpp"
+#include "GameCore/Definition/named_ocean.hpp"
+#include "GameCore/Definition/named_ocean_civilization.hpp"
+#include "GameCore/Definition/named_river.hpp"
+#include "GameCore/Definition/named_river_civilization.hpp"
+#include "GameCore/Definition/named_sea.hpp"
+#include "GameCore/Definition/named_sea_civilization.hpp"
+#include "GameCore/Definition/named_volcano.hpp"
+#include "GameCore/Definition/named_volcano_civilization.hpp"
+#include "GameCore/Definition/notification.hpp"
+#include "GameCore/Definition/obsolete_policy.hpp"
+#include "GameCore/Definition/policy.hpp"
+#include "GameCore/Definition/policy_government_exclusive_xp2.hpp"
+#include "GameCore/Definition/policy_xp1.hpp"
+#include "GameCore/Definition/prevailing_wind.hpp"
+#include "GameCore/Definition/project_building_cost.hpp"
+#include "GameCore/Definition/project_great_person_point.hpp"
+#include "GameCore/Definition/project_mode.hpp"
+#include "GameCore/Definition/project_prereq.hpp"
+#include "GameCore/Definition/project_resource_cost.hpp"
+#include "GameCore/Definition/project_xp1.hpp"
+#include "GameCore/Definition/project_xp2.hpp"
+#include "GameCore/Definition/project_yield_conversion.hpp"
+#include "GameCore/Definition/pseudo_yield.hpp"
+#include "GameCore/Definition/quest.hpp"
+#include "GameCore/Definition/random_agenda.hpp"
+#include "GameCore/Definition/random_agenda_for_civic.hpp"
+#include "GameCore/Definition/random_agenda_in_era.hpp"
+#include "GameCore/Definition/random_agenda_xp2.hpp"
+#include "GameCore/Definition/random_event.hpp"
+#include "GameCore/Definition/random_event_damage.hpp"
+#include "GameCore/Definition/random_event_damaged_unit.hpp"
+#include "GameCore/Definition/random_event_feature.hpp"
+#include "GameCore/Definition/random_event_frequency.hpp"
+#include "GameCore/Definition/random_event_improvement_placement.hpp"
+#include "GameCore/Definition/random_event_notification.hpp"
+#include "GameCore/Definition/random_event_pillaged_building.hpp"
+#include "GameCore/Definition/random_event_pillaged_district.hpp"
+#include "GameCore/Definition/random_event_pillaged_improvement.hpp"
+#include "GameCore/Definition/random_event_terrain.hpp"
+#include "GameCore/Definition/random_event_yield.hpp"
+#include "GameCore/Definition/realism_setting.hpp"
+#include "GameCore/Definition/religion.hpp"
+#include "GameCore/Definition/resolution_effect.hpp"
+#include "GameCore/Definition/resource_condition.hpp"
+#include "GameCore/Definition/resource_harvest.hpp"
+#include "GameCore/Definition/resource_industry.hpp"
+#include "GameCore/Definition/resource_yield_change.hpp"
+#include "GameCore/Definition/route_valid_build_unit.hpp"
+#include "GameCore/Definition/scoring_category.hpp"
+#include "GameCore/Definition/season.hpp"
+#include "GameCore/Definition/start_era_xp2.hpp"
+#include "GameCore/Definition/starting_boosted_civic.hpp"
+#include "GameCore/Definition/starting_boosted_technology.hpp"
+#include "GameCore/Definition/starting_building.hpp"
+#include "GameCore/Definition/starting_civic.hpp"
+#include "GameCore/Definition/starting_government.hpp"
+#include "GameCore/Definition/target_type.hpp"
+#include "GameCore/Definition/technology_prereq.hpp"
+#include "GameCore/Definition/technology_random_cost.hpp"
+#include "GameCore/Definition/technology_xp2.hpp"
+#include "GameCore/Definition/terrain_class.hpp"
+#include "GameCore/Definition/terrain_yield_change.hpp"
+#include "GameCore/Definition/trait.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definition/unit_ability.hpp"
+#include "GameCore/Definition/unit_building_prereq.hpp"
+#include "GameCore/Definition/unit_capture.hpp"
+#include "GameCore/Definition/unit_command.hpp"
+#include "GameCore/Definition/unit_mode.hpp"
+#include "GameCore/Definition/unit_operation_xp2.hpp"
+#include "GameCore/Definition/unit_promotion.hpp"
+#include "GameCore/Definition/unit_promotion_class.hpp"
+#include "GameCore/Definition/unit_promotion_prereq.hpp"
+#include "GameCore/Definition/unit_rebellion_tag.hpp"
+#include "GameCore/Definition/unit_replace.hpp"
+#include "GameCore/Definition/unit_retreat_xp1.hpp"
+#include "GameCore/Definition/unit_rockband_result_xp2.hpp"
+#include "GameCore/Definition/unit_upgrade.hpp"
+#include "GameCore/Definition/unit_xp2.hpp"
+#include "GameCore/Definition/victory.hpp"
+#include "GameCore/Definition/visibility.hpp"
+#include "GameCore/Definition/war.hpp"
+#include "GameCore/Definition/yield.hpp"
+#include "c6/builder/builder.hpp"
+#include "c6/builder/builder_operations.hpp"
+#include "c6/civics/civics.hpp"
+#include "c6/congress/congress.hpp"
+#include "c6/governors/governors.hpp"
+#include "c6/growth.hpp"
+#include "c6/influence/influence.hpp"
+#include "c6/initialization/initialization.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
+#include "c6/policies/policies.hpp"
+#include "c6/research/research.hpp"
+#include "c6/stockpile.hpp"
+#include "c6/turn.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+#include "c6/victory/team_victory.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x220a250
-Repository::Repository() {
-    /* XP2 assembly
-    0x220a250: push   rbx
-    0x220a251: mov    rbx,rdi
-    0x220a254: call   1f5ff00 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Adjacency_YieldChange>::DefinitionCollection()@plt>
-    0x220a259: lea    rdi,[rbx+0x18]
-    0x220a25d: call   1ec6c20 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Adjacent_AppealYieldChange>::DefinitionCollection()@plt>
-    0x220a262: lea    rdi,[rbx+0x30]
-    0x220a266: call   1f92610 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a26b: lea    rdi,[rbx+0x60]
-    0x220a26f: call   1f35530 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AgendaPreferredLeader>::DefinitionCollection()@plt>
-    0x220a274: lea    rdi,[rbx+0x78]
-    0x220a278: call   1e46dd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AgendaTag>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a27d: lea    rdi,[rbx+0xa8]
-    0x220a284: call   1eb4ea0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AgendaTrait>::DefinitionCollection()@plt>
-    0x220a289: lea    rdi,[rbx+0xc0]
-    0x220a290: call   1ed9720 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization>::DefinitionCollection()@plt>
-    0x220a295: lea    rdi,[rbx+0xd8]
-    0x220a29c: call   1e8c660 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiEvent>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a2a1: lea    rdi,[rbx+0x108]
-    0x220a2a8: call   1f72290 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AiList>::DefinitionCollection()@plt>
-    0x220a2ad: lea    rdi,[rbx+0x120]
-    0x220a2b4: call   1f87280 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiOperationType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a2b9: lea    rdi,[rbx+0x150]
-    0x220a2c0: call   1dfe9d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a2c5: lea    rdi,[rbx+0x180]
-    0x220a2cc: call   1f28be0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a2d1: lea    rdi,[rbx+0x1b0]
-    0x220a2d8: call   1f92b10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AllianceEffect>::DefinitionCollection()@plt>
-    0x220a2dd: lea    rdi,[rbx+0x1c8]
-    0x220a2e4: call   1eafb90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AllowedMove>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a2e9: lea    rdi,[rbx+0x1f8]
-    0x220a2f0: call   1ec77f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AppealHousingChange>::DefinitionCollection()@plt>
-    0x220a2f5: lea    rdi,[rbx+0x210]
-    0x220a2fc: call   1f3fd50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianAttackForce>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a301: lea    rdi,[rbx+0x240]
-    0x220a308: call   1f4a4c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribe>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a30d: lea    rdi,[rbx+0x270]
-    0x220a314: call   1eb1250 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribe_ExtraUnit>::DefinitionCollection()@plt>
-    0x220a319: lea    rdi,[rbx+0x288]
-    0x220a320: call   1e70a10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribe_MapCondition>::DefinitionCollection()@plt>
-    0x220a325: lea    rdi,[rbx+0x2a0]
-    0x220a32c: call   1f32e30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribe_MapConditionSet>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a331: lea    rdi,[rbx+0x2d0]
-    0x220a338: call   1f83910 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribe_UnitCondition>::DefinitionCollection()@plt>
-    0x220a33d: lea    rdi,[rbx+0x2e8]
-    0x220a344: call   1e4bb60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribeForce>::DefinitionCollection()@plt>
-    0x220a349: lea    rdi,[rbx+0x300]
-    0x220a350: call   1ec7be0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribeName>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a355: lea    rdi,[rbx+0x330]
-    0x220a35c: call   1e56190 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BehaviorTree>::DefinitionCollection()@plt>
-    0x220a361: lea    rdi,[rbx+0x348]
-    0x220a368: call   1f630a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a36d: lea    rdi,[rbx+0x378]
-    0x220a374: call   1e294b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BeliefClass>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a379: lea    rdi,[rbx+0x3a8]
-    0x220a380: call   1e46690 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BonusMinorStartingUnit>::DefinitionCollection()@plt>
-    0x220a385: lea    rdi,[rbx+0x3c0]
-    0x220a38c: call   1f2d690 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Boost>::DefinitionCollection()@plt>
-    0x220a391: lea    rdi,[rbx+0x3d8]
-    0x220a398: call   1e898f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BoostHandler>::DefinitionCollection()@plt>
-    0x220a39d: lea    rdi,[rbx+0x3f0]
-    0x220a3a4: call   1f8dcb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BoostName>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a3a9: lea    rdi,[rbx+0x420]
-    0x220a3b0: call   1eb2e50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a3b5: lea    rdi,[rbx+0x450]
-    0x220a3bc: call   1e96140 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_BuildChargeProduction>::DefinitionCollection()@plt>
-    0x220a3c1: lea    rdi,[rbx+0x468]
-    0x220a3c8: call   1e62e60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_CitizenYieldChange>::DefinitionCollection()@plt>
-    0x220a3cd: lea    rdi,[rbx+0x480]
-    0x220a3d4: call   1e01950 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_GreatPersonPoint>::DefinitionCollection()@plt>
-    0x220a3d9: lea    rdi,[rbx+0x498]
-    0x220a3e0: call   1f3e5c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_GreatWork>::DefinitionCollection()@plt>
-    0x220a3e5: lea    rdi,[rbx+0x4b0]
-    0x220a3ec: call   1e126f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_ResourceCost>::DefinitionCollection()@plt>
-    0x220a3f1: lea    rdi,[rbx+0x4c8]
-    0x220a3f8: call   1f7e550 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_TourismBomb_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a3fd: lea    rdi,[rbx+0x4f8]
-    0x220a404: call   1e28ae0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a409: lea    rdi,[rbx+0x528]
-    0x220a410: call   1e6e4f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldChange>::DefinitionCollection()@plt>
-    0x220a415: lea    rdi,[rbx+0x540]
-    0x220a41c: call   1f65290 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldChangeBonusWithPower>::DefinitionCollection()@plt>
-    0x220a421: lea    rdi,[rbx+0x558]
-    0x220a428: call   1f8f850 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldDistrictCopy>::DefinitionCollection()@plt>
-    0x220a42d: lea    rdi,[rbx+0x570]
-    0x220a434: call   1ec9830 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldPerEra>::DefinitionCollection()@plt>
-    0x220a439: lea    rdi,[rbx+0x588]
-    0x220a440: call   1e5db30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BuildingCondition>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a445: lea    rdi,[rbx+0x5b8]
-    0x220a44c: call   1f94b40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BuildingPrereq>::DefinitionCollection()@plt>
-    0x220a451: lea    rdi,[rbx+0x5d0]
-    0x220a458: call   1ed8d90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BuildingReplace>::DefinitionCollection()@plt>
-    0x220a45d: lea    rdi,[rbx+0x5e8]
-    0x220a464: call   1ed9f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Calendar>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a469: lea    rdi,[rbx+0x618]
-    0x220a470: call   1e1cfd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a475: lea    rdi,[rbx+0x648]
-    0x220a47c: call   1f73d40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CityName>::DefinitionCollection()@plt>
-    0x220a481: lea    rdi,[rbx+0x660]
-    0x220a488: call   1e7d2b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a48d: lea    rdi,[rbx+0x690]
-    0x220a494: call   1e7aa00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a499: lea    rdi,[rbx+0x6c0]
-    0x220a4a0: call   1f9fba0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivicPrereq>::DefinitionCollection()@plt>
-    0x220a4a5: lea    rdi,[rbx+0x6d8]
-    0x220a4ac: call   1f268b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivicRandomCost>::DefinitionCollection()@plt>
-    0x220a4b1: lea    rdi,[rbx+0x6f0]
-    0x220a4b8: call   1ea45b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civilization>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a4bd: lea    rdi,[rbx+0x720]
-    0x220a4c4: call   1f1f9c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivilizationCitizenName>::DefinitionCollection()@plt>
-    0x220a4c9: lea    rdi,[rbx+0x738]
-    0x220a4d0: call   1e63190 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivilizationLeader>::DefinitionCollection()@plt>
-    0x220a4d5: lea    rdi,[rbx+0x750]
-    0x220a4dc: call   1ea86a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CivilizationLevel>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a4e1: lea    rdi,[rbx+0x780]
-    0x220a4e8: call   1ec1760 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivilizationTrait>::DefinitionCollection()@plt>
-    0x220a4ed: lea    rdi,[rbx+0x798]
-    0x220a4f4: call   1f3a8f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a4f9: lea    rdi,[rbx+0x7c8]
-    0x220a500: call   1f2d7c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CommemorationModifiers>::DefinitionCollection()@plt>
-    0x220a505: lea    rdi,[rbx+0x7e0]
-    0x220a50c: call   1e4c730 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CommemorationType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a511: lea    rdi,[rbx+0x810]
-    0x220a518: call   1e37310 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ComplimentModifiers>::DefinitionCollection()@plt>
-    0x220a51d: lea    rdi,[rbx+0x828]
-    0x220a524: call   1eb7c40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CongressAiChange>::DefinitionCollection()@plt>
-    0x220a529: lea    rdi,[rbx+0x840]
-    0x220a530: call   1e578f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Continent>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a535: lea    rdi,[rbx+0x870]
-    0x220a53c: call   1ef8ea0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CorporationName>::DefinitionCollection()@plt>
-    0x220a541: lea    rdi,[rbx+0x888]
-    0x220a548: call   1e66600 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DealItem>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a54d: lea    rdi,[rbx+0x8b8]
-    0x220a554: call   1edee70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a559: lea    rdi,[rbx+0x8e8]
-    0x220a560: call   1edcb90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DeforestationEffect>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a565: lea    rdi,[rbx+0x918]
-    0x220a56c: call   1fa5c50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DeforestationLevel>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a571: lea    rdi,[rbx+0x948]
-    0x220a578: call   1e0cd80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a57d: lea    rdi,[rbx+0x978]
-    0x220a584: call   1ebefa0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a589: lea    rdi,[rbx+0x9a8]
-    0x220a590: call   1eab860 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP1>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a595: lea    rdi,[rbx+0x9d8]
-    0x220a59c: call   1e246c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a5a1: lea    rdi,[rbx+0xa08]
-    0x220a5a8: call   1f17260 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStartState>::DefinitionCollection()@plt>
-    0x220a5ad: lea    rdi,[rbx+0xa20]
-    0x220a5b4: call   1ebf2c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticState>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a5b9: lea    rdi,[rbx+0xa50]
-    0x220a5c0: call   1eace50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStateAction>::DefinitionCollection()@plt>
-    0x220a5c5: lea    rdi,[rbx+0xa68]
-    0x220a5cc: call   1e864c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStateTransition>::DefinitionCollection()@plt>
-    0x220a5d1: lea    rdi,[rbx+0xa80]
-    0x220a5d8: call   1e80360 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticTrigger>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a5dd: lea    rdi,[rbx+0xab0]
-    0x220a5e4: call   1ec9cc0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticTriggeredTransition>::DefinitionCollection()@plt>
-    0x220a5e9: lea    rdi,[rbx+0xac8]
-    0x220a5f0: call   1e11720 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticTriggers_RequiredState>::DefinitionCollection()@plt>
-    0x220a5f5: lea    rdi,[rbx+0xae0]
-    0x220a5fc: call   1e8c850 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a601: lea    rdi,[rbx+0xb10]
-    0x220a608: call   1f6ec70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource_XP1>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a60d: lea    rdi,[rbx+0xb40]
-    0x220a614: call   1f36b00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a619: lea    rdi,[rbx+0xb70]
-    0x220a620: call   1f02130 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a625: lea    rdi,[rbx+0xba0]
-    0x220a62c: call   1f1f3c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_Adjacency>::DefinitionCollection()@plt>
-    0x220a631: lea    rdi,[rbx+0xbb8]
-    0x220a638: call   1e5c580 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_BuildChargeProduction>::DefinitionCollection()@plt>
-    0x220a63d: lea    rdi,[rbx+0xbd0]
-    0x220a644: call   1ebbbc0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_CitizenGreatPersonPoint>::DefinitionCollection()@plt>
-    0x220a649: lea    rdi,[rbx+0xbe8]
-    0x220a650: call   1e0b810 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_CitizenYieldChange>::DefinitionCollection()@plt>
-    0x220a655: lea    rdi,[rbx+0xc00]
-    0x220a65c: call   1ed9020 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_GreatPersonPoint>::DefinitionCollection()@plt>
-    0x220a661: lea    rdi,[rbx+0xc18]
-    0x220a668: call   1f227c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_TradeRouteYield>::DefinitionCollection()@plt>
-    0x220a66d: lea    rdi,[rbx+0xc30]
-    0x220a674: call   1e0d610 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a679: lea    rdi,[rbx+0xc60]
-    0x220a680: call   1e764e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DistrictReplace>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a685: lea    rdi,[rbx+0xc90]
-    0x220a68c: call   1e90d70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a691: lea    rdi,[rbx+0xcc0]
-    0x220a698: call   1e90940 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a69d: lea    rdi,[rbx+0xcf0]
-    0x220a6a4: call   1f57820 <GameCore::Definition::DefinitionCollection<GameCore::Definition::EmergencyBuff>::DefinitionCollection()@plt>
-    0x220a6a9: lea    rdi,[rbx+0xd08]
-    0x220a6b0: call   1e30550 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyGoalText>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a6b5: lea    rdi,[rbx+0xd38]
-    0x220a6bc: call   1f94560 <GameCore::Definition::DefinitionCollection<GameCore::Definition::EmergencyReward>::DefinitionCollection()@plt>
-    0x220a6c1: lea    rdi,[rbx+0xd50]
-    0x220a6c8: call   1e483c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyScoreSource>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a6cd: lea    rdi,[rbx+0xd80]
-    0x220a6d4: call   1e1e510 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyText>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a6d9: lea    rdi,[rbx+0xdb0]
-    0x220a6e0: call   1eb95f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a6e5: lea    rdi,[rbx+0xde0]
-    0x220a6ec: call   1ed82e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP1>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a6f1: lea    rdi,[rbx+0xe10]
-    0x220a6f8: call   1f978f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a6fd: lea    rdi,[rbx+0xe40]
-    0x220a704: call   1fa7a40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExcludedAdjacency>::DefinitionCollection()@plt>
-    0x220a709: lea    rdi,[rbx+0xe58]
-    0x220a710: call   1f99cf0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExcludedDistrict>::DefinitionCollection()@plt>
-    0x220a715: lea    rdi,[rbx+0xe70]
-    0x220a71c: call   1ebf470 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExcludedGreatPersonClass>::DefinitionCollection()@plt>
-    0x220a721: lea    rdi,[rbx+0xe88]
-    0x220a728: call   1f0d750 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExclusiveAgenda>::DefinitionCollection()@plt>
-    0x220a72d: lea    rdi,[rbx+0xea0]
-    0x220a734: call   1e6a030 <GameCore::Definition::DefinitionCollection<GameCore::Definition::FavoredReligion>::DefinitionCollection()@plt>
-    0x220a739: lea    rdi,[rbx+0xeb8]
-    0x220a740: call   1ecfc20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a745: lea    rdi,[rbx+0xee8]
-    0x220a74c: call   1ec7de0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Feature_AdjacentYield>::DefinitionCollection()@plt>
-    0x220a751: lea    rdi,[rbx+0xf00]
-    0x220a758: call   1ec0e80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_Floodplain>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a75d: lea    rdi,[rbx+0xf30]
-    0x220a764: call   1e9e430 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Feature_Remove>::DefinitionCollection()@plt>
-    0x220a769: lea    rdi,[rbx+0xf48]
-    0x220a770: call   1e33a50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_UnitMovement>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a775: lea    rdi,[rbx+0xf78]
-    0x220a77c: call   1eb80f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a781: lea    rdi,[rbx+0xfa8]
-    0x220a788: call   1e39850 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Feature_YieldChange>::DefinitionCollection()@plt>
-    0x220a78d: lea    rdi,[rbx+0xfc0]
-    0x220a794: call   1e99270 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Flavor>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a799: lea    rdi,[rbx+0xff0]
-    0x220a7a0: call   1ec9400 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a7a5: lea    rdi,[rbx+0x1020]
-    0x220a7ac: call   1f42370 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GameSpeed_Duration>::DefinitionCollection()@plt>
-    0x220a7b1: lea    rdi,[rbx+0x1038]
-    0x220a7b8: call   1f7e740 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed_Scaling>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a7bd: lea    rdi,[rbx+0x1068]
-    0x220a7c4: call   1f8dfb0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GameSpeed_Turn>::DefinitionCollection()@plt>
-    0x220a7c9: lea    rdi,[rbx+0x1080]
-    0x220a7d0: call   1efa1f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHut>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a7d5: lea    rdi,[rbx+0x10b0]
-    0x220a7dc: call   1f99fc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a7e1: lea    rdi,[rbx+0x10e0]
-    0x220a7e8: call   1f7a060 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a7ed: lea    rdi,[rbx+0x1110]
-    0x220a7f4: call   1ef51b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Gossip>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a7f9: lea    rdi,[rbx+0x1140]
-    0x220a800: call   1e04550 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a805: lea    rdi,[rbx+0x1170]
-    0x220a80c: call   1f55fb0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Government_SlotCount>::DefinitionCollection()@plt>
-    0x220a811: lea    rdi,[rbx+0x1188]
-    0x220a818: call   1f83350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a81d: lea    rdi,[rbx+0x11b8]
-    0x220a824: call   1f65c00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentBonusName>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a829: lea    rdi,[rbx+0x11e8]
-    0x220a830: call   1e07c20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentSlot>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a835: lea    rdi,[rbx+0x1218]
-    0x220a83c: call   1f7ec40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentTier>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a841: lea    rdi,[rbx+0x1248]
-    0x220a848: call   1ede880 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a84d: lea    rdi,[rbx+0x1278]
-    0x220a854: call   1e3a150 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a859: lea    rdi,[rbx+0x12a8]
-    0x220a860: call   1f6ef90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorCannotAssign>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a865: lea    rdi,[rbx+0x12d8]
-    0x220a86c: call   1f274c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorModifiers>::DefinitionCollection()@plt>
-    0x220a871: lea    rdi,[rbx+0x12f0]
-    0x220a878: call   1f9c050 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a87d: lea    rdi,[rbx+0x1320]
-    0x220a884: call   1ecebf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotionCondition>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a889: lea    rdi,[rbx+0x1350]
-    0x220a890: call   1ebabf0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionModifier>::DefinitionCollection()@plt>
-    0x220a895: lea    rdi,[rbx+0x1368]
-    0x220a89c: call   1ef4e30 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionPrereq>::DefinitionCollection()@plt>
-    0x220a8a1: lea    rdi,[rbx+0x1380]
-    0x220a8a8: call   1ea4010 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionSet>::DefinitionCollection()@plt>
-    0x220a8ad: lea    rdi,[rbx+0x1398]
-    0x220a8b4: call   1e0a4f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace>::DefinitionCollection()@plt>
-    0x220a8b9: lea    rdi,[rbx+0x13b0]
-    0x220a8c0: call   1ede8d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a8c5: lea    rdi,[rbx+0x13e0]
-    0x220a8cc: call   1e065c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a8d1: lea    rdi,[rbx+0x1410]
-    0x220a8d8: call   1ecbf60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a8dd: lea    rdi,[rbx+0x1440]
-    0x220a8e4: call   1f10e40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork_ImprovementType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a8e9: lea    rdi,[rbx+0x1470]
-    0x220a8f0: call   1e65630 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork_MODE>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a8f5: lea    rdi,[rbx+0x14a0]
-    0x220a8fc: call   1ec2b90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GreatWork_ValidSubType>::DefinitionCollection()@plt>
-    0x220a901: lea    rdi,[rbx+0x14b8]
-    0x220a908: call   1f82260 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GreatWork_YieldChange>::DefinitionCollection()@plt>
-    0x220a90d: lea    rdi,[rbx+0x14d0]
-    0x220a914: call   1fa23a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GreatWorkModifier>::DefinitionCollection()@plt>
-    0x220a919: lea    rdi,[rbx+0x14e8]
-    0x220a920: call   1e8ab20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a925: lea    rdi,[rbx+0x1518]
-    0x220a92c: call   1ebf430 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkSlotType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a931: lea    rdi,[rbx+0x1548]
-    0x220a938: call   1eee480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a93d: lea    rdi,[rbx+0x1578]
-    0x220a944: call   1f2c3b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness_XP1>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a949: lea    rdi,[rbx+0x15a8]
-    0x220a950: call   1f88360 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a955: lea    rdi,[rbx+0x15d8]
-    0x220a95c: call   1f62720 <GameCore::Definition::DefinitionCollection<GameCore::Definition::HeroClassProgression>::DefinitionCollection()@plt>
-    0x220a961: lea    rdi,[rbx+0x15f0]
-    0x220a968: call   1ed3ae0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::HeroClassUnitCommand>::DefinitionCollection()@plt>
-    0x220a96d: lea    rdi,[rbx+0x1608]
-    0x220a974: call   1e0c200 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a979: lea    rdi,[rbx+0x1638]
-    0x220a980: call   1e2c530 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_Adjacency>::DefinitionCollection()@plt>
-    0x220a985: lea    rdi,[rbx+0x1650]
-    0x220a98c: call   1ecc730 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_BonusYieldChange>::DefinitionCollection()@plt>
-    0x220a991: lea    rdi,[rbx+0x1668]
-    0x220a998: call   1e1cb90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_InvalidAdjacentFeature>::DefinitionCollection()@plt>
-    0x220a99d: lea    rdi,[rbx+0x1680]
-    0x220a9a4: call   1e4f420 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_MODE>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a9a9: lea    rdi,[rbx+0x16b0]
-    0x220a9b0: call   1e67a90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_Tourism>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220a9b5: lea    rdi,[rbx+0x16e0]
-    0x220a9bc: call   1e8cb90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidAdjacentResource>::DefinitionCollection()@plt>
-    0x220a9c1: lea    rdi,[rbx+0x16f8]
-    0x220a9c8: call   1f07710 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain>::DefinitionCollection()@plt>
-    0x220a9cd: lea    rdi,[rbx+0x1710]
-    0x220a9d4: call   1f19a50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidBuildUnit>::DefinitionCollection()@plt>
-    0x220a9d9: lea    rdi,[rbx+0x1728]
-    0x220a9e0: call   1f86ed0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::DefinitionCollection()@plt>
-    0x220a9e5: lea    rdi,[rbx+0x1740]
-    0x220a9ec: call   1ee8250 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidResource>::DefinitionCollection()@plt>
-    0x220a9f1: lea    rdi,[rbx+0x1758]
-    0x220a9f8: call   1e42ca0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::DefinitionCollection()@plt>
-    0x220a9fd: lea    rdi,[rbx+0x1770]
-    0x220aa04: call   1ea1cf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa09: lea    rdi,[rbx+0x17a0]
-    0x220aa10: call   1ee8490 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_YieldChange>::DefinitionCollection()@plt>
-    0x220aa15: lea    rdi,[rbx+0x17b8]
-    0x220aa1c: call   1edadb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_YieldsOutsideTerritory>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa21: lea    rdi,[rbx+0x17e8]
-    0x220aa28: call   1e30740 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Kind>::DefinitionCollection()@plt>
-    0x220aa2d: lea    rdi,[rbx+0x1800]
-    0x220aa34: call   1e2e360 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa39: lea    rdi,[rbx+0x1830]
-    0x220aa40: call   1ec0b50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa45: lea    rdi,[rbx+0x1860]
-    0x220aa4c: call   1f00410 <GameCore::Definition::DefinitionCollection<GameCore::Definition::LeaderTrait>::DefinitionCollection()@plt>
-    0x220aa51: lea    rdi,[rbx+0x1878]
-    0x220aa58: call   1f1a230 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::LoyaltyLevel>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa5d: lea    rdi,[rbx+0x18a8]
-    0x220aa64: call   1ed8df0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MajorStartingUnit>::DefinitionCollection()@plt>
-    0x220aa69: lea    rdi,[rbx+0x18c0]
-    0x220aa70: call   1ec1210 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa75: lea    rdi,[rbx+0x18f0]
-    0x220aa7c: call   1e6db30 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Map_GreatPersonClass>::DefinitionCollection()@plt>
-    0x220aa81: lea    rdi,[rbx+0x1908]
-    0x220aa88: call   1f13210 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa8d: lea    rdi,[rbx+0x1938]
-    0x220aa94: call   1e02040 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MapTemperature>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aa99: lea    rdi,[rbx+0x1968]
-    0x220aaa0: call   1f8b540 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aaa5: lea    rdi,[rbx+0x1998]
-    0x220aaac: call   1f0e2e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Moment>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aab1: lea    rdi,[rbx+0x19c8]
-    0x220aab8: call   1effa80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MomentDataType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aabd: lea    rdi,[rbx+0x19f8]
-    0x220aac4: call   1f5fd60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MomentIllustration>::DefinitionCollection()@plt>
-    0x220aac9: lea    rdi,[rbx+0x1a10]
-    0x220aad0: call   1ed4250 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MomentIllustrationType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aad5: lea    rdi,[rbx+0x1a40]
-    0x220aadc: call   1f7fb70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Month>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aae1: lea    rdi,[rbx+0x1a70]
-    0x220aae8: call   1fa5d80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MutuallyExclusiveBuilding>::DefinitionCollection()@plt>
-    0x220aaed: lea    rdi,[rbx+0x1a88]
-    0x220aaf4: call   1f2abf0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MutuallyExclusiveDistrict>::DefinitionCollection()@plt>
-    0x220aaf9: lea    rdi,[rbx+0x1aa0]
-    0x220ab00: call   1e4dec0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedDesert>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ab05: lea    rdi,[rbx+0x1ad0]
-    0x220ab0c: call   1fb34b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedDesertCivilization>::DefinitionCollection()@plt>
-    0x220ab11: lea    rdi,[rbx+0x1ae8]
-    0x220ab18: call   1f66ed0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedLake>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ab1d: lea    rdi,[rbx+0x1b18]
-    0x220ab24: call   1e24cf0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedLakeCivilization>::DefinitionCollection()@plt>
-    0x220ab29: lea    rdi,[rbx+0x1b30]
-    0x220ab30: call   1f0c6e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedMountain>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ab35: lea    rdi,[rbx+0x1b60]
-    0x220ab3c: call   1f21bd0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedMountainCivilization>::DefinitionCollection()@plt>
-    0x220ab41: lea    rdi,[rbx+0x1b78]
-    0x220ab48: call   1f50030 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedOcean>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ab4d: lea    rdi,[rbx+0x1ba8]
-    0x220ab54: call   1e922e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedOceanCivilization>::DefinitionCollection()@plt>
-    0x220ab59: lea    rdi,[rbx+0x1bc0]
-    0x220ab60: call   1f7fc70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedRiver>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ab65: lea    rdi,[rbx+0x1bf0]
-    0x220ab6c: call   1f826d0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedRiverCivilization>::DefinitionCollection()@plt>
-    0x220ab71: lea    rdi,[rbx+0x1c08]
-    0x220ab78: call   1e70680 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedSea>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ab7d: lea    rdi,[rbx+0x1c38]
-    0x220ab84: call   1ea3220 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedSeaCivilization>::DefinitionCollection()@plt>
-    0x220ab89: lea    rdi,[rbx+0x1c50]
-    0x220ab90: call   1eaa3d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedVolcano>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ab95: lea    rdi,[rbx+0x1c80]
-    0x220ab9c: call   1f16c80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedVolcanoCivilization>::DefinitionCollection()@plt>
-    0x220aba1: lea    rdi,[rbx+0x1c98]
-    0x220aba8: call   1e4a6c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NodeDefinition>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220abad: lea    rdi,[rbx+0x1cc8]
-    0x220abb4: call   1f01d10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220abb9: lea    rdi,[rbx+0x1cf8]
-    0x220abc0: call   1f54f60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ObsoletePolicy>::DefinitionCollection()@plt>
-    0x220abc5: lea    rdi,[rbx+0x1d10]
-    0x220abcc: call   1f66a10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PlotEvalCondition>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220abd1: lea    rdi,[rbx+0x1d40]
-    0x220abd8: call   1f93520 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220abdd: lea    rdi,[rbx+0x1d70]
-    0x220abe4: call   1e6ce70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Policy_GovernmentExclusive_XP2>::DefinitionCollection()@plt>
-    0x220abe9: lea    rdi,[rbx+0x1d88]
-    0x220abf0: call   1f17800 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220abf5: lea    rdi,[rbx+0x1db8]
-    0x220abfc: call   1e821a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::PolicyModifier>::DefinitionCollection()@plt>
-    0x220ac01: lea    rdi,[rbx+0x1dd0]
-    0x220ac08: call   1e8f310 <GameCore::Definition::DefinitionCollection<GameCore::Definition::PrevailingWind>::DefinitionCollection()@plt>
-    0x220ac0d: lea    rdi,[rbx+0x1de8]
-    0x220ac14: call   1e626e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ac19: lea    rdi,[rbx+0x1e18]
-    0x220ac20: call   1e0bea0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_BuildingCost>::DefinitionCollection()@plt>
-    0x220ac25: lea    rdi,[rbx+0x1e30]
-    0x220ac2c: call   1f92370 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_GreatPersonPoint>::DefinitionCollection()@plt>
-    0x220ac31: lea    rdi,[rbx+0x1e48]
-    0x220ac38: call   1e43330 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ac3d: lea    rdi,[rbx+0x1e78]
-    0x220ac44: call   1f034d0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_ResourceCost>::DefinitionCollection()@plt>
-    0x220ac49: lea    rdi,[rbx+0x1e90]
-    0x220ac50: call   1ea8620 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ac55: lea    rdi,[rbx+0x1ec0]
-    0x220ac5c: call   1ed6e80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ac61: lea    rdi,[rbx+0x1ef0]
-    0x220ac68: call   1f7a160 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_YieldConversion>::DefinitionCollection()@plt>
-    0x220ac6d: lea    rdi,[rbx+0x1f08]
-    0x220ac74: call   1fb6430 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ProjectPrereq>::DefinitionCollection()@plt>
-    0x220ac79: lea    rdi,[rbx+0x1f20]
-    0x220ac80: call   1f6abf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ProposalBlocker>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ac85: lea    rdi,[rbx+0x1f50]
-    0x220ac8c: call   1f1dcd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ProposalType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ac91: lea    rdi,[rbx+0x1f80]
-    0x220ac98: call   1f2c390 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ac9d: lea    rdi,[rbx+0x1fb0]
-    0x220aca4: call   1ee2420 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aca9: lea    rdi,[rbx+0x1fe0]
-    0x220acb0: call   1f94e40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220acb5: lea    rdi,[rbx+0x2010]
-    0x220acbc: call   1eb1000 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220acc1: lea    rdi,[rbx+0x2040]
-    0x220acc8: call   1fb6af0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomAgendaCivicTag>::DefinitionCollection()@plt>
-    0x220accd: lea    rdi,[rbx+0x2058]
-    0x220acd4: call   1e472c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomAgendaEraTag>::DefinitionCollection()@plt>
-    0x220acd9: lea    rdi,[rbx+0x2070]
-    0x220ace0: call   1e06d10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgendaForCivic>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ace5: lea    rdi,[rbx+0x20a0]
-    0x220acec: call   1e9f4c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgendaInEra>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220acf1: lea    rdi,[rbx+0x20d0]
-    0x220acf8: call   1eaedf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220acfd: lea    rdi,[rbx+0x2100]
-    0x220ad04: call   1ece240 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::DefinitionCollection()@plt>
-    0x220ad09: lea    rdi,[rbx+0x2118]
-    0x220ad10: call   1f941a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_DamagedUnit>::DefinitionCollection()@plt>
-    0x220ad15: lea    rdi,[rbx+0x2130]
-    0x220ad1c: call   1e148d0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Feature>::DefinitionCollection()@plt>
-    0x220ad21: lea    rdi,[rbx+0x2148]
-    0x220ad28: call   1e758c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Frequency>::DefinitionCollection()@plt>
-    0x220ad2d: lea    rdi,[rbx+0x2160]
-    0x220ad34: call   1e04a20 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_ImprovementPlacement>::DefinitionCollection()@plt>
-    0x220ad39: lea    rdi,[rbx+0x2178]
-    0x220ad40: call   1e774d0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::DefinitionCollection()@plt>
-    0x220ad45: lea    rdi,[rbx+0x2190]
-    0x220ad4c: call   1f030f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_PillagedBuilding>::DefinitionCollection()@plt>
-    0x220ad51: lea    rdi,[rbx+0x21a8]
-    0x220ad58: call   1e26340 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_PillagedDistrict>::DefinitionCollection()@plt>
-    0x220ad5d: lea    rdi,[rbx+0x21c0]
-    0x220ad64: call   1e01da0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_PillagedImprovement>::DefinitionCollection()@plt>
-    0x220ad69: lea    rdi,[rbx+0x21d8]
-    0x220ad70: call   1ecb880 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Terrain>::DefinitionCollection()@plt>
-    0x220ad75: lea    rdi,[rbx+0x21f0]
-    0x220ad7c: call   1e07f80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Yield>::DefinitionCollection()@plt>
-    0x220ad81: lea    rdi,[rbx+0x2208]
-    0x220ad88: call   1f955c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ad8d: lea    rdi,[rbx+0x2238]
-    0x220ad94: call   1f7a870 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Religion>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ad99: lea    rdi,[rbx+0x2268]
-    0x220ada0: call   1f35d10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ada5: lea    rdi,[rbx+0x2298]
-    0x220adac: call   1f9acd0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ResolutionEffect>::DefinitionCollection()@plt>
-    0x220adb1: lea    rdi,[rbx+0x22b0]
-    0x220adb8: call   1e0a600 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220adbd: lea    rdi,[rbx+0x22e0]
-    0x220adc4: call   1eccf90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Condition>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220adc9: lea    rdi,[rbx+0x2310]
-    0x220add0: call   1fad9b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220add5: lea    rdi,[rbx+0x2340]
-    0x220addc: call   1f3a120 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_Distribution>::DefinitionCollection()@plt>
-    0x220ade1: lea    rdi,[rbx+0x2358]
-    0x220ade8: call   1f93110 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_Harvest>::DefinitionCollection()@plt>
-    0x220aded: lea    rdi,[rbx+0x2370]
-    0x220adf4: call   1e65530 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_SeaLuxury>::DefinitionCollection()@plt>
-    0x220adf9: lea    rdi,[rbx+0x2388]
-    0x220ae00: call   1f8d850 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_SeaStrategic>::DefinitionCollection()@plt>
-    0x220ae05: lea    rdi,[rbx+0x23a0]
-    0x220ae0c: call   1f245a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_TradeRouteYield>::DefinitionCollection()@plt>
-    0x220ae11: lea    rdi,[rbx+0x23b8]
-    0x220ae18: call   1f7fb60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_ValidFeature>::DefinitionCollection()@plt>
-    0x220ae1d: lea    rdi,[rbx+0x23d0]
-    0x220ae24: call   1e935f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_YieldChange>::DefinitionCollection()@plt>
-    0x220ae29: lea    rdi,[rbx+0x23e8]
-    0x220ae30: call   1f8c260 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceCorporation>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ae35: lea    rdi,[rbx+0x2418]
-    0x220ae3c: call   1eca590 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ae41: lea    rdi,[rbx+0x2448]
-    0x220ae48: call   1e050b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ae4d: lea    rdi,[rbx+0x2478]
-    0x220ae54: call   1e177f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Route_ResourceCost>::DefinitionCollection()@plt>
-    0x220ae59: lea    rdi,[rbx+0x2490]
-    0x220ae60: call   1e5bf70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Route_ValidBuildUnit>::DefinitionCollection()@plt>
-    0x220ae65: lea    rdi,[rbx+0x24a8]
-    0x220ae6c: call   1f91330 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ae71: lea    rdi,[rbx+0x24d8]
-    0x220ae78: call   1f05640 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ae7d: lea    rdi,[rbx+0x2508]
-    0x220ae84: call   1e3dc20 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ScenarioSpecificCommand>::DefinitionCollection()@plt>
-    0x220ae89: lea    rdi,[rbx+0x2520]
-    0x220ae90: call   1f17e00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringCategory>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220ae95: lea    rdi,[rbx+0x2550]
-    0x220ae9c: call   1f45260 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringLineItem>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aea1: lea    rdi,[rbx+0x2580]
-    0x220aea8: call   1f04620 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Season>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aead: lea    rdi,[rbx+0x25b0]
-    0x220aeb4: call   1f6af40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SecretSociety>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aeb9: lea    rdi,[rbx+0x25e0]
-    0x220aec0: call   1e48c30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SettlementPreference>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aec5: lea    rdi,[rbx+0x2610]
-    0x220aecc: call   1f64d00 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartBiasFeature>::DefinitionCollection()@plt>
-    0x220aed1: lea    rdi,[rbx+0x2628]
-    0x220aed8: call   1fa74f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartBiasResource>::DefinitionCollection()@plt>
-    0x220aedd: lea    rdi,[rbx+0x2640]
-    0x220aee4: call   1f442e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartBiasRiver>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220aee9: lea    rdi,[rbx+0x2670]
-    0x220aef0: call   1e58390 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartBiasTerrain>::DefinitionCollection()@plt>
-    0x220aef5: lea    rdi,[rbx+0x2688]
-    0x220aefc: call   1f829f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220af01: lea    rdi,[rbx+0x26b8]
-    0x220af08: call   1e43cf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220af0d: lea    rdi,[rbx+0x26e8]
-    0x220af14: call   1e3df30 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingBoostedCivic>::DefinitionCollection()@plt>
-    0x220af19: lea    rdi,[rbx+0x2700]
-    0x220af20: call   1f87f70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingBoostedTechnology>::DefinitionCollection()@plt>
-    0x220af25: lea    rdi,[rbx+0x2718]
-    0x220af2c: call   1e07b90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingBuilding>::DefinitionCollection()@plt>
-    0x220af31: lea    rdi,[rbx+0x2730]
-    0x220af38: call   1f2cd80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingCivic>::DefinitionCollection()@plt>
-    0x220af3d: lea    rdi,[rbx+0x2748]
-    0x220af44: call   1e12e80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingGovernment>::DefinitionCollection()@plt>
-    0x220af49: lea    rdi,[rbx+0x2760]
-    0x220af50: call   1f7a8f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220af55: lea    rdi,[rbx+0x2790]
-    0x220af5c: call   1e1dc70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Strategy_Priority>::DefinitionCollection()@plt>
-    0x220af61: lea    rdi,[rbx+0x27a8]
-    0x220af68: call   1fb0fb0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Strategy_YieldPriority>::DefinitionCollection()@plt>
-    0x220af6d: lea    rdi,[rbx+0x27c0]
-    0x220af74: call   1e431a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StrategyCondition>::DefinitionCollection()@plt>
-    0x220af79: lea    rdi,[rbx+0x27d8]
-    0x220af80: call   1e86980 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220af85: lea    rdi,[rbx+0x2808]
-    0x220af8c: call   1f7eee0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220af91: lea    rdi,[rbx+0x2838]
-    0x220af98: call   1eead90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220af9d: lea    rdi,[rbx+0x2868]
-    0x220afa4: call   1e29db0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TechnologyPrereq>::DefinitionCollection()@plt>
-    0x220afa9: lea    rdi,[rbx+0x2880]
-    0x220afb0: call   1f30060 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TechnologyRandomCost>::DefinitionCollection()@plt>
-    0x220afb5: lea    rdi,[rbx+0x2898]
-    0x220afbc: call   1e24be0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220afc1: lea    rdi,[rbx+0x28c8]
-    0x220afc8: call   1e11b90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Terrain_YieldChange>::DefinitionCollection()@plt>
-    0x220afcd: lea    rdi,[rbx+0x28e0]
-    0x220afd4: call   1e5ac60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220afd9: lea    rdi,[rbx+0x2910]
-    0x220afe0: call   1f5c830 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220afe5: lea    rdi,[rbx+0x2940]
-    0x220afec: call   1f29bd0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TraitModifier>::DefinitionCollection()@plt>
-    0x220aff1: lea    rdi,[rbx+0x2958]
-    0x220aff8: call   1edf060 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TriggeredBehaviorTree>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220affd: lea    rdi,[rbx+0x2988]
-    0x220b004: call   1e2f440 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TurnPhase>::DefinitionCollection()@plt>
-    0x220b009: lea    rdi,[rbx+0x29a0]
-    0x220b010: call   1e2dc30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b015: lea    rdi,[rbx+0x29d0]
-    0x220b01c: call   1f3f090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnTimer>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b021: lea    rdi,[rbx+0x2a00]
-    0x220b028: call   1e60d10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Type>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b02d: lea    rdi,[rbx+0x2a30]
-    0x220b034: call   1ead710 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b039: lea    rdi,[rbx+0x2a60]
-    0x220b040: call   1e63d80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Unit_BuildingPrereq>::DefinitionCollection()@plt>
-    0x220b045: lea    rdi,[rbx+0x2a78]
-    0x220b04c: call   1ec7d60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b051: lea    rdi,[rbx+0x2aa8]
-    0x220b058: call   1f1e9b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Unit_RebellionTag>::DefinitionCollection()@plt>
-    0x220b05d: lea    rdi,[rbx+0x2ac0]
-    0x220b064: call   1f617f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b069: lea    rdi,[rbx+0x2af0]
-    0x220b070: call   1e36070 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b075: lea    rdi,[rbx+0x2b20]
-    0x220b07c: call   1f70e20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b081: lea    rdi,[rbx+0x2b50]
-    0x220b088: call   1e0d280 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitAbilityModifier>::DefinitionCollection()@plt>
-    0x220b08d: lea    rdi,[rbx+0x2b68]
-    0x220b094: call   1f5a2e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitAiInfo>::DefinitionCollection()@plt>
-    0x220b099: lea    rdi,[rbx+0x2b80]
-    0x220b0a0: call   1ea9450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b0a5: lea    rdi,[rbx+0x2bb0]
-    0x220b0ac: call   1e228a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitCapture>::DefinitionCollection()@plt>
-    0x220b0b1: lea    rdi,[rbx+0x2bc8]
-    0x220b0b8: call   1f5bdf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b0bd: lea    rdi,[rbx+0x2bf8]
-    0x220b0c4: call   1f0bd30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b0c9: lea    rdi,[rbx+0x2c28]
-    0x220b0d0: call   1f4b0a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b0d5: lea    rdi,[rbx+0x2c58]
-    0x220b0dc: call   1f08d20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b0e1: lea    rdi,[rbx+0x2c88]
-    0x220b0e8: call   1e3dda0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b0ed: lea    rdi,[rbx+0x2cb8]
-    0x220b0f4: call   1f15e60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitPromotionPrereq>::DefinitionCollection()@plt>
-    0x220b0f9: lea    rdi,[rbx+0x2cd0]
-    0x220b100: call   1f80b40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitReplace>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b105: lea    rdi,[rbx+0x2d00]
-    0x220b10c: call   1f27db0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitRetreat_XP1>::DefinitionCollection()@plt>
-    0x220b111: lea    rdi,[rbx+0x2d18]
-    0x220b118: call   1f60040 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitUpgrade>::DefinitionCollection()@plt>
-    0x220b11d: lea    rdi,[rbx+0x2d30]
-    0x220b124: call   1ee3920 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b129: lea    rdi,[rbx+0x2d60]
-    0x220b130: call   1e2b380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Visibility>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b135: lea    rdi,[rbx+0x2d90]
-    0x220b13c: call   1f06b70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Visibility_XP2>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b141: lea    rdi,[rbx+0x2dc0]
-    0x220b148: call   1f0d9f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::VotingBlocker>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b14d: lea    rdi,[rbx+0x2df0]
-    0x220b154: call   1efeb20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b159: lea    rdi,[rbx+0x2e20]
-    0x220b160: call   1e4de30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>::DefinitionCollectionWithTypeIndex()@plt>
-    0x220b165: add    rbx,0x2e50
-    0x220b16c: mov    rdi,rbx
-    0x220b16f: pop    rbx
-    0x220b170: jmp    1f75dc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::DefinitionCollectionWithTypeIndex()@plt>
-    */
-    xp2::unimplemented(0x220a250);
-}
+// Linux XP2 RVA 0x220a250
+Repository::Repository() = default;
 
-// XP2 pending 0x220b180
-Repository::~Repository() {
-    /* XP2 assembly
-    0x220b180: push   rbx
-    0x220b181: mov    rbx,rdi
-    0x220b184: lea    rdi,[rbx+0x2e50]
-    0x220b18b: call   1e90d90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b190: lea    rdi,[rbx+0x2e20]
-    0x220b197: call   1e47ad0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b19c: lea    rdi,[rbx+0x2df0]
-    0x220b1a3: call   1f756c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::War>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b1a8: lea    rdi,[rbx+0x2dc0]
-    0x220b1af: call   1ec2bb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::VotingBlocker>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b1b4: lea    rdi,[rbx+0x2d90]
-    0x220b1bb: call   1eeadf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Visibility_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b1c0: lea    rdi,[rbx+0x2d60]
-    0x220b1c7: call   1e30f30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Visibility>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b1cc: lea    rdi,[rbx+0x2d30]
-    0x220b1d3: call   1f9b330 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b1d8: lea    rdi,[rbx+0x2d18]
-    0x220b1df: call   1e87b70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitUpgrade>::~DefinitionCollection()@plt>
-    0x220b1e4: lea    rdi,[rbx+0x2d00]
-    0x220b1eb: call   1f80a40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitRetreat_XP1>::~DefinitionCollection()@plt>
-    0x220b1f0: lea    rdi,[rbx+0x2cd0]
-    0x220b1f7: call   1f65eb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitReplace>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b1fc: lea    rdi,[rbx+0x2cb8]
-    0x220b203: call   1ea4500 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitPromotionPrereq>::~DefinitionCollection()@plt>
-    0x220b208: lea    rdi,[rbx+0x2c88]
-    0x220b20f: call   1eca150 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b214: lea    rdi,[rbx+0x2c58]
-    0x220b21b: call   1f27d90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotion>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b220: lea    rdi,[rbx+0x2c28]
-    0x220b227: call   1f9bde0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b22c: lea    rdi,[rbx+0x2bf8]
-    0x220b233: call   1ebf870 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b238: lea    rdi,[rbx+0x2bc8]
-    0x220b23f: call   1e41840 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b244: lea    rdi,[rbx+0x2bb0]
-    0x220b24b: call   1e4c470 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitCapture>::~DefinitionCollection()@plt>
-    0x220b250: lea    rdi,[rbx+0x2b80]
-    0x220b257: call   1e7a1a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b25c: lea    rdi,[rbx+0x2b68]
-    0x220b263: call   1ea6d40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitAiInfo>::~DefinitionCollection()@plt>
-    0x220b268: lea    rdi,[rbx+0x2b50]
-    0x220b26f: call   1fb1070 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitAbilityModifier>::~DefinitionCollection()@plt>
-    0x220b274: lea    rdi,[rbx+0x2b20]
-    0x220b27b: call   1e39f20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAbility>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b280: lea    rdi,[rbx+0x2af0]
-    0x220b287: call   1e5f480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b28c: lea    rdi,[rbx+0x2ac0]
-    0x220b293: call   1f2a6d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_RockbandResult_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b298: lea    rdi,[rbx+0x2aa8]
-    0x220b29f: call   1eda6c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Unit_RebellionTag>::~DefinitionCollection()@plt>
-    0x220b2a4: lea    rdi,[rbx+0x2a78]
-    0x220b2ab: call   1e00be0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit_MODE>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b2b0: lea    rdi,[rbx+0x2a60]
-    0x220b2b7: call   1f7e050 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Unit_BuildingPrereq>::~DefinitionCollection()@plt>
-    0x220b2bc: lea    rdi,[rbx+0x2a30]
-    0x220b2c3: call   1eec310 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b2c8: lea    rdi,[rbx+0x2a00]
-    0x220b2cf: call   1f15f20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Type>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b2d4: lea    rdi,[rbx+0x29d0]
-    0x220b2db: call   1e7dfd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnTimer>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b2e0: lea    rdi,[rbx+0x29a0]
-    0x220b2e7: call   1f02fb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b2ec: lea    rdi,[rbx+0x2988]
-    0x220b2f3: call   1f8f030 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TurnPhase>::~DefinitionCollection()@plt>
-    0x220b2f8: lea    rdi,[rbx+0x2958]
-    0x220b2ff: call   1eafd80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TriggeredBehaviorTree>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b304: lea    rdi,[rbx+0x2940]
-    0x220b30b: call   1dffb60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TraitModifier>::~DefinitionCollection()@plt>
-    0x220b310: lea    rdi,[rbx+0x2910]
-    0x220b317: call   1eb4990 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b31c: lea    rdi,[rbx+0x28e0]
-    0x220b323: call   1ec0b90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TerrainClass>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b328: lea    rdi,[rbx+0x28c8]
-    0x220b32f: call   1faaed0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Terrain_YieldChange>::~DefinitionCollection()@plt>
-    0x220b334: lea    rdi,[rbx+0x2898]
-    0x220b33b: call   1e22be0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b340: lea    rdi,[rbx+0x2880]
-    0x220b347: call   1e77350 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TechnologyRandomCost>::~DefinitionCollection()@plt>
-    0x220b34c: lea    rdi,[rbx+0x2868]
-    0x220b353: call   1e16660 <GameCore::Definition::DefinitionCollection<GameCore::Definition::TechnologyPrereq>::~DefinitionCollection()@plt>
-    0x220b358: lea    rdi,[rbx+0x2838]
-    0x220b35f: call   1ea07e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b364: lea    rdi,[rbx+0x2808]
-    0x220b36b: call   1ec3bb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b370: lea    rdi,[rbx+0x27d8]
-    0x220b377: call   1e2c940 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TargetType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b37c: lea    rdi,[rbx+0x27c0]
-    0x220b383: call   1e2f1b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StrategyCondition>::~DefinitionCollection()@plt>
-    0x220b388: lea    rdi,[rbx+0x27a8]
-    0x220b38f: call   1f57990 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Strategy_YieldPriority>::~DefinitionCollection()@plt>
-    0x220b394: lea    rdi,[rbx+0x2790]
-    0x220b39b: call   1f0f6c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Strategy_Priority>::~DefinitionCollection()@plt>
-    0x220b3a0: lea    rdi,[rbx+0x2760]
-    0x220b3a7: call   1ebc210 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b3ac: lea    rdi,[rbx+0x2748]
-    0x220b3b3: call   1f66ba0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingGovernment>::~DefinitionCollection()@plt>
-    0x220b3b8: lea    rdi,[rbx+0x2730]
-    0x220b3bf: call   1f056e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingCivic>::~DefinitionCollection()@plt>
-    0x220b3c4: lea    rdi,[rbx+0x2718]
-    0x220b3cb: call   1f6bb50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingBuilding>::~DefinitionCollection()@plt>
-    0x220b3d0: lea    rdi,[rbx+0x2700]
-    0x220b3d7: call   1edc800 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingBoostedTechnology>::~DefinitionCollection()@plt>
-    0x220b3dc: lea    rdi,[rbx+0x26e8]
-    0x220b3e3: call   1e1ff60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartingBoostedCivic>::~DefinitionCollection()@plt>
-    0x220b3e8: lea    rdi,[rbx+0x26b8]
-    0x220b3ef: call   1ef3220 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b3f4: lea    rdi,[rbx+0x2688]
-    0x220b3fb: call   1e90170 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartEra>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b400: lea    rdi,[rbx+0x2670]
-    0x220b407: call   1f12680 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartBiasTerrain>::~DefinitionCollection()@plt>
-    0x220b40c: lea    rdi,[rbx+0x2640]
-    0x220b413: call   1e27c10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::StartBiasRiver>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b418: lea    rdi,[rbx+0x2628]
-    0x220b41f: call   1eef940 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartBiasResource>::~DefinitionCollection()@plt>
-    0x220b424: lea    rdi,[rbx+0x2610]
-    0x220b42b: call   1e65e50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::StartBiasFeature>::~DefinitionCollection()@plt>
-    0x220b430: lea    rdi,[rbx+0x25e0]
-    0x220b437: call   1e27330 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SettlementPreference>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b43c: lea    rdi,[rbx+0x25b0]
-    0x220b443: call   1e025b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SecretSociety>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b448: lea    rdi,[rbx+0x2580]
-    0x220b44f: call   1e55da0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Season>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b454: lea    rdi,[rbx+0x2550]
-    0x220b45b: call   1f9f880 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringLineItem>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b460: lea    rdi,[rbx+0x2520]
-    0x220b467: call   1ed56f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ScoringCategory>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b46c: lea    rdi,[rbx+0x2508]
-    0x220b473: call   1f57f30 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ScenarioSpecificCommand>::~DefinitionCollection()@plt>
-    0x220b478: lea    rdi,[rbx+0x24d8]
-    0x220b47f: call   1e965b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b484: lea    rdi,[rbx+0x24a8]
-    0x220b48b: call   1ea0520 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b490: lea    rdi,[rbx+0x2490]
-    0x220b497: call   1e030a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Route_ValidBuildUnit>::~DefinitionCollection()@plt>
-    0x220b49c: lea    rdi,[rbx+0x2478]
-    0x220b4a3: call   1f4bee0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Route_ResourceCost>::~DefinitionCollection()@plt>
-    0x220b4a8: lea    rdi,[rbx+0x2448]
-    0x220b4af: call   1f96760 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b4b4: lea    rdi,[rbx+0x2418]
-    0x220b4bb: call   1f4f2d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceIndustry>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b4c0: lea    rdi,[rbx+0x23e8]
-    0x220b4c7: call   1f3fa00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ResourceCorporation>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b4cc: lea    rdi,[rbx+0x23d0]
-    0x220b4d3: call   1ebaeb0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_YieldChange>::~DefinitionCollection()@plt>
-    0x220b4d8: lea    rdi,[rbx+0x23b8]
-    0x220b4df: call   1ec5a80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_ValidFeature>::~DefinitionCollection()@plt>
-    0x220b4e4: lea    rdi,[rbx+0x23a0]
-    0x220b4eb: call   1e2c390 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_TradeRouteYield>::~DefinitionCollection()@plt>
-    0x220b4f0: lea    rdi,[rbx+0x2388]
-    0x220b4f7: call   1e8b680 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_SeaStrategic>::~DefinitionCollection()@plt>
-    0x220b4fc: lea    rdi,[rbx+0x2370]
-    0x220b503: call   1e434e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_SeaLuxury>::~DefinitionCollection()@plt>
-    0x220b508: lea    rdi,[rbx+0x2358]
-    0x220b50f: call   1f48720 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_Harvest>::~DefinitionCollection()@plt>
-    0x220b514: lea    rdi,[rbx+0x2340]
-    0x220b51b: call   1e3ced0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Resource_Distribution>::~DefinitionCollection()@plt>
-    0x220b520: lea    rdi,[rbx+0x2310]
-    0x220b527: call   1ee4c20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b52c: lea    rdi,[rbx+0x22e0]
-    0x220b533: call   1f92c60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Condition>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b538: lea    rdi,[rbx+0x22b0]
-    0x220b53f: call   1f57890 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b544: lea    rdi,[rbx+0x2298]
-    0x220b54b: call   1fa2db0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ResolutionEffect>::~DefinitionCollection()@plt>
-    0x220b550: lea    rdi,[rbx+0x2268]
-    0x220b557: call   1efb620 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b55c: lea    rdi,[rbx+0x2238]
-    0x220b563: call   1eab7c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Religion>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b568: lea    rdi,[rbx+0x2208]
-    0x220b56f: call   1f5d910 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RealismSetting>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b574: lea    rdi,[rbx+0x21f0]
-    0x220b57b: call   1eb5a90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Yield>::~DefinitionCollection()@plt>
-    0x220b580: lea    rdi,[rbx+0x21d8]
-    0x220b587: call   1edaa70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Terrain>::~DefinitionCollection()@plt>
-    0x220b58c: lea    rdi,[rbx+0x21c0]
-    0x220b593: call   1e07f90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_PillagedImprovement>::~DefinitionCollection()@plt>
-    0x220b598: lea    rdi,[rbx+0x21a8]
-    0x220b59f: call   1ee0f00 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_PillagedDistrict>::~DefinitionCollection()@plt>
-    0x220b5a4: lea    rdi,[rbx+0x2190]
-    0x220b5ab: call   1e67390 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_PillagedBuilding>::~DefinitionCollection()@plt>
-    0x220b5b0: lea    rdi,[rbx+0x2178]
-    0x220b5b7: call   1f68290 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Notification>::~DefinitionCollection()@plt>
-    0x220b5bc: lea    rdi,[rbx+0x2160]
-    0x220b5c3: call   1e26c10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_ImprovementPlacement>::~DefinitionCollection()@plt>
-    0x220b5c8: lea    rdi,[rbx+0x2148]
-    0x220b5cf: call   1e9aa40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Frequency>::~DefinitionCollection()@plt>
-    0x220b5d4: lea    rdi,[rbx+0x2130]
-    0x220b5db: call   1edbfd0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Feature>::~DefinitionCollection()@plt>
-    0x220b5e0: lea    rdi,[rbx+0x2118]
-    0x220b5e7: call   1e49ff0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_DamagedUnit>::~DefinitionCollection()@plt>
-    0x220b5ec: lea    rdi,[rbx+0x2100]
-    0x220b5f3: call   1e1f470 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomEvent_Damage>::~DefinitionCollection()@plt>
-    0x220b5f8: lea    rdi,[rbx+0x20d0]
-    0x220b5ff: call   1e1bb20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b604: lea    rdi,[rbx+0x20a0]
-    0x220b60b: call   1eabd60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgendaInEra>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b610: lea    rdi,[rbx+0x2070]
-    0x220b617: call   1f136c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgendaForCivic>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b61c: lea    rdi,[rbx+0x2058]
-    0x220b623: call   1e9f990 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomAgendaEraTag>::~DefinitionCollection()@plt>
-    0x220b628: lea    rdi,[rbx+0x2040]
-    0x220b62f: call   1f5bc10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::RandomAgendaCivicTag>::~DefinitionCollection()@plt>
-    0x220b634: lea    rdi,[rbx+0x2010]
-    0x220b63b: call   1e8d0f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b640: lea    rdi,[rbx+0x1fe0]
-    0x220b647: call   1e347a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomAgenda>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b64c: lea    rdi,[rbx+0x1fb0]
-    0x220b653: call   1f3c990 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b658: lea    rdi,[rbx+0x1f80]
-    0x220b65f: call   1f79830 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b664: lea    rdi,[rbx+0x1f50]
-    0x220b66b: call   1f1bf20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ProposalType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b670: lea    rdi,[rbx+0x1f20]
-    0x220b677: call   1efaa80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::ProposalBlocker>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b67c: lea    rdi,[rbx+0x1f08]
-    0x220b683: call   1e3f290 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ProjectPrereq>::~DefinitionCollection()@plt>
-    0x220b688: lea    rdi,[rbx+0x1ef0]
-    0x220b68f: call   1ee01a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_YieldConversion>::~DefinitionCollection()@plt>
-    0x220b694: lea    rdi,[rbx+0x1ec0]
-    0x220b69b: call   1f4c270 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b6a0: lea    rdi,[rbx+0x1e90]
-    0x220b6a7: call   1fa7170 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_XP1>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b6ac: lea    rdi,[rbx+0x1e78]
-    0x220b6b3: call   1e8e220 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_ResourceCost>::~DefinitionCollection()@plt>
-    0x220b6b8: lea    rdi,[rbx+0x1e48]
-    0x220b6bf: call   1f5cd90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project_MODE>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b6c4: lea    rdi,[rbx+0x1e30]
-    0x220b6cb: call   1ef2140 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_GreatPersonPoint>::~DefinitionCollection()@plt>
-    0x220b6d0: lea    rdi,[rbx+0x1e18]
-    0x220b6d7: call   1fb03c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Project_BuildingCost>::~DefinitionCollection()@plt>
-    0x220b6dc: lea    rdi,[rbx+0x1de8]
-    0x220b6e3: call   1f1c800 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b6e8: lea    rdi,[rbx+0x1dd0]
-    0x220b6ef: call   1e017c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::PrevailingWind>::~DefinitionCollection()@plt>
-    0x220b6f4: lea    rdi,[rbx+0x1db8]
-    0x220b6fb: call   1f9be50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::PolicyModifier>::~DefinitionCollection()@plt>
-    0x220b700: lea    rdi,[rbx+0x1d88]
-    0x220b707: call   1e31d10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy_XP1>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b70c: lea    rdi,[rbx+0x1d70]
-    0x220b713: call   1ed3b90 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Policy_GovernmentExclusive_XP2>::~DefinitionCollection()@plt>
-    0x220b718: lea    rdi,[rbx+0x1d40]
-    0x220b71f: call   1f01a70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b724: lea    rdi,[rbx+0x1d10]
-    0x220b72b: call   1e8e0b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PlotEvalCondition>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b730: lea    rdi,[rbx+0x1cf8]
-    0x220b737: call   1ec28b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ObsoletePolicy>::~DefinitionCollection()@plt>
-    0x220b73c: lea    rdi,[rbx+0x1cc8]
-    0x220b743: call   1f4ce20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b748: lea    rdi,[rbx+0x1c98]
-    0x220b74f: call   1e34590 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NodeDefinition>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b754: lea    rdi,[rbx+0x1c80]
-    0x220b75b: call   1e68e20 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedVolcanoCivilization>::~DefinitionCollection()@plt>
-    0x220b760: lea    rdi,[rbx+0x1c50]
-    0x220b767: call   1f72bb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedVolcano>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b76c: lea    rdi,[rbx+0x1c38]
-    0x220b773: call   1e4af70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedSeaCivilization>::~DefinitionCollection()@plt>
-    0x220b778: lea    rdi,[rbx+0x1c08]
-    0x220b77f: call   1e1df20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedSea>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b784: lea    rdi,[rbx+0x1bf0]
-    0x220b78b: call   1e85070 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedRiverCivilization>::~DefinitionCollection()@plt>
-    0x220b790: lea    rdi,[rbx+0x1bc0]
-    0x220b797: call   1f5d710 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedRiver>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b79c: lea    rdi,[rbx+0x1ba8]
-    0x220b7a3: call   1e6dce0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedOceanCivilization>::~DefinitionCollection()@plt>
-    0x220b7a8: lea    rdi,[rbx+0x1b78]
-    0x220b7af: call   1e6df00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedOcean>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b7b4: lea    rdi,[rbx+0x1b60]
-    0x220b7bb: call   1ed6040 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedMountainCivilization>::~DefinitionCollection()@plt>
-    0x220b7c0: lea    rdi,[rbx+0x1b30]
-    0x220b7c7: call   1e0ebd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedMountain>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b7cc: lea    rdi,[rbx+0x1b18]
-    0x220b7d3: call   1fa0e80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedLakeCivilization>::~DefinitionCollection()@plt>
-    0x220b7d8: lea    rdi,[rbx+0x1ae8]
-    0x220b7df: call   1ee4540 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedLake>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b7e4: lea    rdi,[rbx+0x1ad0]
-    0x220b7eb: call   1fab890 <GameCore::Definition::DefinitionCollection<GameCore::Definition::NamedDesertCivilization>::~DefinitionCollection()@plt>
-    0x220b7f0: lea    rdi,[rbx+0x1aa0]
-    0x220b7f7: call   1f77fa0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::NamedDesert>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b7fc: lea    rdi,[rbx+0x1a88]
-    0x220b803: call   1f0f7c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MutuallyExclusiveDistrict>::~DefinitionCollection()@plt>
-    0x220b808: lea    rdi,[rbx+0x1a70]
-    0x220b80f: call   1f65d40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MutuallyExclusiveBuilding>::~DefinitionCollection()@plt>
-    0x220b814: lea    rdi,[rbx+0x1a40]
-    0x220b81b: call   1f93350 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Month>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b820: lea    rdi,[rbx+0x1a10]
-    0x220b827: call   1ee3090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MomentIllustrationType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b82c: lea    rdi,[rbx+0x19f8]
-    0x220b833: call   1e619d0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MomentIllustration>::~DefinitionCollection()@plt>
-    0x220b838: lea    rdi,[rbx+0x19c8]
-    0x220b83f: call   1edd4b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MomentDataType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b844: lea    rdi,[rbx+0x1998]
-    0x220b84b: call   1f31e70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Moment>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b850: lea    rdi,[rbx+0x1968]
-    0x220b857: call   1f1c090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b85c: lea    rdi,[rbx+0x1938]
-    0x220b863: call   1f9aac0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MapTemperature>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b868: lea    rdi,[rbx+0x1908]
-    0x220b86f: call   1ed54b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b874: lea    rdi,[rbx+0x18f0]
-    0x220b87b: call   1f4fdd0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Map_GreatPersonClass>::~DefinitionCollection()@plt>
-    0x220b880: lea    rdi,[rbx+0x18c0]
-    0x220b887: call   1e3d5f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b88c: lea    rdi,[rbx+0x18a8]
-    0x220b893: call   1ef76e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::MajorStartingUnit>::~DefinitionCollection()@plt>
-    0x220b898: lea    rdi,[rbx+0x1878]
-    0x220b89f: call   1f7f7d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::LoyaltyLevel>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b8a4: lea    rdi,[rbx+0x1860]
-    0x220b8ab: call   1f110e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::LeaderTrait>::~DefinitionCollection()@plt>
-    0x220b8b0: lea    rdi,[rbx+0x1830]
-    0x220b8b7: call   1e0c810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b8bc: lea    rdi,[rbx+0x1800]
-    0x220b8c3: call   1f343f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b8c8: lea    rdi,[rbx+0x17e8]
-    0x220b8cf: call   1f48cf0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Kind>::~DefinitionCollection()@plt>
-    0x220b8d4: lea    rdi,[rbx+0x17b8]
-    0x220b8db: call   1f79490 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_YieldsOutsideTerritory>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b8e0: lea    rdi,[rbx+0x17a0]
-    0x220b8e7: call   1e64be0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_YieldChange>::~DefinitionCollection()@plt>
-    0x220b8ec: lea    rdi,[rbx+0x1770]
-    0x220b8f3: call   1f7da20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b8f8: lea    rdi,[rbx+0x1758]
-    0x220b8ff: call   1e15040 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidTerrain>::~DefinitionCollection()@plt>
-    0x220b904: lea    rdi,[rbx+0x1740]
-    0x220b90b: call   1fb04b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidResource>::~DefinitionCollection()@plt>
-    0x220b910: lea    rdi,[rbx+0x1728]
-    0x220b917: call   1e28b60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidFeature>::~DefinitionCollection()@plt>
-    0x220b91c: lea    rdi,[rbx+0x1710]
-    0x220b923: call   1ef6120 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidBuildUnit>::~DefinitionCollection()@plt>
-    0x220b928: lea    rdi,[rbx+0x16f8]
-    0x220b92f: call   1e14a70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain>::~DefinitionCollection()@plt>
-    0x220b934: lea    rdi,[rbx+0x16e0]
-    0x220b93b: call   1ea7f60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_ValidAdjacentResource>::~DefinitionCollection()@plt>
-    0x220b940: lea    rdi,[rbx+0x16b0]
-    0x220b947: call   1ec2720 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_Tourism>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b94c: lea    rdi,[rbx+0x1680]
-    0x220b953: call   1f12d00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_MODE>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b958: lea    rdi,[rbx+0x1668]
-    0x220b95f: call   1ea0d50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_InvalidAdjacentFeature>::~DefinitionCollection()@plt>
-    0x220b964: lea    rdi,[rbx+0x1650]
-    0x220b96b: call   1f335a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_BonusYieldChange>::~DefinitionCollection()@plt>
-    0x220b970: lea    rdi,[rbx+0x1638]
-    0x220b977: call   1e99020 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Improvement_Adjacency>::~DefinitionCollection()@plt>
-    0x220b97c: lea    rdi,[rbx+0x1608]
-    0x220b983: call   1f569e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b988: lea    rdi,[rbx+0x15f0]
-    0x220b98f: call   1f673c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::HeroClassUnitCommand>::~DefinitionCollection()@plt>
-    0x220b994: lea    rdi,[rbx+0x15d8]
-    0x220b99b: call   1f17870 <GameCore::Definition::DefinitionCollection<GameCore::Definition::HeroClassProgression>::~DefinitionCollection()@plt>
-    0x220b9a0: lea    rdi,[rbx+0x15a8]
-    0x220b9a7: call   1dfff60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b9ac: lea    rdi,[rbx+0x1578]
-    0x220b9b3: call   1f32950 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness_XP1>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b9b8: lea    rdi,[rbx+0x1548]
-    0x220b9bf: call   1f3bbb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b9c4: lea    rdi,[rbx+0x1518]
-    0x220b9cb: call   1f6dcc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkSlotType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b9d0: lea    rdi,[rbx+0x14e8]
-    0x220b9d7: call   1f6a370 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220b9dc: lea    rdi,[rbx+0x14d0]
-    0x220b9e3: call   1e96990 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GreatWorkModifier>::~DefinitionCollection()@plt>
-    0x220b9e8: lea    rdi,[rbx+0x14b8]
-    0x220b9ef: call   1eb2250 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GreatWork_YieldChange>::~DefinitionCollection()@plt>
-    0x220b9f4: lea    rdi,[rbx+0x14a0]
-    0x220b9fb: call   1e4fa10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GreatWork_ValidSubType>::~DefinitionCollection()@plt>
-    0x220ba00: lea    rdi,[rbx+0x1470]
-    0x220ba07: call   1e99c30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork_MODE>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba0c: lea    rdi,[rbx+0x1440]
-    0x220ba13: call   1f3eea0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork_ImprovementType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba18: lea    rdi,[rbx+0x1410]
-    0x220ba1f: call   1faefe0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba24: lea    rdi,[rbx+0x13e0]
-    0x220ba2b: call   1e46ec0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba30: lea    rdi,[rbx+0x13b0]
-    0x220ba37: call   1f652c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba3c: lea    rdi,[rbx+0x1398]
-    0x220ba43: call   1f40ad0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorReplace>::~DefinitionCollection()@plt>
-    0x220ba48: lea    rdi,[rbx+0x1380]
-    0x220ba4f: call   1fafe50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionSet>::~DefinitionCollection()@plt>
-    0x220ba54: lea    rdi,[rbx+0x1368]
-    0x220ba5b: call   1ecfaa0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionPrereq>::~DefinitionCollection()@plt>
-    0x220ba60: lea    rdi,[rbx+0x1350]
-    0x220ba67: call   1f890f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorPromotionModifier>::~DefinitionCollection()@plt>
-    0x220ba6c: lea    rdi,[rbx+0x1320]
-    0x220ba73: call   1ecfcb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotionCondition>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba78: lea    rdi,[rbx+0x12f0]
-    0x220ba7f: call   1e5ef00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba84: lea    rdi,[rbx+0x12d8]
-    0x220ba8b: call   1f651f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GovernorModifiers>::~DefinitionCollection()@plt>
-    0x220ba90: lea    rdi,[rbx+0x12a8]
-    0x220ba97: call   1e8ac90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorCannotAssign>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220ba9c: lea    rdi,[rbx+0x1278]
-    0x220baa3: call   1f53a60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220baa8: lea    rdi,[rbx+0x1248]
-    0x220baaf: call   1e15570 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bab4: lea    rdi,[rbx+0x1218]
-    0x220babb: call   1f91820 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentTier>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bac0: lea    rdi,[rbx+0x11e8]
-    0x220bac7: call   1eea060 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentSlot>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bacc: lea    rdi,[rbx+0x11b8]
-    0x220bad3: call   1f40540 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernmentBonusName>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bad8: lea    rdi,[rbx+0x1188]
-    0x220badf: call   1eb3a00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bae4: lea    rdi,[rbx+0x1170]
-    0x220baeb: call   1e62b10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Government_SlotCount>::~DefinitionCollection()@plt>
-    0x220baf0: lea    rdi,[rbx+0x1140]
-    0x220baf7: call   1e8bbc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Government>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bafc: lea    rdi,[rbx+0x1110]
-    0x220bb03: call   1e54830 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Gossip>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb08: lea    rdi,[rbx+0x10e0]
-    0x220bb0f: call   1ecf310 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb14: lea    rdi,[rbx+0x10b0]
-    0x220bb1b: call   1f41a70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHutSubType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb20: lea    rdi,[rbx+0x1080]
-    0x220bb27: call   1e9ed30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GoodyHut>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb2c: lea    rdi,[rbx+0x1068]
-    0x220bb33: call   1f4f9b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GameSpeed_Turn>::~DefinitionCollection()@plt>
-    0x220bb38: lea    rdi,[rbx+0x1038]
-    0x220bb3f: call   1ec4bc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed_Scaling>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb44: lea    rdi,[rbx+0x1020]
-    0x220bb4b: call   1e883f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::GameSpeed_Duration>::~DefinitionCollection()@plt>
-    0x220bb50: lea    rdi,[rbx+0xff0]
-    0x220bb57: call   1f2bc30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb5c: lea    rdi,[rbx+0xfc0]
-    0x220bb63: call   1f65790 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Flavor>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb68: lea    rdi,[rbx+0xfa8]
-    0x220bb6f: call   1e238a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Feature_YieldChange>::~DefinitionCollection()@plt>
-    0x220bb74: lea    rdi,[rbx+0xf78]
-    0x220bb7b: call   1e42140 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb80: lea    rdi,[rbx+0xf48]
-    0x220bb87: call   1e716a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_UnitMovement>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bb8c: lea    rdi,[rbx+0xf30]
-    0x220bb93: call   1f3fab0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Feature_Remove>::~DefinitionCollection()@plt>
-    0x220bb98: lea    rdi,[rbx+0xf00]
-    0x220bb9f: call   1e106f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature_Floodplain>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bba4: lea    rdi,[rbx+0xee8]
-    0x220bbab: call   1f9d2c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Feature_AdjacentYield>::~DefinitionCollection()@plt>
-    0x220bbb0: lea    rdi,[rbx+0xeb8]
-    0x220bbb7: call   1ee9c50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bbbc: lea    rdi,[rbx+0xea0]
-    0x220bbc3: call   1f944a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::FavoredReligion>::~DefinitionCollection()@plt>
-    0x220bbc8: lea    rdi,[rbx+0xe88]
-    0x220bbcf: call   1edbb50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExclusiveAgenda>::~DefinitionCollection()@plt>
-    0x220bbd4: lea    rdi,[rbx+0xe70]
-    0x220bbdb: call   1f75e60 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExcludedGreatPersonClass>::~DefinitionCollection()@plt>
-    0x220bbe0: lea    rdi,[rbx+0xe58]
-    0x220bbe7: call   1e39c00 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExcludedDistrict>::~DefinitionCollection()@plt>
-    0x220bbec: lea    rdi,[rbx+0xe40]
-    0x220bbf3: call   1eebf20 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ExcludedAdjacency>::~DefinitionCollection()@plt>
-    0x220bbf8: lea    rdi,[rbx+0xe10]
-    0x220bbff: call   1e074e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc04: lea    rdi,[rbx+0xde0]
-    0x220bc0b: call   1e1c620 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era_XP1>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc10: lea    rdi,[rbx+0xdb0]
-    0x220bc17: call   1e985c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc1c: lea    rdi,[rbx+0xd80]
-    0x220bc23: call   1e585a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyText>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc28: lea    rdi,[rbx+0xd50]
-    0x220bc2f: call   1ece7f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyScoreSource>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc34: lea    rdi,[rbx+0xd38]
-    0x220bc3b: call   1e6ae80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::EmergencyReward>::~DefinitionCollection()@plt>
-    0x220bc40: lea    rdi,[rbx+0xd08]
-    0x220bc47: call   1e44500 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyGoalText>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc4c: lea    rdi,[rbx+0xcf0]
-    0x220bc53: call   1ec7760 <GameCore::Definition::DefinitionCollection<GameCore::Definition::EmergencyBuff>::~DefinitionCollection()@plt>
-    0x220bc58: lea    rdi,[rbx+0xcc0]
-    0x220bc5f: call   1e0ec80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc64: lea    rdi,[rbx+0xc90]
-    0x220bc6b: call   1fb1050 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc70: lea    rdi,[rbx+0xc60]
-    0x220bc77: call   1e49000 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DistrictReplace>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc7c: lea    rdi,[rbx+0xc30]
-    0x220bc83: call   1f57de0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bc88: lea    rdi,[rbx+0xc18]
-    0x220bc8f: call   1f4f7a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_TradeRouteYield>::~DefinitionCollection()@plt>
-    0x220bc94: lea    rdi,[rbx+0xc00]
-    0x220bc9b: call   1edbd50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_GreatPersonPoint>::~DefinitionCollection()@plt>
-    0x220bca0: lea    rdi,[rbx+0xbe8]
-    0x220bca7: call   1e9c4f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_CitizenYieldChange>::~DefinitionCollection()@plt>
-    0x220bcac: lea    rdi,[rbx+0xbd0]
-    0x220bcb3: call   1e61620 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_CitizenGreatPersonPoint>::~DefinitionCollection()@plt>
-    0x220bcb8: lea    rdi,[rbx+0xbb8]
-    0x220bcbf: call   1e1a0e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_BuildChargeProduction>::~DefinitionCollection()@plt>
-    0x220bcc4: lea    rdi,[rbx+0xba0]
-    0x220bccb: call   1e2c000 <GameCore::Definition::DefinitionCollection<GameCore::Definition::District_Adjacency>::~DefinitionCollection()@plt>
-    0x220bcd0: lea    rdi,[rbx+0xb70]
-    0x220bcd7: call   1f45410 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bcdc: lea    rdi,[rbx+0xb40]
-    0x220bce3: call   1e7d100 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bce8: lea    rdi,[rbx+0xb10]
-    0x220bcef: call   1edd8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource_XP1>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bcf4: lea    rdi,[rbx+0xae0]
-    0x220bcfb: call   1f24ad0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd00: lea    rdi,[rbx+0xac8]
-    0x220bd07: call   1ecb830 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticTriggers_RequiredState>::~DefinitionCollection()@plt>
-    0x220bd0c: lea    rdi,[rbx+0xab0]
-    0x220bd13: call   1f4e340 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticTriggeredTransition>::~DefinitionCollection()@plt>
-    0x220bd18: lea    rdi,[rbx+0xa80]
-    0x220bd1f: call   1f39960 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticTrigger>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd24: lea    rdi,[rbx+0xa68]
-    0x220bd2b: call   1f404c0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStateTransition>::~DefinitionCollection()@plt>
-    0x220bd30: lea    rdi,[rbx+0xa50]
-    0x220bd37: call   1f07ae0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStateAction>::~DefinitionCollection()@plt>
-    0x220bd3c: lea    rdi,[rbx+0xa20]
-    0x220bd43: call   1f97640 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticState>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd48: lea    rdi,[rbx+0xa08]
-    0x220bd4f: call   1e78e00 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticStartState>::~DefinitionCollection()@plt>
-    0x220bd54: lea    rdi,[rbx+0x9d8]
-    0x220bd5b: call   1f849c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd60: lea    rdi,[rbx+0x9a8]
-    0x220bd67: call   1f9e7a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction_XP1>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd6c: lea    rdi,[rbx+0x978]
-    0x220bd73: call   1e57a50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd78: lea    rdi,[rbx+0x948]
-    0x220bd7f: call   1eb14d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd84: lea    rdi,[rbx+0x918]
-    0x220bd8b: call   1f740b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DeforestationLevel>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd90: lea    rdi,[rbx+0x8e8]
-    0x220bd97: call   1e34db0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DeforestationEffect>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bd9c: lea    rdi,[rbx+0x8b8]
-    0x220bda3: call   1e6ad90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bda8: lea    rdi,[rbx+0x888]
-    0x220bdaf: call   1eee7b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DealItem>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bdb4: lea    rdi,[rbx+0x870]
-    0x220bdbb: call   1f1d4a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CorporationName>::~DefinitionCollection()@plt>
-    0x220bdc0: lea    rdi,[rbx+0x840]
-    0x220bdc7: call   1f56cb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Continent>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bdcc: lea    rdi,[rbx+0x828]
-    0x220bdd3: call   1e14510 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CongressAiChange>::~DefinitionCollection()@plt>
-    0x220bdd8: lea    rdi,[rbx+0x810]
-    0x220bddf: call   1e29330 <GameCore::Definition::DefinitionCollection<GameCore::Definition::ComplimentModifiers>::~DefinitionCollection()@plt>
-    0x220bde4: lea    rdi,[rbx+0x7e0]
-    0x220bdeb: call   1e74ea0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CommemorationType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bdf0: lea    rdi,[rbx+0x7c8]
-    0x220bdf7: call   1ec0c40 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CommemorationModifiers>::~DefinitionCollection()@plt>
-    0x220bdfc: lea    rdi,[rbx+0x798]
-    0x220be03: call   1f65960 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220be08: lea    rdi,[rbx+0x780]
-    0x220be0f: call   1f76180 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivilizationTrait>::~DefinitionCollection()@plt>
-    0x220be14: lea    rdi,[rbx+0x750]
-    0x220be1b: call   1e246e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CivilizationLevel>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220be20: lea    rdi,[rbx+0x738]
-    0x220be27: call   1f9ab70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivilizationLeader>::~DefinitionCollection()@plt>
-    0x220be2c: lea    rdi,[rbx+0x720]
-    0x220be33: call   1f0be10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivilizationCitizenName>::~DefinitionCollection()@plt>
-    0x220be38: lea    rdi,[rbx+0x6f0]
-    0x220be3f: call   1f95770 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civilization>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220be44: lea    rdi,[rbx+0x6d8]
-    0x220be4b: call   1e26e10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivicRandomCost>::~DefinitionCollection()@plt>
-    0x220be50: lea    rdi,[rbx+0x6c0]
-    0x220be57: call   1f44ab0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CivicPrereq>::~DefinitionCollection()@plt>
-    0x220be5c: lea    rdi,[rbx+0x690]
-    0x220be63: call   1e60030 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220be68: lea    rdi,[rbx+0x660]
-    0x220be6f: call   1e3d2e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220be74: lea    rdi,[rbx+0x648]
-    0x220be7b: call   1e94c10 <GameCore::Definition::DefinitionCollection<GameCore::Definition::CityName>::~DefinitionCollection()@plt>
-    0x220be80: lea    rdi,[rbx+0x618]
-    0x220be87: call   1e67b80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CityEvent>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220be8c: lea    rdi,[rbx+0x5e8]
-    0x220be93: call   1e07530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Calendar>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220be98: lea    rdi,[rbx+0x5d0]
-    0x220be9f: call   1ea4960 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BuildingReplace>::~DefinitionCollection()@plt>
-    0x220bea4: lea    rdi,[rbx+0x5b8]
-    0x220beab: call   1f97700 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BuildingPrereq>::~DefinitionCollection()@plt>
-    0x220beb0: lea    rdi,[rbx+0x588]
-    0x220beb7: call   1ec52c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BuildingCondition>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bebc: lea    rdi,[rbx+0x570]
-    0x220bec3: call   1eecee0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldPerEra>::~DefinitionCollection()@plt>
-    0x220bec8: lea    rdi,[rbx+0x558]
-    0x220becf: call   1f7c7a0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldDistrictCopy>::~DefinitionCollection()@plt>
-    0x220bed4: lea    rdi,[rbx+0x540]
-    0x220bedb: call   1e2f740 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldChangeBonusWithPower>::~DefinitionCollection()@plt>
-    0x220bee0: lea    rdi,[rbx+0x528]
-    0x220bee7: call   1edf790 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_YieldChange>::~DefinitionCollection()@plt>
-    0x220beec: lea    rdi,[rbx+0x4f8]
-    0x220bef3: call   1f4a7a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bef8: lea    rdi,[rbx+0x4c8]
-    0x220beff: call   1f2ebf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building_TourismBomb_XP2>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bf04: lea    rdi,[rbx+0x4b0]
-    0x220bf0b: call   1f20ab0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_ResourceCost>::~DefinitionCollection()@plt>
-    0x220bf10: lea    rdi,[rbx+0x498]
-    0x220bf17: call   1f0cca0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_GreatWork>::~DefinitionCollection()@plt>
-    0x220bf1c: lea    rdi,[rbx+0x480]
-    0x220bf23: call   1e43710 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_GreatPersonPoint>::~DefinitionCollection()@plt>
-    0x220bf28: lea    rdi,[rbx+0x468]
-    0x220bf2f: call   1e40de0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_CitizenYieldChange>::~DefinitionCollection()@plt>
-    0x220bf34: lea    rdi,[rbx+0x450]
-    0x220bf3b: call   1e28f50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Building_BuildChargeProduction>::~DefinitionCollection()@plt>
-    0x220bf40: lea    rdi,[rbx+0x420]
-    0x220bf47: call   1efffa0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bf4c: lea    rdi,[rbx+0x3f0]
-    0x220bf53: call   1eb89b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BoostName>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bf58: lea    rdi,[rbx+0x3d8]
-    0x220bf5f: call   1f3ec50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BoostHandler>::~DefinitionCollection()@plt>
-    0x220bf64: lea    rdi,[rbx+0x3c0]
-    0x220bf6b: call   1ed3da0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Boost>::~DefinitionCollection()@plt>
-    0x220bf70: lea    rdi,[rbx+0x3a8]
-    0x220bf77: call   1fb6c50 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BonusMinorStartingUnit>::~DefinitionCollection()@plt>
-    0x220bf7c: lea    rdi,[rbx+0x378]
-    0x220bf83: call   1ee4960 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BeliefClass>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bf88: lea    rdi,[rbx+0x348]
-    0x220bf8f: call   1ef27e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bf94: lea    rdi,[rbx+0x330]
-    0x220bf9b: call   1ed9bf0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BehaviorTree>::~DefinitionCollection()@plt>
-    0x220bfa0: lea    rdi,[rbx+0x300]
-    0x220bfa7: call   1e7aeb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribeName>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bfac: lea    rdi,[rbx+0x2e8]
-    0x220bfb3: call   1f44a70 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribeForce>::~DefinitionCollection()@plt>
-    0x220bfb8: lea    rdi,[rbx+0x2d0]
-    0x220bfbf: call   1fa4700 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribe_UnitCondition>::~DefinitionCollection()@plt>
-    0x220bfc4: lea    rdi,[rbx+0x2a0]
-    0x220bfcb: call   1f04ee0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribe_MapConditionSet>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bfd0: lea    rdi,[rbx+0x288]
-    0x220bfd7: call   1fa4a30 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribe_MapCondition>::~DefinitionCollection()@plt>
-    0x220bfdc: lea    rdi,[rbx+0x270]
-    0x220bfe3: call   1e807e0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::BarbarianTribe_ExtraUnit>::~DefinitionCollection()@plt>
-    0x220bfe8: lea    rdi,[rbx+0x240]
-    0x220bfef: call   1e63bb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribe>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220bff4: lea    rdi,[rbx+0x210]
-    0x220bffb: call   1e6a480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianAttackForce>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c000: lea    rdi,[rbx+0x1f8]
-    0x220c007: call   1e29710 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AppealHousingChange>::~DefinitionCollection()@plt>
-    0x220c00c: lea    rdi,[rbx+0x1c8]
-    0x220c013: call   1fab8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AllowedMove>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c018: lea    rdi,[rbx+0x1b0]
-    0x220c01f: call   1f370b0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AllianceEffect>::~DefinitionCollection()@plt>
-    0x220c024: lea    rdi,[rbx+0x180]
-    0x220c02b: call   1efae90 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c030: lea    rdi,[rbx+0x150]
-    0x220c037: call   1e6afd0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c03c: lea    rdi,[rbx+0x120]
-    0x220c043: call   1f71720 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiOperationType>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c048: lea    rdi,[rbx+0x108]
-    0x220c04f: call   1e6ff30 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AiList>::~DefinitionCollection()@plt>
-    0x220c054: lea    rdi,[rbx+0xd8]
-    0x220c05b: call   1f8cf80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiEvent>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c060: lea    rdi,[rbx+0xc0]
-    0x220c067: call   1e208f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AiBuildSpecialization>::~DefinitionCollection()@plt>
-    0x220c06c: lea    rdi,[rbx+0xa8]
-    0x220c073: call   1e54e80 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AgendaTrait>::~DefinitionCollection()@plt>
-    0x220c078: lea    rdi,[rbx+0x78]
-    0x220c07c: call   1e0f370 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AgendaTag>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c081: lea    rdi,[rbx+0x60]
-    0x220c085: call   1f23480 <GameCore::Definition::DefinitionCollection<GameCore::Definition::AgendaPreferredLeader>::~DefinitionCollection()@plt>
-    0x220c08a: lea    rdi,[rbx+0x30]
-    0x220c08e: call   1e6fc30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::~DefinitionCollectionWithTypeIndex()@plt>
-    0x220c093: lea    rdi,[rbx+0x18]
-    0x220c097: call   1e8a0f0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Adjacent_AppealYieldChange>::~DefinitionCollection()@plt>
-    0x220c09c: mov    rdi,rbx
-    0x220c09f: pop    rbx
-    0x220c0a0: jmp    1e5f3d0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::Adjacency_YieldChange>::~DefinitionCollection()@plt>
-    */
-    xp2::unimplemented(0x220b180);
-}
+// Linux XP2 RVA 0x220b180
+Repository::~Repository() = default;
 
 // XP2 pending 0x220c0b0
 void Repository::Initialize(Database::IDatabaseConnection1 * db) {
@@ -5963,2920 +4967,1624 @@ void Repository::Initialize(Database::IDatabaseConnection1 * db) {
     xp2::unimplemented(0x220c0b0);
 }
 
-// XP2 pending 0x2212110
-const GameCore::Definition::Adjacency_YieldChangeCollection & Repository::GetAdjacency_YieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212110: mov    rax,rdi
-    0x2212113: ret
-    */
-    xp2::unimplemented(0x2212110);
-}
-
-// XP2 pending 0x2212120
-const GameCore::Definition::Adjacent_AppealYieldChangeCollection & Repository::GetAdjacent_AppealYieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212120: lea    rax,[rdi+0x18]
-    0x2212124: ret
-    */
-    xp2::unimplemented(0x2212120);
-}
-
-// XP2 pending 0x2212130
-const GameCore::Definition::AgendaCollection & Repository::GetAgendaDefinitions() const {
-    /* XP2 assembly
-    0x2212130: lea    rax,[rdi+0x30]
-    0x2212134: ret
-    */
-    xp2::unimplemented(0x2212130);
-}
-
-// XP2 pending 0x2212140
-const GameCore::Definition::AgendaPreferredLeaderCollection & Repository::GetAgendaPreferredLeaderDefinitions() const {
-    /* XP2 assembly
-    0x2212140: lea    rax,[rdi+0x60]
-    0x2212144: ret
-    */
-    xp2::unimplemented(0x2212140);
-}
-
-// XP2 pending 0x2212150
-const GameCore::Definition::AgendaTagCollection & Repository::GetAgendaTagDefinitions() const {
-    /* XP2 assembly
-    0x2212150: lea    rax,[rdi+0x78]
-    0x2212154: ret
-    */
-    xp2::unimplemented(0x2212150);
-}
-
-// XP2 pending 0x2212160
-const GameCore::Definition::AgendaTraitCollection & Repository::GetAgendaTraitDefinitions() const {
-    /* XP2 assembly
-    0x2212160: lea    rax,[rdi+0xa8]
-    0x2212167: ret
-    */
-    xp2::unimplemented(0x2212160);
-}
-
-// XP2 pending 0x2212170
-const GameCore::Definition::AiBuildSpecializationCollection & Repository::GetAiBuildSpecializationDefinitions() const {
-    /* XP2 assembly
-    0x2212170: lea    rax,[rdi+0xc0]
-    0x2212177: ret
-    */
-    xp2::unimplemented(0x2212170);
-}
-
-// XP2 pending 0x2212180
-const GameCore::Definition::AiEventCollection & Repository::GetAiEventDefinitions() const {
-    /* XP2 assembly
-    0x2212180: lea    rax,[rdi+0xd8]
-    0x2212187: ret
-    */
-    xp2::unimplemented(0x2212180);
-}
-
-// XP2 pending 0x2212190
-const GameCore::Definition::AiListCollection & Repository::GetAiListDefinitions() const {
-    /* XP2 assembly
-    0x2212190: lea    rax,[rdi+0x108]
-    0x2212197: ret
-    */
-    xp2::unimplemented(0x2212190);
-}
-
-// XP2 pending 0x22121a0
-const GameCore::Definition::AiOperationTypeCollection & Repository::GetAiOperationTypeDefinitions() const {
-    /* XP2 assembly
-    0x22121a0: lea    rax,[rdi+0x120]
-    0x22121a7: ret
-    */
-    xp2::unimplemented(0x22121a0);
-}
-
-// XP2 pending 0x22121b0
-const GameCore::Definition::AiScoutUseCollection & Repository::GetAiScoutUseDefinitions() const {
-    /* XP2 assembly
-    0x22121b0: lea    rax,[rdi+0x150]
-    0x22121b7: ret
-    */
-    xp2::unimplemented(0x22121b0);
-}
-
-// XP2 pending 0x22121c0
-const GameCore::Definition::AllianceCollection & Repository::GetAllianceDefinitions() const {
-    /* XP2 assembly
-    0x22121c0: lea    rax,[rdi+0x180]
-    0x22121c7: ret
-    */
-    xp2::unimplemented(0x22121c0);
-}
-
-// XP2 pending 0x22121d0
-const GameCore::Definition::AllianceEffectCollection & Repository::GetAllianceEffectDefinitions() const {
-    /* XP2 assembly
-    0x22121d0: lea    rax,[rdi+0x1b0]
-    0x22121d7: ret
-    */
-    xp2::unimplemented(0x22121d0);
-}
-
-// XP2 pending 0x22121e0
-const GameCore::Definition::AllowedMoveCollection & Repository::GetAllowedMoveDefinitions() const {
-    /* XP2 assembly
-    0x22121e0: lea    rax,[rdi+0x1c8]
-    0x22121e7: ret
-    */
-    xp2::unimplemented(0x22121e0);
-}
-
-// XP2 pending 0x22121f0
-const GameCore::Definition::AppealHousingChangeCollection & Repository::GetAppealHousingChangeDefinitions() const {
-    /* XP2 assembly
-    0x22121f0: lea    rax,[rdi+0x1f8]
-    0x22121f7: ret
-    */
-    xp2::unimplemented(0x22121f0);
-}
-
-// XP2 pending 0x2212200
-const GameCore::Definition::BarbarianAttackForceCollection & Repository::GetBarbarianAttackForceDefinitions() const {
-    /* XP2 assembly
-    0x2212200: lea    rax,[rdi+0x210]
-    0x2212207: ret
-    */
-    xp2::unimplemented(0x2212200);
-}
-
-// XP2 pending 0x2212210
-const GameCore::Definition::BarbarianTribeCollection & Repository::GetBarbarianTribeDefinitions() const {
-    /* XP2 assembly
-    0x2212210: lea    rax,[rdi+0x240]
-    0x2212217: ret
-    */
-    xp2::unimplemented(0x2212210);
-}
-
-// XP2 pending 0x2212220
-const GameCore::Definition::BarbarianTribe_ExtraUnitCollection & Repository::GetBarbarianTribe_ExtraUnitDefinitions() const {
-    /* XP2 assembly
-    0x2212220: lea    rax,[rdi+0x270]
-    0x2212227: ret
-    */
-    xp2::unimplemented(0x2212220);
-}
-
-// XP2 pending 0x2212230
-const GameCore::Definition::BarbarianTribe_MapConditionCollection & Repository::GetBarbarianTribe_MapConditionDefinitions() const {
-    /* XP2 assembly
-    0x2212230: lea    rax,[rdi+0x288]
-    0x2212237: ret
-    */
-    xp2::unimplemented(0x2212230);
-}
-
-// XP2 pending 0x2212240
-const GameCore::Definition::BarbarianTribe_MapConditionSetCollection & Repository::GetBarbarianTribe_MapConditionSetDefinitions() const {
-    /* XP2 assembly
-    0x2212240: lea    rax,[rdi+0x2a0]
-    0x2212247: ret
-    */
-    xp2::unimplemented(0x2212240);
-}
-
-// XP2 pending 0x2212250
-const GameCore::Definition::BarbarianTribe_UnitConditionCollection & Repository::GetBarbarianTribe_UnitConditionDefinitions() const {
-    /* XP2 assembly
-    0x2212250: lea    rax,[rdi+0x2d0]
-    0x2212257: ret
-    */
-    xp2::unimplemented(0x2212250);
-}
-
-// XP2 pending 0x2212260
-const GameCore::Definition::BarbarianTribeForceCollection & Repository::GetBarbarianTribeForceDefinitions() const {
-    /* XP2 assembly
-    0x2212260: lea    rax,[rdi+0x2e8]
-    0x2212267: ret
-    */
-    xp2::unimplemented(0x2212260);
-}
-
-// XP2 pending 0x2212270
-const GameCore::Definition::BarbarianTribeNameCollection & Repository::GetBarbarianTribeNameDefinitions() const {
-    /* XP2 assembly
-    0x2212270: lea    rax,[rdi+0x300]
-    0x2212277: ret
-    */
-    xp2::unimplemented(0x2212270);
-}
-
-// XP2 pending 0x2212280
-const GameCore::Definition::BehaviorTreeCollection & Repository::GetBehaviorTreeDefinitions() const {
-    /* XP2 assembly
-    0x2212280: lea    rax,[rdi+0x330]
-    0x2212287: ret
-    */
-    xp2::unimplemented(0x2212280);
-}
-
-// XP2 pending 0x2212290
-const GameCore::Definition::BeliefCollection & Repository::GetBeliefDefinitions() const {
-    /* XP2 assembly
-    0x2212290: lea    rax,[rdi+0x348]
-    0x2212297: ret
-    */
-    xp2::unimplemented(0x2212290);
-}
-
-// XP2 pending 0x22122a0
-const GameCore::Definition::BeliefClassCollection & Repository::GetBeliefClassDefinitions() const {
-    /* XP2 assembly
-    0x22122a0: lea    rax,[rdi+0x378]
-    0x22122a7: ret
-    */
-    xp2::unimplemented(0x22122a0);
-}
-
-// XP2 pending 0x22122b0
-const GameCore::Definition::BonusMinorStartingUnitCollection & Repository::GetBonusMinorStartingUnitDefinitions() const {
-    /* XP2 assembly
-    0x22122b0: lea    rax,[rdi+0x3a8]
-    0x22122b7: ret
-    */
-    xp2::unimplemented(0x22122b0);
-}
-
-// XP2 pending 0x22122c0
-const GameCore::Definition::BoostCollection & Repository::GetBoostDefinitions() const {
-    /* XP2 assembly
-    0x22122c0: lea    rax,[rdi+0x3c0]
-    0x22122c7: ret
-    */
-    xp2::unimplemented(0x22122c0);
-}
-
-// XP2 pending 0x22122d0
-const GameCore::Definition::BoostHandlerCollection & Repository::GetBoostHandlerDefinitions() const {
-    /* XP2 assembly
-    0x22122d0: lea    rax,[rdi+0x3d8]
-    0x22122d7: ret
-    */
-    xp2::unimplemented(0x22122d0);
-}
-
-// XP2 pending 0x22122e0
-const GameCore::Definition::BoostNameCollection & Repository::GetBoostNameDefinitions() const {
-    /* XP2 assembly
-    0x22122e0: lea    rax,[rdi+0x3f0]
-    0x22122e7: ret
-    */
-    xp2::unimplemented(0x22122e0);
-}
-
-// XP2 pending 0x22122f0
-const GameCore::Definition::BuildingCollection & Repository::GetBuildingDefinitions() const {
-    /* XP2 assembly
-    0x22122f0: lea    rax,[rdi+0x420]
-    0x22122f7: ret
-    */
-    xp2::unimplemented(0x22122f0);
-}
-
-// XP2 pending 0x2212300
-const GameCore::Definition::Building_BuildChargeProductionCollection & Repository::GetBuilding_BuildChargeProductionDefinitions() const {
-    /* XP2 assembly
-    0x2212300: lea    rax,[rdi+0x450]
-    0x2212307: ret
-    */
-    xp2::unimplemented(0x2212300);
-}
-
-// XP2 pending 0x2212310
-const GameCore::Definition::Building_CitizenYieldChangeCollection & Repository::GetBuilding_CitizenYieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212310: lea    rax,[rdi+0x468]
-    0x2212317: ret
-    */
-    xp2::unimplemented(0x2212310);
-}
-
-// XP2 pending 0x2212320
-const GameCore::Definition::Building_GreatPersonPointCollection & Repository::GetBuilding_GreatPersonPointDefinitions() const {
-    /* XP2 assembly
-    0x2212320: lea    rax,[rdi+0x480]
-    0x2212327: ret
-    */
-    xp2::unimplemented(0x2212320);
-}
-
-// XP2 pending 0x2212330
-const GameCore::Definition::Building_GreatWorkCollection & Repository::GetBuilding_GreatWorkDefinitions() const {
-    /* XP2 assembly
-    0x2212330: lea    rax,[rdi+0x498]
-    0x2212337: ret
-    */
-    xp2::unimplemented(0x2212330);
-}
-
-// XP2 pending 0x2212340
-const GameCore::Definition::Building_ResourceCostCollection & Repository::GetBuilding_ResourceCostDefinitions() const {
-    /* XP2 assembly
-    0x2212340: lea    rax,[rdi+0x4b0]
-    0x2212347: ret
-    */
-    xp2::unimplemented(0x2212340);
-}
-
-// XP2 pending 0x2212350
-const GameCore::Definition::Building_TourismBomb_XP2Collection & Repository::GetBuilding_TourismBomb_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212350: lea    rax,[rdi+0x4c8]
-    0x2212357: ret
-    */
-    xp2::unimplemented(0x2212350);
-}
-
-// XP2 pending 0x2212360
-const GameCore::Definition::Building_XP2Collection & Repository::GetBuilding_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212360: lea    rax,[rdi+0x4f8]
-    0x2212367: ret
-    */
-    xp2::unimplemented(0x2212360);
-}
-
-// XP2 pending 0x2212370
-const GameCore::Definition::Building_YieldChangeCollection & Repository::GetBuilding_YieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212370: lea    rax,[rdi+0x528]
-    0x2212377: ret
-    */
-    xp2::unimplemented(0x2212370);
-}
-
-// XP2 pending 0x2212380
-const GameCore::Definition::Building_YieldChangeBonusWithPowerCollection & Repository::GetBuilding_YieldChangeBonusWithPowerDefinitions() const {
-    /* XP2 assembly
-    0x2212380: lea    rax,[rdi+0x540]
-    0x2212387: ret
-    */
-    xp2::unimplemented(0x2212380);
-}
-
-// XP2 pending 0x2212390
-const GameCore::Definition::Building_YieldDistrictCopyCollection & Repository::GetBuilding_YieldDistrictCopyDefinitions() const {
-    /* XP2 assembly
-    0x2212390: lea    rax,[rdi+0x558]
-    0x2212397: ret
-    */
-    xp2::unimplemented(0x2212390);
-}
-
-// XP2 pending 0x22123a0
-const GameCore::Definition::Building_YieldPerEraCollection & Repository::GetBuilding_YieldPerEraDefinitions() const {
-    /* XP2 assembly
-    0x22123a0: lea    rax,[rdi+0x570]
-    0x22123a7: ret
-    */
-    xp2::unimplemented(0x22123a0);
-}
-
-// XP2 pending 0x22123b0
-const GameCore::Definition::BuildingConditionCollection & Repository::GetBuildingConditionDefinitions() const {
-    /* XP2 assembly
-    0x22123b0: lea    rax,[rdi+0x588]
-    0x22123b7: ret
-    */
-    xp2::unimplemented(0x22123b0);
-}
-
-// XP2 pending 0x22123c0
-const GameCore::Definition::BuildingPrereqCollection & Repository::GetBuildingPrereqDefinitions() const {
-    /* XP2 assembly
-    0x22123c0: lea    rax,[rdi+0x5b8]
-    0x22123c7: ret
-    */
-    xp2::unimplemented(0x22123c0);
-}
-
-// XP2 pending 0x22123d0
-const GameCore::Definition::BuildingReplaceCollection & Repository::GetBuildingReplaceDefinitions() const {
-    /* XP2 assembly
-    0x22123d0: lea    rax,[rdi+0x5d0]
-    0x22123d7: ret
-    */
-    xp2::unimplemented(0x22123d0);
-}
-
-// XP2 pending 0x22123e0
-const GameCore::Definition::CalendarCollection & Repository::GetCalendarDefinitions() const {
-    /* XP2 assembly
-    0x22123e0: lea    rax,[rdi+0x5e8]
-    0x22123e7: ret
-    */
-    xp2::unimplemented(0x22123e0);
-}
-
-// XP2 pending 0x22123f0
-const GameCore::Definition::CityEventCollection & Repository::GetCityEventDefinitions() const {
-    /* XP2 assembly
-    0x22123f0: lea    rax,[rdi+0x618]
-    0x22123f7: ret
-    */
-    xp2::unimplemented(0x22123f0);
-}
-
-// XP2 pending 0x2212400
-const GameCore::Definition::CityNameCollection & Repository::GetCityNameDefinitions() const {
-    /* XP2 assembly
-    0x2212400: lea    rax,[rdi+0x648]
-    0x2212407: ret
-    */
-    xp2::unimplemented(0x2212400);
-}
-
-// XP2 pending 0x2212410
-const GameCore::Definition::CivicCollection & Repository::GetCivicDefinitions() const {
-    /* XP2 assembly
-    0x2212410: lea    rax,[rdi+0x660]
-    0x2212417: ret
-    */
-    xp2::unimplemented(0x2212410);
-}
-
-// XP2 pending 0x2212420
-const GameCore::Definition::Civic_XP2Collection & Repository::GetCivic_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212420: lea    rax,[rdi+0x690]
-    0x2212427: ret
-    */
-    xp2::unimplemented(0x2212420);
-}
-
-// XP2 pending 0x2212430
-const GameCore::Definition::CivicPrereqCollection & Repository::GetCivicPrereqDefinitions() const {
-    /* XP2 assembly
-    0x2212430: lea    rax,[rdi+0x6c0]
-    0x2212437: ret
-    */
-    xp2::unimplemented(0x2212430);
-}
-
-// XP2 pending 0x2212440
-const GameCore::Definition::CivicRandomCostCollection & Repository::GetCivicRandomCostDefinitions() const {
-    /* XP2 assembly
-    0x2212440: lea    rax,[rdi+0x6d8]
-    0x2212447: ret
-    */
-    xp2::unimplemented(0x2212440);
-}
-
-// XP2 pending 0x2212450
-const GameCore::Definition::CivilizationCollection & Repository::GetCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212450: lea    rax,[rdi+0x6f0]
-    0x2212457: ret
-    */
-    xp2::unimplemented(0x2212450);
-}
-
-// XP2 pending 0x2212460
-const GameCore::Definition::CivilizationCitizenNameCollection & Repository::GetCivilizationCitizenNameDefinitions() const {
-    /* XP2 assembly
-    0x2212460: lea    rax,[rdi+0x720]
-    0x2212467: ret
-    */
-    xp2::unimplemented(0x2212460);
-}
-
-// XP2 pending 0x2212470
-const GameCore::Definition::CivilizationLeaderCollection & Repository::GetCivilizationLeaderDefinitions() const {
-    /* XP2 assembly
-    0x2212470: lea    rax,[rdi+0x738]
-    0x2212477: ret
-    */
-    xp2::unimplemented(0x2212470);
-}
-
-// XP2 pending 0x2212480
-const GameCore::Definition::CivilizationLevelCollection & Repository::GetCivilizationLevelDefinitions() const {
-    /* XP2 assembly
-    0x2212480: lea    rax,[rdi+0x750]
-    0x2212487: ret
-    */
-    xp2::unimplemented(0x2212480);
-}
-
-// XP2 pending 0x2212490
-const GameCore::Definition::CivilizationTraitCollection & Repository::GetCivilizationTraitDefinitions() const {
-    /* XP2 assembly
-    0x2212490: lea    rax,[rdi+0x780]
-    0x2212497: ret
-    */
-    xp2::unimplemented(0x2212490);
-}
-
-// XP2 pending 0x22124a0
-const GameCore::Definition::CoastalLowlandCollection & Repository::GetCoastalLowlandDefinitions() const {
-    /* XP2 assembly
-    0x22124a0: lea    rax,[rdi+0x798]
-    0x22124a7: ret
-    */
-    xp2::unimplemented(0x22124a0);
-}
-
-// XP2 pending 0x22124b0
-const GameCore::Definition::CommemorationModifiersCollection & Repository::GetCommemorationModifiersDefinitions() const {
-    /* XP2 assembly
-    0x22124b0: lea    rax,[rdi+0x7c8]
-    0x22124b7: ret
-    */
-    xp2::unimplemented(0x22124b0);
-}
-
-// XP2 pending 0x22124c0
-const GameCore::Definition::CommemorationTypeCollection & Repository::GetCommemorationTypeDefinitions() const {
-    /* XP2 assembly
-    0x22124c0: lea    rax,[rdi+0x7e0]
-    0x22124c7: ret
-    */
-    xp2::unimplemented(0x22124c0);
-}
-
-// XP2 pending 0x22124d0
-const GameCore::Definition::ComplimentModifiersCollection & Repository::GetComplimentModifiersDefinitions() const {
-    /* XP2 assembly
-    0x22124d0: lea    rax,[rdi+0x810]
-    0x22124d7: ret
-    */
-    xp2::unimplemented(0x22124d0);
-}
-
-// XP2 pending 0x22124e0
-const GameCore::Definition::CongressAiChangeCollection & Repository::GetCongressAiChangeDefinitions() const {
-    /* XP2 assembly
-    0x22124e0: lea    rax,[rdi+0x828]
-    0x22124e7: ret
-    */
-    xp2::unimplemented(0x22124e0);
-}
-
-// XP2 pending 0x22124f0
-const GameCore::Definition::ContinentCollection & Repository::GetContinentDefinitions() const {
-    /* XP2 assembly
-    0x22124f0: lea    rax,[rdi+0x840]
-    0x22124f7: ret
-    */
-    xp2::unimplemented(0x22124f0);
-}
-
-// XP2 pending 0x2212500
-const GameCore::Definition::CorporationNameCollection & Repository::GetCorporationNameDefinitions() const {
-    /* XP2 assembly
-    0x2212500: lea    rax,[rdi+0x870]
-    0x2212507: ret
-    */
-    xp2::unimplemented(0x2212500);
-}
-
-// XP2 pending 0x2212510
-const GameCore::Definition::DealItemCollection & Repository::GetDealItemDefinitions() const {
-    /* XP2 assembly
-    0x2212510: lea    rax,[rdi+0x888]
-    0x2212517: ret
-    */
-    xp2::unimplemented(0x2212510);
-}
-
-// XP2 pending 0x2212520
-const GameCore::Definition::DefeatCollection & Repository::GetDefeatDefinitions() const {
-    /* XP2 assembly
-    0x2212520: lea    rax,[rdi+0x8b8]
-    0x2212527: ret
-    */
-    xp2::unimplemented(0x2212520);
-}
-
-// XP2 pending 0x2212530
-const GameCore::Definition::DeforestationEffectCollection & Repository::GetDeforestationEffectDefinitions() const {
-    /* XP2 assembly
-    0x2212530: lea    rax,[rdi+0x8e8]
-    0x2212537: ret
-    */
-    xp2::unimplemented(0x2212530);
-}
-
-// XP2 pending 0x2212540
-const GameCore::Definition::DeforestationLevelCollection & Repository::GetDeforestationLevelDefinitions() const {
-    /* XP2 assembly
-    0x2212540: lea    rax,[rdi+0x918]
-    0x2212547: ret
-    */
-    xp2::unimplemented(0x2212540);
-}
-
-// XP2 pending 0x2212550
-const GameCore::Definition::DifficultyCollection & Repository::GetDifficultyDefinitions() const {
-    /* XP2 assembly
-    0x2212550: lea    rax,[rdi+0x948]
-    0x2212557: ret
-    */
-    xp2::unimplemented(0x2212550);
-}
-
-// XP2 pending 0x2212560
-const GameCore::Definition::DiplomaticActionCollection & Repository::GetDiplomaticActionDefinitions() const {
-    /* XP2 assembly
-    0x2212560: lea    rax,[rdi+0x978]
-    0x2212567: ret
-    */
-    xp2::unimplemented(0x2212560);
-}
-
-// XP2 pending 0x2212570
-const GameCore::Definition::DiplomaticAction_XP1Collection & Repository::GetDiplomaticAction_XP1Definitions() const {
-    /* XP2 assembly
-    0x2212570: lea    rax,[rdi+0x9a8]
-    0x2212577: ret
-    */
-    xp2::unimplemented(0x2212570);
-}
-
-// XP2 pending 0x2212580
-const GameCore::Definition::DiplomaticAction_XP2Collection & Repository::GetDiplomaticAction_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212580: lea    rax,[rdi+0x9d8]
-    0x2212587: ret
-    */
-    xp2::unimplemented(0x2212580);
-}
-
-// XP2 pending 0x2212590
-const GameCore::Definition::DiplomaticStartStateCollection & Repository::GetDiplomaticStartStateDefinitions() const {
-    /* XP2 assembly
-    0x2212590: lea    rax,[rdi+0xa08]
-    0x2212597: ret
-    */
-    xp2::unimplemented(0x2212590);
-}
-
-// XP2 pending 0x22125a0
-const GameCore::Definition::DiplomaticStateCollection & Repository::GetDiplomaticStateDefinitions() const {
-    /* XP2 assembly
-    0x22125a0: lea    rax,[rdi+0xa20]
-    0x22125a7: ret
-    */
-    xp2::unimplemented(0x22125a0);
-}
-
-// XP2 pending 0x22125b0
-const GameCore::Definition::DiplomaticStateActionCollection & Repository::GetDiplomaticStateActionDefinitions() const {
-    /* XP2 assembly
-    0x22125b0: lea    rax,[rdi+0xa50]
-    0x22125b7: ret
-    */
-    xp2::unimplemented(0x22125b0);
-}
-
-// XP2 pending 0x22125c0
-const GameCore::Definition::DiplomaticStateTransitionCollection & Repository::GetDiplomaticStateTransitionDefinitions() const {
-    /* XP2 assembly
-    0x22125c0: lea    rax,[rdi+0xa68]
-    0x22125c7: ret
-    */
-    xp2::unimplemented(0x22125c0);
-}
-
-// XP2 pending 0x22125d0
-const GameCore::Definition::DiplomaticTriggerCollection & Repository::GetDiplomaticTriggerDefinitions() const {
-    /* XP2 assembly
-    0x22125d0: lea    rax,[rdi+0xa80]
-    0x22125d7: ret
-    */
-    xp2::unimplemented(0x22125d0);
-}
-
-// XP2 pending 0x22125e0
-const GameCore::Definition::DiplomaticTriggeredTransitionCollection & Repository::GetDiplomaticTriggeredTransitionDefinitions() const {
-    /* XP2 assembly
-    0x22125e0: lea    rax,[rdi+0xab0]
-    0x22125e7: ret
-    */
-    xp2::unimplemented(0x22125e0);
-}
-
-// XP2 pending 0x22125f0
-const GameCore::Definition::DiplomaticTriggers_RequiredStateCollection & Repository::GetDiplomaticTriggers_RequiredStateDefinitions() const {
-    /* XP2 assembly
-    0x22125f0: lea    rax,[rdi+0xac8]
-    0x22125f7: ret
-    */
-    xp2::unimplemented(0x22125f0);
-}
-
-// XP2 pending 0x2212600
-const GameCore::Definition::DiplomaticVisibilitySourceCollection & Repository::GetDiplomaticVisibilitySourceDefinitions() const {
-    /* XP2 assembly
-    0x2212600: lea    rax,[rdi+0xae0]
-    0x2212607: ret
-    */
-    xp2::unimplemented(0x2212600);
-}
-
-// XP2 pending 0x2212610
-const GameCore::Definition::DiplomaticVisibilitySource_XP1Collection & Repository::GetDiplomaticVisibilitySource_XP1Definitions() const {
-    /* XP2 assembly
-    0x2212610: lea    rax,[rdi+0xb10]
-    0x2212617: ret
-    */
-    xp2::unimplemented(0x2212610);
-}
-
-// XP2 pending 0x2212620
-const GameCore::Definition::DiscussionCollection & Repository::GetDiscussionDefinitions() const {
-    /* XP2 assembly
-    0x2212620: lea    rax,[rdi+0xb40]
-    0x2212627: ret
-    */
-    xp2::unimplemented(0x2212620);
-}
-
-// XP2 pending 0x2212630
-const GameCore::Definition::DistrictCollection & Repository::GetDistrictDefinitions() const {
-    /* XP2 assembly
-    0x2212630: lea    rax,[rdi+0xb70]
-    0x2212637: ret
-    */
-    xp2::unimplemented(0x2212630);
-}
-
-// XP2 pending 0x2212640
-const GameCore::Definition::District_AdjacencyCollection & Repository::GetDistrict_AdjacencyDefinitions() const {
-    /* XP2 assembly
-    0x2212640: lea    rax,[rdi+0xba0]
-    0x2212647: ret
-    */
-    xp2::unimplemented(0x2212640);
-}
-
-// XP2 pending 0x2212650
-const GameCore::Definition::District_BuildChargeProductionCollection & Repository::GetDistrict_BuildChargeProductionDefinitions() const {
-    /* XP2 assembly
-    0x2212650: lea    rax,[rdi+0xbb8]
-    0x2212657: ret
-    */
-    xp2::unimplemented(0x2212650);
-}
-
-// XP2 pending 0x2212660
-const GameCore::Definition::District_CitizenGreatPersonPointCollection & Repository::GetDistrict_CitizenGreatPersonPointDefinitions() const {
-    /* XP2 assembly
-    0x2212660: lea    rax,[rdi+0xbd0]
-    0x2212667: ret
-    */
-    xp2::unimplemented(0x2212660);
-}
-
-// XP2 pending 0x2212670
-const GameCore::Definition::District_CitizenYieldChangeCollection & Repository::GetDistrict_CitizenYieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212670: lea    rax,[rdi+0xbe8]
-    0x2212677: ret
-    */
-    xp2::unimplemented(0x2212670);
-}
-
-// XP2 pending 0x2212680
-const GameCore::Definition::District_GreatPersonPointCollection & Repository::GetDistrict_GreatPersonPointDefinitions() const {
-    /* XP2 assembly
-    0x2212680: lea    rax,[rdi+0xc00]
-    0x2212687: ret
-    */
-    xp2::unimplemented(0x2212680);
-}
-
-// XP2 pending 0x2212690
-const GameCore::Definition::District_TradeRouteYieldCollection & Repository::GetDistrict_TradeRouteYieldDefinitions() const {
-    /* XP2 assembly
-    0x2212690: lea    rax,[rdi+0xc18]
-    0x2212697: ret
-    */
-    xp2::unimplemented(0x2212690);
-}
-
-// XP2 pending 0x22126a0
-const GameCore::Definition::District_XP2Collection & Repository::GetDistrict_XP2Definitions() const {
-    /* XP2 assembly
-    0x22126a0: lea    rax,[rdi+0xc30]
-    0x22126a7: ret
-    */
-    xp2::unimplemented(0x22126a0);
-}
-
-// XP2 pending 0x22126b0
-const GameCore::Definition::DistrictReplaceCollection & Repository::GetDistrictReplaceDefinitions() const {
-    /* XP2 assembly
-    0x22126b0: lea    rax,[rdi+0xc60]
-    0x22126b7: ret
-    */
-    xp2::unimplemented(0x22126b0);
-}
-
-// XP2 pending 0x22126c0
-const GameCore::Definition::EmergencyAllianceCollection & Repository::GetEmergencyAllianceDefinitions() const {
-    /* XP2 assembly
-    0x22126c0: lea    rax,[rdi+0xc90]
-    0x22126c7: ret
-    */
-    xp2::unimplemented(0x22126c0);
-}
-
-// XP2 pending 0x22126d0
-const GameCore::Definition::EmergencyAlliance_XP2Collection & Repository::GetEmergencyAlliance_XP2Definitions() const {
-    /* XP2 assembly
-    0x22126d0: lea    rax,[rdi+0xcc0]
-    0x22126d7: ret
-    */
-    xp2::unimplemented(0x22126d0);
-}
-
-// XP2 pending 0x22126e0
-const GameCore::Definition::EmergencyBuffCollection & Repository::GetEmergencyBuffDefinitions() const {
-    /* XP2 assembly
-    0x22126e0: lea    rax,[rdi+0xcf0]
-    0x22126e7: ret
-    */
-    xp2::unimplemented(0x22126e0);
-}
-
-// XP2 pending 0x22126f0
-const GameCore::Definition::EmergencyGoalTextCollection & Repository::GetEmergencyGoalTextDefinitions() const {
-    /* XP2 assembly
-    0x22126f0: lea    rax,[rdi+0xd08]
-    0x22126f7: ret
-    */
-    xp2::unimplemented(0x22126f0);
-}
-
-// XP2 pending 0x2212700
-const GameCore::Definition::EmergencyRewardCollection & Repository::GetEmergencyRewardDefinitions() const {
-    /* XP2 assembly
-    0x2212700: lea    rax,[rdi+0xd38]
-    0x2212707: ret
-    */
-    xp2::unimplemented(0x2212700);
-}
-
-// XP2 pending 0x2212710
-const GameCore::Definition::EmergencyScoreSourceCollection & Repository::GetEmergencyScoreSourceDefinitions() const {
-    /* XP2 assembly
-    0x2212710: lea    rax,[rdi+0xd50]
-    0x2212717: ret
-    */
-    xp2::unimplemented(0x2212710);
-}
-
-// XP2 pending 0x2212720
-const GameCore::Definition::EmergencyTextCollection & Repository::GetEmergencyTextDefinitions() const {
-    /* XP2 assembly
-    0x2212720: lea    rax,[rdi+0xd80]
-    0x2212727: ret
-    */
-    xp2::unimplemented(0x2212720);
-}
-
-// XP2 pending 0x2212730
-const GameCore::Definition::EraCollection & Repository::GetEraDefinitions() const {
-    /* XP2 assembly
-    0x2212730: lea    rax,[rdi+0xdb0]
-    0x2212737: ret
-    */
-    xp2::unimplemented(0x2212730);
-}
-
-// XP2 pending 0x2212740
-const GameCore::Definition::Era_XP1Collection & Repository::GetEra_XP1Definitions() const {
-    /* XP2 assembly
-    0x2212740: lea    rax,[rdi+0xde0]
-    0x2212747: ret
-    */
-    xp2::unimplemented(0x2212740);
-}
-
-// XP2 pending 0x2212750
-const GameCore::Definition::Era_XP2Collection & Repository::GetEra_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212750: lea    rax,[rdi+0xe10]
-    0x2212757: ret
-    */
-    xp2::unimplemented(0x2212750);
-}
-
-// XP2 pending 0x2212760
-const GameCore::Definition::ExcludedAdjacencyCollection & Repository::GetExcludedAdjacencyDefinitions() const {
-    /* XP2 assembly
-    0x2212760: lea    rax,[rdi+0xe40]
-    0x2212767: ret
-    */
-    xp2::unimplemented(0x2212760);
-}
-
-// XP2 pending 0x2212770
-const GameCore::Definition::ExcludedDistrictCollection & Repository::GetExcludedDistrictDefinitions() const {
-    /* XP2 assembly
-    0x2212770: lea    rax,[rdi+0xe58]
-    0x2212777: ret
-    */
-    xp2::unimplemented(0x2212770);
-}
-
-// XP2 pending 0x2212780
-const GameCore::Definition::ExcludedGreatPersonClassCollection & Repository::GetExcludedGreatPersonClassDefinitions() const {
-    /* XP2 assembly
-    0x2212780: lea    rax,[rdi+0xe70]
-    0x2212787: ret
-    */
-    xp2::unimplemented(0x2212780);
-}
-
-// XP2 pending 0x2212790
-const GameCore::Definition::ExclusiveAgendaCollection & Repository::GetExclusiveAgendaDefinitions() const {
-    /* XP2 assembly
-    0x2212790: lea    rax,[rdi+0xe88]
-    0x2212797: ret
-    */
-    xp2::unimplemented(0x2212790);
-}
-
-// XP2 pending 0x22127a0
-const GameCore::Definition::FavoredReligionCollection & Repository::GetFavoredReligionDefinitions() const {
-    /* XP2 assembly
-    0x22127a0: lea    rax,[rdi+0xea0]
-    0x22127a7: ret
-    */
-    xp2::unimplemented(0x22127a0);
-}
-
-// XP2 pending 0x22127b0
-const GameCore::Definition::FeatureCollection & Repository::GetFeatureDefinitions() const {
-    /* XP2 assembly
-    0x22127b0: lea    rax,[rdi+0xeb8]
-    0x22127b7: ret
-    */
-    xp2::unimplemented(0x22127b0);
-}
-
-// XP2 pending 0x22127c0
-const GameCore::Definition::Feature_AdjacentYieldCollection & Repository::GetFeature_AdjacentYieldDefinitions() const {
-    /* XP2 assembly
-    0x22127c0: lea    rax,[rdi+0xee8]
-    0x22127c7: ret
-    */
-    xp2::unimplemented(0x22127c0);
-}
-
-// XP2 pending 0x22127d0
-const GameCore::Definition::Feature_FloodplainCollection & Repository::GetFeature_FloodplainDefinitions() const {
-    /* XP2 assembly
-    0x22127d0: lea    rax,[rdi+0xf00]
-    0x22127d7: ret
-    */
-    xp2::unimplemented(0x22127d0);
-}
-
-// XP2 pending 0x22127e0
-const GameCore::Definition::Feature_RemoveCollection & Repository::GetFeature_RemoveDefinitions() const {
-    /* XP2 assembly
-    0x22127e0: lea    rax,[rdi+0xf30]
-    0x22127e7: ret
-    */
-    xp2::unimplemented(0x22127e0);
-}
-
-// XP2 pending 0x22127f0
-const GameCore::Definition::Feature_UnitMovementCollection & Repository::GetFeature_UnitMovementDefinitions() const {
-    /* XP2 assembly
-    0x22127f0: lea    rax,[rdi+0xf48]
-    0x22127f7: ret
-    */
-    xp2::unimplemented(0x22127f0);
-}
-
-// XP2 pending 0x2212800
-const GameCore::Definition::Feature_XP2Collection & Repository::GetFeature_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212800: lea    rax,[rdi+0xf78]
-    0x2212807: ret
-    */
-    xp2::unimplemented(0x2212800);
-}
-
-// XP2 pending 0x2212810
-const GameCore::Definition::Feature_YieldChangeCollection & Repository::GetFeature_YieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212810: lea    rax,[rdi+0xfa8]
-    0x2212817: ret
-    */
-    xp2::unimplemented(0x2212810);
-}
-
-// XP2 pending 0x2212820
-const GameCore::Definition::FlavorCollection & Repository::GetFlavorDefinitions() const {
-    /* XP2 assembly
-    0x2212820: lea    rax,[rdi+0xfc0]
-    0x2212827: ret
-    */
-    xp2::unimplemented(0x2212820);
-}
-
-// XP2 pending 0x2212830
-const GameCore::Definition::GameSpeedCollection & Repository::GetGameSpeedDefinitions() const {
-    /* XP2 assembly
-    0x2212830: lea    rax,[rdi+0xff0]
-    0x2212837: ret
-    */
-    xp2::unimplemented(0x2212830);
-}
-
-// XP2 pending 0x2212840
-const GameCore::Definition::GameSpeed_DurationCollection & Repository::GetGameSpeed_DurationDefinitions() const {
-    /* XP2 assembly
-    0x2212840: lea    rax,[rdi+0x1020]
-    0x2212847: ret
-    */
-    xp2::unimplemented(0x2212840);
-}
-
-// XP2 pending 0x2212850
-const GameCore::Definition::GameSpeed_ScalingCollection & Repository::GetGameSpeed_ScalingDefinitions() const {
-    /* XP2 assembly
-    0x2212850: lea    rax,[rdi+0x1038]
-    0x2212857: ret
-    */
-    xp2::unimplemented(0x2212850);
-}
-
-// XP2 pending 0x2212860
-const GameCore::Definition::GameSpeed_TurnCollection & Repository::GetGameSpeed_TurnDefinitions() const {
-    /* XP2 assembly
-    0x2212860: lea    rax,[rdi+0x1068]
-    0x2212867: ret
-    */
-    xp2::unimplemented(0x2212860);
-}
-
-// XP2 pending 0x2212870
-const GameCore::Definition::GoodyHutCollection & Repository::GetGoodyHutDefinitions() const {
-    /* XP2 assembly
-    0x2212870: lea    rax,[rdi+0x1080]
-    0x2212877: ret
-    */
-    xp2::unimplemented(0x2212870);
-}
-
-// XP2 pending 0x2212880
-const GameCore::Definition::GoodyHutSubTypeCollection & Repository::GetGoodyHutSubTypeDefinitions() const {
-    /* XP2 assembly
-    0x2212880: lea    rax,[rdi+0x10b0]
-    0x2212887: ret
-    */
-    xp2::unimplemented(0x2212880);
-}
-
-// XP2 pending 0x2212890
-const GameCore::Definition::GoodyHutSubType_XP2Collection & Repository::GetGoodyHutSubType_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212890: lea    rax,[rdi+0x10e0]
-    0x2212897: ret
-    */
-    xp2::unimplemented(0x2212890);
-}
-
-// XP2 pending 0x22128a0
-const GameCore::Definition::GossipCollection & Repository::GetGossipDefinitions() const {
-    /* XP2 assembly
-    0x22128a0: lea    rax,[rdi+0x1110]
-    0x22128a7: ret
-    */
-    xp2::unimplemented(0x22128a0);
-}
-
-// XP2 pending 0x22128b0
-const GameCore::Definition::GovernmentCollection & Repository::GetGovernmentDefinitions() const {
-    /* XP2 assembly
-    0x22128b0: lea    rax,[rdi+0x1140]
-    0x22128b7: ret
-    */
-    xp2::unimplemented(0x22128b0);
-}
-
-// XP2 pending 0x22128c0
-const GameCore::Definition::Government_SlotCountCollection & Repository::GetGovernment_SlotCountDefinitions() const {
-    /* XP2 assembly
-    0x22128c0: lea    rax,[rdi+0x1170]
-    0x22128c7: ret
-    */
-    xp2::unimplemented(0x22128c0);
-}
-
-// XP2 pending 0x22128d0
-const GameCore::Definition::Government_XP2Collection & Repository::GetGovernment_XP2Definitions() const {
-    /* XP2 assembly
-    0x22128d0: lea    rax,[rdi+0x1188]
-    0x22128d7: ret
-    */
-    xp2::unimplemented(0x22128d0);
-}
-
-// XP2 pending 0x22128e0
-const GameCore::Definition::GovernmentBonusNameCollection & Repository::GetGovernmentBonusNameDefinitions() const {
-    /* XP2 assembly
-    0x22128e0: lea    rax,[rdi+0x11b8]
-    0x22128e7: ret
-    */
-    xp2::unimplemented(0x22128e0);
-}
-
-// XP2 pending 0x22128f0
-const GameCore::Definition::GovernmentSlotCollection & Repository::GetGovernmentSlotDefinitions() const {
-    /* XP2 assembly
-    0x22128f0: lea    rax,[rdi+0x11e8]
-    0x22128f7: ret
-    */
-    xp2::unimplemented(0x22128f0);
-}
-
-// XP2 pending 0x2212900
-const GameCore::Definition::GovernmentTierCollection & Repository::GetGovernmentTierDefinitions() const {
-    /* XP2 assembly
-    0x2212900: lea    rax,[rdi+0x1218]
-    0x2212907: ret
-    */
-    xp2::unimplemented(0x2212900);
-}
-
-// XP2 pending 0x2212910
-const GameCore::Definition::GovernorCollection & Repository::GetGovernorDefinitions() const {
-    /* XP2 assembly
-    0x2212910: lea    rax,[rdi+0x1248]
-    0x2212917: ret
-    */
-    xp2::unimplemented(0x2212910);
-}
-
-// XP2 pending 0x2212920
-const GameCore::Definition::Governor_XP2Collection & Repository::GetGovernor_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212920: lea    rax,[rdi+0x1278]
-    0x2212927: ret
-    */
-    xp2::unimplemented(0x2212920);
-}
-
-// XP2 pending 0x2212930
-const GameCore::Definition::GovernorCannotAssignCollection & Repository::GetGovernorCannotAssignDefinitions() const {
-    /* XP2 assembly
-    0x2212930: lea    rax,[rdi+0x12a8]
-    0x2212937: ret
-    */
-    xp2::unimplemented(0x2212930);
-}
-
-// XP2 pending 0x2212940
-const GameCore::Definition::GovernorModifiersCollection & Repository::GetGovernorModifiersDefinitions() const {
-    /* XP2 assembly
-    0x2212940: lea    rax,[rdi+0x12d8]
-    0x2212947: ret
-    */
-    xp2::unimplemented(0x2212940);
-}
-
-// XP2 pending 0x2212950
-const GameCore::Definition::GovernorPromotionCollection & Repository::GetGovernorPromotionDefinitions() const {
-    /* XP2 assembly
-    0x2212950: lea    rax,[rdi+0x12f0]
-    0x2212957: ret
-    */
-    xp2::unimplemented(0x2212950);
-}
-
-// XP2 pending 0x2212960
-const GameCore::Definition::GovernorPromotionConditionCollection & Repository::GetGovernorPromotionConditionDefinitions() const {
-    /* XP2 assembly
-    0x2212960: lea    rax,[rdi+0x1320]
-    0x2212967: ret
-    */
-    xp2::unimplemented(0x2212960);
-}
-
-// XP2 pending 0x2212970
-const GameCore::Definition::GovernorPromotionModifierCollection & Repository::GetGovernorPromotionModifierDefinitions() const {
-    /* XP2 assembly
-    0x2212970: lea    rax,[rdi+0x1350]
-    0x2212977: ret
-    */
-    xp2::unimplemented(0x2212970);
-}
-
-// XP2 pending 0x2212980
-const GameCore::Definition::GovernorPromotionPrereqCollection & Repository::GetGovernorPromotionPrereqDefinitions() const {
-    /* XP2 assembly
-    0x2212980: lea    rax,[rdi+0x1368]
-    0x2212987: ret
-    */
-    xp2::unimplemented(0x2212980);
-}
-
-// XP2 pending 0x2212990
-const GameCore::Definition::GovernorPromotionSetCollection & Repository::GetGovernorPromotionSetDefinitions() const {
-    /* XP2 assembly
-    0x2212990: lea    rax,[rdi+0x1380]
-    0x2212997: ret
-    */
-    xp2::unimplemented(0x2212990);
-}
-
-// XP2 pending 0x22129a0
-const GameCore::Definition::GovernorReplaceCollection & Repository::GetGovernorReplaceDefinitions() const {
-    /* XP2 assembly
-    0x22129a0: lea    rax,[rdi+0x1398]
-    0x22129a7: ret
-    */
-    xp2::unimplemented(0x22129a0);
-}
-
-// XP2 pending 0x22129b0
-const GameCore::Definition::GreatPersonClassCollection & Repository::GetGreatPersonClassDefinitions() const {
-    /* XP2 assembly
-    0x22129b0: lea    rax,[rdi+0x13b0]
-    0x22129b7: ret
-    */
-    xp2::unimplemented(0x22129b0);
-}
-
-// XP2 pending 0x22129c0
-const GameCore::Definition::GreatPersonIndividualCollection & Repository::GetGreatPersonIndividualDefinitions() const {
-    /* XP2 assembly
-    0x22129c0: lea    rax,[rdi+0x13e0]
-    0x22129c7: ret
-    */
-    xp2::unimplemented(0x22129c0);
-}
-
-// XP2 pending 0x22129d0
-const GameCore::Definition::GreatWorkCollection & Repository::GetGreatWorkDefinitions() const {
-    /* XP2 assembly
-    0x22129d0: lea    rax,[rdi+0x1410]
-    0x22129d7: ret
-    */
-    xp2::unimplemented(0x22129d0);
-}
-
-// XP2 pending 0x22129e0
-const GameCore::Definition::GreatWork_ImprovementTypeCollection & Repository::GetGreatWork_ImprovementTypeDefinitions() const {
-    /* XP2 assembly
-    0x22129e0: lea    rax,[rdi+0x1440]
-    0x22129e7: ret
-    */
-    xp2::unimplemented(0x22129e0);
-}
-
-// XP2 pending 0x22129f0
-const GameCore::Definition::GreatWork_MODECollection & Repository::GetGreatWork_MODEDefinitions() const {
-    /* XP2 assembly
-    0x22129f0: lea    rax,[rdi+0x1470]
-    0x22129f7: ret
-    */
-    xp2::unimplemented(0x22129f0);
-}
-
-// XP2 pending 0x2212a00
-const GameCore::Definition::GreatWork_ValidSubTypeCollection & Repository::GetGreatWork_ValidSubTypeDefinitions() const {
-    /* XP2 assembly
-    0x2212a00: lea    rax,[rdi+0x14a0]
-    0x2212a07: ret
-    */
-    xp2::unimplemented(0x2212a00);
-}
-
-// XP2 pending 0x2212a10
-const GameCore::Definition::GreatWork_YieldChangeCollection & Repository::GetGreatWork_YieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212a10: lea    rax,[rdi+0x14b8]
-    0x2212a17: ret
-    */
-    xp2::unimplemented(0x2212a10);
-}
-
-// XP2 pending 0x2212a20
-const GameCore::Definition::GreatWorkModifierCollection & Repository::GetGreatWorkModifierDefinitions() const {
-    /* XP2 assembly
-    0x2212a20: lea    rax,[rdi+0x14d0]
-    0x2212a27: ret
-    */
-    xp2::unimplemented(0x2212a20);
-}
-
-// XP2 pending 0x2212a30
-const GameCore::Definition::GreatWorkObjectTypeCollection & Repository::GetGreatWorkObjectTypeDefinitions() const {
-    /* XP2 assembly
-    0x2212a30: lea    rax,[rdi+0x14e8]
-    0x2212a37: ret
-    */
-    xp2::unimplemented(0x2212a30);
-}
-
-// XP2 pending 0x2212a40
-const GameCore::Definition::GreatWorkSlotTypeCollection & Repository::GetGreatWorkSlotTypeDefinitions() const {
-    /* XP2 assembly
-    0x2212a40: lea    rax,[rdi+0x1518]
-    0x2212a47: ret
-    */
-    xp2::unimplemented(0x2212a40);
-}
-
-// XP2 pending 0x2212a50
-const GameCore::Definition::HappinessCollection & Repository::GetHappinessDefinitions() const {
-    /* XP2 assembly
-    0x2212a50: lea    rax,[rdi+0x1548]
-    0x2212a57: ret
-    */
-    xp2::unimplemented(0x2212a50);
-}
-
-// XP2 pending 0x2212a60
-const GameCore::Definition::Happiness_XP1Collection & Repository::GetHappiness_XP1Definitions() const {
-    /* XP2 assembly
-    0x2212a60: lea    rax,[rdi+0x1578]
-    0x2212a67: ret
-    */
-    xp2::unimplemented(0x2212a60);
-}
-
-// XP2 pending 0x2212a70
-const GameCore::Definition::HeroClassCollection & Repository::GetHeroClassDefinitions() const {
-    /* XP2 assembly
-    0x2212a70: lea    rax,[rdi+0x15a8]
-    0x2212a77: ret
-    */
-    xp2::unimplemented(0x2212a70);
-}
-
-// XP2 pending 0x2212a80
-const GameCore::Definition::HeroClassProgressionCollection & Repository::GetHeroClassProgressionDefinitions() const {
-    /* XP2 assembly
-    0x2212a80: lea    rax,[rdi+0x15d8]
-    0x2212a87: ret
-    */
-    xp2::unimplemented(0x2212a80);
-}
-
-// XP2 pending 0x2212a90
-const GameCore::Definition::HeroClassUnitCommandCollection & Repository::GetHeroClassUnitCommandDefinitions() const {
-    /* XP2 assembly
-    0x2212a90: lea    rax,[rdi+0x15f0]
-    0x2212a97: ret
-    */
-    xp2::unimplemented(0x2212a90);
-}
-
-// XP2 pending 0x2212aa0
-const GameCore::Definition::ImprovementCollection & Repository::GetImprovementDefinitions() const {
-    /* XP2 assembly
-    0x2212aa0: lea    rax,[rdi+0x1608]
-    0x2212aa7: ret
-    */
-    xp2::unimplemented(0x2212aa0);
-}
-
-// XP2 pending 0x2212ab0
-const GameCore::Definition::Improvement_AdjacencyCollection & Repository::GetImprovement_AdjacencyDefinitions() const {
-    /* XP2 assembly
-    0x2212ab0: lea    rax,[rdi+0x1638]
-    0x2212ab7: ret
-    */
-    xp2::unimplemented(0x2212ab0);
-}
-
-// XP2 pending 0x2212ac0
-const GameCore::Definition::Improvement_BonusYieldChangeCollection & Repository::GetImprovement_BonusYieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212ac0: lea    rax,[rdi+0x1650]
-    0x2212ac7: ret
-    */
-    xp2::unimplemented(0x2212ac0);
-}
-
-// XP2 pending 0x2212ad0
-const GameCore::Definition::Improvement_InvalidAdjacentFeatureCollection & Repository::GetImprovement_InvalidAdjacentFeatureDefinitions() const {
-    /* XP2 assembly
-    0x2212ad0: lea    rax,[rdi+0x1668]
-    0x2212ad7: ret
-    */
-    xp2::unimplemented(0x2212ad0);
-}
-
-// XP2 pending 0x2212ae0
-const GameCore::Definition::Improvement_MODECollection & Repository::GetImprovement_MODEDefinitions() const {
-    /* XP2 assembly
-    0x2212ae0: lea    rax,[rdi+0x1680]
-    0x2212ae7: ret
-    */
-    xp2::unimplemented(0x2212ae0);
-}
-
-// XP2 pending 0x2212af0
-const GameCore::Definition::Improvement_TourismCollection & Repository::GetImprovement_TourismDefinitions() const {
-    /* XP2 assembly
-    0x2212af0: lea    rax,[rdi+0x16b0]
-    0x2212af7: ret
-    */
-    xp2::unimplemented(0x2212af0);
-}
-
-// XP2 pending 0x2212b00
-const GameCore::Definition::Improvement_ValidAdjacentResourceCollection & Repository::GetImprovement_ValidAdjacentResourceDefinitions() const {
-    /* XP2 assembly
-    0x2212b00: lea    rax,[rdi+0x16e0]
-    0x2212b07: ret
-    */
-    xp2::unimplemented(0x2212b00);
-}
-
-// XP2 pending 0x2212b10
-const GameCore::Definition::Improvement_ValidAdjacentTerrainCollection & Repository::GetImprovement_ValidAdjacentTerrainDefinitions() const {
-    /* XP2 assembly
-    0x2212b10: lea    rax,[rdi+0x16f8]
-    0x2212b17: ret
-    */
-    xp2::unimplemented(0x2212b10);
-}
-
-// XP2 pending 0x2212b20
-const GameCore::Definition::Improvement_ValidBuildUnitCollection & Repository::GetImprovement_ValidBuildUnitDefinitions() const {
-    /* XP2 assembly
-    0x2212b20: lea    rax,[rdi+0x1710]
-    0x2212b27: ret
-    */
-    xp2::unimplemented(0x2212b20);
-}
-
-// XP2 pending 0x2212b30
-const GameCore::Definition::Improvement_ValidFeatureCollection & Repository::GetImprovement_ValidFeatureDefinitions() const {
-    /* XP2 assembly
-    0x2212b30: lea    rax,[rdi+0x1728]
-    0x2212b37: ret
-    */
-    xp2::unimplemented(0x2212b30);
-}
-
-// XP2 pending 0x2212b40
-const GameCore::Definition::Improvement_ValidResourceCollection & Repository::GetImprovement_ValidResourceDefinitions() const {
-    /* XP2 assembly
-    0x2212b40: lea    rax,[rdi+0x1740]
-    0x2212b47: ret
-    */
-    xp2::unimplemented(0x2212b40);
-}
-
-// XP2 pending 0x2212b50
-const GameCore::Definition::Improvement_ValidTerrainCollection & Repository::GetImprovement_ValidTerrainDefinitions() const {
-    /* XP2 assembly
-    0x2212b50: lea    rax,[rdi+0x1758]
-    0x2212b57: ret
-    */
-    xp2::unimplemented(0x2212b50);
-}
-
-// XP2 pending 0x2212b60
-const GameCore::Definition::Improvement_XP2Collection & Repository::GetImprovement_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212b60: lea    rax,[rdi+0x1770]
-    0x2212b67: ret
-    */
-    xp2::unimplemented(0x2212b60);
-}
-
-// XP2 pending 0x2212b70
-const GameCore::Definition::Improvement_YieldChangeCollection & Repository::GetImprovement_YieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2212b70: lea    rax,[rdi+0x17a0]
-    0x2212b77: ret
-    */
-    xp2::unimplemented(0x2212b70);
-}
-
-// XP2 pending 0x2212b80
-const GameCore::Definition::Improvement_YieldsOutsideTerritoryCollection & Repository::GetImprovement_YieldsOutsideTerritoryDefinitions() const {
-    /* XP2 assembly
-    0x2212b80: lea    rax,[rdi+0x17b8]
-    0x2212b87: ret
-    */
-    xp2::unimplemented(0x2212b80);
-}
-
-// XP2 pending 0x2212b90
-const GameCore::Definition::KindCollection & Repository::GetKindDefinitions() const {
-    /* XP2 assembly
-    0x2212b90: lea    rax,[rdi+0x17e8]
-    0x2212b97: ret
-    */
-    xp2::unimplemented(0x2212b90);
-}
-
-// XP2 pending 0x2212ba0
-const GameCore::Definition::LeaderCollection & Repository::GetLeaderDefinitions() const {
-    /* XP2 assembly
-    0x2212ba0: lea    rax,[rdi+0x1800]
-    0x2212ba7: ret
-    */
-    xp2::unimplemented(0x2212ba0);
-}
-
-// XP2 pending 0x2212bb0
-const GameCore::Definition::Leader_XP2Collection & Repository::GetLeader_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212bb0: lea    rax,[rdi+0x1830]
-    0x2212bb7: ret
-    */
-    xp2::unimplemented(0x2212bb0);
-}
-
-// XP2 pending 0x2212bc0
-const GameCore::Definition::LeaderTraitCollection & Repository::GetLeaderTraitDefinitions() const {
-    /* XP2 assembly
-    0x2212bc0: lea    rax,[rdi+0x1860]
-    0x2212bc7: ret
-    */
-    xp2::unimplemented(0x2212bc0);
-}
-
-// XP2 pending 0x2212bd0
-const GameCore::Definition::LoyaltyLevelCollection & Repository::GetLoyaltyLevelDefinitions() const {
-    /* XP2 assembly
-    0x2212bd0: lea    rax,[rdi+0x1878]
-    0x2212bd7: ret
-    */
-    xp2::unimplemented(0x2212bd0);
-}
-
-// XP2 pending 0x2212be0
-const GameCore::Definition::MajorStartingUnitCollection & Repository::GetMajorStartingUnitDefinitions() const {
-    /* XP2 assembly
-    0x2212be0: lea    rax,[rdi+0x18a8]
-    0x2212be7: ret
-    */
-    xp2::unimplemented(0x2212be0);
-}
-
-// XP2 pending 0x2212bf0
-const GameCore::Definition::MapCollection & Repository::GetMapDefinitions() const {
-    /* XP2 assembly
-    0x2212bf0: lea    rax,[rdi+0x18c0]
-    0x2212bf7: ret
-    */
-    xp2::unimplemented(0x2212bf0);
-}
-
-// XP2 pending 0x2212c00
-const GameCore::Definition::Map_GreatPersonClassCollection & Repository::GetMap_GreatPersonClassDefinitions() const {
-    /* XP2 assembly
-    0x2212c00: lea    rax,[rdi+0x18f0]
-    0x2212c07: ret
-    */
-    xp2::unimplemented(0x2212c00);
-}
-
-// XP2 pending 0x2212c10
-const GameCore::Definition::Map_XP2Collection & Repository::GetMap_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212c10: lea    rax,[rdi+0x1908]
-    0x2212c17: ret
-    */
-    xp2::unimplemented(0x2212c10);
-}
-
-// XP2 pending 0x2212c20
-const GameCore::Definition::MapTemperatureCollection & Repository::GetMapTemperatureDefinitions() const {
-    /* XP2 assembly
-    0x2212c20: lea    rax,[rdi+0x1938]
-    0x2212c27: ret
-    */
-    xp2::unimplemented(0x2212c20);
-}
-
-// XP2 pending 0x2212c30
-const GameCore::Definition::MinorCivBonusCollection & Repository::GetMinorCivBonusDefinitions() const {
-    /* XP2 assembly
-    0x2212c30: lea    rax,[rdi+0x1968]
-    0x2212c37: ret
-    */
-    xp2::unimplemented(0x2212c30);
-}
-
-// XP2 pending 0x2212c40
-const GameCore::Definition::MomentCollection & Repository::GetMomentDefinitions() const {
-    /* XP2 assembly
-    0x2212c40: lea    rax,[rdi+0x1998]
-    0x2212c47: ret
-    */
-    xp2::unimplemented(0x2212c40);
-}
-
-// XP2 pending 0x2212c50
-const GameCore::Definition::MomentDataTypeCollection & Repository::GetMomentDataTypeDefinitions() const {
-    /* XP2 assembly
-    0x2212c50: lea    rax,[rdi+0x19c8]
-    0x2212c57: ret
-    */
-    xp2::unimplemented(0x2212c50);
-}
-
-// XP2 pending 0x2212c60
-const GameCore::Definition::MomentIllustrationCollection & Repository::GetMomentIllustrationDefinitions() const {
-    /* XP2 assembly
-    0x2212c60: lea    rax,[rdi+0x19f8]
-    0x2212c67: ret
-    */
-    xp2::unimplemented(0x2212c60);
-}
-
-// XP2 pending 0x2212c70
-const GameCore::Definition::MomentIllustrationTypeCollection & Repository::GetMomentIllustrationTypeDefinitions() const {
-    /* XP2 assembly
-    0x2212c70: lea    rax,[rdi+0x1a10]
-    0x2212c77: ret
-    */
-    xp2::unimplemented(0x2212c70);
-}
-
-// XP2 pending 0x2212c80
-const GameCore::Definition::MonthCollection & Repository::GetMonthDefinitions() const {
-    /* XP2 assembly
-    0x2212c80: lea    rax,[rdi+0x1a40]
-    0x2212c87: ret
-    */
-    xp2::unimplemented(0x2212c80);
-}
-
-// XP2 pending 0x2212c90
-const GameCore::Definition::MutuallyExclusiveBuildingCollection & Repository::GetMutuallyExclusiveBuildingDefinitions() const {
-    /* XP2 assembly
-    0x2212c90: lea    rax,[rdi+0x1a70]
-    0x2212c97: ret
-    */
-    xp2::unimplemented(0x2212c90);
-}
-
-// XP2 pending 0x2212ca0
-const GameCore::Definition::MutuallyExclusiveDistrictCollection & Repository::GetMutuallyExclusiveDistrictDefinitions() const {
-    /* XP2 assembly
-    0x2212ca0: lea    rax,[rdi+0x1a88]
-    0x2212ca7: ret
-    */
-    xp2::unimplemented(0x2212ca0);
-}
-
-// XP2 pending 0x2212cb0
-const GameCore::Definition::NamedDesertCollection & Repository::GetNamedDesertDefinitions() const {
-    /* XP2 assembly
-    0x2212cb0: lea    rax,[rdi+0x1aa0]
-    0x2212cb7: ret
-    */
-    xp2::unimplemented(0x2212cb0);
-}
-
-// XP2 pending 0x2212cc0
-const GameCore::Definition::NamedDesertCivilizationCollection & Repository::GetNamedDesertCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212cc0: lea    rax,[rdi+0x1ad0]
-    0x2212cc7: ret
-    */
-    xp2::unimplemented(0x2212cc0);
-}
-
-// XP2 pending 0x2212cd0
-const GameCore::Definition::NamedLakeCollection & Repository::GetNamedLakeDefinitions() const {
-    /* XP2 assembly
-    0x2212cd0: lea    rax,[rdi+0x1ae8]
-    0x2212cd7: ret
-    */
-    xp2::unimplemented(0x2212cd0);
-}
-
-// XP2 pending 0x2212ce0
-const GameCore::Definition::NamedLakeCivilizationCollection & Repository::GetNamedLakeCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212ce0: lea    rax,[rdi+0x1b18]
-    0x2212ce7: ret
-    */
-    xp2::unimplemented(0x2212ce0);
-}
-
-// XP2 pending 0x2212cf0
-const GameCore::Definition::NamedMountainCollection & Repository::GetNamedMountainDefinitions() const {
-    /* XP2 assembly
-    0x2212cf0: lea    rax,[rdi+0x1b30]
-    0x2212cf7: ret
-    */
-    xp2::unimplemented(0x2212cf0);
-}
-
-// XP2 pending 0x2212d00
-const GameCore::Definition::NamedMountainCivilizationCollection & Repository::GetNamedMountainCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212d00: lea    rax,[rdi+0x1b60]
-    0x2212d07: ret
-    */
-    xp2::unimplemented(0x2212d00);
-}
-
-// XP2 pending 0x2212d10
-const GameCore::Definition::NamedOceanCollection & Repository::GetNamedOceanDefinitions() const {
-    /* XP2 assembly
-    0x2212d10: lea    rax,[rdi+0x1b78]
-    0x2212d17: ret
-    */
-    xp2::unimplemented(0x2212d10);
-}
-
-// XP2 pending 0x2212d20
-const GameCore::Definition::NamedOceanCivilizationCollection & Repository::GetNamedOceanCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212d20: lea    rax,[rdi+0x1ba8]
-    0x2212d27: ret
-    */
-    xp2::unimplemented(0x2212d20);
-}
-
-// XP2 pending 0x2212d30
-const GameCore::Definition::NamedRiverCollection & Repository::GetNamedRiverDefinitions() const {
-    /* XP2 assembly
-    0x2212d30: lea    rax,[rdi+0x1bc0]
-    0x2212d37: ret
-    */
-    xp2::unimplemented(0x2212d30);
-}
-
-// XP2 pending 0x2212d40
-const GameCore::Definition::NamedRiverCivilizationCollection & Repository::GetNamedRiverCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212d40: lea    rax,[rdi+0x1bf0]
-    0x2212d47: ret
-    */
-    xp2::unimplemented(0x2212d40);
-}
-
-// XP2 pending 0x2212d50
-const GameCore::Definition::NamedSeaCollection & Repository::GetNamedSeaDefinitions() const {
-    /* XP2 assembly
-    0x2212d50: lea    rax,[rdi+0x1c08]
-    0x2212d57: ret
-    */
-    xp2::unimplemented(0x2212d50);
-}
-
-// XP2 pending 0x2212d60
-const GameCore::Definition::NamedSeaCivilizationCollection & Repository::GetNamedSeaCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212d60: lea    rax,[rdi+0x1c38]
-    0x2212d67: ret
-    */
-    xp2::unimplemented(0x2212d60);
-}
-
-// XP2 pending 0x2212d70
-const GameCore::Definition::NamedVolcanoCollection & Repository::GetNamedVolcanoDefinitions() const {
-    /* XP2 assembly
-    0x2212d70: lea    rax,[rdi+0x1c50]
-    0x2212d77: ret
-    */
-    xp2::unimplemented(0x2212d70);
-}
-
-// XP2 pending 0x2212d80
-const GameCore::Definition::NamedVolcanoCivilizationCollection & Repository::GetNamedVolcanoCivilizationDefinitions() const {
-    /* XP2 assembly
-    0x2212d80: lea    rax,[rdi+0x1c80]
-    0x2212d87: ret
-    */
-    xp2::unimplemented(0x2212d80);
-}
-
-// XP2 pending 0x2212d90
-const GameCore::Definition::NodeDefinitionCollection & Repository::GetNodeDefinitionDefinitions() const {
-    /* XP2 assembly
-    0x2212d90: lea    rax,[rdi+0x1c98]
-    0x2212d97: ret
-    */
-    xp2::unimplemented(0x2212d90);
-}
-
-// XP2 pending 0x2212da0
-const GameCore::Definition::NotificationCollection & Repository::GetNotificationDefinitions() const {
-    /* XP2 assembly
-    0x2212da0: lea    rax,[rdi+0x1cc8]
-    0x2212da7: ret
-    */
-    xp2::unimplemented(0x2212da0);
-}
-
-// XP2 pending 0x2212db0
-const GameCore::Definition::ObsoletePolicyCollection & Repository::GetObsoletePolicyDefinitions() const {
-    /* XP2 assembly
-    0x2212db0: lea    rax,[rdi+0x1cf8]
-    0x2212db7: ret
-    */
-    xp2::unimplemented(0x2212db0);
-}
-
-// XP2 pending 0x2212dc0
-const GameCore::Definition::PlotEvalConditionCollection & Repository::GetPlotEvalConditionDefinitions() const {
-    /* XP2 assembly
-    0x2212dc0: lea    rax,[rdi+0x1d10]
-    0x2212dc7: ret
-    */
-    xp2::unimplemented(0x2212dc0);
-}
-
-// XP2 pending 0x2212dd0
-const GameCore::Definition::PolicyCollection & Repository::GetPolicyDefinitions() const {
-    /* XP2 assembly
-    0x2212dd0: lea    rax,[rdi+0x1d40]
-    0x2212dd7: ret
-    */
-    xp2::unimplemented(0x2212dd0);
-}
-
-// XP2 pending 0x2212de0
-const GameCore::Definition::Policy_GovernmentExclusive_XP2Collection & Repository::GetPolicy_GovernmentExclusive_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212de0: lea    rax,[rdi+0x1d70]
-    0x2212de7: ret
-    */
-    xp2::unimplemented(0x2212de0);
-}
-
-// XP2 pending 0x2212df0
-const GameCore::Definition::Policy_XP1Collection & Repository::GetPolicy_XP1Definitions() const {
-    /* XP2 assembly
-    0x2212df0: lea    rax,[rdi+0x1d88]
-    0x2212df7: ret
-    */
-    xp2::unimplemented(0x2212df0);
-}
-
-// XP2 pending 0x2212e00
-const GameCore::Definition::PolicyModifierCollection & Repository::GetPolicyModifierDefinitions() const {
-    /* XP2 assembly
-    0x2212e00: lea    rax,[rdi+0x1db8]
-    0x2212e07: ret
-    */
-    xp2::unimplemented(0x2212e00);
-}
-
-// XP2 pending 0x2212e10
-const GameCore::Definition::PrevailingWindCollection & Repository::GetPrevailingWindDefinitions() const {
-    /* XP2 assembly
-    0x2212e10: lea    rax,[rdi+0x1dd0]
-    0x2212e17: ret
-    */
-    xp2::unimplemented(0x2212e10);
-}
-
-// XP2 pending 0x2212e20
-const GameCore::Definition::ProjectCollection & Repository::GetProjectDefinitions() const {
-    /* XP2 assembly
-    0x2212e20: lea    rax,[rdi+0x1de8]
-    0x2212e27: ret
-    */
-    xp2::unimplemented(0x2212e20);
-}
-
-// XP2 pending 0x2212e30
-const GameCore::Definition::Project_BuildingCostCollection & Repository::GetProject_BuildingCostDefinitions() const {
-    /* XP2 assembly
-    0x2212e30: lea    rax,[rdi+0x1e18]
-    0x2212e37: ret
-    */
-    xp2::unimplemented(0x2212e30);
-}
-
-// XP2 pending 0x2212e40
-const GameCore::Definition::Project_GreatPersonPointCollection & Repository::GetProject_GreatPersonPointDefinitions() const {
-    /* XP2 assembly
-    0x2212e40: lea    rax,[rdi+0x1e30]
-    0x2212e47: ret
-    */
-    xp2::unimplemented(0x2212e40);
-}
-
-// XP2 pending 0x2212e50
-const GameCore::Definition::Project_MODECollection & Repository::GetProject_MODEDefinitions() const {
-    /* XP2 assembly
-    0x2212e50: lea    rax,[rdi+0x1e48]
-    0x2212e57: ret
-    */
-    xp2::unimplemented(0x2212e50);
-}
-
-// XP2 pending 0x2212e60
-const GameCore::Definition::Project_ResourceCostCollection & Repository::GetProject_ResourceCostDefinitions() const {
-    /* XP2 assembly
-    0x2212e60: lea    rax,[rdi+0x1e78]
-    0x2212e67: ret
-    */
-    xp2::unimplemented(0x2212e60);
-}
-
-// XP2 pending 0x2212e70
-const GameCore::Definition::Project_XP1Collection & Repository::GetProject_XP1Definitions() const {
-    /* XP2 assembly
-    0x2212e70: lea    rax,[rdi+0x1e90]
-    0x2212e77: ret
-    */
-    xp2::unimplemented(0x2212e70);
-}
-
-// XP2 pending 0x2212e80
-const GameCore::Definition::Project_XP2Collection & Repository::GetProject_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212e80: lea    rax,[rdi+0x1ec0]
-    0x2212e87: ret
-    */
-    xp2::unimplemented(0x2212e80);
-}
-
-// XP2 pending 0x2212e90
-const GameCore::Definition::Project_YieldConversionCollection & Repository::GetProject_YieldConversionDefinitions() const {
-    /* XP2 assembly
-    0x2212e90: lea    rax,[rdi+0x1ef0]
-    0x2212e97: ret
-    */
-    xp2::unimplemented(0x2212e90);
-}
-
-// XP2 pending 0x2212ea0
-const GameCore::Definition::ProjectPrereqCollection & Repository::GetProjectPrereqDefinitions() const {
-    /* XP2 assembly
-    0x2212ea0: lea    rax,[rdi+0x1f08]
-    0x2212ea7: ret
-    */
-    xp2::unimplemented(0x2212ea0);
-}
-
-// XP2 pending 0x2212eb0
-const GameCore::Definition::ProposalBlockerCollection & Repository::GetProposalBlockerDefinitions() const {
-    /* XP2 assembly
-    0x2212eb0: lea    rax,[rdi+0x1f20]
-    0x2212eb7: ret
-    */
-    xp2::unimplemented(0x2212eb0);
-}
-
-// XP2 pending 0x2212ec0
-const GameCore::Definition::ProposalTypeCollection & Repository::GetProposalTypeDefinitions() const {
-    /* XP2 assembly
-    0x2212ec0: lea    rax,[rdi+0x1f50]
-    0x2212ec7: ret
-    */
-    xp2::unimplemented(0x2212ec0);
-}
-
-// XP2 pending 0x2212ed0
-const GameCore::Definition::PseudoYieldCollection & Repository::GetPseudoYieldDefinitions() const {
-    /* XP2 assembly
-    0x2212ed0: lea    rax,[rdi+0x1f80]
-    0x2212ed7: ret
-    */
-    xp2::unimplemented(0x2212ed0);
-}
-
-// XP2 pending 0x2212ee0
-const GameCore::Definition::QuestCollection & Repository::GetQuestDefinitions() const {
-    /* XP2 assembly
-    0x2212ee0: lea    rax,[rdi+0x1fb0]
-    0x2212ee7: ret
-    */
-    xp2::unimplemented(0x2212ee0);
-}
-
-// XP2 pending 0x2212ef0
-const GameCore::Definition::RandomAgendaCollection & Repository::GetRandomAgendaDefinitions() const {
-    /* XP2 assembly
-    0x2212ef0: lea    rax,[rdi+0x1fe0]
-    0x2212ef7: ret
-    */
-    xp2::unimplemented(0x2212ef0);
-}
-
-// XP2 pending 0x2212f00
-const GameCore::Definition::RandomAgenda_XP2Collection & Repository::GetRandomAgenda_XP2Definitions() const {
-    /* XP2 assembly
-    0x2212f00: lea    rax,[rdi+0x2010]
-    0x2212f07: ret
-    */
-    xp2::unimplemented(0x2212f00);
-}
-
-// XP2 pending 0x2212f10
-const GameCore::Definition::RandomAgendaCivicTagCollection & Repository::GetRandomAgendaCivicTagDefinitions() const {
-    /* XP2 assembly
-    0x2212f10: lea    rax,[rdi+0x2040]
-    0x2212f17: ret
-    */
-    xp2::unimplemented(0x2212f10);
-}
-
-// XP2 pending 0x2212f20
-const GameCore::Definition::RandomAgendaEraTagCollection & Repository::GetRandomAgendaEraTagDefinitions() const {
-    /* XP2 assembly
-    0x2212f20: lea    rax,[rdi+0x2058]
-    0x2212f27: ret
-    */
-    xp2::unimplemented(0x2212f20);
-}
-
-// XP2 pending 0x2212f30
-const GameCore::Definition::RandomAgendaForCivicCollection & Repository::GetRandomAgendaForCivicDefinitions() const {
-    /* XP2 assembly
-    0x2212f30: lea    rax,[rdi+0x2070]
-    0x2212f37: ret
-    */
-    xp2::unimplemented(0x2212f30);
-}
-
-// XP2 pending 0x2212f40
-const GameCore::Definition::RandomAgendaInEraCollection & Repository::GetRandomAgendaInEraDefinitions() const {
-    /* XP2 assembly
-    0x2212f40: lea    rax,[rdi+0x20a0]
-    0x2212f47: ret
-    */
-    xp2::unimplemented(0x2212f40);
-}
-
-// XP2 pending 0x2212f50
-const GameCore::Definition::RandomEventCollection & Repository::GetRandomEventDefinitions() const {
-    /* XP2 assembly
-    0x2212f50: lea    rax,[rdi+0x20d0]
-    0x2212f57: ret
-    */
-    xp2::unimplemented(0x2212f50);
-}
-
-// XP2 pending 0x2212f60
-const GameCore::Definition::RandomEvent_DamageCollection & Repository::GetRandomEvent_DamageDefinitions() const {
-    /* XP2 assembly
-    0x2212f60: lea    rax,[rdi+0x2100]
-    0x2212f67: ret
-    */
-    xp2::unimplemented(0x2212f60);
-}
-
-// XP2 pending 0x2212f70
-const GameCore::Definition::RandomEvent_DamagedUnitCollection & Repository::GetRandomEvent_DamagedUnitDefinitions() const {
-    /* XP2 assembly
-    0x2212f70: lea    rax,[rdi+0x2118]
-    0x2212f77: ret
-    */
-    xp2::unimplemented(0x2212f70);
-}
-
-// XP2 pending 0x2212f80
-const GameCore::Definition::RandomEvent_FeatureCollection & Repository::GetRandomEvent_FeatureDefinitions() const {
-    /* XP2 assembly
-    0x2212f80: lea    rax,[rdi+0x2130]
-    0x2212f87: ret
-    */
-    xp2::unimplemented(0x2212f80);
-}
-
-// XP2 pending 0x2212f90
-const GameCore::Definition::RandomEvent_FrequencyCollection & Repository::GetRandomEvent_FrequencyDefinitions() const {
-    /* XP2 assembly
-    0x2212f90: lea    rax,[rdi+0x2148]
-    0x2212f97: ret
-    */
-    xp2::unimplemented(0x2212f90);
-}
-
-// XP2 pending 0x2212fa0
-const GameCore::Definition::RandomEvent_ImprovementPlacementCollection & Repository::GetRandomEvent_ImprovementPlacementDefinitions() const {
-    /* XP2 assembly
-    0x2212fa0: lea    rax,[rdi+0x2160]
-    0x2212fa7: ret
-    */
-    xp2::unimplemented(0x2212fa0);
-}
-
-// XP2 pending 0x2212fb0
-const GameCore::Definition::RandomEvent_NotificationCollection & Repository::GetRandomEvent_NotificationDefinitions() const {
-    /* XP2 assembly
-    0x2212fb0: lea    rax,[rdi+0x2178]
-    0x2212fb7: ret
-    */
-    xp2::unimplemented(0x2212fb0);
-}
-
-// XP2 pending 0x2212fc0
-const GameCore::Definition::RandomEvent_PillagedBuildingCollection & Repository::GetRandomEvent_PillagedBuildingDefinitions() const {
-    /* XP2 assembly
-    0x2212fc0: lea    rax,[rdi+0x2190]
-    0x2212fc7: ret
-    */
-    xp2::unimplemented(0x2212fc0);
-}
-
-// XP2 pending 0x2212fd0
-const GameCore::Definition::RandomEvent_PillagedDistrictCollection & Repository::GetRandomEvent_PillagedDistrictDefinitions() const {
-    /* XP2 assembly
-    0x2212fd0: lea    rax,[rdi+0x21a8]
-    0x2212fd7: ret
-    */
-    xp2::unimplemented(0x2212fd0);
-}
-
-// XP2 pending 0x2212fe0
-const GameCore::Definition::RandomEvent_PillagedImprovementCollection & Repository::GetRandomEvent_PillagedImprovementDefinitions() const {
-    /* XP2 assembly
-    0x2212fe0: lea    rax,[rdi+0x21c0]
-    0x2212fe7: ret
-    */
-    xp2::unimplemented(0x2212fe0);
-}
-
-// XP2 pending 0x2212ff0
-const GameCore::Definition::RandomEvent_TerrainCollection & Repository::GetRandomEvent_TerrainDefinitions() const {
-    /* XP2 assembly
-    0x2212ff0: lea    rax,[rdi+0x21d8]
-    0x2212ff7: ret
-    */
-    xp2::unimplemented(0x2212ff0);
-}
-
-// XP2 pending 0x2213000
-const GameCore::Definition::RandomEvent_YieldCollection & Repository::GetRandomEvent_YieldDefinitions() const {
-    /* XP2 assembly
-    0x2213000: lea    rax,[rdi+0x21f0]
-    0x2213007: ret
-    */
-    xp2::unimplemented(0x2213000);
-}
-
-// XP2 pending 0x2213010
-const GameCore::Definition::RealismSettingCollection & Repository::GetRealismSettingDefinitions() const {
-    /* XP2 assembly
-    0x2213010: lea    rax,[rdi+0x2208]
-    0x2213017: ret
-    */
-    xp2::unimplemented(0x2213010);
-}
-
-// XP2 pending 0x2213020
-const GameCore::Definition::ReligionCollection & Repository::GetReligionDefinitions() const {
-    /* XP2 assembly
-    0x2213020: lea    rax,[rdi+0x2238]
-    0x2213027: ret
-    */
-    xp2::unimplemented(0x2213020);
-}
-
-// XP2 pending 0x2213030
-const GameCore::Definition::ResolutionCollection & Repository::GetResolutionDefinitions() const {
-    /* XP2 assembly
-    0x2213030: lea    rax,[rdi+0x2268]
-    0x2213037: ret
-    */
-    xp2::unimplemented(0x2213030);
-}
-
-// XP2 pending 0x2213040
-const GameCore::Definition::ResolutionEffectCollection & Repository::GetResolutionEffectDefinitions() const {
-    /* XP2 assembly
-    0x2213040: lea    rax,[rdi+0x2298]
-    0x2213047: ret
-    */
-    xp2::unimplemented(0x2213040);
-}
-
-// XP2 pending 0x2213050
-const GameCore::Definition::ResourceCollection & Repository::GetResourceDefinitions() const {
-    /* XP2 assembly
-    0x2213050: lea    rax,[rdi+0x22b0]
-    0x2213057: ret
-    */
-    xp2::unimplemented(0x2213050);
-}
-
-// XP2 pending 0x2213060
-const GameCore::Definition::Resource_ConditionCollection & Repository::GetResource_ConditionDefinitions() const {
-    /* XP2 assembly
-    0x2213060: lea    rax,[rdi+0x22e0]
-    0x2213067: ret
-    */
-    xp2::unimplemented(0x2213060);
-}
-
-// XP2 pending 0x2213070
-const GameCore::Definition::Resource_ConsumptionCollection & Repository::GetResource_ConsumptionDefinitions() const {
-    /* XP2 assembly
-    0x2213070: lea    rax,[rdi+0x2310]
-    0x2213077: ret
-    */
-    xp2::unimplemented(0x2213070);
-}
-
-// XP2 pending 0x2213080
-const GameCore::Definition::Resource_DistributionCollection & Repository::GetResource_DistributionDefinitions() const {
-    /* XP2 assembly
-    0x2213080: lea    rax,[rdi+0x2340]
-    0x2213087: ret
-    */
-    xp2::unimplemented(0x2213080);
-}
-
-// XP2 pending 0x2213090
-const GameCore::Definition::Resource_HarvestCollection & Repository::GetResource_HarvestDefinitions() const {
-    /* XP2 assembly
-    0x2213090: lea    rax,[rdi+0x2358]
-    0x2213097: ret
-    */
-    xp2::unimplemented(0x2213090);
-}
-
-// XP2 pending 0x22130a0
-const GameCore::Definition::Resource_SeaLuxuryCollection & Repository::GetResource_SeaLuxuryDefinitions() const {
-    /* XP2 assembly
-    0x22130a0: lea    rax,[rdi+0x2370]
-    0x22130a7: ret
-    */
-    xp2::unimplemented(0x22130a0);
-}
-
-// XP2 pending 0x22130b0
-const GameCore::Definition::Resource_SeaStrategicCollection & Repository::GetResource_SeaStrategicDefinitions() const {
-    /* XP2 assembly
-    0x22130b0: lea    rax,[rdi+0x2388]
-    0x22130b7: ret
-    */
-    xp2::unimplemented(0x22130b0);
-}
-
-// XP2 pending 0x22130c0
-const GameCore::Definition::Resource_TradeRouteYieldCollection & Repository::GetResource_TradeRouteYieldDefinitions() const {
-    /* XP2 assembly
-    0x22130c0: lea    rax,[rdi+0x23a0]
-    0x22130c7: ret
-    */
-    xp2::unimplemented(0x22130c0);
-}
-
-// XP2 pending 0x22130d0
-const GameCore::Definition::Resource_ValidFeatureCollection & Repository::GetResource_ValidFeatureDefinitions() const {
-    /* XP2 assembly
-    0x22130d0: lea    rax,[rdi+0x23b8]
-    0x22130d7: ret
-    */
-    xp2::unimplemented(0x22130d0);
-}
-
-// XP2 pending 0x22130e0
-const GameCore::Definition::Resource_YieldChangeCollection & Repository::GetResource_YieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x22130e0: lea    rax,[rdi+0x23d0]
-    0x22130e7: ret
-    */
-    xp2::unimplemented(0x22130e0);
-}
-
-// XP2 pending 0x22130f0
-const GameCore::Definition::ResourceCorporationCollection & Repository::GetResourceCorporationDefinitions() const {
-    /* XP2 assembly
-    0x22130f0: lea    rax,[rdi+0x23e8]
-    0x22130f7: ret
-    */
-    xp2::unimplemented(0x22130f0);
-}
-
-// XP2 pending 0x2213100
-const GameCore::Definition::ResourceIndustryCollection & Repository::GetResourceIndustryDefinitions() const {
-    /* XP2 assembly
-    0x2213100: lea    rax,[rdi+0x2418]
-    0x2213107: ret
-    */
-    xp2::unimplemented(0x2213100);
-}
-
-// XP2 pending 0x2213110
-const GameCore::Definition::RouteCollection & Repository::GetRouteDefinitions() const {
-    /* XP2 assembly
-    0x2213110: lea    rax,[rdi+0x2448]
-    0x2213117: ret
-    */
-    xp2::unimplemented(0x2213110);
-}
-
-// XP2 pending 0x2213120
-const GameCore::Definition::Route_ResourceCostCollection & Repository::GetRoute_ResourceCostDefinitions() const {
-    /* XP2 assembly
-    0x2213120: lea    rax,[rdi+0x2478]
-    0x2213127: ret
-    */
-    xp2::unimplemented(0x2213120);
-}
-
-// XP2 pending 0x2213130
-const GameCore::Definition::Route_ValidBuildUnitCollection & Repository::GetRoute_ValidBuildUnitDefinitions() const {
-    /* XP2 assembly
-    0x2213130: lea    rax,[rdi+0x2490]
-    0x2213137: ret
-    */
-    xp2::unimplemented(0x2213130);
-}
-
-// XP2 pending 0x2213140
-const GameCore::Definition::Route_XP2Collection & Repository::GetRoute_XP2Definitions() const {
-    /* XP2 assembly
-    0x2213140: lea    rax,[rdi+0x24a8]
-    0x2213147: ret
-    */
-    xp2::unimplemented(0x2213140);
-}
-
-// XP2 pending 0x2213150
-const GameCore::Definition::SavingTypeCollection & Repository::GetSavingTypeDefinitions() const {
-    /* XP2 assembly
-    0x2213150: lea    rax,[rdi+0x24d8]
-    0x2213157: ret
-    */
-    xp2::unimplemented(0x2213150);
-}
-
-// XP2 pending 0x2213160
-const GameCore::Definition::ScenarioSpecificCommandCollection & Repository::GetScenarioSpecificCommandDefinitions() const {
-    /* XP2 assembly
-    0x2213160: lea    rax,[rdi+0x2508]
-    0x2213167: ret
-    */
-    xp2::unimplemented(0x2213160);
-}
-
-// XP2 pending 0x2213170
-const GameCore::Definition::ScoringCategoryCollection & Repository::GetScoringCategoryDefinitions() const {
-    /* XP2 assembly
-    0x2213170: lea    rax,[rdi+0x2520]
-    0x2213177: ret
-    */
-    xp2::unimplemented(0x2213170);
-}
-
-// XP2 pending 0x2213180
-const GameCore::Definition::ScoringLineItemCollection & Repository::GetScoringLineItemDefinitions() const {
-    /* XP2 assembly
-    0x2213180: lea    rax,[rdi+0x2550]
-    0x2213187: ret
-    */
-    xp2::unimplemented(0x2213180);
-}
-
-// XP2 pending 0x2213190
-const GameCore::Definition::SeasonCollection & Repository::GetSeasonDefinitions() const {
-    /* XP2 assembly
-    0x2213190: lea    rax,[rdi+0x2580]
-    0x2213197: ret
-    */
-    xp2::unimplemented(0x2213190);
-}
-
-// XP2 pending 0x22131a0
-const GameCore::Definition::SecretSocietyCollection & Repository::GetSecretSocietyDefinitions() const {
-    /* XP2 assembly
-    0x22131a0: lea    rax,[rdi+0x25b0]
-    0x22131a7: ret
-    */
-    xp2::unimplemented(0x22131a0);
-}
-
-// XP2 pending 0x22131b0
-const GameCore::Definition::SettlementPreferenceCollection & Repository::GetSettlementPreferenceDefinitions() const {
-    /* XP2 assembly
-    0x22131b0: lea    rax,[rdi+0x25e0]
-    0x22131b7: ret
-    */
-    xp2::unimplemented(0x22131b0);
-}
-
-// XP2 pending 0x22131c0
-const GameCore::Definition::StartBiasFeatureCollection & Repository::GetStartBiasFeatureDefinitions() const {
-    /* XP2 assembly
-    0x22131c0: lea    rax,[rdi+0x2610]
-    0x22131c7: ret
-    */
-    xp2::unimplemented(0x22131c0);
-}
-
-// XP2 pending 0x22131d0
-const GameCore::Definition::StartBiasResourceCollection & Repository::GetStartBiasResourceDefinitions() const {
-    /* XP2 assembly
-    0x22131d0: lea    rax,[rdi+0x2628]
-    0x22131d7: ret
-    */
-    xp2::unimplemented(0x22131d0);
-}
-
-// XP2 pending 0x22131e0
-const GameCore::Definition::StartBiasRiverCollection & Repository::GetStartBiasRiverDefinitions() const {
-    /* XP2 assembly
-    0x22131e0: lea    rax,[rdi+0x2640]
-    0x22131e7: ret
-    */
-    xp2::unimplemented(0x22131e0);
-}
-
-// XP2 pending 0x22131f0
-const GameCore::Definition::StartBiasTerrainCollection & Repository::GetStartBiasTerrainDefinitions() const {
-    /* XP2 assembly
-    0x22131f0: lea    rax,[rdi+0x2670]
-    0x22131f7: ret
-    */
-    xp2::unimplemented(0x22131f0);
-}
-
-// XP2 pending 0x2213200
-const GameCore::Definition::StartEraCollection & Repository::GetStartEraDefinitions() const {
-    /* XP2 assembly
-    0x2213200: lea    rax,[rdi+0x2688]
-    0x2213207: ret
-    */
-    xp2::unimplemented(0x2213200);
-}
-
-// XP2 pending 0x2213210
-const GameCore::Definition::StartEra_XP2Collection & Repository::GetStartEra_XP2Definitions() const {
-    /* XP2 assembly
-    0x2213210: lea    rax,[rdi+0x26b8]
-    0x2213217: ret
-    */
-    xp2::unimplemented(0x2213210);
-}
-
-// XP2 pending 0x2213220
-const GameCore::Definition::StartingBoostedCivicCollection & Repository::GetStartingBoostedCivicDefinitions() const {
-    /* XP2 assembly
-    0x2213220: lea    rax,[rdi+0x26e8]
-    0x2213227: ret
-    */
-    xp2::unimplemented(0x2213220);
-}
-
-// XP2 pending 0x2213230
-const GameCore::Definition::StartingBoostedTechnologyCollection & Repository::GetStartingBoostedTechnologyDefinitions() const {
-    /* XP2 assembly
-    0x2213230: lea    rax,[rdi+0x2700]
-    0x2213237: ret
-    */
-    xp2::unimplemented(0x2213230);
-}
-
-// XP2 pending 0x2213240
-const GameCore::Definition::StartingBuildingCollection & Repository::GetStartingBuildingDefinitions() const {
-    /* XP2 assembly
-    0x2213240: lea    rax,[rdi+0x2718]
-    0x2213247: ret
-    */
-    xp2::unimplemented(0x2213240);
-}
-
-// XP2 pending 0x2213250
-const GameCore::Definition::StartingCivicCollection & Repository::GetStartingCivicDefinitions() const {
-    /* XP2 assembly
-    0x2213250: lea    rax,[rdi+0x2730]
-    0x2213257: ret
-    */
-    xp2::unimplemented(0x2213250);
-}
-
-// XP2 pending 0x2213260
-const GameCore::Definition::StartingGovernmentCollection & Repository::GetStartingGovernmentDefinitions() const {
-    /* XP2 assembly
-    0x2213260: lea    rax,[rdi+0x2748]
-    0x2213267: ret
-    */
-    xp2::unimplemented(0x2213260);
-}
-
-// XP2 pending 0x2213270
-const GameCore::Definition::StrategyCollection & Repository::GetStrategyDefinitions() const {
-    /* XP2 assembly
-    0x2213270: lea    rax,[rdi+0x2760]
-    0x2213277: ret
-    */
-    xp2::unimplemented(0x2213270);
-}
-
-// XP2 pending 0x2213280
-const GameCore::Definition::Strategy_PriorityCollection & Repository::GetStrategy_PriorityDefinitions() const {
-    /* XP2 assembly
-    0x2213280: lea    rax,[rdi+0x2790]
-    0x2213287: ret
-    */
-    xp2::unimplemented(0x2213280);
-}
-
-// XP2 pending 0x2213290
-const GameCore::Definition::Strategy_YieldPriorityCollection & Repository::GetStrategy_YieldPriorityDefinitions() const {
-    /* XP2 assembly
-    0x2213290: lea    rax,[rdi+0x27a8]
-    0x2213297: ret
-    */
-    xp2::unimplemented(0x2213290);
-}
-
-// XP2 pending 0x22132a0
-const GameCore::Definition::StrategyConditionCollection & Repository::GetStrategyConditionDefinitions() const {
-    /* XP2 assembly
-    0x22132a0: lea    rax,[rdi+0x27c0]
-    0x22132a7: ret
-    */
-    xp2::unimplemented(0x22132a0);
-}
-
-// XP2 pending 0x22132b0
-const GameCore::Definition::TargetTypeCollection & Repository::GetTargetTypeDefinitions() const {
-    /* XP2 assembly
-    0x22132b0: lea    rax,[rdi+0x27d8]
-    0x22132b7: ret
-    */
-    xp2::unimplemented(0x22132b0);
-}
-
-// XP2 pending 0x22132c0
-const GameCore::Definition::TechnologyCollection & Repository::GetTechnologyDefinitions() const {
-    /* XP2 assembly
-    0x22132c0: lea    rax,[rdi+0x2808]
-    0x22132c7: ret
-    */
-    xp2::unimplemented(0x22132c0);
-}
-
-// XP2 pending 0x22132d0
-const GameCore::Definition::Technology_XP2Collection & Repository::GetTechnology_XP2Definitions() const {
-    /* XP2 assembly
-    0x22132d0: lea    rax,[rdi+0x2838]
-    0x22132d7: ret
-    */
-    xp2::unimplemented(0x22132d0);
-}
-
-// XP2 pending 0x22132e0
-const GameCore::Definition::TechnologyPrereqCollection & Repository::GetTechnologyPrereqDefinitions() const {
-    /* XP2 assembly
-    0x22132e0: lea    rax,[rdi+0x2868]
-    0x22132e7: ret
-    */
-    xp2::unimplemented(0x22132e0);
-}
-
-// XP2 pending 0x22132f0
-const GameCore::Definition::TechnologyRandomCostCollection & Repository::GetTechnologyRandomCostDefinitions() const {
-    /* XP2 assembly
-    0x22132f0: lea    rax,[rdi+0x2880]
-    0x22132f7: ret
-    */
-    xp2::unimplemented(0x22132f0);
-}
-
-// XP2 pending 0x2213300
-const GameCore::Definition::TerrainCollection & Repository::GetTerrainDefinitions() const {
-    /* XP2 assembly
-    0x2213300: lea    rax,[rdi+0x2898]
-    0x2213307: ret
-    */
-    xp2::unimplemented(0x2213300);
-}
-
-// XP2 pending 0x2213310
-const GameCore::Definition::Terrain_YieldChangeCollection & Repository::GetTerrain_YieldChangeDefinitions() const {
-    /* XP2 assembly
-    0x2213310: lea    rax,[rdi+0x28c8]
-    0x2213317: ret
-    */
-    xp2::unimplemented(0x2213310);
-}
-
-// XP2 pending 0x2213320
-const GameCore::Definition::TerrainClassCollection & Repository::GetTerrainClassDefinitions() const {
-    /* XP2 assembly
-    0x2213320: lea    rax,[rdi+0x28e0]
-    0x2213327: ret
-    */
-    xp2::unimplemented(0x2213320);
-}
-
-// XP2 pending 0x2213330
-const GameCore::Definition::TraitCollection & Repository::GetTraitDefinitions() const {
-    /* XP2 assembly
-    0x2213330: lea    rax,[rdi+0x2910]
-    0x2213337: ret
-    */
-    xp2::unimplemented(0x2213330);
-}
-
-// XP2 pending 0x2213340
-const GameCore::Definition::TraitModifierCollection & Repository::GetTraitModifierDefinitions() const {
-    /* XP2 assembly
-    0x2213340: lea    rax,[rdi+0x2940]
-    0x2213347: ret
-    */
-    xp2::unimplemented(0x2213340);
-}
-
-// XP2 pending 0x2213350
-const GameCore::Definition::TriggeredBehaviorTreeCollection & Repository::GetTriggeredBehaviorTreeDefinitions() const {
-    /* XP2 assembly
-    0x2213350: lea    rax,[rdi+0x2958]
-    0x2213357: ret
-    */
-    xp2::unimplemented(0x2213350);
-}
-
-// XP2 pending 0x2213360
-const GameCore::Definition::TurnPhaseCollection & Repository::GetTurnPhaseDefinitions() const {
-    /* XP2 assembly
-    0x2213360: lea    rax,[rdi+0x2988]
-    0x2213367: ret
-    */
-    xp2::unimplemented(0x2213360);
-}
-
-// XP2 pending 0x2213370
-const GameCore::Definition::TurnSegmentCollection & Repository::GetTurnSegmentDefinitions() const {
-    /* XP2 assembly
-    0x2213370: lea    rax,[rdi+0x29a0]
-    0x2213377: ret
-    */
-    xp2::unimplemented(0x2213370);
-}
-
-// XP2 pending 0x2213380
-const GameCore::Definition::TurnTimerCollection & Repository::GetTurnTimerDefinitions() const {
-    /* XP2 assembly
-    0x2213380: lea    rax,[rdi+0x29d0]
-    0x2213387: ret
-    */
-    xp2::unimplemented(0x2213380);
-}
-
-// XP2 pending 0x2213390
-const GameCore::Definition::TypeCollection & Repository::GetTypeDefinitions() const {
-    /* XP2 assembly
-    0x2213390: lea    rax,[rdi+0x2a00]
-    0x2213397: ret
-    */
-    xp2::unimplemented(0x2213390);
-}
-
-// XP2 pending 0x22133a0
-const GameCore::Definition::UnitCollection & Repository::GetUnitDefinitions() const {
-    /* XP2 assembly
-    0x22133a0: lea    rax,[rdi+0x2a30]
-    0x22133a7: ret
-    */
-    xp2::unimplemented(0x22133a0);
-}
-
-// XP2 pending 0x22133b0
-const GameCore::Definition::Unit_BuildingPrereqCollection & Repository::GetUnit_BuildingPrereqDefinitions() const {
-    /* XP2 assembly
-    0x22133b0: lea    rax,[rdi+0x2a60]
-    0x22133b7: ret
-    */
-    xp2::unimplemented(0x22133b0);
-}
-
-// XP2 pending 0x22133c0
-const GameCore::Definition::Unit_MODECollection & Repository::GetUnit_MODEDefinitions() const {
-    /* XP2 assembly
-    0x22133c0: lea    rax,[rdi+0x2a78]
-    0x22133c7: ret
-    */
-    xp2::unimplemented(0x22133c0);
-}
-
-// XP2 pending 0x22133d0
-const GameCore::Definition::Unit_RebellionTagCollection & Repository::GetUnit_RebellionTagDefinitions() const {
-    /* XP2 assembly
-    0x22133d0: lea    rax,[rdi+0x2aa8]
-    0x22133d7: ret
-    */
-    xp2::unimplemented(0x22133d0);
-}
-
-// XP2 pending 0x22133e0
-const GameCore::Definition::Unit_RockbandResult_XP2Collection & Repository::GetUnit_RockbandResult_XP2Definitions() const {
-    /* XP2 assembly
-    0x22133e0: lea    rax,[rdi+0x2ac0]
-    0x22133e7: ret
-    */
-    xp2::unimplemented(0x22133e0);
-}
-
-// XP2 pending 0x22133f0
-const GameCore::Definition::Unit_XP2Collection & Repository::GetUnit_XP2Definitions() const {
-    /* XP2 assembly
-    0x22133f0: lea    rax,[rdi+0x2af0]
-    0x22133f7: ret
-    */
-    xp2::unimplemented(0x22133f0);
-}
-
-// XP2 pending 0x2213400
-const GameCore::Definition::UnitAbilityCollection & Repository::GetUnitAbilityDefinitions() const {
-    /* XP2 assembly
-    0x2213400: lea    rax,[rdi+0x2b20]
-    0x2213407: ret
-    */
-    xp2::unimplemented(0x2213400);
-}
-
-// XP2 pending 0x2213410
-const GameCore::Definition::UnitAbilityModifierCollection & Repository::GetUnitAbilityModifierDefinitions() const {
-    /* XP2 assembly
-    0x2213410: lea    rax,[rdi+0x2b50]
-    0x2213417: ret
-    */
-    xp2::unimplemented(0x2213410);
-}
-
-// XP2 pending 0x2213420
-const GameCore::Definition::UnitAiInfoCollection & Repository::GetUnitAiInfoDefinitions() const {
-    /* XP2 assembly
-    0x2213420: lea    rax,[rdi+0x2b68]
-    0x2213427: ret
-    */
-    xp2::unimplemented(0x2213420);
-}
-
-// XP2 pending 0x2213430
-const GameCore::Definition::UnitAiTypeCollection & Repository::GetUnitAiTypeDefinitions() const {
-    /* XP2 assembly
-    0x2213430: lea    rax,[rdi+0x2b80]
-    0x2213437: ret
-    */
-    xp2::unimplemented(0x2213430);
-}
-
-// XP2 pending 0x2213440
-const GameCore::Definition::UnitCaptureCollection & Repository::GetUnitCaptureDefinitions() const {
-    /* XP2 assembly
-    0x2213440: lea    rax,[rdi+0x2bb0]
-    0x2213447: ret
-    */
-    xp2::unimplemented(0x2213440);
-}
-
-// XP2 pending 0x2213450
-const GameCore::Definition::UnitCommandCollection & Repository::GetUnitCommandDefinitions() const {
-    /* XP2 assembly
-    0x2213450: lea    rax,[rdi+0x2bc8]
-    0x2213457: ret
-    */
-    xp2::unimplemented(0x2213450);
-}
-
-// XP2 pending 0x2213460
-const GameCore::Definition::UnitOperationCollection & Repository::GetUnitOperationDefinitions() const {
-    /* XP2 assembly
-    0x2213460: lea    rax,[rdi+0x2bf8]
-    0x2213467: ret
-    */
-    xp2::unimplemented(0x2213460);
-}
-
-// XP2 pending 0x2213470
-const GameCore::Definition::UnitOperation_XP2Collection & Repository::GetUnitOperation_XP2Definitions() const {
-    /* XP2 assembly
-    0x2213470: lea    rax,[rdi+0x2c28]
-    0x2213477: ret
-    */
-    xp2::unimplemented(0x2213470);
-}
-
-// XP2 pending 0x2213480
-const GameCore::Definition::UnitPromotionCollection & Repository::GetUnitPromotionDefinitions() const {
-    /* XP2 assembly
-    0x2213480: lea    rax,[rdi+0x2c58]
-    0x2213487: ret
-    */
-    xp2::unimplemented(0x2213480);
-}
-
-// XP2 pending 0x2213490
-const GameCore::Definition::UnitPromotionClassCollection & Repository::GetUnitPromotionClassDefinitions() const {
-    /* XP2 assembly
-    0x2213490: lea    rax,[rdi+0x2c88]
-    0x2213497: ret
-    */
-    xp2::unimplemented(0x2213490);
-}
-
-// XP2 pending 0x22134a0
-const GameCore::Definition::UnitPromotionPrereqCollection & Repository::GetUnitPromotionPrereqDefinitions() const {
-    /* XP2 assembly
-    0x22134a0: lea    rax,[rdi+0x2cb8]
-    0x22134a7: ret
-    */
-    xp2::unimplemented(0x22134a0);
-}
-
-// XP2 pending 0x22134b0
-const GameCore::Definition::UnitReplaceCollection & Repository::GetUnitReplaceDefinitions() const {
-    /* XP2 assembly
-    0x22134b0: lea    rax,[rdi+0x2cd0]
-    0x22134b7: ret
-    */
-    xp2::unimplemented(0x22134b0);
-}
-
-// XP2 pending 0x22134c0
-const GameCore::Definition::UnitRetreat_XP1Collection & Repository::GetUnitRetreat_XP1Definitions() const {
-    /* XP2 assembly
-    0x22134c0: lea    rax,[rdi+0x2d00]
-    0x22134c7: ret
-    */
-    xp2::unimplemented(0x22134c0);
-}
-
-// XP2 pending 0x22134d0
-const GameCore::Definition::UnitUpgradeCollection & Repository::GetUnitUpgradeDefinitions() const {
-    /* XP2 assembly
-    0x22134d0: lea    rax,[rdi+0x2d18]
-    0x22134d7: ret
-    */
-    xp2::unimplemented(0x22134d0);
-}
-
-// XP2 pending 0x22134e0
-const GameCore::Definition::VictoryCollection & Repository::GetVictoryDefinitions() const {
-    /* XP2 assembly
-    0x22134e0: lea    rax,[rdi+0x2d30]
-    0x22134e7: ret
-    */
-    xp2::unimplemented(0x22134e0);
-}
-
-// XP2 pending 0x22134f0
-const GameCore::Definition::VisibilityCollection & Repository::GetVisibilityDefinitions() const {
-    /* XP2 assembly
-    0x22134f0: lea    rax,[rdi+0x2d60]
-    0x22134f7: ret
-    */
-    xp2::unimplemented(0x22134f0);
-}
-
-// XP2 pending 0x2213500
-const GameCore::Definition::Visibility_XP2Collection & Repository::GetVisibility_XP2Definitions() const {
-    /* XP2 assembly
-    0x2213500: lea    rax,[rdi+0x2d90]
-    0x2213507: ret
-    */
-    xp2::unimplemented(0x2213500);
-}
-
-// XP2 pending 0x2213510
-const GameCore::Definition::VotingBlockerCollection & Repository::GetVotingBlockerDefinitions() const {
-    /* XP2 assembly
-    0x2213510: lea    rax,[rdi+0x2dc0]
-    0x2213517: ret
-    */
-    xp2::unimplemented(0x2213510);
-}
-
-// XP2 pending 0x2213520
-const GameCore::Definition::WarCollection & Repository::GetWarDefinitions() const {
-    /* XP2 assembly
-    0x2213520: lea    rax,[rdi+0x2df0]
-    0x2213527: ret
-    */
-    xp2::unimplemented(0x2213520);
-}
-
-// XP2 pending 0x2213530
-const GameCore::Definition::WMDCollection & Repository::GetWMDDefinitions() const {
-    /* XP2 assembly
-    0x2213530: lea    rax,[rdi+0x2e20]
-    0x2213537: ret
-    */
-    xp2::unimplemented(0x2213530);
-}
-
-// XP2 pending 0x2213540
-const GameCore::Definition::YieldCollection & Repository::GetYieldDefinitions() const {
-    /* XP2 assembly
-    0x2213540: lea    rax,[rdi+0x2e50]
-    0x2213547: ret
-    */
-    xp2::unimplemented(0x2213540);
+// Linux XP2 RVA 0x2212110
+const Adjacency_YieldChangeCollection& Repository::GetAdjacency_YieldChangeDefinitions() const {
+    return m_Adjacency_YieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212120
+const Adjacent_AppealYieldChangeCollection& Repository::GetAdjacent_AppealYieldChangeDefinitions() const {
+    return m_Adjacent_AppealYieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212130
+const AgendaCollection& Repository::GetAgendaDefinitions() const {
+    return m_AgendaDefinitions;
+}
+
+// Linux XP2 RVA 0x2212140
+const AgendaPreferredLeaderCollection& Repository::GetAgendaPreferredLeaderDefinitions() const {
+    return m_AgendaPreferredLeaderDefinitions;
+}
+
+// Linux XP2 RVA 0x2212150
+const AgendaTagCollection& Repository::GetAgendaTagDefinitions() const {
+    return m_AgendaTagDefinitions;
+}
+
+// Linux XP2 RVA 0x2212160
+const AgendaTraitCollection& Repository::GetAgendaTraitDefinitions() const {
+    return m_AgendaTraitDefinitions;
+}
+
+// Linux XP2 RVA 0x2212170
+const AiBuildSpecializationCollection& Repository::GetAiBuildSpecializationDefinitions() const {
+    return m_AiBuildSpecializationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212180
+const AiEventCollection& Repository::GetAiEventDefinitions() const {
+    return m_AiEventDefinitions;
+}
+
+// Linux XP2 RVA 0x2212190
+const AiListCollection& Repository::GetAiListDefinitions() const {
+    return m_AiListDefinitions;
+}
+
+// Linux XP2 RVA 0x22121a0
+const AiOperationTypeCollection& Repository::GetAiOperationTypeDefinitions() const {
+    return m_AiOperationTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x22121b0
+const AiScoutUseCollection& Repository::GetAiScoutUseDefinitions() const {
+    return m_AiScoutUseDefinitions;
+}
+
+// Linux XP2 RVA 0x22121c0
+const AllianceCollection& Repository::GetAllianceDefinitions() const {
+    return m_AllianceDefinitions;
+}
+
+// Linux XP2 RVA 0x22121d0
+const AllianceEffectCollection& Repository::GetAllianceEffectDefinitions() const {
+    return m_AllianceEffectDefinitions;
+}
+
+// Linux XP2 RVA 0x22121e0
+const AllowedMoveCollection& Repository::GetAllowedMoveDefinitions() const {
+    return m_AllowedMoveDefinitions;
+}
+
+// Linux XP2 RVA 0x22121f0
+const AppealHousingChangeCollection& Repository::GetAppealHousingChangeDefinitions() const {
+    return m_AppealHousingChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212200
+const BarbarianAttackForceCollection& Repository::GetBarbarianAttackForceDefinitions() const {
+    return m_BarbarianAttackForceDefinitions;
+}
+
+// Linux XP2 RVA 0x2212210
+const BarbarianTribeCollection& Repository::GetBarbarianTribeDefinitions() const {
+    return m_BarbarianTribeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212220
+const BarbarianTribe_ExtraUnitCollection& Repository::GetBarbarianTribe_ExtraUnitDefinitions() const {
+    return m_BarbarianTribe_ExtraUnitDefinitions;
+}
+
+// Linux XP2 RVA 0x2212230
+const BarbarianTribe_MapConditionCollection& Repository::GetBarbarianTribe_MapConditionDefinitions() const {
+    return m_BarbarianTribe_MapConditionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212240
+const BarbarianTribe_MapConditionSetCollection& Repository::GetBarbarianTribe_MapConditionSetDefinitions() const {
+    return m_BarbarianTribe_MapConditionSetDefinitions;
+}
+
+// Linux XP2 RVA 0x2212250
+const BarbarianTribe_UnitConditionCollection& Repository::GetBarbarianTribe_UnitConditionDefinitions() const {
+    return m_BarbarianTribe_UnitConditionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212260
+const BarbarianTribeForceCollection& Repository::GetBarbarianTribeForceDefinitions() const {
+    return m_BarbarianTribeForceDefinitions;
+}
+
+// Linux XP2 RVA 0x2212270
+const BarbarianTribeNameCollection& Repository::GetBarbarianTribeNameDefinitions() const {
+    return m_BarbarianTribeNameDefinitions;
+}
+
+// Linux XP2 RVA 0x2212280
+const BehaviorTreeCollection& Repository::GetBehaviorTreeDefinitions() const {
+    return m_BehaviorTreeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212290
+const BeliefCollection& Repository::GetBeliefDefinitions() const {
+    return m_BeliefDefinitions;
+}
+
+// Linux XP2 RVA 0x22122a0
+const BeliefClassCollection& Repository::GetBeliefClassDefinitions() const {
+    return m_BeliefClassDefinitions;
+}
+
+// Linux XP2 RVA 0x22122b0
+const BonusMinorStartingUnitCollection& Repository::GetBonusMinorStartingUnitDefinitions() const {
+    return m_BonusMinorStartingUnitDefinitions;
+}
+
+// Linux XP2 RVA 0x22122c0
+const BoostCollection& Repository::GetBoostDefinitions() const {
+    return m_BoostDefinitions;
+}
+
+// Linux XP2 RVA 0x22122d0
+const BoostHandlerCollection& Repository::GetBoostHandlerDefinitions() const {
+    return m_BoostHandlerDefinitions;
+}
+
+// Linux XP2 RVA 0x22122e0
+const BoostNameCollection& Repository::GetBoostNameDefinitions() const {
+    return m_BoostNameDefinitions;
+}
+
+// Linux XP2 RVA 0x22122f0
+const BuildingCollection& Repository::GetBuildingDefinitions() const {
+    return m_BuildingDefinitions;
+}
+
+// Linux XP2 RVA 0x2212300
+const Building_BuildChargeProductionCollection& Repository::GetBuilding_BuildChargeProductionDefinitions() const {
+    return m_Building_BuildChargeProductionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212310
+const Building_CitizenYieldChangeCollection& Repository::GetBuilding_CitizenYieldChangeDefinitions() const {
+    return m_Building_CitizenYieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212320
+const Building_GreatPersonPointCollection& Repository::GetBuilding_GreatPersonPointDefinitions() const {
+    return m_Building_GreatPersonPointDefinitions;
+}
+
+// Linux XP2 RVA 0x2212330
+const Building_GreatWorkCollection& Repository::GetBuilding_GreatWorkDefinitions() const {
+    return m_Building_GreatWorkDefinitions;
+}
+
+// Linux XP2 RVA 0x2212340
+const Building_ResourceCostCollection& Repository::GetBuilding_ResourceCostDefinitions() const {
+    return m_Building_ResourceCostDefinitions;
+}
+
+// Linux XP2 RVA 0x2212350
+const Building_TourismBomb_XP2Collection& Repository::GetBuilding_TourismBomb_XP2Definitions() const {
+    return m_Building_TourismBomb_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212360
+const Building_XP2Collection& Repository::GetBuilding_XP2Definitions() const {
+    return m_Building_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212370
+const Building_YieldChangeCollection& Repository::GetBuilding_YieldChangeDefinitions() const {
+    return m_Building_YieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212380
+const Building_YieldChangeBonusWithPowerCollection& Repository::GetBuilding_YieldChangeBonusWithPowerDefinitions() const {
+    return m_Building_YieldChangeBonusWithPowerDefinitions;
+}
+
+// Linux XP2 RVA 0x2212390
+const Building_YieldDistrictCopyCollection& Repository::GetBuilding_YieldDistrictCopyDefinitions() const {
+    return m_Building_YieldDistrictCopyDefinitions;
+}
+
+// Linux XP2 RVA 0x22123a0
+const Building_YieldPerEraCollection& Repository::GetBuilding_YieldPerEraDefinitions() const {
+    return m_Building_YieldPerEraDefinitions;
+}
+
+// Linux XP2 RVA 0x22123b0
+const BuildingConditionCollection& Repository::GetBuildingConditionDefinitions() const {
+    return m_BuildingConditionDefinitions;
+}
+
+// Linux XP2 RVA 0x22123c0
+const BuildingPrereqCollection& Repository::GetBuildingPrereqDefinitions() const {
+    return m_BuildingPrereqDefinitions;
+}
+
+// Linux XP2 RVA 0x22123d0
+const BuildingReplaceCollection& Repository::GetBuildingReplaceDefinitions() const {
+    return m_BuildingReplaceDefinitions;
+}
+
+// Linux XP2 RVA 0x22123e0
+const CalendarCollection& Repository::GetCalendarDefinitions() const {
+    return m_CalendarDefinitions;
+}
+
+// Linux XP2 RVA 0x22123f0
+const CityEventCollection& Repository::GetCityEventDefinitions() const {
+    return m_CityEventDefinitions;
+}
+
+// Linux XP2 RVA 0x2212400
+const CityNameCollection& Repository::GetCityNameDefinitions() const {
+    return m_CityNameDefinitions;
+}
+
+// Linux XP2 RVA 0x2212410
+const CivicCollection& Repository::GetCivicDefinitions() const {
+    return m_CivicDefinitions;
+}
+
+// Linux XP2 RVA 0x2212420
+const Civic_XP2Collection& Repository::GetCivic_XP2Definitions() const {
+    return m_Civic_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212430
+const CivicPrereqCollection& Repository::GetCivicPrereqDefinitions() const {
+    return m_CivicPrereqDefinitions;
+}
+
+// Linux XP2 RVA 0x2212440
+const CivicRandomCostCollection& Repository::GetCivicRandomCostDefinitions() const {
+    return m_CivicRandomCostDefinitions;
+}
+
+// Linux XP2 RVA 0x2212450
+const CivilizationCollection& Repository::GetCivilizationDefinitions() const {
+    return m_CivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212460
+const CivilizationCitizenNameCollection& Repository::GetCivilizationCitizenNameDefinitions() const {
+    return m_CivilizationCitizenNameDefinitions;
+}
+
+// Linux XP2 RVA 0x2212470
+const CivilizationLeaderCollection& Repository::GetCivilizationLeaderDefinitions() const {
+    return m_CivilizationLeaderDefinitions;
+}
+
+// Linux XP2 RVA 0x2212480
+const CivilizationLevelCollection& Repository::GetCivilizationLevelDefinitions() const {
+    return m_CivilizationLevelDefinitions;
+}
+
+// Linux XP2 RVA 0x2212490
+const CivilizationTraitCollection& Repository::GetCivilizationTraitDefinitions() const {
+    return m_CivilizationTraitDefinitions;
+}
+
+// Linux XP2 RVA 0x22124a0
+const CoastalLowlandCollection& Repository::GetCoastalLowlandDefinitions() const {
+    return m_CoastalLowlandDefinitions;
+}
+
+// Linux XP2 RVA 0x22124b0
+const CommemorationModifiersCollection& Repository::GetCommemorationModifiersDefinitions() const {
+    return m_CommemorationModifiersDefinitions;
+}
+
+// Linux XP2 RVA 0x22124c0
+const CommemorationTypeCollection& Repository::GetCommemorationTypeDefinitions() const {
+    return m_CommemorationTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x22124d0
+const ComplimentModifiersCollection& Repository::GetComplimentModifiersDefinitions() const {
+    return m_ComplimentModifiersDefinitions;
+}
+
+// Linux XP2 RVA 0x22124e0
+const CongressAiChangeCollection& Repository::GetCongressAiChangeDefinitions() const {
+    return m_CongressAiChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x22124f0
+const ContinentCollection& Repository::GetContinentDefinitions() const {
+    return m_ContinentDefinitions;
+}
+
+// Linux XP2 RVA 0x2212500
+const CorporationNameCollection& Repository::GetCorporationNameDefinitions() const {
+    return m_CorporationNameDefinitions;
+}
+
+// Linux XP2 RVA 0x2212510
+const DealItemCollection& Repository::GetDealItemDefinitions() const {
+    return m_DealItemDefinitions;
+}
+
+// Linux XP2 RVA 0x2212520
+const DefeatCollection& Repository::GetDefeatDefinitions() const {
+    return m_DefeatDefinitions;
+}
+
+// Linux XP2 RVA 0x2212530
+const DeforestationEffectCollection& Repository::GetDeforestationEffectDefinitions() const {
+    return m_DeforestationEffectDefinitions;
+}
+
+// Linux XP2 RVA 0x2212540
+const DeforestationLevelCollection& Repository::GetDeforestationLevelDefinitions() const {
+    return m_DeforestationLevelDefinitions;
+}
+
+// Linux XP2 RVA 0x2212550
+const DifficultyCollection& Repository::GetDifficultyDefinitions() const {
+    return m_DifficultyDefinitions;
+}
+
+// Linux XP2 RVA 0x2212560
+const DiplomaticActionCollection& Repository::GetDiplomaticActionDefinitions() const {
+    return m_DiplomaticActionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212570
+const DiplomaticAction_XP1Collection& Repository::GetDiplomaticAction_XP1Definitions() const {
+    return m_DiplomaticAction_XP1Definitions;
+}
+
+// Linux XP2 RVA 0x2212580
+const DiplomaticAction_XP2Collection& Repository::GetDiplomaticAction_XP2Definitions() const {
+    return m_DiplomaticAction_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212590
+const DiplomaticStartStateCollection& Repository::GetDiplomaticStartStateDefinitions() const {
+    return m_DiplomaticStartStateDefinitions;
+}
+
+// Linux XP2 RVA 0x22125a0
+const DiplomaticStateCollection& Repository::GetDiplomaticStateDefinitions() const {
+    return m_DiplomaticStateDefinitions;
+}
+
+// Linux XP2 RVA 0x22125b0
+const DiplomaticStateActionCollection& Repository::GetDiplomaticStateActionDefinitions() const {
+    return m_DiplomaticStateActionDefinitions;
+}
+
+// Linux XP2 RVA 0x22125c0
+const DiplomaticStateTransitionCollection& Repository::GetDiplomaticStateTransitionDefinitions() const {
+    return m_DiplomaticStateTransitionDefinitions;
+}
+
+// Linux XP2 RVA 0x22125d0
+const DiplomaticTriggerCollection& Repository::GetDiplomaticTriggerDefinitions() const {
+    return m_DiplomaticTriggerDefinitions;
+}
+
+// Linux XP2 RVA 0x22125e0
+const DiplomaticTriggeredTransitionCollection& Repository::GetDiplomaticTriggeredTransitionDefinitions() const {
+    return m_DiplomaticTriggeredTransitionDefinitions;
+}
+
+// Linux XP2 RVA 0x22125f0
+const DiplomaticTriggers_RequiredStateCollection& Repository::GetDiplomaticTriggers_RequiredStateDefinitions() const {
+    return m_DiplomaticTriggers_RequiredStateDefinitions;
+}
+
+// Linux XP2 RVA 0x2212600
+const DiplomaticVisibilitySourceCollection& Repository::GetDiplomaticVisibilitySourceDefinitions() const {
+    return m_DiplomaticVisibilitySourceDefinitions;
+}
+
+// Linux XP2 RVA 0x2212610
+const DiplomaticVisibilitySource_XP1Collection& Repository::GetDiplomaticVisibilitySource_XP1Definitions() const {
+    return m_DiplomaticVisibilitySource_XP1Definitions;
+}
+
+// Linux XP2 RVA 0x2212620
+const DiscussionCollection& Repository::GetDiscussionDefinitions() const {
+    return m_DiscussionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212630
+const DistrictCollection& Repository::GetDistrictDefinitions() const {
+    return m_DistrictDefinitions;
+}
+
+// Linux XP2 RVA 0x2212640
+const District_AdjacencyCollection& Repository::GetDistrict_AdjacencyDefinitions() const {
+    return m_District_AdjacencyDefinitions;
+}
+
+// Linux XP2 RVA 0x2212650
+const District_BuildChargeProductionCollection& Repository::GetDistrict_BuildChargeProductionDefinitions() const {
+    return m_District_BuildChargeProductionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212660
+const District_CitizenGreatPersonPointCollection& Repository::GetDistrict_CitizenGreatPersonPointDefinitions() const {
+    return m_District_CitizenGreatPersonPointDefinitions;
+}
+
+// Linux XP2 RVA 0x2212670
+const District_CitizenYieldChangeCollection& Repository::GetDistrict_CitizenYieldChangeDefinitions() const {
+    return m_District_CitizenYieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212680
+const District_GreatPersonPointCollection& Repository::GetDistrict_GreatPersonPointDefinitions() const {
+    return m_District_GreatPersonPointDefinitions;
+}
+
+// Linux XP2 RVA 0x2212690
+const District_TradeRouteYieldCollection& Repository::GetDistrict_TradeRouteYieldDefinitions() const {
+    return m_District_TradeRouteYieldDefinitions;
+}
+
+// Linux XP2 RVA 0x22126a0
+const District_XP2Collection& Repository::GetDistrict_XP2Definitions() const {
+    return m_District_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x22126b0
+const DistrictReplaceCollection& Repository::GetDistrictReplaceDefinitions() const {
+    return m_DistrictReplaceDefinitions;
+}
+
+// Linux XP2 RVA 0x22126c0
+const EmergencyAllianceCollection& Repository::GetEmergencyAllianceDefinitions() const {
+    return m_EmergencyAllianceDefinitions;
+}
+
+// Linux XP2 RVA 0x22126d0
+const EmergencyAlliance_XP2Collection& Repository::GetEmergencyAlliance_XP2Definitions() const {
+    return m_EmergencyAlliance_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x22126e0
+const EmergencyBuffCollection& Repository::GetEmergencyBuffDefinitions() const {
+    return m_EmergencyBuffDefinitions;
+}
+
+// Linux XP2 RVA 0x22126f0
+const EmergencyGoalTextCollection& Repository::GetEmergencyGoalTextDefinitions() const {
+    return m_EmergencyGoalTextDefinitions;
+}
+
+// Linux XP2 RVA 0x2212700
+const EmergencyRewardCollection& Repository::GetEmergencyRewardDefinitions() const {
+    return m_EmergencyRewardDefinitions;
+}
+
+// Linux XP2 RVA 0x2212710
+const EmergencyScoreSourceCollection& Repository::GetEmergencyScoreSourceDefinitions() const {
+    return m_EmergencyScoreSourceDefinitions;
+}
+
+// Linux XP2 RVA 0x2212720
+const EmergencyTextCollection& Repository::GetEmergencyTextDefinitions() const {
+    return m_EmergencyTextDefinitions;
+}
+
+// Linux XP2 RVA 0x2212730
+const EraCollection& Repository::GetEraDefinitions() const {
+    return m_EraDefinitions;
+}
+
+// Linux XP2 RVA 0x2212740
+const Era_XP1Collection& Repository::GetEra_XP1Definitions() const {
+    return m_Era_XP1Definitions;
+}
+
+// Linux XP2 RVA 0x2212750
+const Era_XP2Collection& Repository::GetEra_XP2Definitions() const {
+    return m_Era_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212760
+const ExcludedAdjacencyCollection& Repository::GetExcludedAdjacencyDefinitions() const {
+    return m_ExcludedAdjacencyDefinitions;
+}
+
+// Linux XP2 RVA 0x2212770
+const ExcludedDistrictCollection& Repository::GetExcludedDistrictDefinitions() const {
+    return m_ExcludedDistrictDefinitions;
+}
+
+// Linux XP2 RVA 0x2212780
+const ExcludedGreatPersonClassCollection& Repository::GetExcludedGreatPersonClassDefinitions() const {
+    return m_ExcludedGreatPersonClassDefinitions;
+}
+
+// Linux XP2 RVA 0x2212790
+const ExclusiveAgendaCollection& Repository::GetExclusiveAgendaDefinitions() const {
+    return m_ExclusiveAgendaDefinitions;
+}
+
+// Linux XP2 RVA 0x22127a0
+const FavoredReligionCollection& Repository::GetFavoredReligionDefinitions() const {
+    return m_FavoredReligionDefinitions;
+}
+
+// Linux XP2 RVA 0x22127b0
+const FeatureCollection& Repository::GetFeatureDefinitions() const {
+    return m_FeatureDefinitions;
+}
+
+// Linux XP2 RVA 0x22127c0
+const Feature_AdjacentYieldCollection& Repository::GetFeature_AdjacentYieldDefinitions() const {
+    return m_Feature_AdjacentYieldDefinitions;
+}
+
+// Linux XP2 RVA 0x22127d0
+const Feature_FloodplainCollection& Repository::GetFeature_FloodplainDefinitions() const {
+    return m_Feature_FloodplainDefinitions;
+}
+
+// Linux XP2 RVA 0x22127e0
+const Feature_RemoveCollection& Repository::GetFeature_RemoveDefinitions() const {
+    return m_Feature_RemoveDefinitions;
+}
+
+// Linux XP2 RVA 0x22127f0
+const Feature_UnitMovementCollection& Repository::GetFeature_UnitMovementDefinitions() const {
+    return m_Feature_UnitMovementDefinitions;
+}
+
+// Linux XP2 RVA 0x2212800
+const Feature_XP2Collection& Repository::GetFeature_XP2Definitions() const {
+    return m_Feature_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212810
+const Feature_YieldChangeCollection& Repository::GetFeature_YieldChangeDefinitions() const {
+    return m_Feature_YieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212820
+const FlavorCollection& Repository::GetFlavorDefinitions() const {
+    return m_FlavorDefinitions;
+}
+
+// Linux XP2 RVA 0x2212830
+const GameSpeedCollection& Repository::GetGameSpeedDefinitions() const {
+    return m_GameSpeedDefinitions;
+}
+
+// Linux XP2 RVA 0x2212840
+const GameSpeed_DurationCollection& Repository::GetGameSpeed_DurationDefinitions() const {
+    return m_GameSpeed_DurationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212850
+const GameSpeed_ScalingCollection& Repository::GetGameSpeed_ScalingDefinitions() const {
+    return m_GameSpeed_ScalingDefinitions;
+}
+
+// Linux XP2 RVA 0x2212860
+const GameSpeed_TurnCollection& Repository::GetGameSpeed_TurnDefinitions() const {
+    return m_GameSpeed_TurnDefinitions;
+}
+
+// Linux XP2 RVA 0x2212870
+const GoodyHutCollection& Repository::GetGoodyHutDefinitions() const {
+    return m_GoodyHutDefinitions;
+}
+
+// Linux XP2 RVA 0x2212880
+const GoodyHutSubTypeCollection& Repository::GetGoodyHutSubTypeDefinitions() const {
+    return m_GoodyHutSubTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212890
+const GoodyHutSubType_XP2Collection& Repository::GetGoodyHutSubType_XP2Definitions() const {
+    return m_GoodyHutSubType_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x22128a0
+const GossipCollection& Repository::GetGossipDefinitions() const {
+    return m_GossipDefinitions;
+}
+
+// Linux XP2 RVA 0x22128b0
+const GovernmentCollection& Repository::GetGovernmentDefinitions() const {
+    return m_GovernmentDefinitions;
+}
+
+// Linux XP2 RVA 0x22128c0
+const Government_SlotCountCollection& Repository::GetGovernment_SlotCountDefinitions() const {
+    return m_Government_SlotCountDefinitions;
+}
+
+// Linux XP2 RVA 0x22128d0
+const Government_XP2Collection& Repository::GetGovernment_XP2Definitions() const {
+    return m_Government_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x22128e0
+const GovernmentBonusNameCollection& Repository::GetGovernmentBonusNameDefinitions() const {
+    return m_GovernmentBonusNameDefinitions;
+}
+
+// Linux XP2 RVA 0x22128f0
+const GovernmentSlotCollection& Repository::GetGovernmentSlotDefinitions() const {
+    return m_GovernmentSlotDefinitions;
+}
+
+// Linux XP2 RVA 0x2212900
+const GovernmentTierCollection& Repository::GetGovernmentTierDefinitions() const {
+    return m_GovernmentTierDefinitions;
+}
+
+// Linux XP2 RVA 0x2212910
+const GovernorCollection& Repository::GetGovernorDefinitions() const {
+    return m_GovernorDefinitions;
+}
+
+// Linux XP2 RVA 0x2212920
+const Governor_XP2Collection& Repository::GetGovernor_XP2Definitions() const {
+    return m_Governor_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212930
+const GovernorCannotAssignCollection& Repository::GetGovernorCannotAssignDefinitions() const {
+    return m_GovernorCannotAssignDefinitions;
+}
+
+// Linux XP2 RVA 0x2212940
+const GovernorModifiersCollection& Repository::GetGovernorModifiersDefinitions() const {
+    return m_GovernorModifiersDefinitions;
+}
+
+// Linux XP2 RVA 0x2212950
+const GovernorPromotionCollection& Repository::GetGovernorPromotionDefinitions() const {
+    return m_GovernorPromotionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212960
+const GovernorPromotionConditionCollection& Repository::GetGovernorPromotionConditionDefinitions() const {
+    return m_GovernorPromotionConditionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212970
+const GovernorPromotionModifierCollection& Repository::GetGovernorPromotionModifierDefinitions() const {
+    return m_GovernorPromotionModifierDefinitions;
+}
+
+// Linux XP2 RVA 0x2212980
+const GovernorPromotionPrereqCollection& Repository::GetGovernorPromotionPrereqDefinitions() const {
+    return m_GovernorPromotionPrereqDefinitions;
+}
+
+// Linux XP2 RVA 0x2212990
+const GovernorPromotionSetCollection& Repository::GetGovernorPromotionSetDefinitions() const {
+    return m_GovernorPromotionSetDefinitions;
+}
+
+// Linux XP2 RVA 0x22129a0
+const GovernorReplaceCollection& Repository::GetGovernorReplaceDefinitions() const {
+    return m_GovernorReplaceDefinitions;
+}
+
+// Linux XP2 RVA 0x22129b0
+const GreatPersonClassCollection& Repository::GetGreatPersonClassDefinitions() const {
+    return m_GreatPersonClassDefinitions;
+}
+
+// Linux XP2 RVA 0x22129c0
+const GreatPersonIndividualCollection& Repository::GetGreatPersonIndividualDefinitions() const {
+    return m_GreatPersonIndividualDefinitions;
+}
+
+// Linux XP2 RVA 0x22129d0
+const GreatWorkCollection& Repository::GetGreatWorkDefinitions() const {
+    return m_GreatWorkDefinitions;
+}
+
+// Linux XP2 RVA 0x22129e0
+const GreatWork_ImprovementTypeCollection& Repository::GetGreatWork_ImprovementTypeDefinitions() const {
+    return m_GreatWork_ImprovementTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x22129f0
+const GreatWork_MODECollection& Repository::GetGreatWork_MODEDefinitions() const {
+    return m_GreatWork_MODEDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a00
+const GreatWork_ValidSubTypeCollection& Repository::GetGreatWork_ValidSubTypeDefinitions() const {
+    return m_GreatWork_ValidSubTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a10
+const GreatWork_YieldChangeCollection& Repository::GetGreatWork_YieldChangeDefinitions() const {
+    return m_GreatWork_YieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a20
+const GreatWorkModifierCollection& Repository::GetGreatWorkModifierDefinitions() const {
+    return m_GreatWorkModifierDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a30
+const GreatWorkObjectTypeCollection& Repository::GetGreatWorkObjectTypeDefinitions() const {
+    return m_GreatWorkObjectTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a40
+const GreatWorkSlotTypeCollection& Repository::GetGreatWorkSlotTypeDefinitions() const {
+    return m_GreatWorkSlotTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a50
+const HappinessCollection& Repository::GetHappinessDefinitions() const {
+    return m_HappinessDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a60
+const Happiness_XP1Collection& Repository::GetHappiness_XP1Definitions() const {
+    return m_Happiness_XP1Definitions;
+}
+
+// Linux XP2 RVA 0x2212a70
+const HeroClassCollection& Repository::GetHeroClassDefinitions() const {
+    return m_HeroClassDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a80
+const HeroClassProgressionCollection& Repository::GetHeroClassProgressionDefinitions() const {
+    return m_HeroClassProgressionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212a90
+const HeroClassUnitCommandCollection& Repository::GetHeroClassUnitCommandDefinitions() const {
+    return m_HeroClassUnitCommandDefinitions;
+}
+
+// Linux XP2 RVA 0x2212aa0
+const ImprovementCollection& Repository::GetImprovementDefinitions() const {
+    return m_ImprovementDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ab0
+const Improvement_AdjacencyCollection& Repository::GetImprovement_AdjacencyDefinitions() const {
+    return m_Improvement_AdjacencyDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ac0
+const Improvement_BonusYieldChangeCollection& Repository::GetImprovement_BonusYieldChangeDefinitions() const {
+    return m_Improvement_BonusYieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ad0
+const Improvement_InvalidAdjacentFeatureCollection& Repository::GetImprovement_InvalidAdjacentFeatureDefinitions() const {
+    return m_Improvement_InvalidAdjacentFeatureDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ae0
+const Improvement_MODECollection& Repository::GetImprovement_MODEDefinitions() const {
+    return m_Improvement_MODEDefinitions;
+}
+
+// Linux XP2 RVA 0x2212af0
+const Improvement_TourismCollection& Repository::GetImprovement_TourismDefinitions() const {
+    return m_Improvement_TourismDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b00
+const Improvement_ValidAdjacentResourceCollection& Repository::GetImprovement_ValidAdjacentResourceDefinitions() const {
+    return m_Improvement_ValidAdjacentResourceDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b10
+const Improvement_ValidAdjacentTerrainCollection& Repository::GetImprovement_ValidAdjacentTerrainDefinitions() const {
+    return m_Improvement_ValidAdjacentTerrainDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b20
+const Improvement_ValidBuildUnitCollection& Repository::GetImprovement_ValidBuildUnitDefinitions() const {
+    return m_Improvement_ValidBuildUnitDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b30
+const Improvement_ValidFeatureCollection& Repository::GetImprovement_ValidFeatureDefinitions() const {
+    return m_Improvement_ValidFeatureDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b40
+const Improvement_ValidResourceCollection& Repository::GetImprovement_ValidResourceDefinitions() const {
+    return m_Improvement_ValidResourceDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b50
+const Improvement_ValidTerrainCollection& Repository::GetImprovement_ValidTerrainDefinitions() const {
+    return m_Improvement_ValidTerrainDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b60
+const Improvement_XP2Collection& Repository::GetImprovement_XP2Definitions() const {
+    return m_Improvement_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212b70
+const Improvement_YieldChangeCollection& Repository::GetImprovement_YieldChangeDefinitions() const {
+    return m_Improvement_YieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b80
+const Improvement_YieldsOutsideTerritoryCollection& Repository::GetImprovement_YieldsOutsideTerritoryDefinitions() const {
+    return m_Improvement_YieldsOutsideTerritoryDefinitions;
+}
+
+// Linux XP2 RVA 0x2212b90
+const KindCollection& Repository::GetKindDefinitions() const {
+    return m_KindDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ba0
+const LeaderCollection& Repository::GetLeaderDefinitions() const {
+    return m_LeaderDefinitions;
+}
+
+// Linux XP2 RVA 0x2212bb0
+const Leader_XP2Collection& Repository::GetLeader_XP2Definitions() const {
+    return m_Leader_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212bc0
+const LeaderTraitCollection& Repository::GetLeaderTraitDefinitions() const {
+    return m_LeaderTraitDefinitions;
+}
+
+// Linux XP2 RVA 0x2212bd0
+const LoyaltyLevelCollection& Repository::GetLoyaltyLevelDefinitions() const {
+    return m_LoyaltyLevelDefinitions;
+}
+
+// Linux XP2 RVA 0x2212be0
+const MajorStartingUnitCollection& Repository::GetMajorStartingUnitDefinitions() const {
+    return m_MajorStartingUnitDefinitions;
+}
+
+// Linux XP2 RVA 0x2212bf0
+const MapCollection& Repository::GetMapDefinitions() const {
+    return m_MapDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c00
+const Map_GreatPersonClassCollection& Repository::GetMap_GreatPersonClassDefinitions() const {
+    return m_Map_GreatPersonClassDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c10
+const Map_XP2Collection& Repository::GetMap_XP2Definitions() const {
+    return m_Map_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212c20
+const MapTemperatureCollection& Repository::GetMapTemperatureDefinitions() const {
+    return m_MapTemperatureDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c30
+const MinorCivBonusCollection& Repository::GetMinorCivBonusDefinitions() const {
+    return m_MinorCivBonusDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c40
+const MomentCollection& Repository::GetMomentDefinitions() const {
+    return m_MomentDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c50
+const MomentDataTypeCollection& Repository::GetMomentDataTypeDefinitions() const {
+    return m_MomentDataTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c60
+const MomentIllustrationCollection& Repository::GetMomentIllustrationDefinitions() const {
+    return m_MomentIllustrationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c70
+const MomentIllustrationTypeCollection& Repository::GetMomentIllustrationTypeDefinitions() const {
+    return m_MomentIllustrationTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c80
+const MonthCollection& Repository::GetMonthDefinitions() const {
+    return m_MonthDefinitions;
+}
+
+// Linux XP2 RVA 0x2212c90
+const MutuallyExclusiveBuildingCollection& Repository::GetMutuallyExclusiveBuildingDefinitions() const {
+    return m_MutuallyExclusiveBuildingDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ca0
+const MutuallyExclusiveDistrictCollection& Repository::GetMutuallyExclusiveDistrictDefinitions() const {
+    return m_MutuallyExclusiveDistrictDefinitions;
+}
+
+// Linux XP2 RVA 0x2212cb0
+const NamedDesertCollection& Repository::GetNamedDesertDefinitions() const {
+    return m_NamedDesertDefinitions;
+}
+
+// Linux XP2 RVA 0x2212cc0
+const NamedDesertCivilizationCollection& Repository::GetNamedDesertCivilizationDefinitions() const {
+    return m_NamedDesertCivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212cd0
+const NamedLakeCollection& Repository::GetNamedLakeDefinitions() const {
+    return m_NamedLakeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ce0
+const NamedLakeCivilizationCollection& Repository::GetNamedLakeCivilizationDefinitions() const {
+    return m_NamedLakeCivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212cf0
+const NamedMountainCollection& Repository::GetNamedMountainDefinitions() const {
+    return m_NamedMountainDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d00
+const NamedMountainCivilizationCollection& Repository::GetNamedMountainCivilizationDefinitions() const {
+    return m_NamedMountainCivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d10
+const NamedOceanCollection& Repository::GetNamedOceanDefinitions() const {
+    return m_NamedOceanDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d20
+const NamedOceanCivilizationCollection& Repository::GetNamedOceanCivilizationDefinitions() const {
+    return m_NamedOceanCivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d30
+const NamedRiverCollection& Repository::GetNamedRiverDefinitions() const {
+    return m_NamedRiverDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d40
+const NamedRiverCivilizationCollection& Repository::GetNamedRiverCivilizationDefinitions() const {
+    return m_NamedRiverCivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d50
+const NamedSeaCollection& Repository::GetNamedSeaDefinitions() const {
+    return m_NamedSeaDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d60
+const NamedSeaCivilizationCollection& Repository::GetNamedSeaCivilizationDefinitions() const {
+    return m_NamedSeaCivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d70
+const NamedVolcanoCollection& Repository::GetNamedVolcanoDefinitions() const {
+    return m_NamedVolcanoDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d80
+const NamedVolcanoCivilizationCollection& Repository::GetNamedVolcanoCivilizationDefinitions() const {
+    return m_NamedVolcanoCivilizationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212d90
+const NodeDefinitionCollection& Repository::GetNodeDefinitionDefinitions() const {
+    return m_NodeDefinitionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212da0
+const NotificationCollection& Repository::GetNotificationDefinitions() const {
+    return m_NotificationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212db0
+const ObsoletePolicyCollection& Repository::GetObsoletePolicyDefinitions() const {
+    return m_ObsoletePolicyDefinitions;
+}
+
+// Linux XP2 RVA 0x2212dc0
+const PlotEvalConditionCollection& Repository::GetPlotEvalConditionDefinitions() const {
+    return m_PlotEvalConditionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212dd0
+const PolicyCollection& Repository::GetPolicyDefinitions() const {
+    return m_PolicyDefinitions;
+}
+
+// Linux XP2 RVA 0x2212de0
+const Policy_GovernmentExclusive_XP2Collection& Repository::GetPolicy_GovernmentExclusive_XP2Definitions() const {
+    return m_Policy_GovernmentExclusive_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212df0
+const Policy_XP1Collection& Repository::GetPolicy_XP1Definitions() const {
+    return m_Policy_XP1Definitions;
+}
+
+// Linux XP2 RVA 0x2212e00
+const PolicyModifierCollection& Repository::GetPolicyModifierDefinitions() const {
+    return m_PolicyModifierDefinitions;
+}
+
+// Linux XP2 RVA 0x2212e10
+const PrevailingWindCollection& Repository::GetPrevailingWindDefinitions() const {
+    return m_PrevailingWindDefinitions;
+}
+
+// Linux XP2 RVA 0x2212e20
+const ProjectCollection& Repository::GetProjectDefinitions() const {
+    return m_ProjectDefinitions;
+}
+
+// Linux XP2 RVA 0x2212e30
+const Project_BuildingCostCollection& Repository::GetProject_BuildingCostDefinitions() const {
+    return m_Project_BuildingCostDefinitions;
+}
+
+// Linux XP2 RVA 0x2212e40
+const Project_GreatPersonPointCollection& Repository::GetProject_GreatPersonPointDefinitions() const {
+    return m_Project_GreatPersonPointDefinitions;
+}
+
+// Linux XP2 RVA 0x2212e50
+const Project_MODECollection& Repository::GetProject_MODEDefinitions() const {
+    return m_Project_MODEDefinitions;
+}
+
+// Linux XP2 RVA 0x2212e60
+const Project_ResourceCostCollection& Repository::GetProject_ResourceCostDefinitions() const {
+    return m_Project_ResourceCostDefinitions;
+}
+
+// Linux XP2 RVA 0x2212e70
+const Project_XP1Collection& Repository::GetProject_XP1Definitions() const {
+    return m_Project_XP1Definitions;
+}
+
+// Linux XP2 RVA 0x2212e80
+const Project_XP2Collection& Repository::GetProject_XP2Definitions() const {
+    return m_Project_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212e90
+const Project_YieldConversionCollection& Repository::GetProject_YieldConversionDefinitions() const {
+    return m_Project_YieldConversionDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ea0
+const ProjectPrereqCollection& Repository::GetProjectPrereqDefinitions() const {
+    return m_ProjectPrereqDefinitions;
+}
+
+// Linux XP2 RVA 0x2212eb0
+const ProposalBlockerCollection& Repository::GetProposalBlockerDefinitions() const {
+    return m_ProposalBlockerDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ec0
+const ProposalTypeCollection& Repository::GetProposalTypeDefinitions() const {
+    return m_ProposalTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ed0
+const PseudoYieldCollection& Repository::GetPseudoYieldDefinitions() const {
+    return m_PseudoYieldDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ee0
+const QuestCollection& Repository::GetQuestDefinitions() const {
+    return m_QuestDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ef0
+const RandomAgendaCollection& Repository::GetRandomAgendaDefinitions() const {
+    return m_RandomAgendaDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f00
+const RandomAgenda_XP2Collection& Repository::GetRandomAgenda_XP2Definitions() const {
+    return m_RandomAgenda_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2212f10
+const RandomAgendaCivicTagCollection& Repository::GetRandomAgendaCivicTagDefinitions() const {
+    return m_RandomAgendaCivicTagDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f20
+const RandomAgendaEraTagCollection& Repository::GetRandomAgendaEraTagDefinitions() const {
+    return m_RandomAgendaEraTagDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f30
+const RandomAgendaForCivicCollection& Repository::GetRandomAgendaForCivicDefinitions() const {
+    return m_RandomAgendaForCivicDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f40
+const RandomAgendaInEraCollection& Repository::GetRandomAgendaInEraDefinitions() const {
+    return m_RandomAgendaInEraDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f50
+const RandomEventCollection& Repository::GetRandomEventDefinitions() const {
+    return m_RandomEventDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f60
+const RandomEvent_DamageCollection& Repository::GetRandomEvent_DamageDefinitions() const {
+    return m_RandomEvent_DamageDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f70
+const RandomEvent_DamagedUnitCollection& Repository::GetRandomEvent_DamagedUnitDefinitions() const {
+    return m_RandomEvent_DamagedUnitDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f80
+const RandomEvent_FeatureCollection& Repository::GetRandomEvent_FeatureDefinitions() const {
+    return m_RandomEvent_FeatureDefinitions;
+}
+
+// Linux XP2 RVA 0x2212f90
+const RandomEvent_FrequencyCollection& Repository::GetRandomEvent_FrequencyDefinitions() const {
+    return m_RandomEvent_FrequencyDefinitions;
+}
+
+// Linux XP2 RVA 0x2212fa0
+const RandomEvent_ImprovementPlacementCollection& Repository::GetRandomEvent_ImprovementPlacementDefinitions() const {
+    return m_RandomEvent_ImprovementPlacementDefinitions;
+}
+
+// Linux XP2 RVA 0x2212fb0
+const RandomEvent_NotificationCollection& Repository::GetRandomEvent_NotificationDefinitions() const {
+    return m_RandomEvent_NotificationDefinitions;
+}
+
+// Linux XP2 RVA 0x2212fc0
+const RandomEvent_PillagedBuildingCollection& Repository::GetRandomEvent_PillagedBuildingDefinitions() const {
+    return m_RandomEvent_PillagedBuildingDefinitions;
+}
+
+// Linux XP2 RVA 0x2212fd0
+const RandomEvent_PillagedDistrictCollection& Repository::GetRandomEvent_PillagedDistrictDefinitions() const {
+    return m_RandomEvent_PillagedDistrictDefinitions;
+}
+
+// Linux XP2 RVA 0x2212fe0
+const RandomEvent_PillagedImprovementCollection& Repository::GetRandomEvent_PillagedImprovementDefinitions() const {
+    return m_RandomEvent_PillagedImprovementDefinitions;
+}
+
+// Linux XP2 RVA 0x2212ff0
+const RandomEvent_TerrainCollection& Repository::GetRandomEvent_TerrainDefinitions() const {
+    return m_RandomEvent_TerrainDefinitions;
+}
+
+// Linux XP2 RVA 0x2213000
+const RandomEvent_YieldCollection& Repository::GetRandomEvent_YieldDefinitions() const {
+    return m_RandomEvent_YieldDefinitions;
+}
+
+// Linux XP2 RVA 0x2213010
+const RealismSettingCollection& Repository::GetRealismSettingDefinitions() const {
+    return m_RealismSettingDefinitions;
+}
+
+// Linux XP2 RVA 0x2213020
+const ReligionCollection& Repository::GetReligionDefinitions() const {
+    return m_ReligionDefinitions;
+}
+
+// Linux XP2 RVA 0x2213030
+const ResolutionCollection& Repository::GetResolutionDefinitions() const {
+    return m_ResolutionDefinitions;
+}
+
+// Linux XP2 RVA 0x2213040
+const ResolutionEffectCollection& Repository::GetResolutionEffectDefinitions() const {
+    return m_ResolutionEffectDefinitions;
+}
+
+// Linux XP2 RVA 0x2213050
+const ResourceCollection& Repository::GetResourceDefinitions() const {
+    return m_ResourceDefinitions;
+}
+
+// Linux XP2 RVA 0x2213060
+const Resource_ConditionCollection& Repository::GetResource_ConditionDefinitions() const {
+    return m_Resource_ConditionDefinitions;
+}
+
+// Linux XP2 RVA 0x2213070
+const Resource_ConsumptionCollection& Repository::GetResource_ConsumptionDefinitions() const {
+    return m_Resource_ConsumptionDefinitions;
+}
+
+// Linux XP2 RVA 0x2213080
+const Resource_DistributionCollection& Repository::GetResource_DistributionDefinitions() const {
+    return m_Resource_DistributionDefinitions;
+}
+
+// Linux XP2 RVA 0x2213090
+const Resource_HarvestCollection& Repository::GetResource_HarvestDefinitions() const {
+    return m_Resource_HarvestDefinitions;
+}
+
+// Linux XP2 RVA 0x22130a0
+const Resource_SeaLuxuryCollection& Repository::GetResource_SeaLuxuryDefinitions() const {
+    return m_Resource_SeaLuxuryDefinitions;
+}
+
+// Linux XP2 RVA 0x22130b0
+const Resource_SeaStrategicCollection& Repository::GetResource_SeaStrategicDefinitions() const {
+    return m_Resource_SeaStrategicDefinitions;
+}
+
+// Linux XP2 RVA 0x22130c0
+const Resource_TradeRouteYieldCollection& Repository::GetResource_TradeRouteYieldDefinitions() const {
+    return m_Resource_TradeRouteYieldDefinitions;
+}
+
+// Linux XP2 RVA 0x22130d0
+const Resource_ValidFeatureCollection& Repository::GetResource_ValidFeatureDefinitions() const {
+    return m_Resource_ValidFeatureDefinitions;
+}
+
+// Linux XP2 RVA 0x22130e0
+const Resource_YieldChangeCollection& Repository::GetResource_YieldChangeDefinitions() const {
+    return m_Resource_YieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x22130f0
+const ResourceCorporationCollection& Repository::GetResourceCorporationDefinitions() const {
+    return m_ResourceCorporationDefinitions;
+}
+
+// Linux XP2 RVA 0x2213100
+const ResourceIndustryCollection& Repository::GetResourceIndustryDefinitions() const {
+    return m_ResourceIndustryDefinitions;
+}
+
+// Linux XP2 RVA 0x2213110
+const RouteCollection& Repository::GetRouteDefinitions() const {
+    return m_RouteDefinitions;
+}
+
+// Linux XP2 RVA 0x2213120
+const Route_ResourceCostCollection& Repository::GetRoute_ResourceCostDefinitions() const {
+    return m_Route_ResourceCostDefinitions;
+}
+
+// Linux XP2 RVA 0x2213130
+const Route_ValidBuildUnitCollection& Repository::GetRoute_ValidBuildUnitDefinitions() const {
+    return m_Route_ValidBuildUnitDefinitions;
+}
+
+// Linux XP2 RVA 0x2213140
+const Route_XP2Collection& Repository::GetRoute_XP2Definitions() const {
+    return m_Route_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2213150
+const SavingTypeCollection& Repository::GetSavingTypeDefinitions() const {
+    return m_SavingTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2213160
+const ScenarioSpecificCommandCollection& Repository::GetScenarioSpecificCommandDefinitions() const {
+    return m_ScenarioSpecificCommandDefinitions;
+}
+
+// Linux XP2 RVA 0x2213170
+const ScoringCategoryCollection& Repository::GetScoringCategoryDefinitions() const {
+    return m_ScoringCategoryDefinitions;
+}
+
+// Linux XP2 RVA 0x2213180
+const ScoringLineItemCollection& Repository::GetScoringLineItemDefinitions() const {
+    return m_ScoringLineItemDefinitions;
+}
+
+// Linux XP2 RVA 0x2213190
+const SeasonCollection& Repository::GetSeasonDefinitions() const {
+    return m_SeasonDefinitions;
+}
+
+// Linux XP2 RVA 0x22131a0
+const SecretSocietyCollection& Repository::GetSecretSocietyDefinitions() const {
+    return m_SecretSocietyDefinitions;
+}
+
+// Linux XP2 RVA 0x22131b0
+const SettlementPreferenceCollection& Repository::GetSettlementPreferenceDefinitions() const {
+    return m_SettlementPreferenceDefinitions;
+}
+
+// Linux XP2 RVA 0x22131c0
+const StartBiasFeatureCollection& Repository::GetStartBiasFeatureDefinitions() const {
+    return m_StartBiasFeatureDefinitions;
+}
+
+// Linux XP2 RVA 0x22131d0
+const StartBiasResourceCollection& Repository::GetStartBiasResourceDefinitions() const {
+    return m_StartBiasResourceDefinitions;
+}
+
+// Linux XP2 RVA 0x22131e0
+const StartBiasRiverCollection& Repository::GetStartBiasRiverDefinitions() const {
+    return m_StartBiasRiverDefinitions;
+}
+
+// Linux XP2 RVA 0x22131f0
+const StartBiasTerrainCollection& Repository::GetStartBiasTerrainDefinitions() const {
+    return m_StartBiasTerrainDefinitions;
+}
+
+// Linux XP2 RVA 0x2213200
+const StartEraCollection& Repository::GetStartEraDefinitions() const {
+    return m_StartEraDefinitions;
+}
+
+// Linux XP2 RVA 0x2213210
+const StartEra_XP2Collection& Repository::GetStartEra_XP2Definitions() const {
+    return m_StartEra_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2213220
+const StartingBoostedCivicCollection& Repository::GetStartingBoostedCivicDefinitions() const {
+    return m_StartingBoostedCivicDefinitions;
+}
+
+// Linux XP2 RVA 0x2213230
+const StartingBoostedTechnologyCollection& Repository::GetStartingBoostedTechnologyDefinitions() const {
+    return m_StartingBoostedTechnologyDefinitions;
+}
+
+// Linux XP2 RVA 0x2213240
+const StartingBuildingCollection& Repository::GetStartingBuildingDefinitions() const {
+    return m_StartingBuildingDefinitions;
+}
+
+// Linux XP2 RVA 0x2213250
+const StartingCivicCollection& Repository::GetStartingCivicDefinitions() const {
+    return m_StartingCivicDefinitions;
+}
+
+// Linux XP2 RVA 0x2213260
+const StartingGovernmentCollection& Repository::GetStartingGovernmentDefinitions() const {
+    return m_StartingGovernmentDefinitions;
+}
+
+// Linux XP2 RVA 0x2213270
+const StrategyCollection& Repository::GetStrategyDefinitions() const {
+    return m_StrategyDefinitions;
+}
+
+// Linux XP2 RVA 0x2213280
+const Strategy_PriorityCollection& Repository::GetStrategy_PriorityDefinitions() const {
+    return m_Strategy_PriorityDefinitions;
+}
+
+// Linux XP2 RVA 0x2213290
+const Strategy_YieldPriorityCollection& Repository::GetStrategy_YieldPriorityDefinitions() const {
+    return m_Strategy_YieldPriorityDefinitions;
+}
+
+// Linux XP2 RVA 0x22132a0
+const StrategyConditionCollection& Repository::GetStrategyConditionDefinitions() const {
+    return m_StrategyConditionDefinitions;
+}
+
+// Linux XP2 RVA 0x22132b0
+const TargetTypeCollection& Repository::GetTargetTypeDefinitions() const {
+    return m_TargetTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x22132c0
+const TechnologyCollection& Repository::GetTechnologyDefinitions() const {
+    return m_TechnologyDefinitions;
+}
+
+// Linux XP2 RVA 0x22132d0
+const Technology_XP2Collection& Repository::GetTechnology_XP2Definitions() const {
+    return m_Technology_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x22132e0
+const TechnologyPrereqCollection& Repository::GetTechnologyPrereqDefinitions() const {
+    return m_TechnologyPrereqDefinitions;
+}
+
+// Linux XP2 RVA 0x22132f0
+const TechnologyRandomCostCollection& Repository::GetTechnologyRandomCostDefinitions() const {
+    return m_TechnologyRandomCostDefinitions;
+}
+
+// Linux XP2 RVA 0x2213300
+const TerrainCollection& Repository::GetTerrainDefinitions() const {
+    return m_TerrainDefinitions;
+}
+
+// Linux XP2 RVA 0x2213310
+const Terrain_YieldChangeCollection& Repository::GetTerrain_YieldChangeDefinitions() const {
+    return m_Terrain_YieldChangeDefinitions;
+}
+
+// Linux XP2 RVA 0x2213320
+const TerrainClassCollection& Repository::GetTerrainClassDefinitions() const {
+    return m_TerrainClassDefinitions;
+}
+
+// Linux XP2 RVA 0x2213330
+const TraitCollection& Repository::GetTraitDefinitions() const {
+    return m_TraitDefinitions;
+}
+
+// Linux XP2 RVA 0x2213340
+const TraitModifierCollection& Repository::GetTraitModifierDefinitions() const {
+    return m_TraitModifierDefinitions;
+}
+
+// Linux XP2 RVA 0x2213350
+const TriggeredBehaviorTreeCollection& Repository::GetTriggeredBehaviorTreeDefinitions() const {
+    return m_TriggeredBehaviorTreeDefinitions;
+}
+
+// Linux XP2 RVA 0x2213360
+const TurnPhaseCollection& Repository::GetTurnPhaseDefinitions() const {
+    return m_TurnPhaseDefinitions;
+}
+
+// Linux XP2 RVA 0x2213370
+const TurnSegmentCollection& Repository::GetTurnSegmentDefinitions() const {
+    return m_TurnSegmentDefinitions;
+}
+
+// Linux XP2 RVA 0x2213380
+const TurnTimerCollection& Repository::GetTurnTimerDefinitions() const {
+    return m_TurnTimerDefinitions;
+}
+
+// Linux XP2 RVA 0x2213390
+const TypeCollection& Repository::GetTypeDefinitions() const {
+    return m_TypeDefinitions;
+}
+
+// Linux XP2 RVA 0x22133a0
+const UnitCollection& Repository::GetUnitDefinitions() const {
+    return m_UnitDefinitions;
+}
+
+// Linux XP2 RVA 0x22133b0
+const Unit_BuildingPrereqCollection& Repository::GetUnit_BuildingPrereqDefinitions() const {
+    return m_Unit_BuildingPrereqDefinitions;
+}
+
+// Linux XP2 RVA 0x22133c0
+const Unit_MODECollection& Repository::GetUnit_MODEDefinitions() const {
+    return m_Unit_MODEDefinitions;
+}
+
+// Linux XP2 RVA 0x22133d0
+const Unit_RebellionTagCollection& Repository::GetUnit_RebellionTagDefinitions() const {
+    return m_Unit_RebellionTagDefinitions;
+}
+
+// Linux XP2 RVA 0x22133e0
+const Unit_RockbandResult_XP2Collection& Repository::GetUnit_RockbandResult_XP2Definitions() const {
+    return m_Unit_RockbandResult_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x22133f0
+const Unit_XP2Collection& Repository::GetUnit_XP2Definitions() const {
+    return m_Unit_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2213400
+const UnitAbilityCollection& Repository::GetUnitAbilityDefinitions() const {
+    return m_UnitAbilityDefinitions;
+}
+
+// Linux XP2 RVA 0x2213410
+const UnitAbilityModifierCollection& Repository::GetUnitAbilityModifierDefinitions() const {
+    return m_UnitAbilityModifierDefinitions;
+}
+
+// Linux XP2 RVA 0x2213420
+const UnitAiInfoCollection& Repository::GetUnitAiInfoDefinitions() const {
+    return m_UnitAiInfoDefinitions;
+}
+
+// Linux XP2 RVA 0x2213430
+const UnitAiTypeCollection& Repository::GetUnitAiTypeDefinitions() const {
+    return m_UnitAiTypeDefinitions;
+}
+
+// Linux XP2 RVA 0x2213440
+const UnitCaptureCollection& Repository::GetUnitCaptureDefinitions() const {
+    return m_UnitCaptureDefinitions;
+}
+
+// Linux XP2 RVA 0x2213450
+const UnitCommandCollection& Repository::GetUnitCommandDefinitions() const {
+    return m_UnitCommandDefinitions;
+}
+
+// Linux XP2 RVA 0x2213460
+const UnitOperationCollection& Repository::GetUnitOperationDefinitions() const {
+    return m_UnitOperationDefinitions;
+}
+
+// Linux XP2 RVA 0x2213470
+const UnitOperation_XP2Collection& Repository::GetUnitOperation_XP2Definitions() const {
+    return m_UnitOperation_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2213480
+const UnitPromotionCollection& Repository::GetUnitPromotionDefinitions() const {
+    return m_UnitPromotionDefinitions;
+}
+
+// Linux XP2 RVA 0x2213490
+const UnitPromotionClassCollection& Repository::GetUnitPromotionClassDefinitions() const {
+    return m_UnitPromotionClassDefinitions;
+}
+
+// Linux XP2 RVA 0x22134a0
+const UnitPromotionPrereqCollection& Repository::GetUnitPromotionPrereqDefinitions() const {
+    return m_UnitPromotionPrereqDefinitions;
+}
+
+// Linux XP2 RVA 0x22134b0
+const UnitReplaceCollection& Repository::GetUnitReplaceDefinitions() const {
+    return m_UnitReplaceDefinitions;
+}
+
+// Linux XP2 RVA 0x22134c0
+const UnitRetreat_XP1Collection& Repository::GetUnitRetreat_XP1Definitions() const {
+    return m_UnitRetreat_XP1Definitions;
+}
+
+// Linux XP2 RVA 0x22134d0
+const UnitUpgradeCollection& Repository::GetUnitUpgradeDefinitions() const {
+    return m_UnitUpgradeDefinitions;
+}
+
+// Linux XP2 RVA 0x22134e0
+const VictoryCollection& Repository::GetVictoryDefinitions() const {
+    return m_VictoryDefinitions;
+}
+
+// Linux XP2 RVA 0x22134f0
+const VisibilityCollection& Repository::GetVisibilityDefinitions() const {
+    return m_VisibilityDefinitions;
+}
+
+// Linux XP2 RVA 0x2213500
+const Visibility_XP2Collection& Repository::GetVisibility_XP2Definitions() const {
+    return m_Visibility_XP2Definitions;
+}
+
+// Linux XP2 RVA 0x2213510
+const VotingBlockerCollection& Repository::GetVotingBlockerDefinitions() const {
+    return m_VotingBlockerDefinitions;
+}
+
+// Linux XP2 RVA 0x2213520
+const WarCollection& Repository::GetWarDefinitions() const {
+    return m_WarDefinitions;
+}
+
+// Linux XP2 RVA 0x2213530
+const WMDCollection& Repository::GetWMDDefinitions() const {
+    return m_WMDDefinitions;
+}
+
+// Linux XP2 RVA 0x2213540
+const YieldCollection& Repository::GetYieldDefinitions() const {
+    return m_YieldDefinitions;
 }
 
 } // namespace GameCore::Definition

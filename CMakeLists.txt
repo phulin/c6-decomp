@@ -17,6 +17,7 @@ add_library(c6 STATIC ${sources})
 # separate translation units so their anonymous namespaces remain private.
 file(GLOB_RECURSE simulator CONFIGURE_DEPENDS src/c6/*.cpp)
 set_source_files_properties(${simulator}
+    src/GameCore/Definition/Repository.cpp
     src/GameCore/Definition/converter.cpp
     src/GameCore/Definition/i_properties.cpp
     src/GameCore/Utilities/utilities.cpp
@@ -103,6 +104,7 @@ if(C6_CHECKS)
     c6_check(definition_properties GameCore/Definition/i_properties)
     c6_check(definition_property_assignments GameCore/Definition/property_assignments)
     c6_check(definition_property_builders GameCore/Definition/property_builders)
+    c6_check(definition_repository GameCore/Definition/Repository)
     c6_check(definition_row_lifetimes GameCore/Definition/row_lifetimes)
     c6_check(definition_scalars GameCore/Definition/scalars)
     c6_check(definition_values GameCore/Definition/values)
@@ -343,9 +345,7 @@ if(C6_CHECKS)
     c6_check(signal_handles GameCore/Message/Handle)
     c6_check(templates c6/templates)
     # Isolate fixture definition getters from the pending global accessors.
-    add_executable(check_utility_templates tests/c6/utility_templates.cpp)
-    target_include_directories(check_utility_templates PRIVATE include)
-    target_link_libraries(check_utility_templates PRIVATE EASTL)
+    c6_check(utility_templates c6/utility_templates)
     c6_check(type_lookups GameCore/Types/functions)
     c6_check(victory c6/victory/victory)
     c6_check(village c6/village/village)

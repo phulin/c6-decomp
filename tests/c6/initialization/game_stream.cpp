@@ -1291,7 +1291,6 @@ int main(int argc, char** argv) try {
 // XP2 test 0x290c930 Instance::GetGameplayDatabase
 // XP2 test 0x290c940 Instance::InitializeDatabase
 // XP2 test 0x290c980 Instance::ValidateDatabase
-// XP2 test 0x290c9b0 Instance::GetDefinitions
 // XP2 test 0x290c9c0 Instance::GetCapabilities
 // XP2 test 0x290c9d0 Instance::EditCapabilities
 // XP2 test 0x290c9e0 Instance::GetTags

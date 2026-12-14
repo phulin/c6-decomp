@@ -1310,13 +1310,9 @@ bool ContextStream::ValidateDatabase(Database::IDatabaseConnection1 * db) const 
     ::xp2::unimplemented(0x290c980);
 }
 
-// XP2 pending 0x290c9b0
+// Linux XP2 RVA 0x290c9b0
 const GameCore::Definition::Repository * ContextStream::GetDefinitions() const {
-    /* XP2 assembly
-    0x290c9b0: mov    rax,QWORD PTR [rdi+0x30]
-    0x290c9b4: ret
-    */
-    ::xp2::unimplemented(0x290c9b0);
+    return m_pkDefinitions.get();
 }
 
 // XP2 pending 0x290c9c0

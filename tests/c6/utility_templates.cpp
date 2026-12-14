@@ -1,7 +1,6 @@
 #include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
-#include "GameCore/Definition/yield.hpp"
-#include "c6/plot_yield/plot_yield.hpp"
+#include "definition_context.hpp"
 #include "GameCore/AI/Lists/Handler.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
 #include "GameCore/CachedValue.hpp"
@@ -113,27 +112,15 @@ struct Query final : Database::IDatabaseQuery1 {
 };
 } // namespace
 
-namespace GameCore::Definitions {
-std::vector<int> lookups;
-const Definition::ResourceCollection& GetResourceDefinitions() {
-    static Definition::ResourceCollection rows;
-    rows.m_Definitions.resize(2);
-    lookups.push_back(1);
-    return rows;
-}
-const Definition::FeatureCollection& GetFeatureDefinitions() {
-    static Definition::FeatureCollection rows;
-    rows.m_Definitions.resize(4);
-    lookups.push_back(2);
-    return rows;
-}
-const Definition::YieldCollection& GetYieldDefinitions() {
-    static Definition::YieldCollection rows;
-    rows.m_Definitions.resize(6);
-    lookups.push_back(3);
-    return rows;
-}
-} // namespace GameCore::Definitions
+namespace GameCore::Definition {
+struct RepositoryTest {
+    static void populate(Repository& repo) {
+        for (int i = 0; i < 2; ++i) repo.m_ResourceDefinitions.push_back(std::make_unique<Resource>());
+        for (int i = 0; i < 4; ++i) repo.m_FeatureDefinitions.push_back(std::make_unique<Feature>());
+        for (int i = 0; i < 6; ++i) repo.m_YieldDefinitions.push_back(std::make_unique<Yield>());
+    }
+};
+} // namespace GameCore::Definition
 
 namespace GameCore::AI::Lists {
 struct HandlerTest {
@@ -166,12 +153,15 @@ struct HandlerTest {
     }
 
     static void run() {
+        c6::test::DefinitionContext fixture;
+        fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+        Definition::RepositoryTest::populate(*fixture.context.m_pkDefinitions);
         Handler<CitySiteEvaluation> handler;
         const auto& site = handler.m_defaultValue;
-        check(Definitions::lookups == std::vector{1, 2, 3} && site.ThresholdValue == 0 && site.Value == 0
+        check(site.ThresholdValue == 0 && site.Value == 0
               && site.ResourceValues == std::vector<int>(2) && site.FeatureValues == std::vector<int>(4)
               && site.YieldValues == std::vector<int>(6) && site.ResourceClassValues == std::vector<int>(3)
-              && site.TooltipString.empty(), "city site initialization and definition order");
+              && site.TooltipString.empty(), "city site initialization from active definitions");
         lifecycle<CitySiteEvaluation>();
         lifecycle<bool>();
         lifecycle<int>();

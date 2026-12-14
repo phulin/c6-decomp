@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "c6/initialization/game_stream.hpp"
 
 namespace GameCore::Context {
 
@@ -42,14 +43,9 @@ const GameCore::Configuration::Game::Instance * Globals::GetConfiguration() {
     xp2::unimplemented(0x2003e60);
 }
 
-// XP2 pending 0x206d4f0
+// Linux XP2 RVA 0x206d4f0
 GameCore::Context::Instance * Globals::GetContext() {
-    /* XP2 assembly
-    0x206d4f0: mov    rax,QWORD PTR [rip+0x1a99191]        # 3b06688 <GameCore::Context::Globals::ms_pkCurrentContext-0xfeb18>
-    0x206d4f7: mov    rax,QWORD PTR [rax]
-    0x206d4fa: ret
-    */
-    xp2::unimplemented(0x206d4f0);
+    return ms_pkCurrentContext;
 }
 
 // XP2 pending 0x2103fb0
@@ -92,14 +88,9 @@ GameCore::Configuration::Game::Instance * Globals::EditConfiguration() {
     xp2::unimplemented(0x263d820);
 }
 
-// XP2 pending 0x263d880
+// Linux XP2 RVA 0x263d880
 GameCore::Context::Instance * Globals::EditContext() {
-    /* XP2 assembly
-    0x263d880: mov    rax,QWORD PTR [rip+0x14c8e01]        # 3b06688 <GameCore::Context::Globals::ms_pkCurrentContext-0xfeb18>
-    0x263d887: mov    rax,QWORD PTR [rax]
-    0x263d88a: ret
-    */
-    xp2::unimplemented(0x263d880);
+    return ms_pkCurrentContext;
 }
 
 // XP2 pending 0x290b8a0
@@ -169,16 +160,9 @@ Database::IDatabaseConnection1 * Globals::GetGameplayDatabase() {
     xp2::unimplemented(0x290b8f0);
 }
 
-// XP2 pending 0x290b900
+// Linux XP2 RVA 0x290b900
 const GameCore::Definition::Repository * Globals::GetDefinitions() {
-    /* XP2 assembly
-    0x290b900: push   rax
-    0x290b901: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x290b906: mov    rdi,rax
-    0x290b909: pop    rax
-    0x290b90a: jmp    1ecdb10 <GameCore::Context::Instance::GetDefinitions() const@plt>
-    */
-    xp2::unimplemented(0x290b900);
+    return GetContext()->GetDefinitions();
 }
 
 // XP2 pending 0x290b910

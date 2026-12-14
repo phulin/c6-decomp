@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Definition/Repository.hpp"
 
 #include "c6/initialization/initialization.hpp"
 #include "c6/blocking.hpp"
@@ -116,6 +117,7 @@ struct ContextStream {
     bool scripting = true, achievements = true;
     bool loading = false;
     ContextTrailers trailers{};
+    std::unique_ptr<GameCore::Definition::Repository> m_pkDefinitions{};
     [[nodiscard]] bool IsLoading() const;
     void SetLoadingState(bool);
     void InitializeExistingGame();
@@ -154,7 +156,6 @@ public:
     bool InitializeDatabase(Database::IDatabaseConnection1 * db) const;
     // XP2 declaration 0x290c980
     bool ValidateDatabase(Database::IDatabaseConnection1 * db) const;
-    // XP2 declaration 0x290c9b0
     const GameCore::Definition::Repository * GetDefinitions() const;
     // XP2 declaration 0x290c9c0
     const GameCore::Game::Capabilities::Manager * GetCapabilities() const;
