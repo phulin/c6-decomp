@@ -9,6 +9,7 @@ namespace Simulation {
 struct PlayerUpkeep;
 }
 
+namespace GameCore::Barbarian { struct Manager; }
 namespace GameCore::City { struct Instance; }
 
 namespace Simulation {
@@ -28,6 +29,7 @@ public:
     [[nodiscard]] const Initialization::StartingGrants& units() const;
     [[nodiscard]] const PlayerUpkeep& player(std::int32_t id) const;
     [[nodiscard]] const GameCore::City::Instance& capital(std::int32_t id) const;
+    [[nodiscard]] const GameCore::Barbarian::Manager& barbarians() const;
     [[nodiscard]] bool ready(std::int32_t id) const;
     [[nodiscard]] bool processing() const;
     [[nodiscard]] bool has_pending_messages() const;

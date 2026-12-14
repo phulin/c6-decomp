@@ -6,6 +6,8 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -132,6 +134,10 @@ struct Services : init::Effects, Simulation::Movement::Reporter, Simulation::Rel
     void ProcessPendingDiplomacy() override {}
 };
 
+struct CampRules {
+    Id terrain, handicap;
+};
+
 constexpr Id monument = 0, palace = 1, granary = 2;
 constexpr Hash building_hashes[]{0x874bf3a0u, 0x9010, 0xd26a83b4u};
 constexpr AutoDecision decisions[]{{DecisionType::ChooseCityProduction, 3, false},
@@ -219,6 +225,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         [this](const auto& message) { context.BroadcastMessage(message); }};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields terrain{map, defs};
+    std::optional<GameCore::Map::Player::Visibility::Manager> sight;
+    std::optional<GameCore::Map::Improvement::Builder> camp_builder;
     GameCore::Trade::Manager routes{map};
     YieldMonitor::Context yields{{terrain, routes, turns}};
     GameCore::Player::Operations::Manager registry;
@@ -346,7 +354,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     GameEffects::ModifierSystem government_modifiers;
     Modifiers::Events::GameplayEvents events{objects, government_modifiers};
 
-    Hotseat(GameCore::Game::Instance&, Hash first, Hash second, const std::string& catalog);
+    Hotseat(GameCore::Game::Instance&, Hash first, Hash second, const std::string& catalog,
+            std::optional<CampRules> camps);
     std::span<const Id> AliveMajors() const override { return game.lists.majors; }
     void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete message) override { context.BroadcastMessage(message); }
     void ReportOperation(Id, Hash) override {}
@@ -358,7 +367,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         refresh_decisions(id);
         turns.UpdateEndTurnBlockingState(id, *this);
     }
-    void bind_npcs(const GameCore::Game::GlobalParameters&);
+    void bind_npcs(const GameCore::Game::GlobalParameters&, Id handicap);
     orders::Manager& operations(Id);
     void submit(Id, orders::Operation, const orders::Parameters&);
     void choose(Id, bool science, Id index);
@@ -499,7 +508,8 @@ CityTurnInputs GameSession::Hotseat::Capital::inputs(ActivationCity& activation)
     return result;
 }
 
-GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash second, const std::string& catalog)
+GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash second, const std::string& catalog,
+                              std::optional<CampRules> camps)
     : round{source.EditSyncRandom(), *this}, game{config, turns, source.gameplay, source.map, *this, &map} {
     // NPCs have no unit rows in this scenario. Research uses its own
     // graphs, and optional human Builders use the placement roster.
@@ -541,6 +551,19 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     defs.districts = {{py::city_center}};
     defs.improvements = {{GameCore::Utilities::MakeHash("IMPROVEMENT_FARM"), {{defs.types.food, 1}}},
                          {GameCore::Utilities::MakeHash("IMPROVEMENT_MINE"), {{defs.types.production, 1}}}};
+    if (camps) {
+        const auto hash = GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
+        defs.improvements.push_back({hash});
+        auto& builder = camp_builder.emplace(cities, terrain);
+        builder.definitions.resize(defs.improvements.size());
+        auto& camp = builder.definitions.back();
+        camp.improvement_type_hash = hash;
+        camp.camp = true;
+        camp.terrains = {{camps->terrain}};
+        for (auto& tile : builder.tiles) tile.area = 0;
+        builder.areas[0].counts.resize(builder.definitions.size());
+        game.GetSignals().build = &builder;
+    }
     cities.plots.resize(map.GetPlotCount());
     for (Hash i = 0; i < map.GetPlotCount(); ++i)
         cities.plots[i].terrain = terrain.plots[i].terrain = 1;
@@ -558,6 +581,10 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         return capitals.at(record.key.owner).workers();
     };
     registry.Initialize();
+    if (camps) {
+        game.visibility = &sight.emplace(game);
+        sight->Initialize(map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
+    }
     for (auto id : {0, 1, 62, 63}) {
         const bool human = id < 2;
         auto& slot = config.slots[id];
@@ -570,6 +597,11 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         turns.players[id].human = slot.IsHuman();
         turns.players[id].major = slot.IsMajor();
         instance.ever_alive = instance.in_use = true;
+        if (sight) {
+            // Match ManagerInitializePlayer before capital ownership changes sight.
+            game.InitializeLists();
+            sight->InitializePlayer(id);
+        }
         auto& owner = players.try_emplace(id, *this, id).first->second;
         if (human) {
             const auto key = id ? second : first;
@@ -583,7 +615,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     bind_policy_yields();
     for (auto id : {0, 1}) bind_government(id);
     game.InitializeLists();
-    bind_npcs(source.GetParameters());
+    bind_npcs(source.GetParameters(), camps ? camps->handicap : -1);
     owners.RefreshViews();
     messages.Initialize();
     messages.BindTurns(turns, *this);
@@ -615,7 +647,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     source.cities.clear();
 }
 
-void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rules) {
+void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rules, Id handicap) {
     auto& free = free_owner.emplace(*this, 62);
     auto& barbarian = barbarian_owner.emplace(*this, 63);
     npc_game.occupants = &grants.occupants;
@@ -632,8 +664,9 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
         };
     };
     free_cities.Initialize(npc_game);
-    // This map has no visibility manager or fog.
-    free_cities.InitializePlayer(free.player, config.slots[62], [](Id) {});
+    free_cities.InitializePlayer(free.player, config.slots[62], [this](Id id) {
+        if (sight) sight->RevealAllPlots(id);
+    });
     owners.free_cities = &free_cities;
     free.control.listeners.emplace_back(&free_cities);
 
@@ -648,14 +681,27 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     barbarians.knowledge = &k;
     for (auto id : game.lists.majors) {
         const auto& major = players.at(id).state;
-        barbarians.alive_majors.push_back({id, major.techs, major.culture, config.slots[id].IsHuman()});
+        barbarians.alive_majors.push_back({id, major.techs, major.culture, config.slots[id].IsHuman(), handicap});
     }
-    // Both scenarios use the local improvement collection, even with XP2 research.
     std::vector<Id> camps;
-    for (Id i = 0; i < std::ssize(defs.improvements); ++i)
-        if (defs.improvements[i].hash == GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP"))
-            camps.push_back(i);
+    if (camp_builder) {
+        for (Id i = 0; i < std::ssize(camp_builder->definitions); ++i)
+            if (camp_builder->definitions[i].IsBarbarianCamp()) camps.push_back(i);
+    }
     barbarians.InitializePlayer(barbarian.player, config.slots[63], 0, camps, rules.BARBARIAN_CAMP_MAX_PER_MAJOR_CIV());
+    if (camps.empty()) return;
+
+    barbarians.first_percent = rules.BARBARIAN_CAMP_FIRST_TURN_PERCENT_OF_TARGET_TO_ADD();
+    barbarians.min_city = rules.BARBARIAN_CAMP_MINIMUM_DISTANCE_CITY();
+    barbarians.min_camp = rules.BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
+    barbarians.extra_distance = rules.BARBARIAN_CAMP_EXTRA_DISTANCE_PER_LOW_DIFFICULTY();
+    barbarians.boldness_per_turn = rules.BARBARIAN_BOLDNESS_PER_TURN();
+    // One inland tribe definition and name on this single continuous land area.
+    barbarians.types = {{.names = {0}}};
+    barbarians.names = {{0}};
+    barbarians.plots.assign(map.GetPlotCount(), {.region = 0, .area_size = static_cast<Id>(map.GetPlotCount())});
+    barbarians.BindCamps(*camp_builder);
+    barbarians.OnGameStarted(std::array{0});
 }
 
 void GameSession::Hotseat::refresh_decisions(Id id) {
@@ -955,6 +1001,10 @@ GameSession::GameSession() = default;
 GameSession::~GameSession() {
     if (!live) return;
     Hotseat::ActiveGame active(*live, game);
+    for (auto& disconnect : live->barbarians.handles)
+        if (disconnect) disconnect();
+    live->game.GetSignals().build = nullptr;
+    live->game.visibility = nullptr;
     live->global_ai.Uninitialize();
     game.global_ai = nullptr;
     // Destroy effects and the NPC managers while their owner lookups still
@@ -969,6 +1019,7 @@ const Initialization::StartingGrants& GameSession::units() const { return state(
 const GameCore::Phase::Processor& GameSession::turns() const { return state().turns; }
 const PlayerUpkeep& GameSession::player(Id id) const { return state().players.at(id).upkeep; }
 const GameCore::City::Instance& GameSession::capital(Id id) const { return state().capitals.at(id).city; }
+const GameCore::Barbarian::Manager& GameSession::barbarians() const { return state().barbarians; }
 bool GameSession::ready(Id id) const { return state().context.PlayerDecisionReady(id); }
 bool GameSession::processing() const { return state().turns.IsAiProcessing(state().context.effects); }
 bool GameSession::has_pending_messages() const { return state().context.HasPendingMessages(); }
@@ -981,7 +1032,7 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
     fields >> command;
     auto& game = session.game;
     if (!session.live) {
-        if (command != "hotseat" && command != "hotseat-rules") {
+        if (command != "hotseat" && command != "hotseat-rules" && command != "hotseat-camps") {
             std::istringstream standalone(line);
             game_command(standalone, output, game);
             return;
@@ -989,21 +1040,34 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
         const auto first = number<Hash>(fields);
         const auto second = number<Hash>(fields);
         std::string catalog;
+        std::optional<CampRules> camps;
+        if (command == "hotseat-camps") {
+            camps = CampRules{number<Id>(fields), number<Id>(fields)};
+            require(camps->terrain >= 0 && camps->terrain <= 2 && camps->handicap >= 0 && camps->handicap <= 7);
+        }
         if (command == "hotseat-rules")
             require(bool(fields >> std::quoted(catalog)) && !catalog.empty());
         finish(fields);
         require(game.initialized && game.cities.size() == 2 && first != second);
         for (auto id : {first, second})
             require(id != UINT32_MAX && game.cities.contains(id) && game.cities.at(id).population <= 2);
-        session.live = std::make_unique<GameSession::Hotseat>(game, first, second, catalog);
+        session.live = std::make_unique<GameSession::Hotseat>(game, first, second, catalog, camps);
         session.live->status(output);
         return;
     }
     auto& live = *session.live;
     GameSession::Hotseat::ActiveGame active(live, game);
+    if (command == "camps") {
+        finish(fields);
+        output << live.barbarians.num_camps;
+        for (const auto& tribe : live.barbarians.tribes)
+            if (tribe.IsAlive() && tribe.camp.IsValid()) output << ' ' << live.map.GetPlotIndex(tribe.camp);
+        output << '\n';
+        return;
+    }
     if (command == "builders") {
         finish(fields);
-        require(!live.units && live.turns.new_game);
+        require(!live.units && !live.camp_builder && live.turns.new_game);
         auto& units = live.units.emplace(live.cities, live.context, live, live.mining);
         for (auto& [id, capital] : live.capitals) {
             units.add(live.players.at(id).roster, capital.city);

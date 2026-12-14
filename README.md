@@ -94,6 +94,8 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 |---|---|
 | `hotseat first_id second_id` | Create players 0 and 1 and cityless slots 62 and 63. |
 | `hotseat-rules first_id second_id path` | Start with the pinned XP2 [research graphs](docs/hotseat.md#xp2-research) from a trusted gameplay.sqlite file. |
+| `hotseat-camps first_id second_id terrain handicap` | Use the short graphs and [barbarian camp scenario](docs/hotseat.md#barbarian-camps). Try terrain 1 and handicap 3. |
+| `camps` | Read the current camp count followed by the plot indices in tribe order. |
 | `technologies player` or `civics player` | List eligible choices as a count followed by index, type name and whole cost for each. |
 | `builders` | Before the first `step`, place one [Builder](docs/hotseat.md#builder-orders) at each capital. |
 | `unit player` | Read the Builder’s ID, formation ID, plot index, layer, unit and formation movement Q8, charges, formation moved flag and queue size. |

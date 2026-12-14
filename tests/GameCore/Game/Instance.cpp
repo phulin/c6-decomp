@@ -1,11 +1,15 @@
 #include "GameCore/Game/Instance.hpp"
 #include "Simulation/Hotseat.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
@@ -353,13 +357,91 @@ void test_barbarian_knowledge() {
     check(learned.calls == 6 && same_random(learned, play(false)), "research choice changed gameplay draws");
 }
 
+void test_hotseat_camps() {
+    const auto start = [](Simulation::GameSession& session, const char* command) {
+        for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0", command, "step", "step",
+                          "end 0", "step", "end 1", "step"})
+            run(session, line);
+        const auto& manager = session.barbarians();
+        check(session.turns().ActivePlayer() == 63 && manager.build && manager.desired_camps == 6 &&
+              manager.regions.size() == 1 && !manager.regions.front().complete && run(session, "camps") == "0\n",
+              "camp evaluation waits for barbarian activation");
+    };
+    Simulation::GameSession session;
+    start(session, "hotseat-camps 9 6 1 3");
+    const auto& manager = session.barbarians();
+    const auto& build = *manager.build;
+    const auto& map = build.yields.map;
+    auto& sight = *session.units().game.visibility;
+    const auto first = session.capital(0).GetLocation();
+    const auto second = session.capital(1).GetLocation();
+    check(sight.GetVisibility(0).IsVisible(first) && sight.GetVisibility(1).IsVisible(second),
+          "starting territory grants sight");
+
+    {
+        Simulation::GameSession blocked;
+        start(blocked, "hotseat-camps 9 6 0 0");
+        const auto before = blocked.game.gameplay;
+        run(blocked, "step");
+        const auto& other = blocked.barbarians();
+        check(other.regions.front().complete && !other.regions.front().has_location && other.tribes.empty() &&
+              other.previous_camps.empty() && run(blocked, "camps") == "0\n" &&
+              same_random(before, blocked.game.gameplay), "only occupied centers match the terrain rule");
+    }
+
+    // The first camp's best score is the outer ring of the city search.
+    // Give one capital sight over that whole ring just before the update.
+    const auto radius = session.game.parameters.BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
+    sight.ChangeRadiusVisibilityCount(0, map.GetPlotIndex(first), radius, 1);
+    std::vector<int> ties;
+    for (int i = 0; i < static_cast<int>(map.GetPlotCount()); ++i)
+        if (map.GetPlotDistance(map.GetPlotXY(i), second) == radius && !sight.IsVisibleToAnyPlayer(i))
+            ties.push_back(i);
+    check(!ties.empty() && manager.tribes.empty(), "second capital has hidden sites");
+    auto expected = session.game.gameplay;
+    const auto map_random = session.game.map;
+    expected.Get(ties.size());
+    const auto index = ties.at(expected.Get(ties.size()));
+    expected.Get(1);
+    run(session, "step");
+    check(manager.num_camps == 1 && manager.total_camps_placed == 1 && manager.tribes.size() == 1 &&
+          manager.previous_camps.at(0).GetPlotIndex() == index &&
+          run(session, "camps") == "1 " + std::to_string(index) + "\n" &&
+          same_random(expected, session.game.gameplay) && same_random(map_random, session.game.map),
+          "weighted region, hidden site and tribe name use gameplay RNG");
+    const auto& tribe = manager.tribes.front();
+    const auto& tile = build.game.plots.at(index);
+    check(tribe.IsAlive() && tribe.camp == map.GetPlotXY(index) && tribe.turns_since_spawn == 1 &&
+          tribe.boldness == session.game.parameters.BARBARIAN_BOLDNESS_PER_TURN() && tribe.local_food > 0 &&
+          tile.owner == -1 && tile.improvement == manager.improvement && tile.improvement_owner == 63 &&
+          build.yields.plots.at(index).GetImprovementType() == manager.improvement &&
+          build.players.at(63).OwnsImprovementAtPlot(index) && sight.GetVisibility(63).IsVisible(index) &&
+          !sight.GetVisibility(1).IsVisible(index), "builder ownership, sight and same-turn tribe activation");
+
+    // Low difficulty increases the exclusion distance even beyond current sight.
+    Simulation::GameSession easy;
+    start(easy, "hotseat-camps 9 6 1 0");
+    run(easy, "step");
+    const auto& region = easy.barbarians().regions.front();
+    bool compared = false;
+    for (const auto& site : region.sites) {
+        if (map.GetPlotDistance(map.GetPlotXY(site.index), second) != manager.min_city) continue;
+        const auto& ordinary = manager.regions.front().sites;
+        const auto match = std::ranges::find(ordinary, site.index, &GameCore::Barbarian::CampLocationEvaluation::index);
+        check(site.score_q8 < 0 && match != ordinary.end() && match->score_q8 > 0, "human city exclusion distance");
+        compared = true;
+    }
+    check(compared && easy.barbarians().num_camps == 1, "low difficulty leaves distant sites available");
+}
+
 void test_hotseat() {
     Simulation::GameSession session;
     run(session, "setup 11 22 33");
     run(session, "city 9 1 3839");
     run(session, "city 6 1 0");
     const auto unchanged = run(session, "snapshot");
-    for (auto line : {"hotseat 9 9", "hotseat 9 7", "hotseat 6 9 extra", "hotseat-rules 9 6", "hotseat-rules 9 6 \"\""}) {
+    for (auto line : {"hotseat 9 9", "hotseat 9 7", "hotseat 6 9 extra", "hotseat-camps 9 6 3 0",
+                      "hotseat-camps 9 6 1 -1", "hotseat-rules 9 6", "hotseat-rules 9 6 \"\""}) {
         try {
             run(session, line);
             throw std::runtime_error("accepted invalid hotseat setup");
@@ -614,6 +696,7 @@ int main() {
         test_validation();
         test_hotseat();
         test_barbarian_knowledge();
+        test_hotseat_camps();
         if (const auto* path = std::getenv("C6_XP2_RESEARCH_DB")) test_hotseat_rules(path);
         test_hotseat_purchases();
         test_one_line();

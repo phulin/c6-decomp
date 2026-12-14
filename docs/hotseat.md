@@ -74,7 +74,7 @@ invalid ID 4294967295.
   and civics at priority 4 from the two majors’ live ownership and the
   definitions’ free flags. Both graphs use `BARBARIAN_TECH_PERCENT`.
   The default of 50 requires one major. This pass consumes no gameplay
-  draws. Both scenarios define only Farms and Mines, so the camp placement
+  draws. `hotseat` and `hotseat-rules` define only Farms and Mines, so the camp placement
   guard exits before evaluating regions. Neither NPC has units or trees.
 * The world runs through `WorldTurnManager`. Every player has a
   `Simulation::CityTransfer::Roster`, `PlayerUpkeep`, notification binding and completion
@@ -88,6 +88,43 @@ The default scenario has no units, city transfers, active diplomacy, trade route
 disasters, Congress, world era progression or automated major choices. Optional
 managers without scenario data and outside event subscribers stay unbound.
 It does not generate a map, initialize a full match or load stock rule tables.
+
+## Barbarian camps
+
+`hotseat-camps first_id second_id terrain handicap` adds a synthetic camp
+improvement, one inland tribe type and one name to the short scenario.
+The terrain argument is the camp's valid terrain row. Row 0 occurs only
+under the capitals, row 1 covers the remaining land and row 2 is unused
+on this map. The handicap index (0–7) applies to both humans. Values
+below 3 increase the minimum city distance by one hex per level.
+
+```sh
+printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat-camps 9 6 1 3' \
+  step step 'end 0' step 'end 1' step camps step camps | target/cpp/c6-decomp game
+```
+
+The first `camps` query returns 0 while player 63 awaits activation.
+The second gives the count and plot indices in tribe order. With terrain 1
+the first placement uses three gameplay draws for the region, tied site
+and name. With terrain 0 the count stays zero and placement uses no draws.
+Both queries are read-only. The `builders` option uses unrestricted sight
+and is unavailable in this scenario.
+
+The Linux XP2 disassembly of `Manager::DoTurnActivate` (0x282f980) puts
+`CreateCamps` (0x282fcb0) after knowledge acquisition and before tribe
+activation. The driver calls `OnGameStarted` (0x282f160) for one continuous
+land region. The [camp manager](functions/npc.tsv) uses global parameter
+defaults, live ownership, current sight, improvement legality and distances
+to major cities and other camps. The builder updates the map and barbarian
+improvement roster. Its construction signal reaches `OnImprovementCreated`
+(0x282f190) before the turn advances. Region jobs run serially. This
+scenario has no barbarian unit rows, clans, raids or camp notifications.
+
+`test_hotseat_camps` in `tests/GameCore/Game/Instance.cpp` checks the
+scheduler boundary, unavailable terrain, changes in sight and handicap,
+the gameplay and map streams, ownership and same-turn tribe activation
+across concurrent sessions. These checks use computed synthetic state.
+There is no archived camp comparison.
 
 ## Builder orders
 
