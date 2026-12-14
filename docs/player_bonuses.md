@@ -1,6 +1,6 @@
 # Player bonuses and event responses
 
-[Bonuses](../include/c6/player_effects/player_bonuses.hpp) borrows the initialized player.
+[Bonuses](../include/GameCore/Player/Bonuses.hpp) borrows the initialized player.
 It also holds the player's Great Person favor modifier. Keep this binding
 with the player's Congress state for the player's lifetime. The effect
 initializers take decoded arguments, including signed Q8 amounts.
@@ -45,7 +45,7 @@ speed and reason 8. The city destruction rule queries World Builder and
 discards the result.
 
 The [function records](functions/player_bonuses.tsv) link to direct tests.
-The [event fixture](../tests/c6/player_effects/player_bonuses.cpp) exercises live trade
+The [event fixture](../tests/GameCore/Player/Bonuses.cpp) exercises live trade
 capacity, statistics and Congress favor. The host supplies city creation,
 the token recipient service, signal delivery and the World Builder query.
 The tests use synthetic state and the pinned Linux XP2 disassembly.

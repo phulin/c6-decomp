@@ -4,7 +4,7 @@
 the city effect, military levies and the influence turn. The evidence is
 disassembly of the [pinned Linux XP2 library](../HANDOFF.md) and its vtable
 relocations. The local inventory identifies the command dispatch slots.
-[Direct tests](../tests/c6/dismissal_commands/dismissal_commands.cpp) use synthetic units, cities,
+[Direct tests](../tests/GameCore/Unit/Commands/Dismissal.cpp) use synthetic units, cities,
 prices, turns and map state. There was no original-engine run or archived
 gameplay comparison for these actions.
 

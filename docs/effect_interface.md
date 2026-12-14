@@ -35,7 +35,7 @@ slots with a test product.
 
 The combat factory creates the concrete product through
 `EffectFactory<GrantStrengthPerAdjacentUnitType>`. The gameplay check
-`adjacent_strength` in `tests/c6/modifiers/attachment_effects.cpp` exercises
+`adjacent_strength` in `tests/GameEffects/Effects/Attachment.cpp` exercises
 that route. Initialization retains the shared owner, copies the modifier
 ID and resolves the amount and unit type once. The definition adapter can
 then expire. A retained Apply function keeps the product alive and applies

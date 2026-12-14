@@ -5,7 +5,7 @@ and two resource and trade queries in the pinned Linux XP2 library.
 `c6-re/evidence/linux/round-heroes-economic-source.json` identifies the
 capability gate and the inactive return. The inventory links world dispatch
 at `0x2d78053` to `DoTurn` at `0x26472b0`. The active path and the details
-below come from disassembly. The [direct tests](../tests/c6/monopolies/monopolies.cpp)
+below come from disassembly. The [direct tests](../tests/GameCore/Game/Economic/Manager.cpp)
 use synthetic state. There is no live or archived comparison of the active
 mode here.
 
@@ -60,7 +60,7 @@ The [archive check](../tests/economic_stream.py) compares four 14,212-byte
 records from the Granary and research batch 8258 Linux captures. Each has
 64 players, 52 resources, no claims and empty business lists. The record
 offsets are specific to these captures. Active businesses and older formats
-use [synthetic byte tests](../tests/c6/message_stream/economic_stream.cpp).
+use [synthetic byte tests](../tests/Serialization/EconomicStream.cpp).
 
 ## Thresholds and signals
 

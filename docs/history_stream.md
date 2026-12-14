@@ -16,7 +16,7 @@ The top-moment queries first apply the supplied predicate in recording order, in
 
 ## Verification
 
-The [stream checks](../tests/c6/history/stream.cpp) cover version gates, missing definitions, raw keys, failed reads and writes, ranking and live state after load. The [game check](../tests/c6/initialization/game_stream.cpp) runs a synthetic Game v22 save and restore with a registered history component. Other sections use the existing fixture bindings.
+The [stream checks](../tests/GameCore/Game/History/Stream.cpp) cover version gates, missing definitions, raw keys, failed reads and writes, ranking and live state after load. The [game check](../tests/Serialization/GameStream.cpp) runs a synthetic Game v22 save and restore with a registered history component. Other sections use the existing fixture bindings.
 
 Run the optional comparison against the supplied files with the following command.
 

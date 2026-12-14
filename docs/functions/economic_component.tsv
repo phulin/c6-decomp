@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
-0x2646460	c6::monopolies::Manager::Get	tests/c6/monopolies/monopolies.cpp TestComponent	implemented	Per-game component index
-0x2646480	c6::monopolies::Manager::Edit	tests/c6/monopolies/monopolies.cpp TestComponent	implemented	Per-game component index
-0x26464a0	c6::monopolies::Manager::RegisterComponent	tests/c6/monopolies/monopolies.cpp TestComponent	implemented	Host supplies the game factory
-0x2646520	c6::monopolies::Manager::CreateComponent	tests/c6/monopolies/monopolies.cpp TestComponent	implemented	Standard allocation
-0x2646590	c6::monopolies::Manager::Manager	tests/c6/monopolies/monopolies.cpp TestComponent	implemented	State and archive ID. Host supplies synchronization
-0x26468d0	c6::monopolies::Manager::~Manager	tests/c6/monopolies/monopolies.cpp TestComponent	implemented	Reverse release of signal handles. Standard container destruction
-0x264acc0	c6::monopolies::Manager::CityHasImprovementType	tests/c6/monopolies/monopolies.cpp TestIndustryChanges	implemented	City hexspace includes foreign and pillaged improvements.
-0x264be80	c6::monopolies::Manager::IndustryTechMatches	tests/c6/monopolies/monopolies.cpp TestOpportunities	implemented	Currency hash equality.
-0x264bea0	c6::monopolies::Manager::CorporationTechMatches	tests/c6/monopolies/monopolies.cpp TestOpportunities	implemented	Economics hash equality.
+0x2646460	c6::monopolies::Manager::Get	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	Per-game component index
+0x2646480	c6::monopolies::Manager::Edit	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	Per-game component index
+0x26464a0	c6::monopolies::Manager::RegisterComponent	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	Host supplies the game factory
+0x2646520	c6::monopolies::Manager::CreateComponent	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	Standard allocation
+0x2646590	c6::monopolies::Manager::Manager	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	State and archive ID. Host supplies synchronization
+0x26468d0	c6::monopolies::Manager::~Manager	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	Reverse release of signal handles. Standard container destruction
+0x264acc0	c6::monopolies::Manager::CityHasImprovementType	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	City hexspace includes foreign and pillaged improvements.
+0x264be80	c6::monopolies::Manager::IndustryTechMatches	tests/GameCore/Game/Economic/Manager.cpp TestOpportunities	implemented	Currency hash equality.
+0x264bea0	c6::monopolies::Manager::CorporationTechMatches	tests/GameCore/Game/Economic/Manager.cpp TestOpportunities	implemented	Economics hash equality.

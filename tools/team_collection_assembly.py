@@ -36,11 +36,11 @@ ENTRIES = {
 
 # Existing standalone roster implementations have GameEffects aliases.
 ROSTERS = {
-    **dict.fromkeys(("AllCities", "AllDistricts", "AllPlayers", "AllUnits"), ("roster", "Roster")),
+    **dict.fromkeys(("AllCities", "AllDistricts", "AllPlayers", "AllUnits"), ("Roster", "Roster")),
     **dict.fromkeys(("AllianceCities", "AllianceDistricts", "AlliancePlayers", "AllianceTrainedUnits",
-                     "AllianceUnits"), ("diplomatic", "DiplomaticRoster")),
-    "AllianceCombats": ("combat", "CombatRoster"),
-    "AllianceTradeRoutes": ("trade", "TradeRoster"),
+                     "AllianceUnits"), ("Diplomatic", "DiplomaticRoster")),
+    "AllianceCombats": ("Combat", "CombatRoster"),
+    "AllianceTradeRoutes": ("Trade", "TradeRoster"),
 }
 
 
@@ -80,7 +80,7 @@ def probe(name):
     if name in ROSTERS:
         group, roster = ROSTERS[name]
         context = "collections::" + roster
-        header = f"c6/modifiers/collections/{group}.hpp"
+        header = f"GameEffects/Collections/{group}.hpp"
     return f'''#include "{header}"
 using GameEffects::Collections::{name};
 extern "C" void make_{name}(void* storage, c6::modifiers::{context}& roster) {{

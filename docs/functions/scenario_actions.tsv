@@ -1,29 +1,29 @@
 rva	implementation	test	status	limits
-0x2063900	c6::city_transfer::Diplomacy::SetExcludedItem	tests/c6/diplomacy/diplomacy.cpp TestPeaceExclusion	implemented	Appends a default trade item with recipient, type and subtype. No deduplication.
-0x206e250	GameCore::AI::TradeItem::TradeItem	tests/c6/diplomacy/diplomacy.cpp TestPeaceExclusion	implemented	Zero turn, remaining fields initialized to all ones.
-0x2343910	GameEffects::Effects::AddBelief::Initialize	tests/c6/modifiers/world_effects.cpp scenario_belief	implemented	Nubia Amount defaults to one whole belief.
-0x23439a0	GameEffects::Effects::AddBelief::Apply	tests/c6/modifiers/world_effects.cpp scenario_belief	implemented	Requires active player religion and a supplied founding effects service. The modifier system owns leader requirements and run-once behavior.
-0x23439c0	GameEffects::Effects::AddBelief::Remove	tests/c6/modifiers/world_effects.cpp scenario_belief	implemented	Always false, preserving the award.
-0x234d560	GameEffects::Effects::AdjustHealCharges::Initialize	tests/c6/modifiers/attachment_effects.cpp scenario_heal	implemented	Pagoda Amount defaults to zero.
-0x234d5e0	GameEffects::Effects::AdjustHealCharges::Apply	tests/c6/modifiers/attachment_effects.cpp scenario_heal	implemented	Requires a live roster unit and report service. Guru selection and permanence belong to the modifier system.
-0x234d600	GameEffects::Effects::AdjustHealCharges::Remove	tests/c6/modifiers/attachment_effects.cpp scenario_heal	implemented	Unsigned inverse at native width routed through unit religion.
-0x2430e30	GameEffects::Effects::AddBelief::~AddBelief	tests/c6/modifiers/world_effects.cpp scenario_belief	implemented	Deleting destructor via C++ ownership.
-0x2431e80	GameEffects::Effects::AdjustHealCharges::~AdjustHealCharges	tests/c6/modifiers/attachment_effects.cpp scenario_heal	implemented	Deleting destructor via C++ ownership.
-0x2468a70	GameEffects::Effects::AddBelief::AddBelief	tests/c6/modifiers/world_effects.cpp scenario_belief	implemented	Simulator bindings supplied to the native effect base.
-0x248fb60	GameEffects::Effects::AdjustHealCharges::AdjustHealCharges	tests/c6/modifiers/attachment_effects.cpp scenario_heal	implemented	Simulator bindings supplied to the native effect base.
-0x2843100	c6::research::BoostManager::CheckGoldProfit	tests/c6/research/research_init.cpp scenario_boosts	implemented	Australia Crown Colony and Federation use signed AsInt of last net income from the grant roster.
-0x2843af0	c6::research::BoostManager::CheckNumPolicies	tests/c6/research/research_init.cpp scenario_boosts	implemented	Vikings Divine Right uses total policy slots, including empty ones.
-0x2843fb0	c6::research::BoostManager::CheckNumCityStatesSuzerain	tests/c6/research/research_init.cpp scenario_boosts	implemented	Indonesia Civil Service counts the sender’s tributaries in a supplied live span of suzerain IDs.
-0x2844120	c6::research::BoostManager::CheckTurnNumber	tests/c6/research/research_init.cpp scenario_boosts	implemented	Australia Great War and World War II use current game turn before resolving the activated player.
-0x2844180	c6::research::BoostManager::CheckResourceRevealed	tests/c6/research/research_init.cpp scenario_boosts	implemented	Australia Gold Rush and Sheep Rearing scan x then y and require a matching revealed resource before testing the threshold. Supply a matching grid and visibility manager.
-0x2844e70	c6::research::BoostManager::OnHaveMajorityReligion	tests/c6/research/research_init.cpp scenario_boosts	implemented	Vikings Monotheism reads the city owner’s current majority across owned cities. Event religion is unused.
-0x2847640	c6::research::BoostManager::Initialize lambda government	tests/c6/research/research_init.cpp scenario_boosts	implemented	Uses the government enactment signal and resolves the player by owner.
-0x2847730	c6::research::BoostManager::Initialize lambda policy	tests/c6/research/research_init.cpp scenario_boosts	implemented	Uses the policy enactment signal. Policy type is ignored.
-0x2848ef0	c6::research::BoostManager::Initialize lambda tributaries	tests/c6/research/research_init.cpp scenario_boosts	implemented	OnPlayerGaveInfluenceToken at 0xc90 forwards the sender, ignoring recipient and previous suzerain.
-0x28490d0	c6::research::BoostManager::Initialize lambda majority	tests/c6/research/research_init.cpp scenario_boosts	implemented	Bound to GameReligion city changes with the owner resolved from the city.
-0x28491c0	c6::research::BoostManager::Initialize lambda income	tests/c6/research/research_init.cpp scenario_boosts	implemented	OnPlayerTreasuryChanged at 0x9f0 forwards owner and ignores the amount.
-0x28492b0	c6::research::BoostManager::Initialize lambda turn	tests/c6/research/research_init.cpp scenario_boosts	implemented	OnPlayerTurnStarted at 0x990 forwards the active player ID.
-0x28493a0	c6::research::BoostManager::Initialize lambda revealed resources	tests/c6/research/research_init.cpp scenario_boosts	implemented	Shares OnPlayerTurnStarted at 0x990 in definition order.
-0x2886660	c6::DistrictProduction::GetNext	tests/c6/production.cpp CheckComponentConstruction	implemented	Black Death harbor lookup uses the resolved city order and skips missing district records.
-0x2aa7920	c6::diplomacy::PlayerDiplomacy::NeverMakePeaceWith	tests/c6/diplomacy/diplomacy.cpp TestPeaceExclusion	implemented	Pirates passes recipient to the supplied owner diplomatic AI. No war state change. AI consumption is separate.
-0x2cead50	c6::FreeCitiesManager::GetPlayer	tests/c6/npc.cpp free_signals	implemented	Borrowed initialized free cities player. Native reference requires a bound parent.
+0x2063900	c6::city_transfer::Diplomacy::SetExcludedItem	tests/GameCore/Diplomacy/Manager.cpp TestPeaceExclusion	implemented	Appends a default trade item with recipient, type and subtype. No deduplication.
+0x206e250	GameCore::AI::TradeItem::TradeItem	tests/GameCore/Diplomacy/Manager.cpp TestPeaceExclusion	implemented	Zero turn, remaining fields initialized to all ones.
+0x2343910	GameEffects::Effects::AddBelief::Initialize	tests/GameEffects/Effects/World.cpp scenario_belief	implemented	Nubia Amount defaults to one whole belief.
+0x23439a0	GameEffects::Effects::AddBelief::Apply	tests/GameEffects/Effects/World.cpp scenario_belief	implemented	Requires active player religion and a supplied founding effects service. The modifier system owns leader requirements and run-once behavior.
+0x23439c0	GameEffects::Effects::AddBelief::Remove	tests/GameEffects/Effects/World.cpp scenario_belief	implemented	Always false, preserving the award.
+0x234d560	GameEffects::Effects::AdjustHealCharges::Initialize	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Pagoda Amount defaults to zero.
+0x234d5e0	GameEffects::Effects::AdjustHealCharges::Apply	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Requires a live roster unit and report service. Guru selection and permanence belong to the modifier system.
+0x234d600	GameEffects::Effects::AdjustHealCharges::Remove	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Unsigned inverse at native width routed through unit religion.
+0x2430e30	GameEffects::Effects::AddBelief::~AddBelief	tests/GameEffects/Effects/World.cpp scenario_belief	implemented	Deleting destructor via C++ ownership.
+0x2431e80	GameEffects::Effects::AdjustHealCharges::~AdjustHealCharges	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Deleting destructor via C++ ownership.
+0x2468a70	GameEffects::Effects::AddBelief::AddBelief	tests/GameEffects/Effects/World.cpp scenario_belief	implemented	Simulator bindings supplied to the native effect base.
+0x248fb60	GameEffects::Effects::AdjustHealCharges::AdjustHealCharges	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Simulator bindings supplied to the native effect base.
+0x2843100	c6::research::BoostManager::CheckGoldProfit	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Australia Crown Colony and Federation use signed AsInt of last net income from the grant roster.
+0x2843af0	c6::research::BoostManager::CheckNumPolicies	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Vikings Divine Right uses total policy slots, including empty ones.
+0x2843fb0	c6::research::BoostManager::CheckNumCityStatesSuzerain	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Indonesia Civil Service counts the sender’s tributaries in a supplied live span of suzerain IDs.
+0x2844120	c6::research::BoostManager::CheckTurnNumber	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Australia Great War and World War II use current game turn before resolving the activated player.
+0x2844180	c6::research::BoostManager::CheckResourceRevealed	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Australia Gold Rush and Sheep Rearing scan x then y and require a matching revealed resource before testing the threshold. Supply a matching grid and visibility manager.
+0x2844e70	c6::research::BoostManager::OnHaveMajorityReligion	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Vikings Monotheism reads the city owner’s current majority across owned cities. Event religion is unused.
+0x2847640	c6::research::BoostManager::Initialize lambda government	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Uses the government enactment signal and resolves the player by owner.
+0x2847730	c6::research::BoostManager::Initialize lambda policy	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Uses the policy enactment signal. Policy type is ignored.
+0x2848ef0	c6::research::BoostManager::Initialize lambda tributaries	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	OnPlayerGaveInfluenceToken at 0xc90 forwards the sender, ignoring recipient and previous suzerain.
+0x28490d0	c6::research::BoostManager::Initialize lambda majority	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Bound to GameReligion city changes with the owner resolved from the city.
+0x28491c0	c6::research::BoostManager::Initialize lambda income	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	OnPlayerTreasuryChanged at 0x9f0 forwards owner and ignores the amount.
+0x28492b0	c6::research::BoostManager::Initialize lambda turn	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	OnPlayerTurnStarted at 0x990 forwards the active player ID.
+0x28493a0	c6::research::BoostManager::Initialize lambda revealed resources	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Shares OnPlayerTurnStarted at 0x990 in definition order.
+0x2886660	c6::DistrictProduction::GetNext	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Black Death harbor lookup uses the resolved city order and skips missing district records.
+0x2aa7920	c6::diplomacy::PlayerDiplomacy::NeverMakePeaceWith	tests/GameCore/Diplomacy/Manager.cpp TestPeaceExclusion	implemented	Pirates passes recipient to the supplied owner diplomatic AI. No war state change. AI consumption is separate.
+0x2cead50	c6::FreeCitiesManager::GetPlayer	tests/GameCore/Barbarian/Manager.cpp free_signals	implemented	Borrowed initialized free cities player. Native reference requires a bound parent.

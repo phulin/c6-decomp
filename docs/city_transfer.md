@@ -1,6 +1,6 @@
 # City transfers and captured-city decisions
 
-[Player::TransferCityByCulturalIdentity](../src/c6/city_transfer/city_transfer.cpp) handles the
+[Player::TransferCityByCulturalIdentity](../src/GameCore/City/Transfer.cpp) handles the
 deferred city ID after activation. [Dark age losses](eras.md) can call the
 same function. The native addresses and direct tests are listed in
 [city_transfer.tsv](functions/city_transfer.tsv).
@@ -141,7 +141,7 @@ component IDs. At `0x1fe21f0` the initial component has owner −1, tag 0
 and ID `UINT32_MAX`. Local scalar defaults are overwritten before transfer
 reads them. Standard vectors provide storage and reallocation.
 
-The [range tests](../tests/c6/city_transfer/city_transfer.cpp) separately exercise the
+The [range tests](../tests/GameCore/City/Transfer.cpp) separately exercise the
 improvement snapshot operations. The adapter at `0x28bcb40` wraps
 three pointers as iterators and returns the output end after forward
 move construction. The simulator uses C++ uninitialized move for that
@@ -217,7 +217,7 @@ The liberator increments its counter before the CityLiberated signal.
 For a dead recipient, `RefreshViews` keeps its identity available for
 ownership queries outside living-player pressure iteration. Bind
 `Step::liberated` to [OnCityLiberated](elimination.md) for revival.
-The test in [elimination.cpp](../tests/c6/elimination/elimination.cpp) follows delivery
+The test in [Elimination.cpp](../tests/GameCore/Player/Elimination.cpp) follows delivery
 through revival, palace creation and the refreshed living roster.
 
 Combat and liberation transfers apply the captured damage percentage to
@@ -288,7 +288,7 @@ function and edge inventories. The XP1 Destroy override is registered in
 XP2. The jump table at `0x2f18aa0` and comparisons in `0x2820030` give the
 directive mappings above. The assignment at `0x28947b6` initializes the pre-occupation player
 from the new owner. Loyalty defaults come from the expansion global parameters.
-[Tests](../tests/c6/city_transfer/city_transfer.cpp) use synthetic worlds, including two
+[Tests](../tests/GameCore/City/Transfer.cpp) use synthetic worlds, including two
 successive transfers and a two-city dark age loss. Their ordinary paths
 consume no gameplay or map draws. Additional plot acquisition and external
 subscribers may use RNG. No live engine comparison was performed.

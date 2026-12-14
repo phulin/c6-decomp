@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x29652b0	c6::capabilities::PlayerAllowances::Get	tests/c6/capabilities/capabilities.cpp allowances	implemented	-
-0x29652d0	c6::capabilities::PlayerAllowances::Set	tests/c6/capabilities/capabilities.cpp allowances	implemented	-
-0x29652f0	c6::capabilities::PlayerAllowances::ClearTo	tests/c6/capabilities/capabilities.cpp allowances	implemented	-
-0x2965310	c6::capabilities::PlayerAllowances::operator==	tests/c6/capabilities/capabilities.cpp allowances	implemented	-
-0x2965360	c6::capabilities::Manager::Manager	tests/c6/capabilities/capabilities.cpp rules	implemented	Supplied rule query results
-0x29653b0	c6::capabilities::Manager::Initialize(const Rules*)	tests/c6/capabilities/capabilities.cpp rules, archived	implemented	Supplied count and joined hashes, including missing results
-0x2965520	c6::capabilities::Manager::Initialize(const initialization::Configuration&)	tests/c6/capabilities/capabilities.cpp participants, multiplayer	implemented	Uses the bound game configuration
-0x2965530	c6::capabilities::Manager::IntializePlayerAllowances	tests/c6/capabilities/capabilities.cpp participants	implemented	Current participant list derived from slots, engine utility supplied
-0x2965670	c6::capabilities::Manager::GetSharedAllowance	tests/c6/capabilities/capabilities.cpp allowances	implemented	-
-0x29656e0	c6::capabilities::Manager::HasCapability(const char*)	tests/c6/capabilities/capabilities.cpp rules, archived	implemented	-
-0x2965700	c6::capabilities::Manager::HasCapability(Hash)	tests/c6/capabilities/capabilities.cpp rules, archived	implemented	-
-0x2965730	c6::capabilities::Manager::GetAllowance(Int, const char*)	tests/c6/capabilities/capabilities.cpp rules, participants	implemented	Engine utility supplied for missing hashes
-0x2965760	c6::capabilities::Manager::GetAllowance(Int, Hash)	tests/c6/capabilities/capabilities.cpp rules, participants	implemented	Engine utility supplied for missing hashes
-0x29657c0	c6::capabilities::Manager::Get	tests/c6/capabilities/capabilities.cpp context_access	implemented	Explicit context pointer or a read-only fallback.
-0x2965850	c6::capabilities::Manager::Edit	tests/c6/capabilities/capabilities.cpp context_access	implemented	Explicit context pointer or an independent writable fallback.
-0x2965910	c6::capabilities::Get	tests/c6/capabilities/capabilities.cpp context_access	implemented	Delegates to Manager::Get.
-0x2965ac0	c6::capabilities::Instance::Instance	tests/c6/capabilities/capabilities.cpp instances	implemented	-
-0x2965ae0	c6::capabilities::PlayerAllowances::PlayerAllowances()	tests/c6/capabilities/capabilities.cpp allowances	implemented	-
-0x2965af0	c6::capabilities::Instance::GetType	tests/c6/capabilities/capabilities.cpp instances	implemented	-
-0x2965b00	c6::capabilities::Instance::SetAllowances	tests/c6/capabilities/capabilities.cpp instances	implemented	-
-0x2965b70	c6::capabilities::Instance::GetAllowance	tests/c6/capabilities/capabilities.cpp instances	implemented	-
-0x2966370	c6::capabilities::Instance::operator<	tests/c6/capabilities/capabilities.cpp instances	implemented	-
-0x29667f0	c6::capabilities::PlayerAllowances::PlayerAllowances(const PlayerAllowances&)	tests/c6/capabilities/capabilities.cpp allowances	implemented	-
-0x29669b0	c6::capabilities::InstanceComparator::operator()(const Instance&, Hash)	tests/c6/capabilities/capabilities.cpp instances	implemented	-
-0x29669c0	c6::capabilities::InstanceComparator::operator()(const Instance&, const Instance&)	tests/c6/capabilities/capabilities.cpp instances	implemented	-
+0x29652b0	c6::capabilities::PlayerAllowances::Get	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	-
+0x29652d0	c6::capabilities::PlayerAllowances::Set	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	-
+0x29652f0	c6::capabilities::PlayerAllowances::ClearTo	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	-
+0x2965310	c6::capabilities::PlayerAllowances::operator==	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	-
+0x2965360	c6::capabilities::Manager::Manager	tests/GameCore/Game/Capabilities/Manager.cpp rules	implemented	Supplied rule query results
+0x29653b0	c6::capabilities::Manager::Initialize(const Rules*)	tests/GameCore/Game/Capabilities/Manager.cpp rules, archived	implemented	Supplied count and joined hashes, including missing results
+0x2965520	c6::capabilities::Manager::Initialize(const initialization::Configuration&)	tests/GameCore/Game/Capabilities/Manager.cpp participants, multiplayer	implemented	Uses the bound game configuration
+0x2965530	c6::capabilities::Manager::IntializePlayerAllowances	tests/GameCore/Game/Capabilities/Manager.cpp participants	implemented	Current participant list derived from slots, engine utility supplied
+0x2965670	c6::capabilities::Manager::GetSharedAllowance	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	-
+0x29656e0	c6::capabilities::Manager::HasCapability(const char*)	tests/GameCore/Game/Capabilities/Manager.cpp rules, archived	implemented	-
+0x2965700	c6::capabilities::Manager::HasCapability(Hash)	tests/GameCore/Game/Capabilities/Manager.cpp rules, archived	implemented	-
+0x2965730	c6::capabilities::Manager::GetAllowance(Int, const char*)	tests/GameCore/Game/Capabilities/Manager.cpp rules, participants	implemented	Engine utility supplied for missing hashes
+0x2965760	c6::capabilities::Manager::GetAllowance(Int, Hash)	tests/GameCore/Game/Capabilities/Manager.cpp rules, participants	implemented	Engine utility supplied for missing hashes
+0x29657c0	c6::capabilities::Manager::Get	tests/GameCore/Game/Capabilities/Manager.cpp context_access	implemented	Explicit context pointer or a read-only fallback.
+0x2965850	c6::capabilities::Manager::Edit	tests/GameCore/Game/Capabilities/Manager.cpp context_access	implemented	Explicit context pointer or an independent writable fallback.
+0x2965910	c6::capabilities::Get	tests/GameCore/Game/Capabilities/Manager.cpp context_access	implemented	Delegates to Manager::Get.
+0x2965ac0	c6::capabilities::Instance::Instance	tests/GameCore/Game/Capabilities/Manager.cpp instances	implemented	-
+0x2965ae0	c6::capabilities::PlayerAllowances::PlayerAllowances()	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	-
+0x2965af0	c6::capabilities::Instance::GetType	tests/GameCore/Game/Capabilities/Manager.cpp instances	implemented	-
+0x2965b00	c6::capabilities::Instance::SetAllowances	tests/GameCore/Game/Capabilities/Manager.cpp instances	implemented	-
+0x2965b70	c6::capabilities::Instance::GetAllowance	tests/GameCore/Game/Capabilities/Manager.cpp instances	implemented	-
+0x2966370	c6::capabilities::Instance::operator<	tests/GameCore/Game/Capabilities/Manager.cpp instances	implemented	-
+0x29667f0	c6::capabilities::PlayerAllowances::PlayerAllowances(const PlayerAllowances&)	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	-
+0x29669b0	c6::capabilities::InstanceComparator::operator()(const Instance&, Hash)	tests/GameCore/Game/Capabilities/Manager.cpp instances	implemented	-
+0x29669c0	c6::capabilities::InstanceComparator::operator()(const Instance&, const Instance&)	tests/GameCore/Game/Capabilities/Manager.cpp instances	implemented	-

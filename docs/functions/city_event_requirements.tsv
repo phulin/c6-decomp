@@ -1,43 +1,43 @@
 rva	implementation	test	status	limits
-0x23778d0	c6::requirements::CityOriginalOwner::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x23778f0	c6::requirements::CityOriginalOwner::OnInitialize	tests/c6/requirements/city_event.cpp history	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23779b0	c6::requirements::CityTransferTypeMatches::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x2377a20	c6::requirements::CityTransferTypeMatches::OnInitialize	tests/c6/requirements/city_event.cpp history	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2379dc0	c6::requirements::FriendlyCityOccupied::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x2379de0	c6::requirements::FriendlyCityOccupied::OnInitialize	tests/c6/requirements/city_event.cpp occupation	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2379f10	c6::requirements::FriendlyCityOccupied::Test	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x2379fa0	c6::requirements::FriendlyCityOccupied::OnPlayerTurnStart	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x23b0010	c6::requirements::CityConverted::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x23b0030	c6::requirements::CityConverted::OnInitialize	tests/c6/requirements/city_event.cpp conversion	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23b0160	c6::requirements::CityConverted::Test	tests/c6/requirements/city_event.cpp conversion	implemented	-
-0x23b01f0	c6::requirements::CityConverted::OnCityConverted	tests/c6/requirements/city_event.cpp conversion	implemented	-
-0x23b3500	c6::requirements::CityLiberated::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x23b3520	c6::requirements::CityLiberated::OnInitialize	tests/c6/requirements/city_event.cpp decisions	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23b36a0	c6::requirements::CityLiberated::Test	tests/c6/requirements/city_event.cpp decisions	implemented	-
-0x23b37a0	c6::requirements::CityLiberated::OnCityLiberated	tests/c6/requirements/city_event.cpp decisions	implemented	-
-0x23b3840	c6::requirements::CityOccupied::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x23b3860	c6::requirements::CityOccupied::OnInitialize	tests/c6/requirements/city_event.cpp occupation	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23b3c70	c6::requirements::CityOccupied::Test	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x23b3d80	c6::requirements::CityOccupied::OnCityOccupied	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x23b3e20	c6::requirements::CityOccupied::OnCityLoyaltyChanged	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x23b3ea0	c6::requirements::CityOccupied::OnCityBuilt	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x23b3f00	c6::requirements::CityOccupied::OnCityDestroyed	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x23b3f70	c6::requirements::CityOwnerAllyIsAtWar::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x23b3f90	c6::requirements::CityOwnerAllyIsAtWar::OnInitialize	tests/c6/requirements/city_event.cpp alliances	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23b4240	c6::requirements::CityOwnerAllyIsAtWar::Test	tests/c6/requirements/city_event.cpp alliances	implemented	-
-0x23b4270	c6::requirements::CityOwnerAllyIsAtWar::OnWar	tests/c6/requirements/city_event.cpp alliances	implemented	-
-0x23b42c0	c6::requirements::CityRazed::GetTypeName	tests/c6/requirements/city_event.cpp registration	implemented	-
-0x23b42e0	c6::requirements::CityRazed::OnInitialize	tests/c6/requirements/city_event.cpp decisions	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23b4460	c6::requirements::CityRazed::Test	tests/c6/requirements/city_event.cpp decisions	implemented	-
-0x23b44d0	c6::requirements::CityRazed::OnCityRazed	tests/c6/requirements/city_event.cpp decisions	implemented	-
-0x23ff9f0	c6::requirements::FriendlyCityOccupied::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x240f330	c6::requirements::CityConverted::OnInitialize lambda OnCityConverted	tests/c6/requirements/city_event.cpp conversion	implemented	-
-0x2410b20	c6::requirements::CityLiberated::OnInitialize lambda OnCityLiberated	tests/c6/requirements/city_event.cpp decisions	implemented	-
-0x2410c00	c6::requirements::CityOccupied::OnInitialize lambda OnCityOccupied	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x2410ce0	c6::requirements::CityOccupied::OnInitialize lambda OnCityBuilt	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x2410dc0	c6::requirements::CityOccupied::OnInitialize lambda OnCityDestroyed	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x2410ea0	c6::requirements::CityOccupied::OnInitialize lambda OnCityLoyaltyChanged	tests/c6/requirements/city_event.cpp occupation	implemented	-
-0x2410f80	c6::requirements::CityOwnerAllyIsAtWar::OnInitialize lambda OnWar	tests/c6/requirements/city_event.cpp alliances	implemented	-
-0x2411060	c6::requirements::CityOwnerAllyIsAtWar::OnInitialize lambda OnWar	tests/c6/requirements/city_event.cpp alliances	implemented	-
-0x2411140	c6::requirements::CityRazed::OnInitialize lambda OnCityRazed	tests/c6/requirements/city_event.cpp decisions	implemented	-
-0x2aabe60	c6::requirements::CityEventSignals::SetHasCityConvertedBy	tests/c6/requirements/city_event.cpp conversion	implemented	Caller supplies the live city and both players.
+0x23778d0	c6::requirements::CityOriginalOwner::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x23778f0	c6::requirements::CityOriginalOwner::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp history	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23779b0	c6::requirements::CityTransferTypeMatches::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x2377a20	c6::requirements::CityTransferTypeMatches::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp history	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2379dc0	c6::requirements::FriendlyCityOccupied::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x2379de0	c6::requirements::FriendlyCityOccupied::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2379f10	c6::requirements::FriendlyCityOccupied::Test	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x2379fa0	c6::requirements::FriendlyCityOccupied::OnPlayerTurnStart	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x23b0010	c6::requirements::CityConverted::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x23b0030	c6::requirements::CityConverted::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp conversion	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23b0160	c6::requirements::CityConverted::Test	tests/GameEffects/Requirements/CityEvent.cpp conversion	implemented	-
+0x23b01f0	c6::requirements::CityConverted::OnCityConverted	tests/GameEffects/Requirements/CityEvent.cpp conversion	implemented	-
+0x23b3500	c6::requirements::CityLiberated::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x23b3520	c6::requirements::CityLiberated::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23b36a0	c6::requirements::CityLiberated::Test	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	-
+0x23b37a0	c6::requirements::CityLiberated::OnCityLiberated	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	-
+0x23b3840	c6::requirements::CityOccupied::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x23b3860	c6::requirements::CityOccupied::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23b3c70	c6::requirements::CityOccupied::Test	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x23b3d80	c6::requirements::CityOccupied::OnCityOccupied	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x23b3e20	c6::requirements::CityOccupied::OnCityLoyaltyChanged	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x23b3ea0	c6::requirements::CityOccupied::OnCityBuilt	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x23b3f00	c6::requirements::CityOccupied::OnCityDestroyed	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x23b3f70	c6::requirements::CityOwnerAllyIsAtWar::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x23b3f90	c6::requirements::CityOwnerAllyIsAtWar::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp alliances	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23b4240	c6::requirements::CityOwnerAllyIsAtWar::Test	tests/GameEffects/Requirements/CityEvent.cpp alliances	implemented	-
+0x23b4270	c6::requirements::CityOwnerAllyIsAtWar::OnWar	tests/GameEffects/Requirements/CityEvent.cpp alliances	implemented	-
+0x23b42c0	c6::requirements::CityRazed::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
+0x23b42e0	c6::requirements::CityRazed::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23b4460	c6::requirements::CityRazed::Test	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	-
+0x23b44d0	c6::requirements::CityRazed::OnCityRazed	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	-
+0x23ff9f0	c6::requirements::FriendlyCityOccupied::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x240f330	c6::requirements::CityConverted::OnInitialize lambda OnCityConverted	tests/GameEffects/Requirements/CityEvent.cpp conversion	implemented	-
+0x2410b20	c6::requirements::CityLiberated::OnInitialize lambda OnCityLiberated	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	-
+0x2410c00	c6::requirements::CityOccupied::OnInitialize lambda OnCityOccupied	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x2410ce0	c6::requirements::CityOccupied::OnInitialize lambda OnCityBuilt	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x2410dc0	c6::requirements::CityOccupied::OnInitialize lambda OnCityDestroyed	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x2410ea0	c6::requirements::CityOccupied::OnInitialize lambda OnCityLoyaltyChanged	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
+0x2410f80	c6::requirements::CityOwnerAllyIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/CityEvent.cpp alliances	implemented	-
+0x2411060	c6::requirements::CityOwnerAllyIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/CityEvent.cpp alliances	implemented	-
+0x2411140	c6::requirements::CityRazed::OnInitialize lambda OnCityRazed	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	-
+0x2aabe60	c6::requirements::CityEventSignals::SetHasCityConvertedBy	tests/GameEffects/Requirements/CityEvent.cpp conversion	implemented	Caller supplies the live city and both players.

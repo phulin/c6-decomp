@@ -1,27 +1,27 @@
 rva	implementation	test	status	limits
-0x23b1130	c6::governors::CityHasGovernor::GetTypeName	tests/c6/governors/governor_requirements.cpp registry	implemented	-
-0x23b1150	c6::governors::CityHasGovernor::OnInitialize	tests/c6/governors/governor_requirements.cpp assignment, registry	implemented	Definition arguments and city interfaces supplied
-0x23b1430	c6::governors::CityHasGovernor::Test	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
-0x23b14c0	c6::governors::CityHasGovernor::OnGovernorEstablished	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
-0x23b1540	c6::governors::CityHasGovernor::OnGovernorAssigned	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
-0x23b15c0	c6::governors::CityHasGovernor::OnGovernorRemoved	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
-0x23b1640	c6::governors::CityHasGovernorWithXTitles::GetTypeName	tests/c6/governors/governor_requirements.cpp registry	implemented	-
-0x23b1660	c6::governors::CityHasGovernorWithXTitles::OnInitialize	tests/c6/governors/governor_requirements.cpp titles, registry	implemented	Definition arguments and city interfaces supplied
-0x23b19b0	c6::governors::CityHasGovernorWithXTitles::Test	tests/c6/governors/governor_requirements.cpp titles	implemented	-
-0x23b1a50	c6::governors::CityHasGovernorWithXTitles::OnGovernorEstablished	tests/c6/governors/governor_requirements.cpp titles	implemented	-
-0x23b1ad0	c6::governors::CityHasGovernorWithXTitles::OnGovernorRemoved	tests/c6/governors/governor_requirements.cpp titles	implemented	-
-0x23b1b50	c6::governors::CityHasGovernorWithXTitles::OnGovernorPromoted	tests/c6/governors/governor_requirements.cpp titles	implemented	-
-0x23b1fa0	c6::governors::CityHasSpecificGovernorPromotion::GetTypeName	tests/c6/governors/governor_requirements.cpp registry	implemented	-
-0x23b1fc0	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize	tests/c6/governors/governor_requirements.cpp promotion, registry	implemented	Definition arguments and city interfaces supplied
-0x23b2230	c6::governors::CityHasSpecificGovernorPromotion::Test	tests/c6/governors/governor_requirements.cpp promotion, registry	implemented	Invalid promotion indices safely return NotMet
-0x23b22e0	c6::governors::CityHasSpecificGovernorPromotion::OnGovernorEstablished	tests/c6/governors/governor_requirements.cpp promotion	implemented	-
-0x23b2360	c6::governors::CityHasSpecificGovernorPromotion::OnGovernorRemoved	tests/c6/governors/governor_requirements.cpp promotion	implemented	-
-0x240f930	c6::governors::CityHasGovernor::OnInitialize OnGovernorEstablished callback	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
-0x240fa10	c6::governors::CityHasGovernor::OnInitialize OnGovernorAssigned callback	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
-0x240faf0	c6::governors::CityHasGovernor::OnInitialize OnGovernorRemoved callback	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
-0x240fbd0	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorEstablished callback	tests/c6/governors/governor_requirements.cpp titles	implemented	-
-0x240fcb0	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorRemoved callback	tests/c6/governors/governor_requirements.cpp titles	implemented	-
-0x240fd90	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorPromoted callback	tests/c6/governors/governor_requirements.cpp titles	implemented	-
-0x2410030	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize OnGovernorEstablished callback	tests/c6/governors/governor_requirements.cpp promotion	implemented	-
-0x2410110	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize OnGovernorRemoved callback	tests/c6/governors/governor_requirements.cpp promotion	implemented	-
-0x2429930	c6::governors::Instance::IsEstablished	tests/c6/governors/governor_requirements.cpp assignment	implemented	-
+0x23b1130	c6::governors::CityHasGovernor::GetTypeName	tests/GameEffects/Requirements/Governor.cpp registry	implemented	-
+0x23b1150	c6::governors::CityHasGovernor::OnInitialize	tests/GameEffects/Requirements/Governor.cpp assignment, registry	implemented	Definition arguments and city interfaces supplied
+0x23b1430	c6::governors::CityHasGovernor::Test	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-
+0x23b14c0	c6::governors::CityHasGovernor::OnGovernorEstablished	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-
+0x23b1540	c6::governors::CityHasGovernor::OnGovernorAssigned	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-
+0x23b15c0	c6::governors::CityHasGovernor::OnGovernorRemoved	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-
+0x23b1640	c6::governors::CityHasGovernorWithXTitles::GetTypeName	tests/GameEffects/Requirements/Governor.cpp registry	implemented	-
+0x23b1660	c6::governors::CityHasGovernorWithXTitles::OnInitialize	tests/GameEffects/Requirements/Governor.cpp titles, registry	implemented	Definition arguments and city interfaces supplied
+0x23b19b0	c6::governors::CityHasGovernorWithXTitles::Test	tests/GameEffects/Requirements/Governor.cpp titles	implemented	-
+0x23b1a50	c6::governors::CityHasGovernorWithXTitles::OnGovernorEstablished	tests/GameEffects/Requirements/Governor.cpp titles	implemented	-
+0x23b1ad0	c6::governors::CityHasGovernorWithXTitles::OnGovernorRemoved	tests/GameEffects/Requirements/Governor.cpp titles	implemented	-
+0x23b1b50	c6::governors::CityHasGovernorWithXTitles::OnGovernorPromoted	tests/GameEffects/Requirements/Governor.cpp titles	implemented	-
+0x23b1fa0	c6::governors::CityHasSpecificGovernorPromotion::GetTypeName	tests/GameEffects/Requirements/Governor.cpp registry	implemented	-
+0x23b1fc0	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize	tests/GameEffects/Requirements/Governor.cpp promotion, registry	implemented	Definition arguments and city interfaces supplied
+0x23b2230	c6::governors::CityHasSpecificGovernorPromotion::Test	tests/GameEffects/Requirements/Governor.cpp promotion, registry	implemented	Invalid promotion indices safely return NotMet
+0x23b22e0	c6::governors::CityHasSpecificGovernorPromotion::OnGovernorEstablished	tests/GameEffects/Requirements/Governor.cpp promotion	implemented	-
+0x23b2360	c6::governors::CityHasSpecificGovernorPromotion::OnGovernorRemoved	tests/GameEffects/Requirements/Governor.cpp promotion	implemented	-
+0x240f930	c6::governors::CityHasGovernor::OnInitialize OnGovernorEstablished callback	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-
+0x240fa10	c6::governors::CityHasGovernor::OnInitialize OnGovernorAssigned callback	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-
+0x240faf0	c6::governors::CityHasGovernor::OnInitialize OnGovernorRemoved callback	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-
+0x240fbd0	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorEstablished callback	tests/GameEffects/Requirements/Governor.cpp titles	implemented	-
+0x240fcb0	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorRemoved callback	tests/GameEffects/Requirements/Governor.cpp titles	implemented	-
+0x240fd90	c6::governors::CityHasGovernorWithXTitles::OnInitialize OnGovernorPromoted callback	tests/GameEffects/Requirements/Governor.cpp titles	implemented	-
+0x2410030	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize OnGovernorEstablished callback	tests/GameEffects/Requirements/Governor.cpp promotion	implemented	-
+0x2410110	c6::governors::CityHasSpecificGovernorPromotion::OnInitialize OnGovernorRemoved callback	tests/GameEffects/Requirements/Governor.cpp promotion	implemented	-
+0x2429930	c6::governors::Instance::IsEstablished	tests/GameEffects/Requirements/Governor.cpp assignment	implemented	-

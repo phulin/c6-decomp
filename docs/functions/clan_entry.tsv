@@ -1,44 +1,44 @@
 rva	implementation	test	status	limits
-0x2639230	c6::ClanEntry::OnUnitEnterBarbarianCamp	tests/c6/clan_entry.cpp entry	implemented	Owner and city queries, command manager and signal listeners supplied.
-0x263a7f0	c6::ClanOperations::GetOperationInterval	tests/c6/clan_entry.cpp prices	implemented	Resolved tribe properties and supported economic speeds.
-0x263a880	c6::ClanOperations::GetOperationConversionPointChange	tests/c6/clan_entry.cpp prices	implemented	Resolved tribe properties.
-0x263a910	c6::ClanOperations::GetRaidClanGoldReward	tests/c6/clan_entry.cpp prices	implemented	Uses the live camp definition and treasury modifiers.
-0x263abe0	c6::ClanOperations::GetHireClanGoldCost	tests/c6/clan_entry.cpp prices	implemented	Player production manager and finite scalar supplied.
-0x263ac70	c6::ClanOperations::GetBribeClanGoldCost	tests/c6/clan_entry.cpp prices	implemented	Resolved per-city parameter and live city roster.
-0x263ad80	c6::ClanOperations::GetRansomClanGoldCost	tests/c6/clan_entry.cpp prices	implemented	Valid unit, player production manager and finite scalar supplied.
-0x263ae10	c6::ClanOperations::GetInciteClanGoldCost	tests/c6/clan_entry.cpp prices	implemented	Uses target bribe cost with second speed adjustment.
-0x263b470	c6::ClanReports::OnTribeRaided	tests/c6/clan_entry.cpp reports	implemented	Structured log callback in place of diagnostic formatting.
-0x263b580	c6::ClanReports::OnTribeHired	tests/c6/clan_entry.cpp reports	implemented	Live contacts and camp sight. Delivery and log supplied.
-0x263b8b0	c6::ClanReports::OnTribeBribed	tests/c6/clan_entry.cpp reports	implemented	Turn count sent to host before logging.
-0x263bb20	c6::ClanReports::OnTribeBribeExpired	tests/c6/clan_entry.cpp reports	implemented	Delivery supplied. Also tested from NPC activation.
-0x263bca0	c6::ClanReports::OnTribeRansomed	tests/c6/clan_entry.cpp reports	implemented	Live contacts and unit sight. Unit type represents localized unit label.
-0x263c040	c6::ClanReports::OnTribeIncited	tests/c6/clan_entry.cpp reports	implemented	Visibility controls actor disclosure. Delivery and log supplied.
-0x263ce50	c6::BarbarianTribe::GetTribeIndex	tests/c6/clan_entry.cpp reports	implemented	-
-0x26a4720	c6::player_operations::BribeClan::BribeClan	tests/c6/clan_entry.cpp bribe	implemented	Bound clan operation manager.
-0x26a4740	c6::player_operations::BribeClan::CanStart	tests/c6/clan_entry.cpp bribe	implemented	Decoded request. Omits localized help and failure strings.
-0x26a49e0	c6::player_operations::BribeClan::Start	tests/c6/clan_entry.cpp bribe	implemented	Expulsion and signal handlers supplied. Invalid plot guarded locally.
-0x26a4bb0	c6::player_operations::BribeClan::MakeRequest	tests/c6/clan_entry.cpp bribe	implemented	Copies the local variant map.
-0x2825f50	c6::BarbarianTribe::GetTribeType	tests/c6/clan_entry.cpp prices	implemented	Resolved name to type reference.
-0x2827220	c6::BarbarianTribe::GetPlayerBribeTurnsRemaining	tests/c6/clan_entry.cpp reports	implemented	-
-0x28282c0	c6::BarbarianTribe::GetStats	tests/c6/clan_entry.cpp state	implemented	Valid player index.
-0x28282d0	c6::BarbarianTribe::EditStats	tests/c6/clan_entry.cpp state	implemented	Valid player index.
-0x2828420	c6::BarbarianTribe::SetConversionPoints	tests/c6/clan_entry.cpp state	implemented	Signal callback supplied.
-0x2828470	c6::BarbarianTribe::ChangeConversionPoints	tests/c6/clan_entry.cpp state	implemented	-
-0x2828500	c6::BarbarianTribe::SetPlayerBribeTurnsRemaining	tests/c6/clan_entry.cpp state	implemented	Tree removal supplied.
-0x28285b0	c6::BarbarianTribe::GetRaidingTarget	tests/c6/clan_entry.cpp state	implemented	Host resolves tree trigger.
-0x2828630	c6::BarbarianTribe::GetAttackTarget	tests/c6/clan_entry.cpp state	implemented	Host resolves tree trigger.
-0x28286b0	c6::BarbarianTribe::ChangePlayerBribeTurnsRemaining	tests/c6/clan_entry.cpp state	implemented	-
-0x2d800c0	c6::ClanEntry::MakeDisperseRequest	tests/c6/clan_entry.cpp entry	implemented	Host command index lookup.
-0x2d905d0	c6::ClanOperations::CanStartRaid	tests/c6/clan_entry.cpp raid	implemented	Stable camp definition. Omits localized help and failure strings.
-0x2d90890	c6::ClanOperations::StartRaid	tests/c6/clan_entry.cpp raid	implemented	Bound roster unit. Base command and reports supplied. No floating text.
-0x2d90c40	c6::ClanEntry::MakeRaidRequest	tests/c6/clan_entry.cpp entry	implemented	Host command index lookup.
-0x263d630	c6::ClanDispersal::GetStolenTechs	tests/c6/improvement_entry.cpp dispersal	implemented	-
-0x2639870	c6::ClanDispersal::GrantBoostsFromStolenTechs	tests/c6/improvement_entry.cpp dispersal	implemented	-
-0x2d80080	c6::ClanDispersal::GetDispersalXPReward	tests/c6/improvement_entry.cpp dispersal	implemented	Resolved UnitCommands property.
-0x2639430	c6::ClanDispersal::ClearCamp	tests/c6/improvement_entry.cpp dispersal	implemented	Resolved improvement definitions, stats and XP. Event subscribers supplied. No localized text.
-0x2d7fe20	c6::ClanDispersal::CanStart	tests/c6/improvement_entry.cpp dispersal	implemented	Localized command diagnostics omitted.
-0x2d7ff80	c6::ClanDispersal::Start	tests/c6/improvement_entry.cpp dispersal	implemented	Completion callback supplied.
-0x26a4cc0	c6::player_operations::BribeClan::Write	tests/c6/clan_entry.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
-0x26a4cd0	c6::player_operations::BribeClan::Read	tests/c6/clan_entry.cpp dispatch	implemented	Native success without input. Checked after order round trip.
-0x26a4ce0	c6::player_operations::BribeClan::Create	tests/c6/clan_entry.cpp dispatch	implemented	Local unique_ptr allocation with borrowed clan rules.
-0x26a4d90	c6::player_operations::BribeClan::~BribeClan	tests/c6/clan_entry.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
+0x2639230	c6::ClanEntry::OnUnitEnterBarbarianCamp	tests/GameCore/Barbarian/ClansManager.cpp entry	implemented	Owner and city queries, command manager and signal listeners supplied.
+0x263a7f0	c6::ClanOperations::GetOperationInterval	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Resolved tribe properties and supported economic speeds.
+0x263a880	c6::ClanOperations::GetOperationConversionPointChange	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Resolved tribe properties.
+0x263a910	c6::ClanOperations::GetRaidClanGoldReward	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Uses the live camp definition and treasury modifiers.
+0x263abe0	c6::ClanOperations::GetHireClanGoldCost	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Player production manager and finite scalar supplied.
+0x263ac70	c6::ClanOperations::GetBribeClanGoldCost	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Resolved per-city parameter and live city roster.
+0x263ad80	c6::ClanOperations::GetRansomClanGoldCost	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Valid unit, player production manager and finite scalar supplied.
+0x263ae10	c6::ClanOperations::GetInciteClanGoldCost	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Uses target bribe cost with second speed adjustment.
+0x263b470	c6::ClanReports::OnTribeRaided	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	Structured log callback in place of diagnostic formatting.
+0x263b580	c6::ClanReports::OnTribeHired	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	Live contacts and camp sight. Delivery and log supplied.
+0x263b8b0	c6::ClanReports::OnTribeBribed	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	Turn count sent to host before logging.
+0x263bb20	c6::ClanReports::OnTribeBribeExpired	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	Delivery supplied. Also tested from NPC activation.
+0x263bca0	c6::ClanReports::OnTribeRansomed	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	Live contacts and unit sight. Unit type represents localized unit label.
+0x263c040	c6::ClanReports::OnTribeIncited	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	Visibility controls actor disclosure. Delivery and log supplied.
+0x263ce50	c6::BarbarianTribe::GetTribeIndex	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	-
+0x26a4720	c6::player_operations::BribeClan::BribeClan	tests/GameCore/Barbarian/ClansManager.cpp bribe	implemented	Bound clan operation manager.
+0x26a4740	c6::player_operations::BribeClan::CanStart	tests/GameCore/Barbarian/ClansManager.cpp bribe	implemented	Decoded request. Omits localized help and failure strings.
+0x26a49e0	c6::player_operations::BribeClan::Start	tests/GameCore/Barbarian/ClansManager.cpp bribe	implemented	Expulsion and signal handlers supplied. Invalid plot guarded locally.
+0x26a4bb0	c6::player_operations::BribeClan::MakeRequest	tests/GameCore/Barbarian/ClansManager.cpp bribe	implemented	Copies the local variant map.
+0x2825f50	c6::BarbarianTribe::GetTribeType	tests/GameCore/Barbarian/ClansManager.cpp prices	implemented	Resolved name to type reference.
+0x2827220	c6::BarbarianTribe::GetPlayerBribeTurnsRemaining	tests/GameCore/Barbarian/ClansManager.cpp reports	implemented	-
+0x28282c0	c6::BarbarianTribe::GetStats	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Valid player index.
+0x28282d0	c6::BarbarianTribe::EditStats	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Valid player index.
+0x2828420	c6::BarbarianTribe::SetConversionPoints	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Signal callback supplied.
+0x2828470	c6::BarbarianTribe::ChangeConversionPoints	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	-
+0x2828500	c6::BarbarianTribe::SetPlayerBribeTurnsRemaining	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Tree removal supplied.
+0x28285b0	c6::BarbarianTribe::GetRaidingTarget	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Host resolves tree trigger.
+0x2828630	c6::BarbarianTribe::GetAttackTarget	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Host resolves tree trigger.
+0x28286b0	c6::BarbarianTribe::ChangePlayerBribeTurnsRemaining	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	-
+0x2d800c0	c6::ClanEntry::MakeDisperseRequest	tests/GameCore/Barbarian/ClansManager.cpp entry	implemented	Host command index lookup.
+0x2d905d0	c6::ClanOperations::CanStartRaid	tests/GameCore/Barbarian/ClansManager.cpp raid	implemented	Stable camp definition. Omits localized help and failure strings.
+0x2d90890	c6::ClanOperations::StartRaid	tests/GameCore/Barbarian/ClansManager.cpp raid	implemented	Bound roster unit. Base command and reports supplied. No floating text.
+0x2d90c40	c6::ClanEntry::MakeRaidRequest	tests/GameCore/Barbarian/ClansManager.cpp entry	implemented	Host command index lookup.
+0x263d630	c6::ClanDispersal::GetStolenTechs	tests/GameCore/Map/Improvement/Entry.cpp dispersal	implemented	-
+0x2639870	c6::ClanDispersal::GrantBoostsFromStolenTechs	tests/GameCore/Map/Improvement/Entry.cpp dispersal	implemented	-
+0x2d80080	c6::ClanDispersal::GetDispersalXPReward	tests/GameCore/Map/Improvement/Entry.cpp dispersal	implemented	Resolved UnitCommands property.
+0x2639430	c6::ClanDispersal::ClearCamp	tests/GameCore/Map/Improvement/Entry.cpp dispersal	implemented	Resolved improvement definitions, stats and XP. Event subscribers supplied. No localized text.
+0x2d7fe20	c6::ClanDispersal::CanStart	tests/GameCore/Map/Improvement/Entry.cpp dispersal	implemented	Localized command diagnostics omitted.
+0x2d7ff80	c6::ClanDispersal::Start	tests/GameCore/Map/Improvement/Entry.cpp dispersal	implemented	Completion callback supplied.
+0x26a4cc0	c6::player_operations::BribeClan::Write	tests/GameCore/Barbarian/ClansManager.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a4cd0	c6::player_operations::BribeClan::Read	tests/GameCore/Barbarian/ClansManager.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a4ce0	c6::player_operations::BribeClan::Create	tests/GameCore/Barbarian/ClansManager.cpp dispatch	implemented	Local unique_ptr allocation with borrowed clan rules.
+0x26a4d90	c6::player_operations::BribeClan::~BribeClan	tests/GameCore/Barbarian/ClansManager.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.

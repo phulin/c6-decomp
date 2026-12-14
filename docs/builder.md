@@ -47,7 +47,7 @@ boost requirements and other subscribers remain external.
 
 ## Placement definitions and observer changes
 
-`LoadPlacementRows` in [improvement_rules.hpp](../include/c6/builder/improvement_rules.hpp)
+`LoadPlacementRows` in [Instance.hpp](../include/GameCore/Rules/Improvements/Instance.hpp)
 accepts prehashed terrain and feature placement rows. Supply the technology
 hashes in collection order and the civic hashes on their definitions. The
 loader performs the two sets of first-match scans from `0x2a398f0` and
@@ -71,7 +71,7 @@ restore. Otherwise it compares both players' cached types and sight states
 in dense plot order. It reports differences even when updates are muted,
 skipping plots with no remembered improvement for either observer. Neither
 operation changes the caches. The reporting subscriber handles delivery.
-The [direct tests](../tests/c6/builder/builder.cpp) use synthetic definitions and sight
+The [direct tests](../tests/GameCore/Map/Improvement/Builder.cpp) use synthetic definitions and sight
 layers. Static evidence comes from the pinned Linux XP2 disassembly.
 
 ## Economic rules
@@ -190,7 +190,7 @@ and annotated eligibility and boost paths. The matching local Linux XP2
 binary has SHA-256
 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 Disassembly supplied the control flow, widths, comparisons and call order.
-[Tests](../tests/c6/builder/builder.cpp) use initialized C++ fixtures and compare selected
+[Tests](../tests/GameCore/Map/Improvement/Builder.cpp) use initialized C++ fixtures and compare selected
 fields manually transcribed from archived observations under `c6-re/artifacts/`.
 
 | Capture and checkpoints | Checked values |

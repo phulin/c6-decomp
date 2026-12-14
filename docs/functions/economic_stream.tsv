@@ -1,19 +1,19 @@
 rva	implementation	test	status	limits
-0x2646140	c6::monopolies::Archive::WriteSummary	tests/c6/message_stream/economic_stream.cpp records	implemented	-
-0x2646180	c6::monopolies::Archive::ReadSummary	tests/c6/message_stream/economic_stream.cpp records	implemented	-
-0x26461c0	c6::monopolies::Archive::WriteIndustry	tests/c6/message_stream/economic_stream.cpp records	implemented	-
-0x2646210	c6::monopolies::Archive::ReadIndustry	tests/c6/message_stream/economic_stream.cpp records	implemented	-
-0x2646280	c6::monopolies::Archive::WriteCorporation	tests/c6/message_stream/economic_stream.cpp records	implemented	Resolved resource hashes. Version 1 reads use default location and name.
-0x26462e0	c6::monopolies::Archive::ReadCorporation	tests/c6/message_stream/economic_stream.cpp records	implemented	Resolved resource hashes. Version 1 reads use default location and name.
-0x26463a0	c6::monopolies::Archive::WriteManager	tests/c6/message_stream/economic_stream.cpp manager, captured, tests/economic_stream.py	implemented	Ordinary XP2 fields. Host supplies the resource catalog and nonserialized map totals.
-0x2646400	c6::monopolies::Archive::ReadManager	tests/c6/message_stream/economic_stream.cpp manager, captured, tests/economic_stream.py	implemented	Ordinary XP2 fields. Host supplies the resource catalog and nonserialized map totals.
-0x264bed0	c6::message_stream::WriteString	tests/c6/message_stream/economic_stream.cpp strings	implemented	Byte string with unsigned length. No stream allocator emulation.
-0x264d200	c6::message_stream::ReadString	tests/c6/message_stream/economic_stream.cpp strings	implemented	Byte string with unsigned length. No stream allocator emulation.
-0x264e060	c6::monopolies::Archive::ReadCounts	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
-0x264e610	c6::monopolies::Archive::WriteCounts	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
-0x264f570	c6::monopolies::Archive::ReadSummaries	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
-0x264f840	c6::monopolies::Archive::WriteSummaries	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
-0x2650680	c6::monopolies::Archive::ReadIndustries	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
-0x2650c10	c6::monopolies::Archive::WriteIndustries	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
-0x2651af0	c6::monopolies::Archive::ReadCorporations	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
-0x2652110	c6::monopolies::Archive::WriteCorporations	tests/c6/message_stream/economic_stream.cpp sequences	implemented	-
+0x2646140	c6::monopolies::Archive::WriteSummary	tests/Serialization/EconomicStream.cpp records	implemented	-
+0x2646180	c6::monopolies::Archive::ReadSummary	tests/Serialization/EconomicStream.cpp records	implemented	-
+0x26461c0	c6::monopolies::Archive::WriteIndustry	tests/Serialization/EconomicStream.cpp records	implemented	-
+0x2646210	c6::monopolies::Archive::ReadIndustry	tests/Serialization/EconomicStream.cpp records	implemented	-
+0x2646280	c6::monopolies::Archive::WriteCorporation	tests/Serialization/EconomicStream.cpp records	implemented	Resolved resource hashes. Version 1 reads use default location and name.
+0x26462e0	c6::monopolies::Archive::ReadCorporation	tests/Serialization/EconomicStream.cpp records	implemented	Resolved resource hashes. Version 1 reads use default location and name.
+0x26463a0	c6::monopolies::Archive::WriteManager	tests/Serialization/EconomicStream.cpp manager, captured, tests/economic_stream.py	implemented	Ordinary XP2 fields. Host supplies the resource catalog and nonserialized map totals.
+0x2646400	c6::monopolies::Archive::ReadManager	tests/Serialization/EconomicStream.cpp manager, captured, tests/economic_stream.py	implemented	Ordinary XP2 fields. Host supplies the resource catalog and nonserialized map totals.
+0x264bed0	c6::message_stream::WriteString	tests/Serialization/EconomicStream.cpp strings	implemented	Byte string with unsigned length. No stream allocator emulation.
+0x264d200	c6::message_stream::ReadString	tests/Serialization/EconomicStream.cpp strings	implemented	Byte string with unsigned length. No stream allocator emulation.
+0x264e060	c6::monopolies::Archive::ReadCounts	tests/Serialization/EconomicStream.cpp sequences	implemented	-
+0x264e610	c6::monopolies::Archive::WriteCounts	tests/Serialization/EconomicStream.cpp sequences	implemented	-
+0x264f570	c6::monopolies::Archive::ReadSummaries	tests/Serialization/EconomicStream.cpp sequences	implemented	-
+0x264f840	c6::monopolies::Archive::WriteSummaries	tests/Serialization/EconomicStream.cpp sequences	implemented	-
+0x2650680	c6::monopolies::Archive::ReadIndustries	tests/Serialization/EconomicStream.cpp sequences	implemented	-
+0x2650c10	c6::monopolies::Archive::WriteIndustries	tests/Serialization/EconomicStream.cpp sequences	implemented	-
+0x2651af0	c6::monopolies::Archive::ReadCorporations	tests/Serialization/EconomicStream.cpp sequences	implemented	-
+0x2652110	c6::monopolies::Archive::WriteCorporations	tests/Serialization/EconomicStream.cpp sequences	implemented	-

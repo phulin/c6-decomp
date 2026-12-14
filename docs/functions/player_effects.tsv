@@ -1,32 +1,32 @@
 rva	implementation	test	status	limits
-0x1fccdb0	c6::player_effects::AsInt	tests/c6/player_effects/player_effects.cpp hazards	implemented	-
-0x21f1680	c6::player_effects::NameToResourceUsageType	tests/c6/player_effects/player_effects.cpp carbon	implemented	-
-0x23ce310	c6::player_effects::AdjustCO2GenerationReduction::Initialize	tests/c6/player_effects/player_effects.cpp carbon	implemented	Caller supplies decoded argument values and definition lookups.
-0x23ce400	c6::player_effects::AdjustCO2GenerationReduction::Apply	tests/c6/player_effects/player_effects.cpp carbon	implemented	-
-0x23ce420	c6::player_effects::AdjustCO2GenerationReduction::Remove	tests/c6/player_effects/player_effects.cpp carbon	implemented	-
-0x23d4240	c6::player_effects::AdjustPlayerRandomEventsAvoided::Initialize	tests/c6/player_effects/player_effects.cpp avoidance	implemented	Caller supplies decoded argument values and definition lookups.
-0x23d42b0	c6::player_effects::AdjustPlayerRandomEventsAvoided::Apply	tests/c6/player_effects/player_effects.cpp avoidance	implemented	-
-0x23d42d0	c6::player_effects::AdjustPlayerRandomEventsAvoided::Remove	tests/c6/player_effects/player_effects.cpp avoidance	implemented	-
-0x23d5410	c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::Initialize	tests/c6/player_effects/player_effects.cpp terrain	implemented	Caller supplies decoded argument values and definition lookups.
-0x23d54b0	c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::Apply	tests/c6/player_effects/player_effects.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
-0x23d54e0	c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::Remove	tests/c6/player_effects/player_effects.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
-0x23d62d0	c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::Initialize	tests/c6/player_effects/player_effects.cpp hazards	implemented	Caller supplies decoded argument values and definition lookups.
-0x23d6390	c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::Apply	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x23d63b0	c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::Remove	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x23d63f0	c6::player_effects::AdjustRandomEventNoUnitDamage::Initialize	tests/c6/player_effects/player_effects.cpp hazards	implemented	Caller supplies decoded argument values and definition lookups.
-0x23d6490	c6::player_effects::AdjustRandomEventNoUnitDamage::Apply	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x23d64c0	c6::player_effects::AdjustRandomEventNoUnitDamage::Remove	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x242c960	c6::initialization::Player::ChangeTerrainWorkImpassable	tests/c6/player_effects/player_effects.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
-0x2b30490	c6::initialization::Player::IsValid	tests/c6/player_effects/player_effects.cpp validity	implemented	Live slot contains decoded civilization type.
-0x2b304c0	c6::initialization::Player::GetCivilizationType	tests/c6/player_effects/player_effects.cpp validity	implemented	Live slot contains decoded civilization type.
-0x2b32410	c6::initialization::Player::GetAvoidedRandomEvents	tests/c6/player_effects/player_effects.cpp avoidance	implemented	-
-0x2b32470	c6::initialization::Player::RemoveAvoidedRandomEvents	tests/c6/player_effects/player_effects.cpp avoidance	implemented	Matched event causes pop_back even for a non-tail match.
-0x2b324e0	c6::initialization::Player::SetAvoidedRandomEvents	tests/c6/player_effects/player_effects.cpp avoidance	implemented	-
-0x2b32510	c6::initialization::Player::ChangeRandomEventNoUnitDamage	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x2b32560	c6::initialization::Player::GetRandomEventNoUnitDamage	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x2b325b0	c6::initialization::Player::ChangeRandomEventModifiedDamageOpposingPlayer	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x2b32600	c6::initialization::Player::GetRandomEventModifiedDamageOpposingPlayer	tests/c6/player_effects/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x2b32e50	c6::initialization::Player::ChangeCO2GenerationReduction	tests/c6/player_effects/player_effects.cpp carbon	implemented	-
-0x234e500	c6::player_effects::AdjustPlayerEmbarkUnitPass::Initialize	tests/c6/player_effects/player_effects.cpp embark_pass	implemented	Caller supplies the argument processor.
-0x234e570	c6::player_effects::AdjustPlayerEmbarkUnitPass::Apply	tests/c6/player_effects/player_effects.cpp embark_pass	implemented	-
-0x234e590	c6::player_effects::AdjustPlayerEmbarkUnitPass::Remove	tests/c6/player_effects/player_effects.cpp embark_pass	implemented	-
+0x1fccdb0	c6::player_effects::AsInt	tests/GameEffects/Effects/Player.cpp hazards	implemented	-
+0x21f1680	c6::player_effects::NameToResourceUsageType	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
+0x23ce310	c6::player_effects::AdjustCO2GenerationReduction::Initialize	tests/GameEffects/Effects/Player.cpp carbon	implemented	Caller supplies decoded argument values and definition lookups.
+0x23ce400	c6::player_effects::AdjustCO2GenerationReduction::Apply	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
+0x23ce420	c6::player_effects::AdjustCO2GenerationReduction::Remove	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
+0x23d4240	c6::player_effects::AdjustPlayerRandomEventsAvoided::Initialize	tests/GameEffects/Effects/Player.cpp avoidance	implemented	Caller supplies decoded argument values and definition lookups.
+0x23d42b0	c6::player_effects::AdjustPlayerRandomEventsAvoided::Apply	tests/GameEffects/Effects/Player.cpp avoidance	implemented	-
+0x23d42d0	c6::player_effects::AdjustPlayerRandomEventsAvoided::Remove	tests/GameEffects/Effects/Player.cpp avoidance	implemented	-
+0x23d5410	c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::Initialize	tests/GameEffects/Effects/Player.cpp terrain	implemented	Caller supplies decoded argument values and definition lookups.
+0x23d54b0	c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::Apply	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
+0x23d54e0	c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::Remove	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
+0x23d62d0	c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::Initialize	tests/GameEffects/Effects/Player.cpp hazards	implemented	Caller supplies decoded argument values and definition lookups.
+0x23d6390	c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::Apply	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x23d63b0	c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::Remove	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x23d63f0	c6::player_effects::AdjustRandomEventNoUnitDamage::Initialize	tests/GameEffects/Effects/Player.cpp hazards	implemented	Caller supplies decoded argument values and definition lookups.
+0x23d6490	c6::player_effects::AdjustRandomEventNoUnitDamage::Apply	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x23d64c0	c6::player_effects::AdjustRandomEventNoUnitDamage::Remove	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x242c960	c6::initialization::Player::ChangeTerrainWorkImpassable	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
+0x2b30490	c6::initialization::Player::IsValid	tests/GameEffects/Effects/Player.cpp validity	implemented	Live slot contains decoded civilization type.
+0x2b304c0	c6::initialization::Player::GetCivilizationType	tests/GameEffects/Effects/Player.cpp validity	implemented	Live slot contains decoded civilization type.
+0x2b32410	c6::initialization::Player::GetAvoidedRandomEvents	tests/GameEffects/Effects/Player.cpp avoidance	implemented	-
+0x2b32470	c6::initialization::Player::RemoveAvoidedRandomEvents	tests/GameEffects/Effects/Player.cpp avoidance	implemented	Matched event causes pop_back even for a non-tail match.
+0x2b324e0	c6::initialization::Player::SetAvoidedRandomEvents	tests/GameEffects/Effects/Player.cpp avoidance	implemented	-
+0x2b32510	c6::initialization::Player::ChangeRandomEventNoUnitDamage	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x2b32560	c6::initialization::Player::GetRandomEventNoUnitDamage	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x2b325b0	c6::initialization::Player::ChangeRandomEventModifiedDamageOpposingPlayer	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x2b32600	c6::initialization::Player::GetRandomEventModifiedDamageOpposingPlayer	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x2b32e50	c6::initialization::Player::ChangeCO2GenerationReduction	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
+0x234e500	c6::player_effects::AdjustPlayerEmbarkUnitPass::Initialize	tests/GameEffects/Effects/Player.cpp embark_pass	implemented	Caller supplies the argument processor.
+0x234e570	c6::player_effects::AdjustPlayerEmbarkUnitPass::Apply	tests/GameEffects/Effects/Player.cpp embark_pass	implemented	-
+0x234e590	c6::player_effects::AdjustPlayerEmbarkUnitPass::Remove	tests/GameEffects/Effects/Player.cpp embark_pass	implemented	-

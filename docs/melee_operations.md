@@ -1,6 +1,6 @@
 # Move To melee attacks
 
-[Native function records](functions/melee_operations.tsv) cover attacks on units and districts from Move To. The [ranged combat world](ranged_operations.md) owns the shared dispatch, actors and results. The [melee checks](../tests/c6/melee_operations/melee_operations.cpp) bind a live operation manager, movement roster, unit health and XP, plot occupants and delayed destruction.
+[Native function records](functions/melee_operations.tsv) cover attacks on units and districts from Move To. The [ranged combat world](ranged_operations.md) owns the shared dispatch, actors and results. The [melee checks](../tests/GameCore/Combat/Melee.cpp) bind a live operation manager, movement roster, unit health and XP, plot occupants and delayed destruction.
 
 ## Executing an order
 

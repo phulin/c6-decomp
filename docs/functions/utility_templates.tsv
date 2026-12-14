@@ -1,57 +1,57 @@
 rva	implementation	test	status	limits
-0x289bdf0	GameCore::CachedValue::Reset	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x289be60	GameCore::CachedValue::CachedValue	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x289c3e0	GameCore::CachedValue::IsCached	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x289c3f0	GameCore::CachedValue::Get	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x289c400	GameCore::CachedValue::Set	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x28b7db0	GameCore::CachedValue::CachedValue	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x28b7dd0	GameCore::CachedValue::operator=	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x28b7e00	GameCore::CachedValue::CachedValue	tests/c6/utility_templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
-0x2c0d730	GameCore::InitializeOnUse::InitializeOnUse	tests/c6/utility_templates.cpp	implemented	Host std::function. Empty initializer returns storage without initializing the integer.
-0x2c0d740	GameCore::InitializeOnUse::Get	tests/c6/utility_templates.cpp	implemented	Host std::function. Empty initializer returns storage without initializing the integer.
-0x2c0d7a0	GameCore::InitializeOnUse::~InitializeOnUse	tests/c6/utility_templates.cpp	implemented	Host std::function. Empty initializer returns storage without initializing the integer.
-0x2a52580	GameCore::Pathfinder::NodeVector::size	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x2a52590	GameCore::Pathfinder::NodeVector::operator[]	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x2a527a0	GameCore::Pathfinder::NodeVector::NodeVector	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x2a52810	GameCore::Pathfinder::NodeVector::Destroy	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x2a52930	GameCore::Pathfinder::NodeVector::clear	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x2a52ac0	GameCore::Pathfinder::NodeVector::push_back	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x2a52b50	GameCore::Pathfinder::NodeVector::RequestLinearBlock	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation. Reject unsafe capacity truncation and undersized requests.
-0x2a54610	GameCore::Pathfinder::NodeVector::~NodeVector	tests/c6/utility_templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x21011c0	GameCore::AI::Lists::Handler<c6::FixedPointT<8>>::Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x21014a0	GameCore::AI::Lists::Handler<c6::FixedPointT<8>>::~Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103ea0	GameCore::AI::Lists::Handler<c6::FixedPointT<8>>::Uninitialize	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2100f10	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101690	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::~Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103e00	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Uninitialize	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x21139f0	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::GetIndexRow	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101090	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::Handler	tests/c6/utility_templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
-0x2101540	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::~Handler	tests/c6/utility_templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
-0x2101040	GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>::Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x21015f0	GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>::~Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2100de0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101740	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::~Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103db0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::Uninitialize	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x21124a0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::GetIndexRow	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101220	GameCore::AI::Lists::Handler<std::string>::Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101350	GameCore::AI::Lists::Handler<std::string>::~Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103e50	GameCore::AI::Lists::Handler<std::string>::Uninitialize	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2100d90	GameCore::AI::Lists::Handler<bool>::Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x21017f0	GameCore::AI::Lists::Handler<bool>::~Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103d10	GameCore::AI::Lists::Handler<bool>::Uninitialize	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2100d40	GameCore::AI::Lists::Handler<int>::Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101400	GameCore::AI::Lists::Handler<int>::~Handler	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103d60	GameCore::AI::Lists::Handler<int>::Uninitialize	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2113d00	GameCore::AI::Lists::Handler<int>::GetRow	tests/c6/utility_templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x21036b0	GameCore::AI::TriggeredTreeInfo::TriggeredTreeInfo	tests/c6/utility_templates.cpp	implemented	Host string storage.
-0x2103710	GameCore::AI::TriggeredTreeInfo::~TriggeredTreeInfo	tests/c6/utility_templates.cpp	implemented	Host string storage.
-0x26e8bd0	GameCore::AI::TriggeredTreeInfo::TriggeredTreeInfo	tests/c6/utility_templates.cpp	implemented	Host string storage.
-0x26e8c90	GameCore::AI::TriggeredTreeInfo::TriggeredTreeInfo	tests/c6/utility_templates.cpp	implemented	Host string storage.
-0x1fce3d0	GameCore::AI::BoostSupport::BoostSupport	tests/c6/utility_templates.cpp	implemented	Host string and function storage.
-0x1fce4a0	GameCore::AI::BoostSupport::BoostSupport	tests/c6/utility_templates.cpp	implemented	Host string and function storage.
-0x1fce580	GameCore::AI::BoostSupport::~BoostSupport	tests/c6/utility_templates.cpp	implemented	Host string and function storage.
-0x21037b0	GameCore::AI::BoostSupport::BoostSupport	tests/c6/utility_templates.cpp	implemented	Host string and function storage.
-0x21135b0	GameCore::AI::BoostSupport::operator=	tests/c6/utility_templates.cpp	implemented	Host memberwise assignment.
-0x2112060	GameCore::AI::TriggeredTreeInfo::operator=	tests/c6/utility_templates.cpp	implemented	Host memberwise assignment.
-0x2103770	GameCore::AI::CitySiteEvaluation::~CitySiteEvaluation	tests/c6/utility_templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
-0x2192520	GameCore::AI::CitySiteEvaluation::CitySiteEvaluation	tests/c6/utility_templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
+0x289bdf0	GameCore::CachedValue::Reset	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x289be60	GameCore::CachedValue::CachedValue	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x289c3e0	GameCore::CachedValue::IsCached	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x289c3f0	GameCore::CachedValue::Get	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x289c400	GameCore::CachedValue::Set	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x28b7db0	GameCore::CachedValue::CachedValue	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x28b7dd0	GameCore::CachedValue::operator=	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x28b7e00	GameCore::CachedValue::CachedValue	tests/GameCore/Utilities/Templates.cpp	implemented	Q8 value and flag. Host memberwise copy and move.
+0x2c0d730	GameCore::InitializeOnUse::InitializeOnUse	tests/GameCore/Utilities/Templates.cpp	implemented	Host std::function. Empty initializer returns storage without initializing the integer.
+0x2c0d740	GameCore::InitializeOnUse::Get	tests/GameCore/Utilities/Templates.cpp	implemented	Host std::function. Empty initializer returns storage without initializing the integer.
+0x2c0d7a0	GameCore::InitializeOnUse::~InitializeOnUse	tests/GameCore/Utilities/Templates.cpp	implemented	Host std::function. Empty initializer returns storage without initializing the integer.
+0x2a52580	GameCore::Pathfinder::NodeVector::size	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
+0x2a52590	GameCore::Pathfinder::NodeVector::operator[]	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
+0x2a527a0	GameCore::Pathfinder::NodeVector::NodeVector	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
+0x2a52810	GameCore::Pathfinder::NodeVector::Destroy	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
+0x2a52930	GameCore::Pathfinder::NodeVector::clear	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
+0x2a52ac0	GameCore::Pathfinder::NodeVector::push_back	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
+0x2a52b50	GameCore::Pathfinder::NodeVector::RequestLinearBlock	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation. Reject unsafe capacity truncation and undersized requests.
+0x2a54610	GameCore::Pathfinder::NodeVector::~NodeVector	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
+0x21011c0	GameCore::AI::Lists::Handler<c6::FixedPointT<8>>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21014a0	GameCore::AI::Lists::Handler<c6::FixedPointT<8>>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103ea0	GameCore::AI::Lists::Handler<c6::FixedPointT<8>>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2100f10	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101690	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103e00	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21139f0	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::GetIndexRow	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101090	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
+0x2101540	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
+0x2101040	GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21015f0	GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2100de0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101740	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103db0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21124a0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::GetIndexRow	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101220	GameCore::AI::Lists::Handler<std::string>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101350	GameCore::AI::Lists::Handler<std::string>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103e50	GameCore::AI::Lists::Handler<std::string>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2100d90	GameCore::AI::Lists::Handler<bool>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21017f0	GameCore::AI::Lists::Handler<bool>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103d10	GameCore::AI::Lists::Handler<bool>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2100d40	GameCore::AI::Lists::Handler<int>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101400	GameCore::AI::Lists::Handler<int>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103d60	GameCore::AI::Lists::Handler<int>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2113d00	GameCore::AI::Lists::Handler<int>::GetRow	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21036b0	GameCore::AI::TriggeredTreeInfo::TriggeredTreeInfo	tests/GameCore/Utilities/Templates.cpp	implemented	Host string storage.
+0x2103710	GameCore::AI::TriggeredTreeInfo::~TriggeredTreeInfo	tests/GameCore/Utilities/Templates.cpp	implemented	Host string storage.
+0x26e8bd0	GameCore::AI::TriggeredTreeInfo::TriggeredTreeInfo	tests/GameCore/Utilities/Templates.cpp	implemented	Host string storage.
+0x26e8c90	GameCore::AI::TriggeredTreeInfo::TriggeredTreeInfo	tests/GameCore/Utilities/Templates.cpp	implemented	Host string storage.
+0x1fce3d0	GameCore::AI::BoostSupport::BoostSupport	tests/GameCore/Utilities/Templates.cpp	implemented	Host string and function storage.
+0x1fce4a0	GameCore::AI::BoostSupport::BoostSupport	tests/GameCore/Utilities/Templates.cpp	implemented	Host string and function storage.
+0x1fce580	GameCore::AI::BoostSupport::~BoostSupport	tests/GameCore/Utilities/Templates.cpp	implemented	Host string and function storage.
+0x21037b0	GameCore::AI::BoostSupport::BoostSupport	tests/GameCore/Utilities/Templates.cpp	implemented	Host string and function storage.
+0x21135b0	GameCore::AI::BoostSupport::operator=	tests/GameCore/Utilities/Templates.cpp	implemented	Host memberwise assignment.
+0x2112060	GameCore::AI::TriggeredTreeInfo::operator=	tests/GameCore/Utilities/Templates.cpp	implemented	Host memberwise assignment.
+0x2103770	GameCore::AI::CitySiteEvaluation::~CitySiteEvaluation	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
+0x2192520	GameCore::AI::CitySiteEvaluation::CitySiteEvaluation	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.

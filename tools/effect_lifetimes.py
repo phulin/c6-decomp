@@ -275,9 +275,9 @@ def verify_host(records, cleanup, abstract):
                 f"{name}: expected {kinds}, found {calls}")
     # Compile the key functions to force generation of abstract deleting entries.
     adapters = {}
-    for module in ("attachment_effects", "world_effects"):
-        adapters.update(emitted([ROOT / f"src/c6/modifiers/{module}.cpp"], []))
-    adapters.update(emitted([ROOT / "src/c6/diplomacy/effects.cpp"], []))
+    for module in ("GameEffects/Effects/Attachment", "GameEffects/Effects/World"):
+        adapters.update(emitted([ROOT / f"src/{module}.cpp"], []))
+    adapters.update(emitted([ROOT / "src/GameEffects/Effects/Diplomacy.cpp"], []))
     for name in abstract:
         namespace = "c6::diplomacy::" if name == DIPLO else "c6::modifiers::"
         require(adapters[symbol(namespace + name, "D0")] == ("ud2",), name)

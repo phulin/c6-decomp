@@ -1,16 +1,16 @@
 rva	implementation	test	status	limits
-0x2cb1da0	GameCore::Lua::IFractal::lCreate	tests/c6/lua_script_map.cpp generation	implemented	Bound terrain RNG. Lua nil and missing exponent arguments are distinct after userdata allocation. Invalid dimensions raise Lua errors.
-0x2cb1ea0	GameCore::Lua::IFractal::lCreateRifts	tests/c6/lua_script_map.cpp generation	implemented	Bound terrain RNG and optional checked exponents. Rejects foreign userdata and out-of-bounds rift access.
-0x2cb1f90	GameCore::Lua::IFractal::lBuildRidges	tests/c6/lua_script_map.cpp generation	implemented	Uses the current map RNG. The simulator raises an error on a saturated ridge lattice.
-0x2cb2040	GameCore::Lua::GetFractalFlags	tests/c6/lua_script_map.cpp generation	implemented	Six ordered field reads, then restore stack height.
-0x2cb2130	GameCore::Lua::IFractal::CreateFractal	tests/c6/lua_script_map.cpp generation	implemented	Lua 5.1 userdata owns the simulator fractal with per-instance closures. HKS debug names and fixed native storage omitted.
-0x2cb2240	GameCore::Lua::IFractal::lGetHeight	tests/c6/lua_script_map.cpp generation	implemented	Coordinate and percentile overloads. Rejects foreign userdata.
-0x2cb22e0	GameCore::Lua::IFractal::lDestroy	tests/c6/lua_script_map.cpp generation	implemented	Lua GC destroys the simulator lattice. Clears the metatable after destruction.
-0x2cb2310	GameCore::Lua::HasFlag	tests/c6/lua_script_map.cpp generation	implemented	A non-nil value sets the flag, including false. Leaves the value on the stack.
-0x2cc8fc0	GameCore::Lua::IMapPlot::lSetOwner	tests/c6/lua_script_map.cpp generation	implemented	Scoped plot forwards unchecked player and unsigned city conversions to the existing found-city world. Its ownership and sight limits apply.
-0x2cc9580	GameCore::Lua::IMapPlot::lGetOwner	tests/c6/lua_script_map.cpp generation	implemented	Reads the bound plot yield owner.
-0x2cc9590	GameCore::Lua::IMapPlot::lIsOwned	tests/c6/lua_script_map.cpp generation	implemented	Reads the bound plot yield ownership state.
-0x2ccca40	GameCore::Lua::IMapStartPositioner::GetInstance	tests/c6/lua_script_map.cpp generation	implemented	Resolves the bound map start positioner.
-0x2ccd490	GameCore::Lua::IMapStartPositioner::lGetTotalOceanStartCandidates	tests/c6/lua_script_map.cpp generation	implemented	Uses the live terrain and Lua boolean conversion.
-0x2ccd4e0	GameCore::Lua::IMapStartPositioner::lPlaceOceanStartCivs	tests/c6/lua_script_map.cpp generation	implemented	Positive counts use raw array order and append through the existing start manager. Nonpositive counts return no values.
-0x2ccd610	GameCore::Lua::IMapStartPositioner::lGetOceanStartTile	tests/c6/lua_script_map.cpp generation	implemented	Zero-based start index. Invalid indices raise Lua errors.
+0x2cb1da0	GameCore::Lua::IFractal::lCreate	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Bound terrain RNG. Lua nil and missing exponent arguments are distinct after userdata allocation. Invalid dimensions raise Lua errors.
+0x2cb1ea0	GameCore::Lua::IFractal::lCreateRifts	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Bound terrain RNG and optional checked exponents. Rejects foreign userdata and out-of-bounds rift access.
+0x2cb1f90	GameCore::Lua::IFractal::lBuildRidges	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Uses the current map RNG. The simulator raises an error on a saturated ridge lattice.
+0x2cb2040	GameCore::Lua::GetFractalFlags	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Six ordered field reads, then restore stack height.
+0x2cb2130	GameCore::Lua::IFractal::CreateFractal	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Lua 5.1 userdata owns the simulator fractal with per-instance closures. HKS debug names and fixed native storage omitted.
+0x2cb2240	GameCore::Lua::IFractal::lGetHeight	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Coordinate and percentile overloads. Rejects foreign userdata.
+0x2cb22e0	GameCore::Lua::IFractal::lDestroy	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Lua GC destroys the simulator lattice. Clears the metatable after destruction.
+0x2cb2310	GameCore::Lua::HasFlag	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	A non-nil value sets the flag, including false. Leaves the value on the stack.
+0x2cc8fc0	GameCore::Lua::IMapPlot::lSetOwner	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Scoped plot forwards unchecked player and unsigned city conversions to the existing found-city world. Its ownership and sight limits apply.
+0x2cc9580	GameCore::Lua::IMapPlot::lGetOwner	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Reads the bound plot yield owner.
+0x2cc9590	GameCore::Lua::IMapPlot::lIsOwned	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Reads the bound plot yield ownership state.
+0x2ccca40	GameCore::Lua::IMapStartPositioner::GetInstance	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Resolves the bound map start positioner.
+0x2ccd490	GameCore::Lua::IMapStartPositioner::lGetTotalOceanStartCandidates	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Uses the live terrain and Lua boolean conversion.
+0x2ccd4e0	GameCore::Lua::IMapStartPositioner::lPlaceOceanStartCivs	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Positive counts use raw array order and append through the existing start manager. Nonpositive counts return no values.
+0x2ccd610	GameCore::Lua::IMapStartPositioner::lGetOceanStartTile	tests/GameCore/Lua/ScriptMap.cpp generation	implemented	Zero-based start index. Invalid indices raise Lua errors.

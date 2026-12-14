@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x26ac210	c6::rules::cities::shared::Instance::Instance	tests/c6/rules/cities/cities.cpp nearest	implemented	Empty shared base.
-0x26ac590	c6::rules::cities::shared::Instance::GetNearestPlayerCity	tests/c6/rules/cities/cities.cpp nearest	implemented	Uses live player mapping, city roster in recycled slot order and map distance.
-0x2bd40d0	c6::rules::cities::Get	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Per-game owner supplied explicitly.
-0x2bd40e0	c6::rules::cities::Instance::IsKindOf	tests/c6/rules/cities/cities.cpp lifecycle	implemented	-
-0x2bd4100	c6::rules::cities::Instance::IsFinalKindOf	tests/c6/rules/cities/cities.cpp lifecycle	implemented	-
-0x2bd4110	c6::rules::cities::Instance::Instance	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Borrows the district placement world.
-0x2bd4180	c6::rules::cities::Instance::Read	tests/c6/rules/cities/cities.cpp lifecycle	implemented	One unsigned version field.
-0x2bd4190	c6::rules::cities::Instance::Write	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Empty body.
-0x2bd41a0	c6::rules::cities::Instance::Initialize	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Game signals from the bound world.
-0x2bd41b0	c6::rules::cities::Instance::SubscribeToSignals	tests/c6/rules/cities/cities.cpp lifecycle, submergence, tests/c6/terrain/terrain.cpp ownership_protection	implemented	Uses the local synchronous signal adapter. Bind climate and terrain for ownership effects.
-0x2bd4320	c6::rules::cities::Instance::InitializePostLoad	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Empty body.
-0x2bd4330	c6::rules::cities::Instance::Uninitialize	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Releases the supplied per-game owner.
-0x2bd4360	c6::rules::cities::Instance::UnsubscribeFromSignals	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Unsubscribes the two current handles in order.
-0x2bd68e0	c6::rules::cities::Instance::OnPlotSubmergedStateChanged	tests/c6/rules/cities/cities.cpp submergence	implemented	Joined XP2 flood flags and live city construction plots. External report sink. Synthetic map only.
-0x2bd7be0	c6::rules::cities::Instance::~Instance	tests/c6/rules/cities/cities.cpp lifecycle	implemented	Release in reverse order. Also detach superseded callbacks at destruction to prevent dangling receivers.
-0x2bd7c10	c6::rules::cities::DeleteInstance::operator()	tests/c6/rules/cities/cities.cpp lifecycle	implemented	C++ delete with the local allocator.
-0x2bd7c30	c6::rules::cities::Instance::GetID	tests/c6/rules/cities/cities.cpp lifecycle	implemented	-
+0x26ac210	c6::rules::cities::shared::Instance::Instance	tests/GameCore/Rules/Cities/Instance.cpp nearest	implemented	Empty shared base.
+0x26ac590	c6::rules::cities::shared::Instance::GetNearestPlayerCity	tests/GameCore/Rules/Cities/Instance.cpp nearest	implemented	Uses live player mapping, city roster in recycled slot order and map distance.
+0x2bd40d0	c6::rules::cities::Get	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Per-game owner supplied explicitly.
+0x2bd40e0	c6::rules::cities::Instance::IsKindOf	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	-
+0x2bd4100	c6::rules::cities::Instance::IsFinalKindOf	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	-
+0x2bd4110	c6::rules::cities::Instance::Instance	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Borrows the district placement world.
+0x2bd4180	c6::rules::cities::Instance::Read	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	One unsigned version field.
+0x2bd4190	c6::rules::cities::Instance::Write	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Empty body.
+0x2bd41a0	c6::rules::cities::Instance::Initialize	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Game signals from the bound world.
+0x2bd41b0	c6::rules::cities::Instance::SubscribeToSignals	tests/GameCore/Rules/Cities/Instance.cpp lifecycle, submergence, tests/GameCore/Map/Terrain/Builder.cpp ownership_protection	implemented	Uses the local synchronous signal adapter. Bind climate and terrain for ownership effects.
+0x2bd4320	c6::rules::cities::Instance::InitializePostLoad	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Empty body.
+0x2bd4330	c6::rules::cities::Instance::Uninitialize	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Releases the supplied per-game owner.
+0x2bd4360	c6::rules::cities::Instance::UnsubscribeFromSignals	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Unsubscribes the two current handles in order.
+0x2bd68e0	c6::rules::cities::Instance::OnPlotSubmergedStateChanged	tests/GameCore/Rules/Cities/Instance.cpp submergence	implemented	Joined XP2 flood flags and live city construction plots. External report sink. Synthetic map only.
+0x2bd7be0	c6::rules::cities::Instance::~Instance	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Release in reverse order. Also detach superseded callbacks at destruction to prevent dangling receivers.
+0x2bd7c10	c6::rules::cities::DeleteInstance::operator()	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	C++ delete with the local allocator.
+0x2bd7c30	c6::rules::cities::Instance::GetID	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	-

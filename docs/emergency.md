@@ -2,8 +2,8 @@
 
 The [manager and instance records](functions/emergency.tsv) cover 133 Linux
 XP2 addresses. Another [20 records](functions/emergency_requirements.tsv)
-cover membership and score requirements. The [manager tests](../tests/c6/emergency/emergency.cpp)
-and [requirement tests](../tests/c6/requirements/emergency.cpp) use synthetic
+cover membership and score requirements. The [manager tests](../tests/GameCore/Emergency/Manager.cpp)
+and [requirement tests](../tests/GameEffects/Requirements/Emergency.cpp) use synthetic
 state. No live emergency comparison or recorded gameplay replay was
 performed.
 

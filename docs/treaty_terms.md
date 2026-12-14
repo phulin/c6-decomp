@@ -50,7 +50,7 @@ in roster order, skips both participants and tries each war type. The
 output includes both the target and `WarType`. Other explicit subtypes
 produce no value list. A listed term can fail proposal validation.
 
-[Candidate and event tests](../tests/c6/diplomacy/treaty_terms.cpp) cover action
+[Candidate and event tests](../tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp) cover action
 legality, enacting a listed term, active suppression and early boosts.
 The [agreement table writer](deals.md#candidate-tables) forwards the
 action name, value IDs and parameter map through supplied bindings.
@@ -150,7 +150,7 @@ the code paths and the agreement vtable at `0x3ae9e80`. The local
 supplies action hashes and defaults of 10 percent for research, 10 turns
 minimum war, permanent war disabled and 2000 peace weariness decay.
 An executable branch does not establish availability under a given
-ruleset. [Tests](../tests/c6/diplomacy/treaty_terms.cpp) use synthetic proposals and
+ruleset. [Tests](../tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp) use synthetic proposals and
 instruction-derived expectations. There is no archived or live comparison.
 These routines make no direct random draws. Subscriber effects including
 downstream RNG remain unverified.

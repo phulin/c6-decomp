@@ -8,7 +8,7 @@ listeners of the boost manager. The existing [research](research.md) and
 ## Read the current XP2 rules
 
 Pass a trusted, immutable `gameplay.sqlite` export from the pinned Linux build
-to [LoadResearchCatalog](../include/c6/research/research_catalog.hpp) before populating
+to [LoadResearchCatalog](../include/GameCore/Definition/ResearchCatalog.hpp) before populating
 either graph. The loader opens the file read-only and closes it before
 returning. Each manager owns its definitions and era lists.
 
@@ -58,14 +58,14 @@ before replacing either catalog. These are local input checks. The caller
 is responsible for the provenance of the file. The archived test pins
 the export hash. No definitions are shipped with the simulator.
 
-[Direct tests](../tests/c6/research/research_catalog.cpp) cover all ten functions with
+[Direct tests](../tests/GameCore/Definition/ResearchCatalog.cpp) cover all ten functions with
 synthetic data, including null type resets, sparse IDs, hidden research,
 repeatability, rejected loads, era costs and exact gameplay draws. Loading
 the rules consumes no draws. Boosts, object unlock tables and the current
 era still come from the host.
 
 The ignored `captured_research_init` check also feeds the same verified batch
-8258 export through [context startup](../tests/GameCore/Definition/stock_catalog.cpp).
+8258 export through [context startup](../tests/GameCore/Definition/StockCatalog.cpp).
 It checks yield indices, a capability and a requirement tag before transferring
 repository ownership to the graph test.
 It compares all 324 collection counts with SQLite (19,956 rows), all 30
@@ -83,7 +83,7 @@ entry RNG state. Table contents and links are checked against the export.
 ## Live catalog comparison
 
 The focused [native runner](../tests/native.py) calls [XP2 getters](../tests/rules_catalog.c)
-after the supplied Standard game initializes. The [C++ check](../tests/c6/rules_catalog_probe.cpp)
+after the supplied Standard game initializes. The [C++ check](../tests/GameCore/Rules/CatalogProbe.cpp)
 starts its own context with the pinned batch 8258 database. All 1,188 rows
 in the [18 selected collections](../tests/rules_catalog.inc) matched by
 position, database row ID, type name, stored hash, computed hash and lookup
@@ -192,7 +192,7 @@ from the pinned Linux executable. With one row of each kind, XP2 makes
 13, `world.subscribe(signal, row)` returns an unsubscribe function. Bind
 these to the corresponding local signal when one exists or to the host
 producer. Omitting the hook leaves those callbacks inactive. The
-[registration test](../tests/c6/research/research_init.cpp) checks their exact order.
+[registration test](../tests/GameCore/Boost/Manager.cpp) checks their exact order.
 
 | Boost values | Local signal handling |
 |---|---|
@@ -327,7 +327,7 @@ bind each ordinary slot to its live player and handle preallocated state
 on player initialization and teardown. The simulator omits archive
 change tracking.
 
-[ReadTechs and WriteTechs](../include/c6/research/stream/research_stream.hpp) operate on
+[ReadTechs and WriteTechs](../include/Serialization/ResearchStream.hpp) operate on
 one game graph. Supply each definition's unsigned type hash before use.
 XP2 first treats a key below the collection count as an index. Other
 keys use the type hash index. The simulator scans the definition rows

@@ -47,7 +47,7 @@ civic, suzerain and effect checks for direct yield queries.
 
 ## Archived checks
 
-The two cases in `tests/c6/resource_reveal/resource_reveal.cpp` use the following directories
+The two cases in `tests/GameCore/Map/Resource/Builder.cpp` use the following directories
 under `c6-re/artifacts/`. Both begin one Q8 unit below the technology cost.
 The tests supply 640 Q8 science and run the selected technology completion
 and [resource activation](stockpile.md) with the relevant purchased plot.

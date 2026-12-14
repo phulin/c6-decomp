@@ -1,6 +1,6 @@
 # Great Person grants and patronage
 
-[Function records](functions/great_grants.tsv) and [direct tests](../tests/c6/great_people/great_grants.cpp) cover the Linux XP2 grant, spawn, guarantee and patronage paths. The evidence is static disassembly of the pinned Linux module in the [handoff](../HANDOFF.md), the local worklist and the fields described in `c6-re/docs/linux-player-great-people-points.md`. The tests use synthetic definitions and seeded gameplay draws. No engine comparison was made for these paths.
+[Function records](functions/great_grants.tsv) and [direct tests](../tests/GameCore/Game/GreatPeople/Grants.cpp) cover the Linux XP2 grant, spawn, guarantee and patronage paths. The evidence is static disassembly of the pinned Linux module in the [handoff](../HANDOFF.md), the local worklist and the fields described in `c6-re/docs/linux-player-great-people-points.md`. The tests use synthetic definitions and seeded gameplay draws. No engine comparison was made for these paths.
 
 ## Bindings
 

@@ -1,17 +1,17 @@
 rva	implementation	test	status	limits
-0x21a3950	GameCore::SharedParameters::Instance::SetModifiers	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x264cca0	GameCore::HashID::HashID	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x270bba0	GameCore::HashID::operator unsigned int	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x270c0c0	GameCore::SharedParameters::Instance::Instance	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x27807f0	GameCore::HashID::HashID	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2817890	GameCore::HashID::SetInvalid	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2861ac0	GameCore::SharedParameters::Instance::operator=	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2976db0	c6::components::Component::InitializeNewGame	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2ce7870	GameCore::luaL_optbool	tests/GameCore/Utilities/utilities.cpp main	implemented	Caller supplies the optional converted Lua value.
-0x2d57760	GameCore::Utilities::GetLazyHasher	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2d57820	GameCore::Utilities::GetChecksumSeed	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2d57830	GameCore::Utilities::MakeChecksum	tests/GameCore/Utilities/utilities.cpp main	implemented	Reflected CRC32 host operation modeled without final XOR.
-0x2d578c0	GameCore::Utilities::Range	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2d57970	GameCore::Utilities::ScaleByPercentageInvertedClamped	tests/c6/components/game_components.cpp economic_rules	implemented	Signed 64-bit numerator and symmetric ClampToInt even when the divisor is zero.
-0x2d57bf0	GameCore::Utilities::GetAliasArray	tests/GameCore/Utilities/utilities.cpp main	implemented	-
-0x2d98960	GameCore::HashID::IsValid	tests/GameCore/Utilities/utilities.cpp main	implemented	-
+0x21a3950	GameCore::SharedParameters::Instance::SetModifiers	tests/GameCore/Utilities.cpp main	implemented	-
+0x264cca0	GameCore::HashID::HashID	tests/GameCore/Utilities.cpp main	implemented	-
+0x270bba0	GameCore::HashID::operator unsigned int	tests/GameCore/Utilities.cpp main	implemented	-
+0x270c0c0	GameCore::SharedParameters::Instance::Instance	tests/GameCore/Utilities.cpp main	implemented	-
+0x27807f0	GameCore::HashID::HashID	tests/GameCore/Utilities.cpp main	implemented	-
+0x2817890	GameCore::HashID::SetInvalid	tests/GameCore/Utilities.cpp main	implemented	-
+0x2861ac0	GameCore::SharedParameters::Instance::operator=	tests/GameCore/Utilities.cpp main	implemented	-
+0x2976db0	c6::components::Component::InitializeNewGame	tests/GameCore/Utilities.cpp main	implemented	-
+0x2ce7870	GameCore::luaL_optbool	tests/GameCore/Utilities.cpp main	implemented	Caller supplies the optional converted Lua value.
+0x2d57760	GameCore::Utilities::GetLazyHasher	tests/GameCore/Utilities.cpp main	implemented	-
+0x2d57820	GameCore::Utilities::GetChecksumSeed	tests/GameCore/Utilities.cpp main	implemented	-
+0x2d57830	GameCore::Utilities::MakeChecksum	tests/GameCore/Utilities.cpp main	implemented	Reflected CRC32 host operation modeled without final XOR.
+0x2d578c0	GameCore::Utilities::Range	tests/GameCore/Utilities.cpp main	implemented	-
+0x2d57970	GameCore::Utilities::ScaleByPercentageInvertedClamped	tests/GameCore/Game/Components.cpp economic_rules	implemented	Signed 64-bit numerator and symmetric ClampToInt even when the divisor is zero.
+0x2d57bf0	GameCore::Utilities::GetAliasArray	tests/GameCore/Utilities.cpp main	implemented	-
+0x2d98960	GameCore::HashID::IsValid	tests/GameCore/Utilities.cpp main	implemented	-

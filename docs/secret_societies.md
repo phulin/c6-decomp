@@ -5,7 +5,7 @@ component, discovery, membership and seven game signals. The Linux research
 in `c6-re/evidence/linux/tribal-village-boost-resolved.txt` covers the
 village listener. The other branches and constants come from the pinned
 Linux XP2 image, including manager functions outside the inventory's normal
-mode filter. [Direct tests](../tests/c6/secret_societies/secret_societies.cpp) use synthetic
+mode filter. [Direct tests](../tests/GameCore/Game/SecretSocietyManager.cpp) use synthetic
 inputs and check state, callback order, seeds and draw counts. There is
 no recorded or live comparison for this mode.
 
@@ -30,7 +30,7 @@ manager and dispatch token changes. The manager reads each major's
 `Governors::societies` and `Governors::game_eras` to read live state
 and dispatch appointment events. Link the relations callback
 `effects.same_society` to `AreMembersOfSameSociety` for alliance points.
-The [test fixture](../tests/c6/secret_societies/secret_societies.cpp) shows the wiring.
+The [test fixture](../tests/GameCore/Game/SecretSocietyManager.cpp) shows the wiring.
 
 ## Event order
 

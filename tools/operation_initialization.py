@@ -59,7 +59,7 @@ def verify_host(native):
 #include "GameCore/AI/UnitInfo.cpp"
 #include "GameCore/AI/DistrictDefenses.cpp"
 #include "GameCore/AI/Targets.cpp"
-#include "c6/npc.cpp"
+#include "GameCore/Barbarian/Manager.cpp"
 using namespace GameCore::AI;
 using Info = CivKnowledge::ArmyUnitInfo;
 static_assert(sizeof(Info) == 16 && sizeof(UnitInfo) == 32 && sizeof(DistrictDefenses) == 32);

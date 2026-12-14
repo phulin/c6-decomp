@@ -1,7 +1,7 @@
 # Unit history events
 
 The [function records](functions/history_units.tsv) map the Linux XP2
-dispatchers and their callbacks to [direct tests](../tests/c6/history/units.cpp).
+dispatchers and their callbacks to [direct tests](../tests/GameCore/Game/History/Units.cpp).
 The evidence is static disassembly of the pinned Linux library and synthetic
 simulation checks. No original game was run for this work.
 

@@ -1,24 +1,24 @@
 rva	implementation	test	status	limits
-0x20ded40	c6::ResourceConsumption::GetPowerProvided	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x20ded50	c6::ResourceConsumption::GetResourceTypeHash	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x20e0290	c6::ResourceConsumption::IsAccumulate	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x20e34b0	c6::ResourceConsumption::GetTypeHash	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x21d5f90	c6::ResourceConsumption::GetImprovedExtractionRate	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x21d6900	c6::ResourceConsumption::GetResourceReference	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x2215a80	c6::ResourceConsumption::SetObsoleteTech	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x2215ae0	c6::ResourceConsumption::SetResourceType	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x226c670	c6::ResourceConsumption::SetDatabaseRowId	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x226c680	c6::ResourceConsumption::SetIsAccumulate	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x226c690	c6::ResourceConsumption::SetBaseExtractionRate	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x226c6a0	c6::ResourceConsumption::SetCO2perkWh	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x226c6b0	c6::ResourceConsumption::SetImprovedExtractionRate	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x226c6c0	c6::ResourceConsumption::SetPowerProvided	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x226c6d0	c6::ResourceConsumption::SetStockpileCap	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x22fdcf0	c6::ResourceConsumption::SetCollectionIndex	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x231de60	c6::ResourceConsumption::GetTypeName	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x23204c0	c6::ResourceConsumption::GetDatabaseRowId	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x23204e0	c6::ResourceConsumption::SetResourceReference	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x2320510	c6::ResourceConsumption::SetTechnologyReference	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	Technology reference uses a resolved index or null.
-0x242c6d0	c6::ResourceConsumption::GetStockpileCap	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x2973ef0	c6::ResourceConsumption::GetCO2perkWh	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
-0x2b74a60	c6::ResourceConsumption::GetBaseExtractionRate	tests/c6/stockpile.cpp ConsumptionDefinition	implemented	-
+0x20ded40	c6::ResourceConsumption::GetPowerProvided	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x20ded50	c6::ResourceConsumption::GetResourceTypeHash	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x20e0290	c6::ResourceConsumption::IsAccumulate	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x20e34b0	c6::ResourceConsumption::GetTypeHash	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x21d5f90	c6::ResourceConsumption::GetImprovedExtractionRate	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x21d6900	c6::ResourceConsumption::GetResourceReference	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x2215a80	c6::ResourceConsumption::SetObsoleteTech	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x2215ae0	c6::ResourceConsumption::SetResourceType	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x226c670	c6::ResourceConsumption::SetDatabaseRowId	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x226c680	c6::ResourceConsumption::SetIsAccumulate	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x226c690	c6::ResourceConsumption::SetBaseExtractionRate	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x226c6a0	c6::ResourceConsumption::SetCO2perkWh	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x226c6b0	c6::ResourceConsumption::SetImprovedExtractionRate	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x226c6c0	c6::ResourceConsumption::SetPowerProvided	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x226c6d0	c6::ResourceConsumption::SetStockpileCap	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x22fdcf0	c6::ResourceConsumption::SetCollectionIndex	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x231de60	c6::ResourceConsumption::GetTypeName	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x23204c0	c6::ResourceConsumption::GetDatabaseRowId	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x23204e0	c6::ResourceConsumption::SetResourceReference	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x2320510	c6::ResourceConsumption::SetTechnologyReference	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	Technology reference uses a resolved index or null.
+0x242c6d0	c6::ResourceConsumption::GetStockpileCap	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x2973ef0	c6::ResourceConsumption::GetCO2perkWh	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-
+0x2b74a60	c6::ResourceConsumption::GetBaseExtractionRate	tests/GameCore/Player/Resources.cpp ConsumptionDefinition	implemented	-

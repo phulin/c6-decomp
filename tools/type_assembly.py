@@ -13,7 +13,7 @@ from xp2 import evidence
 
 def group(folder, listings):
     addresses = {r['rva'] for r in read_tsv(ROOT / 'docs/scaffold_inventory.tsv')
-                 if r['module'] == 'GameCore/Types/functions'}
+                 if r['module'] == 'GameCore/Types/Functions'}
     # Namespace functions lack a class DIE. Use the demangled overload and
     # verify its parameter and callee owners against the class and enum cache.
     enums = {r['name'] for r in map(json.loads, (folder / 'enums.jsonl').read_text().splitlines())
@@ -26,7 +26,7 @@ def group(folder, listings):
     overloads = {a for a, symbol in symbols.items()
                  if re.fullmatch(r'GameCore::Types::Get(Hash|Index|Name)\(GameCore::[\w:]+\)', symbol)}
     addresses.update(overloads)
-    source = (ROOT / 'src/GameCore/Types/functions.cpp').read_text()
+    source = (ROOT / 'src/GameCore/Types/Functions.cpp').read_text()
     rows = {}
     for symbol in symbols.values():
         match = re.search(r'GetTypeHashT<.*?Definition::(\w+)>, (GameCore::[\w:]+)>', symbol)

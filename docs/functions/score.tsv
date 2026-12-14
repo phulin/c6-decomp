@@ -1,60 +1,60 @@
 rva	implementation	test	status	limits
-0x24274d0	c6::score::Player::GetNumtTilesPillaged	tests/c6/score/score.cpp TestScenario	implemented	Player supplies cumulative tile count
-0x29941d0	c6::score::PlayerScores::PlayerScores	tests/c6/score/score.cpp TestEraState	implemented	Normal initialization
-0x2994200	c6::score::PlayerScores::Reset	tests/c6/score/score.cpp TestEraState	implemented	Restores points and modifiers
-0x2994250	c6::score::PlayerScores::GetTotalScore	tests/c6/score/score.cpp TestEraState	implemented	Sums the current vector length
-0x2996880	c6::score::Eras::GetPlayerCurrentScore	tests/c6/score/score.cpp TestEraState	implemented	Initialized current era rows
-0x29968d0	c6::score::Eras::GetPlayerPreviousScore	tests/c6/score/score.cpp TestEraState	implemented	Previous era rows supplied
-0x2996bb0	c6::score::Eras::ChangeExtraScorePerPrideMoment	tests/c6/score/score.cpp TestEraState	implemented	Initialized bonus vector
-0x2996c00	c6::score::Eras::GetExtraScorePerPrideMoment	tests/c6/score/score.cpp TestEraState	implemented	Initialized bonus vector
-0x2996c40	c6::score::Eras::SetMinScoreForExtraEraScore	tests/c6/score/score.cpp TestEraState	implemented	Initialized minimum vector
-0x2996c90	c6::score::Eras::GetMinScoreForExtraEraScore	tests/c6/score/score.cpp TestEraState	implemented	Initialized minimum vector
-0x2998080	c6::score::Eras::ChangeEraScore	tests/c6/score/score.cpp TestEraState	implemented	Human check, event subscriber and quest notification supplied, omits logging and localized text
-0x299faa0	c6::score::PlayerScores::operator=	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x299fbe0	c6::score::PlayerScores::PlayerScores	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x299ff10	c6::score::PlayerScores::PlayerScores	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x29a0090	c6::score::PlayerScores::operator=	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x29cec40	c6::score::GetNumPeopleReceived	tests/c6/score/score.cpp TestKnowledge	implemented	Uses shared Great People timeline
-0x2a5b4b0	c6::score::Player::GetNumBuildings	tests/c6/score/score.cpp TestEmpire	implemented	Borrowed owned city list
-0x2ae2660	c6::score::Player::GetBuildDistrict	tests/c6/score/score.cpp TestEmpire	implemented	Resolved district indices and player replacement table
-0x2b60be0	c6::religion::PlayerReligion::GetReligionCreated	tests/c6/score/score.cpp TestReligion	implemented	Uses the bound game's founder lookup
-0x2b7bdd0	c6::score::Scoring::Scoring	tests/c6/score/score.cpp TestOpening	implemented	Player binding and cache initialization, excludes CSV logging
-0x2b7bf10	c6::score::Scoring::CalculateScore	tests/c6/score/score.cpp TestOpening, TestWeights	implemented	Caller passes current turn and force flag, excludes CSV logging
-0x2b7c0f0	c6::score::Scoring::GetCategoryScore	tests/c6/score/score.cpp TestWeights, TestOpening	implemented	Valid category collection index and resolved line order
-0x2b7c1d0	c6::score::Scoring::GetScore	tests/c6/score/score.cpp TestOpening, TestWeights	implemented	Caller passes current game turn
-0x2b7c260	c6::score::Scoring::GetRawScore	tests/c6/score/score.cpp TestEmpire, TestKnowledge, TestReligion, TestScenario, TestEraState	implemented	Borrowed player and definition inputs
-0x2b7c5c0	c6::score::LineItem::GetMultiplier	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c5d0	c6::score::LineItem::IsCities	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c5e0	c6::score::LineItem::IsCivics	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c5f0	c6::score::LineItem::IsDistricts	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c600	c6::score::LineItem::IsGreatPeople	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c610	c6::score::LineItem::IsPopulation	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c620	c6::score::LineItem::IsReligion	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c630	c6::score::LineItem::IsTechs	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c640	c6::score::LineItem::IsWonders	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c650	c6::score::LineItem::IsTrade	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c660	c6::score::LineItem::IsPillage	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c670	c6::score::LineItem::IsGoldPerTurn	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c680	c6::score::LineItem::IsScoringScenario1	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c690	c6::score::Player::GetScoringScenario1	tests/c6/score/score.cpp TestScenario	implemented	Player scenario value
-0x2b7c6a0	c6::score::LineItem::IsScoringScenario2	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c6b0	c6::score::Player::GetScoringScenario2	tests/c6/score/score.cpp TestScenario	implemented	Player scenario value
-0x2b7c6c0	c6::score::LineItem::IsScoringScenario3	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c6d0	c6::score::Player::GetScoringScenario3	tests/c6/score/score.cpp TestScenario	implemented	Player scenario value
-0x2b7c6e0	c6::score::LineItem::IsEraScore	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c6f0	c6::score::LineItem::IsBuildings	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b7c700	c6::score::LineItem::IsConverted	tests/c6/score/score.cpp TestLineItems	implemented	-
-0x2b80280	c6::score::Player::GetNumCities	tests/c6/score/score.cpp TestEmpire	implemented	Borrowed owned city list
-0x2b802a0	c6::score::Player::GetPopulation	tests/c6/score/score.cpp TestEmpire	implemented	Uses City population
-0x2b80bb0	c6::score::Player::GetNumBuildingsCompleted	tests/c6/score/score.cpp TestEmpire	implemented	Supplied building definitions in collection order
-0x2b80c40	c6::score::Player::GetNumWonders	tests/c6/score/score.cpp TestEmpire	implemented	Uses CityBuildings and supplied wonder flags
-0x2b82100	c6::score::Player::GetNumDistrictsOfType	tests/c6/score/score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
-0x2b82250	c6::score::Player::GetNumDistrictsCompleted	tests/c6/score/score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
-0x2b82e60	c6::religion::ReligionStats::GetNumBeliefsInReligion	tests/c6/score/score.cpp TestReligion	implemented	Reads the founded row directly, zero without a founder match.
-0x2b83210	c6::score::Player::GetNumGreatPeopleEarned	tests/c6/score/score.cpp TestKnowledge	implemented	Borrowed game timeline
-0x2b95dc0	c6::score::Player::GetOutgoingRouteCapacity	tests/c6/score/score.cpp TestScenario	implemented	Player route capacity
-0x2b95e20	c6::score::Player::ChangeOutgoingRouteCapacity	tests/c6/score/score.cpp TestScenario	implemented	Caller supplies report subscriber
-0x2be36c0	c6::score::Player::IsSpecialtyDistrict	tests/c6/score/score.cpp TestEmpire	implemented	Resolved requires-population flags
-0x2cd60b0	c6::score::Player::ChangeScoringScenario1	tests/c6/score/score.cpp TestScenario	implemented	Scenario action supplied
-0x2cd60d0	c6::score::Player::ChangeScoringScenario2	tests/c6/score/score.cpp TestScenario	implemented	Scenario action supplied
-0x2cd60f0	c6::score::Player::ChangeScoringScenario3	tests/c6/score/score.cpp TestScenario	implemented	Scenario action supplied
+0x24274d0	c6::score::Player::GetNumtTilesPillaged	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player supplies cumulative tile count
+0x29941d0	c6::score::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Normal initialization
+0x2994200	c6::score::PlayerScores::Reset	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Restores points and modifiers
+0x2994250	c6::score::PlayerScores::GetTotalScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Sums the current vector length
+0x2996880	c6::score::Eras::GetPlayerCurrentScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized current era rows
+0x29968d0	c6::score::Eras::GetPlayerPreviousScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Previous era rows supplied
+0x2996bb0	c6::score::Eras::ChangeExtraScorePerPrideMoment	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized bonus vector
+0x2996c00	c6::score::Eras::GetExtraScorePerPrideMoment	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized bonus vector
+0x2996c40	c6::score::Eras::SetMinScoreForExtraEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized minimum vector
+0x2996c90	c6::score::Eras::GetMinScoreForExtraEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized minimum vector
+0x2998080	c6::score::Eras::ChangeEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Human check, event subscriber and quest notification supplied, omits logging and localized text
+0x299faa0	c6::score::PlayerScores::operator=	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x299fbe0	c6::score::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x299ff10	c6::score::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x29a0090	c6::score::PlayerScores::operator=	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x29cec40	c6::score::GetNumPeopleReceived	tests/GameCore/Player/Stats/Score.cpp TestKnowledge	implemented	Uses shared Great People timeline
+0x2a5b4b0	c6::score::Player::GetNumBuildings	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Borrowed owned city list
+0x2ae2660	c6::score::Player::GetBuildDistrict	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Resolved district indices and player replacement table
+0x2b60be0	c6::religion::PlayerReligion::GetReligionCreated	tests/GameCore/Player/Stats/Score.cpp TestReligion	implemented	Uses the bound game's founder lookup
+0x2b7bdd0	c6::score::Scoring::Scoring	tests/GameCore/Player/Stats/Score.cpp TestOpening	implemented	Player binding and cache initialization, excludes CSV logging
+0x2b7bf10	c6::score::Scoring::CalculateScore	tests/GameCore/Player/Stats/Score.cpp TestOpening, TestWeights	implemented	Caller passes current turn and force flag, excludes CSV logging
+0x2b7c0f0	c6::score::Scoring::GetCategoryScore	tests/GameCore/Player/Stats/Score.cpp TestWeights, TestOpening	implemented	Valid category collection index and resolved line order
+0x2b7c1d0	c6::score::Scoring::GetScore	tests/GameCore/Player/Stats/Score.cpp TestOpening, TestWeights	implemented	Caller passes current game turn
+0x2b7c260	c6::score::Scoring::GetRawScore	tests/GameCore/Player/Stats/Score.cpp TestEmpire, TestKnowledge, TestReligion, TestScenario, TestEraState	implemented	Borrowed player and definition inputs
+0x2b7c5c0	c6::score::LineItem::GetMultiplier	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c5d0	c6::score::LineItem::IsCities	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c5e0	c6::score::LineItem::IsCivics	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c5f0	c6::score::LineItem::IsDistricts	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c600	c6::score::LineItem::IsGreatPeople	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c610	c6::score::LineItem::IsPopulation	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c620	c6::score::LineItem::IsReligion	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c630	c6::score::LineItem::IsTechs	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c640	c6::score::LineItem::IsWonders	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c650	c6::score::LineItem::IsTrade	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c660	c6::score::LineItem::IsPillage	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c670	c6::score::LineItem::IsGoldPerTurn	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c680	c6::score::LineItem::IsScoringScenario1	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c690	c6::score::Player::GetScoringScenario1	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player scenario value
+0x2b7c6a0	c6::score::LineItem::IsScoringScenario2	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c6b0	c6::score::Player::GetScoringScenario2	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player scenario value
+0x2b7c6c0	c6::score::LineItem::IsScoringScenario3	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c6d0	c6::score::Player::GetScoringScenario3	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player scenario value
+0x2b7c6e0	c6::score::LineItem::IsEraScore	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c6f0	c6::score::LineItem::IsBuildings	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b7c700	c6::score::LineItem::IsConverted	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x2b80280	c6::score::Player::GetNumCities	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Borrowed owned city list
+0x2b802a0	c6::score::Player::GetPopulation	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Uses City population
+0x2b80bb0	c6::score::Player::GetNumBuildingsCompleted	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Supplied building definitions in collection order
+0x2b80c40	c6::score::Player::GetNumWonders	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Uses CityBuildings and supplied wonder flags
+0x2b82100	c6::score::Player::GetNumDistrictsOfType	tests/GameCore/Player/Stats/Score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
+0x2b82250	c6::score::Player::GetNumDistrictsCompleted	tests/GameCore/Player/Stats/Score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
+0x2b82e60	c6::religion::ReligionStats::GetNumBeliefsInReligion	tests/GameCore/Player/Stats/Score.cpp TestReligion	implemented	Reads the founded row directly, zero without a founder match.
+0x2b83210	c6::score::Player::GetNumGreatPeopleEarned	tests/GameCore/Player/Stats/Score.cpp TestKnowledge	implemented	Borrowed game timeline
+0x2b95dc0	c6::score::Player::GetOutgoingRouteCapacity	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player route capacity
+0x2b95e20	c6::score::Player::ChangeOutgoingRouteCapacity	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Caller supplies report subscriber
+0x2be36c0	c6::score::Player::IsSpecialtyDistrict	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Resolved requires-population flags
+0x2cd60b0	c6::score::Player::ChangeScoringScenario1	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Scenario action supplied
+0x2cd60d0	c6::score::Player::ChangeScoringScenario2	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Scenario action supplied
+0x2cd60f0	c6::score::Player::ChangeScoringScenario3	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Scenario action supplied

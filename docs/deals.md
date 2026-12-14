@@ -137,7 +137,7 @@ details flag they return only the first two values. In Civ6 the vtable at
 The false flag skips name resolution at `0x3bf3fee`. Lua sees the signed
 key `-2028665063` and a one-based list of strings written at `0x3bf40b2`.
 An empty table can accompany a rejection and a message can accompany a
-successful gold check. [LuaJIT checks](../tests/c6/lua_diplomacy.cpp)
+successful gold check. [LuaJIT checks](../tests/GameCore/Lua/Diplomacy.cpp)
 exercise computed proposals. No live comparison was performed.
 
 ## Editing and validating proposals
@@ -324,13 +324,13 @@ their owning gameplay inputs. Visibility and event subscribers remain external.
 Callbacks must preserve the lists being visited. Reporting uses callbacks and reason codes. Logging is omitted and
 localization uses host inputs. These functions make no direct RNG calls.
 
-[Manager tests](../tests/c6/deals/deals.cpp) and [item tests](../tests/c6/deals/deal_terms.cpp) use instruction-derived expectations and
+[Manager tests](../tests/GameCore/Diplomacy/Deal/Instance.cpp) and [item tests](../tests/GameCore/Diplomacy/Deal/Item/Terms.cpp) use instruction-derived expectations and
 synthetic player state. No live engine or archived deal trace comparison was
 performed. Downstream effects and RNG consumption remain unverified.
 
 ## Proposal terms
 
-The [direct term tests](../tests/c6/deals/deals.cpp) cover field access, association checks, rejection by item position, value categories, amounts and exclusion between terms. XP2 removes matching items from the front, processing the replacement at the same index after each erase. Bidirectional items can match the reverse order. The type wildcard is `0xc4facbf2`, and subtype zero skips the subtype check. Setting unacceptable indices leaves existing flags intact and ignores negative and out-of-range positions.
+The [direct term tests](../tests/GameCore/Diplomacy/Deal/Instance.cpp) cover field access, association checks, rejection by item position, value categories, amounts and exclusion between terms. XP2 removes matching items from the front, processing the replacement at the same index after each erase. Bidirectional items can match the reverse order. The type wildcard is `0xc4facbf2`, and subtype zero skips the subtype check. Setting unacceptable indices leaves existing flags intact and ignores negative and out-of-range positions.
 
 Gold checks matching endpoints and the distinction between immediate and ongoing payments. Favor checks for two immediate transfers without testing direction. Resources compare endpoints and subtype. These three classes first require the same type and subtype. City, captive and Great Work terms dispatch to their own equivalence checks. Associated validation visits all non-null items, even after a failure. Research agreements return category `0x58ff9801`. Other agreements return zero.
 

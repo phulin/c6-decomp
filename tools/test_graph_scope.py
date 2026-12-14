@@ -21,7 +21,7 @@ class ImplementationWork(unittest.TestCase):
         roles = dict.fromkeys(names, "behavior")
         roles["j"] = "library"
         data = {
-            "scaffold_outside": [dict(rva="i", home="src/test.cpp#b", disposition="lambda")],
+            "scaffold_outside": [dict(rva="i", home="src/Test.cpp#b", disposition="lambda")],
             "symbols": [dict(rva=a, symbol=s) for a, s in names.items()],
         }
         with patch.object(graph_scope, "read", side_effect=lambda name, *args: data[name]), \

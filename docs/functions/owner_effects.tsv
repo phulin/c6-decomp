@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x235e8b0	c6::modifiers::BeliefEffect::Apply	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x235e8f0	c6::modifiers::BeliefEffect::Remove	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x235e930	c6::modifiers::BeliefEffect::Remove	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x2369460	c6::modifiers::DistrictEffect::Apply	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23694a0	c6::modifiers::DistrictEffect::Remove	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23694e0	c6::modifiers::DistrictEffect::Remove	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23a9f50	c6::modifiers::AllianceEffect::Apply	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23a9fd0	c6::modifiers::AllianceEffect::Remove	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23adf10	c6::modifiers::GovernorEffect::Apply	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23adf50	c6::modifiers::GovernorEffect::Remove	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23af6c0	c6::modifiers::TradeRouteEffect::Apply	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23af700	c6::modifiers::TradeRouteEffect::Remove	tests/c6/modifiers/owner_effects.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x235e8b0	c6::modifiers::BeliefEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x235e8f0	c6::modifiers::BeliefEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x235e930	c6::modifiers::BeliefEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x2369460	c6::modifiers::DistrictEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23694a0	c6::modifiers::DistrictEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23694e0	c6::modifiers::DistrictEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23a9f50	c6::modifiers::AllianceEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23a9fd0	c6::modifiers::AllianceEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23adf10	c6::modifiers::GovernorEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23adf50	c6::modifiers::GovernorEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23af6c0	c6::modifiers::TradeRouteEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23af700	c6::modifiers::TradeRouteEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.

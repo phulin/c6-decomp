@@ -1,34 +1,34 @@
 rva	implementation	test	status	limits
-0x2004610	c6::TurnUnit::IsDelayedDeath	tests/c6/turn.cpp test_end_unit	implemented	Reads the combat record.
-0x206e2d0	c6::ActivationCity::GetJustConqueredFrom	tests/c6/turn.cpp test_city_decisions	implemented	-
-0x206e2f0	c6::ActivationCity::GetJustRebelledFrom	tests/c6/turn.cpp test_city_decisions	implemented	-
-0x26af6a0	c6::TurnUnit::Heal	tests/c6/turn.cpp test_end_unit	implemented	Delegates to the current combat healing rules.
-0x26af860	c6::PlayerTurnManager::RestoreAttacksRemaining	tests/c6/turn.cpp test_unit_resets	implemented	Requires a live unit and resolved attack parameters
-0x281a2b0	c6::ActivationCity::SetJustConqueredFrom	tests/c6/turn.cpp test_city_decisions	implemented	-
-0x2820600	c6::ActivationCity::SetJustRebelledFrom	tests/c6/turn.cpp test_city_decisions	implemented	-
-0x28b94f0	c6::CityEndTurn::Heal	tests/c6/turn.cpp test_city_healing	implemented	Resolved siege, contamination and pillage, supplied parameter and message recipients.
-0x291f760	c6::TurnDistrict::GetDamage	tests/c6/turn.cpp test_district_damage	implemented	Live borrowed garrison and outer damage.
-0x291f790	c6::TurnDistrict::SetDamage	tests/c6/turn.cpp test_district_damage	implemented	Resolved maximum damage and synchronous event recipient.
-0x291f840	c6::TurnDistrict::ChangeDamage	tests/c6/turn.cpp test_district_damage	implemented	Resolved attacker level, raze rules, maxima and current turn.
-0x2921a40	c6::TurnDistrict::SetLastTurnDamaged	tests/c6/turn.cpp test_district_damage	implemented	-
-0x294aee0	c6::TurnUnit::IsAutomated	tests/c6/turn.cpp test_end_unit	implemented	Operation automation sentinel.
-0x2a5b190	c6::CityEndTurn::DoEndTurn	tests/c6/turn.cpp test_city_healing	implemented	Live iteration order and valid current city required.
-0x2a5b280	c6::CityEndTurn::DoTurnDeactivate	tests/c6/turn.cpp test_city_decisions	implemented	-
-0x2a5b290	c6::CityEndTurn::CheckUnhandledCityDecisions	tests/c6/turn.cpp test_city_decisions	implemented	Valid initial city IDs. Supplied Destroy request and Start.
-0x2b31590	c6::PlayerTurnManager::IsBarbarian	tests/c6/turn.cpp test_barbarian_activation	implemented	Uses the current civilization level from movement::Player
-0x2b315c0	c6::PlayerTurnManager::IsMajor	tests/c6/turn.cpp test_player_end_manager	implemented	Uses the live civilization level.
-0x2b5bce0	c6::PlayerTurn::NeedsSequentialActivate	tests/c6/turn.cpp test_player_predicates	implemented	Caller supplies IsSimultaneousTurns for the player in the current phase
-0x2ba0b30	c6::PlayerTurnManager::Initialize	tests/c6/city_transfer/city_transfer.cpp activation	implemented	Bind the initialized player by reference.
-0x2ba0b40	c6::PlayerTurnManager::Uninitialize	tests/c6/city_transfer/city_transfer.cpp activation	implemented	Native no-op.
-0x2ba0b50	c6::PlayerTurnManager::Reset	tests/c6/city_transfer/city_transfer.cpp activation	implemented	Native no-op.
-0x2ba0b60	c6::PlayerTurnManager::DoTurnActivate	tests/c6/turn.cpp test_player_activation, test_managed_upkeep, test_power_upkeep, test_barbarian_activation, test_live_unit_orders	implemented	Injected managers and live unit cursor or stable visited prefix. Stable formation order, stock virtual dispatch.
-0x2ba16c0	c6::PlayerTurnManager::DoTurn	tests/c6/turn.cpp test_player_end_manager	implemented	Resolved human flag and supplied AI Control.
-0x2ba16f0	c6::PlayerTurnManager::DoTurnDeactivate	tests/c6/turn.cpp test_player_end_manager, test_managed_upkeep, test_visibility_deactivation	implemented	Optional live diplomatic visibility history, AI Control, city and resource bindings.
-0x2ba1750	c6::PlayerTurnManager::DoBeginTurn	tests/c6/turn.cpp test_player_end_manager	implemented	Optional live AI Control.
-0x2ba1770	c6::PlayerTurnManager::DoEndTurn	tests/c6/turn.cpp test_player_end_manager, test_managed_upkeep	implemented	Optional unit, city and culture bindings.
-0x2ba79e0	c6::PlayerTurnManager::UnitsDoEndTurn	tests/c6/turn.cpp test_unit_environment, test_bound_fallout, test_unit_lifetime, test_unit_waking, test_end_improvement_damage	implemented	Stable handles, converted properties and resolved plot inputs. Optional live improvement damage. Host supplies notifications, unbound heroes, death and destruction.
-0x2bab300	c6::TurnUnit::GetWMDFalloutResistance	tests/c6/turn.cpp test_end_unit	implemented	-
-0x2bab310	c6::TurnUnit::GetWaterDamageResistance	tests/c6/turn.cpp test_end_unit	implemented	-
-0x2c27eb0	c6::PlayerTurnManager::SetAttacksRemaining	tests/c6/turn.cpp test_unit_resets	implemented	Player-bound report callback
-0x2c27f70	c6::PlayerTurnManager::SetProcessedTurn	tests/c6/turn.cpp test_unit_resets	implemented	Player-bound flag and report callback
-0x2da1840	c6::PlayerTurnManager::SetActivityType	tests/c6/turn.cpp test_end_unit	implemented	Synchronous report after assignment.
+0x2004610	c6::TurnUnit::IsDelayedDeath	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Reads the combat record.
+0x206e2d0	c6::ActivationCity::GetJustConqueredFrom	tests/GameCore/Player/Processor.cpp test_city_decisions	implemented	-
+0x206e2f0	c6::ActivationCity::GetJustRebelledFrom	tests/GameCore/Player/Processor.cpp test_city_decisions	implemented	-
+0x26af6a0	c6::TurnUnit::Heal	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Delegates to the current combat healing rules.
+0x26af860	c6::PlayerTurnManager::RestoreAttacksRemaining	tests/GameCore/Player/Processor.cpp test_unit_resets	implemented	Requires a live unit and resolved attack parameters
+0x281a2b0	c6::ActivationCity::SetJustConqueredFrom	tests/GameCore/Player/Processor.cpp test_city_decisions	implemented	-
+0x2820600	c6::ActivationCity::SetJustRebelledFrom	tests/GameCore/Player/Processor.cpp test_city_decisions	implemented	-
+0x28b94f0	c6::CityEndTurn::Heal	tests/GameCore/Player/Processor.cpp test_city_healing	implemented	Resolved siege, contamination and pillage, supplied parameter and message recipients.
+0x291f760	c6::TurnDistrict::GetDamage	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	Live borrowed garrison and outer damage.
+0x291f790	c6::TurnDistrict::SetDamage	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	Resolved maximum damage and synchronous event recipient.
+0x291f840	c6::TurnDistrict::ChangeDamage	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	Resolved attacker level, raze rules, maxima and current turn.
+0x2921a40	c6::TurnDistrict::SetLastTurnDamaged	tests/GameCore/Player/Processor.cpp test_district_damage	implemented	-
+0x294aee0	c6::TurnUnit::IsAutomated	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Operation automation sentinel.
+0x2a5b190	c6::CityEndTurn::DoEndTurn	tests/GameCore/Player/Processor.cpp test_city_healing	implemented	Live iteration order and valid current city required.
+0x2a5b280	c6::CityEndTurn::DoTurnDeactivate	tests/GameCore/Player/Processor.cpp test_city_decisions	implemented	-
+0x2a5b290	c6::CityEndTurn::CheckUnhandledCityDecisions	tests/GameCore/Player/Processor.cpp test_city_decisions	implemented	Valid initial city IDs. Supplied Destroy request and Start.
+0x2b31590	c6::PlayerTurnManager::IsBarbarian	tests/GameCore/Player/Processor.cpp test_barbarian_activation	implemented	Uses the current civilization level from movement::Player
+0x2b315c0	c6::PlayerTurnManager::IsMajor	tests/GameCore/Player/Processor.cpp test_player_end_manager	implemented	Uses the live civilization level.
+0x2b5bce0	c6::PlayerTurn::NeedsSequentialActivate	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	Caller supplies IsSimultaneousTurns for the player in the current phase
+0x2ba0b30	c6::PlayerTurnManager::Initialize	tests/GameCore/City/Transfer.cpp activation	implemented	Bind the initialized player by reference.
+0x2ba0b40	c6::PlayerTurnManager::Uninitialize	tests/GameCore/City/Transfer.cpp activation	implemented	Native no-op.
+0x2ba0b50	c6::PlayerTurnManager::Reset	tests/GameCore/City/Transfer.cpp activation	implemented	Native no-op.
+0x2ba0b60	c6::PlayerTurnManager::DoTurnActivate	tests/GameCore/Player/Processor.cpp test_player_activation, test_managed_upkeep, test_power_upkeep, test_barbarian_activation, test_live_unit_orders	implemented	Injected managers and live unit cursor or stable visited prefix. Stable formation order, stock virtual dispatch.
+0x2ba16c0	c6::PlayerTurnManager::DoTurn	tests/GameCore/Player/Processor.cpp test_player_end_manager	implemented	Resolved human flag and supplied AI Control.
+0x2ba16f0	c6::PlayerTurnManager::DoTurnDeactivate	tests/GameCore/Player/Processor.cpp test_player_end_manager, test_managed_upkeep, test_visibility_deactivation	implemented	Optional live diplomatic visibility history, AI Control, city and resource bindings.
+0x2ba1750	c6::PlayerTurnManager::DoBeginTurn	tests/GameCore/Player/Processor.cpp test_player_end_manager	implemented	Optional live AI Control.
+0x2ba1770	c6::PlayerTurnManager::DoEndTurn	tests/GameCore/Player/Processor.cpp test_player_end_manager, test_managed_upkeep	implemented	Optional unit, city and culture bindings.
+0x2ba79e0	c6::PlayerTurnManager::UnitsDoEndTurn	tests/GameCore/Player/Processor.cpp test_unit_environment, test_bound_fallout, test_unit_lifetime, test_unit_waking, test_end_improvement_damage	implemented	Stable handles, converted properties and resolved plot inputs. Optional live improvement damage. Host supplies notifications, unbound heroes, death and destruction.
+0x2bab300	c6::TurnUnit::GetWMDFalloutResistance	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	-
+0x2bab310	c6::TurnUnit::GetWaterDamageResistance	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	-
+0x2c27eb0	c6::PlayerTurnManager::SetAttacksRemaining	tests/GameCore/Player/Processor.cpp test_unit_resets	implemented	Player-bound report callback
+0x2c27f70	c6::PlayerTurnManager::SetProcessedTurn	tests/GameCore/Player/Processor.cpp test_unit_resets	implemented	Player-bound flag and report callback
+0x2da1840	c6::PlayerTurnManager::SetActivityType	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Synchronous report after assignment.

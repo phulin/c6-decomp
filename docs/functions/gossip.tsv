@@ -1,19 +1,19 @@
 rva	implementation	test	status	limits
-0x2756a20	c6::gossip::TurnVisibility::TurnVisibility()	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x2756c90	c6::gossip::TurnVisibility::TurnVisibility(const TurnVisibility&)	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x2756e20	c6::gossip::TurnVisibility::GetVisibility	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x2756fb0	c6::gossip::TurnVisibility::GetTurn	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x2756fc0	c6::gossip::TurnVisibility::GetViewingPlayer	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x2756fd0	c6::gossip::TurnVisibility::GetViewedPlayer	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b1bb0	c6::gossip::Manager::AddTurnVisibility	tests/c6/contact/contact.cpp visibility_names, tests/c6/spy_operations.cpp spy_visibility, tests/c6/turn.cpp test_visibility_deactivation	implemented	Supplied definitions and signal delivery. Listening posts use the spy operation world.
-0x29b1e10	c6::gossip::Manager::GetMostRecent	tests/c6/contact/contact.cpp visibility_history	implemented	Borrowed row or manager fallback.
-0x29b1ef0	c6::gossip::Manager::ChooseNewSource	tests/c6/contact/contact.cpp visibility_names	implemented	Live name pool and gameplay RNG through StartingGrants.
-0x29b3130	c6::gossip::TurnVisibility::GetSource	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b3140	c6::gossip::TurnVisibility::GetSourceNameIndex	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b3160	c6::gossip::TurnVisibility::SetTurn	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b3170	c6::gossip::TurnVisibility::SetViewingPlayer	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b3180	c6::gossip::TurnVisibility::SetViewedPlayer	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b3190	c6::gossip::TurnVisibility::SetVisibility	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b31a0	c6::gossip::TurnVisibility::SetSource	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x29b31b0	c6::gossip::TurnVisibility::SetSourceNameIndex	tests/c6/contact/contact.cpp visibility_row	implemented	-
-0x2aad880	c6::diplomacy::PlayerDiplomacy::RecordVisibilityLevels	tests/c6/contact/contact.cpp record_visibility, tests/c6/turn.cpp test_visibility_deactivation	implemented	Keep the initial extent of the live major list accessible through callbacks.
+0x2756a20	c6::gossip::TurnVisibility::TurnVisibility()	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x2756c90	c6::gossip::TurnVisibility::TurnVisibility(const TurnVisibility&)	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x2756e20	c6::gossip::TurnVisibility::GetVisibility	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x2756fb0	c6::gossip::TurnVisibility::GetTurn	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x2756fc0	c6::gossip::TurnVisibility::GetViewingPlayer	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x2756fd0	c6::gossip::TurnVisibility::GetViewedPlayer	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b1bb0	c6::gossip::Manager::AddTurnVisibility	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_names, tests/GameCore/Unit/Espionage.cpp spy_visibility, tests/GameCore/Player/Processor.cpp test_visibility_deactivation	implemented	Supplied definitions and signal delivery. Listening posts use the spy operation world.
+0x29b1e10	c6::gossip::Manager::GetMostRecent	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_history	implemented	Borrowed row or manager fallback.
+0x29b1ef0	c6::gossip::Manager::ChooseNewSource	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_names	implemented	Live name pool and gameplay RNG through StartingGrants.
+0x29b3130	c6::gossip::TurnVisibility::GetSource	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b3140	c6::gossip::TurnVisibility::GetSourceNameIndex	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b3160	c6::gossip::TurnVisibility::SetTurn	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b3170	c6::gossip::TurnVisibility::SetViewingPlayer	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b3180	c6::gossip::TurnVisibility::SetViewedPlayer	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b3190	c6::gossip::TurnVisibility::SetVisibility	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b31a0	c6::gossip::TurnVisibility::SetSource	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x29b31b0	c6::gossip::TurnVisibility::SetSourceNameIndex	tests/GameCore/Player/Diplomacy/Contact.cpp visibility_row	implemented	-
+0x2aad880	c6::diplomacy::PlayerDiplomacy::RecordVisibilityLevels	tests/GameCore/Player/Diplomacy/Contact.cpp record_visibility, tests/GameCore/Player/Processor.cpp test_visibility_deactivation	implemented	Keep the initial extent of the live major list accessible through callbacks.

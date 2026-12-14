@@ -139,7 +139,7 @@ comparison was made.
 
 ### Applying modifiers
 
-The [purchase effects](../src/c6/purchase_effects/purchase_effects.cpp) take decoded arguments,
+The [purchase effects](../src/GameEffects/Effects/Purchase.cpp) take decoded arguments,
 including signed Q8 amounts. A specific unit or building uses the owner's
 replacement. Unit lists keep up to 32 entries in each argument array and
 reuse the first amount for missing positions. A missing amount list fails.
@@ -257,7 +257,7 @@ fields for the four recorded RNG owners in each case. The command code
 draws no RNG directly. Callback draws and complete RNG coverage remain
 unverified. No engine process ran for these checks.
 
-The plot test in `tests/c6/found_city/found_city.cpp` uses case 63283 under
+The plot test in `tests/GameCore/City/Founding.cpp` uses case 63283 under
 `c6-re/artifacts/linux-small-city-plot-purchase/native-small-city-plot-purchase-2/action`.
 The archived `city-plot-purchase.jsonl` records 12 choices, first index 591
 at (19, 13), a quote of 50, and successful admission at zero gold with

@@ -48,8 +48,8 @@ rva	implementation	test	status	limits	assembly
 0x26b6300	GameCore::AI::BehaviorTree::BehaviorTree::InitializeSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26b63f0	GameCore::AI::BehaviorTree::BehaviorTree::InitializeTreeId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26b64b0	GameCore::AI::BehaviorTree::BehaviorTree::AddToAiControl	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
-0x26b5ea0	GameCore::AI::BehaviorTree::BehaviorTree::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured trees and live control handles. See tests/c6/ai_cities/ai_cities.cpp buildRequests.	-
-0x26b6520	GameCore::AI::BehaviorTree::BehaviorTree::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured trees and live control handles. See tests/c6/ai_cities/ai_cities.cpp buildRequests.	-
+0x26b5ea0	GameCore::AI::BehaviorTree::BehaviorTree::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured trees and live control handles. See tests/GameCore/AI/CityBuild.cpp buildRequests.	-
+0x26b6520	GameCore::AI::BehaviorTree::BehaviorTree::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured trees and live control handles. See tests/GameCore/AI/CityBuild.cpp buildRequests.	-
 0x26b66b0	GameCore::AI::BehaviorTree::BehaviorTree::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
 0x26b6890	GameCore::AI::BehaviorTree::BehaviorTree::UpdateNode	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
 0x26b6a20	GameCore::AI::BehaviorTree::BehaviorTree::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
@@ -90,7 +90,7 @@ rva	implementation	test	status	limits	assembly
 0x26e4860	GameCore::AI::BehaviorTree::Manager::InitializeArchive	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	No diagnostic log.	-
 0x26e4990	GameCore::AI::BehaviorTree::Manager::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e49b0	GameCore::AI::BehaviorTree::Manager::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Weak AIControl subscriptions expire. Triggered tree list and other signal subscriptions pending.	inline
-0x26e4c10	GameCore::AI::BehaviorTree::Manager::DestroyTree	tests/c6/ai_cities/ai_cities.cpp threats	implemented	Recycle the tree slot before ending an attached operation through the owner military.	-
+0x26e4c10	GameCore::AI::BehaviorTree::Manager::DestroyTree	tests/GameCore/AI/CityBuild.cpp threats	implemented	Recycle the tree slot before ending an attached operation through the owner military.	-
 0x26e4c50	GameCore::AI::BehaviorTree::Manager::RemoveTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e4c70	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e4cb0	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-

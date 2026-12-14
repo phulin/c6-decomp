@@ -1,275 +1,275 @@
 rva	implementation	test	status	limits
-0x20bcfc0	GameCore::Player::UnitID::UnitID	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Host component owner narrowed to signed 16 bits. Unit discriminator 1.
-0x27086f0	GameCore::Cache::AI::InfluenceMap::InfluenceMap	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
-0x2708700	GameCore::Cache::AI::InfluenceMap::~InfluenceMap	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
-0x2708820	GameCore::Cache::AI::InfluenceMap::Update	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
-0x2708890	GameCore::Cache::AI::InfluenceMap::Find	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
-0x2715cc0	GameCore::Cache::District::Instance::GetType	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2715cd0	GameCore::Cache::District::Instance::IsComplete	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2715ce0	GameCore::Cache::District::Instance::IsPillaged	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2715cf0	GameCore::Cache::District::Instance::GetLocation	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x271b360	GameCore::Cache::District::Instance::GetID	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27264b0	GameCore::Cache::District::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2726540	GameCore::Cache::District::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2726770	GameCore::District::Reflection::Constants1::Constants1	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2726780	GameCore::District::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27267c0	GameCore::District::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2726b20	GameCore::Cache::District::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2726b60	GameCore::District::Reflection::Constants1::Constants1	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2726ba0	GameCore::District::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27274b0	GameCore::Cache::District::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27274f0	GameCore::District::Reflection::Constants1::Constants1	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2727530	GameCore::District::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728100	GameCore::Cache::District::Instance::Instance	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728250	GameCore::Cache::District::Instance::Uninitialize	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27282f0	GameCore::Cache::District::Instance::Update	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728310	GameCore::Cache::District::Instance::GetOwner	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728320	GameCore::Cache::District::Instance::GetDamage	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728610	GameCore::Cache::District::Instance::GetAirUnitCount	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728710	GameCore::Cache::District::Instance::GetAirSlots	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728720	GameCore::District::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2728800	GameCore::Cache::Unit::Instance::GetComponentID	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2770c40	GameCore::Cache::District::Instance::IsCityCenter	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2770c50	GameCore::Cache::District::Instance::GetCityID	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x277ebe0	GameCore::Cache::District::Instance::GetExtraRegionalRange	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2781ff0	GameCore::Cache::District::Instance::GetX	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x2782000	GameCore::Cache::District::Instance::GetY	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27822d0	GameCore::Cache::District::Instance::GetExtraRegionalEntertainment	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27822e0	GameCore::Cache::District::Instance::IsUnderSiege	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x278a440	GameCore::Cache::Player::Units::begin	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x278a450	GameCore::Cache::Player::Units::end	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x278a480	GameCore::Cache::Unit::Instance::GetLocation	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x278b050	GameCore::Cache::Player::Units::Begin	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x278b090	GameCore::Cache::Player::Units::End	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x279f270	GameCore::Cache::Player::Cities::GetList	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27a38a0	GameCore::Cache::Player::Districts::GetList	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27a9e80	GameCore::Cache::Player::Units::GetList	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27aef90	GameCore::Cache::Unit::Instance::GetX	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27aefa0	GameCore::Cache::Unit::Instance::GetY	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27af120	GameCore::Cache::Unit::Instance::IsAutomated	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27af130	GameCore::Cache::Unit::Instance::IsDead	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27af2d0	GameCore::Cache::Unit::Instance::GetMovesRemaining	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27af2f0	GameCore::Cache::Unit::Instance::GetMovementMovesRemaining	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27af310	GameCore::Cache::Unit::Instance::GetFormationMovesRemaining	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27af4d0	GameCore::Cache::Unit::Instance::GetName	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27af5e0	GameCore::Cache::Unit::Instance::GetArchaeologyHomeCity	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27afa10	GameCore::Cache::Unit::Ability::GetAbilities	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27b03a0	GameCore::Cache::Unit::Archaeology::GetArtifactIndex	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27b0400	GameCore::Cache::Unit::Archaeology::GetGreatWorkIndex	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27b0460	GameCore::Cache::Unit::Archaeology::GetHomeCityID	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27b04c0	GameCore::Cache::Unit::Archaeology::GetHomeBuilding	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27b09d0	GameCore::Cache::Unit::Experience::HasPromotion	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27b3a60	GameCore::Cache::Unit::Instance::GetActivityType	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27c6dc0	GameCore::Cache::Player::Cities::begin	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27c6dd0	GameCore::Cache::Player::Cities::end	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27c8fe0	GameCore::Cache::Player::Cities::Cities	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27c8ff0	GameCore::Cache::Player::Cities::~Cities	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27c90a0	GameCore::Cache::Player::Cities::Uninitialize	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27c9300	GameCore::Cache::Player::Cities::Find	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27c9980	GameCore::Cache::Player::Cities::End	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27c9990	GameCore::Cache::Player::Cities::Begin	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27d13d0	GameCore::Cache::Player::Districts::Districts	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27d13e0	GameCore::Cache::Player::Districts::~Districts	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27d1490	GameCore::Cache::Player::Districts::Uninitialize	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27d15f0	GameCore::Cache::Player::Districts::Find	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27d1e80	GameCore::Cache::District::Instance::~Instance	tests/GameCore/Cache/accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
-0x27dadb0	GameCore::Cache::Player::GreatPeoplePoints::GreatPeoplePoints	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27dadc0	GameCore::Cache::Player::GreatPeoplePoints::~GreatPeoplePoints	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27dae50	GameCore::Cache::Player::GreatPeoplePoints::Uninitialize	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27daf30	GameCore::Cache::Player::GreatPeoplePoints::Update	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27daf40	GameCore::Cache::Player::GreatPeoplePoints::GetPointsTotal	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27daf60	GameCore::Cache::Player::GreatPeoplePoints::GetPointsPerTurn	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27dafb0	GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27dafe0	GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27db000	GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27db8e0	GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27dc2e0	GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
-0x27dc9d0	GameCore::Cache::Player::Improvements::Improvements	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dc9e0	GameCore::Cache::Player::Improvements::~Improvements	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dca60	GameCore::Cache::Player::Improvements::Update	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dca70	GameCore::Cache::Player::Improvements::GetImprovementPlots	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dcac0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dcad0	GameCore::Cache::Player::Improvements::Values::~Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dcae0	GameCore::Cache::Player::Improvements::Values::operator=	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dcf40	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dcfc0	GameCore::Cache::PlayerImprovements::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dd4d0	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27dd4f0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27ddac0	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27ddae0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
-0x27de5b0	GameCore::Cache::Player::Influence::Influence	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de5c0	GameCore::Cache::Player::Influence::~Influence	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de760	GameCore::Cache::Player::Influence::Update	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de780	GameCore::Cache::Player::Influence::CanGiveTokensToPlayer	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de7a0	GameCore::Cache::Player::Influence::GetPointsEarned	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de7c0	GameCore::Cache::Player::Influence::GetPointsPerTurn	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de900	GameCore::Cache::Player::Influence::GetTokensReceived	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de950	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27de970	GameCore::PlayerInfluence::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27e09c0	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27e0f40	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27e0f60	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27e1570	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27e1590	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
-0x27e55e0	GameCore::Cache::Player::Religion::Religion	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
-0x27e5660	GameCore::Cache::Player::Religion::~Religion	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
-0x27e5780	GameCore::Cache::Player::Religion::Uninitialize	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
-0x27e5880	GameCore::Cache::Player::Religion::Update	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
-0x27e58c0	GameCore::Cache::Player::Religion::GetFaithYield	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
-0x27e5900	GameCore::Cache::Player::Religion::GetFaithBalance	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
-0x27e5990	GameCore::Cache::Player::Religion::GetHolyCityID	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
-0x27e5a80	GameCore::PlayerReligion::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
-0x27e5aa0	GameCore::PlayerReligion::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
-0x27e6ae0	GameCore::Cache::PlayerReligion::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
-0x27e74f0	GameCore::Cache::PlayerReligion::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
-0x27e7be0	GameCore::Cache::Player::Resources::Resources	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e7bf0	GameCore::Cache::Player::Resources::~Resources	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e7e00	GameCore::Cache::Player::Resources::Update	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e8050	GameCore::Cache::Player::Resources::GetResourceAllocationCities	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e80c0	GameCore::Cache::Player::Resources::GetCityResourceAllocations	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e8280	GameCore::Cache::Player::Resources::Values::Values	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e83c0	GameCore::Cache::Player::Resources::Values::~Values	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e93c0	GameCore::Cache::PlayerResources::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27e9d80	GameCore::Cache::PlayerResources::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
-0x27ea470	GameCore::Cache::Player::Stats::Stats	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ea480	GameCore::Cache::Player::Stats::~Stats	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ea620	GameCore::Cache::Player::Stats::Update	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ea6a0	GameCore::Cache::Player::Stats::GetNumProjectsAdvanced	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ea6e0	GameCore::Cache::Player::Stats::GetTourism	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ea810	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ea870	GameCore::PlayerStats::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ea890	GameCore::PlayerStats::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27eae90	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27eaf10	GameCore::Cache::PlayerStats::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27eb430	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27eb450	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ebaa0	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27ebac0	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
-0x27eeda0	GameCore::Cache::Player::Trade::Trade	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27eedb0	GameCore::Cache::Player::Trade::~Trade	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27eef20	GameCore::Cache::Player::Trade::Update	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27eef80	GameCore::Cache::Player::Trade::GetInternationalYieldModifier	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27eefd0	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27eefe0	GameCore::PlayerTrade::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27eeff0	GameCore::PlayerTrade::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27ef460	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27ef4e0	GameCore::Cache::PlayerTrade::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27ef9f0	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27efa10	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27efff0	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27f0010	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
-0x27f0b30	GameCore::Cache::Player::Treasury::Treasury	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f0bf0	GameCore::Cache::Player::Treasury::~Treasury	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f0e80	GameCore::Cache::Player::Treasury::Update	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f0ed0	GameCore::Cache::Player::Treasury::GetGoldYield	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f0f10	GameCore::Cache::Player::Treasury::GetGoldBalance	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f0f30	GameCore::Cache::Player::Treasury::GetTotalMaintenance	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f10a0	GameCore::PlayerTreasury::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f10b0	GameCore::PlayerTreasury::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f2090	GameCore::Cache::PlayerTreasury::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f2ae0	GameCore::Cache::PlayerTreasury::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
-0x27f31e0	GameCore::Cache::Player::Units::Units	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27f31f0	GameCore::Cache::Player::Units::~Units	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27f32a0	GameCore::Cache::Player::Units::Uninitialize	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27f3740	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f3780	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f37c0	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f3800	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f3840	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f3880	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f3960	GameCore::Cache::Player::Units::Find	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x27f3970	GameCore::Cache::Player::Units::GetUnitIDs	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f3a30	GameCore::Cache::Player::Units::GetFirstReadyUnit	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f3b00	GameCore::Cache::Player::Units::Remove	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
-0x27f45b0	GameCore::Cache::Unit::Instance::~Instance	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f45f0	GameCore::Unit::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f4600	GameCore::Cache::Unit::Ability::~Ability	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27f4610	GameCore::Cache::Unit::GreatPerson::~GreatPerson	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f4620	GameCore::Cache::Unit::Experience::~Experience	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f4630	GameCore::UnitAbility::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f4640	GameCore::UnitGreatPerson::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f4660	GameCore::Cache::Unit::Experience::Values::~Values	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f4680	GameCore::UnitExperience::Reflection::Variants1::~Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27f6260	GameCore::Cache::Player::WMDs::WMDs	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6270	GameCore::Cache::Player::WMDs::~WMDs	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f62a0	GameCore::Cache::Player::WMDs::Uninitialize	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f62f0	GameCore::Cache::Player::WMDs::Update	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6300	GameCore::Cache::Player::WMDs::GetWeaponCount	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6320	GameCore::Cache::Player::WMDs::CanDeployWMD	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6340	GameCore::Cache::Player::WMDs::Values::Values	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6350	GameCore::Cache::Player::WMDs::Values::~Values	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6360	GameCore::Cache::Player::WMDs::Values::operator=	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6780	GameCore::Cache::PlayerWMDs::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6800	GameCore::Cache::PlayerWMDs::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6d10	GameCore::Cache::PlayerWMDs::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f6d30	GameCore::Cache::Player::WMDs::Values::Values	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f7300	GameCore::Cache::PlayerWMDs::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27f7320	GameCore::Cache::Player::WMDs::Values::Values	tests/GameCore/Cache/accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
-0x27fb030	GameCore::Cache::Unit::Ability::Ability	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fb040	GameCore::Cache::Unit::Ability::Initialize	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fb050	GameCore::Cache::Unit::Ability::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fb0c0	GameCore::Cache::Unit::Ability::Fill	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fb110	GameCore::Cache::Unit::Ability::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fb120	GameCore::UnitAbility::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27fb130	GameCore::UnitAbility::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27fbbb0	GameCore::Cache::UnitAbility::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27fc570	GameCore::Cache::UnitAbility::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27fcc60	GameCore::Cache::Unit::Archaeology::Archaeology	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fcc70	GameCore::Cache::Unit::Archaeology::Initialize	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fcc80	GameCore::Cache::Unit::Archaeology::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fccc0	GameCore::Cache::Unit::Archaeology::Fill	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27fcce0	GameCore::Cache::Unit::Archaeology::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x27ffae0	GameCore::Cache::Unit::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27ffb90	GameCore::Cache::Unit::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x27ffdf0	GameCore::Unit::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2800130	GameCore::Cache::Unit::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2800190	GameCore::Unit::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2800830	GameCore::Cache::Unit::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2800890	GameCore::Unit::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2801430	GameCore::Cache::Unit::Experience::Experience	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2801520	GameCore::Cache::Unit::Experience::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x28015e0	GameCore::Cache::Unit::Experience::GetPromotions	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2801660	GameCore::Cache::Unit::Experience::GetVeteranName	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2801670	GameCore::Cache::Unit::Experience::Values::Values	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x28016a0	GameCore::UnitExperience::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x28016d0	GameCore::UnitExperience::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2802050	GameCore::Cache::UnitExperience::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2802a10	GameCore::Cache::UnitExperience::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2803100	GameCore::Cache::Unit::GreatPerson::GreatPerson	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x28031e0	GameCore::Cache::Unit::GreatPerson::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2803230	GameCore::Cache::Unit::GreatPerson::GetPassiveNameText	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2803250	GameCore::Cache::Unit::GreatPerson::GetPassiveEffectText	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2803430	GameCore::Cache::Unit::GreatPerson::IsGreatPerson	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x28034b0	GameCore::UnitGreatPerson::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x28034f0	GameCore::UnitGreatPerson::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2803e60	GameCore::Cache::UnitGreatPerson::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2804820	GameCore::Cache::UnitGreatPerson::EventStream::Entry::~Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2804f10	GameCore::Cache::Unit::Instance::Instance	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x28056c0	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Unfiltered property replacement for host scalar, string and buffer values. Civ6 0x39612d0 custom variant managers and allocation failures unverified.
-0x2805720	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2805730	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2805740	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2805750	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2805760	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2805780	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2805ad0	GameCore::Unit::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2807fc0	GameCore::Cache::Unit::RockBand::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2808b30	GameCore::Cache::UnitRockBand::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2809b80	GameCore::Cache::Unit::Trade::Trade	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x2809b90	GameCore::Cache::Unit::Trade::Initialize	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x2809ba0	GameCore::Cache::Unit::Trade::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x2809bf0	GameCore::Cache::Unit::Trade::Fill	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x2809c40	GameCore::Cache::Unit::Trade::Update	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x2809c50	GameCore::Cache::Unit::Trade::GetLastOriginTradeCityComponentID	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x2809c70	GameCore::Cache::Unit::Trade::GetLastDestinationTradeCityComponentID	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
-0x2809c90	GameCore::UnitTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2809cb0	GameCore::UnitTrade::Reflection::Variants1::operator=	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x280a600	GameCore::Cache::UnitTrade::EventStream::Entry::Entry	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
-0x2c898f0	GameCore::Cache::AI::InfluenceMap::NumCells	tests/GameCore/Cache/accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
-0x2c8d780	GameCore::Cache::Player::Cities::begin	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x2c8d790	GameCore::Cache::Player::Cities::end	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x2c8d7c0	GameCore::Cache::Player::Cities::cbegin	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x2c8d7d0	GameCore::Cache::Player::Cities::cend	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x2c8f5b0	GameCore::Cache::Player::Districts::Begin	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x2c8f5e0	GameCore::Cache::Player::Districts::End	tests/GameCore/Cache/accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
-0x2c93d80	GameCore::Cache::Unit::Instance::IsCombat	tests/GameCore/Cache/accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x20bcfc0	GameCore::Player::UnitID::UnitID	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Host component owner narrowed to signed 16 bits. Unit discriminator 1.
+0x27086f0	GameCore::Cache::AI::InfluenceMap::InfluenceMap	tests/GameCore/Cache/Accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2708700	GameCore::Cache::AI::InfluenceMap::~InfluenceMap	tests/GameCore/Cache/Accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2708820	GameCore::Cache::AI::InfluenceMap::Update	tests/GameCore/Cache/Accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2708890	GameCore::Cache::AI::InfluenceMap::Find	tests/GameCore/Cache/Accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2715cc0	GameCore::Cache::District::Instance::GetType	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2715cd0	GameCore::Cache::District::Instance::IsComplete	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2715ce0	GameCore::Cache::District::Instance::IsPillaged	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2715cf0	GameCore::Cache::District::Instance::GetLocation	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x271b360	GameCore::Cache::District::Instance::GetID	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27264b0	GameCore::Cache::District::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2726540	GameCore::Cache::District::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2726770	GameCore::District::Reflection::Constants1::Constants1	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2726780	GameCore::District::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27267c0	GameCore::District::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2726b20	GameCore::Cache::District::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2726b60	GameCore::District::Reflection::Constants1::Constants1	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2726ba0	GameCore::District::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27274b0	GameCore::Cache::District::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27274f0	GameCore::District::Reflection::Constants1::Constants1	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2727530	GameCore::District::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728100	GameCore::Cache::District::Instance::Instance	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728250	GameCore::Cache::District::Instance::Uninitialize	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27282f0	GameCore::Cache::District::Instance::Update	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728310	GameCore::Cache::District::Instance::GetOwner	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728320	GameCore::Cache::District::Instance::GetDamage	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728610	GameCore::Cache::District::Instance::GetAirUnitCount	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728710	GameCore::Cache::District::Instance::GetAirSlots	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728720	GameCore::District::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2728800	GameCore::Cache::Unit::Instance::GetComponentID	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2770c40	GameCore::Cache::District::Instance::IsCityCenter	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2770c50	GameCore::Cache::District::Instance::GetCityID	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x277ebe0	GameCore::Cache::District::Instance::GetExtraRegionalRange	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2781ff0	GameCore::Cache::District::Instance::GetX	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x2782000	GameCore::Cache::District::Instance::GetY	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27822d0	GameCore::Cache::District::Instance::GetExtraRegionalEntertainment	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27822e0	GameCore::Cache::District::Instance::IsUnderSiege	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x278a440	GameCore::Cache::Player::Units::begin	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x278a450	GameCore::Cache::Player::Units::end	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x278a480	GameCore::Cache::Unit::Instance::GetLocation	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x278b050	GameCore::Cache::Player::Units::Begin	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x278b090	GameCore::Cache::Player::Units::End	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x279f270	GameCore::Cache::Player::Cities::GetList	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27a38a0	GameCore::Cache::Player::Districts::GetList	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27a9e80	GameCore::Cache::Player::Units::GetList	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27aef90	GameCore::Cache::Unit::Instance::GetX	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27aefa0	GameCore::Cache::Unit::Instance::GetY	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27af120	GameCore::Cache::Unit::Instance::IsAutomated	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27af130	GameCore::Cache::Unit::Instance::IsDead	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27af2d0	GameCore::Cache::Unit::Instance::GetMovesRemaining	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27af2f0	GameCore::Cache::Unit::Instance::GetMovementMovesRemaining	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27af310	GameCore::Cache::Unit::Instance::GetFormationMovesRemaining	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27af4d0	GameCore::Cache::Unit::Instance::GetName	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27af5e0	GameCore::Cache::Unit::Instance::GetArchaeologyHomeCity	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27afa10	GameCore::Cache::Unit::Ability::GetAbilities	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27b03a0	GameCore::Cache::Unit::Archaeology::GetArtifactIndex	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27b0400	GameCore::Cache::Unit::Archaeology::GetGreatWorkIndex	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27b0460	GameCore::Cache::Unit::Archaeology::GetHomeCityID	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27b04c0	GameCore::Cache::Unit::Archaeology::GetHomeBuilding	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27b09d0	GameCore::Cache::Unit::Experience::HasPromotion	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27b3a60	GameCore::Cache::Unit::Instance::GetActivityType	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27c6dc0	GameCore::Cache::Player::Cities::begin	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27c6dd0	GameCore::Cache::Player::Cities::end	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27c8fe0	GameCore::Cache::Player::Cities::Cities	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27c8ff0	GameCore::Cache::Player::Cities::~Cities	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27c90a0	GameCore::Cache::Player::Cities::Uninitialize	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27c9300	GameCore::Cache::Player::Cities::Find	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27c9980	GameCore::Cache::Player::Cities::End	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27c9990	GameCore::Cache::Player::Cities::Begin	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27d13d0	GameCore::Cache::Player::Districts::Districts	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27d13e0	GameCore::Cache::Player::Districts::~Districts	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27d1490	GameCore::Cache::Player::Districts::Uninitialize	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27d15f0	GameCore::Cache::Player::Districts::Find	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27d1e80	GameCore::Cache::District::Instance::~Instance	tests/GameCore/Cache/Accessors.cpp district_cache	implemented	District event snapshot only. No player map dispatch or live fill.
+0x27dadb0	GameCore::Cache::Player::GreatPeoplePoints::GreatPeoplePoints	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27dadc0	GameCore::Cache::Player::GreatPeoplePoints::~GreatPeoplePoints	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27dae50	GameCore::Cache::Player::GreatPeoplePoints::Uninitialize	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27daf30	GameCore::Cache::Player::GreatPeoplePoints::Update	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27daf40	GameCore::Cache::Player::GreatPeoplePoints::GetPointsTotal	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27daf60	GameCore::Cache::Player::GreatPeoplePoints::GetPointsPerTurn	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27dafb0	GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27dafe0	GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27db000	GameCore::PlayerGreatPeoplePoints::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27db8e0	GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27dc2e0	GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp great_people_cache	implemented	Event Q8 totals and rates, valid indices. No live fill.
+0x27dc9d0	GameCore::Cache::Player::Improvements::Improvements	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dc9e0	GameCore::Cache::Player::Improvements::~Improvements	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dca60	GameCore::Cache::Player::Improvements::Update	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dca70	GameCore::Cache::Player::Improvements::GetImprovementPlots	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcac0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcad0	GameCore::Cache::Player::Improvements::Values::~Values	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcae0	GameCore::Cache::Player::Improvements::Values::operator=	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcf40	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dcfc0	GameCore::Cache::PlayerImprovements::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dd4d0	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27dd4f0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27ddac0	GameCore::Cache::PlayerImprovements::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27ddae0	GameCore::Cache::Player::Improvements::Values::Values	tests/GameCore/Cache/Accessors.cpp improvements_cache	implemented	Host array allocation. No live fill.
+0x27de5b0	GameCore::Cache::Player::Influence::Influence	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de5c0	GameCore::Cache::Player::Influence::~Influence	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de760	GameCore::Cache::Player::Influence::Update	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de780	GameCore::Cache::Player::Influence::CanGiveTokensToPlayer	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de7a0	GameCore::Cache::Player::Influence::GetPointsEarned	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de7c0	GameCore::Cache::Player::Influence::GetPointsPerTurn	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de900	GameCore::Cache::Player::Influence::GetTokensReceived	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de950	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27de970	GameCore::PlayerInfluence::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e09c0	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e0f40	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e0f60	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e1570	GameCore::Cache::PlayerInfluence::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e1590	GameCore::PlayerInfluence::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp influence_cache	implemented	Player slots 0 through 63. No live fill.
+0x27e55e0	GameCore::Cache::Player::Religion::Religion	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
+0x27e5660	GameCore::Cache::Player::Religion::~Religion	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
+0x27e5780	GameCore::Cache::Player::Religion::Uninitialize	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
+0x27e5880	GameCore::Cache::Player::Religion::Update	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
+0x27e58c0	GameCore::Cache::Player::Religion::GetFaithYield	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
+0x27e5900	GameCore::Cache::Player::Religion::GetFaithBalance	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
+0x27e5990	GameCore::Cache::Player::Religion::GetHolyCityID	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
+0x27e5a80	GameCore::PlayerReligion::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Tracked faith and holy city. No live fill.
+0x27e5aa0	GameCore::PlayerReligion::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
+0x27e6ae0	GameCore::Cache::PlayerReligion::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
+0x27e74f0	GameCore::Cache::PlayerReligion::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp religion_cache	implemented	Event faith attribute and holy city. No live fill.
+0x27e7be0	GameCore::Cache::Player::Resources::Resources	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e7bf0	GameCore::Cache::Player::Resources::~Resources	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e7e00	GameCore::Cache::Player::Resources::Update	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e8050	GameCore::Cache::Player::Resources::GetResourceAllocationCities	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e80c0	GameCore::Cache::Player::Resources::GetCityResourceAllocations	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e8280	GameCore::Cache::Player::Resources::Values::Values	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e83c0	GameCore::Cache::Player::Resources::Values::~Values	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e93c0	GameCore::Cache::PlayerResources::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27e9d80	GameCore::Cache::PlayerResources::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp resources_cache	implemented	Host array allocation. No live fill.
+0x27ea470	GameCore::Cache::Player::Stats::Stats	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea480	GameCore::Cache::Player::Stats::~Stats	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea620	GameCore::Cache::Player::Stats::Update	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea6a0	GameCore::Cache::Player::Stats::GetNumProjectsAdvanced	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea6e0	GameCore::Cache::Player::Stats::GetTourism	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea810	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea870	GameCore::PlayerStats::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ea890	GameCore::PlayerStats::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eae90	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eaf10	GameCore::Cache::PlayerStats::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eb430	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eb450	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ebaa0	GameCore::Cache::PlayerStats::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27ebac0	GameCore::PlayerStats::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp stats_cache	implemented	Host project and detail allocations. No live fill.
+0x27eeda0	GameCore::Cache::Player::Trade::Trade	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eedb0	GameCore::Cache::Player::Trade::~Trade	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eef20	GameCore::Cache::Player::Trade::Update	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eef80	GameCore::Cache::Player::Trade::GetInternationalYieldModifier	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eefd0	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eefe0	GameCore::PlayerTrade::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27eeff0	GameCore::PlayerTrade::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27ef460	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27ef4e0	GameCore::Cache::PlayerTrade::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27ef9f0	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27efa10	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27efff0	GameCore::Cache::PlayerTrade::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27f0010	GameCore::PlayerTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp trade_cache	implemented	Host EASTL vector at 0x18 is 8 bytes smaller. No live fill.
+0x27f0b30	GameCore::Cache::Player::Treasury::Treasury	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0bf0	GameCore::Cache::Player::Treasury::~Treasury	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0e80	GameCore::Cache::Player::Treasury::Update	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0ed0	GameCore::Cache::Player::Treasury::GetGoldYield	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0f10	GameCore::Cache::Player::Treasury::GetGoldBalance	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f0f30	GameCore::Cache::Player::Treasury::GetTotalMaintenance	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f10a0	GameCore::PlayerTreasury::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f10b0	GameCore::PlayerTreasury::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f2090	GameCore::Cache::PlayerTreasury::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f2ae0	GameCore::Cache::PlayerTreasury::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp treasury_cache	implemented	Tracked attributes use host detail vectors. No live fill.
+0x27f31e0	GameCore::Cache::Player::Units::Units	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27f31f0	GameCore::Cache::Player::Units::~Units	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27f32a0	GameCore::Cache::Player::Units::Uninitialize	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27f3740	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f3780	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f37c0	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f3800	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f3840	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f3880	GameCore::Cache::Player::Units::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f3960	GameCore::Cache::Player::Units::Find	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x27f3970	GameCore::Cache::Player::Units::GetUnitIDs	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f3a30	GameCore::Cache::Player::Units::GetFirstReadyUnit	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f3b00	GameCore::Cache::Player::Units::Remove	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Populated reflected slots and child dispatch. Host allocation. Unit create, move and destroy map events pending.
+0x27f45b0	GameCore::Cache::Unit::Instance::~Instance	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f45f0	GameCore::Unit::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f4600	GameCore::Cache::Unit::Ability::~Ability	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27f4610	GameCore::Cache::Unit::GreatPerson::~GreatPerson	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f4620	GameCore::Cache::Unit::Experience::~Experience	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f4630	GameCore::UnitAbility::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f4640	GameCore::UnitGreatPerson::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f4660	GameCore::Cache::Unit::Experience::Values::~Values	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f4680	GameCore::UnitExperience::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27f6260	GameCore::Cache::Player::WMDs::WMDs	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6270	GameCore::Cache::Player::WMDs::~WMDs	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f62a0	GameCore::Cache::Player::WMDs::Uninitialize	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f62f0	GameCore::Cache::Player::WMDs::Update	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6300	GameCore::Cache::Player::WMDs::GetWeaponCount	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6320	GameCore::Cache::Player::WMDs::CanDeployWMD	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6340	GameCore::Cache::Player::WMDs::Values::Values	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6350	GameCore::Cache::Player::WMDs::Values::~Values	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6360	GameCore::Cache::Player::WMDs::Values::operator=	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6780	GameCore::Cache::PlayerWMDs::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6800	GameCore::Cache::PlayerWMDs::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6d10	GameCore::Cache::PlayerWMDs::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f6d30	GameCore::Cache::Player::WMDs::Values::Values	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f7300	GameCore::Cache::PlayerWMDs::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27f7320	GameCore::Cache::Player::WMDs::Values::Values	tests/GameCore/Cache/Accessors.cpp wmd_cache	implemented	Event counts, valid indices and -1. No live fill.
+0x27fb030	GameCore::Cache::Unit::Ability::Ability	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fb040	GameCore::Cache::Unit::Ability::Initialize	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fb050	GameCore::Cache::Unit::Ability::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fb0c0	GameCore::Cache::Unit::Ability::Fill	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fb110	GameCore::Cache::Unit::Ability::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fb120	GameCore::UnitAbility::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27fb130	GameCore::UnitAbility::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27fbbb0	GameCore::Cache::UnitAbility::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27fc570	GameCore::Cache::UnitAbility::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27fcc60	GameCore::Cache::Unit::Archaeology::Archaeology	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fcc70	GameCore::Cache::Unit::Archaeology::Initialize	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fcc80	GameCore::Cache::Unit::Archaeology::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fccc0	GameCore::Cache::Unit::Archaeology::Fill	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27fcce0	GameCore::Cache::Unit::Archaeology::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x27ffae0	GameCore::Cache::Unit::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27ffb90	GameCore::Cache::Unit::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x27ffdf0	GameCore::Unit::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2800130	GameCore::Cache::Unit::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2800190	GameCore::Unit::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2800830	GameCore::Cache::Unit::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2800890	GameCore::Unit::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2801430	GameCore::Cache::Unit::Experience::Experience	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2801520	GameCore::Cache::Unit::Experience::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x28015e0	GameCore::Cache::Unit::Experience::GetPromotions	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2801660	GameCore::Cache::Unit::Experience::GetVeteranName	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2801670	GameCore::Cache::Unit::Experience::Values::Values	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x28016a0	GameCore::UnitExperience::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x28016d0	GameCore::UnitExperience::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2802050	GameCore::Cache::UnitExperience::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2802a10	GameCore::Cache::UnitExperience::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2803100	GameCore::Cache::Unit::GreatPerson::GreatPerson	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x28031e0	GameCore::Cache::Unit::GreatPerson::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2803230	GameCore::Cache::Unit::GreatPerson::GetPassiveNameText	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2803250	GameCore::Cache::Unit::GreatPerson::GetPassiveEffectText	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2803430	GameCore::Cache::Unit::GreatPerson::IsGreatPerson	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x28034b0	GameCore::UnitGreatPerson::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x28034f0	GameCore::UnitGreatPerson::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2803e60	GameCore::Cache::UnitGreatPerson::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2804820	GameCore::Cache::UnitGreatPerson::EventStream::Entry::~Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2804f10	GameCore::Cache::Unit::Instance::Instance	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x28056c0	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Unfiltered property replacement for host scalar, string and buffer values. Civ6 0x39612d0 custom variant managers and allocation failures unverified.
+0x2805720	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2805730	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2805740	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2805750	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2805760	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2805780	GameCore::Cache::Unit::Instance::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2805ad0	GameCore::Unit::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2807fc0	GameCore::Cache::Unit::RockBand::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2808b30	GameCore::Cache::UnitRockBand::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2809b80	GameCore::Cache::Unit::Trade::Trade	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x2809b90	GameCore::Cache::Unit::Trade::Initialize	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x2809ba0	GameCore::Cache::Unit::Trade::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x2809bf0	GameCore::Cache::Unit::Trade::Fill	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x2809c40	GameCore::Cache::Unit::Trade::Update	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x2809c50	GameCore::Cache::Unit::Trade::GetLastOriginTradeCityComponentID	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x2809c70	GameCore::Cache::Unit::Trade::GetLastDestinationTradeCityComponentID	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Live child fill and event copy. Host roster data, parent supplied by the cache. No full unit initialization.
+0x2809c90	GameCore::UnitTrade::Reflection::Variants1::Variants1	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2809cb0	GameCore::UnitTrade::Reflection::Variants1::operator=	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x280a600	GameCore::Cache::UnitTrade::EventStream::Entry::Entry	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.
+0x2c898f0	GameCore::Cache::AI::InfluenceMap::NumCells	tests/GameCore/Cache/Accessors.cpp influence_map_cache	implemented	Host array allocation. No live fill.
+0x2c8d780	GameCore::Cache::Player::Cities::begin	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x2c8d790	GameCore::Cache::Player::Cities::end	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x2c8d7c0	GameCore::Cache::Player::Cities::cbegin	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x2c8d7d0	GameCore::Cache::Player::Cities::cend	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x2c8f5b0	GameCore::Cache::Player::Districts::Begin	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x2c8f5e0	GameCore::Cache::Player::Districts::End	tests/GameCore/Cache/Accessors.cpp player_lists	implemented	Host EASTL and block allocation. Populated district and unit checks in accessors.cpp, cities in city_snapshots.cpp.
+0x2c93d80	GameCore::Cache::Unit::Instance::IsCombat	tests/GameCore/Cache/Accessors.cpp unit_cache	implemented	Computed unit event snapshot. Host strings, Q8 and vectors. No live unit list initialization or map dispatch.

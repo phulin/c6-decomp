@@ -1,36 +1,36 @@
 rva	implementation	test	status	limits
-0x211e0d0	c6::governors::Instance::GetType	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ebac0	c6::governors::GovernorObject::GovernorObject	tests/c6/governors/governor_effects.cpp identity	implemented	Logical component identity. Runtime interface registration external.
-0x23ebc20	c6::governors::GovernorObject::GetTypeId	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ebce0	c6::governors::GovernorObject::GetCity	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ebd30	c6::governors::GovernorObject::QueryInterface	tests/c6/governors/governor_effects.cpp identity	implemented	Assigned city uses the live Site view. Unsupported interface diagnostics use the supplied hook.
-0x23ec0b0	c6::governors::GovernorObject::Less	tests/c6/governors/governor_effects.cpp identity	implemented	Other concrete objects supply their type GUID.
-0x23ec180	c6::governors::GovernorObject::Equal	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec200	c6::governors::GovernorObject::GetGovernor	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec250	c6::governors::GovernorObject::IsTemporary	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec260	c6::governors::GovernorObject::GetGovernorSubType	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec270	c6::governors::GovernorObject::GetGovernorSubValue	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec280	c6::governors::GovernorObject::EditCity	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec2d0	c6::governors::GovernorObject::EditPlayer	tests/c6/governors/governor_effects.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x23ec300	c6::governors::GovernorObject::EditGovernor	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec360	c6::governors::GovernorObject::GetPlayer	tests/c6/governors/governor_effects.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x23ec3a0	c6::governors::GovernorObject::GetCityComponentId	tests/c6/governors/governor_effects.cpp identity	implemented	Local unassigned key represents absent city
-0x23ec410	c6::governors::GovernorObject::EditGame	tests/c6/governors/governor_effects.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x23ec430	c6::governors::GovernorObject::GetGame	tests/c6/governors/governor_effects.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x23ec470	c6::governors::GovernorObject::GetGovernorComponentId	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec4b0	c6::governors::GovernorObject::GetGovernorType	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec500	c6::governors::GovernorObject::GetPlayerId	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec520	c6::governors::GovernorObject::GetPlot	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec550	c6::governors::GovernorObject::GetPlotIndex	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec580	c6::governors::GovernorObject::GetPlotLocation	tests/c6/governors/governor_effects.cpp live_owner	implemented	Uses the assigned site and identity map.
-0x23ec5d0	c6::governors::GovernorObject::IsFixedLocation	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x23ec5f0	c6::governors::GovernorObject::GetTeam	tests/c6/governors/governor_effects.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x23ec620	c6::governors::GovernorObject::GetTeamPlayers	tests/c6/governors/governor_effects.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x24249a0	c6::modifiers::ObjectTypeId::operator==	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x24249f0	c6::modifiers::ObjectTypeId::operator<	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x242fd90	c6::governors::Instance::GetComponentID	tests/c6/governors/governor_effects.cpp identity	implemented	Governor component type implicit in binding
-0x276d070	c6::governors::Instance::GetID	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x2b09f70	c6::governors::Governors::GetGovernorByID	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x2b0a0d0	c6::governors::Governors::EditGovernorByID	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x2b0c8b0	c6::governors::Governors::GetAssignedCity	tests/c6/governors/governor_effects.cpp identity	implemented	-
-0x2b0c8e0	c6::governors::Governors::EditAssignedCity	tests/c6/governors/governor_effects.cpp identity	implemented	-
+0x211e0d0	c6::governors::Instance::GetType	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ebac0	c6::governors::GovernorObject::GovernorObject	tests/GameEffects/Objects/Governor.cpp identity	implemented	Logical component identity. Runtime interface registration external.
+0x23ebc20	c6::governors::GovernorObject::GetTypeId	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ebce0	c6::governors::GovernorObject::GetCity	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ebd30	c6::governors::GovernorObject::QueryInterface	tests/GameEffects/Objects/Governor.cpp identity	implemented	Assigned city uses the live Site view. Unsupported interface diagnostics use the supplied hook.
+0x23ec0b0	c6::governors::GovernorObject::Less	tests/GameEffects/Objects/Governor.cpp identity	implemented	Other concrete objects supply their type GUID.
+0x23ec180	c6::governors::GovernorObject::Equal	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec200	c6::governors::GovernorObject::GetGovernor	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec250	c6::governors::GovernorObject::IsTemporary	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec260	c6::governors::GovernorObject::GetGovernorSubType	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec270	c6::governors::GovernorObject::GetGovernorSubValue	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec280	c6::governors::GovernorObject::EditCity	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec2d0	c6::governors::GovernorObject::EditPlayer	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
+0x23ec300	c6::governors::GovernorObject::EditGovernor	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec360	c6::governors::GovernorObject::GetPlayer	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
+0x23ec3a0	c6::governors::GovernorObject::GetCityComponentId	tests/GameEffects/Objects/Governor.cpp identity	implemented	Local unassigned key represents absent city
+0x23ec410	c6::governors::GovernorObject::EditGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
+0x23ec430	c6::governors::GovernorObject::GetGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
+0x23ec470	c6::governors::GovernorObject::GetGovernorComponentId	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec4b0	c6::governors::GovernorObject::GetGovernorType	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec500	c6::governors::GovernorObject::GetPlayerId	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec520	c6::governors::GovernorObject::GetPlot	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec550	c6::governors::GovernorObject::GetPlotIndex	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec580	c6::governors::GovernorObject::GetPlotLocation	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Uses the assigned site and identity map.
+0x23ec5d0	c6::governors::GovernorObject::IsFixedLocation	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec5f0	c6::governors::GovernorObject::GetTeam	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
+0x23ec620	c6::governors::GovernorObject::GetTeamPlayers	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
+0x24249a0	c6::modifiers::ObjectTypeId::operator==	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x24249f0	c6::modifiers::ObjectTypeId::operator<	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x242fd90	c6::governors::Instance::GetComponentID	tests/GameEffects/Objects/Governor.cpp identity	implemented	Governor component type implicit in binding
+0x276d070	c6::governors::Instance::GetID	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x2b09f70	c6::governors::Governors::GetGovernorByID	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x2b0a0d0	c6::governors::Governors::EditGovernorByID	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x2b0c8b0	c6::governors::Governors::GetAssignedCity	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x2b0c8e0	c6::governors::Governors::EditAssignedCity	tests/GameEffects/Objects/Governor.cpp identity	implemented	-

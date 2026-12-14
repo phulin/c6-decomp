@@ -149,11 +149,11 @@ Unit creation requires a valid unit index.
 The pinned Linux XP2 disassembly establishes these branches and the
 component return identities. The local `c6-re` Linux city wire and district
 state notes distinguish the components, two property maps and district
-roster. [Direct tests](../tests/c6/found_city/city_state.cpp) use synthetic records,
-definitions and map data. [Founding](../tests/c6/found_city/found_city.cpp) checks signal
+roster. [Direct tests](../tests/GameCore/City/Instance.cpp) use synthetic records,
+definitions and map data. [Founding](../tests/GameCore/City/Founding.cpp) checks signal
 order, the two initialization paths and unchanged gameplay RNG calls.
-[Transfer](../tests/c6/city_transfer/city_transfer.cpp) checks the saved property and transfer
-flag. [Map tests](../tests/c6/map/instance.cpp) cover independent supplied
+[Transfer](../tests/GameCore/City/Transfer.cpp) checks the saved property and transfer
+flag. [Map tests](../tests/GameCore/Map/Instance.cpp) cover independent supplied
 views, missing slots, stale generations and edits on a wrapped map.
 The ownership contract comes from `c6-re/docs/linux-city-district-state.md`
 and the pinned ELF. No original-engine comparison ran for these functions.

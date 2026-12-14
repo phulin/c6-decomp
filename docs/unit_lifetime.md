@@ -54,8 +54,8 @@ disconnects, while both roster nodes remain live. Archive identity is released
 last. The host owns separate component views. Release those at the removal
 boundary. C++ member destruction handles the remaining storage at erasure.
 
-The [constructor and validation checks](../tests/c6/initialization/unit_stream.cpp) and
-[formation and removal checks](../tests/c6/unit_lifetime/unit_lifetime.cpp) are synthetic.
+The [constructor and validation checks](../tests/Serialization/UnitStream.cpp) and
+[formation and removal checks](../tests/GameCore/Unit/Manager.cpp) are synthetic.
 They check callback order, occupied and missing slots, restoration and
 unchanged gameplay and map RNG. No live comparison isolates these calls.
 
@@ -107,7 +107,7 @@ Pass the same map, player roster and unit manager as the placement rules.
 This is an explicit cleanup boundary. Inspection of the pinned library
 found no direct call or dynamic relocation to this exported processor
 function. The player activation path instead dispatches [forced rebase](improvement_capture.md).
-The [tests](../tests/c6/found_city/placement_rules.cpp) use synthetic units on the live
+The [tests](../tests/GameCore/Rules/Placement/Instance.cpp) use synthetic units on the live
 map and check human exclusion, adjacent erasures, surviving stacks, reports
 and unchanged gameplay and map RNG. The [records](functions/placement_rules.tsv)
 are based on static inspection. No engine comparison covers this scan.
@@ -197,7 +197,7 @@ with SHA-256 prefix a0b6611f45ed28fa. The formation checks also use the
 initialization and turn context in `formation-live-initialization.json`
 and `formation-upkeep.json` under `c6-re/evidence/linux`. The local inventory
 identifies the direct call edges and the siege visitor at 0x2be1ff0. The [founding
-test](../tests/c6/found_city/found_city.cpp) checks the owner 0 roster against the
+test](../tests/GameCore/City/Founding.cpp) checks the owner 0 roster against the
 before and after component lists in
 `c6-re/artifacts/linux-second-city/native-1/action`. Settlers 65536 and
 196610 and their formations disappear. Warrior 131073 remains in slot 1
@@ -205,7 +205,7 @@ with formation 131073. The test supplies the boundary and checks that
 the cleanup itself leaves gameplay RNG unchanged. The capture includes
 other work and does not isolate the calls or their RNG use.
 
-The [direct checks](../tests/c6/unit_lifetime/unit_lifetime.cpp) use synthetic inputs.
+The [direct checks](../tests/GameCore/Unit/Manager.cpp) use synthetic inputs.
 There was no live engine comparison. Automatic scheduling, general sight
 and placement subscribers, former group reports, notification discovery,
 and draws inside supplied effects remain external.

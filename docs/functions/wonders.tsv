@@ -1,33 +1,33 @@
 rva	implementation	test	status	limits
-0x2423210	c6::CityBuildQueue::SetModifierValidFeatureWonders	tests/c6/wonders/wonders.cpp feature_permissions	implemented	Initialized feature vector.
-0x2423b80	c6::wonders::Construction::ChangeYieldPerWonderComplete	tests/c6/wonders/wonders.cpp construction	implemented	Initialized city yield vector.
-0x242d020	c6::CityBuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier	tests/c6/wonders/wonders.cpp multipliers	implemented	Initialized feature vector.
-0x26ac220	c6::wonders::Construction::GetBestWonderLocation	tests/c6/wonders/wonders.cpp selection	implemented	City hexspace and resolved definitions.
-0x28525f0	c6::CityBuildQueue::IsConstructionPlotRiver	tests/c6/wonders/wonders.cpp multipliers	implemented	Live plot river flag.
-0x2852660	c6::CityBuildQueue::IsConstructionPlotValidAdjacentNaturalWonder	tests/c6/wonders/wonders.cpp multipliers	implemented	Uses bound map and per-feature multipliers.
-0x2857130	c6::CityBuildQueue::GetValidFeatureForWonder	tests/c6/wonders/wonders.cpp feature_permissions	implemented	-
-0x285e5e0	c6::wonders::AdjacentFeature::operator()	tests/c6/wonders/wonders.cpp multipliers	implemented	Map supplies a non-null neighbor.
-0x2860260	c6::wonders::Construction::GetYieldPerWonderComplete	tests/c6/wonders/wonders.cpp construction	implemented	Initialized city yield vector.
-0x2884f30	c6::wonders::World::DestroyDistrict	tests/c6/wonders/wonders.cpp district_removal, canal_connections	implemented	Releases city, map and placement records. Bind destruction observers and external district storage if used.
-0x2a3c1f0	c6::wonders::World::SetWonderType(Id, Id, Id, Id)	tests/c6/wonders/wonders.cpp setter	implemented	Delegates to the plot overload.
-0x2a3c230	c6::wonders::World::SetWonderType(Plot*, Id, Id)	tests/c6/wonders/wonders.cpp setter, setter_effects, district_removal	implemented	Live owning city districts, pillage and local revealed resource. Supply district allocation and report observers.
-0x2a3c4e0	c6::wonders::World::CanHaveWonder(Plot*, Id, Id, Permissions, CityRecord*)	tests/c6/wonders/wonders.cpp ownership, land, features, district_and_resource, water, improvement	implemented	Resolved map, definitions, manager state and two canal queries.
-0x2a3d7e0	c6::wonders::AdjacentImprovement::operator()	tests/c6/wonders/wonders.cpp improvement	implemented	Bind occupation state by adjacent plot owner.
-0x2a3e320	c6::wonders::SetWonderType	tests/c6/wonders/wonders.cpp setter	implemented	-
-0x2b32350	c6::wonders::World::IsChopBanned	tests/c6/wonders/wonders.cpp permissions	implemented	Ordered player feature rules.
-0x2bc9ae0	c6::wonders::World::IsLake	tests/c6/wonders/wonders.cpp water	implemented	Plot terrain supplies landmass water flag.
-0x2bcba70	c6::wonders::World::CanCityAutoHarvestResource	tests/c6/wonders/wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
-0x2bcbb00	c6::wonders::World::CanPlayerHarvestResource	tests/c6/wonders/wonders.cpp permissions, clearing_diagnostics	implemented	Bind harvest rows for ordered numeric yield messages. Supply localization.
-0x2bcd360	c6::wonders::World::IsPreventHarvestResource	tests/c6/wonders/wonders.cpp permissions	implemented	Player count.
-0x2bd5a70	c6::wonders::World::CanHaveWonder(Plot*, Id, Id, Hash)	tests/c6/wonders/wonders.cpp permissions	implemented	Canonical map plots and initialized city records.
-0x2d02740	c6::wonders::World::LandmassIsLake	tests/c6/wonders/wonders.cpp water	implemented	Resolved landmass size, water and maximum.
-0x2d18040	c6::wonders::World::CanCityRemoveFeature	tests/c6/wonders/wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
-0x2d180d0	c6::wonders::World::CanPlayerRemoveFeature	tests/c6/wonders/wonders.cpp permissions, clearing_diagnostics	implemented	Bind harvest rows, added features and city bonuses. Supply localization.
-0x285c730	c6::CityBuildQueue::PreCreateCanalConnection	tests/c6/wonders/wonders.cpp canal_connections	implemented	Live district placement or supplied canal query. Resource subscribers external.
-0x2bd6560	c6::wonders::World::MarkAdjacentCitiesNavigable	tests/c6/wonders/wonders.cpp canal_connections	implemented	Update the shared founding plot domain mask.
-0x2bd6740	c6::wonders::Construction::OnPreCreateWonder	tests/c6/wonders/wonders.cpp canal_connections	implemented	Supply canal direction. Calls PreCreateDistrict for eligible opposite banks.
-0x2bd6b30	c6::wonders::World::RemoveWonderFromCities	tests/c6/wonders/wonders.cpp wonder_race, canal_connections	implemented	Alive list and city slots. Bind losing queues, player stats and new front rules for active refunds.
-0x2bd4de0	c6::wonders::Construction::WonderConstructionComplete	tests/c6/wonders/wonders.cpp wonder_race	implemented	Resolved human status and contact. Notification localization, visible site selection and delivery external.
-0x2423b00	c6::found_city::Record::ChangeWonderGrantEnvoys	tests/c6/wonders/wonders.cpp wonder_race	implemented	Signed city modifier count.
-0x2bd7b60	c6::found_city::Record::GetWonderGrantEnvoys	tests/c6/wonders/wonders.cpp wonder_race	implemented	Signed city modifier count.
-0x2bd5110	c6::wonders::Construction::PostWonderConstructionComplete	tests/c6/wonders/wonders.cpp wonder_race	implemented	Bind the owner influence manager and its subscribers.
+0x2423210	c6::CityBuildQueue::SetModifierValidFeatureWonders	tests/GameCore/City/BuildQueue/Wonders.cpp feature_permissions	implemented	Initialized feature vector.
+0x2423b80	c6::wonders::Construction::ChangeYieldPerWonderComplete	tests/GameCore/City/BuildQueue/Wonders.cpp construction	implemented	Initialized city yield vector.
+0x242d020	c6::CityBuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Initialized feature vector.
+0x26ac220	c6::wonders::Construction::GetBestWonderLocation	tests/GameCore/City/BuildQueue/Wonders.cpp selection	implemented	City hexspace and resolved definitions.
+0x28525f0	c6::CityBuildQueue::IsConstructionPlotRiver	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Live plot river flag.
+0x2852660	c6::CityBuildQueue::IsConstructionPlotValidAdjacentNaturalWonder	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Uses bound map and per-feature multipliers.
+0x2857130	c6::CityBuildQueue::GetValidFeatureForWonder	tests/GameCore/City/BuildQueue/Wonders.cpp feature_permissions	implemented	-
+0x285e5e0	c6::wonders::AdjacentFeature::operator()	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Map supplies a non-null neighbor.
+0x2860260	c6::wonders::Construction::GetYieldPerWonderComplete	tests/GameCore/City/BuildQueue/Wonders.cpp construction	implemented	Initialized city yield vector.
+0x2884f30	c6::wonders::World::DestroyDistrict	tests/GameCore/City/BuildQueue/Wonders.cpp district_removal, canal_connections	implemented	Releases city, map and placement records. Bind destruction observers and external district storage if used.
+0x2a3c1f0	c6::wonders::World::SetWonderType(Id, Id, Id, Id)	tests/GameCore/City/BuildQueue/Wonders.cpp setter	implemented	Delegates to the plot overload.
+0x2a3c230	c6::wonders::World::SetWonderType(Plot*, Id, Id)	tests/GameCore/City/BuildQueue/Wonders.cpp setter, setter_effects, district_removal	implemented	Live owning city districts, pillage and local revealed resource. Supply district allocation and report observers.
+0x2a3c4e0	c6::wonders::World::CanHaveWonder(Plot*, Id, Id, Permissions, CityRecord*)	tests/GameCore/City/BuildQueue/Wonders.cpp ownership, land, features, district_and_resource, water, improvement	implemented	Resolved map, definitions, manager state and two canal queries.
+0x2a3d7e0	c6::wonders::AdjacentImprovement::operator()	tests/GameCore/City/BuildQueue/Wonders.cpp improvement	implemented	Bind occupation state by adjacent plot owner.
+0x2a3e320	c6::wonders::SetWonderType	tests/GameCore/City/BuildQueue/Wonders.cpp setter	implemented	-
+0x2b32350	c6::wonders::World::IsChopBanned	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Ordered player feature rules.
+0x2bc9ae0	c6::wonders::World::IsLake	tests/GameCore/City/BuildQueue/Wonders.cpp water	implemented	Plot terrain supplies landmass water flag.
+0x2bcba70	c6::wonders::World::CanCityAutoHarvestResource	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
+0x2bcbb00	c6::wonders::World::CanPlayerHarvestResource	tests/GameCore/City/BuildQueue/Wonders.cpp permissions, clearing_diagnostics	implemented	Bind harvest rows for ordered numeric yield messages. Supply localization.
+0x2bcd360	c6::wonders::World::IsPreventHarvestResource	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Player count.
+0x2bd5a70	c6::wonders::World::CanHaveWonder(Plot*, Id, Id, Hash)	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Canonical map plots and initialized city records.
+0x2d02740	c6::wonders::World::LandmassIsLake	tests/GameCore/City/BuildQueue/Wonders.cpp water	implemented	Resolved landmass size, water and maximum.
+0x2d18040	c6::wonders::World::CanCityRemoveFeature	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
+0x2d180d0	c6::wonders::World::CanPlayerRemoveFeature	tests/GameCore/City/BuildQueue/Wonders.cpp permissions, clearing_diagnostics	implemented	Bind harvest rows, added features and city bonuses. Supply localization.
+0x285c730	c6::CityBuildQueue::PreCreateCanalConnection	tests/GameCore/City/BuildQueue/Wonders.cpp canal_connections	implemented	Live district placement or supplied canal query. Resource subscribers external.
+0x2bd6560	c6::wonders::World::MarkAdjacentCitiesNavigable	tests/GameCore/City/BuildQueue/Wonders.cpp canal_connections	implemented	Update the shared founding plot domain mask.
+0x2bd6740	c6::wonders::Construction::OnPreCreateWonder	tests/GameCore/City/BuildQueue/Wonders.cpp canal_connections	implemented	Supply canal direction. Calls PreCreateDistrict for eligible opposite banks.
+0x2bd6b30	c6::wonders::World::RemoveWonderFromCities	tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race, canal_connections	implemented	Alive list and city slots. Bind losing queues, player stats and new front rules for active refunds.
+0x2bd4de0	c6::wonders::Construction::WonderConstructionComplete	tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race	implemented	Resolved human status and contact. Notification localization, visible site selection and delivery external.
+0x2423b00	c6::found_city::Record::ChangeWonderGrantEnvoys	tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race	implemented	Signed city modifier count.
+0x2bd7b60	c6::found_city::Record::GetWonderGrantEnvoys	tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race	implemented	Signed city modifier count.
+0x2bd5110	c6::wonders::Construction::PostWonderConstructionComplete	tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race	implemented	Bind the owner influence manager and its subscribers.

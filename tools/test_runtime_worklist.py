@@ -138,10 +138,10 @@ class RuntimeWorklist(unittest.TestCase):
     def test_nested_homes(self):
         with TemporaryDirectory() as d, patch("runtime_worklist.ROOT", Path(d)):
             for folder, kind in (("src", "pending"), ("tests", "test")):
-                path = Path(d) / folder / "npc/tree.cpp"
+                path = Path(d) / folder / "Npc/Tree.cpp"
                 path.parent.mkdir(parents=True)
                 path.write_text(f"  // XP2 {kind} 0xa\n")
-            self.assertEqual(homes({"0xa"}, {}), {"0xa": ("src/npc/tree.cpp", "tests/npc/tree.cpp", "pending")})
+            self.assertEqual(homes({"0xa"}, {}), {"0xa": ("src/Npc/Tree.cpp", "tests/Npc/Tree.cpp", "pending")})
             with self.assertRaisesRegex(ValueError, "mixed scaffold"):
                 homes({"0xa"}, {"0xa": set()})
             path.write_text("")
@@ -152,17 +152,17 @@ class RuntimeWorklist(unittest.TestCase):
         with TemporaryDirectory() as d, patch("runtime_worklist.ROOT", Path(d)):
             for folder in ("src", "include", "tests"):
                 (Path(d) / folder).mkdir()
-            (Path(d) / "src/control.cpp").write_text("// Linux XP2 RVA 0xA, 0xb\nvoid control() {}\n")
-            (Path(d) / "include/tree.hpp").write_text("// Linux XP2 RVA 0xc\ninline void update() {}\n")
-            (Path(d) / "tests/tree.cpp").write_text("void Control() {}\n")
-            partials = {"0xa": {"tests/tree.cpp Control"}, "0xc": {"tests/missing.cpp Update"},
-                        "0xd": {"tests/tree.cpp Control"}}
+            (Path(d) / "src/Control.cpp").write_text("// Linux XP2 RVA 0xA, 0xb\nvoid control() {}\n")
+            (Path(d) / "include/Tree.hpp").write_text("// Linux XP2 RVA 0xc\ninline void update() {}\n")
+            (Path(d) / "tests/Tree.cpp").write_text("void Control() {}\n")
+            partials = {"0xa": {"tests/Tree.cpp Control"}, "0xc": {"tests/Missing.cpp Update"},
+                        "0xd": {"tests/Tree.cpp Control"}}
             # The tag alone (b) and the record alone (d) cannot establish a partial home.
             self.assertEqual(homes({"0xa", "0xb", "0xc", "0xd"}, partials), {
-                "0xa": ("src/control.cpp", "tests/tree.cpp", "partial"),
-                "0xc": ("include/tree.hpp", "", "partial"),
+                "0xa": ("src/Control.cpp", "tests/Tree.cpp", "partial"),
+                "0xc": ("include/Tree.hpp", "", "partial"),
             })
-            (Path(d) / "src/other.cpp").write_text("// Linux XP2 RVA 0xa\nvoid other() {}\n")
+            (Path(d) / "src/Other.cpp").write_text("// Linux XP2 RVA 0xa\nvoid other() {}\n")
             with self.assertRaisesRegex(ValueError, "ambiguous partial definition"):
                 homes({"0xa"}, partials)
 

@@ -37,7 +37,7 @@ The adapter rejects that factory and direct query without the registry.
 The supplied Linux gameplay database gives `DEFAULT_VICTORY_REQUIREMENT`
 a count of one major team. Culture and religion test whether any teammate
 passes a requirement over all opposing major players. Technology also
-queries team members. [Direct checks](../tests/c6/modifiers/events/external_types.cpp)
+queries team members. [Direct checks](../tests/GameEffects/ExternalTypes.cpp)
 exercise those collection shapes through the shared requirement system,
 using a synthetic unmet opponent condition. They cover elimination,
 revival and unchanged gameplay RNG for the team count. The caller still
@@ -69,8 +69,8 @@ check the pinned DWARF, factory and lifetime instructions, destructor slots
 and Clang callers. The standalone classes use a roster reference and signal
 unsubscribe functions, so their layouts and base dispatch offsets differ.
 The roster factory creates fresh collections and does not model XP2's weak
-collection cache. The [modifier checks](../tests/c6/modifiers/events/external_types.cpp)
-and [conquest tests](../tests/c6/melee_operations/melee_operations.cpp) use
+collection cache. The [modifier checks](../tests/GameEffects/ExternalTypes.cpp)
+and [conquest tests](../tests/GameCore/Combat/Melee.cpp) use
 synthetic game state. They establish event delivery through the transfer
 path, without a native outcome comparison or evidence of active stock rules
 selecting the team capture collection.

@@ -1,70 +1,70 @@
 rva	implementation	test	status	limits
-0x1fcc600	c6::requirements::PlayerView::GetHandicap	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x237eac0	c6::requirements::PlayerFinishedResearch::OnInitialize	tests/c6/requirements/player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
-0x237ed20	c6::requirements::PlayerFinishedResearch::Test	tests/c6/requirements/player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
-0x237edf0	c6::requirements::PlayerFinishedResearch::OnTechnologyResearched	tests/c6/requirements/player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
-0x237ee80	c6::requirements::PlayerFinishedResearch::OnCivicCulturevated	tests/c6/requirements/player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
-0x237f470	c6::requirements::PlayerHandicapAtOrAbove::OnInitialize	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x237f4e0	c6::requirements::PlayerHandicapAtOrAbove::Test	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x237fcb0	c6::requirements::PlayerHasCivic::OnInitialize	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x237fe00	c6::requirements::PlayerHasCivic::GetProgress	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x23801d0	c6::requirements::PlayerHasCivic::Test	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2380230	c6::requirements::PlayerHasCivic::OnCivicCompleted	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2380ee0	c6::requirements::PlayerHasCompletedProject::OnInitialize	tests/c6/requirements/player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
-0x2381110	c6::requirements::PlayerHasCompletedProject::Test	tests/c6/requirements/player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
-0x2381190	c6::requirements::PlayerHasCompletedProject::OnProjectAdvanced	tests/c6/requirements/player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
-0x2385140	c6::requirements::PlayerHasSameGovernment::OnInitialize	tests/c6/requirements/player.cpp governments	implemented	Bound player policies.
-0x2385270	c6::requirements::PlayerHasSameGovernment::Test	tests/c6/requirements/player.cpp governments	implemented	Bound player policies.
-0x23852f0	c6::requirements::PlayerHasSameGovernment::OnGovernmentChanged	tests/c6/requirements/player.cpp governments	implemented	Bound player policies.
-0x2385390	c6::requirements::PlayerHasTechnology::OnInitialize	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2385500	c6::requirements::PlayerHasTechnology::GetProgress	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x23858d0	c6::requirements::PlayerHasTechnology::Test	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2385930	c6::requirements::PlayerHasTechnology::OnTechnologyResearched	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2386140	c6::requirements::PlayerIsHuman::IsEphemeral	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x2386150	c6::requirements::PlayerIsHuman::OnInitialize	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x2386320	c6::requirements::PlayerIsHuman::Test	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x2386360	c6::requirements::PlayerIsHuman::OnPlayerConnect	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x23863b0	c6::requirements::PlayerIsHuman::OnPlayerDisconnect	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x2386480	c6::requirements::PlayerIsMinor::GetTypeName	tests/c6/requirements/player.cpp constants	implemented	-
-0x23864a0	c6::requirements::PlayerIsMinor::OnInitialize	tests/c6/requirements/player.cpp constants	implemented	Host supplies resolved interfaces.
-0x2386fb0	c6::requirements::PlayerIsTeamMember::GetTypeName	tests/c6/requirements/player.cpp constants	implemented	-
-0x2386fd0	c6::requirements::PlayerIsTeamMember::OnInitialize	tests/c6/requirements/player.cpp constants	implemented	Host supplies resolved interfaces.
-0x23886b0	c6::requirements::PlayerOwnsObject::GetTypeName	tests/c6/requirements/player.cpp constants	implemented	-
-0x23886d0	c6::requirements::PlayerOwnsObject::OnInitialize	tests/c6/requirements/player.cpp constants	implemented	Host supplies resolved interfaces.
-0x23bc020	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x23bc3d0	c6::requirements::PlayerHasAtLeastNumCities::Test	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x23bc420	c6::requirements::PlayerHasAtLeastNumCities::OnCityOccupied	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x23bc4c0	c6::requirements::PlayerHasAtLeastNumCities::OnCityBuilt	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x23bc520	c6::requirements::PlayerHasAtLeastNumCities::OnCityDestroyed	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x23bc5b0	c6::requirements::PlayerHasBuilding::OnInitialize	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x23bc740	c6::requirements::PlayerHasBuilding::Test	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x23bc7a0	c6::requirements::PlayerHasBuilding::OnBuildingCompleted	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x23bcb10	c6::requirements::PlayerHasDarkAge::OnInitialize	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x23bcc40	c6::requirements::PlayerHasDarkAge::Test	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x23bccc0	c6::requirements::PlayerHasDarkAge::OnPlayerDarkAgeChanged	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x23bcd70	c6::requirements::PlayerHasDistrict::OnInitialize	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x23bcf00	c6::requirements::PlayerHasDistrict::Test	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x23bcf70	c6::requirements::PlayerHasDistrict::OnDistrictCompleted	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x23bd560	c6::requirements::PlayerHasGoldenAge::OnInitialize	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x23bd690	c6::requirements::PlayerHasGoldenAge::Test	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x23bd710	c6::requirements::PlayerHasGoldenAge::OnPlayerGoldenAgeChanged	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x23bf630	c6::requirements::PlayerIsEmergencyTarget::GetTypeName	tests/c6/requirements/player.cpp constants	implemented	-
-0x23bf650	c6::requirements::PlayerIsEmergencyTarget::OnInitialize	tests/c6/requirements/player.cpp constants	implemented	Host supplies resolved interfaces.
-0x2400b30	c6::requirements::PlayerFinishedResearch::OnInitialize lambda OnTechnologyResearched	tests/c6/requirements/player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
-0x2400c10	c6::requirements::PlayerFinishedResearch::OnInitialize lambda OnCivicCulturevated	tests/c6/requirements/player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
-0x2401310	c6::requirements::PlayerHasCivic::OnInitialize lambda OnCivicCompleted	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2401410	c6::requirements::PlayerHasCivic::GetProgress lambda visit	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2401ac0	c6::requirements::PlayerHasCompletedProject::OnInitialize lambda OnProjectAdvanced	tests/c6/requirements/player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
-0x2403b10	c6::requirements::PlayerHasSameGovernment::OnInitialize lambda OnGovernmentChanged	tests/c6/requirements/player.cpp governments	implemented	Bound player policies.
-0x2403bf0	c6::requirements::PlayerHasTechnology::OnInitialize lambda OnTechnologyResearched	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2403cf0	c6::requirements::PlayerHasTechnology::GetProgress lambda visit	tests/c6/requirements/player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
-0x2404260	c6::requirements::PlayerIsHuman::OnInitialize lambda OnPlayerConnect	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x2404340	c6::requirements::PlayerIsHuman::OnInitialize lambda OnPlayerDisconnect	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
-0x2413a50	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize lambda OnCityOccupied	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x2413b30	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize lambda OnCityBuilt	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x2413c10	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize lambda OnCityDestroyed	tests/c6/requirements/player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
-0x2413cf0	c6::requirements::PlayerHasBuilding::OnInitialize lambda OnBuildingCompleted	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x2413ec0	c6::requirements::PlayerHasDarkAge::OnInitialize lambda OnPlayerDarkAgeChanged	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x2413fa0	c6::requirements::PlayerHasDistrict::OnInitialize lambda OnDistrictCompleted	tests/c6/requirements/player.cpp construction	implemented	Resolved index and bound city roster.
-0x2414240	c6::requirements::PlayerHasGoldenAge::OnInitialize lambda OnPlayerGoldenAgeChanged	tests/c6/requirements/player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
-0x2b31530	c6::requirements::PlayerView::IsHuman	tests/c6/requirements/player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x1fcc600	c6::requirements::PlayerView::GetHandicap	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x237eac0	c6::requirements::PlayerFinishedResearch::OnInitialize	tests/GameEffects/Requirements/Player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
+0x237ed20	c6::requirements::PlayerFinishedResearch::Test	tests/GameEffects/Requirements/Player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
+0x237edf0	c6::requirements::PlayerFinishedResearch::OnTechnologyResearched	tests/GameEffects/Requirements/Player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
+0x237ee80	c6::requirements::PlayerFinishedResearch::OnCivicCulturevated	tests/GameEffects/Requirements/Player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
+0x237f470	c6::requirements::PlayerHandicapAtOrAbove::OnInitialize	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x237f4e0	c6::requirements::PlayerHandicapAtOrAbove::Test	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x237fcb0	c6::requirements::PlayerHasCivic::OnInitialize	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x237fe00	c6::requirements::PlayerHasCivic::GetProgress	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x23801d0	c6::requirements::PlayerHasCivic::Test	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2380230	c6::requirements::PlayerHasCivic::OnCivicCompleted	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2380ee0	c6::requirements::PlayerHasCompletedProject::OnInitialize	tests/GameEffects/Requirements/Player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
+0x2381110	c6::requirements::PlayerHasCompletedProject::Test	tests/GameEffects/Requirements/Player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
+0x2381190	c6::requirements::PlayerHasCompletedProject::OnProjectAdvanced	tests/GameEffects/Requirements/Player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
+0x2385140	c6::requirements::PlayerHasSameGovernment::OnInitialize	tests/GameEffects/Requirements/Player.cpp governments	implemented	Bound player policies.
+0x2385270	c6::requirements::PlayerHasSameGovernment::Test	tests/GameEffects/Requirements/Player.cpp governments	implemented	Bound player policies.
+0x23852f0	c6::requirements::PlayerHasSameGovernment::OnGovernmentChanged	tests/GameEffects/Requirements/Player.cpp governments	implemented	Bound player policies.
+0x2385390	c6::requirements::PlayerHasTechnology::OnInitialize	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2385500	c6::requirements::PlayerHasTechnology::GetProgress	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x23858d0	c6::requirements::PlayerHasTechnology::Test	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2385930	c6::requirements::PlayerHasTechnology::OnTechnologyResearched	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2386140	c6::requirements::PlayerIsHuman::IsEphemeral	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x2386150	c6::requirements::PlayerIsHuman::OnInitialize	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x2386320	c6::requirements::PlayerIsHuman::Test	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x2386360	c6::requirements::PlayerIsHuman::OnPlayerConnect	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x23863b0	c6::requirements::PlayerIsHuman::OnPlayerDisconnect	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x2386480	c6::requirements::PlayerIsMinor::GetTypeName	tests/GameEffects/Requirements/Player.cpp constants	implemented	-
+0x23864a0	c6::requirements::PlayerIsMinor::OnInitialize	tests/GameEffects/Requirements/Player.cpp constants	implemented	Host supplies resolved interfaces.
+0x2386fb0	c6::requirements::PlayerIsTeamMember::GetTypeName	tests/GameEffects/Requirements/Player.cpp constants	implemented	-
+0x2386fd0	c6::requirements::PlayerIsTeamMember::OnInitialize	tests/GameEffects/Requirements/Player.cpp constants	implemented	Host supplies resolved interfaces.
+0x23886b0	c6::requirements::PlayerOwnsObject::GetTypeName	tests/GameEffects/Requirements/Player.cpp constants	implemented	-
+0x23886d0	c6::requirements::PlayerOwnsObject::OnInitialize	tests/GameEffects/Requirements/Player.cpp constants	implemented	Host supplies resolved interfaces.
+0x23bc020	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x23bc3d0	c6::requirements::PlayerHasAtLeastNumCities::Test	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x23bc420	c6::requirements::PlayerHasAtLeastNumCities::OnCityOccupied	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x23bc4c0	c6::requirements::PlayerHasAtLeastNumCities::OnCityBuilt	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x23bc520	c6::requirements::PlayerHasAtLeastNumCities::OnCityDestroyed	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x23bc5b0	c6::requirements::PlayerHasBuilding::OnInitialize	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x23bc740	c6::requirements::PlayerHasBuilding::Test	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x23bc7a0	c6::requirements::PlayerHasBuilding::OnBuildingCompleted	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x23bcb10	c6::requirements::PlayerHasDarkAge::OnInitialize	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x23bcc40	c6::requirements::PlayerHasDarkAge::Test	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x23bccc0	c6::requirements::PlayerHasDarkAge::OnPlayerDarkAgeChanged	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x23bcd70	c6::requirements::PlayerHasDistrict::OnInitialize	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x23bcf00	c6::requirements::PlayerHasDistrict::Test	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x23bcf70	c6::requirements::PlayerHasDistrict::OnDistrictCompleted	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x23bd560	c6::requirements::PlayerHasGoldenAge::OnInitialize	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x23bd690	c6::requirements::PlayerHasGoldenAge::Test	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x23bd710	c6::requirements::PlayerHasGoldenAge::OnPlayerGoldenAgeChanged	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x23bf630	c6::requirements::PlayerIsEmergencyTarget::GetTypeName	tests/GameEffects/Requirements/Player.cpp constants	implemented	-
+0x23bf650	c6::requirements::PlayerIsEmergencyTarget::OnInitialize	tests/GameEffects/Requirements/Player.cpp constants	implemented	Host supplies resolved interfaces.
+0x2400b30	c6::requirements::PlayerFinishedResearch::OnInitialize lambda OnTechnologyResearched	tests/GameEffects/Requirements/Player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
+0x2400c10	c6::requirements::PlayerFinishedResearch::OnInitialize lambda OnCivicCulturevated	tests/GameEffects/Requirements/Player.cpp differential	implemented	Numeric argument supplied in Q8. Requires context and subject research.
+0x2401310	c6::requirements::PlayerHasCivic::OnInitialize lambda OnCivicCompleted	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2401410	c6::requirements::PlayerHasCivic::GetProgress lambda visit	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2401ac0	c6::requirements::PlayerHasCompletedProject::OnInitialize lambda OnProjectAdvanced	tests/GameEffects/Requirements/Player.cpp projects	implemented	Resolved project and Q8 minimum. Live project counts.
+0x2403b10	c6::requirements::PlayerHasSameGovernment::OnInitialize lambda OnGovernmentChanged	tests/GameEffects/Requirements/Player.cpp governments	implemented	Bound player policies.
+0x2403bf0	c6::requirements::PlayerHasTechnology::OnInitialize lambda OnTechnologyResearched	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2403cf0	c6::requirements::PlayerHasTechnology::GetProgress lambda visit	tests/GameEffects/Requirements/Player.cpp progress	implemented	Resolved target index and live research trees. Uses definition prerequisites.
+0x2404260	c6::requirements::PlayerIsHuman::OnInitialize lambda OnPlayerConnect	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x2404340	c6::requirements::PlayerIsHuman::OnInitialize lambda OnPlayerDisconnect	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.
+0x2413a50	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize lambda OnCityOccupied	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x2413b30	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize lambda OnCityBuilt	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x2413c10	c6::requirements::PlayerHasAtLeastNumCities::OnInitialize lambda OnCityDestroyed	tests/GameEffects/Requirements/Player.cpp city_count	implemented	Resolved player statistics. Omits unused diplomacy getter.
+0x2413cf0	c6::requirements::PlayerHasBuilding::OnInitialize lambda OnBuildingCompleted	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x2413ec0	c6::requirements::PlayerHasDarkAge::OnInitialize lambda OnPlayerDarkAgeChanged	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x2413fa0	c6::requirements::PlayerHasDistrict::OnInitialize lambda OnDistrictCompleted	tests/GameEffects/Requirements/Player.cpp construction	implemented	Resolved index and bound city roster.
+0x2414240	c6::requirements::PlayerHasGoldenAge::OnInitialize lambda OnPlayerGoldenAgeChanged	tests/GameEffects/Requirements/Player.cpp ages	implemented	Player and game interfaces supplied. Reads world ages.
+0x2b31530	c6::requirements::PlayerView::IsHuman	tests/GameEffects/Requirements/Player.cpp configuration	implemented	Live player and configuration. Resolved handicap index.

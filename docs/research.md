@@ -91,7 +91,7 @@ Linux instructions, using the acquisition sequence in
 
 ## Research and civic modifiers
 
-[Research effects](../include/c6/research_effects/research_effects.hpp) borrow both player
+[Research effects](../include/GameEffects/Effects/Research.hpp) borrow both player
 components, both initialized graphs, the player's research observers and
 the gameplay stream. Supply the current player era and culture turn inputs
 when needed. The host resolves player interfaces on each invocation.

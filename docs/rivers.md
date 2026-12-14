@@ -1,6 +1,6 @@
 # Rivers and floodplains
 
-The [river model](../include/c6/rivers.hpp) shares each instance with [map turns](map_turn.md), [district placement](district_placement.md), [random events](random_events.md) and Breach Dam. The [function records](functions/rivers.tsv) link individual Linux XP2 addresses to the [direct checks](../tests/c6/rivers.cpp).
+The [river model](../include/GameCore/Map/River/Manager.hpp) shares each instance with [map turns](map_turn.md), [district placement](district_placement.md), [random events](random_events.md) and Breach Dam. The [function records](functions/rivers.tsv) link individual Linux XP2 addresses to the [direct checks](../tests/GameCore/Map/River/Manager.cpp).
 
 ## Model and edge edits
 

@@ -144,8 +144,8 @@ def verify(native):
     found = {}
     callers = []
     candidate = []
-    model = ['#include "xp2/types.hpp"', '#include "GameCore/Definition/references.hpp"',
-             '#include "GameCore/Definition/i_properties.hpp"']
+    model = ['#include "XP2/Types.hpp"', '#include "GameCore/Definition/References.hpp"',
+             '#include "GameCore/Definition/IProperties.hpp"']
     for line in types.open():
         if BASE not in line:
             continue

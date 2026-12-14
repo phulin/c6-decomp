@@ -1,184 +1,184 @@
 rva	implementation	test	status	limits
-0x2003570	c6::map::Area::GetID	tests/c6/map/instance.cpp records	implemented	-
-0x2127c30	c6::map::Area::GetPlotCount	tests/c6/map/instance.cpp records	implemented	-
-0x2127c40	c6::map::Area::GetCoastalPlotCount	tests/c6/map/instance.cpp records	implemented	-
-0x242d640	c6::Map::EditPlotFromDeltaWithRangeCheck	tests/c6/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
-0x243d0b0	c6::Map::EditPlotFromDelta	tests/c6/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
-0x2799060	c6::Map::GetMapSize	tests/c6/geometry.cpp lookup	implemented	-
-0x2907700	c6::map::Landmass::GetPlotCount	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2907710	c6::map::Landmass::GetID	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2a41bb0	c6::map::CityPlots::Initialize	tests/c6/map/instance.cpp initialization_order	implemented	City attributes use plot-backed slots with slot zero reserved.
-0x2a41c30	c6::map::CityPlots::Uninitialize	tests/c6/map/instance.cpp initialization_order	implemented	City attributes use plot-backed slots.
-0x2a428f0	c6::map::FeaturePlots::Initialize	tests/c6/map/instance.cpp initialization_order	implemented	Layout slot zero is reserved by allocation.
-0x2a42930	c6::map::FeaturePlots::Uninitialize	tests/c6/map/instance.cpp initialization_order	implemented	Layout storage belongs to the live harvest world.
-0x2a44590	c6::map::Instance::InitializeComponents	tests/c6/map/instance.cpp initialization_order	implemented	Live component factories capture their parent map.
-0x2a445e0	c6::map::Instance::UninitializeComponents	tests/c6/map/instance.cpp initialization_order	implemented	Uses live component bindings.
-0x2a44690	c6::Map::GetMaxPlotDistance	tests/c6/geometry.cpp edges	implemented	-
-0x2a45030	c6::Map::IterateEdgeNeighbors(const PlotCoord&, int32_t, EdgeVisitor)	tests/c6/geometry.cpp edges	implemented	-
-0x2a450a0	c6::Map::IterateEdgeNeighbors(const Plot*, int32_t, EdgeVisitor)	tests/c6/geometry.cpp edges	implemented	Requires a nonnull plot.
-0x2a453a0	c6::Map::IterateEdgeEndpoints(const PlotCoord&, int32_t, EndpointVisitor)	tests/c6/geometry.cpp edges	implemented	-
-0x2a455f0	c6::Map::IterateEdgeEndpoints(const Plot*, int32_t, EndpointVisitor)	tests/c6/geometry.cpp edges	implemented	-
-0x2a45670	c6::map::Instance::FindWater	tests/c6/map/instance.cpp map_queries	implemented	Live plot views and terrain definitions.
-0x2a457a0	c6::map::Instance::FindSecondContinent	tests/c6/map/instance.cpp map_queries	implemented	Land with an unassigned continent can count as a different target.
-0x2a45890	c6::map::Instance::AreSameArea	tests/c6/map/instance.cpp map_queries	implemented	Requires two resolved plot areas.
-0x2a458f0	c6::map::Instance::IsNearContinent	tests/c6/map/instance.cpp map_queries	implemented	-
-0x2a459a0	c6::map::Instance::GetPropertyValueManager	tests/c6/map/instance.cpp map_queries	implemented	Ordered variant key declarations. Bind shared keys or use a map-local default.
-0x2a460f0	c6::Map::GetTopLatitude	tests/c6/geometry.cpp lookup	implemented	-
-0x2a46100	c6::Map::GetBottomLatitude	tests/c6/geometry.cpp lookup	implemented	-
-0x2a474e0	c6::map::Get	tests/c6/map/instance.cpp access	implemented	Explicit game context with a bound map.
-0x2a47570	c6::map::EditInstance	tests/c6/map/instance.cpp access	implemented	Explicit game context with a bound map.
-0x2a47580	c6::map::Edit	tests/c6/map/instance.cpp access	implemented	Explicit game context with a bound map.
-0x2a47590	c6::map::Instance::Instance	tests/c6/map/instance.cpp access	implemented	The supplied grid, builders and unit container hold the map state. No synchronization archive or allocator metadata.
-0x2a47b40	c6::map::Instance::Initialize()	tests/c6/map/instance.cpp initialization_order	implemented	Registers the Feature name in the bound or map-local variant keys and reports to the host.
-0x2a47c00	c6::map::Instance::Initialize(const MapParameters&)	tests/c6/map/instance.cpp initialization_order	implemented	Movement and signal subscribers are supplied. Requires a configured positive grid.
-0x2a47ca0	c6::map::Instance::Reset	tests/c6/map/instance.cpp initialization_order	implemented	Positive pathfinder dimensions up to 32768 per axis. The host supplies formation and trade movement.
-0x2a47f40	c6::map::Instance::InitPlots	tests/c6/map/instance.cpp initialization_order	implemented	Dense geometry and live plot tables. Zero-sized setup is unsupported.
-0x2a48070	c6::map::Instance::GetCityPlots()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48080	c6::map::Instance::EditFeaturePlots()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48090	c6::map::Instance::EditPlayerVisibility()	tests/c6/map/instance.cpp access	implemented	-
-0x2a480a0	c6::map::Instance::GetAreaBuilder()	tests/c6/map/instance.cpp access	implemented	-
-0x2a480b0	c6::map::Instance::GetLandmassBuilder()	tests/c6/map/instance.cpp access	implemented	-
-0x2a480c0	c6::map::Instance::GetRegionBuilder()	tests/c6/map/instance.cpp access	implemented	-
-0x2a480d0	c6::map::Instance::GetStartPositioner()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48130	c6::map::Instance::GetResourceCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a48180	c6::map::Instance::ChangeResourceCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a481c0	c6::map::Instance::GetLandResourceCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a48210	c6::map::Instance::ChangeLandResourceCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a48250	c6::map::Instance::ChangeLandPlotCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a48270	c6::map::Instance::ChangeOwnedPlots	tests/c6/map/instance.cpp counts	implemented	Explicit delta. No ownership recount.
-0x2a48290	c6::map::Instance::ChangeNaturalWonderCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a482b0	c6::map::Instance::GetFeatureCount	tests/c6/map/instance.cpp counts	implemented	Requires live plot views with populated layouts.
-0x2a484f0	c6::map::Instance::GetResourceBuilder()	tests/c6/map/instance.cpp access	implemented	Resource edits use harvest::World and its reveal builder.
-0x2a48500	c6::map::Instance::GetImprovementBuilder()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48510	c6::map::Instance::GetRouteBuilder()	tests/c6/map/instance.cpp access	implemented	Optional route manager must be bound for route work.
-0x2a485f0	c6::map::Instance::GetPlayerVisibility()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48730	c6::map::Instance::GetPlayerVisibility() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48740	c6::map::Instance::GetPlayerVisibility(Id) const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48750	c6::map::Instance::GetUnits() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48760	c6::map::Instance::GetCities() const	tests/c6/map/instance.cpp access	implemented	The city roster is exposed through found_city::World.
-0x2a48770	c6::map::Instance::EditCities()	tests/c6/map/instance.cpp access	implemented	The city roster is exposed through found_city::World.
-0x2a48780	c6::map::Instance::GetAreas() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48790	c6::map::Instance::EditAreas()	tests/c6/map/instance.cpp access	implemented	-
-0x2a487a0	c6::map::Instance::GetContinents() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a487b0	c6::map::Instance::EditContinents()	tests/c6/map/instance.cpp access	implemented	-
-0x2a487c0	c6::map::Instance::GetLandmasses() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a487d0	c6::map::Instance::EditLandmasses()	tests/c6/map/instance.cpp access	implemented	-
-0x2a487e0	c6::map::Instance::GetRegions() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a487f0	c6::map::Instance::EditRegions()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48800	c6::map::Instance::GetTerrainBuilder()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48810	c6::map::Instance::GetTerrainBuilder() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48820	c6::map::Instance::GetImprovementBuilder() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48830	c6::map::Instance::GetResourceBuilder() const	tests/c6/map/instance.cpp access	implemented	Resource edits use harvest::World and its reveal builder.
-0x2a48840	c6::map::Instance::GetRouteBuilder() const	tests/c6/map/instance.cpp access	implemented	Optional route manager must be bound for route work.
-0x2a48850	c6::map::Instance::GetAreaBuilder() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48860	c6::map::Instance::GetLandmassBuilder() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48870	c6::map::Instance::GetRegionBuilder() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48880	c6::map::Instance::GetStartPositioner() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a48890	c6::map::Instance::GetCityPlots() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a488c0	c6::map::Instance::GetFeaturePlots() const	tests/c6/map/instance.cpp access	implemented	-
-0x2a488d0	c6::map::Instance::EditUnits()	tests/c6/map/instance.cpp access	implemented	-
-0x2a48950	c6::map::Instance::EditParent	tests/c6/map/instance.cpp access	implemented	Per-simulation parent.
-0x2a48960	c6::map::Instance::GetGame	tests/c6/map/instance.cpp access	implemented	Parent initializer owns the game state.
-0x2a48980	c6::map::Instance::EditPlot	tests/c6/map/instance.cpp access	implemented	Coordinate overload. Dense plot identity without replication tracking.
-0x2a48c50	c6::map::Instance::EditPlotCheckInvalid	tests/c6/map/instance.cpp access	implemented	Integer coordinates. Non-sentinel inputs require a valid linear index.
-0x2a48ca0	c6::Map::GetPlotCheckInvalid(int32_t, int32_t)	tests/c6/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
-0x2a48cd0	c6::map::Instance::EditPlotCheckInvalid	tests/c6/map/instance.cpp access	implemented	PlotCoord. Non-sentinel inputs require a valid linear index.
-0x2a48d20	c6::Map::GetPlotCheckInvalid(PlotCoord)	tests/c6/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
-0x2a48d60	c6::map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp access	implemented	Integer coordinates. Requires a valid linear index.
-0x2a48db0	c6::Map::GetPlotUnchecked(int32_t, int32_t)	tests/c6/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
-0x2a48dd0	c6::map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp access	implemented	PlotCoord. Requires a valid linear index.
-0x2a48e10	c6::Map::GetPlotUnchecked(PlotCoord)	tests/c6/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
-0x2a48f50	c6::map::Landmasses::~Landmasses	tests/c6/map/instance.cpp landmass_iteration	implemented	Owned slots release live records on scope exit. XP2 0x2a497c0 destroys recycled blocks. Simulator uses stable individually owned entries.
-0x2a49520	c6::map::GetLowestPlotIndex	tests/c6/map/instance.cpp counts	implemented	Minimum derived from a nonempty layout. The native field caches it.
-0x2a496f0	c6::map::Instance::EditPlot	tests/c6/map/instance.cpp access	implemented	Index overload checks allocated size. Replication tracking omitted.
-0x2a49760	c6::map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp access	implemented	Requires a valid index. Replication tracking omitted.
-0x2a49780	c6::Map::GetPlotUnchecked(int32_t)	tests/c6/geometry.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
-0x2a49790	c6::map::Instance::GetLandPlotCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a497a0	c6::map::Instance::GetOwnedPlotCount	tests/c6/map/instance.cpp counts	implemented	Stored count only.
-0x2a497b0	c6::map::Instance::GetNaturalWonderCount	tests/c6/map/instance.cpp counts	implemented	-
-0x2a4f650	c6::map::InitializeUtilities	tests/c6/map/instance.cpp initialization_order	implemented	Terrain class references are resolved indices.
-0x2bc1800	c6::visibility::Manager::Destroy	tests/c6/map/instance.cpp initialization_order	implemented	Allocated views released in reverse, cached defaults retained.
-0x2bd0eb0	c6::map::Area::IsMountains	tests/c6/map/instance.cpp records	implemented	-
-0x2bd7ae0	c6::Map::EditAdjacentPlot(int32_t, int32_t, int32_t)	tests/c6/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
-0x2bd7bd0	c6::Map::EditAdjacentPlot(PlotCoord, int32_t)	tests/c6/geometry.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
-0x2cc5460	c6::map::Area::GetRiverEdgeCount	tests/c6/map/instance.cpp records	implemented	-
-0x2cc5470	c6::map::Area::IsWater	tests/c6/map/instance.cpp records	implemented	-
-0x2cc5480	c6::map::Area::IsCanyons	tests/c6/map/instance.cpp records	implemented	-
-0x2cc5490	c6::map::Area::HasNoFlatCoast	tests/c6/map/instance.cpp records	implemented	-
-0x2cc54c0	c6::map::Area::GetResourceCount	tests/c6/map/instance.cpp records	implemented	-
-0x2cc54e0	c6::map::Area::GetImprovementCount	tests/c6/map/instance.cpp records	implemented	-
-0x2cc5500	c6::map::Area::GetTotalNaturalWonders	tests/c6/map/instance.cpp records	implemented	-
-0x2cc5510	c6::map::Area::GetBoundaries	tests/c6/map/instance.cpp records	implemented	-
-0x2cc5520	c6::map::Area::GetCoastalHillMountainCount	tests/c6/map/instance.cpp records	implemented	-
-0x2cc5b20	c6::map::Areas::GetCount	tests/c6/map/instance.cpp records	implemented	-
-0x2cebd40	c6::map::AreaBuilder::AreaBuilder	tests/c6/map/instance.cpp fill	implemented	-
-0x2cebd60	c6::map::AreaBuilder::Initialize	tests/c6/map/instance.cpp fill	implemented	Uses the shared callback pathfinder on positive grids.
-0x2cebf00	c6::map::AreaBuilder::PathDest	tests/c6/map/instance.cpp fill	implemented	-
-0x2cebf40	c6::map::AreaBuilder::AreaValid	tests/c6/map/instance.cpp fill	implemented	-
-0x2cec000	c6::map::AreaBuilder::JoinArea	tests/c6/map/instance.cpp fill	implemented	Uses the existing coastal threshold and the live area and plot tables.
-0x2cec150	c6::map::AreaBuilder::Recalculate	tests/c6/map/instance.cpp fill	implemented	Uses the existing landmass state for coastal tests before rebuilding it.
-0x2cec1c0	c6::map::AreaBuilder::Calculate	tests/c6/map/instance.cpp fill	implemented	Requires an initialized finder and resolved plot flags.
-0x2cec590	c6::map::Areas::Areas	tests/c6/map/instance.cpp records	implemented	-
-0x2cec5a0	c6::map::Areas::Initialize	tests/c6/map/instance.cpp records	implemented	-
-0x2cec5c0	c6::map::Areas::GetLandCount	tests/c6/map/instance.cpp records	implemented	-
-0x2cec660	c6::map::Areas::GetImprovementCount	tests/c6/map/instance.cpp records	implemented	-
-0x2cec7d0	c6::map::Areas::Get(Id id) const	tests/c6/map/instance.cpp records	implemented	-
-0x2cec7e0	c6::map::Areas::Get(Id id)	tests/c6/map/instance.cpp records	implemented	-
-0x2cec7f0	c6::map::Areas::Add	tests/c6/map/instance.cpp records	implemented	-
-0x2cec820	c6::map::Areas::Remove	tests/c6/map/instance.cpp records	implemented	-
-0x2cec830	c6::map::Areas::First(Id& cursor, bool reverse) const	tests/c6/map/instance.cpp records	implemented	-
-0x2cec850	c6::map::Areas::First(Id& cursor, bool reverse)	tests/c6/map/instance.cpp records	implemented	-
-0x2cec870	c6::map::Areas::Next(Id& cursor, bool reverse) const	tests/c6/map/instance.cpp records	implemented	-
-0x2cec890	c6::map::Areas::Next(Id& cursor, bool reverse)	tests/c6/map/instance.cpp records	implemented	-
-0x2cec8b0	c6::map::Areas::FindBiggestArea	tests/c6/map/instance.cpp records	implemented	-
-0x2cecaf0	c6::map::Areas::Clear	tests/c6/map/instance.cpp records	implemented	-
-0x2ced6d0	c6::map::Area::Area	tests/c6/map/instance.cpp area_copies	implemented	Copies the live count tables into independent storage. Terrain definitions and geometry remain shared.
-0x2cee7a0	c6::map::LandmassBuilder::LandmassBuilder	tests/c6/map/instance.cpp fill	implemented	-
-0x2cee7b0	c6::map::LandmassBuilder::Initialize	tests/c6/map/instance.cpp fill	implemented	-
-0x2cee7c0	c6::map::LandmassBuilder::Recalculate	tests/c6/map/instance.cpp fill	implemented	-
-0x2cee820	c6::map::LandmassBuilder::Calculate	tests/c6/map/instance.cpp fill	implemented	Reuses the area pathfinder. Requires initialized plot views.
-0x2cee9b0	c6::map::LandmassBuilder::LandmassValid	tests/c6/map/instance.cpp fill	implemented	-
-0x2ceea20	c6::map::LandmassBuilder::JoinLandmass	tests/c6/map/instance.cpp fill	implemented	-
-0x2ceea90	c6::map::AreaBuilder::GetPathfinder	tests/c6/map/instance.cpp fill	implemented	-
-0x2ceeb90	c6::map::Landmasses::Landmasses	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2ceebd0	c6::map::Landmasses::GetCountOfSize	tests/c6/map/instance.cpp landmass_iteration	implemented	Copies each occupied entry in slot order before the inclusive signed comparison and optional water exclusion.
-0x2ceecb0	c6::map::Landmasses::GetSizeNthSmallest	tests/c6/map/instance.cpp landmass_iteration	implemented	Signed descending predicate at 0x2cef3e0. Positive one-based ranks. Simulator returns -1 for nonpositive ranks where XP2 would index out of bounds.
-0x2ceee10	c6::map::Landmasses::Get(Id id) const	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2ceee20	c6::map::Landmasses::Get(Id id)	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2ceee30	c6::map::Landmasses::Add	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2ceee60	c6::map::Landmasses::Remove	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2ceee70	c6::map::Landmasses::First(int*, bool) const	tests/c6/map/instance.cpp landmass_iteration	implemented	Requires writable cursor. XP2 scans through the high slot (initially zero), including removed entries.
-0x2ceee90	c6::map::Landmasses::First(int*, bool)	tests/c6/map/instance.cpp landmass_iteration	implemented	Requires writable cursor. XP2 scans through the high slot (initially zero), including removed entries.
-0x2ceeeb0	c6::map::Landmasses::Next(int*, bool) const	tests/c6/map/instance.cpp landmass_iteration	implemented	Advances past each probed slot. Direct slot lookup ignores generation bits only for Get, never for the cursor.
-0x2ceeed0	c6::map::Landmasses::Next(int*, bool)	tests/c6/map/instance.cpp landmass_iteration	implemented	Advances past each probed slot. Direct slot lookup ignores generation bits only for Get, never for the cursor.
-0x2ceeef0	c6::map::Landmasses::Clear	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2cefaa0	c6::map::Landmass::Landmass(const Landmass&)	tests/c6/map/instance.cpp landmasses	implemented	DWARF size 28. Copies both scalars, water flag and both plot coordinates. Used by GetCountOfSize.
-0x2cefcd0	c6::map::Landmass::SetID	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2d011d0	c6::map::Area::Reset	tests/c6/map/instance.cpp records	implemented	Requires the live area container and resolved definition counts.
-0x2d01350	c6::map::Area::Area	tests/c6/map/instance.cpp area_copies	implemented	Empty containers and default boundaries. Simulator initializes remaining scalars before Initialize.
-0x2d01470	c6::map::Area::Initialize	tests/c6/map/instance.cpp records	implemented	Area key assigned by the pool indexes the shared count tables.
-0x2d01490	c6::map::Area::Uninitialize	tests/c6/map/instance.cpp records	implemented	-
-0x2d014a0	c6::map::Area::GetTotalResources	tests/c6/map/instance.cpp records	implemented	-
-0x2d014f0	c6::map::Area::ChangePlotCount	tests/c6/map/instance.cpp records	implemented	-
-0x2d01500	c6::map::Area::ChangeCoastalPlotCount	tests/c6/map/instance.cpp records	implemented	-
-0x2d01510	c6::map::Area::ChangeCoastalHillMountainCount	tests/c6/map/instance.cpp records	implemented	-
-0x2d01520	c6::map::Area::ChangeRiverEdgeCount	tests/c6/map/instance.cpp records	implemented	-
-0x2d01530	c6::map::Area::SetMountains	tests/c6/map/instance.cpp records	implemented	-
-0x2d01540	c6::map::Area::SetCanyons	tests/c6/map/instance.cpp records	implemented	-
-0x2d01550	c6::map::Area::ChangeResourceCount	tests/c6/map/instance.cpp records	implemented	-
-0x2d01590	c6::map::Area::GetTotalImprovements	tests/c6/map/instance.cpp records	implemented	-
-0x2d015e0	c6::map::Area::ChangeNaturalWonderCount	tests/c6/map/instance.cpp records	implemented	-
-0x2d015f0	c6::map::Area::SetBoundaries	tests/c6/map/instance.cpp records	implemented	-
-0x2d01600	c6::map::Area::GetTopAndBottomLatitudes	tests/c6/map/instance.cpp records	implemented	-
-0x2d016f0	c6::map::Area::GetAreaMaxLatitude	tests/c6/map/instance.cpp records	implemented	-
-0x2d01710	c6::map::Area::GetAreaMinLatitude	tests/c6/map/instance.cpp records	implemented	-
-0x2d02680	c6::map::Landmass::Landmass	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2d026c0	c6::map::Landmass::~Landmass	tests/c6/map/instance.cpp landmasses	implemented	Native return only. Default destruction on removal and after each by-value iteration.
-0x2d026d0	c6::map::Landmass::Initialize	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2d026f0	c6::map::Landmass::ChangePlotCount	tests/c6/map/instance.cpp landmasses	implemented	The native unused lake query has no modeled side effect.
-0x2d02770	c6::map::Landmass::ChangeCentroid	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2d027a0	c6::map::Landmass::IsWater	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2d064d0	c6::map::Areas::GetAreas	tests/c6/map/instance.cpp records	implemented	-
-0x2d072d0	c6::Map::GetGridDimensions	tests/c6/geometry.cpp edges	implemented	-
-0x2d13520	c6::map::Landmasses::GetLandmasses	tests/c6/map/instance.cpp landmasses	implemented	-
-0x2d19d20	c6::map::Landmass::GetCentroid	tests/c6/map/instance.cpp landmasses	implemented	-
+0x2003570	c6::map::Area::GetID	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2127c30	c6::map::Area::GetPlotCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2127c40	c6::map::Area::GetCoastalPlotCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x242d640	c6::Map::EditPlotFromDeltaWithRangeCheck	tests/GameCore/Map/IInstance.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
+0x243d0b0	c6::Map::EditPlotFromDelta	tests/GameCore/Map/IInstance.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
+0x2799060	c6::Map::GetMapSize	tests/GameCore/Map/IInstance.cpp lookup	implemented	-
+0x2907700	c6::map::Landmass::GetPlotCount	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2907710	c6::map::Landmass::GetID	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2a41bb0	c6::map::CityPlots::Initialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	City attributes use plot-backed slots with slot zero reserved.
+0x2a41c30	c6::map::CityPlots::Uninitialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	City attributes use plot-backed slots.
+0x2a428f0	c6::map::FeaturePlots::Initialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Layout slot zero is reserved by allocation.
+0x2a42930	c6::map::FeaturePlots::Uninitialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Layout storage belongs to the live harvest world.
+0x2a44590	c6::map::Instance::InitializeComponents	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Live component factories capture their parent map.
+0x2a445e0	c6::map::Instance::UninitializeComponents	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Uses live component bindings.
+0x2a44690	c6::Map::GetMaxPlotDistance	tests/GameCore/Map/IInstance.cpp edges	implemented	-
+0x2a45030	c6::Map::IterateEdgeNeighbors(const PlotCoord&, int32_t, EdgeVisitor)	tests/GameCore/Map/IInstance.cpp edges	implemented	-
+0x2a450a0	c6::Map::IterateEdgeNeighbors(const Plot*, int32_t, EdgeVisitor)	tests/GameCore/Map/IInstance.cpp edges	implemented	Requires a nonnull plot.
+0x2a453a0	c6::Map::IterateEdgeEndpoints(const PlotCoord&, int32_t, EndpointVisitor)	tests/GameCore/Map/IInstance.cpp edges	implemented	-
+0x2a455f0	c6::Map::IterateEdgeEndpoints(const Plot*, int32_t, EndpointVisitor)	tests/GameCore/Map/IInstance.cpp edges	implemented	-
+0x2a45670	c6::map::Instance::FindWater	tests/GameCore/Map/Instance.cpp map_queries	implemented	Live plot views and terrain definitions.
+0x2a457a0	c6::map::Instance::FindSecondContinent	tests/GameCore/Map/Instance.cpp map_queries	implemented	Land with an unassigned continent can count as a different target.
+0x2a45890	c6::map::Instance::AreSameArea	tests/GameCore/Map/Instance.cpp map_queries	implemented	Requires two resolved plot areas.
+0x2a458f0	c6::map::Instance::IsNearContinent	tests/GameCore/Map/Instance.cpp map_queries	implemented	-
+0x2a459a0	c6::map::Instance::GetPropertyValueManager	tests/GameCore/Map/Instance.cpp map_queries	implemented	Ordered variant key declarations. Bind shared keys or use a map-local default.
+0x2a460f0	c6::Map::GetTopLatitude	tests/GameCore/Map/IInstance.cpp lookup	implemented	-
+0x2a46100	c6::Map::GetBottomLatitude	tests/GameCore/Map/IInstance.cpp lookup	implemented	-
+0x2a474e0	c6::map::Get	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
+0x2a47570	c6::map::EditInstance	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
+0x2a47580	c6::map::Edit	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
+0x2a47590	c6::map::Instance::Instance	tests/GameCore/Map/Instance.cpp access	implemented	The supplied grid, builders and unit container hold the map state. No synchronization archive or allocator metadata.
+0x2a47b40	c6::map::Instance::Initialize()	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Registers the Feature name in the bound or map-local variant keys and reports to the host.
+0x2a47c00	c6::map::Instance::Initialize(const MapParameters&)	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Movement and signal subscribers are supplied. Requires a configured positive grid.
+0x2a47ca0	c6::map::Instance::Reset	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Positive pathfinder dimensions up to 32768 per axis. The host supplies formation and trade movement.
+0x2a47f40	c6::map::Instance::InitPlots	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Dense geometry and live plot tables. Zero-sized setup is unsupported.
+0x2a48070	c6::map::Instance::GetCityPlots()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48080	c6::map::Instance::EditFeaturePlots()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48090	c6::map::Instance::EditPlayerVisibility()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a480a0	c6::map::Instance::GetAreaBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a480b0	c6::map::Instance::GetLandmassBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a480c0	c6::map::Instance::GetRegionBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a480d0	c6::map::Instance::GetStartPositioner()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48130	c6::map::Instance::GetResourceCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a48180	c6::map::Instance::ChangeResourceCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a481c0	c6::map::Instance::GetLandResourceCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a48210	c6::map::Instance::ChangeLandResourceCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a48250	c6::map::Instance::ChangeLandPlotCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a48270	c6::map::Instance::ChangeOwnedPlots	tests/GameCore/Map/Instance.cpp counts	implemented	Explicit delta. No ownership recount.
+0x2a48290	c6::map::Instance::ChangeNaturalWonderCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a482b0	c6::map::Instance::GetFeatureCount	tests/GameCore/Map/Instance.cpp counts	implemented	Requires live plot views with populated layouts.
+0x2a484f0	c6::map::Instance::GetResourceBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	Resource edits use harvest::World and its reveal builder.
+0x2a48500	c6::map::Instance::GetImprovementBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48510	c6::map::Instance::GetRouteBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	Optional route manager must be bound for route work.
+0x2a485f0	c6::map::Instance::GetPlayerVisibility()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48730	c6::map::Instance::GetPlayerVisibility() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48740	c6::map::Instance::GetPlayerVisibility(Id) const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48750	c6::map::Instance::GetUnits() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48760	c6::map::Instance::GetCities() const	tests/GameCore/Map/Instance.cpp access	implemented	The city roster is exposed through found_city::World.
+0x2a48770	c6::map::Instance::EditCities()	tests/GameCore/Map/Instance.cpp access	implemented	The city roster is exposed through found_city::World.
+0x2a48780	c6::map::Instance::GetAreas() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48790	c6::map::Instance::EditAreas()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a487a0	c6::map::Instance::GetContinents() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a487b0	c6::map::Instance::EditContinents()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a487c0	c6::map::Instance::GetLandmasses() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a487d0	c6::map::Instance::EditLandmasses()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a487e0	c6::map::Instance::GetRegions() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a487f0	c6::map::Instance::EditRegions()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48800	c6::map::Instance::GetTerrainBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48810	c6::map::Instance::GetTerrainBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48820	c6::map::Instance::GetImprovementBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48830	c6::map::Instance::GetResourceBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	Resource edits use harvest::World and its reveal builder.
+0x2a48840	c6::map::Instance::GetRouteBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	Optional route manager must be bound for route work.
+0x2a48850	c6::map::Instance::GetAreaBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48860	c6::map::Instance::GetLandmassBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48870	c6::map::Instance::GetRegionBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48880	c6::map::Instance::GetStartPositioner() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48890	c6::map::Instance::GetCityPlots() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a488c0	c6::map::Instance::GetFeaturePlots() const	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a488d0	c6::map::Instance::EditUnits()	tests/GameCore/Map/Instance.cpp access	implemented	-
+0x2a48950	c6::map::Instance::EditParent	tests/GameCore/Map/Instance.cpp access	implemented	Per-simulation parent.
+0x2a48960	c6::map::Instance::GetGame	tests/GameCore/Map/Instance.cpp access	implemented	Parent initializer owns the game state.
+0x2a48980	c6::map::Instance::EditPlot	tests/GameCore/Map/Instance.cpp access	implemented	Coordinate overload. Dense plot identity without replication tracking.
+0x2a48c50	c6::map::Instance::EditPlotCheckInvalid	tests/GameCore/Map/Instance.cpp access	implemented	Integer coordinates. Non-sentinel inputs require a valid linear index.
+0x2a48ca0	c6::Map::GetPlotCheckInvalid(int32_t, int32_t)	tests/GameCore/Map/IInstance.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48cd0	c6::map::Instance::EditPlotCheckInvalid	tests/GameCore/Map/Instance.cpp access	implemented	PlotCoord. Non-sentinel inputs require a valid linear index.
+0x2a48d20	c6::Map::GetPlotCheckInvalid(PlotCoord)	tests/GameCore/Map/IInstance.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48d60	c6::map::Instance::EditPlotUnchecked	tests/GameCore/Map/Instance.cpp access	implemented	Integer coordinates. Requires a valid linear index.
+0x2a48db0	c6::Map::GetPlotUnchecked(int32_t, int32_t)	tests/GameCore/Map/IInstance.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48dd0	c6::map::Instance::EditPlotUnchecked	tests/GameCore/Map/Instance.cpp access	implemented	PlotCoord. Requires a valid linear index.
+0x2a48e10	c6::Map::GetPlotUnchecked(PlotCoord)	tests/GameCore/Map/IInstance.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a48f50	c6::map::Landmasses::~Landmasses	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Owned slots release live records on scope exit. XP2 0x2a497c0 destroys recycled blocks. Simulator uses stable individually owned entries.
+0x2a49520	c6::map::GetLowestPlotIndex	tests/GameCore/Map/Instance.cpp counts	implemented	Minimum derived from a nonempty layout. The native field caches it.
+0x2a496f0	c6::map::Instance::EditPlot	tests/GameCore/Map/Instance.cpp access	implemented	Index overload checks allocated size. Replication tracking omitted.
+0x2a49760	c6::map::Instance::EditPlotUnchecked	tests/GameCore/Map/Instance.cpp access	implemented	Requires a valid index. Replication tracking omitted.
+0x2a49780	c6::Map::GetPlotUnchecked(int32_t)	tests/GameCore/Map/IInstance.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
+0x2a49790	c6::map::Instance::GetLandPlotCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a497a0	c6::map::Instance::GetOwnedPlotCount	tests/GameCore/Map/Instance.cpp counts	implemented	Stored count only.
+0x2a497b0	c6::map::Instance::GetNaturalWonderCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
+0x2a4f650	c6::map::InitializeUtilities	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Terrain class references are resolved indices.
+0x2bc1800	c6::visibility::Manager::Destroy	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Allocated views released in reverse, cached defaults retained.
+0x2bd0eb0	c6::map::Area::IsMountains	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2bd7ae0	c6::Map::EditAdjacentPlot(int32_t, int32_t, int32_t)	tests/GameCore/Map/IInstance.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
+0x2bd7bd0	c6::Map::EditAdjacentPlot(PlotCoord, int32_t)	tests/GameCore/Map/IInstance.cpp edges	implemented	Dense plot identity. Gameplay changes use plot views.
+0x2cc5460	c6::map::Area::GetRiverEdgeCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc5470	c6::map::Area::IsWater	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc5480	c6::map::Area::IsCanyons	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc5490	c6::map::Area::HasNoFlatCoast	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc54c0	c6::map::Area::GetResourceCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc54e0	c6::map::Area::GetImprovementCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc5500	c6::map::Area::GetTotalNaturalWonders	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc5510	c6::map::Area::GetBoundaries	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc5520	c6::map::Area::GetCoastalHillMountainCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cc5b20	c6::map::Areas::GetCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cebd40	c6::map::AreaBuilder::AreaBuilder	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2cebd60	c6::map::AreaBuilder::Initialize	tests/GameCore/Map/Instance.cpp fill	implemented	Uses the shared callback pathfinder on positive grids.
+0x2cebf00	c6::map::AreaBuilder::PathDest	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2cebf40	c6::map::AreaBuilder::AreaValid	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2cec000	c6::map::AreaBuilder::JoinArea	tests/GameCore/Map/Instance.cpp fill	implemented	Uses the existing coastal threshold and the live area and plot tables.
+0x2cec150	c6::map::AreaBuilder::Recalculate	tests/GameCore/Map/Instance.cpp fill	implemented	Uses the existing landmass state for coastal tests before rebuilding it.
+0x2cec1c0	c6::map::AreaBuilder::Calculate	tests/GameCore/Map/Instance.cpp fill	implemented	Requires an initialized finder and resolved plot flags.
+0x2cec590	c6::map::Areas::Areas	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec5a0	c6::map::Areas::Initialize	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec5c0	c6::map::Areas::GetLandCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec660	c6::map::Areas::GetImprovementCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec7d0	c6::map::Areas::Get(Id id) const	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec7e0	c6::map::Areas::Get(Id id)	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec7f0	c6::map::Areas::Add	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec820	c6::map::Areas::Remove	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec830	c6::map::Areas::First(Id& cursor, bool reverse) const	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec850	c6::map::Areas::First(Id& cursor, bool reverse)	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec870	c6::map::Areas::Next(Id& cursor, bool reverse) const	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec890	c6::map::Areas::Next(Id& cursor, bool reverse)	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cec8b0	c6::map::Areas::FindBiggestArea	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2cecaf0	c6::map::Areas::Clear	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2ced6d0	c6::map::Area::Area	tests/GameCore/Map/Instance.cpp area_copies	implemented	Copies the live count tables into independent storage. Terrain definitions and geometry remain shared.
+0x2cee7a0	c6::map::LandmassBuilder::LandmassBuilder	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2cee7b0	c6::map::LandmassBuilder::Initialize	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2cee7c0	c6::map::LandmassBuilder::Recalculate	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2cee820	c6::map::LandmassBuilder::Calculate	tests/GameCore/Map/Instance.cpp fill	implemented	Reuses the area pathfinder. Requires initialized plot views.
+0x2cee9b0	c6::map::LandmassBuilder::LandmassValid	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2ceea20	c6::map::LandmassBuilder::JoinLandmass	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2ceea90	c6::map::AreaBuilder::GetPathfinder	tests/GameCore/Map/Instance.cpp fill	implemented	-
+0x2ceeb90	c6::map::Landmasses::Landmasses	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2ceebd0	c6::map::Landmasses::GetCountOfSize	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Copies each occupied entry in slot order before the inclusive signed comparison and optional water exclusion.
+0x2ceecb0	c6::map::Landmasses::GetSizeNthSmallest	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Signed descending predicate at 0x2cef3e0. Positive one-based ranks. Simulator returns -1 for nonpositive ranks where XP2 would index out of bounds.
+0x2ceee10	c6::map::Landmasses::Get(Id id) const	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2ceee20	c6::map::Landmasses::Get(Id id)	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2ceee30	c6::map::Landmasses::Add	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2ceee60	c6::map::Landmasses::Remove	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2ceee70	c6::map::Landmasses::First(int*, bool) const	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Requires writable cursor. XP2 scans through the high slot (initially zero), including removed entries.
+0x2ceee90	c6::map::Landmasses::First(int*, bool)	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Requires writable cursor. XP2 scans through the high slot (initially zero), including removed entries.
+0x2ceeeb0	c6::map::Landmasses::Next(int*, bool) const	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Advances past each probed slot. Direct slot lookup ignores generation bits only for Get, never for the cursor.
+0x2ceeed0	c6::map::Landmasses::Next(int*, bool)	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Advances past each probed slot. Direct slot lookup ignores generation bits only for Get, never for the cursor.
+0x2ceeef0	c6::map::Landmasses::Clear	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2cefaa0	c6::map::Landmass::Landmass(const Landmass&)	tests/GameCore/Map/Instance.cpp landmasses	implemented	DWARF size 28. Copies both scalars, water flag and both plot coordinates. Used by GetCountOfSize.
+0x2cefcd0	c6::map::Landmass::SetID	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2d011d0	c6::map::Area::Reset	tests/GameCore/Map/Instance.cpp records	implemented	Requires the live area container and resolved definition counts.
+0x2d01350	c6::map::Area::Area	tests/GameCore/Map/Instance.cpp area_copies	implemented	Empty containers and default boundaries. Simulator initializes remaining scalars before Initialize.
+0x2d01470	c6::map::Area::Initialize	tests/GameCore/Map/Instance.cpp records	implemented	Area key assigned by the pool indexes the shared count tables.
+0x2d01490	c6::map::Area::Uninitialize	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d014a0	c6::map::Area::GetTotalResources	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d014f0	c6::map::Area::ChangePlotCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01500	c6::map::Area::ChangeCoastalPlotCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01510	c6::map::Area::ChangeCoastalHillMountainCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01520	c6::map::Area::ChangeRiverEdgeCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01530	c6::map::Area::SetMountains	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01540	c6::map::Area::SetCanyons	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01550	c6::map::Area::ChangeResourceCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01590	c6::map::Area::GetTotalImprovements	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d015e0	c6::map::Area::ChangeNaturalWonderCount	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d015f0	c6::map::Area::SetBoundaries	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01600	c6::map::Area::GetTopAndBottomLatitudes	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d016f0	c6::map::Area::GetAreaMaxLatitude	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d01710	c6::map::Area::GetAreaMinLatitude	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d02680	c6::map::Landmass::Landmass	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2d026c0	c6::map::Landmass::~Landmass	tests/GameCore/Map/Instance.cpp landmasses	implemented	Native return only. Default destruction on removal and after each by-value iteration.
+0x2d026d0	c6::map::Landmass::Initialize	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2d026f0	c6::map::Landmass::ChangePlotCount	tests/GameCore/Map/Instance.cpp landmasses	implemented	The native unused lake query has no modeled side effect.
+0x2d02770	c6::map::Landmass::ChangeCentroid	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2d027a0	c6::map::Landmass::IsWater	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2d064d0	c6::map::Areas::GetAreas	tests/GameCore/Map/Instance.cpp records	implemented	-
+0x2d072d0	c6::Map::GetGridDimensions	tests/GameCore/Map/IInstance.cpp edges	implemented	-
+0x2d13520	c6::map::Landmasses::GetLandmasses	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
+0x2d19d20	c6::map::Landmass::GetCentroid	tests/GameCore/Map/Instance.cpp landmasses	implemented	-

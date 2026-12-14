@@ -1,35 +1,35 @@
 rva	implementation	test	status	limits
-0x2970890	c6::random_events::Manager::PopulateClimateEvents	tests/c6/random_events/random_events.cpp weights	implemented	Initialized definitions and site histories.
-0x29709d0	c6::random_events::Manager::GetScaledWeightForMap	tests/c6/random_events/random_events.cpp weights	implemented	Supplied standard map area.
-0x2a0e190	c6::random_events::Manager::CompilePossibleEvents	tests/c6/random_events/random_events.cpp compilation, boundaries, sea_level	implemented	Requires the live Fallout manager; candidate population uses the implemented reactor query.
-0x2a0fa00	c6::random_events::Manager::ApplyEvent	tests/c6/random_events/random_events.cpp application, sea_level, flooding, eruptions	implemented	Type resolution supplied. Bound disaster manager or external damage handler; weather and reactor managers.
-0x2a11fe0	c6::random_events::Manager::GetFrequency	tests/c6/random_events/random_events.cpp eligibility	implemented	Resolved setting joins and optional type lookup.
-0x2a12090	c6::random_events::Manager::IsEventAllowed	tests/c6/random_events/random_events.cpp eligibility	implemented	Supplied local player, allowance and multiplayer flag.
-0x2a12120	c6::random_events::Manager::GetCurrentTurnEventAtPlot	tests/c6/random_events/random_events.cpp application	implemented	-
-0x2a121a0	c6::random_events::Manager::GetEventsForTurn	tests/c6/random_events/random_events.cpp application	implemented	-
-0x2a12240	c6::random_events::Manager::GetCurrentTurnEvent	tests/c6/random_events/random_events.cpp application	implemented	-
-0x2a122f0	c6::random_events::Manager::GetCurrentAffectedCities	tests/c6/random_events/random_events.cpp affected_cities, tests/c6/terrain/terrain.cpp eruption_cities	implemented	Supply current turn and live plot, storm, river and volcano bindings.
-0x2a135e0	c6::climate::StormModel::GetFirstActiveStorm	tests/c6/random_events/random_events.cpp affected_cities	implemented	Bound weather state.
-0x2a13600	c6::climate::StormModel::GetStormPlots(id)	tests/c6/random_events/random_events.cpp affected_cities	implemented	Bound weather state and map.
-0x2a13640	c6::map_turn::RiverManager::GetRiverInstanceForFloodplain	tests/c6/random_events/random_events.cpp affected_cities	implemented	Ordered river list.
-0x2a13760	c6::random_events::HistoricalEvent::HistoricalEvent	tests/c6/random_events/random_events.cpp application	implemented	-
-0x2dd36f0	c6::random_events::Manager::AddPlotYield	tests/c6/random_events/random_events.cpp fertility	implemented	Initialized yield indices. Visibility and reporting supplied.
-0x2dd4990	c6::random_events::Manager::PopulateVolcanoEvents	tests/c6/random_events/random_events.cpp weights	implemented	Initialized definitions and site histories.
-0x2dd4bd0	c6::random_events::Manager::TriggerVolcanoEvent	tests/c6/random_events/random_events.cpp eruptions	implemented	Name and notification subscribers supplied.
-0x2dd4d20	c6::random_events::Manager::EruptVolcano	tests/c6/random_events/random_events.cpp eruptions	implemented	Supplied resolved feature rules, player damage and reporting.
-0x2dd5260	c6::random_events::Manager::SpreadVolcanoYields	tests/c6/random_events/random_events.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
-0x2dd5ce0	c6::random_events::Manager::RemoveBonusResource	tests/c6/random_events/random_events.cpp eruptions	implemented	Shared yield plot resource write and optional subscriber. Other resource builder effects external.
-0x2dd6ea0	c6::random_events::Manager::PopulatePossibleEventsNaturalWonders	tests/c6/random_events/random_events.cpp weights	implemented	Initialized definitions and site histories.
-0x2dd70a0	c6::random_events::Manager::TriggerNaturalWonderEvent	tests/c6/random_events/random_events.cpp eruptions, tests/c6/plot_yield/plot_views.cpp wonder_notifications	implemented	Supply name and notification subscribers. Individual notifications use the alive major roster and visibility.
-0x2dd71a0	c6::random_events::Manager::EruptVolcanoNaturalWonders	tests/c6/random_events/random_events.cpp eruptions	implemented	Supplied resolved feature rules, player damage and reporting.
-0x2dd7620	c6::random_events::Manager::SpreadNaturalWondersYields	tests/c6/random_events/random_events.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
-0x2dd78e0	c6::random_events::Manager::SendNaturalWonderNotification	tests/c6/plot_yield/plot_views.cpp wonder_notifications	implemented	Live major roster and visibility. Notification subscriber supplies presentation. Logging excluded.
-0x2de7c60	c6::random_events::Manager::PopulateRiverEvents	tests/c6/random_events/random_events.cpp weights	implemented	Initialized definitions and site histories.
-0x2de7e60	c6::random_events::Manager::TriggerRiverEvent	tests/c6/random_events/random_events.cpp flooding	implemented	River name from live model or supplied callback. Notification and prevention signal supplied.
-0x2de8010	c6::random_events::Manager::FloodRiver	tests/c6/random_events/random_events.cpp flooding	implemented	Live prevention or supplied owner when the corresponding definition list is empty. Bound damage and reporting.
-0x2de8410	c6::random_events::Manager::SpreadRiverYields	tests/c6/random_events/random_events.cpp fertility	implemented	Resolved feature and yield joins.
-0x29a91c0	c6::random_events::Manager::PopulatePossibleNuclearAccidents	tests/c6/random_events/random_events.cpp accidents	implemented	Resolved settings, building definitions and owning city lookup
-0x29a9690	c6::random_events::Manager::TriggerNuclearAccident	tests/c6/random_events/random_events.cpp accidents, tests/c6/turn.cpp test_reactor_timing	implemented	Live building flag or caller-supplied pillage. City lookup, individual damage, reports and notification recipients supplied
-0x29aa690	c6::random_events::Manager::RollAccidentDamage	tests/c6/random_events/random_events.cpp accidents	implemented	Gameplay RNG and live map passability, damage callee supplied
-0x2a14060	c6::random_events::HistoricalEvent::HistoricalEvent	tests/c6/random_events/random_events.cpp application	implemented	Copy of modeled fields including the name and spread flag.
-0x2a143a0	c6::random_events::HistoricalEvent::HistoricalEvent	tests/c6/random_events/random_events.cpp application	implemented	Move of the name and copy of scalar fields. Moved-from string state is unspecified.
+0x2970890	c6::random_events::Manager::PopulateClimateEvents	tests/GameCore/Game/RandomEvents.cpp weights	implemented	Initialized definitions and site histories.
+0x29709d0	c6::random_events::Manager::GetScaledWeightForMap	tests/GameCore/Game/RandomEvents.cpp weights	implemented	Supplied standard map area.
+0x2a0e190	c6::random_events::Manager::CompilePossibleEvents	tests/GameCore/Game/RandomEvents.cpp compilation, boundaries, sea_level	implemented	Requires the live Fallout manager; candidate population uses the implemented reactor query.
+0x2a0fa00	c6::random_events::Manager::ApplyEvent	tests/GameCore/Game/RandomEvents.cpp application, sea_level, flooding, eruptions	implemented	Type resolution supplied. Bound disaster manager or external damage handler; weather and reactor managers.
+0x2a11fe0	c6::random_events::Manager::GetFrequency	tests/GameCore/Game/RandomEvents.cpp eligibility	implemented	Resolved setting joins and optional type lookup.
+0x2a12090	c6::random_events::Manager::IsEventAllowed	tests/GameCore/Game/RandomEvents.cpp eligibility	implemented	Supplied local player, allowance and multiplayer flag.
+0x2a12120	c6::random_events::Manager::GetCurrentTurnEventAtPlot	tests/GameCore/Game/RandomEvents.cpp application	implemented	-
+0x2a121a0	c6::random_events::Manager::GetEventsForTurn	tests/GameCore/Game/RandomEvents.cpp application	implemented	-
+0x2a12240	c6::random_events::Manager::GetCurrentTurnEvent	tests/GameCore/Game/RandomEvents.cpp application	implemented	-
+0x2a122f0	c6::random_events::Manager::GetCurrentAffectedCities	tests/GameCore/Game/RandomEvents.cpp affected_cities, tests/GameCore/Map/Terrain/Builder.cpp eruption_cities	implemented	Supply current turn and live plot, storm, river and volcano bindings.
+0x2a135e0	c6::climate::StormModel::GetFirstActiveStorm	tests/GameCore/Game/RandomEvents.cpp affected_cities	implemented	Bound weather state.
+0x2a13600	c6::climate::StormModel::GetStormPlots(id)	tests/GameCore/Game/RandomEvents.cpp affected_cities	implemented	Bound weather state and map.
+0x2a13640	c6::map_turn::RiverManager::GetRiverInstanceForFloodplain	tests/GameCore/Game/RandomEvents.cpp affected_cities	implemented	Ordered river list.
+0x2a13760	c6::random_events::HistoricalEvent::HistoricalEvent	tests/GameCore/Game/RandomEvents.cpp application	implemented	-
+0x2dd36f0	c6::random_events::Manager::AddPlotYield	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Initialized yield indices. Visibility and reporting supplied.
+0x2dd4990	c6::random_events::Manager::PopulateVolcanoEvents	tests/GameCore/Game/RandomEvents.cpp weights	implemented	Initialized definitions and site histories.
+0x2dd4bd0	c6::random_events::Manager::TriggerVolcanoEvent	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Name and notification subscribers supplied.
+0x2dd4d20	c6::random_events::Manager::EruptVolcano	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Supplied resolved feature rules, player damage and reporting.
+0x2dd5260	c6::random_events::Manager::SpreadVolcanoYields	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
+0x2dd5ce0	c6::random_events::Manager::RemoveBonusResource	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Shared yield plot resource write and optional subscriber. Other resource builder effects external.
+0x2dd6ea0	c6::random_events::Manager::PopulatePossibleEventsNaturalWonders	tests/GameCore/Game/RandomEvents.cpp weights	implemented	Initialized definitions and site histories.
+0x2dd70a0	c6::random_events::Manager::TriggerNaturalWonderEvent	tests/GameCore/Game/RandomEvents.cpp eruptions, tests/GameCore/Map/Plot/Instance.cpp wonder_notifications	implemented	Supply name and notification subscribers. Individual notifications use the alive major roster and visibility.
+0x2dd71a0	c6::random_events::Manager::EruptVolcanoNaturalWonders	tests/GameCore/Game/RandomEvents.cpp eruptions	implemented	Supplied resolved feature rules, player damage and reporting.
+0x2dd7620	c6::random_events::Manager::SpreadNaturalWondersYields	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Resolved joins and feature write. Other terrain builder effects external.
+0x2dd78e0	c6::random_events::Manager::SendNaturalWonderNotification	tests/GameCore/Map/Plot/Instance.cpp wonder_notifications	implemented	Live major roster and visibility. Notification subscriber supplies presentation. Logging excluded.
+0x2de7c60	c6::random_events::Manager::PopulateRiverEvents	tests/GameCore/Game/RandomEvents.cpp weights	implemented	Initialized definitions and site histories.
+0x2de7e60	c6::random_events::Manager::TriggerRiverEvent	tests/GameCore/Game/RandomEvents.cpp flooding	implemented	River name from live model or supplied callback. Notification and prevention signal supplied.
+0x2de8010	c6::random_events::Manager::FloodRiver	tests/GameCore/Game/RandomEvents.cpp flooding	implemented	Live prevention or supplied owner when the corresponding definition list is empty. Bound damage and reporting.
+0x2de8410	c6::random_events::Manager::SpreadRiverYields	tests/GameCore/Game/RandomEvents.cpp fertility	implemented	Resolved feature and yield joins.
+0x29a91c0	c6::random_events::Manager::PopulatePossibleNuclearAccidents	tests/GameCore/Game/RandomEvents.cpp accidents	implemented	Resolved settings, building definitions and owning city lookup
+0x29a9690	c6::random_events::Manager::TriggerNuclearAccident	tests/GameCore/Game/RandomEvents.cpp accidents, tests/GameCore/Player/Processor.cpp test_reactor_timing	implemented	Live building flag or caller-supplied pillage. City lookup, individual damage, reports and notification recipients supplied
+0x29aa690	c6::random_events::Manager::RollAccidentDamage	tests/GameCore/Game/RandomEvents.cpp accidents	implemented	Gameplay RNG and live map passability, damage callee supplied
+0x2a14060	c6::random_events::HistoricalEvent::HistoricalEvent	tests/GameCore/Game/RandomEvents.cpp application	implemented	Copy of modeled fields including the name and spread flag.
+0x2a143a0	c6::random_events::HistoricalEvent::HistoricalEvent	tests/GameCore/Game/RandomEvents.cpp application	implemented	Move of the name and copy of scalar fields. Moved-from string state is unspecified.

@@ -1,87 +1,87 @@
 rva	implementation	test	status	limits
-0x2128200	GameCore::AI::SettleScoreInformation::SettleScoreInformation	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x21282c0	GameCore::AI::SettleScoreInformation::~SettleScoreInformation	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2132510	GameCore::AI::SettleScoreInformation::SettleScoreInformation	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2132610	GameCore::AI::SettleScoreInformation::SettleScoreInformation	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706050	GameCore::Cache::AI::Diplomatic::Diplomatic	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27060b0	GameCore::Cache::AI::Diplomatic::Uninitialize	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27061b0	GameCore::Cache::AI::Diplomatic::Update	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27061d0	GameCore::Cache::AI::Diplomatic::GetDiplomaticStateIndex	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27061f0	GameCore::Cache::AI::Diplomatic::GetDiplomaticScore	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x2706280	GameCore::Cache::AI::Diplomatic::GetThreatFrom	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27062a0	GameCore::Cache::AI::Diplomatic::GetTrustFrom	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x2706410	GameCore::Cache::AI::GrandStrategic::GrandStrategic	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706420	GameCore::Cache::AI::GrandStrategic::~GrandStrategic	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706520	GameCore::Cache::AI::GrandStrategic::Uninitialize	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x27065f0	GameCore::Cache::AI::GrandStrategic::Update	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706600	GameCore::Cache::AI::GrandStrategic::Update	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706610	GameCore::Cache::AI::GrandStrategic::Values::Values	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706620	GameCore::Cache::AI::GrandStrategic::Values::~Values	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706630	GameCore::Cache::AI::GrandStrategic::Values::operator=	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706640	GameCore::AiGrandStrategic::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706750	GameCore::AiGrandStrategic::Reflection::Variants1::~Variants1	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2706790	GameCore::AiGrandStrategic::Reflection::Variants1::operator=	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2707460	GameCore::Cache::AiGrandStrategic::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x2707e20	GameCore::Cache::AiGrandStrategic::EventStream::Entry::~Entry	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x276cc60	GameCore::Cache::Governor::Instance::Instance	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x276d020	GameCore::Governor::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x276d060	GameCore::Governor::Reflection::Variants1::~Variants1	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x276eed0	GameCore::Cache::AI::GrandStrategic::GetRecommendedSettlingScores	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x276eee0	GameCore::Cache::AI::GrandStrategic::GetRecommendedSettlingSpots	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x276ef20	GameCore::Cache::AI::GrandStrategic::GetRecommendedCivicScores	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x276ef30	GameCore::Cache::AI::GrandStrategic::GetRecommendedCivics	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x276ef40	GameCore::Cache::AI::GrandStrategic::GetRecommendedTechScores	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x276ef50	GameCore::Cache::AI::GrandStrategic::GetRecommendedTechs	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x27974f0	GameCore::Cache::Governor::Instance::GetID	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x2797550	GameCore::Cache::Governor::Instance::GetOwner	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27975b0	GameCore::Cache::Governor::Instance::GetName	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x2797610	GameCore::Cache::Governor::Instance::GetType	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x2797630	GameCore::Cache::Governor::Instance::GetTurnsOnSite	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x2797640	GameCore::Cache::Governor::Instance::GetIdentityPressure	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27976a0	GameCore::Cache::Governor::Instance::IsEstablished	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27976b0	GameCore::Cache::Governor::Instance::IsGovernCityState	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27976c0	GameCore::Cache::Governor::Instance::GetTurnsToEstablish	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27976d0	GameCore::Cache::Governor::Instance::GetNeutralizedTurns	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27c7720	GameCore::Cache::AI::GrandStrategic::Values::Values	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x27c7780	GameCore::AiGrandStrategic::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x27c81d0	GameCore::Cache::AI::GrandStrategic::Values::Values	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x27c8240	GameCore::AiGrandStrategic::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
-0x27cde40	GameCore::Cache::Player::Diplomacy::Diplomacy	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cde50	GameCore::Cache::Player::Diplomacy::~Diplomacy	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cdee0	GameCore::Cache::Player::Diplomacy::Uninitialize	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27ce620	GameCore::Cache::Player::Diplomacy::Update	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cef30	GameCore::Cache::Player::Diplomacy::GetSpyCapacity	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cf120	GameCore::PlayerDiplomacy::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cf130	GameCore::PlayerDiplomacy::Reflection::Variants1::~Variants1	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cf150	GameCore::PlayerDiplomacy::Reflection::Variants1::operator=	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cfb90	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27cfc10	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::~Entry	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27d0130	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27d0180	GameCore::PlayerDiplomacy::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27d0800	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27d0850	GameCore::PlayerDiplomacy::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
-0x27d7800	GameCore::Cache::Player::Governors::Governors	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d7810	GameCore::Cache::Player::Governors::~Governors	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d7850	GameCore::Cache::Player::Governors::Uninitialize	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d79b0	GameCore::Cache::Player::Governors::Update	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d7e80	GameCore::Cache::Player::Governors::GetGovernorList	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8010	GameCore::Cache::Player::Governors::Values::Values	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8020	GameCore::Cache::Player::Governors::Values::~Values	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8050	GameCore::Cache::Player::Governors::Values::operator=	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d80b0	GameCore::Cache::Governor::Instance::~Instance	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8110	GameCore::Cache::Governor::Instance::GetAssignedCityID	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d84e0	GameCore::Cache::Governor::Instance::operator=	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8520	GameCore::Governor::Reflection::Variants1::operator=	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8660	GameCore::Cache::Governor::Instance::Instance	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d86d0	GameCore::Governor::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8850	GameCore::Cache::Governor::Instance::Instance	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8940	GameCore::Governor::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8a00	GameCore::Cache::Governor::Instance::operator=	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d8a40	GameCore::Governor::Reflection::Variants1::operator=	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d93f0	GameCore::Cache::PlayerGovernors::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d9470	GameCore::Cache::PlayerGovernors::EventStream::Entry::~Entry	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d9980	GameCore::Cache::PlayerGovernors::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27d99a0	GameCore::Cache::Player::Governors::Values::Values	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27da210	GameCore::Cache::PlayerGovernors::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x27da230	GameCore::Cache::Player::Governors::Values::Values	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
-0x2813050	GameCore::Cache::Governor::Instance::CanAssignToMajorCiv	tests/GameCore/Cache/snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x2128200	GameCore::AI::SettleScoreInformation::SettleScoreInformation	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x21282c0	GameCore::AI::SettleScoreInformation::~SettleScoreInformation	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2132510	GameCore::AI::SettleScoreInformation::SettleScoreInformation	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2132610	GameCore::AI::SettleScoreInformation::SettleScoreInformation	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706050	GameCore::Cache::AI::Diplomatic::Diplomatic	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27060b0	GameCore::Cache::AI::Diplomatic::Uninitialize	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27061b0	GameCore::Cache::AI::Diplomatic::Update	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27061d0	GameCore::Cache::AI::Diplomatic::GetDiplomaticStateIndex	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27061f0	GameCore::Cache::AI::Diplomatic::GetDiplomaticScore	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x2706280	GameCore::Cache::AI::Diplomatic::GetThreatFrom	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27062a0	GameCore::Cache::AI::Diplomatic::GetTrustFrom	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x2706410	GameCore::Cache::AI::GrandStrategic::GrandStrategic	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706420	GameCore::Cache::AI::GrandStrategic::~GrandStrategic	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706520	GameCore::Cache::AI::GrandStrategic::Uninitialize	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x27065f0	GameCore::Cache::AI::GrandStrategic::Update	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706600	GameCore::Cache::AI::GrandStrategic::Update	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706610	GameCore::Cache::AI::GrandStrategic::Values::Values	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706620	GameCore::Cache::AI::GrandStrategic::Values::~Values	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706630	GameCore::Cache::AI::GrandStrategic::Values::operator=	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706640	GameCore::AiGrandStrategic::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706750	GameCore::AiGrandStrategic::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2706790	GameCore::AiGrandStrategic::Reflection::Variants1::operator=	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2707460	GameCore::Cache::AiGrandStrategic::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x2707e20	GameCore::Cache::AiGrandStrategic::EventStream::Entry::~Entry	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x276cc60	GameCore::Cache::Governor::Instance::Instance	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x276d020	GameCore::Governor::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x276d060	GameCore::Governor::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x276eed0	GameCore::Cache::AI::GrandStrategic::GetRecommendedSettlingScores	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x276eee0	GameCore::Cache::AI::GrandStrategic::GetRecommendedSettlingSpots	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x276ef20	GameCore::Cache::AI::GrandStrategic::GetRecommendedCivicScores	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x276ef30	GameCore::Cache::AI::GrandStrategic::GetRecommendedCivics	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x276ef40	GameCore::Cache::AI::GrandStrategic::GetRecommendedTechScores	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x276ef50	GameCore::Cache::AI::GrandStrategic::GetRecommendedTechs	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x27974f0	GameCore::Cache::Governor::Instance::GetID	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x2797550	GameCore::Cache::Governor::Instance::GetOwner	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27975b0	GameCore::Cache::Governor::Instance::GetName	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x2797610	GameCore::Cache::Governor::Instance::GetType	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x2797630	GameCore::Cache::Governor::Instance::GetTurnsOnSite	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x2797640	GameCore::Cache::Governor::Instance::GetIdentityPressure	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27976a0	GameCore::Cache::Governor::Instance::IsEstablished	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27976b0	GameCore::Cache::Governor::Instance::IsGovernCityState	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27976c0	GameCore::Cache::Governor::Instance::GetTurnsToEstablish	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27976d0	GameCore::Cache::Governor::Instance::GetNeutralizedTurns	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27c7720	GameCore::Cache::AI::GrandStrategic::Values::Values	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x27c7780	GameCore::AiGrandStrategic::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x27c81d0	GameCore::Cache::AI::GrandStrategic::Values::Values	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x27c8240	GameCore::AiGrandStrategic::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp strategy	implemented	Owned host arrays and strings. No recommendation generation.
+0x27cde40	GameCore::Cache::Player::Diplomacy::Diplomacy	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cde50	GameCore::Cache::Player::Diplomacy::~Diplomacy	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cdee0	GameCore::Cache::Player::Diplomacy::Uninitialize	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27ce620	GameCore::Cache::Player::Diplomacy::Update	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cef30	GameCore::Cache::Player::Diplomacy::GetSpyCapacity	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cf120	GameCore::PlayerDiplomacy::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cf130	GameCore::PlayerDiplomacy::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cf150	GameCore::PlayerDiplomacy::Reflection::Variants1::operator=	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cfb90	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27cfc10	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::~Entry	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27d0130	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27d0180	GameCore::PlayerDiplomacy::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27d0800	GameCore::Cache::PlayerDiplomacy::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27d0850	GameCore::PlayerDiplomacy::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp diplomacy	implemented	64-player snapshot. Host strings. No live diplomacy fill.
+0x27d7800	GameCore::Cache::Player::Governors::Governors	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d7810	GameCore::Cache::Player::Governors::~Governors	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d7850	GameCore::Cache::Player::Governors::Uninitialize	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d79b0	GameCore::Cache::Player::Governors::Update	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d7e80	GameCore::Cache::Player::Governors::GetGovernorList	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8010	GameCore::Cache::Player::Governors::Values::Values	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8020	GameCore::Cache::Player::Governors::Values::~Values	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8050	GameCore::Cache::Player::Governors::Values::operator=	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d80b0	GameCore::Cache::Governor::Instance::~Instance	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8110	GameCore::Cache::Governor::Instance::GetAssignedCityID	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d84e0	GameCore::Cache::Governor::Instance::operator=	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8520	GameCore::Governor::Reflection::Variants1::operator=	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8660	GameCore::Cache::Governor::Instance::Instance	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d86d0	GameCore::Governor::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8850	GameCore::Cache::Governor::Instance::Instance	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8940	GameCore::Governor::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8a00	GameCore::Cache::Governor::Instance::operator=	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d8a40	GameCore::Governor::Reflection::Variants1::operator=	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d93f0	GameCore::Cache::PlayerGovernors::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d9470	GameCore::Cache::PlayerGovernors::EventStream::Entry::~Entry	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d9980	GameCore::Cache::PlayerGovernors::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27d99a0	GameCore::Cache::Player::Governors::Values::Values	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27da210	GameCore::Cache::PlayerGovernors::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x27da230	GameCore::Cache::Player::Governors::Values::Values	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.
+0x2813050	GameCore::Cache::Governor::Instance::CanAssignToMajorCiv	tests/GameCore/Cache/Snapshots.cpp governors	implemented	Host strings and promotion storage. No live governor fill.

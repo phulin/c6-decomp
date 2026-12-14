@@ -1,7 +1,7 @@
 # Movement, vision and adjacent yield effects
 
 The [function records](functions/movement_effects.tsv) link Linux XP2 addresses to
-[direct C++ tests](../tests/c6/movement/movement_effects.cpp). Evidence comes from the local
+[direct C++ tests](../tests/GameEffects/Effects/Movement.cpp). Evidence comes from the local
 c6-re notes `linux-unit-movement-state.md`, `linux-movement-world-review.md` and
 `linux-movement-cost.md`, followed by static inspection of the pinned XP2 module
 and its relocations. The tests use synthetic maps and rosters. These effects

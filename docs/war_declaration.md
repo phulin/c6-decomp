@@ -120,7 +120,7 @@ statement mappings, variants and calls omitted by the partial decompilation.
 Defaults for durations and city range come from the Base and Expansion2
 global parameters.
 
-`tests/c6/diplomacy/war_declaration.cpp` checks the scalar outcome in both
+`tests/GameCore/Diplomacy/Statement/DeclareWar.cpp` checks the scalar outcome in both
 `c6-re/artifacts/linux-small-declare-war/native-small-declare-war-1/action`
 and `native-small-declare-war-cities-1/action`. After contact on turn 1,
 player 0 can declare surprise war on 1, both directions report war, and
@@ -131,7 +131,7 @@ and the unchanged gameplay RNG fields with synthetic inputs. It does not
 replay the saved game, compare other subscriber state or run the engine.
 The remaining tests are synthetic. `PeaceFactories`, `PeaceVariants` and
 `PeaceResponses` check the pinned XP2 instructions and virtual dispatch.
-`TestQueuedPeace` in `tests/c6/diplomacy/messages.cpp` injects the remote
+`TestQueuedPeace` in `tests/GameCore/Diplomacy/Statement/Instance.cpp` injects the remote
 human's messages and delivers the local reply, action and close through
 the queue. It checks acceptance on the minimum turn and one turn early,
 both negative replies, history, bilateral weariness and the war stamp.

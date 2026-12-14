@@ -1,6 +1,6 @@
 # Definition-indexed arrays and versioned reads
 
-The four shared definitions in [array.hpp](../../../../include/Serialization/array.hpp)
+The four shared definitions in [Array.hpp](../../../../include/Serialization/Array.hpp)
 cover 173 previously unmapped symbols. The other 37 hash-array instances have
 separately tagged implementations, marked with a dash in the address table.
 These include indexed yield lists, resource counts and turn segment flags.

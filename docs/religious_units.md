@@ -95,7 +95,7 @@ consumer discards its report.
 
 ## Verification limits
 
-The [tests](../tests/c6/religious_units/religious_units.cpp) exercise both handlers directly and
+The [tests](../tests/GameCore/Unit/Religion.cpp) exercise both handlers directly and
 through registered orders, check event order and verify unchanged gameplay
 and map random streams. The two-spread case uses a foreign population-three
 city at 67 percent speed. It awards nine faith and six gold once, restores

@@ -1,92 +1,92 @@
 rva	implementation	test	status	limits
-0x2706370	c6::CachedTurn::WasEverAlive	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x27063a0	c6::CachedTurn::GetID	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x2708810	GameCore::Cache::AI::InfluenceMap::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
-0x27796d0	c6::CachedTurn::IsAlive	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x278a400	c6::CachedTurn::IsMajor	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x278a410	c6::CachedTurn::IsHuman	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279b5a0	c6::CachedTurn::GetTeam	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279b930	c6::CachedTurn::GetComponentID	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279b950	c6::CachedTurn::GetScore	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279b960	c6::CachedTurn::GetEra	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279b970	c6::CachedTurn::IsMinor	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279b980	c6::CachedTurn::IsAI	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279e580	c6::CachedTurn::GetAgendas	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x279e630	c6::CachedTurn::GetProperties	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x27a8b40	GameCore::Cache::Player::Techs::HasTech	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Unsigned bounds check. Missing entries return false.
-0x27a8be0	GameCore::Cache::Player::Techs::GetScienceYield	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Cached GameAttribute value.
-0x27a8e50	GameCore::Cache::Player::Techs::GetResearchProgress	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Q8 negative one for missing progress.
-0x27a8ea0	GameCore::Cache::Player::Techs::HasBoostBeenTriggered	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Unsigned bounds check. Missing entries return false.
-0x27a8ee0	GameCore::Cache::Player::Techs::CanTriggerBoost	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Native guard uses triggered length. Parallel boost arrays required.
-0x27a8f20	GameCore::Cache::Player::Techs::IsTechRevealed	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Unsigned bounds check. Missing entries return false.
-0x27d2e40	GameCore::Cache::Player::EventStream::PlayerEntry::PlayerEntry	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27d2ef0	GameCore::Cache::Player::EventStream::PlayerEntry::~PlayerEntry	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27d3610	GameCore::Player::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27d3650	GameCore::Player::Reflection::Variants1::~Variants1	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27d3c30	GameCore::Cache::Player::EventStream::PlayerEntry::PlayerEntry	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27d3c80	GameCore::Player::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27d4770	GameCore::Cache::Player::EventStream::PlayerEntry::PlayerEntry	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27d47c0	GameCore::Player::Reflection::Variants1::Variants1	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27dca10	GameCore::Cache::Player::Improvements::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
-0x27de630	GameCore::Cache::Player::Influence::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
-0x27e2060	GameCore::Cache::Player::InstanceValues::InstanceValues	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27e2300	c6::CachedTurn::CachedTurn	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host new. Only native initial fields are defined before fill or update.
-0x27e23f0	c6::CachedTurn::~CachedTurn	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Delete child storage before properties and variants. No implicit Uninitialize.
-0x27e28d0	c6::CachedTurn::EditCities	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e28e0	c6::CachedTurn::EditDistricts	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e28f0	c6::CachedTurn::EditUnits	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2900	c6::CachedTurn::EditTechs	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2910	c6::CachedTurn::EditCulture	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2920	c6::CachedTurn::EditDiplomacy	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2930	c6::CachedTurn::EditDiplomaticAI	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2940	c6::CachedTurn::EditGrandStrategicAI	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2950	c6::CachedTurn::EditReligion	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2960	c6::CachedTurn::EditResources	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2970	c6::CachedTurn::EditTrade	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2980	c6::CachedTurn::EditTreasury	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2990	c6::CachedTurn::EditWMDs	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e29a0	c6::CachedTurn::EditImprovements	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e29b0	c6::CachedTurn::EditStats	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e29c0	c6::CachedTurn::EditGreatPeoplePoints	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e29d0	c6::CachedTurn::EditInfluence	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e29e0	c6::CachedTurn::EditInfluenceMap	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e29f0	c6::CachedTurn::EditGovernors	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e2a00	c6::CachedTurn::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Clears children in native call order. Parent state and allocation survive.
-0x27e2b40	c6::CachedTurn::IsInitialized	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x27e2f00	c6::CachedTurn::Update	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Event overload. Civ6 0x39612d0 null filter and replace mode on host typed properties. No native manager or notifications.
-0x27e32a0	c6::CachedTurn::GetCities	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e32b0	c6::CachedTurn::GetDistricts	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e32c0	c6::CachedTurn::GetTechs	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e32d0	c6::CachedTurn::GetResources	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e32e0	c6::CachedTurn::GetCulture	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e32f0	c6::CachedTurn::GetDiplomacy	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3300	c6::CachedTurn::GetDiplomaticAI	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3310	c6::CachedTurn::GetGrandStrategicAI	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3320	c6::CachedTurn::GetReligion	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3330	c6::CachedTurn::GetTrade	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3340	c6::CachedTurn::GetTreasury	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3350	c6::CachedTurn::GetUnits	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3360	c6::CachedTurn::GetWMDs	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3370	c6::CachedTurn::GetImprovements	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3380	c6::CachedTurn::GetStats	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e3390	c6::CachedTurn::GetGreatPeoplePoints	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e33a0	c6::CachedTurn::GetInfluence	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e33b0	c6::CachedTurn::GetInfluenceMap	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e33c0	c6::CachedTurn::GetGovernors	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
-0x27e33d0	GameCore::Player::Reflection::Constants1::Constants1	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27e33e0	GameCore::Cache::Player::InstanceValues::~InstanceValues	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27e34c0	GameCore::Player::Reflection::Variants1::operator=	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27e7c40	GameCore::Cache::Player::Resources::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Clear all ten allocation and resource vectors.
-0x27ea510	GameCore::Cache::Player::Stats::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
-0x27ec6a0	GameCore::Cache::Player::Techs::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Clear research queue only.
-0x27ec9d0	GameCore::Cache::Player::Techs::Update	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Event overload. Ordered copy of research queue, fields, vectors, yield and turn estimates.
-0x27ecb40	GameCore::Cache::Player::Techs::GetTurnsLeft	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Signed bounds check against cached estimates.
-0x27edcc0	GameCore::Cache::PlayerTechs::EventStream::Entry::Entry	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27ee6a0	GameCore::Cache::PlayerTechs::EventStream::Entry::~Entry	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
-0x27eee50	GameCore::Cache::Player::Trade::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
-0x27f0e00	GameCore::Cache::Player::Treasury::Uninitialize	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
-0x280edf0	c6::CachedTurn::IsFreeCities	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x28134a0	c6::CachedTurn::GetAgendaVisibilities	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x2c8d230	c6::CachedTurn::GetCivilization	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x2c8d240	c6::CachedTurn::IsSimultaneousTurns	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
-0x2c8d250	c6::CachedTurn::NeedsTurnActiveUpdate	tests/GameCore/Cache/snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x2706370	c6::CachedTurn::WasEverAlive	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x27063a0	c6::CachedTurn::GetID	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x2708810	GameCore::Cache::AI::InfluenceMap::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
+0x27796d0	c6::CachedTurn::IsAlive	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x278a400	c6::CachedTurn::IsMajor	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x278a410	c6::CachedTurn::IsHuman	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279b5a0	c6::CachedTurn::GetTeam	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279b930	c6::CachedTurn::GetComponentID	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279b950	c6::CachedTurn::GetScore	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279b960	c6::CachedTurn::GetEra	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279b970	c6::CachedTurn::IsMinor	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279b980	c6::CachedTurn::IsAI	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279e580	c6::CachedTurn::GetAgendas	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x279e630	c6::CachedTurn::GetProperties	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x27a8b40	GameCore::Cache::Player::Techs::HasTech	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Unsigned bounds check. Missing entries return false.
+0x27a8be0	GameCore::Cache::Player::Techs::GetScienceYield	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Cached GameAttribute value.
+0x27a8e50	GameCore::Cache::Player::Techs::GetResearchProgress	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Q8 negative one for missing progress.
+0x27a8ea0	GameCore::Cache::Player::Techs::HasBoostBeenTriggered	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Unsigned bounds check. Missing entries return false.
+0x27a8ee0	GameCore::Cache::Player::Techs::CanTriggerBoost	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Native guard uses triggered length. Parallel boost arrays required.
+0x27a8f20	GameCore::Cache::Player::Techs::IsTechRevealed	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Unsigned bounds check. Missing entries return false.
+0x27d2e40	GameCore::Cache::Player::EventStream::PlayerEntry::PlayerEntry	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27d2ef0	GameCore::Cache::Player::EventStream::PlayerEntry::~PlayerEntry	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27d3610	GameCore::Player::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27d3650	GameCore::Player::Reflection::Variants1::~Variants1	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27d3c30	GameCore::Cache::Player::EventStream::PlayerEntry::PlayerEntry	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27d3c80	GameCore::Player::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27d4770	GameCore::Cache::Player::EventStream::PlayerEntry::PlayerEntry	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27d47c0	GameCore::Player::Reflection::Variants1::Variants1	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27dca10	GameCore::Cache::Player::Improvements::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
+0x27de630	GameCore::Cache::Player::Influence::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
+0x27e2060	GameCore::Cache::Player::InstanceValues::InstanceValues	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27e2300	c6::CachedTurn::CachedTurn	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host new. Only native initial fields are defined before fill or update.
+0x27e23f0	c6::CachedTurn::~CachedTurn	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Delete child storage before properties and variants. No implicit Uninitialize.
+0x27e28d0	c6::CachedTurn::EditCities	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e28e0	c6::CachedTurn::EditDistricts	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e28f0	c6::CachedTurn::EditUnits	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2900	c6::CachedTurn::EditTechs	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2910	c6::CachedTurn::EditCulture	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2920	c6::CachedTurn::EditDiplomacy	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2930	c6::CachedTurn::EditDiplomaticAI	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2940	c6::CachedTurn::EditGrandStrategicAI	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2950	c6::CachedTurn::EditReligion	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2960	c6::CachedTurn::EditResources	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2970	c6::CachedTurn::EditTrade	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2980	c6::CachedTurn::EditTreasury	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2990	c6::CachedTurn::EditWMDs	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e29a0	c6::CachedTurn::EditImprovements	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e29b0	c6::CachedTurn::EditStats	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e29c0	c6::CachedTurn::EditGreatPeoplePoints	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e29d0	c6::CachedTurn::EditInfluence	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e29e0	c6::CachedTurn::EditInfluenceMap	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e29f0	c6::CachedTurn::EditGovernors	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e2a00	c6::CachedTurn::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Clears children in native call order. Parent state and allocation survive.
+0x27e2b40	c6::CachedTurn::IsInitialized	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x27e2f00	c6::CachedTurn::Update	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Event overload. Civ6 0x39612d0 null filter and replace mode on host typed properties. No native manager or notifications.
+0x27e32a0	c6::CachedTurn::GetCities	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e32b0	c6::CachedTurn::GetDistricts	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e32c0	c6::CachedTurn::GetTechs	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e32d0	c6::CachedTurn::GetResources	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e32e0	c6::CachedTurn::GetCulture	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e32f0	c6::CachedTurn::GetDiplomacy	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3300	c6::CachedTurn::GetDiplomaticAI	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3310	c6::CachedTurn::GetGrandStrategicAI	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3320	c6::CachedTurn::GetReligion	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3330	c6::CachedTurn::GetTrade	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3340	c6::CachedTurn::GetTreasury	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3350	c6::CachedTurn::GetUnits	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3360	c6::CachedTurn::GetWMDs	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3370	c6::CachedTurn::GetImprovements	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3380	c6::CachedTurn::GetStats	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e3390	c6::CachedTurn::GetGreatPeoplePoints	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e33a0	c6::CachedTurn::GetInfluence	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e33b0	c6::CachedTurn::GetInfluenceMap	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e33c0	c6::CachedTurn::GetGovernors	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Reference to the owned child. Host offsets differ.
+0x27e33d0	GameCore::Player::Reflection::Constants1::Constants1	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27e33e0	GameCore::Cache::Player::InstanceValues::~InstanceValues	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27e34c0	GameCore::Player::Reflection::Variants1::operator=	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27e7c40	GameCore::Cache::Player::Resources::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Clear all ten allocation and resource vectors.
+0x27ea510	GameCore::Cache::Player::Stats::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
+0x27ec6a0	GameCore::Cache::Player::Techs::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Clear research queue only.
+0x27ec9d0	GameCore::Cache::Player::Techs::Update	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Event overload. Ordered copy of research queue, fields, vectors, yield and turn estimates.
+0x27ecb40	GameCore::Cache::Player::Techs::GetTurnsLeft	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Signed bounds check against cached estimates.
+0x27edcc0	GameCore::Cache::PlayerTechs::EventStream::Entry::Entry	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27ee6a0	GameCore::Cache::PlayerTechs::EventStream::Entry::~Entry	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Host containers. Ordered member lifetime and unwinding. No allocator instrumentation.
+0x27eee50	GameCore::Cache::Player::Trade::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
+0x27f0e00	GameCore::Cache::Player::Treasury::Uninitialize	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Native ret. Leaves snapshot intact.
+0x280edf0	c6::CachedTurn::IsFreeCities	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x28134a0	c6::CachedTurn::GetAgendaVisibilities	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x2c8d230	c6::CachedTurn::GetCivilization	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x2c8d240	c6::CachedTurn::IsSimultaneousTurns	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.
+0x2c8d250	c6::CachedTurn::NeedsTurnActiveUpdate	tests/GameCore/Cache/Snapshots.cpp player_snapshot	implemented	Snapshot fields only. No live player fill.

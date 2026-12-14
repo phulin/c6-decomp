@@ -1,6 +1,6 @@
 # Linux XP2 plot yields
 
-The [plot query records](functions/plot_yield.tsv) and [definition and effect records](functions/plot_definitions.tsv) list the implemented addresses and test limits. The main query, [Rules::GetYield](../src/c6/plot_yield/plot_yield.cpp), reconstructs `0x2bf5ad0` for live and cached plots. The [header](../include/c6/plot_yield/plot_yield.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
+The [plot query records](functions/plot_yield.tsv) and [definition and effect records](functions/plot_definitions.tsv) list the implemented addresses and test limits. The main query, [Rules::GetYield](../src/GameCore/Map/Plot/Yields.cpp), reconstructs `0x2bf5ad0` for live and cached plots. The [header](../include/GameCore/Map/Plot/Yields.hpp) exposes the original yield index and player arguments. Returns are whole signed units except for the explicitly marked Q8 helpers.
 
 ## Callers and inputs
 
@@ -49,4 +49,4 @@ The property path follows `docs/linux-reporting-yield-query-closure.md` and the 
 
 Bind [appeal](appeal.md) for live unowned calculations or supply the unowned callback. The caller supplies initialized feature lists, current effects, resolved floodplain rivers and current drought plot lists. Only the adjacency overload accepts hypothetical district changes. Effect dispatch, visibility updates and climate evolution are separate. The plot path has no random draws. External handlers are responsible for their own state changes.
 
-[Direct C++ tests](../tests/c6/plot_yield/plot_yield.cpp) exercise all recorded entries. `CheckGranary` uses synthetic terrain, worker coordinates and a supplied building completion transition. It reproduces the archived aggregate sequence in `artifacts/linux-granary-growth/native-1/action/granary-turn-*.json` with initial yield 1,024 Q8, food storage 3,839 → 767 → 1,535 Q8, post-growth yield 1,792 Q8 and housing 6 → 8. The test does not establish native tile-level equivalence. No original engine was executed for this batch.
+[Direct C++ tests](../tests/GameCore/Map/Plot/Yields.cpp) exercise all recorded entries. `CheckGranary` uses synthetic terrain, worker coordinates and a supplied building completion transition. It reproduces the archived aggregate sequence in `artifacts/linux-granary-growth/native-1/action/granary-turn-*.json` with initial yield 1,024 Q8, food storage 3,839 → 767 → 1,535 Q8, post-growth yield 1,792 Q8 and housing 6 → 8. The test does not establish native tile-level equivalence. No original engine was executed for this batch.

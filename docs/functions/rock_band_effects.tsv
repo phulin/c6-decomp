@@ -1,43 +1,43 @@
 rva	implementation	test	status	limits
-0x23d4a70	c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp player_sales	implemented	Resolved arguments.
-0x23d4af0	c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp player_sales	implemented	-
-0x23d4b10	c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp player_sales	implemented	-
-0x23d6680	c6::rock_band_effects::AdjustRockBandLevelDistrict::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	Resolved arguments.
-0x23d6740	c6::rock_band_effects::AdjustRockBandLevelDistrict::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d6760	c6::rock_band_effects::AdjustRockBandLevelDistrict::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d67a0	c6::rock_band_effects::AdjustRockBandLevelImprovement::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	Resolved arguments.
-0x23d6860	c6::rock_band_effects::AdjustRockBandLevelImprovement::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d6880	c6::rock_band_effects::AdjustRockBandLevelImprovement::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d68c0	c6::rock_band_effects::AdjustRockBandLevelNationalPark::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	Resolved arguments.
-0x23d6940	c6::rock_band_effects::AdjustRockBandLevelNationalPark::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d6960	c6::rock_band_effects::AdjustRockBandLevelNationalPark::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d69a0	c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	Resolved arguments.
-0x23d6a20	c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d6a40	c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp levels	implemented	-
-0x23d6a80	c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	Resolved arguments.
-0x23d6b00	c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d6b20	c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d6fc0	c6::rock_band_effects::AdjustTourismBombConvertCity::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp conversion	implemented	Resolved arguments.
-0x23d7020	c6::rock_band_effects::AdjustTourismBombConvertCity::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp conversion	implemented	-
-0x23d7050	c6::rock_band_effects::AdjustTourismBombConvertCity::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp conversion	implemented	-
-0x23d70a0	c6::rock_band_effects::AdjustTourismBombDistrict::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	Resolved arguments.
-0x23d7160	c6::rock_band_effects::AdjustTourismBombDistrict::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d7180	c6::rock_band_effects::AdjustTourismBombDistrict::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d71c0	c6::rock_band_effects::AdjustTourismBombNationalPark::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	Resolved arguments.
-0x23d7240	c6::rock_band_effects::AdjustTourismBombNationalPark::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d7260	c6::rock_band_effects::AdjustTourismBombNationalPark::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d72a0	c6::rock_band_effects::AdjustTourismBombNaturalWonder::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	Resolved arguments.
-0x23d7320	c6::rock_band_effects::AdjustTourismBombNaturalWonder::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d7340	c6::rock_band_effects::AdjustTourismBombNaturalWonder::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d7380	c6::rock_band_effects::AdjustTourismBombRange::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	Resolved arguments.
-0x23d7450	c6::rock_band_effects::AdjustTourismBombRange::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	-
-0x23d7490	c6::rock_band_effects::AdjustTourismBombRange::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	-
-0x23d74f0	c6::rock_band_effects::AdjustTourismBombValueImprovement::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	Resolved arguments.
-0x23d75b0	c6::rock_band_effects::AdjustTourismBombValueImprovement::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d75d0	c6::rock_band_effects::AdjustTourismBombValueImprovement::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp venues	implemented	-
-0x23d8680	c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	Resolved arguments.
-0x23d8700	c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	-
-0x23d8720	c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	-
-0x23d89c0	c6::rock_band_effects::AdjustYieldPerTourismBomb::Initialize	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	Resolved arguments.
-0x23d8a80	c6::rock_band_effects::AdjustYieldPerTourismBomb::Apply	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	-
-0x23d8aa0	c6::rock_band_effects::AdjustYieldPerTourismBomb::Remove	tests/c6/rock_band_effects/rock_band_effects.cpp rewards	implemented	-
+0x23d4a70	c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::Initialize	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	Resolved arguments.
+0x23d4af0	c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::Apply	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	-
+0x23d4b10	c6::rock_band_effects::AdjustPlayerRockBandUnitAlbumSales::Remove	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	-
+0x23d6680	c6::rock_band_effects::AdjustRockBandLevelDistrict::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
+0x23d6740	c6::rock_band_effects::AdjustRockBandLevelDistrict::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d6760	c6::rock_band_effects::AdjustRockBandLevelDistrict::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d67a0	c6::rock_band_effects::AdjustRockBandLevelImprovement::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
+0x23d6860	c6::rock_band_effects::AdjustRockBandLevelImprovement::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d6880	c6::rock_band_effects::AdjustRockBandLevelImprovement::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d68c0	c6::rock_band_effects::AdjustRockBandLevelNationalPark::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
+0x23d6940	c6::rock_band_effects::AdjustRockBandLevelNationalPark::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d6960	c6::rock_band_effects::AdjustRockBandLevelNationalPark::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d69a0	c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
+0x23d6a20	c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d6a40	c6::rock_band_effects::AdjustRockBandLevelNaturalWonder::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
+0x23d6a80	c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d6b00	c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d6b20	c6::rock_band_effects::AdjustRockBandTourismBombValueTargetPeace::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d6fc0	c6::rock_band_effects::AdjustTourismBombConvertCity::Initialize	tests/GameEffects/Effects/RockBand.cpp conversion	implemented	Resolved arguments.
+0x23d7020	c6::rock_band_effects::AdjustTourismBombConvertCity::Apply	tests/GameEffects/Effects/RockBand.cpp conversion	implemented	-
+0x23d7050	c6::rock_band_effects::AdjustTourismBombConvertCity::Remove	tests/GameEffects/Effects/RockBand.cpp conversion	implemented	-
+0x23d70a0	c6::rock_band_effects::AdjustTourismBombDistrict::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d7160	c6::rock_band_effects::AdjustTourismBombDistrict::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d7180	c6::rock_band_effects::AdjustTourismBombDistrict::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d71c0	c6::rock_band_effects::AdjustTourismBombNationalPark::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d7240	c6::rock_band_effects::AdjustTourismBombNationalPark::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d7260	c6::rock_band_effects::AdjustTourismBombNationalPark::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d72a0	c6::rock_band_effects::AdjustTourismBombNaturalWonder::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d7320	c6::rock_band_effects::AdjustTourismBombNaturalWonder::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d7340	c6::rock_band_effects::AdjustTourismBombNaturalWonder::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d7380	c6::rock_band_effects::AdjustTourismBombRange::Initialize	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	Resolved arguments.
+0x23d7450	c6::rock_band_effects::AdjustTourismBombRange::Apply	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-
+0x23d7490	c6::rock_band_effects::AdjustTourismBombRange::Remove	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-
+0x23d74f0	c6::rock_band_effects::AdjustTourismBombValueImprovement::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d75b0	c6::rock_band_effects::AdjustTourismBombValueImprovement::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d75d0	c6::rock_band_effects::AdjustTourismBombValueImprovement::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
+0x23d8680	c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::Initialize	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	Resolved arguments.
+0x23d8700	c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::Apply	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-
+0x23d8720	c6::rock_band_effects::AdjustUnitPostTourismBombLoyalty::Remove	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-
+0x23d89c0	c6::rock_band_effects::AdjustYieldPerTourismBomb::Initialize	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	Resolved arguments.
+0x23d8a80	c6::rock_band_effects::AdjustYieldPerTourismBomb::Apply	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-
+0x23d8aa0	c6::rock_band_effects::AdjustYieldPerTourismBomb::Remove	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-

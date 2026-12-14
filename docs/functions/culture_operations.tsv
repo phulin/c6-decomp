@@ -1,114 +1,114 @@
 rva	implementation	test	status	limits
-0x203efc0	c6::culture_operations::Tourism::GetRockBand	tests/c6/culture_operations/culture_operations.cpp activation_plots	implemented	Uses the initialized record keyed by owner and full unit ID.
-0x203efd0	c6::culture_operations::RockBand::GetModifiedTourismBombValueDistrict	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x203f000	c6::culture_operations::RockBand::GetModifiedRockbandLevelImprovement	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x203f030	c6::culture_operations::RockBand::GetModifiedRockbandLevelNationaPark	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x203f040	c6::culture_operations::RockBand::GetModifiedRockbandLevelNaturalWonder	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x2428da0	c6::civics::PlayerCulture::ChangeTourismNationalParksModifier	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
-0x242cb80	c6::culture_operations::Tourism::EditRockBand	tests/c6/culture_operations/culture_operations.cpp activation_plots	implemented	Same record as GetRockBand. No save archive tracking.
-0x242cb90	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelDistrict	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x242cbc0	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelImprovement	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x242cbf0	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelNationalPark	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cc10	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelNaturalWonder	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cc30	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueTargetPeace	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242ccd0	c6::culture_operations::RockBand::AddTourismBombCityConvertCity	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cce0	c6::culture_operations::RockBand::RemoveTourismBombCityConvertCity	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cd00	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueDistrict	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x242cd30	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueNationalPark	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cd50	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueNaturalWonder	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cd70	c6::culture_operations::RockBand::ChangeModifiedTourismBombPlayerRange	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cd80	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueAtRange	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242cda0	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueImprovement	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x242cfc0	c6::culture_operations::RockBand::ChangePostTourismBombForeignLoyalty	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x242d080	c6::culture_operations::RockBand::ChangeModifiedYieldPerTourismBomb	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x26b1000	c6::culture_operations::ActivationPlot::ActivationPlot	tests/c6/culture_operations/culture_operations.cpp activation_plots	implemented	Movement plot entry containing the signed plot index.
-0x290b9f0	c6::culture_operations::GetLocalPlayerVisibility	tests/c6/culture_operations/culture_operations.cpp concert_reports	implemented	Requires initialized visibility for local player or observer.
-0x2a04a30	c6::culture_operations::Park::Park	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	-
-0x2a04b60	c6::culture_operations::Park::GetID	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	-
-0x2a04ea0	c6::culture_operations::NationalParks::DesignatePark	tests/c6/culture_operations/culture_operations.cpp park_effects, park_reports	implemented	Name resolver and construction subscribers supplied. Reports require visibility.
-0x2a051f0	c6::culture_operations::NationalParks::RestoreVisualState	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	Reports only. No rendering.
-0x2a05350	c6::culture_operations::NationalParks::RemoveParks	tests/c6/culture_operations/culture_operations.cpp park_removal	implemented	Registered manager runs before placement cleanup during non-transfer destruction.
-0x2a057e0	c6::culture_operations::NationalParks::RemovePark	tests/c6/culture_operations/culture_operations.cpp park_removal	implemented	Terrain cleanup can resolve the registered manager. Requires valid stored park plots.
-0x2a05c20	c6::culture_operations::NationalParks::GetPossibleParks	tests/c6/culture_operations/culture_operations.cpp park_tiles	implemented	Uses live appeal and builder mountain flags.
-0x2a06030	c6::culture_operations::NationalParks::IsValidParkTile	tests/c6/culture_operations/culture_operations.cpp park_tiles	implemented	-
-0x2a060d0	c6::culture_operations::NationalParks::HasPassableTile	tests/c6/culture_operations/culture_operations.cpp park_tiles	implemented	-
-0x2a061c0	c6::culture_operations::ParkCandidates::PushBack	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	-
-0x2a06230	c6::culture_operations::NationalParks::GetPossibleParkTiles	tests/c6/culture_operations/culture_operations.cpp park_tiles	implemented	-
-0x2a06410	c6::culture_operations::NationalParks::IsNationalPark	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
-0x2a06440	c6::culture_operations::NationalParks::GetAssociatedBaseTile	tests/c6/culture_operations/culture_operations.cpp park_tiles	implemented	-
-0x2a06670	c6::culture_operations::NationalParks::FindPark	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
-0x2a06730	c6::culture_operations::NationalParks::FindParkID	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	-
-0x2a067b0	c6::culture_operations::NationalParks::GetCount	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	-
-0x2a067c0	c6::culture_operations::NationalParks::GetAtIndex	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	-
-0x2a067f0	c6::culture_operations::NationalParks::GetAtLocation	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	-
-0x2a06820	c6::culture_operations::NationalParks::GetNationalParkName	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	Caller supplies localization at designation.
-0x2a06880	c6::culture_operations::NationalParks::GetParkTourismForCity	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
-0x2a06990	c6::culture_operations::NationalParks::GetTourismFromPark	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
-0x2a06a30	c6::culture_operations::NationalParks::RecordTourismFromParks	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	Bind TourismWorld::parks or supply the culture callback.
-0x2a06b10	c6::culture_operations::NationalParks::ComputeParkAmenitiesForPlayer	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	Caller schedules amenities recomputation.
-0x2a06cc0	c6::culture_operations::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	Initialized city records in recycled slot order.
-0x2a06e60	c6::culture_operations::NationalParks::RestoreVisibility	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	Reports observer state through the supplied sink.
-0x2a07090	c6::culture_operations::NationalParks::GetTourismFromParkAt	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	Valid base plot and appeal inputs. Rebuilds diamond, applies city percent then current owner Q8 factor before truncation.
-0x2a074e0	c6::culture_operations::ParkCandidates::DoInsertValue	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	RAII storage. Interior insertion or growth, with alias handling.
-0x2a075d0	c6::culture_operations::ParkCandidates::MoveBackward	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Park-specific dispatch. XP2 caller consumes only the writes.
-0x2a075e0	c6::culture_operations::ParkCandidates::GetNewCapacity	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	-
-0x2a07620	c6::culture_operations::ParkCandidates::UninitializedMove	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
-0x2a076b0	c6::culture_operations::ParkCandidates::MoveBackwardGeneric	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Park-specific generic iterator dispatch.
-0x2a076c0	c6::culture_operations::ParkCandidates::MoveBackwardChooser	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Park-specific random access dispatch.
-0x2a076d0	c6::culture_operations::ParkCandidates::MoveBackwardImpl	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Two-word entry assignment in reverse order.
-0x2a07700	c6::culture_operations::ParkCandidates::UninitializedMoveStart	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
-0x2a07730	c6::culture_operations::ParkCandidates::UninitializedMoveImpl	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
-0x2a79a80	c6::civics::PlayerCulture::GetTourismNationalParksModifier	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
-0x2bf2450	c6::culture_operations::Tourism::CanEverTourismBomb	tests/c6/culture_operations/culture_operations.cpp admission	implemented	Supply resolved XP2 unit extensions.
-0x2bf24c0	c6::culture_operations::Tourism::CanTourismBomb	tests/c6/culture_operations/culture_operations.cpp admission	implemented	Placement uses StartingGrants. Supply resolved veteran name or assigned name ID.
-0x2bf28a0	c6::culture_operations::Tourism::GetTourismBombValueBuilding	tests/c6/culture_operations/culture_operations.cpp venues	implemented	-
-0x2bf2900	c6::culture_operations::Tourism::GetTourismBombValueWonders	tests/c6/culture_operations/culture_operations.cpp venues	implemented	-
-0x2bf2910	c6::culture_operations::Tourism::GetTourismBombValue	tests/c6/culture_operations/culture_operations.cpp venues	implemented	-
-0x2bf2b90	c6::culture_operations::Tourism::ResolveAdditionalTourismBombEffects	tests/c6/culture_operations/culture_operations.cpp additional_effects, concert_reports	implemented	Uses live player and city views. Reports carry signed amounts in place of localized strings.
-0x2bf3600	c6::culture_operations::Tourism::LevelUpRockBand	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	Requires live experience and player promotions.
-0x2bf3670	c6::culture_operations::Tourism::CalculateTourismBonusYield	tests/c6/culture_operations/culture_operations.cpp rolls	implemented	-
-0x2bf3690	c6::culture_operations::Tourism::GetConcertResult	tests/c6/culture_operations/culture_operations.cpp rolls	implemented	Uses the gameplay weighted-vector delegate.
-0x2bf37a0	c6::culture_operations::Tourism::GetResultsArray	tests/c6/culture_operations/culture_operations.cpp rolls	implemented	-
-0x2bf38d0	c6::culture_operations::Tourism::GetProbabilityUnitDies	tests/c6/culture_operations/culture_operations.cpp rolls	implemented	-
-0x2bf3a30	c6::culture_operations::Tourism::ComputeDieRollModifier	tests/c6/culture_operations/culture_operations.cpp venues	implemented	-
-0x2bf3a70	c6::culture_operations::Tourism::GetNumRollsForResult	tests/c6/culture_operations/culture_operations.cpp rolls	implemented	-
-0x2bf3aa0	c6::culture_operations::Tourism::CalculateLevel	tests/c6/culture_operations/culture_operations.cpp venues	implemented	-
-0x2bf3ba0	c6::culture_operations::RockBand::GetModifiedTourismBombValueImprovement	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x2bf3bc0	c6::culture_operations::RockBand::GetModifiedTourismBombValueNationalPark	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x2bf3bd0	c6::culture_operations::RockBand::GetModifiedTourismBombValueNaturalWonder	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x2bf3c80	c6::culture_operations::RockBand::ChangeAlbumSales	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2bf3cc0	c6::culture_operations::RockBand::ChangeLevel	tests/c6/culture_operations/culture_operations.cpp rolls	implemented	-
-0x2bf3cd0	c6::culture_operations::RockBand::ChangeMaxLevel	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2bf3ce0	c6::culture_operations::RockBand::GetPostTourismBombForeignLoyalty	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2bf3cf0	c6::culture_operations::RockBand::GetModifiedTourismBombPlayerRange	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2bf3d00	c6::culture_operations::RockBand::GetModifiedTourismBombValueAtRange	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2bf3d10	c6::culture_operations::RockBand::IsTourismBombConvertCity	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2bf3d20	c6::culture_operations::RockBand::GetModifiedYieldPerTourismBomb	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2bf3d80	c6::culture_operations::RockBand::GetModifiedRockbandLevelDistrict	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x2bf3db0	c6::culture_operations::RockBand::ChangeMaxPromotions	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2c28b70	c6::culture_operations::ChangeParkCharges	tests/c6/culture_operations/culture_operations.cpp park_operation	implemented	-
-0x2c44fe0	c6::culture_operations::RockBand::RockBand	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Sparse zeroed arrays as in Reset.
-0x2c45230	c6::culture_operations::RockBand::GetAlbumSales	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2c45280	c6::culture_operations::RockBand::AddConcertPlot	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2c452a0	c6::culture_operations::RockBand::GetRockBandPlayedAtPlot	tests/c6/culture_operations/culture_operations.cpp additional_effects	implemented	-
-0x2c45310	c6::culture_operations::Tourism::GetActivationPlots	tests/c6/culture_operations/culture_operations.cpp activation_plots	implemented	Requires owner visibility and a placed unit for neighborhood searches.
-0x2c45410	c6::culture_operations::Tourism::VisitActivationPlot	tests/c6/culture_operations/culture_operations.cpp activation_plots	implemented	RockBand activation visitor. Uses ordinary concert admission.
-0x2d9c480	c6::culture_operations::DesignatePark::Register	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2d9c4b0	c6::culture_operations::DesignatePark::Create	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2d9c4f0	c6::culture_operations::DesignatePark::GetOperationType	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2d9c520	c6::culture_operations::DesignatePark::DesignatePark	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2d9c550	c6::culture_operations::DesignatePark::CanStart	tests/c6/culture_operations/culture_operations.cpp park_operation	implemented	No localized rejection string.
-0x2d9c6c0	c6::culture_operations::DesignatePark::Start	tests/c6/culture_operations/culture_operations.cpp park_operation	implemented	Requires a placed unit and live queue. Delayed cleanup remains external.
-0x2d9c830	c6::culture_operations::DesignatePark::MakeRequest	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2d9c920	c6::culture_operations::DesignatePark::MakeParameters	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2d9c9b0	c6::culture_operations::DesignatePark::GetOperationHash	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dc9f10	c6::culture_operations::TourismBomb::Register	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dc9f40	c6::culture_operations::TourismBomb::Create	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dc9f80	c6::culture_operations::TourismBomb::GetOperationType	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dc9fb0	c6::culture_operations::TourismBomb::TourismBomb	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dc9fe0	c6::culture_operations::TourismBomb::CanStart	tests/c6/culture_operations/culture_operations.cpp admission	implemented	Numeric preview only. No localized strings.
-0x2dca2a0	c6::culture_operations::TourismBomb::Start	tests/c6/culture_operations/culture_operations.cpp performance, concert_reports	implemented	Supply unit visibility, major-war query and performance subscribers.
-0x2dca760	c6::culture_operations::TourismBomb::MakeParameters	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dca7f0	c6::culture_operations::TourismBomb::MakeRequest	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dca8d0	c6::culture_operations::TourismBomb::GetOperationHash	tests/c6/culture_operations/culture_operations.cpp registration	implemented	-
-0x2dca8f0	c6::culture_operations::RockBand::GetModifiedTourismBombValueTargetPeace	tests/c6/culture_operations/culture_operations.cpp performance	implemented	-
+0x203efc0	c6::culture_operations::Tourism::GetRockBand	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Uses the initialized record keyed by owner and full unit ID.
+0x203efd0	c6::culture_operations::RockBand::GetModifiedTourismBombValueDistrict	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x203f000	c6::culture_operations::RockBand::GetModifiedRockbandLevelImprovement	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x203f030	c6::culture_operations::RockBand::GetModifiedRockbandLevelNationaPark	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x203f040	c6::culture_operations::RockBand::GetModifiedRockbandLevelNaturalWonder	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x2428da0	c6::civics::PlayerCulture::ChangeTourismNationalParksModifier	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
+0x242cb80	c6::culture_operations::Tourism::EditRockBand	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Same record as GetRockBand. No save archive tracking.
+0x242cb90	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelDistrict	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x242cbc0	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelImprovement	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x242cbf0	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelNationalPark	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cc10	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelNaturalWonder	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cc30	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueTargetPeace	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242ccd0	c6::culture_operations::RockBand::AddTourismBombCityConvertCity	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cce0	c6::culture_operations::RockBand::RemoveTourismBombCityConvertCity	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cd00	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueDistrict	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x242cd30	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueNationalPark	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cd50	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueNaturalWonder	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cd70	c6::culture_operations::RockBand::ChangeModifiedTourismBombPlayerRange	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cd80	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueAtRange	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242cda0	c6::culture_operations::RockBand::ChangeModifiedTourismBombValueImprovement	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x242cfc0	c6::culture_operations::RockBand::ChangePostTourismBombForeignLoyalty	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x242d080	c6::culture_operations::RockBand::ChangeModifiedYieldPerTourismBomb	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x26b1000	c6::culture_operations::ActivationPlot::ActivationPlot	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Movement plot entry containing the signed plot index.
+0x290b9f0	c6::culture_operations::GetLocalPlayerVisibility	tests/GameCore/Unit/RockBand.cpp concert_reports	implemented	Requires initialized visibility for local player or observer.
+0x2a04a30	c6::culture_operations::Park::Park	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-
+0x2a04b60	c6::culture_operations::Park::GetID	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-
+0x2a04ea0	c6::culture_operations::NationalParks::DesignatePark	tests/GameCore/Unit/RockBand.cpp park_effects, park_reports	implemented	Name resolver and construction subscribers supplied. Reports require visibility.
+0x2a051f0	c6::culture_operations::NationalParks::RestoreVisualState	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	Reports only. No rendering.
+0x2a05350	c6::culture_operations::NationalParks::RemoveParks	tests/GameCore/Unit/RockBand.cpp park_removal	implemented	Registered manager runs before placement cleanup during non-transfer destruction.
+0x2a057e0	c6::culture_operations::NationalParks::RemovePark	tests/GameCore/Unit/RockBand.cpp park_removal	implemented	Terrain cleanup can resolve the registered manager. Requires valid stored park plots.
+0x2a05c20	c6::culture_operations::NationalParks::GetPossibleParks	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	Uses live appeal and builder mountain flags.
+0x2a06030	c6::culture_operations::NationalParks::IsValidParkTile	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
+0x2a060d0	c6::culture_operations::NationalParks::HasPassableTile	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
+0x2a061c0	c6::culture_operations::ParkCandidates::PushBack	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	-
+0x2a06230	c6::culture_operations::NationalParks::GetPossibleParkTiles	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
+0x2a06410	c6::culture_operations::NationalParks::IsNationalPark	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
+0x2a06440	c6::culture_operations::NationalParks::GetAssociatedBaseTile	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
+0x2a06670	c6::culture_operations::NationalParks::FindPark	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
+0x2a06730	c6::culture_operations::NationalParks::FindParkID	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-
+0x2a067b0	c6::culture_operations::NationalParks::GetCount	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-
+0x2a067c0	c6::culture_operations::NationalParks::GetAtIndex	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-
+0x2a067f0	c6::culture_operations::NationalParks::GetAtLocation	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-
+0x2a06820	c6::culture_operations::NationalParks::GetNationalParkName	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	Caller supplies localization at designation.
+0x2a06880	c6::culture_operations::NationalParks::GetParkTourismForCity	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
+0x2a06990	c6::culture_operations::NationalParks::GetTourismFromPark	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
+0x2a06a30	c6::culture_operations::NationalParks::RecordTourismFromParks	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Bind TourismWorld::parks or supply the culture callback.
+0x2a06b10	c6::culture_operations::NationalParks::ComputeParkAmenitiesForPlayer	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Caller schedules amenities recomputation.
+0x2a06cc0	c6::culture_operations::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Initialized city records in recycled slot order.
+0x2a06e60	c6::culture_operations::NationalParks::RestoreVisibility	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	Reports observer state through the supplied sink.
+0x2a07090	c6::culture_operations::NationalParks::GetTourismFromParkAt	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Valid base plot and appeal inputs. Rebuilds diamond, applies city percent then current owner Q8 factor before truncation.
+0x2a074e0	c6::culture_operations::ParkCandidates::DoInsertValue	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	RAII storage. Interior insertion or growth, with alias handling.
+0x2a075d0	c6::culture_operations::ParkCandidates::MoveBackward	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Park-specific dispatch. XP2 caller consumes only the writes.
+0x2a075e0	c6::culture_operations::ParkCandidates::GetNewCapacity	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	-
+0x2a07620	c6::culture_operations::ParkCandidates::UninitializedMove	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
+0x2a076b0	c6::culture_operations::ParkCandidates::MoveBackwardGeneric	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Park-specific generic iterator dispatch.
+0x2a076c0	c6::culture_operations::ParkCandidates::MoveBackwardChooser	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Park-specific random access dispatch.
+0x2a076d0	c6::culture_operations::ParkCandidates::MoveBackwardImpl	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Two-word entry assignment in reverse order.
+0x2a07700	c6::culture_operations::ParkCandidates::UninitializedMoveStart	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
+0x2a07730	c6::culture_operations::ParkCandidates::UninitializedMoveImpl	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
+0x2a79a80	c6::civics::PlayerCulture::GetTourismNationalParksModifier	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
+0x2bf2450	c6::culture_operations::Tourism::CanEverTourismBomb	tests/GameCore/Unit/RockBand.cpp admission	implemented	Supply resolved XP2 unit extensions.
+0x2bf24c0	c6::culture_operations::Tourism::CanTourismBomb	tests/GameCore/Unit/RockBand.cpp admission	implemented	Placement uses StartingGrants. Supply resolved veteran name or assigned name ID.
+0x2bf28a0	c6::culture_operations::Tourism::GetTourismBombValueBuilding	tests/GameCore/Unit/RockBand.cpp venues	implemented	-
+0x2bf2900	c6::culture_operations::Tourism::GetTourismBombValueWonders	tests/GameCore/Unit/RockBand.cpp venues	implemented	-
+0x2bf2910	c6::culture_operations::Tourism::GetTourismBombValue	tests/GameCore/Unit/RockBand.cpp venues	implemented	-
+0x2bf2b90	c6::culture_operations::Tourism::ResolveAdditionalTourismBombEffects	tests/GameCore/Unit/RockBand.cpp additional_effects, concert_reports	implemented	Uses live player and city views. Reports carry signed amounts in place of localized strings.
+0x2bf3600	c6::culture_operations::Tourism::LevelUpRockBand	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	Requires live experience and player promotions.
+0x2bf3670	c6::culture_operations::Tourism::CalculateTourismBonusYield	tests/GameCore/Unit/RockBand.cpp rolls	implemented	-
+0x2bf3690	c6::culture_operations::Tourism::GetConcertResult	tests/GameCore/Unit/RockBand.cpp rolls	implemented	Uses the gameplay weighted-vector delegate.
+0x2bf37a0	c6::culture_operations::Tourism::GetResultsArray	tests/GameCore/Unit/RockBand.cpp rolls	implemented	-
+0x2bf38d0	c6::culture_operations::Tourism::GetProbabilityUnitDies	tests/GameCore/Unit/RockBand.cpp rolls	implemented	-
+0x2bf3a30	c6::culture_operations::Tourism::ComputeDieRollModifier	tests/GameCore/Unit/RockBand.cpp venues	implemented	-
+0x2bf3a70	c6::culture_operations::Tourism::GetNumRollsForResult	tests/GameCore/Unit/RockBand.cpp rolls	implemented	-
+0x2bf3aa0	c6::culture_operations::Tourism::CalculateLevel	tests/GameCore/Unit/RockBand.cpp venues	implemented	-
+0x2bf3ba0	c6::culture_operations::RockBand::GetModifiedTourismBombValueImprovement	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x2bf3bc0	c6::culture_operations::RockBand::GetModifiedTourismBombValueNationalPark	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x2bf3bd0	c6::culture_operations::RockBand::GetModifiedTourismBombValueNaturalWonder	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
+0x2bf3c80	c6::culture_operations::RockBand::ChangeAlbumSales	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2bf3cc0	c6::culture_operations::RockBand::ChangeLevel	tests/GameCore/Unit/RockBand.cpp rolls	implemented	-
+0x2bf3cd0	c6::culture_operations::RockBand::ChangeMaxLevel	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2bf3ce0	c6::culture_operations::RockBand::GetPostTourismBombForeignLoyalty	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2bf3cf0	c6::culture_operations::RockBand::GetModifiedTourismBombPlayerRange	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2bf3d00	c6::culture_operations::RockBand::GetModifiedTourismBombValueAtRange	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2bf3d10	c6::culture_operations::RockBand::IsTourismBombConvertCity	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2bf3d20	c6::culture_operations::RockBand::GetModifiedYieldPerTourismBomb	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2bf3d80	c6::culture_operations::RockBand::GetModifiedRockbandLevelDistrict	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
+0x2bf3db0	c6::culture_operations::RockBand::ChangeMaxPromotions	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2c28b70	c6::culture_operations::ChangeParkCharges	tests/GameCore/Unit/RockBand.cpp park_operation	implemented	-
+0x2c44fe0	c6::culture_operations::RockBand::RockBand	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Sparse zeroed arrays as in Reset.
+0x2c45230	c6::culture_operations::RockBand::GetAlbumSales	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2c45280	c6::culture_operations::RockBand::AddConcertPlot	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2c452a0	c6::culture_operations::RockBand::GetRockBandPlayedAtPlot	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2c45310	c6::culture_operations::Tourism::GetActivationPlots	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Requires owner visibility and a placed unit for neighborhood searches.
+0x2c45410	c6::culture_operations::Tourism::VisitActivationPlot	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	RockBand activation visitor. Uses ordinary concert admission.
+0x2d9c480	c6::culture_operations::DesignatePark::Register	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2d9c4b0	c6::culture_operations::DesignatePark::Create	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2d9c4f0	c6::culture_operations::DesignatePark::GetOperationType	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2d9c520	c6::culture_operations::DesignatePark::DesignatePark	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2d9c550	c6::culture_operations::DesignatePark::CanStart	tests/GameCore/Unit/RockBand.cpp park_operation	implemented	No localized rejection string.
+0x2d9c6c0	c6::culture_operations::DesignatePark::Start	tests/GameCore/Unit/RockBand.cpp park_operation	implemented	Requires a placed unit and live queue. Delayed cleanup remains external.
+0x2d9c830	c6::culture_operations::DesignatePark::MakeRequest	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2d9c920	c6::culture_operations::DesignatePark::MakeParameters	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2d9c9b0	c6::culture_operations::DesignatePark::GetOperationHash	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dc9f10	c6::culture_operations::TourismBomb::Register	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dc9f40	c6::culture_operations::TourismBomb::Create	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dc9f80	c6::culture_operations::TourismBomb::GetOperationType	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dc9fb0	c6::culture_operations::TourismBomb::TourismBomb	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dc9fe0	c6::culture_operations::TourismBomb::CanStart	tests/GameCore/Unit/RockBand.cpp admission	implemented	Numeric preview only. No localized strings.
+0x2dca2a0	c6::culture_operations::TourismBomb::Start	tests/GameCore/Unit/RockBand.cpp performance, concert_reports	implemented	Supply unit visibility, major-war query and performance subscribers.
+0x2dca760	c6::culture_operations::TourismBomb::MakeParameters	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dca7f0	c6::culture_operations::TourismBomb::MakeRequest	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dca8d0	c6::culture_operations::TourismBomb::GetOperationHash	tests/GameCore/Unit/RockBand.cpp registration	implemented	-
+0x2dca8f0	c6::culture_operations::RockBand::GetModifiedTourismBombValueTargetPeace	tests/GameCore/Unit/RockBand.cpp performance	implemented	-

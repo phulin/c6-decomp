@@ -1,53 +1,53 @@
 rva	implementation	test	status	limits
-0x237c380	c6::requirements::PlayerCityStateProtector::OnInitialize	tests/c6/requirements/envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
-0x237c5e0	c6::requirements::PlayerCityStateProtector::Test	tests/c6/requirements/envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
-0x237c6a0	c6::requirements::PlayerCityStateProtector::OnTurnStarted	tests/c6/requirements/envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
-0x23b8c40	c6::requirements::PlayerCompetingMinors::OnInitialize	tests/c6/requirements/envoy.cpp competition	implemented	Host supplies live envoy and diplomatic signals.
-0x23b8df0	c6::requirements::PlayerCompetingMinors::Test	tests/c6/requirements/envoy.cpp competition	implemented	-
-0x23b8f20	c6::requirements::PlayerCompetingMinors::OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp competition	implemented	-
-0x23b8f80	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize	tests/c6/requirements/envoy.cpp involvement	implemented	Host supplies live envoy and diplomatic signals.
-0x23b9220	c6::requirements::PlayerConqueringAllyingMinors::Test	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23b9340	c6::requirements::PlayerConqueringAllyingMinors::OnWarDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23b9390	c6::requirements::PlayerConqueringAllyingMinors::OnPeaceDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23b93e0	c6::requirements::PlayerConqueringAllyingMinors::OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23bd290	c6::requirements::PlayerHasGivenInfluenceTokens::OnInitialize	tests/c6/requirements/envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x23bd440	c6::requirements::PlayerHasGivenInfluenceTokens::Test	tests/c6/requirements/envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x23bd4e0	c6::requirements::PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x23c0630	c6::requirements::PlayerIsSuzerain::OnInitialize	tests/c6/requirements/envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x23c0960	c6::requirements::PlayerIsSuzerain::Test	tests/c6/requirements/envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x23c0a50	c6::requirements::PlayerIsSuzerain::OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x23c0aa0	c6::requirements::PlayerIsSuzerain::OnAllianceChanged	tests/c6/requirements/envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x23c0b20	c6::requirements::PlayerIsSuzerainXType::OnInitialize	tests/c6/requirements/envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
-0x23c0d20	c6::requirements::PlayerIsSuzerainXType::Test	tests/c6/requirements/envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
-0x23c0e50	c6::requirements::PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
-0x23c1720	c6::requirements::PlayerNotCompetingMinors::OnInitialize	tests/c6/requirements/envoy.cpp competition	implemented	Host supplies live envoy and diplomatic signals.
-0x23c1850	c6::requirements::PlayerNotCompetingMinors::Test	tests/c6/requirements/envoy.cpp competition	implemented	-
-0x23c1980	c6::requirements::PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp competition	implemented	-
-0x23c19e0	c6::requirements::PlayerNotInvolvedMinors::OnInitialize	tests/c6/requirements/envoy.cpp involvement	implemented	Host supplies live envoy and diplomatic signals.
-0x23c1c80	c6::requirements::PlayerNotInvolvedMinors::Test	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23c1d90	c6::requirements::PlayerNotInvolvedMinors::OnWarDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23c1de0	c6::requirements::PlayerNotInvolvedMinors::OnPeaceDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23c1e30	c6::requirements::PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x23f3c70	c6::requirements::PlayerIsSuzerainBonusEnabled::OnInitialize	tests/c6/requirements/envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
-0x23f3da0	c6::requirements::PlayerIsSuzerainBonusEnabled::Test	tests/c6/requirements/envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
-0x23f3de0	c6::requirements::PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged	tests/c6/requirements/envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
-0x2400190	c6::requirements::PlayerCityStateProtector::OnInitialize lambda OnTurnStarted	tests/c6/requirements/envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
-0x2412250	c6::requirements::PlayerCompetingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp competition	implemented	-
-0x2412330	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnWarDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x2412410	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnPeaceDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x24124f0	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x2414160	c6::requirements::PlayerHasGivenInfluenceTokens::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x24153d0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x24154b0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/c6/requirements/envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x24155b0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/c6/requirements/envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x24156b0	c6::requirements::PlayerIsSuzerainXType::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
-0x2415a30	c6::requirements::PlayerNotCompetingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp competition	implemented	-
-0x2415b10	c6::requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnWarDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x2415bf0	c6::requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnPeaceDeclared	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x2415cd0	c6::requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/c6/requirements/envoy.cpp involvement	implemented	-
-0x241a980	c6::requirements::PlayerIsSuzerainBonusEnabled::OnInitialize lambda OnPlayerSuzerainUniqueBonusDisableChanged	tests/c6/requirements/envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
-0x2984ee0	c6::diplomacy::DiplomaticRelations::SetSharesSuzerain	tests/c6/requirements/envoy.cpp shared	implemented	Turn supplied. Diagnostic logging omitted.
-0x2985010	c6::diplomacy::DiplomaticRelations::SharesSuzerain	tests/c6/requirements/envoy.cpp shared	implemented	-
-0x2985030	c6::diplomacy::DiplomaticRelations::GetSharesSuzerainTurn	tests/c6/requirements/envoy.cpp shared	implemented	-
-0x2aacc20	c6::requirements::EnvoyQueries::HasConqueredMinor	tests/c6/requirements/envoy.cpp involvement	implemented	Requires city and original owner bindings.
-0x2aacd00	c6::requirements::EnvoyQueries::HasActiveDOWOnMinor	tests/c6/requirements/envoy.cpp involvement	implemented	-
+0x237c380	c6::requirements::PlayerCityStateProtector::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x237c5e0	c6::requirements::PlayerCityStateProtector::Test	tests/GameEffects/Requirements/Envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x237c6a0	c6::requirements::PlayerCityStateProtector::OnTurnStarted	tests/GameEffects/Requirements/Envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x23b8c40	c6::requirements::PlayerCompetingMinors::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	Host supplies live envoy and diplomatic signals.
+0x23b8df0	c6::requirements::PlayerCompetingMinors::Test	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
+0x23b8f20	c6::requirements::PlayerCompetingMinors::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
+0x23b8f80	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	Host supplies live envoy and diplomatic signals.
+0x23b9220	c6::requirements::PlayerConqueringAllyingMinors::Test	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23b9340	c6::requirements::PlayerConqueringAllyingMinors::OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23b9390	c6::requirements::PlayerConqueringAllyingMinors::OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23b93e0	c6::requirements::PlayerConqueringAllyingMinors::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23bd290	c6::requirements::PlayerHasGivenInfluenceTokens::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x23bd440	c6::requirements::PlayerHasGivenInfluenceTokens::Test	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x23bd4e0	c6::requirements::PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x23c0630	c6::requirements::PlayerIsSuzerain::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0960	c6::requirements::PlayerIsSuzerain::Test	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0a50	c6::requirements::PlayerIsSuzerain::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0aa0	c6::requirements::PlayerIsSuzerain::OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23c0b20	c6::requirements::PlayerIsSuzerainXType::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x23c0d20	c6::requirements::PlayerIsSuzerainXType::Test	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x23c0e50	c6::requirements::PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x23c1720	c6::requirements::PlayerNotCompetingMinors::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	Host supplies live envoy and diplomatic signals.
+0x23c1850	c6::requirements::PlayerNotCompetingMinors::Test	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
+0x23c1980	c6::requirements::PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
+0x23c19e0	c6::requirements::PlayerNotInvolvedMinors::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	Host supplies live envoy and diplomatic signals.
+0x23c1c80	c6::requirements::PlayerNotInvolvedMinors::Test	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23c1d90	c6::requirements::PlayerNotInvolvedMinors::OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23c1de0	c6::requirements::PlayerNotInvolvedMinors::OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23c1e30	c6::requirements::PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x23f3c70	c6::requirements::PlayerIsSuzerainBonusEnabled::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x23f3da0	c6::requirements::PlayerIsSuzerainBonusEnabled::Test	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x23f3de0	c6::requirements::PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x2400190	c6::requirements::PlayerCityStateProtector::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
+0x2412250	c6::requirements::PlayerCompetingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
+0x2412330	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x2412410	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x24124f0	c6::requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x2414160	c6::requirements::PlayerHasGivenInfluenceTokens::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
+0x24153d0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x24154b0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x24155b0	c6::requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x24156b0	c6::requirements::PlayerIsSuzerainXType::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
+0x2415a30	c6::requirements::PlayerNotCompetingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
+0x2415b10	c6::requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x2415bf0	c6::requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x2415cd0	c6::requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
+0x241a980	c6::requirements::PlayerIsSuzerainBonusEnabled::OnInitialize lambda OnPlayerSuzerainUniqueBonusDisableChanged	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x2984ee0	c6::diplomacy::DiplomaticRelations::SetSharesSuzerain	tests/GameEffects/Requirements/Envoy.cpp shared	implemented	Turn supplied. Diagnostic logging omitted.
+0x2985010	c6::diplomacy::DiplomaticRelations::SharesSuzerain	tests/GameEffects/Requirements/Envoy.cpp shared	implemented	-
+0x2985030	c6::diplomacy::DiplomaticRelations::GetSharesSuzerainTurn	tests/GameEffects/Requirements/Envoy.cpp shared	implemented	-
+0x2aacc20	c6::requirements::EnvoyQueries::HasConqueredMinor	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	Requires city and original owner bindings.
+0x2aacd00	c6::requirements::EnvoyQueries::HasActiveDOWOnMinor	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-

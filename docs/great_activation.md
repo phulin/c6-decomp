@@ -1,6 +1,6 @@
 # Great Person activation
 
-The [function records](functions/great_activation.tsv) and [direct tests](../tests/c6/great_people/great_activation.cpp) cover the Linux XP2 command, plot checks, Great Work placement and tile awards. Evidence comes from static disassembly of the pinned module in the [handoff](../HANDOFF.md) and the local inventory. The Great People point research under `c6-re` covers the upstream manager. I found no recorded activation trace there. The tests use synthetic definitions and a seeded game with a unit created by [GrantPerson](great_grants.md). No live engine comparison was run.
+The [function records](functions/great_activation.tsv) and [direct tests](../tests/GameCore/Unit/GreatPerson/Activation.cpp) cover the Linux XP2 command, plot checks, Great Work placement and tile awards. Evidence comes from static disassembly of the pinned module in the [handoff](../HANDOFF.md) and the local inventory. The Great People point research under `c6-re` covers the upstream manager. I found no recorded activation trace there. The tests use synthetic definitions and a seeded game with a unit created by [GrantPerson](great_grants.md). No live engine comparison was run.
 
 ## Connecting the command
 

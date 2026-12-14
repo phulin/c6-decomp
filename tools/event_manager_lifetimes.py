@@ -115,7 +115,7 @@ def check_objects(native, owners):
             slots[r["owner"]].append(r)
     source = "".join(f'#include "src/{owner.replace("::", "/")}.cpp"\n' for owner in owners)
     source += """
-#include "src/xp2/unimplemented.cpp"
+#include "src/XP2/Unimplemented.cpp"
 #include "src/GameCore/Cache/System/EventStream/EntryStatus.cpp"
 #include <cassert>
 #include <cstring>

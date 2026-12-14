@@ -13,7 +13,7 @@ KEYED = 'KeyedBlockContainer'
 POLICY = 'EventStreamPolicy'
 NS = 'GameCore::Cache::'
 DIR = 'GameCore/Cache/'
-TEST = 'tests/GameCore/Cache/containers.cpp'
+TEST = 'tests/GameCore/Cache/Containers.cpp'
 
 
 def groups(native):
@@ -97,7 +97,7 @@ def groups(native):
 
 
 def probes(payloads, empty):
-    source = '#include "xp2/types.hpp"\n#include <new>\n'
+    source = '#include "XP2/Types.hpp"\n#include <new>\n'
     reference = source + f"""
 namespace GameCore::Cache {{
 template<class T> struct {NODE} {{

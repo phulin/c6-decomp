@@ -64,7 +64,7 @@ reuses the first expired slot, regardless of its former owner.
 
 ## Coverage and limits
 
-The [focused check](../../../tests/GameEffects/Factories/factories.cpp)
+The [focused check](../../../tests/GameEffects/Factories.cpp)
 registers the actual GrantStrengthPerAdjacentUnitType factory and checks its
 metadata. Its gameplay initialization remains pending. Instrumented products
 exercise the shared factory implementations, including failure, exception

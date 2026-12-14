@@ -69,8 +69,8 @@ def check_registry(native, slots, types):
                for r in read_tsv(ROOT / "docs/functions/requirement_registry_cleanup.tsv")}
     system = "GameEffects::RequirementSystem"
     owners = {owner: records[complete] for owner, (complete, _) in REGISTRY.items()}
-    source = ''.join(f'#include "{ROOT}/src/c6/{name}.cpp"\n'
-                     for name in ("requirements/requirement_system", "modifiers/requirement_library"))
+    source = ''.join(f'#include "{ROOT}/src/{name}.cpp"\n'
+                     for name in ("GameEffects/RequirementSystem", "GameEffects/RequirementLibrary"))
     source += f'static_assert(!std::is_polymorphic_v<{system}>);\n'
     source += f'extern "C" void finish({system}* p) {{ p->~RequirementSystem(); }}\n'
     for owner, target in owners.items():
@@ -224,9 +224,15 @@ def modules(targets):
     homes = {r["module"] for r in read_tsv(ROOT / "docs/scaffold_inventory.tsv") if r["rva"] in targets}
     # Several generated files contain only metadata. Their key functions live
     # with the gameplay implementation and emit the vtable there.
-    sources = {m for m in homes if not m.startswith("c6/requirements/requirements_")}
-    sources.remove("c6/modifiers/requirements_player_has_improvement")
-    sources.add("c6/modifiers/events/effect_owners")
+    metadata = {
+        "CityHasAnyWonder", "CityHasResourceTypeImproved", "GameClimateLevelAtLeast",
+        "GameEraAtLeast", "GameTurnAtLeast", "PlayerDistrictThreshold", "PlayerEraAtLeast",
+        "PlayerHasImprovement", "PlayerIsSuzerainOfX", "PlayerTypeMatches",
+        "PlotAdjacentTerrainTypeMatches", "PlotAnyAdjacentResource", "PlotImprovementTagMatches",
+        "PlotNearCapital", "PlotWonderEra",
+    }
+    sources = homes - {"GameEffects/Requirements/" + name for name in metadata}
+    sources.add("GameEffects/Objects/EffectOwners")
     return homes, sources
 
 

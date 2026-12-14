@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
-0x21f10f0	GameCore::Definition::Utility::NameToBeliefClassType	tests/GameCore/Definition/converter.cpp main	implemented	-
-0x21f1230	GameCore::Definition::Utility::NameToCostProgressionModel	tests/GameCore/Definition/converter.cpp main	implemented	-
-0x21f13e0	GameCore::Definition::Utility::NameToGreatWorkSlotType	tests/GameCore/Definition/converter.cpp main	implemented	Caller supplies the runtime Great Work IDs.
-0x21f14a0	GameCore::Definition::Utility::NameToGreatWorkObjectType	tests/GameCore/Definition/converter.cpp main	implemented	Caller supplies the runtime Great Work IDs.
-0x21f16d0	GameCore::Definition::Utility::NameToDirectionType	tests/GameCore/Definition/converter.cpp main	implemented	-
-0x21f1730	GameCore::Definition::Utility::GreatPersonActionAttachmentTargetTypeToName	tests/GameCore/Definition/converter.cpp main	implemented	-
-0x21f1750	GameCore::Definition::Utility::IsResourceBonus	tests/GameCore/Definition/converter.cpp main	implemented	Resource collection supplied in native order.
-0x21f1910	GameCore::Definition::Utility::IsResourceArtifact	tests/GameCore/Definition/converter.cpp main	implemented	Resource collection supplied in native order.
-0x21f19a0	GameCore::Definition::Utility::IsResourceLeyline	tests/GameCore/Definition/converter.cpp main	implemented	Resource collection supplied in native order.
+0x21f10f0	GameCore::Definition::Utility::NameToBeliefClassType	tests/GameCore/Definition/Utility.cpp main	implemented	-
+0x21f1230	GameCore::Definition::Utility::NameToCostProgressionModel	tests/GameCore/Definition/Utility.cpp main	implemented	-
+0x21f13e0	GameCore::Definition::Utility::NameToGreatWorkSlotType	tests/GameCore/Definition/Utility.cpp main	implemented	Caller supplies the runtime Great Work IDs.
+0x21f14a0	GameCore::Definition::Utility::NameToGreatWorkObjectType	tests/GameCore/Definition/Utility.cpp main	implemented	Caller supplies the runtime Great Work IDs.
+0x21f16d0	GameCore::Definition::Utility::NameToDirectionType	tests/GameCore/Definition/Utility.cpp main	implemented	-
+0x21f1730	GameCore::Definition::Utility::GreatPersonActionAttachmentTargetTypeToName	tests/GameCore/Definition/Utility.cpp main	implemented	-
+0x21f1750	GameCore::Definition::Utility::IsResourceBonus	tests/GameCore/Definition/Utility.cpp main	implemented	Resource collection supplied in native order.
+0x21f1910	GameCore::Definition::Utility::IsResourceArtifact	tests/GameCore/Definition/Utility.cpp main	implemented	Resource collection supplied in native order.
+0x21f19a0	GameCore::Definition::Utility::IsResourceLeyline	tests/GameCore/Definition/Utility.cpp main	implemented	Resource collection supplied in native order.

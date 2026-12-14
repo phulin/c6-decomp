@@ -1,6 +1,6 @@
 # Tribal villages
 
-The [function records](functions/village.tsv) cover the player component, selection, activation and reward handlers in [village.cpp](../src/c6/village/village.cpp). Evidence comes from the pinned Linux XP2 library, the local inventory and the player component review in `c6-re/docs/linux-player-components.md`. The three Scout entries below use existing original captures. No new engine run was made.
+The [function records](functions/village.tsv) cover the player component, selection, activation and reward handlers in [Goody_Hut.cpp](../src/GameCore/Player/Goody_Hut.cpp). Evidence comes from the pinned Linux XP2 library, the local inventory and the player component review in `c6-re/docs/linux-player-components.md`. The three Scout entries below use existing original captures. No new engine run was made.
 
 ## Ownership and selection
 
@@ -18,7 +18,7 @@ Unit activation completes movement before the unit signal. Plot activation signa
 
 At `0x234fc90` and `0x234fe10`, the two boost effect initializers convert the resolved Q8 `Amount` to whole grants and use source 1 by default. Only the exact string `CAPTURED_CITY` selects source 7. The apply routines at `0x234fdb0` and `0x234ff30` pass both values to the player, then return false. The direct tests observe the source through the player boost event and notification. Argument lookup is external.
 
-The [tests](../tests/c6/village/village.cpp) exercise gold, inspiration and technology boosts, technology grants, experience, healing, relic creation, influence, favor, strategic stock and the existing governor points effect. A nearest-city collection routes population and unit grants through live city managers. Upgrade uses the first target less than two eras ahead, with civic chronology overriding technology. It removes the improvement before creation, requests delayed death for the old unit and carries damage, XP, level, embarkation, charges and promotions onto the replacement. [Unit upgrade](unit_upgrade.md) supplies the level and promotion reset calls. Embarkation and processed-turn subscribers can be bound separately. The selected rules catalog gives this reward zero weight, so the upgrade test uses a synthetic case.
+The [tests](../tests/GameCore/Player/Goody_Hut.cpp) exercise gold, inspiration and technology boosts, technology grants, experience, healing, relic creation, influence, favor, strategic stock and the existing governor points effect. A nearest-city collection routes population and unit grants through live city managers. Upgrade uses the first target less than two eras ahead, with civic chronology overriding technology. It removes the improvement before creation, requests delayed death for the old unit and carries damage, XP, level, embarkation, charges and promotions onto the replacement. [Unit upgrade](unit_upgrade.md) supplies the level and promotion reset calls. Embarkation and processed-turn subscribers can be bound separately. The selected rules catalog gives this reward zero weight, so the upgrade test uses a synthetic case.
 
 ## Archived comparisons
 

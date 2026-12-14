@@ -19,7 +19,7 @@ def calls(native, address, fragments):
 def verify(native):
     indexes = {row["rva"]: row for row in read_tsv(FOLDER / "addresses.tsv")}
     inventory = {row["rva"] for row in read_tsv(ROOT / "docs/scaffold_inventory.tsv")
-                 if row["module"] in {"Hex/DynamicHexGrid", "Hex/HexGridData", "Hex/functions"}
+                 if row["module"] in {"Hex/DynamicHexGrid", "Hex/HexGridData", "Hex/Functions"}
                  and row["rva"] != "0x2166be0"}
     require(set(indexes) == inventory and len(inventory) == 42, "incomplete grid inventory")
     methods = {r["rva"]: r for r in read_tsv(native.folder / "methods.tsv") if r["rva"] in indexes}

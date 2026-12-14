@@ -1,8 +1,8 @@
 # Live unit state
 
 The [function records](functions/unit_state.tsv) cover 46 Linux XP2 addresses.
-The [roster tests](../tests/c6/unit_state/unit_state.cpp), [modifier tests](../tests/c6/movement/unit_modifiers.cpp)
-and [upgrade tests](../tests/c6/unit_upgrade/unit_upgrade.cpp) use synthetic state. They exercise
+The [roster tests](../tests/GameCore/Unit/Instance.cpp), [modifier tests](../tests/GameCore/Unit/CombatModifiers.cpp)
+and [upgrade tests](../tests/GameCore/Unit/Upgrade/Manager.cpp) use synthetic state. They exercise
 the existing unit creation, map, movement, combat and ability stores.
 
 ## Ownership and lifetime

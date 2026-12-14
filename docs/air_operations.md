@@ -1,6 +1,6 @@
 # Air attack orders
 
-[Function records](functions/air_operations.tsv) cover the Linux XP2 handler, conventional attacks and air payload dispatch. [Direct tests](../tests/c6/ranged_operations/ranged_operations.cpp) use synthetic game state. No archived air order was found in the Linux combat research, and these checks have no live native comparison. Call order, branches, constants and parameter types come from the pinned Linux XP2 disassembly and stock gameplay GlobalParameters.
+[Function records](functions/air_operations.tsv) cover the Linux XP2 handler, conventional attacks and air payload dispatch. [Direct tests](../tests/GameCore/Combat/Ranged.cpp) use synthetic game state. No archived air order was found in the Linux combat research, and these checks have no live native comparison. Call order, branches, constants and parameter types come from the pinned Linux XP2 disassembly and stock gameplay GlobalParameters.
 
 ## Inputs
 

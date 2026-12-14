@@ -1,6 +1,6 @@
 # Player citizen names
 
-[Function records](functions/player_names.tsv) · [Tests](../tests/c6/initialization/player_names.cpp)
+[Function records](functions/player_names.tsv) · [Tests](../tests/GameCore/Player/NameManager.cpp)
 
 The supplied Linux research lists the player writer in
 `linux-save-normalization/serialization-write-functions.dwarf.txt` and

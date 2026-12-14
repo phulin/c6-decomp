@@ -1,66 +1,66 @@
 rva	implementation	test	status	limits
-0x2166f00	c6::regions::HexMagnitudeSq	tests/c6/regions/regions.cpp metric	implemented	-
-0x2166f40	c6::regions::HexDotProduct	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf0850	c6::regions::orientation	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf0a30	c6::regions::orientation	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf0bc0	c6::regions::VertOrderLeft	tests/c6/regions/regions.cpp triangulation	implemented	Grid positions before axial conversion.
-0x2cf0c00	c6::regions::CoordToPlot	tests/c6/regions/regions.cpp metric	implemented	Signed Q8 axial inputs and residuals.
-0x2cf1030	c6::regions::MergeRegion::MergeRegion	tests/c6/regions/regions.cpp triangulation	implemented	Pair or triple of local vertex indices.
-0x2cf12b0	c6::regions::onSegment	tests/c6/regions/regions.cpp metric	implemented	Native second endpoint test uses Y twice.
-0x2cf14b0	c6::regions::onSegment	tests/c6/regions/regions.cpp metric	implemented	Native second endpoint test uses Y twice.
-0x2cf19a0	c6::regions::intersects	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf1ab0	c6::regions::MergeRegion::MergeRegion	tests/c6/regions/regions.cpp triangulation	implemented	Merges two valid triangulations and consumes their data.
-0x2cf2580	c6::regions::MergeRegion::MakeTriangle	tests/c6/regions/regions.cpp triangulation	implemented	Incident edge list replaces scratch adjacency matrix. Same ascending candidate order.
-0x2cf3900	c6::regions::IsInCircle	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf3a80	c6::regions::MergeRegion::PruneUnitFaces	tests/c6/regions/regions.cpp triangulation	implemented	Applies to the final merged region in vertex order.
-0x2cf3e70	c6::regions::MergeRegion::CreateDualGraph	tests/c6/regions/regions.cpp triangulation	implemented	Q8 coincidence tolerance rounds to zero. Valid triangular faces.
-0x2cf4330	c6::regions::Cross	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf4400	c6::regions::Cross	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf4440	c6::regions::MergeRegion::FindTriangleContainingPoint	tests/c6/regions/regions.cpp triangulation	implemented	Nondegenerate faces. Third minimum outputs first vertex twice.
-0x2cf4be0	c6::regions::MergeRegion::GetVerts	tests/c6/regions/regions.cpp triangulation	implemented	Rejects index equal to size instead of accessing past the vector.
-0x2cf4d20	c6::regions::RegionCell::RegionCell	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cf51c0	c6::regions::RegionCell::ChangeChokePoint	tests/c6/regions/regions.cpp cells	implemented	Retargets endpoints unless this would collapse a pair.
-0x2cf5270	c6::regions::RegionCell::RemoveLink	tests/c6/regions/regions.cpp cells	implemented	Erases pairs and renumbers indices without resetting flags.
-0x2cf53a0	c6::regions::Analysis::Line::Line	tests/c6/regions/regions.cpp marking	implemented	-
-0x2cf5410	c6::regions::Analysis::Chain::InChain	tests/c6/regions/regions.cpp marking	implemented	Pointer identity within live branches.
-0x2cf54a0	c6::regions::Analysis::Analysis	tests/c6/regions/regions.cpp path	implemented	-
-0x2cf5610	c6::regions::Analysis::AnalyzeWholeMap	tests/c6/regions/regions.cpp triangulation	implemented	Initialized map state and graph log availability supplied. Prior lines persist.
-0x2cf56e0	c6::regions::CircumCircleRanged	tests/c6/regions/regions.cpp metric	implemented	Translated circumcircle. Synthetic cases only.
-0x2cf6240	c6::regions::CircumCircleStd	tests/c6/regions/regions.cpp metric	implemented	Signed Q8 for normal map sizes. Negative squared-radius fallback not independently compared.
-0x2cf6d00	c6::regions::Analysis::MakeAndSortVerts	tests/c6/regions/regions.cpp triangulation	implemented	-
-0x2cf6e50	c6::regions::Analysis::MakeRegions	tests/c6/regions/regions.cpp triangulation	implemented	Pairs at both ends when vertex count modulo three is one.
-0x2cf6f80	c6::regions::Analysis::MergeRegions	tests/c6/regions/regions.cpp triangulation	implemented	-
-0x2cf7000	c6::regions::Analysis::PruneInterior	tests/c6/regions/regions.cpp triangulation	implemented	-
-0x2cf7020	c6::regions::Analysis::MakeDualGraph	tests/c6/regions/regions.cpp triangulation	implemented	The presence of a native log file gates the final graph merge. Diagnostic writes omitted.
-0x2cf72f0	c6::regions::Analysis::IdentifyChokePoints	tests/c6/regions/regions.cpp triangulation	implemented	Nondegenerate faces. Diagnostic writes omitted.
-0x2cf78f0	c6::regions::Analysis::MergeRegionSinglePass	tests/c6/regions/regions.cpp triangulation	implemented	-
-0x2cf7b00	c6::regions::Analysis::PruneOrphans	tests/c6/regions/regions.cpp graph	implemented	-
-0x2cf7b60	c6::regions::Analysis::SetRadii	tests/c6/regions/regions.cpp metric	implemented	Live water and impassability plus map geometry.
-0x2cf7ec0	c6::regions::Analysis::PruneLeaves	tests/c6/regions/regions.cpp graph	implemented	-
-0x2cf7fb0	c6::regions::Analysis::PruneSmallRegions	tests/c6/regions/regions.cpp graph	implemented	-
-0x2cf8080	c6::regions::Analysis::MarkRegions	tests/c6/regions/regions.cpp graph	implemented	-
-0x2cf83d0	c6::regions::Analysis::FindChokePoints	tests/c6/regions/regions.cpp graph	implemented	Degree-two chains connected to region nodes.
-0x2cf8740	c6::regions::Analysis::CleanGraph	tests/c6/regions/regions.cpp graph	implemented	-
-0x2cf87b0	c6::regions::Analysis::MergeGraphRegions	tests/c6/regions/regions.cpp graph	implemented	Preserves radius ties and pair order. Diagnostic writes omitted.
-0x2cf8cd0	c6::regions::HexVecIterate	tests/c6/regions/regions.cpp marking	implemented	-
-0x2cf8d40	c6::regions::Analysis::MarkMapCells	tests/c6/regions/regions.cpp marking	implemented	Initialized plots, areas and landmasses. Diagnostic writes omitted.
-0x2cf9310	c6::regions::GetDistToCell	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf94b0	c6::regions::GetHexDistToCellSq	tests/c6/regions/regions.cpp metric	implemented	-
-0x2cf9600	c6::regions::DistToLineSq	tests/c6/regions/regions.cpp metric	implemented	Distinct endpoints.
-0x2cf9850	c6::regions::Analysis::MergeCells	tests/c6/regions/regions.cpp graph	implemented	-
-0x2cf99a0	c6::regions::Analysis::RemoveGraphCell	tests/c6/regions/regions.cpp graph	implemented	-
-0x2cfbce0	c6::regions::RegionCell::Center	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfbcf0	c6::regions::RegionCell::AddFace	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfbda0	c6::regions::RegionCell::Set	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfbdf0	c6::regions::RegionCell::LinkTo	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc4f0	c6::regions::RegionCell::IsChokePoint	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc500	c6::regions::RegionCell::IsRegion	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc6c0	c6::regions::RegionCell::Order	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc6d0	c6::regions::RegionCell::Radius	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc6f0	c6::regions::RegionCell::ChangeRadius	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc720	c6::regions::RegionCell::GetLink	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc730	c6::regions::RegionCell::MakeRegionNode	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc740	c6::regions::RegionCell::MakeChokePoint	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc780	c6::regions::RegionCell::HasBeenPruned	tests/c6/regions/regions.cpp cells	implemented	-
-0x2cfc790	c6::regions::RegionCell::MarkPruned	tests/c6/regions/regions.cpp cells	implemented	-
-0x2d00690	c6::regions::Analysis::Line::operator==	tests/c6/regions/regions.cpp marking	implemented	Endpoint order matters.
+0x2166f00	c6::regions::HexMagnitudeSq	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2166f40	c6::regions::HexDotProduct	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf0850	c6::regions::orientation	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf0a30	c6::regions::orientation	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf0bc0	c6::regions::VertOrderLeft	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Grid positions before axial conversion.
+0x2cf0c00	c6::regions::CoordToPlot	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	Signed Q8 axial inputs and residuals.
+0x2cf1030	c6::regions::MergeRegion::MergeRegion	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Pair or triple of local vertex indices.
+0x2cf12b0	c6::regions::onSegment	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	Native second endpoint test uses Y twice.
+0x2cf14b0	c6::regions::onSegment	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	Native second endpoint test uses Y twice.
+0x2cf19a0	c6::regions::intersects	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf1ab0	c6::regions::MergeRegion::MergeRegion	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Merges two valid triangulations and consumes their data.
+0x2cf2580	c6::regions::MergeRegion::MakeTriangle	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Incident edge list replaces scratch adjacency matrix. Same ascending candidate order.
+0x2cf3900	c6::regions::IsInCircle	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf3a80	c6::regions::MergeRegion::PruneUnitFaces	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Applies to the final merged region in vertex order.
+0x2cf3e70	c6::regions::MergeRegion::CreateDualGraph	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Q8 coincidence tolerance rounds to zero. Valid triangular faces.
+0x2cf4330	c6::regions::Cross	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf4400	c6::regions::Cross	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf4440	c6::regions::MergeRegion::FindTriangleContainingPoint	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Nondegenerate faces. Third minimum outputs first vertex twice.
+0x2cf4be0	c6::regions::MergeRegion::GetVerts	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Rejects index equal to size instead of accessing past the vector.
+0x2cf4d20	c6::regions::RegionCell::RegionCell	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cf51c0	c6::regions::RegionCell::ChangeChokePoint	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	Retargets endpoints unless this would collapse a pair.
+0x2cf5270	c6::regions::RegionCell::RemoveLink	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	Erases pairs and renumbers indices without resetting flags.
+0x2cf53a0	c6::regions::Analysis::Line::Line	tests/GameCore/Map/Region/RegionSplitter.cpp marking	implemented	-
+0x2cf5410	c6::regions::Analysis::Chain::InChain	tests/GameCore/Map/Region/RegionSplitter.cpp marking	implemented	Pointer identity within live branches.
+0x2cf54a0	c6::regions::Analysis::Analysis	tests/GameCore/Map/Region/RegionSplitter.cpp path	implemented	-
+0x2cf5610	c6::regions::Analysis::AnalyzeWholeMap	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Initialized map state and graph log availability supplied. Prior lines persist.
+0x2cf56e0	c6::regions::CircumCircleRanged	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	Translated circumcircle. Synthetic cases only.
+0x2cf6240	c6::regions::CircumCircleStd	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	Signed Q8 for normal map sizes. Negative squared-radius fallback not independently compared.
+0x2cf6d00	c6::regions::Analysis::MakeAndSortVerts	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	-
+0x2cf6e50	c6::regions::Analysis::MakeRegions	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Pairs at both ends when vertex count modulo three is one.
+0x2cf6f80	c6::regions::Analysis::MergeRegions	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	-
+0x2cf7000	c6::regions::Analysis::PruneInterior	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	-
+0x2cf7020	c6::regions::Analysis::MakeDualGraph	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	The presence of a native log file gates the final graph merge. Diagnostic writes omitted.
+0x2cf72f0	c6::regions::Analysis::IdentifyChokePoints	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	Nondegenerate faces. Diagnostic writes omitted.
+0x2cf78f0	c6::regions::Analysis::MergeRegionSinglePass	tests/GameCore/Map/Region/RegionSplitter.cpp triangulation	implemented	-
+0x2cf7b00	c6::regions::Analysis::PruneOrphans	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	-
+0x2cf7b60	c6::regions::Analysis::SetRadii	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	Live water and impassability plus map geometry.
+0x2cf7ec0	c6::regions::Analysis::PruneLeaves	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	-
+0x2cf7fb0	c6::regions::Analysis::PruneSmallRegions	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	-
+0x2cf8080	c6::regions::Analysis::MarkRegions	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	-
+0x2cf83d0	c6::regions::Analysis::FindChokePoints	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	Degree-two chains connected to region nodes.
+0x2cf8740	c6::regions::Analysis::CleanGraph	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	-
+0x2cf87b0	c6::regions::Analysis::MergeGraphRegions	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	Preserves radius ties and pair order. Diagnostic writes omitted.
+0x2cf8cd0	c6::regions::HexVecIterate	tests/GameCore/Map/Region/RegionSplitter.cpp marking	implemented	-
+0x2cf8d40	c6::regions::Analysis::MarkMapCells	tests/GameCore/Map/Region/RegionSplitter.cpp marking	implemented	Initialized plots, areas and landmasses. Diagnostic writes omitted.
+0x2cf9310	c6::regions::GetDistToCell	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf94b0	c6::regions::GetHexDistToCellSq	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	-
+0x2cf9600	c6::regions::DistToLineSq	tests/GameCore/Map/Region/RegionSplitter.cpp metric	implemented	Distinct endpoints.
+0x2cf9850	c6::regions::Analysis::MergeCells	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	-
+0x2cf99a0	c6::regions::Analysis::RemoveGraphCell	tests/GameCore/Map/Region/RegionSplitter.cpp graph	implemented	-
+0x2cfbce0	c6::regions::RegionCell::Center	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfbcf0	c6::regions::RegionCell::AddFace	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfbda0	c6::regions::RegionCell::Set	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfbdf0	c6::regions::RegionCell::LinkTo	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc4f0	c6::regions::RegionCell::IsChokePoint	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc500	c6::regions::RegionCell::IsRegion	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc6c0	c6::regions::RegionCell::Order	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc6d0	c6::regions::RegionCell::Radius	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc6f0	c6::regions::RegionCell::ChangeRadius	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc720	c6::regions::RegionCell::GetLink	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc730	c6::regions::RegionCell::MakeRegionNode	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc740	c6::regions::RegionCell::MakeChokePoint	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc780	c6::regions::RegionCell::HasBeenPruned	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2cfc790	c6::regions::RegionCell::MarkPruned	tests/GameCore/Map/Region/RegionSplitter.cpp cells	implemented	-
+0x2d00690	c6::regions::Analysis::Line::operator==	tests/GameCore/Map/Region/RegionSplitter.cpp marking	implemented	Endpoint order matters.

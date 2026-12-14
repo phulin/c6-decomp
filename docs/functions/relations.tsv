@@ -1,184 +1,184 @@
 rva	implementation	test	status	limits
-0x234dfe0	c6::diplomacy::AdjustPlayerAlliedWarWarmongerDiscount::Initialize	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234e060	c6::diplomacy::AdjustPlayerAlliedWarWarmongerDiscount::Apply	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x234e080	c6::diplomacy::AdjustPlayerAlliedWarWarmongerDiscount::Remove	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x234f1a0	c6::diplomacy::AdjustPlayerJointWarExperience::Initialize	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234f220	c6::diplomacy::AdjustPlayerJointWarExperience::Apply	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x234f240	c6::diplomacy::AdjustPlayerJointWarExperience::Remove	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x234f280	c6::diplomacy::AdjustPlayerJointWarPlunder::Initialize	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234f300	c6::diplomacy::AdjustPlayerJointWarPlunder::Apply	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x234f320	c6::diplomacy::AdjustPlayerJointWarPlunder::Remove	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x234f440	c6::diplomacy::AdjustPlayerMaxWarmongerPercent::Initialize	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234f4c0	c6::diplomacy::AdjustPlayerMaxWarmongerPercent::Apply	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x234f4e0	c6::diplomacy::AdjustPlayerMaxWarmongerPercent::Remove	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x235c460	c6::diplomacy::AdjustWarWeariness::Initialize	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x235c560	c6::diplomacy::AdjustWarWeariness::Apply	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x235c5c0	c6::diplomacy::AdjustWarWeariness::Remove	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x23a5720	c6::diplomacy::AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	Resolved effect arguments
-0x23a57a0	c6::diplomacy::AdjustPlayerAlliancePointsForCommonEnemyModifier::Apply	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x23a57c0	c6::diplomacy::AdjustPlayerAlliancePointsForCommonEnemyModifier::Remove	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x23a5800	c6::diplomacy::AdjustPlayerAlliancePointsForModifier::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	Resolved effect arguments
-0x23a5880	c6::diplomacy::AdjustPlayerAlliancePointsForModifier::Apply	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x23a58a0	c6::diplomacy::AdjustPlayerAlliancePointsForModifier::Remove	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x23a58e0	c6::diplomacy::AdjustPlayerAlliancePointsForTradeModifier::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	Resolved effect arguments
-0x23a5960	c6::diplomacy::AdjustPlayerAlliancePointsForTradeModifier::Apply	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x23a5980	c6::diplomacy::AdjustPlayerAlliancePointsForTradeModifier::Remove	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x23aa1f0	c6::diplomacy::AlliancePlayerCultureSharingWithAlly::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa2d0	c6::diplomacy::AlliancePlayerCultureSharingWithAlly::Apply	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa310	c6::diplomacy::AlliancePlayerCultureSharingWithAlly::Remove	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa360	c6::diplomacy::AlliancePlayerEnvoyPointsPerAllyTributary::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa440	c6::diplomacy::AlliancePlayerEnvoyPointsPerAllyTributary::Apply	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa480	c6::diplomacy::AlliancePlayerEnvoyPointsPerAllyTributary::Remove	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa4d0	c6::diplomacy::AlliancePlayerReligiousPressure::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa5b0	c6::diplomacy::AlliancePlayerReligiousPressure::Apply	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa5f0	c6::diplomacy::AlliancePlayerReligiousPressure::Remove	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa640	c6::diplomacy::AlliancePlayerResearchAgreement::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa730	c6::diplomacy::AlliancePlayerResearchAgreement::Apply	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa770	c6::diplomacy::AlliancePlayerResearchAgreement::Remove	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa7c0	c6::diplomacy::AlliancePlayerScienceForAllyTechs::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa8a0	c6::diplomacy::AlliancePlayerScienceForAllyTechs::Apply	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa8e0	c6::diplomacy::AlliancePlayerScienceForAllyTechs::Remove	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa930	c6::diplomacy::AlliancePlayerTourismSharingWithAlly::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aaa10	c6::diplomacy::AlliancePlayerTourismSharingWithAlly::Apply	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aaa50	c6::diplomacy::AlliancePlayerTourismSharingWithAlly::Remove	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aaaa0	c6::diplomacy::AlliancePlayerFaithIncomeFromAllyReligion::Initialize	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aab80	c6::diplomacy::AlliancePlayerFaithIncomeFromAllyReligion::Apply	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aabc0	c6::diplomacy::AlliancePlayerFaithIncomeFromAllyReligion::Remove	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23d1510	c6::diplomacy::AdjustGrievanceDecay::Initialize	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Resolved effect arguments
-0x23d1590	c6::diplomacy::AdjustGrievanceDecay::Apply	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23d15b0	c6::diplomacy::AdjustGrievanceDecay::Remove	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23d15d0	c6::diplomacy::AdjustGrievanceDecay::SupportsRemove	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23d1620	c6::diplomacy::AdjustGrievanceGeneration::Initialize	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Resolved effect arguments
-0x23d16a0	c6::diplomacy::AdjustGrievanceGeneration::Apply	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23d16c0	c6::diplomacy::AdjustGrievanceGeneration::Remove	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23d16e0	c6::diplomacy::AdjustGrievanceGeneration::SupportsRemove	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23dc750	c6::diplomacy::DisableGrievanceDecay::Initialize	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Resolved effect arguments
-0x23dc7c0	c6::diplomacy::DisableGrievanceDecay::Apply	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23dc7e0	c6::diplomacy::DisableGrievanceDecay::Remove	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23dc810	c6::diplomacy::DisableGrievanceDecay::SupportsRemove	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x23dd500	c6::diplomacy::PlayerAdjustFavorFromDelegations::Initialize	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
-0x23dd580	c6::diplomacy::PlayerAdjustFavorFromDelegations::Apply	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x23dd5a0	c6::diplomacy::PlayerAdjustFavorFromDelegations::Remove	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x23dd5e0	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Initialize	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
-0x23dd660	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Apply	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x23dd680	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Remove	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x2421510	c6::diplomacy::PlayerDiplomacy::ChangeAlliedWarWarmongerDiscount	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x24216e0	c6::diplomacy::PlayerDiplomacy::ChangeJointWarExperienceRange	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2421710	c6::diplomacy::PlayerDiplomacy::ChangeJointWarPlunderMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2421750	c6::diplomacy::PlayerDiplomacy::SetMaxWarmongerPercent	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2423240	c6::diplomacy::PlayerDiplomacy::ChangeEnemyWarWearinessMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2423260	c6::diplomacy::PlayerDiplomacy::ChangeDomesticWarWearinessMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2423280	c6::diplomacy::PlayerDiplomacy::ChangeOverallWarWearinessMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2425080	c6::diplomacy::PlayerDiplomacy::GetNumTilesCultureBombed	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	Valid player slot in the 64-entry counter array
-0x2426310	c6::diplomacy::PlayerDiplomacy::GetWarmongerModifierWith	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Directed grievance score
-0x24289f0	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsForCommonEnemyModifier	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2428a20	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsModifier	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2428a50	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsForTradeModifier	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2428a80	c6::diplomacy::PlayerDiplomacy::SetAlliancesProvideSharedVis	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2429110	c6::diplomacy::PlayerDiplomacy::SetAllianceCultureMultiplier	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	-
-0x2429140	c6::diplomacy::PlayerDiplomacy::SetAllianceEnvoysIncrease	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	-
-0x2429170	c6::diplomacy::PlayerDiplomacy::SetAllianceReligiousPressureIncrease	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	-
-0x24291a0	c6::diplomacy::PlayerDiplomacy::SetAllianceResearchTurns	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	-
-0x24291d0	c6::diplomacy::PlayerDiplomacy::SetAllianceScienceMultiplier	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	-
-0x2429230	c6::diplomacy::PlayerDiplomacy::SetAllianceFaithFromCitizens	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	-
-0x242bd80	c6::diplomacy::PlayerDiplomacy::ChangeGrievanceDecayModifier	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x242bdb0	c6::diplomacy::PlayerDiplomacy::ChangeGrievanceGenerationModifier	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x242d3e0	c6::diplomacy::PlayerDiplomacy::SetGrievanceDecayDisabled	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x242d6e0	c6::diplomacy::PlayerDiplomacy::ChangeFavorPerDelegation	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x242d710	c6::diplomacy::PlayerDiplomacy::ChangeFavorPerEmbassy	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x28e1290	c6::diplomacy::PlayerDiplomacy::GetOverallWarWearinessMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x28e12a0	c6::diplomacy::PlayerDiplomacy::GetEnemyWarWearinessMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x28e12b0	c6::diplomacy::PlayerDiplomacy::GetDomesticWarWearinessMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x29826a0	c6::diplomacy::DiplomaticRelations::DoTurn	tests/c6/diplomacy/relations.cpp TestTurn	implemented	Ordered living and ever-alive rosters. Notification delivery external. Research in TestResearch
-0x2983190	c6::diplomacy::DiplomaticRelations::GetAlliancePointsPerTurn	tests/c6/diplomacy/relations.cpp TestPoints	implemented	Gameplay path. Supplied society query. Live governor bonus in TestOccupation
-0x29838a0	c6::diplomacy::DiplomaticRelations::HasDeclaredFriendship	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Self returns false
-0x29838c0	c6::diplomacy::DiplomaticRelations::GetDeclaredFriendshipTurn	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Invalid and self return -1
-0x29838e0	c6::diplomacy::DiplomaticRelations::SetHasDeclaredFriendship	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Signals and event delivery supplied
-0x2983b60	c6::diplomacy::DiplomaticRelations::GetDeclaredAllianceTurn	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Invalid and self return -1
-0x2983b80	c6::diplomacy::DiplomaticRelations::GetAllianceType	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Reverse triangular alliance type
-0x2983bc0	c6::diplomacy::DiplomaticRelations::HasMet	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Self always met. Other pairs read the low ID contact flag
-0x2983be0	c6::diplomacy::DiplomaticRelations::DecayGrievanceScore	tests/c6/diplomacy/relations.cpp TestScores	implemented	Clamp to zero and clear holder without restamping
-0x2983c70	c6::diplomacy::DiplomaticRelations::SetHasMet	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Writes contact and turn on repeated calls. No diagnostics
-0x2983e70	c6::diplomacy::DiplomaticRelations::GetMetTurn	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Invalid and self return -1
-0x2983e90	c6::diplomacy::DiplomaticRelations::SetIsAllied	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Bound player state, supplied signal, event and visibility consumers
-0x2984270	c6::diplomacy::DiplomaticRelations::SetIsInDefensivePact	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Supplied signal. No diagnostics
-0x2984420	c6::diplomacy::DiplomaticRelations::ResetAllianceDuration	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Updates stamp only on active alliances
-0x2984470	c6::diplomacy::DiplomaticRelations::SetPermanentAlliance	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Live or resolved global visibility rule and supplied reporting
-0x2984670	c6::diplomacy::DiplomaticRelations::IsInDefensivePact	tests/c6/diplomacy/relations.cpp TestRelationships	implemented	Separate from alliance and permanent flags
-0x2985050	c6::diplomacy::DiplomaticRelations::SetAllianceModifierAmount	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x29850a0	c6::diplomacy::DiplomaticRelations::GetAllianceModifierAmount	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x29850c0	c6::diplomacy::DiplomaticRelations::GetAllianceModifierType	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x29850e0	c6::diplomacy::DiplomaticRelations::ChangeGrievanceAndTension	tests/c6/diplomacy/relations.cpp TestScores	implemented	Signed grievances and absolute tension
-0x2985120	c6::diplomacy::DiplomaticRelations::ChangeGrievanceScore	tests/c6/diplomacy/relations.cpp TestScores	implemented	Signed amount with holder crossover
-0x29851e0	c6::diplomacy::DiplomaticRelations::ChangeTensionScore	tests/c6/diplomacy/relations.cpp TestScores	implemented	Positive changes stamp the turn
-0x2985240	c6::diplomacy::DiplomaticRelations::ComputeGrievanceChangePerTurn	tests/c6/diplomacy/relations.cpp TestScores	implemented	Gameplay path. Resolved era rate, occupation cache and live governor. See TestOccupation
-0x2985b00	c6::diplomacy::DiplomaticRelations::GetGrievanceScore	tests/c6/diplomacy/relations.cpp TestScores	implemented	Holder determines sign. Self and unset return zero
-0x2985b70	c6::diplomacy::DiplomaticRelations::GetTensionScore	tests/c6/diplomacy/relations.cpp TestScores	implemented	Symmetric raw score
-0x2985b90	c6::diplomacy::DiplomaticRelations::GetLastTensionIncreaseTurn	tests/c6/diplomacy/relations.cpp TestScores	implemented	Invalid and self return -1
-0x2985bb0	c6::diplomacy::DiplomaticRelations::AddGrievanceLogEntry	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Copies the row regardless of flag
-0x2988100	c6::diplomacy::PlayerDiplomacy::GetAllianceResearchTurns	tests/c6/diplomacy/relations.cpp TestResearch	implemented	Initialized player period
-0x2988420	c6::diplomacy::PlayerDiplomacy::IsAlliancesProvideSharedVis	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2988790	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsForTradeModifier	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x29887a0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsForCommonEnemyModifier	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x29887c0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsModifier	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2988960	c6::diplomacy::PlayerDiplomacy::IsGrievanceDecayDisabled	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x2988a10	c6::diplomacy::PlayerDiplomacy::GetGrievanceDecayModifier	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x2aa2f80	c6::diplomacy::WearinessDistribution::ApplyWarWeariness	tests/c6/diplomacy/relations.cpp TestWearinessDistribution	implemented	Bound player and city rosters, economic rules and four global parameters
-0x2aa4d40	c6::diplomacy::PlayerDiplomacy::NumMajorCivWars	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	Requires current living major IDs and war types
-0x2aa7860	c6::diplomacy::PlayerDiplomacy::HasDeclaredFriendship	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aa78e0	c6::diplomacy::PlayerDiplomacy::HasPermanentAlliance	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aa8780	c6::diplomacy::PlayerDiplomacy::GetResearchAgreementTech	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aa87c0	c6::diplomacy::PlayerDiplomacy::GetAllianceTurnsUntilEnd	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	Scaled turn limit plus declaration stamp minus current turn
-0x2aaa150	c6::diplomacy::PlayerDiplomacy::SetHasOpenBordersFrom	tests/c6/diplomacy/relations.cpp TestPlayerAlliance	implemented	Expulsion and border signal consumers supplied
-0x2aaacc0	c6::diplomacy::PlayerDiplomacy::ApplyGrievancesFromPlayer	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Bound player rates and turn. Report consumer supplied
-0x2aaae80	c6::diplomacy::PlayerDiplomacy::SetHasAllied	tests/c6/diplomacy/relations.cpp TestPlayerAlliance	implemented	Valid endpoints. Team lookups have no effect on dispatch
-0x2aaaec0	c6::diplomacy::PlayerDiplomacy::IndividualSetHasAllied	tests/c6/diplomacy/relations.cpp TestPlayerAlliance	implemented	Bound cities in supplied roster order. Spy displacement and visibility callbacks
-0x2aab100	c6::diplomacy::PlayerDiplomacy::GetAllianceType	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aab180	c6::diplomacy::PlayerDiplomacy::SetPermanentAlliance	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aab250	c6::diplomacy::PlayerDiplomacy::GetAllianceLevelWithPlayer	tests/c6/diplomacy/relations.cpp TestPoints	implemented	Economic game speeds. Whole adjusted thresholds
-0x2aab2d0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsWithPlayer	tests/c6/diplomacy/relations.cpp TestPoints	implemented	Invalid index returns zero
-0x2aab310	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsWithPlayer	tests/c6/diplomacy/relations.cpp TestPoints	implemented	Invalid index ignored. Signed 32-bit wrap
-0x2aab350	c6::diplomacy::PlayerDiplomacy::GetScienceMultiplierFromAlliances	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Both technology stores and graph required
-0x2aab5b0	c6::diplomacy::PlayerDiplomacy::GetCultureFromAlliances	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Supply partner roster and signed Q8 culture by city
-0x2aab710	c6::diplomacy::PlayerDiplomacy::GetFaithBonusFromAlliances	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Live owner cities and founded religion records
-0x2aab860	c6::diplomacy::PlayerDiplomacy::GetReligiousPressureIncreaseFromAlliances	tests/c6/diplomacy/relations.cpp TestAllianceYields	implemented	Requires religion records and target city followers
-0x2aab9e0	c6::diplomacy::PlayerDiplomacy::SetHasDefensivePact	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aabb30	c6::diplomacy::PlayerDiplomacy::SetFightingJointWar	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	Target precedes partner
-0x2aabbc0	c6::diplomacy::PlayerDiplomacy::SetResearchAgreementTech	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aac370	c6::diplomacy::RelationSources::IsOccupyingOriginalCapital	tests/c6/diplomacy/relations.cpp TestOccupation	implemented	Bound city records with original capital flags
-0x2aac4e0	c6::diplomacy::PlayerDiplomacy::GetGrievancesFromPlayer	tests/c6/turn.cpp test_bound_congress	implemented	-
-0x2aac520	c6::diplomacy::PlayerDiplomacy::ForgiveGrievancesFromPlayer	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Limited to positive directed grievances, leaves tension alone
-0x2aace40	c6::diplomacy::PlayerDiplomacy::GetDeclaredFriendshipTurn	tests/c6/diplomacy/relations.cpp TestAllianceModifiers	implemented	-
-0x2aaf8e0	c6::diplomacy::PlayerDiplomacy::CalcFavorPerTurnFromAlliances	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	Living major IDs and whole global rate supplied.
-0x2ab0e90	c6::diplomacy::PlayerDiplomacy::CalculateFavorPerDelegation	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
-0x2ab0f50	c6::diplomacy::PlayerDiplomacy::CalculateFavorPerEmbassy	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
-0x2ab7400	c6::diplomacy::PlayerDiplomacy::GetGrievanceGenerationModifier	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	-
-0x2ab7420	c6::diplomacy::PlayerDiplomacy::GetMaxWarmongerPercent	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2ab8a90	c6::diplomacy::PlayerDiplomacy::GetJointWarExperienceRange	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2ab8aa0	c6::diplomacy::PlayerDiplomacy::GetJointWarPlunderMultiplier	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	-
-0x2ab8ad0	c6::diplomacy::PlayerDiplomacy::GetFavorPerDelegation	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x2ab8ae0	c6::diplomacy::PlayerDiplomacy::GetFavorPerEmbassy	tests/c6/diplomacy/relations.cpp TestDiplomaticFavor	implemented	-
-0x2b8d710	c6::diplomacy::DiplomaticRelations::FindBestTechtoStealFromPlayer	tests/c6/diplomacy/relations.cpp TestResearch	implemented	Initialized graph iteration and critical technology flags
-0x2be5b50	c6::diplomacy::PlayerDiplomacy::ChangeNumTilesCultureBombed	tests/c6/diplomacy/relations.cpp TestWarModifiers	implemented	Caller supplies counter changes for valid slots
-0x2c0b740	c6::diplomacy::CountOutgoingRoutesTo	tests/c6/diplomacy/relations.cpp TestPoints	implemented	Bound trade graph with initialized city list
-0x2992700	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Initializes the two strings. Caller populates numeric fields before use.
-0x298a490	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Copies both string keys.
-0x298a560	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Moves the string keys and preserves numeric fields.
-0x2be2670	c6::diplomacy::DiplomacyRules::Get	tests/c6/diplomacy/relations.cpp TestRelationComponent	implemented	Per-game rule manager replaces the global pointer. Returns null before creation.
-0x2988110	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<bool>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988140	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<bool>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988180	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<bool>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
-0x2988350	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::AllianceTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988430	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::AllianceTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988470	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<GameCore::AllianceTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
-0x2988500	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::TechTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988530	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::TechTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988570	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x29885a0	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::PlayerTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x29885d0	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988610	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::PlayerTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988650	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
-0x29886e0	c6::diplomacy::DiplomaticRelations::EditSymmetricDealGameTurn<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
-0x29887e0	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<int>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988810	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<int>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
-0x2988850	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<int>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x234dfe0	c6::diplomacy::AdjustPlayerAlliedWarWarmongerDiscount::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
+0x234e060	c6::diplomacy::AdjustPlayerAlliedWarWarmongerDiscount::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234e080	c6::diplomacy::AdjustPlayerAlliedWarWarmongerDiscount::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234f1a0	c6::diplomacy::AdjustPlayerJointWarExperience::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
+0x234f220	c6::diplomacy::AdjustPlayerJointWarExperience::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234f240	c6::diplomacy::AdjustPlayerJointWarExperience::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234f280	c6::diplomacy::AdjustPlayerJointWarPlunder::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
+0x234f300	c6::diplomacy::AdjustPlayerJointWarPlunder::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234f320	c6::diplomacy::AdjustPlayerJointWarPlunder::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234f440	c6::diplomacy::AdjustPlayerMaxWarmongerPercent::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
+0x234f4c0	c6::diplomacy::AdjustPlayerMaxWarmongerPercent::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234f4e0	c6::diplomacy::AdjustPlayerMaxWarmongerPercent::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x235c460	c6::diplomacy::AdjustWarWeariness::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
+0x235c560	c6::diplomacy::AdjustWarWeariness::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x235c5c0	c6::diplomacy::AdjustWarWeariness::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x23a5720	c6::diplomacy::AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	Resolved effect arguments
+0x23a57a0	c6::diplomacy::AdjustPlayerAlliancePointsForCommonEnemyModifier::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x23a57c0	c6::diplomacy::AdjustPlayerAlliancePointsForCommonEnemyModifier::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x23a5800	c6::diplomacy::AdjustPlayerAlliancePointsForModifier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	Resolved effect arguments
+0x23a5880	c6::diplomacy::AdjustPlayerAlliancePointsForModifier::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x23a58a0	c6::diplomacy::AdjustPlayerAlliancePointsForModifier::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x23a58e0	c6::diplomacy::AdjustPlayerAlliancePointsForTradeModifier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	Resolved effect arguments
+0x23a5960	c6::diplomacy::AdjustPlayerAlliancePointsForTradeModifier::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x23a5980	c6::diplomacy::AdjustPlayerAlliancePointsForTradeModifier::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x23aa1f0	c6::diplomacy::AlliancePlayerCultureSharingWithAlly::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
+0x23aa2d0	c6::diplomacy::AlliancePlayerCultureSharingWithAlly::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa310	c6::diplomacy::AlliancePlayerCultureSharingWithAlly::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa360	c6::diplomacy::AlliancePlayerEnvoyPointsPerAllyTributary::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
+0x23aa440	c6::diplomacy::AlliancePlayerEnvoyPointsPerAllyTributary::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa480	c6::diplomacy::AlliancePlayerEnvoyPointsPerAllyTributary::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa4d0	c6::diplomacy::AlliancePlayerReligiousPressure::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
+0x23aa5b0	c6::diplomacy::AlliancePlayerReligiousPressure::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa5f0	c6::diplomacy::AlliancePlayerReligiousPressure::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa640	c6::diplomacy::AlliancePlayerResearchAgreement::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
+0x23aa730	c6::diplomacy::AlliancePlayerResearchAgreement::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa770	c6::diplomacy::AlliancePlayerResearchAgreement::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa7c0	c6::diplomacy::AlliancePlayerScienceForAllyTechs::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
+0x23aa8a0	c6::diplomacy::AlliancePlayerScienceForAllyTechs::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa8e0	c6::diplomacy::AlliancePlayerScienceForAllyTechs::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa930	c6::diplomacy::AlliancePlayerTourismSharingWithAlly::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
+0x23aaa10	c6::diplomacy::AlliancePlayerTourismSharingWithAlly::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aaa50	c6::diplomacy::AlliancePlayerTourismSharingWithAlly::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aaaa0	c6::diplomacy::AlliancePlayerFaithIncomeFromAllyReligion::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
+0x23aab80	c6::diplomacy::AlliancePlayerFaithIncomeFromAllyReligion::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aabc0	c6::diplomacy::AlliancePlayerFaithIncomeFromAllyReligion::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23d1510	c6::diplomacy::AdjustGrievanceDecay::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Resolved effect arguments
+0x23d1590	c6::diplomacy::AdjustGrievanceDecay::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23d15b0	c6::diplomacy::AdjustGrievanceDecay::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23d15d0	c6::diplomacy::AdjustGrievanceDecay::SupportsRemove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23d1620	c6::diplomacy::AdjustGrievanceGeneration::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Resolved effect arguments
+0x23d16a0	c6::diplomacy::AdjustGrievanceGeneration::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23d16c0	c6::diplomacy::AdjustGrievanceGeneration::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23d16e0	c6::diplomacy::AdjustGrievanceGeneration::SupportsRemove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23dc750	c6::diplomacy::DisableGrievanceDecay::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Resolved effect arguments
+0x23dc7c0	c6::diplomacy::DisableGrievanceDecay::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23dc7e0	c6::diplomacy::DisableGrievanceDecay::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23dc810	c6::diplomacy::DisableGrievanceDecay::SupportsRemove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23dd500	c6::diplomacy::PlayerAdjustFavorFromDelegations::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
+0x23dd580	c6::diplomacy::PlayerAdjustFavorFromDelegations::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x23dd5a0	c6::diplomacy::PlayerAdjustFavorFromDelegations::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x23dd5e0	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
+0x23dd660	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x23dd680	c6::diplomacy::PlayerAdjustFavorFromEmbassies::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x2421510	c6::diplomacy::PlayerDiplomacy::ChangeAlliedWarWarmongerDiscount	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x24216e0	c6::diplomacy::PlayerDiplomacy::ChangeJointWarExperienceRange	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2421710	c6::diplomacy::PlayerDiplomacy::ChangeJointWarPlunderMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2421750	c6::diplomacy::PlayerDiplomacy::SetMaxWarmongerPercent	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2423240	c6::diplomacy::PlayerDiplomacy::ChangeEnemyWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2423260	c6::diplomacy::PlayerDiplomacy::ChangeDomesticWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2423280	c6::diplomacy::PlayerDiplomacy::ChangeOverallWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2425080	c6::diplomacy::PlayerDiplomacy::GetNumTilesCultureBombed	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Valid player slot in the 64-entry counter array
+0x2426310	c6::diplomacy::PlayerDiplomacy::GetWarmongerModifierWith	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Directed grievance score
+0x24289f0	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsForCommonEnemyModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2428a20	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2428a50	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsForTradeModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2428a80	c6::diplomacy::PlayerDiplomacy::SetAlliancesProvideSharedVis	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2429110	c6::diplomacy::PlayerDiplomacy::SetAllianceCultureMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	-
+0x2429140	c6::diplomacy::PlayerDiplomacy::SetAllianceEnvoysIncrease	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	-
+0x2429170	c6::diplomacy::PlayerDiplomacy::SetAllianceReligiousPressureIncrease	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	-
+0x24291a0	c6::diplomacy::PlayerDiplomacy::SetAllianceResearchTurns	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	-
+0x24291d0	c6::diplomacy::PlayerDiplomacy::SetAllianceScienceMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	-
+0x2429230	c6::diplomacy::PlayerDiplomacy::SetAllianceFaithFromCitizens	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	-
+0x242bd80	c6::diplomacy::PlayerDiplomacy::ChangeGrievanceDecayModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x242bdb0	c6::diplomacy::PlayerDiplomacy::ChangeGrievanceGenerationModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x242d3e0	c6::diplomacy::PlayerDiplomacy::SetGrievanceDecayDisabled	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x242d6e0	c6::diplomacy::PlayerDiplomacy::ChangeFavorPerDelegation	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x242d710	c6::diplomacy::PlayerDiplomacy::ChangeFavorPerEmbassy	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x28e1290	c6::diplomacy::PlayerDiplomacy::GetOverallWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x28e12a0	c6::diplomacy::PlayerDiplomacy::GetEnemyWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x28e12b0	c6::diplomacy::PlayerDiplomacy::GetDomesticWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x29826a0	c6::diplomacy::DiplomaticRelations::DoTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestTurn	implemented	Ordered living and ever-alive rosters. Notification delivery external. Research in TestResearch
+0x2983190	c6::diplomacy::DiplomaticRelations::GetAlliancePointsPerTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestPoints	implemented	Gameplay path. Supplied society query. Live governor bonus in TestOccupation
+0x29838a0	c6::diplomacy::DiplomaticRelations::HasDeclaredFriendship	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Self returns false
+0x29838c0	c6::diplomacy::DiplomaticRelations::GetDeclaredFriendshipTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Invalid and self return -1
+0x29838e0	c6::diplomacy::DiplomaticRelations::SetHasDeclaredFriendship	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Signals and event delivery supplied
+0x2983b60	c6::diplomacy::DiplomaticRelations::GetDeclaredAllianceTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Invalid and self return -1
+0x2983b80	c6::diplomacy::DiplomaticRelations::GetAllianceType	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Reverse triangular alliance type
+0x2983bc0	c6::diplomacy::DiplomaticRelations::HasMet	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Self always met. Other pairs read the low ID contact flag
+0x2983be0	c6::diplomacy::DiplomaticRelations::DecayGrievanceScore	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Clamp to zero and clear holder without restamping
+0x2983c70	c6::diplomacy::DiplomaticRelations::SetHasMet	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Writes contact and turn on repeated calls. No diagnostics
+0x2983e70	c6::diplomacy::DiplomaticRelations::GetMetTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Invalid and self return -1
+0x2983e90	c6::diplomacy::DiplomaticRelations::SetIsAllied	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Bound player state, supplied signal, event and visibility consumers
+0x2984270	c6::diplomacy::DiplomaticRelations::SetIsInDefensivePact	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Supplied signal. No diagnostics
+0x2984420	c6::diplomacy::DiplomaticRelations::ResetAllianceDuration	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Updates stamp only on active alliances
+0x2984470	c6::diplomacy::DiplomaticRelations::SetPermanentAlliance	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Live or resolved global visibility rule and supplied reporting
+0x2984670	c6::diplomacy::DiplomaticRelations::IsInDefensivePact	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Separate from alliance and permanent flags
+0x2985050	c6::diplomacy::DiplomaticRelations::SetAllianceModifierAmount	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x29850a0	c6::diplomacy::DiplomaticRelations::GetAllianceModifierAmount	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x29850c0	c6::diplomacy::DiplomaticRelations::GetAllianceModifierType	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x29850e0	c6::diplomacy::DiplomaticRelations::ChangeGrievanceAndTension	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Signed grievances and absolute tension
+0x2985120	c6::diplomacy::DiplomaticRelations::ChangeGrievanceScore	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Signed amount with holder crossover
+0x29851e0	c6::diplomacy::DiplomaticRelations::ChangeTensionScore	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Positive changes stamp the turn
+0x2985240	c6::diplomacy::DiplomaticRelations::ComputeGrievanceChangePerTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Gameplay path. Resolved era rate, occupation cache and live governor. See TestOccupation
+0x2985b00	c6::diplomacy::DiplomaticRelations::GetGrievanceScore	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Holder determines sign. Self and unset return zero
+0x2985b70	c6::diplomacy::DiplomaticRelations::GetTensionScore	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Symmetric raw score
+0x2985b90	c6::diplomacy::DiplomaticRelations::GetLastTensionIncreaseTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Invalid and self return -1
+0x2985bb0	c6::diplomacy::DiplomaticRelations::AddGrievanceLogEntry	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Copies the row regardless of flag
+0x2988100	c6::diplomacy::PlayerDiplomacy::GetAllianceResearchTurns	tests/GameCore/Game/DiplomaticRelations.cpp TestResearch	implemented	Initialized player period
+0x2988420	c6::diplomacy::PlayerDiplomacy::IsAlliancesProvideSharedVis	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2988790	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsForTradeModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x29887a0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsForCommonEnemyModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x29887c0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2988960	c6::diplomacy::PlayerDiplomacy::IsGrievanceDecayDisabled	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x2988a10	c6::diplomacy::PlayerDiplomacy::GetGrievanceDecayModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x2aa2f80	c6::diplomacy::WearinessDistribution::ApplyWarWeariness	tests/GameCore/Game/DiplomaticRelations.cpp TestWearinessDistribution	implemented	Bound player and city rosters, economic rules and four global parameters
+0x2aa4d40	c6::diplomacy::PlayerDiplomacy::NumMajorCivWars	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	Requires current living major IDs and war types
+0x2aa7860	c6::diplomacy::PlayerDiplomacy::HasDeclaredFriendship	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aa78e0	c6::diplomacy::PlayerDiplomacy::HasPermanentAlliance	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aa8780	c6::diplomacy::PlayerDiplomacy::GetResearchAgreementTech	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aa87c0	c6::diplomacy::PlayerDiplomacy::GetAllianceTurnsUntilEnd	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	Scaled turn limit plus declaration stamp minus current turn
+0x2aaa150	c6::diplomacy::PlayerDiplomacy::SetHasOpenBordersFrom	tests/GameCore/Game/DiplomaticRelations.cpp TestPlayerAlliance	implemented	Expulsion and border signal consumers supplied
+0x2aaacc0	c6::diplomacy::PlayerDiplomacy::ApplyGrievancesFromPlayer	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Bound player rates and turn. Report consumer supplied
+0x2aaae80	c6::diplomacy::PlayerDiplomacy::SetHasAllied	tests/GameCore/Game/DiplomaticRelations.cpp TestPlayerAlliance	implemented	Valid endpoints. Team lookups have no effect on dispatch
+0x2aaaec0	c6::diplomacy::PlayerDiplomacy::IndividualSetHasAllied	tests/GameCore/Game/DiplomaticRelations.cpp TestPlayerAlliance	implemented	Bound cities in supplied roster order. Spy displacement and visibility callbacks
+0x2aab100	c6::diplomacy::PlayerDiplomacy::GetAllianceType	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aab180	c6::diplomacy::PlayerDiplomacy::SetPermanentAlliance	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aab250	c6::diplomacy::PlayerDiplomacy::GetAllianceLevelWithPlayer	tests/GameCore/Game/DiplomaticRelations.cpp TestPoints	implemented	Economic game speeds. Whole adjusted thresholds
+0x2aab2d0	c6::diplomacy::PlayerDiplomacy::GetAlliancePointsWithPlayer	tests/GameCore/Game/DiplomaticRelations.cpp TestPoints	implemented	Invalid index returns zero
+0x2aab310	c6::diplomacy::PlayerDiplomacy::ChangeAlliancePointsWithPlayer	tests/GameCore/Game/DiplomaticRelations.cpp TestPoints	implemented	Invalid index ignored. Signed 32-bit wrap
+0x2aab350	c6::diplomacy::PlayerDiplomacy::GetScienceMultiplierFromAlliances	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both technology stores and graph required
+0x2aab5b0	c6::diplomacy::PlayerDiplomacy::GetCultureFromAlliances	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Supply partner roster and signed Q8 culture by city
+0x2aab710	c6::diplomacy::PlayerDiplomacy::GetFaithBonusFromAlliances	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Live owner cities and founded religion records
+0x2aab860	c6::diplomacy::PlayerDiplomacy::GetReligiousPressureIncreaseFromAlliances	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Requires religion records and target city followers
+0x2aab9e0	c6::diplomacy::PlayerDiplomacy::SetHasDefensivePact	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aabb30	c6::diplomacy::PlayerDiplomacy::SetFightingJointWar	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	Target precedes partner
+0x2aabbc0	c6::diplomacy::PlayerDiplomacy::SetResearchAgreementTech	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aac370	c6::diplomacy::RelationSources::IsOccupyingOriginalCapital	tests/GameCore/Game/DiplomaticRelations.cpp TestOccupation	implemented	Bound city records with original capital flags
+0x2aac4e0	c6::diplomacy::PlayerDiplomacy::GetGrievancesFromPlayer	tests/GameCore/Player/Processor.cpp test_bound_congress	implemented	-
+0x2aac520	c6::diplomacy::PlayerDiplomacy::ForgiveGrievancesFromPlayer	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Limited to positive directed grievances, leaves tension alone
+0x2aace40	c6::diplomacy::PlayerDiplomacy::GetDeclaredFriendshipTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
+0x2aaf8e0	c6::diplomacy::PlayerDiplomacy::CalcFavorPerTurnFromAlliances	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Living major IDs and whole global rate supplied.
+0x2ab0e90	c6::diplomacy::PlayerDiplomacy::CalculateFavorPerDelegation	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
+0x2ab0f50	c6::diplomacy::PlayerDiplomacy::CalculateFavorPerEmbassy	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
+0x2ab7400	c6::diplomacy::PlayerDiplomacy::GetGrievanceGenerationModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x2ab7420	c6::diplomacy::PlayerDiplomacy::GetMaxWarmongerPercent	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2ab8a90	c6::diplomacy::PlayerDiplomacy::GetJointWarExperienceRange	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2ab8aa0	c6::diplomacy::PlayerDiplomacy::GetJointWarPlunderMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2ab8ad0	c6::diplomacy::PlayerDiplomacy::GetFavorPerDelegation	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x2ab8ae0	c6::diplomacy::PlayerDiplomacy::GetFavorPerEmbassy	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
+0x2b8d710	c6::diplomacy::DiplomaticRelations::FindBestTechtoStealFromPlayer	tests/GameCore/Game/DiplomaticRelations.cpp TestResearch	implemented	Initialized graph iteration and critical technology flags
+0x2be5b50	c6::diplomacy::PlayerDiplomacy::ChangeNumTilesCultureBombed	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Caller supplies counter changes for valid slots
+0x2c0b740	c6::diplomacy::CountOutgoingRoutesTo	tests/GameCore/Game/DiplomaticRelations.cpp TestPoints	implemented	Bound trade graph with initialized city list
+0x2992700	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Initializes the two strings. Caller populates numeric fields before use.
+0x298a490	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Copies both string keys.
+0x298a560	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Moves the string keys and preserves numeric fields.
+0x2be2670	c6::diplomacy::DiplomacyRules::Get	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Per-game rule manager replaces the global pointer. Returns null before creation.
+0x2988110	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<bool>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988140	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<bool>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988180	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<bool>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x2988350	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::AllianceTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988430	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::AllianceTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988470	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<GameCore::AllianceTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x2988500	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::TechTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988530	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::TechTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988570	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::WarTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x29885a0	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::PlayerTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x29885d0	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::WarTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988610	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::PlayerTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988650	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<GameCore::WarTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x29886e0	c6::diplomacy::DiplomaticRelations::EditSymmetricDealGameTurn<GameCore::WarTypes>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x29887e0	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<int>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988810	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<int>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988850	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<int>	tests/GameCore/Game/DiplomaticRelations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster

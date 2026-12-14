@@ -1,52 +1,52 @@
 rva	implementation	test	status	limits
-0x23a2900	c6::identity::AdjustCityAlwaysLoyal::Initialize	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	Resolved effect arguments
-0x23a2960	c6::identity::AdjustCityAlwaysLoyal::Apply	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	Event subscribers supplied
-0x23a2980	c6::identity::AdjustCityAlwaysLoyal::Remove	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	Event subscribers supplied
-0x23a3010	c6::identity::AdjustCityIdentityPerCitizen::Initialize	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a30a0	c6::identity::AdjustCityIdentityPerCitizen::Apply	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	-
-0x23a30e0	c6::identity::AdjustCityIdentityPerCitizen::Remove	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	-
-0x23a3140	c6::identity::AdjustCityIdentityPerTurn::Initialize	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a31c0	c6::identity::AdjustCityIdentityPerTurn::Apply	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	Event subscribers supplied
-0x23a3200	c6::identity::AdjustCityIdentityPerTurn::Remove	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	Event subscribers supplied
-0x23a3240	c6::identity::AdjustCityIdentityPerTurn::SupportsRemove	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	-
-0x23a3270	c6::identity::AdjustCityIdentityPressure::Initialize	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a32f0	c6::identity::AdjustCityIdentityPressure::Apply	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	-
-0x23a3330	c6::identity::AdjustCityIdentityPressure::Remove	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	-
-0x23a3390	c6::identity::AdjustCityIdentityPressureFromAges::Initialize	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a3410	c6::identity::AdjustCityIdentityPressureFromAges::Apply	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	-
-0x23a3450	c6::identity::AdjustCityIdentityPressureFromAges::Remove	tests/c6/identity/identity_effects.cpp TestCityModifiers	implemented	-
-0x23a5bc0	c6::identity::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a5c40	c6::identity::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	-
-0x23a5c60	c6::identity::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	-
-0x23a77c0	c6::identity::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a7850	c6::identity::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	-
-0x23a7890	c6::identity::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	-
-0x23a79d0	c6::identity::AdjustPlayerLoyaltyMartialLawModifier::Initialize	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a7a50	c6::identity::AdjustPlayerLoyaltyMartialLawModifier::Apply	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	-
-0x23a7a70	c6::identity::AdjustPlayerLoyaltyMartialLawModifier::Remove	tests/c6/identity/identity_effects.cpp TestOrigin	implemented	-
-0x23a7b80	c6::identity::AdjustPlayerPostCombatLoyalty::Initialize	tests/c6/identity/identity_effects.cpp TestRewards	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a7c80	c6::identity::AdjustPlayerPostCombatLoyalty::Apply	tests/c6/identity/identity_effects.cpp TestRewards	implemented	-
-0x23a7cd0	c6::identity::AdjustPlayerPostCombatLoyalty::Remove	tests/c6/identity/identity_effects.cpp TestRewards	implemented	-
-0x23a7dd0	c6::identity::AdjustPlayerPostPillageLoyalty::Initialize	tests/c6/identity/identity_effects.cpp TestRewards	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a7e80	c6::identity::AdjustPlayerPostPillageLoyalty::Apply	tests/c6/identity/identity_effects.cpp TestRewards	implemented	-
-0x23a7ec0	c6::identity::AdjustPlayerPostPillageLoyalty::Remove	tests/c6/identity/identity_effects.cpp TestRewards	implemented	-
-0x23ae100	c6::identity::GrantCityLoyalty::Initialize	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23ae190	c6::identity::GrantCityLoyalty::Apply	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	One-shot grant. Returns false
-0x23ae1d0	c6::identity::GrantCityLoyalty::Remove	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	One-shot grant. Returns false
-0x23ae1e0	c6::identity::GrantCityLoyalty::SupportsRemove	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	One-shot grant. Returns false
-0x23d1710	c6::identity::AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize	tests/c6/identity/identity_effects.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23d17f0	c6::identity::AdjustIdentityPerTurnFromNearbyGreatWorks::Apply	tests/c6/identity/identity_effects.cpp TestCollections	implemented	Returns false even when pressure changes
-0x23d1870	c6::identity::AdjustIdentityPerTurnFromNearbyGreatWorks::Remove	tests/c6/identity/identity_effects.cpp TestCollections	implemented	Returns false even when pressure changes
-0x23d1910	c6::identity::AdjustIdentityPerTurnFromNearbyWonders::Initialize	tests/c6/identity/identity_effects.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23d19f0	c6::identity::AdjustIdentityPerTurnFromNearbyWonders::Apply	tests/c6/identity/identity_effects.cpp TestCollections	implemented	Returns false even when pressure changes
-0x23d1a70	c6::identity::AdjustIdentityPerTurnFromNearbyWonders::Remove	tests/c6/identity/identity_effects.cpp TestCollections	implemented	Returns false even when pressure changes
-0x23d1d00	c6::identity::AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize	tests/c6/identity/identity_effects.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23d1d80	c6::identity::AdjustLoyaltyFromGreatWorksCitizenModifier::Apply	tests/c6/identity/identity_effects.cpp TestCollections	implemented	-
-0x23d1da0	c6::identity::AdjustLoyaltyFromGreatWorksCitizenModifier::Remove	tests/c6/identity/identity_effects.cpp TestCollections	implemented	-
-0x23d26d0	c6::identity::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Initialize	tests/c6/identity/identity_effects.cpp TestTransferFlags	implemented	-
-0x23d26e0	c6::identity::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Apply	tests/c6/identity/identity_effects.cpp TestTransferFlags	implemented	-
-0x23d2700	c6::identity::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Remove	tests/c6/identity/identity_effects.cpp TestTransferFlags	implemented	-
-0x23d5050	c6::identity::AdjustPlayerSkipFreeCityStepModifier::Initialize	tests/c6/identity/identity_effects.cpp TestTransferFlags	implemented	Resolved effect arguments
-0x23d50b0	c6::identity::AdjustPlayerSkipFreeCityStepModifier::Apply	tests/c6/identity/identity_effects.cpp TestTransferFlags	implemented	-
-0x23d50e0	c6::identity::AdjustPlayerSkipFreeCityStepModifier::Remove	tests/c6/identity/identity_effects.cpp TestTransferFlags	implemented	-
-0x2877ea0	c6::identity::ChangeCountAlwaysLoyalFlags	tests/c6/identity/identity_effects.cpp TestLoyalty	implemented	Event subscribers supplied
+0x23a2900	c6::identity::AdjustCityAlwaysLoyal::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Resolved effect arguments
+0x23a2960	c6::identity::AdjustCityAlwaysLoyal::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Event subscribers supplied
+0x23a2980	c6::identity::AdjustCityAlwaysLoyal::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Event subscribers supplied
+0x23a3010	c6::identity::AdjustCityIdentityPerCitizen::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a30a0	c6::identity::AdjustCityIdentityPerCitizen::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
+0x23a30e0	c6::identity::AdjustCityIdentityPerCitizen::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
+0x23a3140	c6::identity::AdjustCityIdentityPerTurn::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a31c0	c6::identity::AdjustCityIdentityPerTurn::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Event subscribers supplied
+0x23a3200	c6::identity::AdjustCityIdentityPerTurn::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Event subscribers supplied
+0x23a3240	c6::identity::AdjustCityIdentityPerTurn::SupportsRemove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
+0x23a3270	c6::identity::AdjustCityIdentityPressure::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a32f0	c6::identity::AdjustCityIdentityPressure::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
+0x23a3330	c6::identity::AdjustCityIdentityPressure::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
+0x23a3390	c6::identity::AdjustCityIdentityPressureFromAges::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a3410	c6::identity::AdjustCityIdentityPressureFromAges::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
+0x23a3450	c6::identity::AdjustCityIdentityPressureFromAges::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
+0x23a5bc0	c6::identity::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a5c40	c6::identity::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a5c60	c6::identity::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a77c0	c6::identity::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a7850	c6::identity::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a7890	c6::identity::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a79d0	c6::identity::AdjustPlayerLoyaltyMartialLawModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a7a50	c6::identity::AdjustPlayerLoyaltyMartialLawModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a7a70	c6::identity::AdjustPlayerLoyaltyMartialLawModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a7b80	c6::identity::AdjustPlayerPostCombatLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a7c80	c6::identity::AdjustPlayerPostCombatLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
+0x23a7cd0	c6::identity::AdjustPlayerPostCombatLoyalty::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
+0x23a7dd0	c6::identity::AdjustPlayerPostPillageLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a7e80	c6::identity::AdjustPlayerPostPillageLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
+0x23a7ec0	c6::identity::AdjustPlayerPostPillageLoyalty::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
+0x23ae100	c6::identity::GrantCityLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23ae190	c6::identity::GrantCityLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	One-shot grant. Returns false
+0x23ae1d0	c6::identity::GrantCityLoyalty::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	One-shot grant. Returns false
+0x23ae1e0	c6::identity::GrantCityLoyalty::SupportsRemove	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	One-shot grant. Returns false
+0x23d1710	c6::identity::AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23d17f0	c6::identity::AdjustIdentityPerTurnFromNearbyGreatWorks::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
+0x23d1870	c6::identity::AdjustIdentityPerTurnFromNearbyGreatWorks::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
+0x23d1910	c6::identity::AdjustIdentityPerTurnFromNearbyWonders::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23d19f0	c6::identity::AdjustIdentityPerTurnFromNearbyWonders::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
+0x23d1a70	c6::identity::AdjustIdentityPerTurnFromNearbyWonders::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
+0x23d1d00	c6::identity::AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23d1d80	c6::identity::AdjustLoyaltyFromGreatWorksCitizenModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	-
+0x23d1da0	c6::identity::AdjustLoyaltyFromGreatWorksCitizenModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	-
+0x23d26d0	c6::identity::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
+0x23d26e0	c6::identity::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
+0x23d2700	c6::identity::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
+0x23d5050	c6::identity::AdjustPlayerSkipFreeCityStepModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	Resolved effect arguments
+0x23d50b0	c6::identity::AdjustPlayerSkipFreeCityStepModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
+0x23d50e0	c6::identity::AdjustPlayerSkipFreeCityStepModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
+0x2877ea0	c6::identity::ChangeCountAlwaysLoyalFlags	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Event subscribers supplied

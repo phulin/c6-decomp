@@ -25,8 +25,8 @@ Operation BaseHandler is concrete in the local simulator so its native
 abstract deleting trap remains pending. The unit upgrade operation has
 additional local cleanup and is also excluded.
 
-The HandlerLifetimes tests in the [command](../tests/c6/unit_commands/unit_commands.cpp)
-and [operation](../tests/c6/skip_turn/skip_turn.cpp) suites reuse placement
+The HandlerLifetimes tests in the [command](../tests/GameCore/Unit/Commands/Handlers.cpp)
+and [operation](../tests/GameCore/Unit/Operations/SkipTurn.cpp) suites reuse placement
 storage after complete destruction and replace heap-owned handlers through
 their base pointers. Run `python3 tools/special_members_test.py` for negative
 tests of the assembly and ABI checks.

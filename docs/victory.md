@@ -112,7 +112,7 @@ signed word at parameter offset `0x2a8` without scaling.
 | TeamDiplomaticVictory setup, callback, invalidation and destruction | `0x23f3f80`, `0x241aa60`, `0x23f41e0`, `0x23f4070` | Reject unresolved team −1. Retest for a valid player on the subject team. Unsubscribe on release. |
 | TeamDiplomaticVictory::GetProgress and Test | `0x23f3e80`, `0x23f40f0` | Skip null and dead members. Shift each living player's signed Q8 points right by eight. Progress starts at zero and takes the maximum. The test succeeds permanently at the first member reaching the threshold. A missing team list leaves progress outputs untouched and returns state 1 from Test. |
 
-`tests/c6/elimination/elimination.cpp` checks score enablement, the deadline, allocation-order
+`tests/GameCore/Player/Elimination.cpp` checks score enablement, the deadline, allocation-order
 global elimination, living teammates with fractional totals, signal filtering
 and the final 1/1 saved by the met set. Two explicit votes for the same
 target in a [Congress](congress.md) session bring a teammate over the
@@ -122,7 +122,7 @@ same conditions across rounds.
 
 ## Test and integration limits
 
-`tests/c6/victory/victory.cpp` uses a synthetic host to check setup, removal, rejected
+`tests/GameCore/Game/VictoryManager.cpp` uses a synthetic host to check setup, removal, rejected
 operations, live and frozen progress, and the state seen by callbacks.
 The two-member team test checks weighted progress while one condition is
 unmet, a transient trigger that does not win, and the saved 1/1 after a
@@ -140,7 +140,7 @@ conditions above. Effects may consume RNG.
 
 ## Team score and domination
 
-[TeamWorld](../include/c6/victory/team_victory.hpp) binds the initializer's player
+[TeamWorld](../include/GameCore/Game/TeamVictory.hpp) binds the initializer's player
 lists, city records and transfer flags to [two victory requirements](functions/team_victory.tsv).
 The elimination host uses each living major's active `PlayerUpkeep::scoring`
 and the 11 XP2 `ScoringLineItems` priorities. The priority getter at
@@ -190,7 +190,7 @@ writes the winner and dispatches `0xc00` at `0x2a33a5f`, before reporting.
 The [era manager](eras.md) subscribes at `0x2995d02`. In the last era
 it clears active dedications and both ages for every living major.
 
-The synthetic [processor tests](../tests/c6/elimination/elimination.cpp) use three human
+The synthetic [processor tests](../tests/GameCore/Player/Elimination.cpp) use three human
 players on two teams, live era scores and a shared Congress session.
 They check the cache across two full rounds and the first activation on
 turn three, an agreement that puts a teammate over the diplomatic threshold,
@@ -206,7 +206,7 @@ There is no recorded XP2 comparison of the outcomes or RNG.
 The [player requirement records](functions/victory_requirements.tsv) map
 four leaf types to the pinned Linux XP2 functions. The existing
 `victory_requirements_initial.rs` identifies the tourism receiver. The
-direct cases in `tests/c6/victory/victory.cpp` use synthetic player and team state.
+direct cases in `tests/GameCore/Game/VictoryManager.cpp` use synthetic player and team state.
 
 * Tourism compares incoming tourists with the subject's domestic tourists.
   Progress caps at the domestic count, but a tie fails the test. Self and

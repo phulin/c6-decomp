@@ -64,7 +64,7 @@ runtime ID, flags and any parameter block. Its local trailing byte is omitted.
 The parameter version is 1. Readers consume it without a version gate.
 Each block includes modifiers. Purchase writes an item index for kinds
 0–2 and a formation only for kind 0. Focus uses a one-byte boolean.
-The [stream helpers](../include/c6/message_stream/message_stream.hpp) use little-endian
+The [stream helpers](../include/Serialization/MessageStream.hpp) use little-endian
 fields and throw on short reads or failed writes.
 
 ## Evidence and limits
@@ -72,7 +72,7 @@ fields and throw on short reads or failed writes.
 The pinned Linux XP2 ELF has SHA-256
 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 Static sources include the named request, cache, export and message methods
-and the selected XP1 purchase reader. The [tests](../tests/c6/city_command_requests/city_command_requests.cpp)
+and the selected XP1 purchase reader. The [tests](../tests/GameCore/Messages/CityCommand.cpp)
 distinguish the following evidence.
 
 * The Keep City case uses the metadata from

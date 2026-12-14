@@ -46,7 +46,7 @@ def layout(folder, cache):
     require(repo['size'] == 0x2e80 and not repo['bases'], 'repository size or inheritance')
     fields = {}
     header = (ROOT / 'include/GameCore/Definition/Repository.hpp').read_text()
-    types = (ROOT / 'include/xp2/types.hpp').read_text()
+    types = (ROOT / 'include/XP2/Types.hpp').read_text()
     aliases = dict(re.findall(r'using (\w+)Collection = (DefinitionCollection(?:WithTypeIndex)?)<\1>;', types))
     for m in repo['members']:
         if m['kind'] != 'field':
@@ -179,8 +179,8 @@ def calls(cache, fields):
 
 
 def initialize(cache, symbols, fields, aliases):
-    folder = ROOT / 'src/GameCore/Definition/repository'
-    source = (folder / 'initialize.cpp').read_text()
+    folder = ROOT / 'src/GameCore/Definition/Repository'
+    source = (folder / 'Initialize.cpp').read_text()
     groups = {p.stem: p.read_text() for p in folder.glob('*To*.cpp')}
     native = list(calls(cache, fields))
     require(native.pop(0) == ('DefinitionCollectionBuilder::DefinitionCollectionBuilder('

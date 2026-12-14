@@ -47,7 +47,7 @@ roster and moves from the movement component.
 
 ## City names
 
-Construct a [game name manager](../include/c6/components/game_name_manager.hpp) with
+Construct a [game name manager](../include/GameCore/Game/NameManager.hpp) with
 the founding world and a `components::NameCatalog`. Call `Initialize()` and
 `BindFounding()` before the first settlement. The world borrows the manager
 through its naming callbacks. Keep both the manager and catalog alive.
@@ -66,7 +66,7 @@ depth limit. A nonempty weighted pool consumes one gameplay draw, even for
 one name. When the pool fails, the manager checks the continent, civilizations
 absent from the ever-alive major list and finally the full list in order.
 
-The [direct checks](../tests/c6/components/game_name_manager.cpp) use synthetic inputs.
+The [direct checks](../tests/GameCore/Game/NameManager.cpp) use synthetic inputs.
 The [archive check](../tests/game_name_manager.py) loads the Linux second-city
 catalog and the gameplay RNG state recorded before the operation. It compares
 Washington and Baltimore with the keys in the player streams. Assuming naming
@@ -80,7 +80,7 @@ Rename and destruction callers must handle any name releases explicitly.
 The same manager loads non-null pairs from `UnitNames` in ID order and
 sorts them by unsigned name type hash. XP2's ASL partition at `0x2a011c0`
 moves equal hashes, so stable sorting the entire catalog changes the name
-selected by a given draw. The [checks](../tests/c6/components/game_name_manager.cpp)
+selected by a given draw. The [checks](../tests/GameCore/Game/NameManager.cpp)
 use synthetic draws over the archived catalog for a Scout and a Rock Band.
 Their resulting keys are regression expectations from the reconstruction.
 The recording has no unit naming comparison.
@@ -99,7 +99,7 @@ priority and candidate selection. See the [function records](functions/game_name
 
 ## Territory and capture effects
 
-The [effects](../include/c6/found_city/found_city_effects.hpp) take resolved arguments.
+The [effects](../include/GameEffects/Effects/CityFounding.hpp) take resolved arguments.
 AdjustDisableSettling writes Disabled, default false, to the player's
 unit manager. Removal writes its inverse. FoundCity checks that same flag.
 AdjustBorderExpansion takes the whole part of signed Q8 Amount by arithmetic
@@ -115,8 +115,8 @@ state and worker inputs. AdjustCityReligionOnCapture sets the unit's
 dominance flag from Enable, default false. The [transfer](city_transfer.md)
 scan reads that flag even for a neighboring third player's unit.
 
-The [founding](../tests/c6/found_city/found_city.cpp), [plot grant](../tests/c6/harvest/harvest.cpp)
-and [capture](../tests/c6/city_transfer/city_transfer.cpp) cases use synthetic data and
+The [founding](../tests/GameCore/City/Founding.cpp), [plot grant](../tests/GameCore/Unit/Operations/HarvestResource.cpp)
+and [capture](../tests/GameCore/City/Transfer.cpp) cases use synthetic data and
 the pinned XP2 disassembly. They do not compare an engine run. Argument
 resolution, modifier dispatch and external subscribers remain supplied.
 
@@ -245,7 +245,7 @@ hook, including unowned and foreign land, even after finding an exact match.
 The returned handle identifies the plot in the same map and its mutable
 state lives in the parallel plot records.
 
-These searches have direct [synthetic tests](../tests/c6/appeal.cpp). The
+These searches have direct [synthetic tests](../tests/GameCore/Rules/Appeal/Instance.cpp). The
 pinned XP2 module showed no direct call, jump or relocation to either
 search. Their use by higher-level gameplay remains unverified.
 
@@ -271,7 +271,7 @@ reallocation and report. Supply the placement executor through `expel`.
 
 ## Plot yield modifiers
 
-Include `c6/found_city/found_city_effects.hpp` and use `World::BindPlotYields` with
+Include `GameEffects/Effects/CityFounding.hpp` and use `World::BindPlotYields` with
 the same map and yield rules used for workers and improvements. Keep the world alive while the rules, active
 collections and plot subjects refer to it. The first call to `PlotModifiers()`
 binds the game's current modifier system. Set `PlotModifiers().system`

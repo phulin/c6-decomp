@@ -1,24 +1,24 @@
 rva	implementation	test	status	limits
-0x2c9b170	GameCore::Lua::Utility::GetProperty	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2c9b200	GameCore::Lua::Utility::SetProperty	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2ca1ef0	GameCore::Lua::ICity::lGetProperty	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2ca1f20	GameCore::Lua::ICity::lSetProperty	tests/c6/lua_properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
-0x2ca1fa0	GameCore::Lua::ICity::lGetProperties	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2cabe80	GameCore::Lua::IDistrict::lGetProperty	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2cabeb0	GameCore::Lua::IDistrict::lSetProperty	tests/c6/lua_properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
-0x2cb2790	GameCore::Lua::IGame::GetInstance	tests/c6/lua_properties.cpp exercise	implemented	The game owner for dynamic properties is the initialized map's Initializer.
-0x2cb3a90	GameCore::Lua::IGame::lGetProperty	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2cb3ae0	GameCore::Lua::IGame::lSetProperty	tests/c6/lua_properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
-0x2cb3b60	GameCore::Lua::IGame::lGetProperties	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2cc8f90	GameCore::Lua::IMapPlot::lGetProperty	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2cc8fd0	GameCore::Lua::IMapPlot::lSetProperty	tests/c6/lua_properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
-0x2cd2ed0	GameCore::Lua::IPlayer::lGetProperty	tests/c6/lua_properties.cpp exercise	implemented	Unallocated slots return no results. XP2 dereferences without a null check.
-0x2cd2f00	GameCore::Lua::IPlayer::lSetProperty	tests/c6/lua_properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary. Invalid player slots return safely.
-0x2cdb830	GameCore::Lua::IPlayerManager::lGetProperty	tests/c6/lua_properties.cpp exercise	implemented	Requires the live cleanup_orders::World player property owner.
-0x2cdb8f0	GameCore::Lua::IPlayerManager::lGetDefaultProperty	tests/c6/lua_properties.cpp exercise	implemented	Requires the live cleanup_orders::World player property owner.
-0x2cdb990	GameCore::Lua::IPlayerManager::lSetProperty	tests/c6/lua_properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary. Invalid player slots return safely.
-0x2cdba90	GameCore::Lua::IPlayerManager::lSetDefaultProperty	tests/c6/lua_properties.cpp exercise	implemented	Requires the live cleanup_orders::World player property owner.
-0x2ce2aa0	GameCore::Lua::IUnit::lGetProperty	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2ce2ad0	GameCore::Lua::IUnit::lGetProperties	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
-0x2ce2b20	GameCore::Lua::IUnit::lSetProperty	tests/c6/lua_properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
-0x2ce82f0	GameCore::Lua::Utility::GetNumberOrHash	tests/c6/lua_properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2c9b170	GameCore::Lua::Utility::GetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2c9b200	GameCore::Lua::Utility::SetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2ca1ef0	GameCore::Lua::ICity::lGetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2ca1f20	GameCore::Lua::ICity::lSetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
+0x2ca1fa0	GameCore::Lua::ICity::lGetProperties	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2cabe80	GameCore::Lua::IDistrict::lGetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2cabeb0	GameCore::Lua::IDistrict::lSetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
+0x2cb2790	GameCore::Lua::IGame::GetInstance	tests/GameCore/Lua/Properties.cpp exercise	implemented	The game owner for dynamic properties is the initialized map's Initializer.
+0x2cb3a90	GameCore::Lua::IGame::lGetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2cb3ae0	GameCore::Lua::IGame::lSetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
+0x2cb3b60	GameCore::Lua::IGame::lGetProperties	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2cc8f90	GameCore::Lua::IMapPlot::lGetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2cc8fd0	GameCore::Lua::IMapPlot::lSetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
+0x2cd2ed0	GameCore::Lua::IPlayer::lGetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Unallocated slots return no results. XP2 dereferences without a null check.
+0x2cd2f00	GameCore::Lua::IPlayer::lSetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary. Invalid player slots return safely.
+0x2cdb830	GameCore::Lua::IPlayerManager::lGetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Requires the live cleanup_orders::World player property owner.
+0x2cdb8f0	GameCore::Lua::IPlayerManager::lGetDefaultProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Requires the live cleanup_orders::World player property owner.
+0x2cdb990	GameCore::Lua::IPlayerManager::lSetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary. Invalid player slots return safely.
+0x2cdba90	GameCore::Lua::IPlayerManager::lSetDefaultProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Requires the live cleanup_orders::World player property owner.
+0x2ce2aa0	GameCore::Lua::IUnit::lGetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2ce2ad0	GameCore::Lua::IUnit::lGetProperties	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.
+0x2ce2b20	GameCore::Lua::IUnit::lSetProperty	tests/GameCore/Lua/Properties.cpp exercise	implemented	Reports successful updates and removals to the cache dispatcher. Engine delivery is a separate boundary.
+0x2ce82f0	GameCore::Lua::Utility::GetNumberOrHash	tests/GameCore/Lua/Properties.cpp exercise	implemented	Lua 5.1 ABI. See docs/typed_variant.md for host conversion limits.

@@ -1,9 +1,9 @@
 # Plot appeal
 
-[The implementation](../src/c6/appeal.cpp) covers the calculation, the plot cache,
+[The implementation](../src/GameCore/Rules/Appeal/Instance.cpp) covers the calculation, the plot cache,
 map and worker updates, city and governor changes and the corresponding plot
 requirement. The [function records](functions/appeal.tsv) identify 44 distinct
-Linux XP2 addresses with [direct tests](../tests/c6/appeal.cpp).
+Linux XP2 addresses with [direct tests](../tests/GameCore/Rules/Appeal/Instance.cpp).
 [Building completion](production.md) remains partial.
 
 ## Bindings

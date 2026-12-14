@@ -2,7 +2,7 @@
 
 [Function records](functions/builder_operations.tsv) cover four active Linux XP2
 operations and their request, placement and definition functions. The
-[direct tests](../tests/c6/builder/builder_operations.cpp) use synthetic initialized state.
+[direct tests](../tests/GameCore/Map/Route/Builder.cpp) use synthetic initialized state.
 
 ## Binding the handlers
 

@@ -26,7 +26,7 @@ also checks these digests.
   Boolean OR always continues. Dispatch copies reference results before
   the local collector dies.
 
-The [tests](../tests/GameCore/Message/collectors.cpp) exercise representative
+The [tests](../tests/GameCore/Message/Collectors.cpp) exercise representative
 signatures and live signal subscriptions, including unwind paths. They do
 not execute XP2. The simulator uses its PlotCoord, std::vector and the host
 std::function implementation. Native container layout and allocator behavior

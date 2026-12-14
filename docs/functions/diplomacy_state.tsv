@@ -1,73 +1,73 @@
 rva	implementation	test	status	limits
-0x2aaf2a0	c6::diplomacy::PlayerDiplomacy::GetCurrentDiplomaticYieldModifier	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Inclusive expiry, positive stamp and maximum nonstacking component
-0x2aaf400	c6::diplomacy::PlayerDiplomacy::AddDiplomaticYieldModifier	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Append signed whole yield and stacking flag
-0x2aaf440	c6::diplomacy::PlayerDiplomacy::RemoveDiplomaticYieldModifier	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Stable removal of all exact matches
-0x2aaf540	c6::diplomacy::PlayerDiplomacy::GetCurrentDiplomaticMovementModifier	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Seven supported sources, excluding city capture
-0x2aaf630	c6::diplomacy::PlayerDiplomacy::AddDiplomaticMovementModifier	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Append without deduplication
-0x2aaf660	c6::diplomacy::PlayerDiplomacy::GetCurrentDiplomaticCombatModifier	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Seven sources filtered by exact religious flag
-0x2aaf780	c6::diplomacy::PlayerDiplomacy::AddDiplomaticCombatModifier	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Append signed combat amount and flag
-0x2bdbbd0	c6::diplomacy::DiplomacyState::GetDiplomaticCombatBonus	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Whole strength to Q8, gameplay result only. Presentation breakdown excluded
-0x2aaf9f0	c6::diplomacy::PlayerDiplomacy::GetYieldPerDelegation	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Resolved yield index and -1 sentinel
-0x2aafa40	c6::diplomacy::PlayerDiplomacy::CalculateYieldPerDelegation	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Incoming delegations from living majors and positive rates
-0x2aafb30	c6::diplomacy::PlayerDiplomacy::ChangeYieldPerDelegation	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Replaces amount at resolved yield index
-0x2aafb80	c6::diplomacy::PlayerDiplomacy::GetYieldPerEmbassy	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Resolved yield index and -1 sentinel
-0x2aafbd0	c6::diplomacy::PlayerDiplomacy::CalculateYieldPerEmbassy	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Incoming embassies from living majors and positive rates
-0x2aafcc0	c6::diplomacy::PlayerDiplomacy::ChangeYieldPerEmbassy	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Replaces amount at resolved yield index
-0x21f11b0	c6::diplomacy::NameToDiplomaticSourceType	tests/c6/diplomacy/state.cpp contacts	implemented	Seven source hashes and unresolved sentinel
-0x2343be0	c6::diplomacy::AddDiploVisibility::Initialize	tests/c6/diplomacy/state.cpp contacts	implemented	Resolved source index, signed Q8 amount and origin name
-0x2343d10	c6::diplomacy::AddDiploVisibility::Apply	tests/c6/diplomacy/state.cpp contacts	implemented	Append before rechecking all living players
-0x2343d50	c6::diplomacy::AddDiploVisibility::Remove	tests/c6/diplomacy/state.cpp contacts	implemented	No removal
-0x2343d60	c6::diplomacy::AddDiploVisibility::SupportsRemove	tests/c6/diplomacy/state.cpp contacts	implemented	False
-0x23a0b60	c6::diplomacy::AddDiploCombatModifier::Initialize	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	String source and signed Q8 arguments, unknown name leaves source unchanged
-0x23a0e00	c6::diplomacy::AddDiploCombatModifier::Apply	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Append religious or ordinary combat bonus
-0x23a0e30	c6::diplomacy::AddDiploCombatModifier::Remove	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	No removal
-0x23a0e40	c6::diplomacy::AddDiploCombatModifier::SupportsRemove	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	False
-0x23a0e70	c6::diplomacy::AddDiploMovementModifier::Initialize	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	String source and signed Q8 arguments
-0x23a10e0	c6::diplomacy::AddDiploMovementModifier::Apply	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Append whole movement bonus
-0x23a1110	c6::diplomacy::AddDiploMovementModifier::Remove	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	No removal
-0x23a1120	c6::diplomacy::AddDiploMovementModifier::SupportsRemove	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	False
-0x23a1150	c6::diplomacy::AddDiploYieldModifier::Initialize	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Resolved yield definition index, string source, signed Q8 arguments and stacking flag
-0x23a1430	c6::diplomacy::AddDiploYieldModifier::Apply	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Append yield modifier
-0x23a1460	c6::diplomacy::AddDiploYieldModifier::Remove	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	Remove all matches
-0x23a1490	c6::diplomacy::AddDiploYieldModifier::SupportsRemove	tests/c6/diplomacy/state.cpp yields_and_effects	implemented	True
-0x2ab4410	c6::diplomacy::PlayerDiploInitParameters::PlayerDiploInitParameters	tests/c6/diplomacy/state.cpp lifecycle	implemented	Both flags initially clear
-0x2428e40	c6::diplomacy::PlayerDiplomacy::SetWarmongerScalingMultiplier	tests/c6/diplomacy/state.cpp lifecycle	implemented	Raw signed Q8
-0x2a9db60	c6::diplomacy::PlayerDiplomacy::Reset	tests/c6/diplomacy/state.cpp lifecycle, conflict_events	implemented	Supply definition counts, transfers, tourism and city weariness. Scratch uses separate action and occupation records.
-0x2aa0ef0	c6::diplomacy::PlayerDiplomacy::Initialize	tests/c6/diplomacy/state.cpp lifecycle, conflict_events	implemented	Sixteen game signal subscriptions, two ordinary blackboard passes. Archive diagnostics are external.
-0x2aa2b80	c6::diplomacy::PlayerDiplomacy::Uninitialize	tests/c6/diplomacy/state.cpp lifecycle	implemented	Disconnect modeled handles and release blackboard trackers
-0x2aa1a50	c6::diplomacy::PlayerDiplomacy::OnPlayerDestroyed	tests/c6/diplomacy/state.cpp contacts	implemented	Ends war and clears current, past and incursion rows for other players
-0x2aa2b20	c6::diplomacy::PlayerDiplomacy::OnPlayerConnected	tests/c6/diplomacy/state.cpp lifecycle	implemented	Only the connected human owner loses queued messages
-0x2aa1b90	c6::diplomacy::PlayerDiplomacy::TechResearched	tests/c6/diplomacy/state.cpp contacts	implemented	Owner only, all other living majors
-0x2aa1c40	c6::diplomacy::PlayerDiplomacy::CivicCulturevated	tests/c6/diplomacy/state.cpp contacts	implemented	Loaded obsolete civic indices and no-delegation column. Repeated matching rows repeat effects
-0x2aaa0b0	c6::diplomacy::PlayerDiplomacy::GetMetEra	tests/c6/diplomacy/state.cpp contacts	implemented	Validity from relation slots
-0x2aace80	c6::diplomacy::PlayerDiplomacy::GetNumPlayersMet	tests/c6/diplomacy/state.cpp contacts	implemented	Excludes self and barbarians
-0x2aacf30	c6::diplomacy::PlayerDiplomacy::GetNumMajorsMet	tests/c6/diplomacy/state.cpp contacts	implemented	Living majors only
-0x2aad3b0	c6::diplomacy::PlayerDiplomacy::GetNumGossipReports	tests/c6/diplomacy/state.cpp contacts	implemented	Noninserting two-level lookup
-0x2aad450	c6::diplomacy::PlayerDiplomacy::IncrementGossipReports	tests/c6/diplomacy/state.cpp contacts	implemented	Existing player rows only, unsigned wrap
-0x27cf1e0	c6::diplomacy::GetPlayer	tests/c6/diplomacy/state.cpp lifecycle	implemented	Parent from initialized roster including scratch
-0x2ab6e00	c6::diplomacy::EditPlayer	tests/c6/diplomacy/state.cpp lifecycle	implemented	Mutable initialized parent
-0x2ab7820	c6::diplomacy::SetLastWarmongerPenalty	tests/c6/diplomacy/state.cpp city_events	implemented	Write signed per-observer city penalty
-0x2ab7860	c6::diplomacy::GetLastWarmongerPenalty	tests/c6/diplomacy/state.cpp city_events	implemented	Read signed per-observer city penalty
-0x2aa1df0	c6::diplomacy::PlayerDiplomacy::OnCityBuilt	tests/c6/diplomacy/state.cpp city_events	implemented	Host supplies primary regions, plot region and global distance. Map and owned cities are live
-0x2aacbf0	c6::diplomacy::PlayerDiplomacy::AdjustCityWarmongerBySize	tests/c6/diplomacy/state.cpp city_events	implemented	Living major average, truncate the reduction before subtraction
-0x2aac7b0	c6::diplomacy::PlayerDiplomacy::ComputeCityWarmongerPoints	tests/c6/diplomacy/state.cpp city_events	implemented	Loaded diplomatic actions, war relation, active emergencies and city parameters
-0x2aa20c0	c6::diplomacy::PlayerDiplomacy::OnCityOccupied	tests/c6/diplomacy/state.cpp city_events	implemented	Unconditional capture stamp. Signed sharing and live city lookup
-0x2aa22c0	c6::diplomacy::PlayerDiplomacy::OnLastCityOccupied	tests/c6/diplomacy/state.cpp city_events	implemented	Joint partner exemption, city-state conquest and final major multiplier
-0x2aa2500	c6::diplomacy::PlayerDiplomacy::OnCityLiberated	tests/c6/diplomacy/state.cpp city_events	implemented	Congress favor, one revival per player, incursion and grievance forgiveness
-0x2aa2730	c6::diplomacy::PlayerDiplomacy::OnCityCeded	tests/c6/diplomacy/state.cpp city_events	implemented	Uses current owner and saved per-observer city penalty
-0x2aa27f0	c6::diplomacy::PlayerDiplomacy::OnCityRazed	tests/c6/diplomacy/state.cpp city_events	implemented	Owner-only stamp. Distinct live, defeated and city-state victim branches
-0x2aa2a70	c6::diplomacy::PlayerDiplomacy::OnCityReturned	tests/c6/diplomacy/state.cpp city_events	implemented	Negated percentage of saved penalty
-0x2aadee0	c6::diplomacy::PlayerDiplomacy::OnWarDeclared	tests/c6/diplomacy/state.cpp declarations	implemented	War stamps, defensive pact calls, city-state statistics, grievances and pledge break. Names, notification sink and unbound envoy counts supplied
-0x2ab17a0	c6::diplomacy::TerritoryFilter::operator()	tests/c6/diplomacy/state.cpp expulsion	implemented	Territory rejection filter with definition, spy, trader, movement and blocked-entry exceptions
-0x2aaa300	c6::diplomacy::PlayerDiplomacy::ExpelFromTerritory	tests/c6/diplomacy/state.cpp expulsion	implemented	Live formation check, supplied locations, unit order, validator and placement writes. Clear operations and wake
-0x2aaa710	c6::diplomacy::PlayerDiplomacy::ExpelFromTile	tests/c6/diplomacy/state.cpp expulsion	implemented	Supplied occupant snapshot and placement writes. First successful destination
-0x2aaa920	c6::diplomacy::PlayerDiplomacy::SetCanEnforceBorders	tests/c6/diplomacy/state.cpp expulsion	implemented	Both transitions scan other living players and report inverse flag
-0x2aaaba0	c6::diplomacy::PlayerDiplomacy::IsEnforcingBorders	tests/c6/diplomacy/state.cpp expulsion	implemented	Uses live open borders and alliance state
-0x2ab1030	c6::diplomacy::PlayerDiplomacy::SetBlockedEntry	tests/c6/diplomacy/state.cpp expulsion	implemented	Every true write scans, even repeated ones. Supplied notice sink
-0x2aa2070	c6::diplomacy::PlayerDiplomacy::OnNukeUsed	tests/c6/diplomacy/state.cpp conflict_events	implemented	Game supplies the event. Uses the live player roster and war table.
-0x206df80	c6::diplomacy::PlayerDiplomacy::NukesUsedAgainstMe	tests/c6/diplomacy/state.cpp conflict_events	implemented	-
-0x2429330	c6::diplomacy::PlayerDiplomacy::GetTurnLastWarInitiated	tests/c6/diplomacy/state.cpp declarations	implemented	-
-0x2429340	c6::diplomacy::PlayerDiplomacy::GetTurnLastWarReceived	tests/c6/diplomacy/state.cpp declarations	implemented	-
-0x2423680	c6::diplomacy::PlayerDiplomacy::GetTurnLastSurpriseWarInitiated	tests/c6/diplomacy/state.cpp declarations	implemented	-
-0x2429320	c6::diplomacy::PlayerDiplomacy::GetNumWarsDeclared	tests/c6/diplomacy/state.cpp declarations	implemented	-
-0x2423670	c6::diplomacy::PlayerDiplomacy::GetNumSurpriseWarsDeclared	tests/c6/diplomacy/state.cpp declarations	implemented	-
+0x2aaf2a0	c6::diplomacy::PlayerDiplomacy::GetCurrentDiplomaticYieldModifier	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Inclusive expiry, positive stamp and maximum nonstacking component
+0x2aaf400	c6::diplomacy::PlayerDiplomacy::AddDiplomaticYieldModifier	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append signed whole yield and stacking flag
+0x2aaf440	c6::diplomacy::PlayerDiplomacy::RemoveDiplomaticYieldModifier	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Stable removal of all exact matches
+0x2aaf540	c6::diplomacy::PlayerDiplomacy::GetCurrentDiplomaticMovementModifier	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Seven supported sources, excluding city capture
+0x2aaf630	c6::diplomacy::PlayerDiplomacy::AddDiplomaticMovementModifier	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append without deduplication
+0x2aaf660	c6::diplomacy::PlayerDiplomacy::GetCurrentDiplomaticCombatModifier	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Seven sources filtered by exact religious flag
+0x2aaf780	c6::diplomacy::PlayerDiplomacy::AddDiplomaticCombatModifier	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append signed combat amount and flag
+0x2bdbbd0	c6::diplomacy::DiplomacyState::GetDiplomaticCombatBonus	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Whole strength to Q8, gameplay result only. Presentation breakdown excluded
+0x2aaf9f0	c6::diplomacy::PlayerDiplomacy::GetYieldPerDelegation	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Resolved yield index and -1 sentinel
+0x2aafa40	c6::diplomacy::PlayerDiplomacy::CalculateYieldPerDelegation	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Incoming delegations from living majors and positive rates
+0x2aafb30	c6::diplomacy::PlayerDiplomacy::ChangeYieldPerDelegation	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Replaces amount at resolved yield index
+0x2aafb80	c6::diplomacy::PlayerDiplomacy::GetYieldPerEmbassy	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Resolved yield index and -1 sentinel
+0x2aafbd0	c6::diplomacy::PlayerDiplomacy::CalculateYieldPerEmbassy	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Incoming embassies from living majors and positive rates
+0x2aafcc0	c6::diplomacy::PlayerDiplomacy::ChangeYieldPerEmbassy	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Replaces amount at resolved yield index
+0x21f11b0	c6::diplomacy::NameToDiplomaticSourceType	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Seven source hashes and unresolved sentinel
+0x2343be0	c6::diplomacy::AddDiploVisibility::Initialize	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Resolved source index, signed Q8 amount and origin name
+0x2343d10	c6::diplomacy::AddDiploVisibility::Apply	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Append before rechecking all living players
+0x2343d50	c6::diplomacy::AddDiploVisibility::Remove	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	No removal
+0x2343d60	c6::diplomacy::AddDiploVisibility::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	False
+0x23a0b60	c6::diplomacy::AddDiploCombatModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	String source and signed Q8 arguments, unknown name leaves source unchanged
+0x23a0e00	c6::diplomacy::AddDiploCombatModifier::Apply	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append religious or ordinary combat bonus
+0x23a0e30	c6::diplomacy::AddDiploCombatModifier::Remove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	No removal
+0x23a0e40	c6::diplomacy::AddDiploCombatModifier::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	False
+0x23a0e70	c6::diplomacy::AddDiploMovementModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	String source and signed Q8 arguments
+0x23a10e0	c6::diplomacy::AddDiploMovementModifier::Apply	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append whole movement bonus
+0x23a1110	c6::diplomacy::AddDiploMovementModifier::Remove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	No removal
+0x23a1120	c6::diplomacy::AddDiploMovementModifier::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	False
+0x23a1150	c6::diplomacy::AddDiploYieldModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Resolved yield definition index, string source, signed Q8 arguments and stacking flag
+0x23a1430	c6::diplomacy::AddDiploYieldModifier::Apply	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append yield modifier
+0x23a1460	c6::diplomacy::AddDiploYieldModifier::Remove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Remove all matches
+0x23a1490	c6::diplomacy::AddDiploYieldModifier::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	True
+0x2ab4410	c6::diplomacy::PlayerDiploInitParameters::PlayerDiploInitParameters	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Both flags initially clear
+0x2428e40	c6::diplomacy::PlayerDiplomacy::SetWarmongerScalingMultiplier	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Raw signed Q8
+0x2a9db60	c6::diplomacy::PlayerDiplomacy::Reset	tests/GameCore/Player/Diplomacy.cpp lifecycle, conflict_events	implemented	Supply definition counts, transfers, tourism and city weariness. Scratch uses separate action and occupation records.
+0x2aa0ef0	c6::diplomacy::PlayerDiplomacy::Initialize	tests/GameCore/Player/Diplomacy.cpp lifecycle, conflict_events	implemented	Sixteen game signal subscriptions, two ordinary blackboard passes. Archive diagnostics are external.
+0x2aa2b80	c6::diplomacy::PlayerDiplomacy::Uninitialize	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Disconnect modeled handles and release blackboard trackers
+0x2aa1a50	c6::diplomacy::PlayerDiplomacy::OnPlayerDestroyed	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Ends war and clears current, past and incursion rows for other players
+0x2aa2b20	c6::diplomacy::PlayerDiplomacy::OnPlayerConnected	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Only the connected human owner loses queued messages
+0x2aa1b90	c6::diplomacy::PlayerDiplomacy::TechResearched	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Owner only, all other living majors
+0x2aa1c40	c6::diplomacy::PlayerDiplomacy::CivicCulturevated	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Loaded obsolete civic indices and no-delegation column. Repeated matching rows repeat effects
+0x2aaa0b0	c6::diplomacy::PlayerDiplomacy::GetMetEra	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Validity from relation slots
+0x2aace80	c6::diplomacy::PlayerDiplomacy::GetNumPlayersMet	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Excludes self and barbarians
+0x2aacf30	c6::diplomacy::PlayerDiplomacy::GetNumMajorsMet	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Living majors only
+0x2aad3b0	c6::diplomacy::PlayerDiplomacy::GetNumGossipReports	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Noninserting two-level lookup
+0x2aad450	c6::diplomacy::PlayerDiplomacy::IncrementGossipReports	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Existing player rows only, unsigned wrap
+0x27cf1e0	c6::diplomacy::GetPlayer	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Parent from initialized roster including scratch
+0x2ab6e00	c6::diplomacy::EditPlayer	tests/GameCore/Player/Diplomacy.cpp lifecycle	implemented	Mutable initialized parent
+0x2ab7820	c6::diplomacy::SetLastWarmongerPenalty	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Write signed per-observer city penalty
+0x2ab7860	c6::diplomacy::GetLastWarmongerPenalty	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Read signed per-observer city penalty
+0x2aa1df0	c6::diplomacy::PlayerDiplomacy::OnCityBuilt	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Host supplies primary regions, plot region and global distance. Map and owned cities are live
+0x2aacbf0	c6::diplomacy::PlayerDiplomacy::AdjustCityWarmongerBySize	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Living major average, truncate the reduction before subtraction
+0x2aac7b0	c6::diplomacy::PlayerDiplomacy::ComputeCityWarmongerPoints	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Loaded diplomatic actions, war relation, active emergencies and city parameters
+0x2aa20c0	c6::diplomacy::PlayerDiplomacy::OnCityOccupied	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Unconditional capture stamp. Signed sharing and live city lookup
+0x2aa22c0	c6::diplomacy::PlayerDiplomacy::OnLastCityOccupied	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Joint partner exemption, city-state conquest and final major multiplier
+0x2aa2500	c6::diplomacy::PlayerDiplomacy::OnCityLiberated	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Congress favor, one revival per player, incursion and grievance forgiveness
+0x2aa2730	c6::diplomacy::PlayerDiplomacy::OnCityCeded	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Uses current owner and saved per-observer city penalty
+0x2aa27f0	c6::diplomacy::PlayerDiplomacy::OnCityRazed	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Owner-only stamp. Distinct live, defeated and city-state victim branches
+0x2aa2a70	c6::diplomacy::PlayerDiplomacy::OnCityReturned	tests/GameCore/Player/Diplomacy.cpp city_events	implemented	Negated percentage of saved penalty
+0x2aadee0	c6::diplomacy::PlayerDiplomacy::OnWarDeclared	tests/GameCore/Player/Diplomacy.cpp declarations	implemented	War stamps, defensive pact calls, city-state statistics, grievances and pledge break. Names, notification sink and unbound envoy counts supplied
+0x2ab17a0	c6::diplomacy::TerritoryFilter::operator()	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Territory rejection filter with definition, spy, trader, movement and blocked-entry exceptions
+0x2aaa300	c6::diplomacy::PlayerDiplomacy::ExpelFromTerritory	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Live formation check, supplied locations, unit order, validator and placement writes. Clear operations and wake
+0x2aaa710	c6::diplomacy::PlayerDiplomacy::ExpelFromTile	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Supplied occupant snapshot and placement writes. First successful destination
+0x2aaa920	c6::diplomacy::PlayerDiplomacy::SetCanEnforceBorders	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Both transitions scan other living players and report inverse flag
+0x2aaaba0	c6::diplomacy::PlayerDiplomacy::IsEnforcingBorders	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Uses live open borders and alliance state
+0x2ab1030	c6::diplomacy::PlayerDiplomacy::SetBlockedEntry	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Every true write scans, even repeated ones. Supplied notice sink
+0x2aa2070	c6::diplomacy::PlayerDiplomacy::OnNukeUsed	tests/GameCore/Player/Diplomacy.cpp conflict_events	implemented	Game supplies the event. Uses the live player roster and war table.
+0x206df80	c6::diplomacy::PlayerDiplomacy::NukesUsedAgainstMe	tests/GameCore/Player/Diplomacy.cpp conflict_events	implemented	-
+0x2429330	c6::diplomacy::PlayerDiplomacy::GetTurnLastWarInitiated	tests/GameCore/Player/Diplomacy.cpp declarations	implemented	-
+0x2429340	c6::diplomacy::PlayerDiplomacy::GetTurnLastWarReceived	tests/GameCore/Player/Diplomacy.cpp declarations	implemented	-
+0x2423680	c6::diplomacy::PlayerDiplomacy::GetTurnLastSurpriseWarInitiated	tests/GameCore/Player/Diplomacy.cpp declarations	implemented	-
+0x2429320	c6::diplomacy::PlayerDiplomacy::GetNumWarsDeclared	tests/GameCore/Player/Diplomacy.cpp declarations	implemented	-
+0x2423670	c6::diplomacy::PlayerDiplomacy::GetNumSurpriseWarsDeclared	tests/GameCore/Player/Diplomacy.cpp declarations	implemented	-

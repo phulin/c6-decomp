@@ -173,7 +173,7 @@ walk, whereas `extra_slots` shows additions only.
   evidence for city, player and message handlers. Both base and derived
   handlers can survive. Three unmatched commands and one unmatched rule
   are listed in `summary.json`. `boosts.tsv` maps the 64 initialization
-  cases in [research_init.cpp](../src/c6/research/research_init.cpp) to 74 listener
+  cases in [Manager.cpp](../src/GameCore/Boost/Manager.cpp) to 74 listener
   sites, 52 with fixture definitions.
 * `observed.tsv` pairs adjacent XP2 stack frames at indirect calls using
   the saved return address minus one. Of 633 distinct pairs, 212 match a
@@ -245,6 +245,6 @@ other listeners. Canal direction at `0x2bd5f10` is a candidate at
 The 118 also include four subscription entries and 64 conditional entries
 for territory generation (37), city naming RNG (17) and agenda state or
 RNG (10). Keep 24 likely equivalents separate. The quest switch bodies in
-[quests.cpp](../src/c6/quests/quests.cpp) cover related branches for 23 specialized
+[Manager.cpp](../src/GameCore/Quests/Manager.cpp) cover related branches for 23 specialized
 entries, and `0x29efc10` forwards to recorded `0x2de5c40`. Verify each
 against current C++ before adding an implementation record.

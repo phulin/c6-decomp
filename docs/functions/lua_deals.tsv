@@ -1,60 +1,60 @@
 rva	implementation	test	status	limits	assembly
-0x2ca85b0	GameCore::Lua::IDeal::lGetPlayer1ID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca85e0	GameCore::Lua::IDeal::lGetPlayer2ID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca8610	GameCore::Lua::IDeal::lGetOtherPlayerID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca8660	GameCore::Lua::IDeal::lGetItemCount	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Jump table 0x2f7b8bc. Unsupported arities return zero.	-
-0x2ca8790	GameCore::Lua::IDeal::lClearItemsByValue	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca8840	GameCore::Lua::IDeal::lClearItemsByType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Jump table 0x2f7b8d0. Unsupported arities leave the deal unchanged.	-
-0x2ca8960	GameCore::Lua::IDeal::lIsValid	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Optional results use ScriptSystem +0xb0 with numeric keys and ordered UTF-8 vectors. Host text falls back to LOC keys.	-
-0x2ca8a50	GameCore::Lua::IDeal::lValidate	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca8a90	GameCore::Lua::IDeal::lAddItemOfType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Existing manager factory and owning AddItem overload. Returned Lua references borrow the item until removal.	-
-0x2ca8c60	GameCore::Lua::IDeal::lRemoveItem	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca8ce0	GameCore::Lua::IDeal::lFindItemsByValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Two ordered passes. No player filter. No matches return zero results.	-
-0x2ca8f00	GameCore::Lua::IDeal::lFindItemByValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca9000	GameCore::Lua::IDeal::lFindItemsByType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Two ordered passes. Only the sender is filtered. No matches return zero results.	-
-0x2ca9200	GameCore::Lua::IDeal::lFindItemByType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca92f0	GameCore::Lua::IDeal::lFindItemByID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca9360	GameCore::Lua::IDeal::lGetItemParent	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2ca93f0	GameCore::Lua::IDeal::lItems	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Lua 5.1 closure with private cursor table. HKS debug names unavailable.	-
-0x2ca9450	GameCore::Lua::IDeal::lItemsAux	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Reads the live array on each invocation. Cursor advances on exhaustion.	-
-0x2ca9560	GameCore::Lua::IDeal::lRemoveItemByID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b11218 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2ca9570	GameCore::Lua::IDeal::lSetUnacceptableItem	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b08bf8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2ca9580	GameCore::Lua::IDeal::lSetUnacceptableItemByID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b1fdc8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2ca9590	GameCore::Lua::IDeal::lHasUnacceptableItems	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b061d8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2ca95a0	GameCore::Lua::IDeal::lIsDemand	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b19df0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2ca95b0	GameCore::Lua::IDeal::lIsGift	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b1ffe0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caa420	GameCore::Lua::IDealItem::lGetValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3bf3870. Shared Lua scalar and map push with the deal key registry.	-
-0x2caa480	GameCore::Lua::IDealItem::lSetValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3bf41c0 and 0x3bf4380. Temporary typed value, virtual conversion, release and existing top return. LuaJIT conversion has a 256-level table guard.	-
-0x2caa720	GameCore::Lua::IDealItem::lIsValid	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Optional results use ScriptSystem +0xb0 with numeric keys and ordered UTF-8 vectors. Host text falls back to LOC keys.	-
-0x2caa860	GameCore::Lua::IDealItem::lHasPossibleValues	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caa8a0	GameCore::Lua::IDealItem::lHasPossibleAmounts	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caa8e0	GameCore::Lua::IDealItem::lHasPossibleDurations	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caa920	GameCore::Lua::IDealItem::lGetFromPlayerID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caa950	GameCore::Lua::IDealItem::lSetFromPlayerID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caa990	GameCore::Lua::IDealItem::lGetToPlayerID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caa9c0	GameCore::Lua::IDealItem::lSetToPlayerID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caaa00	GameCore::Lua::IDealItem::lSetPlayerIDs	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caaa60	GameCore::Lua::IDealItem::lGetPlayerIDs	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caaab0	GameCore::Lua::IDealItem::lGetParameterValue	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3bf3870. Shared Lua scalar and map push. Missing keys return no results.	-
-0x2caab30	GameCore::Lua::IDealItem::lSetParameterValue	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Civ6 0x3960e90, 0x3bf41c0 and 0x3bf4380. Zero key ignored, nil removes, unsupported values leave the created or existing slot untouched. LuaJIT table depth guard 256.	-
-0x2caac10	GameCore::Lua::IDealItem::GetItemType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
-0x2caac20	GameCore::Lua::IDealItem::GetItemValueType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Use the calling deal for the native static manager lookup. Resource and research translations require loaded definitions.	-
-0x2caac50	GameCore::Lua::IDealItem::lGetType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea530 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caac60	GameCore::Lua::IDealItem::lGetID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b1cce8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caac70	GameCore::Lua::IDealItem::lGetParentID	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b11d48 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caac80	GameCore::Lua::IDealItem::lIsChild	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b0da38 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caac90	GameCore::Lua::IDealItem::lGetSubType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea538 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caaca0	GameCore::Lua::IDealItem::lSetSubType	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea540 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caacb0	GameCore::Lua::IDealItem::lGetValueCategory	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea598 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caacc0	GameCore::Lua::IDealItem::lGetEnactedTurn	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b18cd8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caacd0	GameCore::Lua::IDealItem::lGetEndTurn	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b08540 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caace0	GameCore::Lua::IDealItem::lGetDuration	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b06288 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caacf0	GameCore::Lua::IDealItem::lSetDuration	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Member relocation 0x3b10a18 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad00	GameCore::Lua::IDealItem::lGetAmount	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea558 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad10	GameCore::Lua::IDealItem::lSetAmount	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea560 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad20	GameCore::Lua::IDealItem::lGetMaxAmount	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea568 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad30	GameCore::Lua::IDealItem::lGetMinAmount	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea570 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad40	GameCore::Lua::IDealItem::lIsExpired	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5a8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad50	GameCore::Lua::IDealItem::lIsLocked	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5e0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad60	GameCore::Lua::IDealItem::lIsUnacceptable	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5f8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
-0x2caad70	GameCore::Lua::IDealItem::lSetLocked	tests/c6/lua_diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5e8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2ca85b0	GameCore::Lua::IDeal::lGetPlayer1ID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca85e0	GameCore::Lua::IDeal::lGetPlayer2ID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca8610	GameCore::Lua::IDeal::lGetOtherPlayerID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca8660	GameCore::Lua::IDeal::lGetItemCount	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Jump table 0x2f7b8bc. Unsupported arities return zero.	-
+0x2ca8790	GameCore::Lua::IDeal::lClearItemsByValue	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca8840	GameCore::Lua::IDeal::lClearItemsByType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Jump table 0x2f7b8d0. Unsupported arities leave the deal unchanged.	-
+0x2ca8960	GameCore::Lua::IDeal::lIsValid	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Optional results use ScriptSystem +0xb0 with numeric keys and ordered UTF-8 vectors. Host text falls back to LOC keys.	-
+0x2ca8a50	GameCore::Lua::IDeal::lValidate	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca8a90	GameCore::Lua::IDeal::lAddItemOfType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Existing manager factory and owning AddItem overload. Returned Lua references borrow the item until removal.	-
+0x2ca8c60	GameCore::Lua::IDeal::lRemoveItem	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca8ce0	GameCore::Lua::IDeal::lFindItemsByValueType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Two ordered passes. No player filter. No matches return zero results.	-
+0x2ca8f00	GameCore::Lua::IDeal::lFindItemByValueType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca9000	GameCore::Lua::IDeal::lFindItemsByType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Two ordered passes. Only the sender is filtered. No matches return zero results.	-
+0x2ca9200	GameCore::Lua::IDeal::lFindItemByType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca92f0	GameCore::Lua::IDeal::lFindItemByID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca9360	GameCore::Lua::IDeal::lGetItemParent	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2ca93f0	GameCore::Lua::IDeal::lItems	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Lua 5.1 closure with private cursor table. HKS debug names unavailable.	-
+0x2ca9450	GameCore::Lua::IDeal::lItemsAux	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Reads the live array on each invocation. Cursor advances on exhaustion.	-
+0x2ca9560	GameCore::Lua::IDeal::lRemoveItemByID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b11218 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2ca9570	GameCore::Lua::IDeal::lSetUnacceptableItem	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b08bf8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2ca9580	GameCore::Lua::IDeal::lSetUnacceptableItemByID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b1fdc8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2ca9590	GameCore::Lua::IDeal::lHasUnacceptableItems	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b061d8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2ca95a0	GameCore::Lua::IDeal::lIsDemand	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b19df0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2ca95b0	GameCore::Lua::IDeal::lIsGift	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b1ffe0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caa420	GameCore::Lua::IDealItem::lGetValueType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Civ6 0x3bf3870. Shared Lua scalar and map push with the deal key registry.	-
+0x2caa480	GameCore::Lua::IDealItem::lSetValueType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Civ6 0x3bf41c0 and 0x3bf4380. Temporary typed value, virtual conversion, release and existing top return. LuaJIT conversion has a 256-level table guard.	-
+0x2caa720	GameCore::Lua::IDealItem::lIsValid	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Optional results use ScriptSystem +0xb0 with numeric keys and ordered UTF-8 vectors. Host text falls back to LOC keys.	-
+0x2caa860	GameCore::Lua::IDealItem::lHasPossibleValues	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caa8a0	GameCore::Lua::IDealItem::lHasPossibleAmounts	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caa8e0	GameCore::Lua::IDealItem::lHasPossibleDurations	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caa920	GameCore::Lua::IDealItem::lGetFromPlayerID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caa950	GameCore::Lua::IDealItem::lSetFromPlayerID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caa990	GameCore::Lua::IDealItem::lGetToPlayerID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caa9c0	GameCore::Lua::IDealItem::lSetToPlayerID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caaa00	GameCore::Lua::IDealItem::lSetPlayerIDs	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caaa60	GameCore::Lua::IDealItem::lGetPlayerIDs	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caaab0	GameCore::Lua::IDealItem::lGetParameterValue	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Civ6 0x3bf3870. Shared Lua scalar and map push. Missing keys return no results.	-
+0x2caab30	GameCore::Lua::IDealItem::lSetParameterValue	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Civ6 0x3960e90, 0x3bf41c0 and 0x3bf4380. Zero key ignored, nil removes, unsupported values leave the created or existing slot untouched. LuaJIT table depth guard 256.	-
+0x2caac10	GameCore::Lua::IDealItem::GetItemType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Scoped deal owner and Lua 5.1 ABI.	-
+0x2caac20	GameCore::Lua::IDealItem::GetItemValueType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Use the calling deal for the native static manager lookup. Resource and research translations require loaded definitions.	-
+0x2caac50	GameCore::Lua::IDealItem::lGetType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea530 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caac60	GameCore::Lua::IDealItem::lGetID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b1cce8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caac70	GameCore::Lua::IDealItem::lGetParentID	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b11d48 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caac80	GameCore::Lua::IDealItem::lIsChild	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b0da38 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caac90	GameCore::Lua::IDealItem::lGetSubType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea538 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caaca0	GameCore::Lua::IDealItem::lSetSubType	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea540 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caacb0	GameCore::Lua::IDealItem::lGetValueCategory	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea598 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caacc0	GameCore::Lua::IDealItem::lGetEnactedTurn	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b18cd8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caacd0	GameCore::Lua::IDealItem::lGetEndTurn	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b08540 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caace0	GameCore::Lua::IDealItem::lGetDuration	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b06288 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caacf0	GameCore::Lua::IDealItem::lSetDuration	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Member relocation 0x3b10a18 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad00	GameCore::Lua::IDealItem::lGetAmount	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea558 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad10	GameCore::Lua::IDealItem::lSetAmount	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea560 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad20	GameCore::Lua::IDealItem::lGetMaxAmount	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea568 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad30	GameCore::Lua::IDealItem::lGetMinAmount	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea570 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad40	GameCore::Lua::IDealItem::lIsExpired	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5a8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad50	GameCore::Lua::IDealItem::lIsLocked	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5e0 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad60	GameCore::Lua::IDealItem::lIsUnacceptable	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5f8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-
+0x2caad70	GameCore::Lua::IDealItem::lSetLocked	tests/GameCore/Lua/Diplomacy.cpp dealChecks	implemented	Gold vtable relocation 0x3aea5e8 verified with GNU objdump. BasicLuaMethod with LuaJIT scalar conversions.	-

@@ -11,14 +11,14 @@ one instruction sequence per method. Inspect a representative of each with
 python3 tools/xp2.py 0x2425220 0x20dd760 0x241fb30
 ```
 
-[ArgumentProcessor](../../../include/c6/modifiers/modifier_arguments.hpp)
+[ArgumentProcessor](../../../include/GameEffects/ArgumentProcessor.hpp)
 reads the existing collection's owning vector in definition order. XP2
 iterates the pointer vector through const begin and end. The separate
 hash index plays no role. The stored collection index may differ from
 the position. A successful hash lookup zero-extends a 32-bit field and
 a miss returns the entire 64-bit default.
 
-[Tests](../../../tests/c6/modifiers/modifier_arguments.cpp) instantiate
+[Tests](../../../tests/GameEffects/ArgumentProcessor.cpp) instantiate
 each recorded lookup with its simulator definition type. Lists emit all
 matches for each of up to 32 tokens. XP2 assumes at most 32 total matches.
 The reconstruction stops at 32 to prevent a write past the output array

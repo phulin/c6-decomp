@@ -35,7 +35,7 @@ def check_method(row, raw):
 
 def group(folder, listings):
     families = {'MethodWrapper', 'ScopedInstance', 'ScopedVirtualInstance',
-                'StaticInstance', 'StaticVirtualInstance', 'Args/functions'}
+                'StaticInstance', 'StaticVirtualInstance', 'Args/Functions'}
     addresses = {r['rva']: r['module'].removeprefix('GameCore/Lua/')
                  for r in read_tsv(ROOT / 'docs/scaffold_inventory.tsv')
                  if r['module'].removeprefix('GameCore/Lua/') in families}
@@ -49,7 +49,7 @@ def group(folder, listings):
         pos, size = listings.index[a]
         raw = listings.data[pos:pos+size].decode()
         require(raw.startswith(f'    {a}:'), a)
-        if family == 'Args/functions':
+        if family == 'Args/Functions':
             # Namespace function templates have ELF signatures, no class DIE.
             family = 'Args'
             method = symbol.split('GameCore::Lua::Args::')[1].partition('<')[0]

@@ -1,63 +1,63 @@
 rva	implementation	test	status	limits
-0x1fe6aa0	c6::plot_yield::Feature::GetFeatureType	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Loaded definition.
-0x234b500	c6::movement::AdjustEmbarkedUnitMovement::Initialize	tests/c6/movement/movement_effects.cpp mobility	implemented	Decoded effect arguments.
-0x234b580	c6::movement::AdjustEmbarkedUnitMovement::Apply	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x234b5a0	c6::movement::AdjustEmbarkedUnitMovement::Remove	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x2355350	c6::movement::AdjustUnitAttackAndMove::Initialize	tests/c6/movement/movement_effects.cpp mobility	implemented	Decoded effect arguments.
-0x23553b0	c6::movement::AdjustUnitAttackAndMove::Apply	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x23553d0	c6::movement::AdjustUnitAttackAndMove::Remove	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x23573f0	c6::movement::AdjustUnitExertZoc::Initialize	tests/c6/movement/movement_effects.cpp mobility	implemented	Decoded effect arguments.
-0x2357450	c6::movement::AdjustUnitExertZoc::Apply	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x2357470	c6::movement::AdjustUnitExertZoc::Remove	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x23586a0	c6::movement::AdjustUnitHiddenVisibility::Initialize	tests/c6/movement/movement_effects.cpp concealment	implemented	Decoded effect arguments.
-0x2358700	c6::movement::AdjustUnitHiddenVisibility::Apply	tests/c6/movement/movement_effects.cpp concealment	implemented	-
-0x2358730	c6::movement::AdjustUnitHiddenVisibility::Remove	tests/c6/movement/movement_effects.cpp concealment	implemented	-
-0x2358c20	c6::movement::AdjustUnitIgnoreTerrainCost::Initialize	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Loaded names. Unmatched input retains the index, zeroed on allocation at 0x24bf18c.
-0x2358f10	c6::movement::AdjustUnitIgnoreTerrainCost::Apply	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Unit vectors sized to the definition collections.
-0x23590d0	c6::movement::AdjustUnitIgnoreTerrainCost::Remove	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Unit vectors sized to the definition collections.
-0x2359260	c6::movement::AdjustUnitIgnoreZoc::Initialize	tests/c6/movement/movement_effects.cpp mobility	implemented	Decoded effect arguments.
-0x23592d0	c6::movement::AdjustUnitIgnoreZoc::Apply	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x23592f0	c6::movement::AdjustUnitIgnoreZoc::Remove	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x23598f0	c6::movement::AdjustUnitMoveAndAttack::Initialize	tests/c6/movement/movement_effects.cpp mobility	implemented	Decoded effect arguments.
-0x2359950	c6::movement::AdjustUnitMoveAndAttack::Apply	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x2359970	c6::movement::AdjustUnitMoveAndAttack::Remove	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x235b120	c6::movement::AdjustUnitSeaMovement::Initialize	tests/c6/movement/movement_effects.cpp mobility	implemented	Decoded effect arguments.
-0x235b1a0	c6::movement::AdjustUnitSeaMovement::Apply	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x235b1e0	c6::movement::AdjustUnitSeaMovement::Remove	tests/c6/movement/movement_effects.cpp mobility	implemented	-
-0x235b240	c6::movement::AdjustUnitSeeHidden::Initialize	tests/c6/movement/movement_effects.cpp sight	implemented	Decoded effect arguments.
-0x235b2a0	c6::movement::AdjustUnitSeeHidden::Apply	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235b2c0	c6::movement::AdjustUnitSeeHidden::Remove	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235b300	c6::movement::AdjustUnitSeeThroughFeatures::Initialize	tests/c6/movement/movement_effects.cpp sight	implemented	Decoded effect arguments.
-0x235b370	c6::movement::AdjustUnitSeeThroughFeatures::Apply	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235b390	c6::movement::AdjustUnitSeeThroughFeatures::Remove	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235b3d0	c6::movement::AdjustUnitSeeThroughTerrain::Initialize	tests/c6/movement/movement_effects.cpp sight	implemented	Decoded effect arguments.
-0x235b440	c6::movement::AdjustUnitSeeThroughTerrain::Apply	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235b460	c6::movement::AdjustUnitSeeThroughTerrain::Remove	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235b4a0	c6::movement::AdjustUnitSight::Initialize	tests/c6/movement/movement_effects.cpp sight	implemented	Decoded effect arguments.
-0x235b520	c6::movement::AdjustUnitSight::Apply	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235b540	c6::movement::AdjustUnitSight::Remove	tests/c6/movement/movement_effects.cpp sight	implemented	-
-0x235bd30	c6::movement::AdjustUnitTradeRoutePlunderImmunity::Initialize	tests/c6/movement/movement_effects.cpp immunity	implemented	Decoded effect arguments.
-0x235bde0	c6::movement::AdjustUnitTradeRoutePlunderImmunity::Apply	tests/c6/movement/movement_effects.cpp immunity	implemented	Valid trade domain slot required.
-0x235be00	c6::movement::AdjustUnitTradeRoutePlunderImmunity::Remove	tests/c6/movement/movement_effects.cpp immunity	implemented	Valid trade domain slot required.
-0x236dda0	c6::movement::GrantUnitFeatureYield::Initialize	tests/c6/movement/movement_effects.cpp yields	implemented	Decoded effect arguments.
-0x236de90	c6::movement::GrantUnitFeatureYield::Apply	tests/c6/movement/movement_effects.cpp yields	implemented	Owned unit requires a live plot and player yield state.
-0x236df90	c6::movement::GrantUnitFeatureYield::Remove	tests/c6/movement/movement_effects.cpp yields	implemented	-
-0x236e3b0	c6::movement::GrantUnitNaturalWonderYield::Initialize	tests/c6/movement/movement_effects.cpp yields	implemented	Decoded effect arguments.
-0x236e470	c6::movement::GrantUnitNaturalWonderYield::Apply	tests/c6/movement/movement_effects.cpp yields	implemented	Owned unit requires a live plot and player yield state.
-0x236e570	c6::movement::GrantUnitNaturalWonderYield::Remove	tests/c6/movement/movement_effects.cpp yields	implemented	-
-0x236e580	c6::movement::GrantUnitNaturalWonderYield::SupportsRemove	tests/c6/movement/movement_effects.cpp yields	implemented	-
-0x236e5b0	c6::movement::GrantUnitTerrainYield::Initialize	tests/c6/movement/movement_effects.cpp yields	implemented	Decoded effect arguments.
-0x236e6a0	c6::movement::GrantUnitTerrainYield::Apply	tests/c6/movement/movement_effects.cpp yields	implemented	Owned unit requires a live plot and player yield state.
-0x236e7a0	c6::movement::GrantUnitTerrainYield::Remove	tests/c6/movement/movement_effects.cpp yields	implemented	-
-0x23a9d70	c6::movement::AdjustUnitValidTerrain::Initialize	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Decoded effect arguments.
-0x23a9e10	c6::movement::AdjustUnitValidTerrain::Apply	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Initialized terrain index required.
-0x23a9e30	c6::movement::AdjustUnitValidTerrain::Remove	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Initialized terrain index required.
-0x23cc9b0	c6::movement::AddMountainPortal::Apply	tests/c6/movement/movement_effects.cpp portals	implemented	Resolved plot interface and initialized routes.
-0x23ccac0	c6::movement::AddMountainPortal::Remove	tests/c6/movement/movement_effects.cpp portals	implemented	Resolved plot interface and initialized routes.
-0x23fcac0	c6::movement::AdjustUnitIgnoreTerrainCost::MatchesTerrain	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	-
-0x23fcb30	c6::movement::AdjustUnitIgnoreTerrainCost::MatchesFeature	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	-
-0x2419a70	c6::movement::AddMountainPortal::AddAt	tests/c6/movement/movement_effects.cpp portals	implemented	-
-0x2419bc0	c6::movement::AddMountainPortal::RemoveAt	tests/c6/movement/movement_effects.cpp portals	implemented	-
-0x2422b60	c6::plot_yield::Feature::IsForest	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Loaded definition.
-0x24bf390	c6::plot_yield::Terrain::GetTerrainType	tests/c6/movement/movement_effects.cpp terrain_costs	implemented	Loaded definition.
-0x26afb70	c6::movement::SetHiddenVisibility	tests/c6/movement/movement_effects.cpp concealment	implemented	Initialized player visibility for placed units. Report hook omits the constant false first-placement field.
+0x1fe6aa0	c6::plot_yield::Feature::GetFeatureType	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
+0x234b500	c6::movement::AdjustEmbarkedUnitMovement::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x234b580	c6::movement::AdjustEmbarkedUnitMovement::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x234b5a0	c6::movement::AdjustEmbarkedUnitMovement::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x2355350	c6::movement::AdjustUnitAttackAndMove::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x23553b0	c6::movement::AdjustUnitAttackAndMove::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x23553d0	c6::movement::AdjustUnitAttackAndMove::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x23573f0	c6::movement::AdjustUnitExertZoc::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x2357450	c6::movement::AdjustUnitExertZoc::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x2357470	c6::movement::AdjustUnitExertZoc::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x23586a0	c6::movement::AdjustUnitHiddenVisibility::Initialize	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Decoded effect arguments.
+0x2358700	c6::movement::AdjustUnitHiddenVisibility::Apply	tests/GameEffects/Effects/Movement.cpp concealment	implemented	-
+0x2358730	c6::movement::AdjustUnitHiddenVisibility::Remove	tests/GameEffects/Effects/Movement.cpp concealment	implemented	-
+0x2358c20	c6::movement::AdjustUnitIgnoreTerrainCost::Initialize	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded names. Unmatched input retains the index, zeroed on allocation at 0x24bf18c.
+0x2358f10	c6::movement::AdjustUnitIgnoreTerrainCost::Apply	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Unit vectors sized to the definition collections.
+0x23590d0	c6::movement::AdjustUnitIgnoreTerrainCost::Remove	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Unit vectors sized to the definition collections.
+0x2359260	c6::movement::AdjustUnitIgnoreZoc::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x23592d0	c6::movement::AdjustUnitIgnoreZoc::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x23592f0	c6::movement::AdjustUnitIgnoreZoc::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x23598f0	c6::movement::AdjustUnitMoveAndAttack::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x2359950	c6::movement::AdjustUnitMoveAndAttack::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x2359970	c6::movement::AdjustUnitMoveAndAttack::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x235b120	c6::movement::AdjustUnitSeaMovement::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x235b1a0	c6::movement::AdjustUnitSeaMovement::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x235b1e0	c6::movement::AdjustUnitSeaMovement::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x235b240	c6::movement::AdjustUnitSeeHidden::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
+0x235b2a0	c6::movement::AdjustUnitSeeHidden::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235b2c0	c6::movement::AdjustUnitSeeHidden::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235b300	c6::movement::AdjustUnitSeeThroughFeatures::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
+0x235b370	c6::movement::AdjustUnitSeeThroughFeatures::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235b390	c6::movement::AdjustUnitSeeThroughFeatures::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235b3d0	c6::movement::AdjustUnitSeeThroughTerrain::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
+0x235b440	c6::movement::AdjustUnitSeeThroughTerrain::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235b460	c6::movement::AdjustUnitSeeThroughTerrain::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235b4a0	c6::movement::AdjustUnitSight::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
+0x235b520	c6::movement::AdjustUnitSight::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235b540	c6::movement::AdjustUnitSight::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
+0x235bd30	c6::movement::AdjustUnitTradeRoutePlunderImmunity::Initialize	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Decoded effect arguments.
+0x235bde0	c6::movement::AdjustUnitTradeRoutePlunderImmunity::Apply	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Valid trade domain slot required.
+0x235be00	c6::movement::AdjustUnitTradeRoutePlunderImmunity::Remove	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Valid trade domain slot required.
+0x236dda0	c6::movement::GrantUnitFeatureYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
+0x236de90	c6::movement::GrantUnitFeatureYield::Apply	tests/GameEffects/Effects/Movement.cpp yields	implemented	Owned unit requires a live plot and player yield state.
+0x236df90	c6::movement::GrantUnitFeatureYield::Remove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
+0x236e3b0	c6::movement::GrantUnitNaturalWonderYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
+0x236e470	c6::movement::GrantUnitNaturalWonderYield::Apply	tests/GameEffects/Effects/Movement.cpp yields	implemented	Owned unit requires a live plot and player yield state.
+0x236e570	c6::movement::GrantUnitNaturalWonderYield::Remove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
+0x236e580	c6::movement::GrantUnitNaturalWonderYield::SupportsRemove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
+0x236e5b0	c6::movement::GrantUnitTerrainYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
+0x236e6a0	c6::movement::GrantUnitTerrainYield::Apply	tests/GameEffects/Effects/Movement.cpp yields	implemented	Owned unit requires a live plot and player yield state.
+0x236e7a0	c6::movement::GrantUnitTerrainYield::Remove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
+0x23a9d70	c6::movement::AdjustUnitValidTerrain::Initialize	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Decoded effect arguments.
+0x23a9e10	c6::movement::AdjustUnitValidTerrain::Apply	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Initialized terrain index required.
+0x23a9e30	c6::movement::AdjustUnitValidTerrain::Remove	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Initialized terrain index required.
+0x23cc9b0	c6::movement::AddMountainPortal::Apply	tests/GameEffects/Effects/Movement.cpp portals	implemented	Resolved plot interface and initialized routes.
+0x23ccac0	c6::movement::AddMountainPortal::Remove	tests/GameEffects/Effects/Movement.cpp portals	implemented	Resolved plot interface and initialized routes.
+0x23fcac0	c6::movement::AdjustUnitIgnoreTerrainCost::MatchesTerrain	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	-
+0x23fcb30	c6::movement::AdjustUnitIgnoreTerrainCost::MatchesFeature	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	-
+0x2419a70	c6::movement::AddMountainPortal::AddAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
+0x2419bc0	c6::movement::AddMountainPortal::RemoveAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
+0x2422b60	c6::plot_yield::Feature::IsForest	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
+0x24bf390	c6::plot_yield::Terrain::GetTerrainType	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
+0x26afb70	c6::movement::SetHiddenVisibility	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Initialized player visibility for placed units. Report hook omits the constant false first-placement field.

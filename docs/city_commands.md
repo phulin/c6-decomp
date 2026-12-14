@@ -110,7 +110,7 @@ The archived action under
 `c6-re/artifacts/native-small-citizen-assignment-1/action` includes
 `citizens-setup.json`, `citizens-result.json` and phase 1, 3 and 4 snapshots.
 
-The [recorded_citizen test](../tests/c6/city_commands.cpp) uses city 65536
+The [recorded_citizen test](../tests/GameCore/City/Commands/Manager.cpp) uses city 65536
 for owner 0. The target at (19, 12), city index 1, gains one forced worker.
 Index 3 loses its worker. The test also checks both coordinates before and
 after the command. The native capture queried workers by plot pointer, so

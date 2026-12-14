@@ -74,7 +74,7 @@ players-met signal records each player's own era against the counterpart.
 
 ## Visibility history
 
-Bind one [gossip manager](../include/c6/gossip/gossip.hpp) to the live contact
+Bind one [gossip manager](../include/GameCore/Game/Gossip/Manager.hpp) to the live contact
 manager and share it through `PlayerTurnManager::gossip`. Its owner comes
 from `upkeep->diplomacy`. Absent a gossip binding, the existing external
 `record_visibility` step remains responsible for recording. A bound
@@ -118,12 +118,12 @@ the selection, write and dispatch order. The empty history and six
 fallback fields agree with the pre-update observation under
 `c6-re/artifacts/linux-international-trade/inputs-1/turn-game-update.json`.
 This observation covers initial fields only. The transition, name usage,
-gameplay RNG, listening post and callback tests in `tests/c6/contact/contact.cpp`,
-`tests/c6/spy_operations.cpp` and `tests/c6/turn.cpp` use synthetic state.
+gameplay RNG, listening post and callback tests in `tests/GameCore/Player/Diplomacy/Contact.cpp`,
+`tests/GameCore/Unit/Espionage.cpp` and `tests/GameCore/Player/Processor.cpp` use synthetic state.
 
 ## Verification boundary
 
-`tests/c6/contact/contact.cpp` uses selected recorded fields from
+`tests/GameCore/Player/Diplomacy/Contact.cpp` uses selected recorded fields from
 `c6-re/artifacts/linux-first-contact/native-positive-5/action`. The
 setup and result JSON give the Scout and Warrior owners, locations and
 both contact flags. The test enters at `ViewUnit` with a supplied sighting.

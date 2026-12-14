@@ -57,7 +57,7 @@ with GameCoreState present. Seven capture a helper closure. IMapPlot writes
 IsCoastalLand twice. The tests also cover absent and false GameCoreState,
 global table reuse, virtual initializer reuse, stack depth and errors.
 
-The [player tests](../../../tests/c6/lua_script_map.cpp) use live simulation
+The [player tests](../../../tests/GameCore/Lua/ScriptMap.cpp) use live simulation
 state through ScriptMapBindings. Keep the bound map, roster and river manager
 alive while the VM holds references. The typed four-byte player views mirror
 GetPlayerToID on lookup. GetPlayerReference takes the state explicitly to
@@ -76,7 +76,7 @@ differences in numeric coercion remain unverified. Protected registration
 throws on failure after restoring the stack. The cache Game table requires
 a separate clock and PCG32 supplied through IGame::cacheRandom.
 
-The [city tests](../../../tests/c6/lua_city.cpp) exercise registered
+The [city tests](../../../tests/GameCore/Lua/City.cpp) exercise registered
 CityManager calls with a live map, player rosters and scoped city components.
 Build `check_lua_city` for these cases. Register XP1 City before publishing
 the first city to include ChangeLoyalty. Keep the borrowed records alive
@@ -95,7 +95,7 @@ floating text.
 
 ## Unit bindings
 
-The [unit checks](../../../tests/c6/lua_unit.cpp) register UnitManager in
+The [unit checks](../../../tests/GameCore/Lua/Unit.cpp) register UnitManager in
 LuaJIT and obtain live units through InitUnit. Bind ScriptMapBindings.units
 to the lifetime manager for the map, upgrades to each player's existing
 upgrade services and rebases to the movement managers for deployed units.
@@ -111,7 +111,7 @@ for the native addresses and limits. No live engine comparison was run.
 
 ## Player rosters
 
-The [roster checks](../../../tests/c6/lua_roster.cpp) start from registered
+The [roster checks](../../../tests/GameCore/Lua/Roster.cpp) start from registered
 Players in LuaJIT. City placement uses the map's founding world with worker
 inputs and a city center. Bind its transfer world for destruction. Unit
 creation uses the map's unit lifetime manager. The grant owner's unit manager

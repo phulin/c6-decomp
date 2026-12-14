@@ -1,46 +1,46 @@
 rva	implementation	test	status	limits
-0x2002ca0	c6::DistrictCombat::HasWalls	tests/c6/city_turn.cpp test_defenses	implemented	Resolved city outer defense
-0x21433e0	c6::DistrictCombat::CanAttack	tests/c6/city_turn.cpp test_defenses	implemented	Owner ranged statistic and outer defense supplied
-0x21d5390	c6::CityPower::GetMissingPower	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x21d6920	c6::CityPower::GetTemporaryPower	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x241f760	c6::CityCombat::ChangeHitPointsModifier	tests/c6/city_turn.cpp test_defenses	implemented	-
-0x241faf0	c6::CityCulture::ChangeBorderExpansionModifier	tests/c6/city_turn.cpp test_border_queries	implemented	-
-0x2420410	c6::CityCombat::ChangeRangedStrikeStrengthModifier	tests/c6/city_turn.cpp test_defenses	implemented	-
-0x24284d0	c6::CityCombat::ChangeAttacksPerTurn	tests/c6/city_turn.cpp test_defenses	implemented	-
-0x242d6c0	c6::CityCulture::SetNoCultureBorderExpansion	tests/c6/city_turn.cpp test_border_queries	implemented	-
-0x2871ba0	c6::CityCombat::Restore	tests/c6/city_turn.cpp test_defenses	implemented	Supplied district order and live owner lookup
-0x2871c20	c6::CityCombat::GetOuterDefenseHitPoints	tests/c6/city_turn.cpp test_defenses	implemented	Live owner production or supplied urban defense value. Supply free city defenses and building definitions.
-0x2872100	c6::CityCombat::GetHitPointsModifier	tests/c6/city_turn.cpp test_defenses	implemented	-
-0x2880290	c6::CityCulture::DoBorderExpansion	tests/c6/city_turn.cpp test_borders, tests/c6/found_city/found_city.cpp test_culture_acquisitions	implemented	Culture count advances after the annexation callbacks. Live or supplied yield and territory.
-0x28804c0	c6::CityCulture::GetCultureCostNextPlot	tests/c6/city_turn.cpp test_border_queries, tests/c6/found_city/found_city.cpp test_recorded_plot_purchase, tests/c6/city_stream.cpp culture	implemented	Uses the live culture acquisition count, supplied cost parameters, game speed and host double pow.
-0x2880530	c6::CityCulture::GetNextBuyablePlot	tests/c6/city_turn.cpp test_border_queries	implemented	Supplied live list query and gameplay RNG
-0x2880950	c6::CityCulture::GetTurnsLeft	tests/c6/city_turn.cpp test_border_queries, tests/c6/tourism/tourism.cpp culture_binding, tests/c6/found_city/found_city.cpp test_culture_acquisitions	implemented	Uses the current culture yield before border modifiers. Rejects an unbound yield source locally.
-0x2881e20	c6::CityCulture::GetBuyablePlotList	tests/c6/city_turn.cpp test_buyable_plots, test_granary, tests/c6/found_city/found_city.cpp test_live_buyable, test_founding_bonus_plots, test_wrapped_buyable, test_annex_transition, tests/c6/melee_operations/melee_operations.cpp siege_archive	implemented	Live city purchases, owner resource rules and plot yields or supplied rows. Requires initialized map, player and definitions.
-0x2882d30	c6::CityCulture::GetNoCultureBorderExpansion	tests/c6/city_turn.cpp test_border_queries	implemented	-
-0x2882d50	c6::CityCulture::GetBorderExpansionModifier	tests/c6/city_turn.cpp test_border_queries	implemented	-
-0x28be6e0	c6::CityPower::DoTurnActivate	tests/c6/city_turn.cpp test_power_activation	implemented	Delegates to recalculation using the supplied city context
-0x28be6f0	c6::CityPower::RecalculatePower	tests/c6/city_turn.cpp test_power_activation	implemented	Resolved XP2 definition joins, owner level and synchronous signal and report handlers
-0x28bec20	c6::CityPower::IsFullyPowered	tests/c6/city_turn.cpp test_power_activation	implemented	Uses the live queue and supplied project definitions
-0x28bec70	c6::CityPower::GetRequiredPower	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x28bec90	c6::CityPower::GetFreePower	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x28bf090	c6::CityPower::ChangeModifiedFreePower	tests/c6/city_turn.cpp test_power_activation	implemented	-
-0x28bf620	c6::CityPower::ChangeRequiredPowerFromModifiers	tests/c6/city_turn.cpp test_power_activation	implemented	-
-0x28bf6a0	c6::CityPower::IsFullyPoweredByActiveProject	tests/c6/city_turn.cpp test_power_activation	implemented	Project definitions joined to XP2 by hash externally
-0x28bf870	c6::CityPower::ResetRequiredPower	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x28bf890	c6::CityPower::ChangeRequiredPower	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x28bfc80	c6::RequiredPowerSource::Matches	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x28c0140	c6::CityPower::GetModifiedFreePower	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x28c0430	c6::RequiredPowerSource::RequiredPowerSource	tests/c6/city_turn.cpp test_power_sources	implemented	-
-0x28c8f50	c6::CityTurnManager::DoTurnActivate	tests/c6/city_turn.cpp test_granary, test_activation_guards, test_growth_activation	implemented	Existing production and growth subsets, aligned building catalog, optional live yields, identity and population bindings. Host applies transfers.
-0x28c8fe0	c6::CityTurnManager::DoTurn	tests/c6/city_turn.cpp test_granary, test_activation_guards	implemented	Immediate return. City simulation advances during activation.
-0x28c8ff0	c6::CityTurnManager::DoTurnDeactivate	tests/c6/city_turn.cpp test_granary, test_activation_guards	implemented	Bound city forwards its live queue to 0x285e1f0, an immediate return. No direct caller in the XP2 graph. Player Cities deactivation at 0x2a5b280 only checks unhandled decisions.
-0x28c9010	c6::CityTurnState::SetProjectProduction	tests/c6/city_turn.cpp test_granary	implemented	-
-0x291cb60	c6::DistrictCombat::Restore	tests/c6/city_turn.cpp test_defenses	implemented	Resolved city lookup, player statistic and outer defense
-0x291cc00	c6::CityCombat::GetAttacksPerTurn	tests/c6/city_turn.cpp test_defenses	implemented	-
-0x291f6b0	c6::DistrictCombat::GetMaxDamage	tests/c6/city_turn.cpp test_defenses	implemented	Resolved district definition HP and city outer defense
-0x291f760	c6::DistrictCombat::GetDamage	tests/c6/city_turn.cpp test_defenses	implemented	-
-0x2920150	c6::DistrictCombat::GetAttackStrength	tests/c6/city_turn.cpp test_defenses	implemented	Owner ranged statistic and outer defense supplied
-0x2921ab0	c6::CityCombat::GetRangedStrikeStrengthModifier	tests/c6/city_turn.cpp test_defenses	implemented	-
-0x2d8f8e0	c6::CityTurnState::GetProjectProduction	tests/c6/city_turn.cpp test_granary	implemented	-
-0x2715590	c6::CityCulture::GetCurrentCityCulture	tests/c6/city_turn.cpp test_border_queries, test_borders	implemented	-
-0x27155b0	c6::CityCulture::GetNextPlot	tests/c6/city_turn.cpp test_border_queries, test_borders	implemented	-
+0x2002ca0	c6::DistrictCombat::HasWalls	tests/GameCore/City/Turn.cpp test_defenses	implemented	Resolved city outer defense
+0x21433e0	c6::DistrictCombat::CanAttack	tests/GameCore/City/Turn.cpp test_defenses	implemented	Owner ranged statistic and outer defense supplied
+0x21d5390	c6::CityPower::GetMissingPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x21d6920	c6::CityPower::GetTemporaryPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x241f760	c6::CityCombat::ChangeHitPointsModifier	tests/GameCore/City/Turn.cpp test_defenses	implemented	-
+0x241faf0	c6::CityCulture::ChangeBorderExpansionModifier	tests/GameCore/City/Turn.cpp test_border_queries	implemented	-
+0x2420410	c6::CityCombat::ChangeRangedStrikeStrengthModifier	tests/GameCore/City/Turn.cpp test_defenses	implemented	-
+0x24284d0	c6::CityCombat::ChangeAttacksPerTurn	tests/GameCore/City/Turn.cpp test_defenses	implemented	-
+0x242d6c0	c6::CityCulture::SetNoCultureBorderExpansion	tests/GameCore/City/Turn.cpp test_border_queries	implemented	-
+0x2871ba0	c6::CityCombat::Restore	tests/GameCore/City/Turn.cpp test_defenses	implemented	Supplied district order and live owner lookup
+0x2871c20	c6::CityCombat::GetOuterDefenseHitPoints	tests/GameCore/City/Turn.cpp test_defenses	implemented	Live owner production or supplied urban defense value. Supply free city defenses and building definitions.
+0x2872100	c6::CityCombat::GetHitPointsModifier	tests/GameCore/City/Turn.cpp test_defenses	implemented	-
+0x2880290	c6::CityCulture::DoBorderExpansion	tests/GameCore/City/Turn.cpp test_borders, tests/GameCore/City/Founding.cpp test_culture_acquisitions	implemented	Culture count advances after the annexation callbacks. Live or supplied yield and territory.
+0x28804c0	c6::CityCulture::GetCultureCostNextPlot	tests/GameCore/City/Turn.cpp test_border_queries, tests/GameCore/City/Founding.cpp test_recorded_plot_purchase, tests/Serialization/CityStream.cpp culture	implemented	Uses the live culture acquisition count, supplied cost parameters, game speed and host double pow.
+0x2880530	c6::CityCulture::GetNextBuyablePlot	tests/GameCore/City/Turn.cpp test_border_queries	implemented	Supplied live list query and gameplay RNG
+0x2880950	c6::CityCulture::GetTurnsLeft	tests/GameCore/City/Turn.cpp test_border_queries, tests/GameCore/City/Culture.cpp culture_binding, tests/GameCore/City/Founding.cpp test_culture_acquisitions	implemented	Uses the current culture yield before border modifiers. Rejects an unbound yield source locally.
+0x2881e20	c6::CityCulture::GetBuyablePlotList	tests/GameCore/City/Turn.cpp test_buyable_plots, test_granary, tests/GameCore/City/Founding.cpp test_live_buyable, test_founding_bonus_plots, test_wrapped_buyable, test_annex_transition, tests/GameCore/Combat/Melee.cpp siege_archive	implemented	Live city purchases, owner resource rules and plot yields or supplied rows. Requires initialized map, player and definitions.
+0x2882d30	c6::CityCulture::GetNoCultureBorderExpansion	tests/GameCore/City/Turn.cpp test_border_queries	implemented	-
+0x2882d50	c6::CityCulture::GetBorderExpansionModifier	tests/GameCore/City/Turn.cpp test_border_queries	implemented	-
+0x28be6e0	c6::CityPower::DoTurnActivate	tests/GameCore/City/Turn.cpp test_power_activation	implemented	Delegates to recalculation using the supplied city context
+0x28be6f0	c6::CityPower::RecalculatePower	tests/GameCore/City/Turn.cpp test_power_activation	implemented	Resolved XP2 definition joins, owner level and synchronous signal and report handlers
+0x28bec20	c6::CityPower::IsFullyPowered	tests/GameCore/City/Turn.cpp test_power_activation	implemented	Uses the live queue and supplied project definitions
+0x28bec70	c6::CityPower::GetRequiredPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x28bec90	c6::CityPower::GetFreePower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x28bf090	c6::CityPower::ChangeModifiedFreePower	tests/GameCore/City/Turn.cpp test_power_activation	implemented	-
+0x28bf620	c6::CityPower::ChangeRequiredPowerFromModifiers	tests/GameCore/City/Turn.cpp test_power_activation	implemented	-
+0x28bf6a0	c6::CityPower::IsFullyPoweredByActiveProject	tests/GameCore/City/Turn.cpp test_power_activation	implemented	Project definitions joined to XP2 by hash externally
+0x28bf870	c6::CityPower::ResetRequiredPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x28bf890	c6::CityPower::ChangeRequiredPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x28bfc80	c6::RequiredPowerSource::Matches	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x28c0140	c6::CityPower::GetModifiedFreePower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x28c0430	c6::RequiredPowerSource::RequiredPowerSource	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
+0x28c8f50	c6::CityTurnManager::DoTurnActivate	tests/GameCore/City/Turn.cpp test_granary, test_activation_guards, test_growth_activation	implemented	Existing production and growth subsets, aligned building catalog, optional live yields, identity and population bindings. Host applies transfers.
+0x28c8fe0	c6::CityTurnManager::DoTurn	tests/GameCore/City/Turn.cpp test_granary, test_activation_guards	implemented	Immediate return. City simulation advances during activation.
+0x28c8ff0	c6::CityTurnManager::DoTurnDeactivate	tests/GameCore/City/Turn.cpp test_granary, test_activation_guards	implemented	Bound city forwards its live queue to 0x285e1f0, an immediate return. No direct caller in the XP2 graph. Player Cities deactivation at 0x2a5b280 only checks unhandled decisions.
+0x28c9010	c6::CityTurnState::SetProjectProduction	tests/GameCore/City/Turn.cpp test_granary	implemented	-
+0x291cb60	c6::DistrictCombat::Restore	tests/GameCore/City/Turn.cpp test_defenses	implemented	Resolved city lookup, player statistic and outer defense
+0x291cc00	c6::CityCombat::GetAttacksPerTurn	tests/GameCore/City/Turn.cpp test_defenses	implemented	-
+0x291f6b0	c6::DistrictCombat::GetMaxDamage	tests/GameCore/City/Turn.cpp test_defenses	implemented	Resolved district definition HP and city outer defense
+0x291f760	c6::DistrictCombat::GetDamage	tests/GameCore/City/Turn.cpp test_defenses	implemented	-
+0x2920150	c6::DistrictCombat::GetAttackStrength	tests/GameCore/City/Turn.cpp test_defenses	implemented	Owner ranged statistic and outer defense supplied
+0x2921ab0	c6::CityCombat::GetRangedStrikeStrengthModifier	tests/GameCore/City/Turn.cpp test_defenses	implemented	-
+0x2d8f8e0	c6::CityTurnState::GetProjectProduction	tests/GameCore/City/Turn.cpp test_granary	implemented	-
+0x2715590	c6::CityCulture::GetCurrentCityCulture	tests/GameCore/City/Turn.cpp test_border_queries, test_borders	implemented	-
+0x27155b0	c6::CityCulture::GetNextPlot	tests/GameCore/City/Turn.cpp test_border_queries, test_borders	implemented	-

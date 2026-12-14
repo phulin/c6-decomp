@@ -1,11 +1,11 @@
 # Game startup and component lifetime
 
-[Function records](functions/game_components.tsv) · [Interface](../include/c6/components/game_components.hpp) · [Tests](../tests/c6/components/game_components.cpp)
+[Function records](functions/game_components.tsv) · [Interface](../include/GameCore/Game/Components.hpp) · [Tests](../tests/GameCore/Game/Components.cpp)
 
 ## Construct and release a game
 
 The five-argument constructor binds the component registry to one
-[live game state](../include/c6/initialization/game_instance.hpp). The configuration,
+[live game state](../include/GameCore/Game/Instance/Initialization.hpp). The configuration,
 map random stream, parent context and host services must outlive the game.
 
 ```cpp
@@ -66,8 +66,8 @@ service, victory, global parameters and summary in that order. Remaining
 map subscription, signals and modifiers follow. Game factories release in
 reverse order, then the archive values, then live components in reverse.
 The map also releases its factory references before its live components.
-The related tests in [game_stream.cpp](../tests/c6/initialization/game_stream.cpp) cover both
-paths, a two-player new game, a failed factory and a restart. [Map tests](../tests/c6/map/instance.cpp)
+The related tests in [GameStream.cpp](../tests/Serialization/GameStream.cpp) cover both
+paths, a two-player new game, a failed factory and a restart. [Map tests](../tests/GameCore/Map/Instance.cpp)
 exercise dispatch mutation and the live map. The evidence comes from static
 inspection of the pinned XP2 constructor, destructor, initialization and
 map signal calls, plus synthetic tests. No original engine was run.
@@ -129,7 +129,7 @@ The pinned XP2 registration calls at `0x2d76b90`, `0x2d76d20` and
 `0x2d7b590` identify the names and order. Virtual calls at `0x2660cb2`
 through `0x2660cdf` resolve to player creation, map creation, map
 registration and map component creation. The [initializer
-fixture](../tests/c6/initialization/initialization.cpp) checks startup through these
+fixture](../tests/GameCore/Game/Initialization.cpp) checks startup through these
 registries with synthetic component bodies. No live engine comparison
 was run. C++ ownership replaces platform allocators and singleton storage.
 

@@ -167,22 +167,22 @@ def check():
             slots[row["owner"]].append(row)
     got = {name: int(addr, 16) for addr, name in re.findall(
         r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
-    source = ''.join(f'#include "{ROOT}/src/c6/requirements/{name}.cpp"\n'
-                     for name in ("requirements", "collection"))
+    source = ''.join(f'#include "{ROOT}/src/GameEffects/Requirements/{name}.cpp"\n'
+                     for name in ("SimpleRequirement", "Collection"))
     source += """
 static_assert(std::is_same_v<c6::requirements::Leaf, GameEffects::RequirementReference>);
 static_assert(!std::is_base_of_v<c6::requirements::SimpleRequirement, c6::requirements::ConstRequirement>);
 extern "C" void drop_interface(GameEffects::IRequirement* p) { delete p; }
 extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement(); }
 """
-    derived = '#include "c6/requirements/collection.hpp"\nnamespace c6::requirements {\n'
+    derived = '#include "GameEffects/Requirements/Collection.hpp"\nnamespace c6::requirements {\n'
     for address, impl in records.items():
         target, method = impl.rsplit("::", 1)
         owner = methods[address]["owner"]
         source += f"static_assert(std::is_same_v<{owner}, {target}>);\n"
         if method.lstrip("~") not in BASES:
-            module = "requirements" if method.lstrip("~") in ("TestAll", "TestAny") else "collection"
-            text = (ROOT / f"src/c6/requirements/{module}.cpp").read_text()
+            module = "SimpleRequirement" if method.lstrip("~") in ("TestAll", "TestAny") else "Collection"
+            text = (ROOT / f"src/GameEffects/Requirements/{module}.cpp").read_text()
             definition = impl.removeprefix("c6::requirements::") + "() = default;"
             require(f"// Linux XP2 RVA {address}\n{definition}" in text, address)
             derived += definition + "\n"

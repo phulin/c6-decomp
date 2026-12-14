@@ -1,77 +1,77 @@
 rva	implementation	test	status	limits
-0x2375030	c6::requirements::CityHasAnyWonder::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2375810	c6::requirements::CityHasCounterspy::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23767d0	c6::requirements::CityHasResourceTypeImproved::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23774d0	c6::requirements::CityIsProducingProject::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23796f0	c6::requirements::EraIs::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2379ff0	c6::requirements::GameEraAtLeast::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
-0x237a3c0	c6::requirements::GameTurnAtLeast::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
-0x237db20	c6::requirements::PlayerEnvironment::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x237df90	c6::requirements::PlayerEraAtLeast::GetTypeName	tests/c6/requirements/game.cpp test_constructors	implemented	-
-0x237e230	c6::requirements::PlayerExploitation::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x237f530	c6::requirements::PlayerHasAtLeastNumBuildings::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2380450	c6::requirements::PlayerHasCompStompVictory::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2381a30	c6::requirements::PlayerHasFeature::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2381f80	c6::requirements::PlayerHasGoldenHordeVictory::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2382b40	c6::requirements::PlayerHasHighestScore::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2383180	c6::requirements::PlayerHasImprovement::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23837d0	c6::requirements::PlayerHasMostPromotionClass::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23840f0	c6::requirements::PlayerHasMostReligionFollowers::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2386cb0	c6::requirements::PlayerIsSuzerainOfX::GetTypeName	tests/c6/requirements/envoy.cpp test_constructors	implemented	-
-0x2387680	c6::requirements::PlayerMeetsScoreThreshold::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2388e00	c6::requirements::PlayerStandingArmyLead::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x238d9e0	c6::requirements::PlotImprovementTagMatches::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x238e880	c6::requirements::PlotNearCapital::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x238eca0	c6::requirements::PlotPropertyMatches::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2390830	c6::requirements::PlotWonderEra::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23917b0	c6::requirements::SpecificLeaderEliminated::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23922a0	c6::requirements::TeamHasAncientRivalsVictory::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2393b70	c6::requirements::TeamHasMostPromotionClass::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2394660	c6::requirements::TeamHasMostReligionFollowers::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2394ba0	c6::requirements::TeamHasMostTerritory::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2396520	c6::requirements::UnitDeathXTurnsAgo::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x2396ca0	c6::requirements::UnitHasAbility::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23b9b00	c6::requirements::PlayerDistrictThreshold::GetTypeName	tests/c6/requirements/player.cpp test_constructors	implemented	-
-0x23ba680	c6::requirements::PlayerDominationVictory::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23bd7a0	c6::requirements::PlayerHasGreatPerson::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23c4c30	c6::requirements::PlotAdjacentTerrainTypeMatches::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23c5670	c6::requirements::PlotAnyAdjacentResource::GetTypeName	tests/c6/requirement_types.cpp	implemented	-
-0x23f2520	c6::requirements::GameClimateLevelAtLeast::GetTypeName	tests/c6/requirements/game.cpp registration	implemented	-
-0x24ff560	c6::requirements::CityHasAnyWonder::CityHasAnyWonder	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25007f0	c6::requirements::CityHasCounterspy::CityHasCounterspy	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25026a0	c6::requirements::CityHasResourceTypeImproved::CityHasResourceTypeImproved	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2504180	c6::requirements::CityIsProducingProject::CityIsProducingProject	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x250cb80	c6::requirements::EraIs::EraIs	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x250ebd0	c6::requirements::GameEraAtLeast::GameEraAtLeast	tests/c6/requirements/game.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x250fdd0	c6::requirements::GameTurnAtLeast::GameTurnAtLeast	tests/c6/requirements/game.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x251a5c0	c6::requirements::PlayerEnvironment::PlayerEnvironment	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x251add0	c6::requirements::PlayerEraAtLeast::PlayerEraAtLeast	tests/c6/requirements/game.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x251b5f0	c6::requirements::PlayerExploitation::PlayerExploitation	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x251ec60	c6::requirements::PlayerHasAtLeastNumBuildings::PlayerHasAtLeastNumBuildings	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2521b80	c6::requirements::PlayerHasCompStompVictory::PlayerHasCompStompVictory	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2524050	c6::requirements::PlayerHasFeature::PlayerHasFeature	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25248b0	c6::requirements::PlayerHasGoldenHordeVictory::PlayerHasGoldenHordeVictory	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x25250c0	c6::requirements::PlayerHasHighestScore::PlayerHasHighestScore	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2525d20	c6::requirements::PlayerHasImprovement::PlayerHasImprovement	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2526dc0	c6::requirements::PlayerHasMostPromotionClass::PlayerHasMostPromotionClass	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2527a30	c6::requirements::PlayerHasMostReligionFollowers::PlayerHasMostReligionFollowers	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2530d30	c6::requirements::PlayerIsSuzerainOfX::PlayerIsSuzerainOfX	tests/c6/requirements/envoy.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2533730	c6::requirements::PlayerMeetsScoreThreshold::PlayerMeetsScoreThreshold	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2536fb0	c6::requirements::PlayerStandingArmyLead::PlayerStandingArmyLead	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2544070	c6::requirements::PlotImprovementTagMatches::PlotImprovementTagMatches	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2548ae0	c6::requirements::PlotNearCapital::PlotNearCapital	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2549300	c6::requirements::PlotPropertyMatches::PlotPropertyMatches	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x254de30	c6::requirements::PlotWonderEra::PlotWonderEra	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x254fef0	c6::requirements::SpecificLeaderEliminated::SpecificLeaderEliminated	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x2550f80	c6::requirements::TeamHasAncientRivalsVictory::TeamHasAncientRivalsVictory	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2552710	c6::requirements::TeamHasMostPromotionClass::TeamHasMostPromotionClass	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2553410	c6::requirements::TeamHasMostReligionFollowers::TeamHasMostReligionFollowers	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2553c40	c6::requirements::TeamHasMostTerritory::TeamHasMostTerritory	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x2557c50	c6::requirements::UnitDeathXTurnsAgo::UnitDeathXTurnsAgo	tests/c6/requirement_types.cpp	implemented	Unbound construction. See plot_events.tsv for the initialized rule.
-0x2559c00	c6::requirements::UnitHasAbility::UnitHasAbility	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25be4d0	c6::requirements::PlayerDistrictThreshold::PlayerDistrictThreshold	tests/c6/requirements/player.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25bed80	c6::requirements::PlayerDominationVictory::PlayerDominationVictory	tests/c6/requirement_types.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
-0x25c5a20	c6::requirements::PlayerHasGreatPerson::PlayerHasGreatPerson	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25d3ab0	c6::requirements::PlotAdjacentTerrainTypeMatches::PlotAdjacentTerrainTypeMatches	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x25d4b50	c6::requirements::PlotAnyAdjacentResource::PlotAnyAdjacentResource	tests/c6/requirement_types.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
-0x262e490	c6::requirements::GameClimateLevelAtLeast::GameClimateLevelAtLeast	tests/c6/requirements/game.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2375030	c6::requirements::CityHasAnyWonder::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2375810	c6::requirements::CityHasCounterspy::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23767d0	c6::requirements::CityHasResourceTypeImproved::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23774d0	c6::requirements::CityIsProducingProject::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23796f0	c6::requirements::EraIs::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2379ff0	c6::requirements::GameEraAtLeast::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x237a3c0	c6::requirements::GameTurnAtLeast::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x237db20	c6::requirements::PlayerEnvironment::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x237df90	c6::requirements::PlayerEraAtLeast::GetTypeName	tests/GameEffects/Requirements/Game.cpp test_constructors	implemented	-
+0x237e230	c6::requirements::PlayerExploitation::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x237f530	c6::requirements::PlayerHasAtLeastNumBuildings::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2380450	c6::requirements::PlayerHasCompStompVictory::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2381a30	c6::requirements::PlayerHasFeature::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2381f80	c6::requirements::PlayerHasGoldenHordeVictory::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2382b40	c6::requirements::PlayerHasHighestScore::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2383180	c6::requirements::PlayerHasImprovement::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23837d0	c6::requirements::PlayerHasMostPromotionClass::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23840f0	c6::requirements::PlayerHasMostReligionFollowers::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2386cb0	c6::requirements::PlayerIsSuzerainOfX::GetTypeName	tests/GameEffects/Requirements/Envoy.cpp test_constructors	implemented	-
+0x2387680	c6::requirements::PlayerMeetsScoreThreshold::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2388e00	c6::requirements::PlayerStandingArmyLead::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x238d9e0	c6::requirements::PlotImprovementTagMatches::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x238e880	c6::requirements::PlotNearCapital::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x238eca0	c6::requirements::PlotPropertyMatches::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2390830	c6::requirements::PlotWonderEra::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23917b0	c6::requirements::SpecificLeaderEliminated::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23922a0	c6::requirements::TeamHasAncientRivalsVictory::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2393b70	c6::requirements::TeamHasMostPromotionClass::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2394660	c6::requirements::TeamHasMostReligionFollowers::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2394ba0	c6::requirements::TeamHasMostTerritory::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2396520	c6::requirements::UnitDeathXTurnsAgo::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x2396ca0	c6::requirements::UnitHasAbility::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23b9b00	c6::requirements::PlayerDistrictThreshold::GetTypeName	tests/GameEffects/Requirements/Player.cpp test_constructors	implemented	-
+0x23ba680	c6::requirements::PlayerDominationVictory::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23bd7a0	c6::requirements::PlayerHasGreatPerson::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23c4c30	c6::requirements::PlotAdjacentTerrainTypeMatches::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23c5670	c6::requirements::PlotAnyAdjacentResource::GetTypeName	tests/GameEffects/RequirementTypes.cpp	implemented	-
+0x23f2520	c6::requirements::GameClimateLevelAtLeast::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x24ff560	c6::requirements::CityHasAnyWonder::CityHasAnyWonder	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25007f0	c6::requirements::CityHasCounterspy::CityHasCounterspy	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25026a0	c6::requirements::CityHasResourceTypeImproved::CityHasResourceTypeImproved	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2504180	c6::requirements::CityIsProducingProject::CityIsProducingProject	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x250cb80	c6::requirements::EraIs::EraIs	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x250ebd0	c6::requirements::GameEraAtLeast::GameEraAtLeast	tests/GameEffects/Requirements/Game.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x250fdd0	c6::requirements::GameTurnAtLeast::GameTurnAtLeast	tests/GameEffects/Requirements/Game.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x251a5c0	c6::requirements::PlayerEnvironment::PlayerEnvironment	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x251add0	c6::requirements::PlayerEraAtLeast::PlayerEraAtLeast	tests/GameEffects/Requirements/Game.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x251b5f0	c6::requirements::PlayerExploitation::PlayerExploitation	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x251ec60	c6::requirements::PlayerHasAtLeastNumBuildings::PlayerHasAtLeastNumBuildings	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2521b80	c6::requirements::PlayerHasCompStompVictory::PlayerHasCompStompVictory	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2524050	c6::requirements::PlayerHasFeature::PlayerHasFeature	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25248b0	c6::requirements::PlayerHasGoldenHordeVictory::PlayerHasGoldenHordeVictory	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x25250c0	c6::requirements::PlayerHasHighestScore::PlayerHasHighestScore	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2525d20	c6::requirements::PlayerHasImprovement::PlayerHasImprovement	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2526dc0	c6::requirements::PlayerHasMostPromotionClass::PlayerHasMostPromotionClass	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2527a30	c6::requirements::PlayerHasMostReligionFollowers::PlayerHasMostReligionFollowers	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2530d30	c6::requirements::PlayerIsSuzerainOfX::PlayerIsSuzerainOfX	tests/GameEffects/Requirements/Envoy.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2533730	c6::requirements::PlayerMeetsScoreThreshold::PlayerMeetsScoreThreshold	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2536fb0	c6::requirements::PlayerStandingArmyLead::PlayerStandingArmyLead	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2544070	c6::requirements::PlotImprovementTagMatches::PlotImprovementTagMatches	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2548ae0	c6::requirements::PlotNearCapital::PlotNearCapital	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2549300	c6::requirements::PlotPropertyMatches::PlotPropertyMatches	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x254de30	c6::requirements::PlotWonderEra::PlotWonderEra	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x254fef0	c6::requirements::SpecificLeaderEliminated::SpecificLeaderEliminated	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x2550f80	c6::requirements::TeamHasAncientRivalsVictory::TeamHasAncientRivalsVictory	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2552710	c6::requirements::TeamHasMostPromotionClass::TeamHasMostPromotionClass	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2553410	c6::requirements::TeamHasMostReligionFollowers::TeamHasMostReligionFollowers	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2553c40	c6::requirements::TeamHasMostTerritory::TeamHasMostTerritory	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x2557c50	c6::requirements::UnitDeathXTurnsAgo::UnitDeathXTurnsAgo	tests/GameEffects/RequirementTypes.cpp	implemented	Unbound construction. See plot_events.tsv for the initialized rule.
+0x2559c00	c6::requirements::UnitHasAbility::UnitHasAbility	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25be4d0	c6::requirements::PlayerDistrictThreshold::PlayerDistrictThreshold	tests/GameEffects/Requirements/Player.cpp test_constructors	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25bed80	c6::requirements::PlayerDominationVictory::PlayerDominationVictory	tests/GameEffects/RequirementTypes.cpp	implemented	Borrow scenario bindings. The constructor installs no listeners.
+0x25c5a20	c6::requirements::PlayerHasGreatPerson::PlayerHasGreatPerson	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25d3ab0	c6::requirements::PlotAdjacentTerrainTypeMatches::PlotAdjacentTerrainTypeMatches	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x25d4b50	c6::requirements::PlotAnyAdjacentResource::PlotAnyAdjacentResource	tests/GameEffects/RequirementTypes.cpp	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.
+0x262e490	c6::requirements::GameClimateLevelAtLeast::GameClimateLevelAtLeast	tests/GameEffects/Requirements/Game.cpp registration	implemented	Only construction. Unwritten scalar fields use zero until initialization. Rule evaluation remains separate.

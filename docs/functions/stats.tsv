@@ -1,143 +1,143 @@
 rva	implementation	test	status	limits
-0x2037a80	c6::stats::GetDiplomaticFavor	tests/c6/stats/stats.cpp TestActivation	implemented	Live Congress favor balance
-0x20a9180	c6::stats::Unit::GetDamage	tests/c6/stats/stats.cpp TestActivation	implemented	Shared melee damage
-0x20e3580	c6::stats::IsMountain	tests/c6/stats/stats.cpp TestPlots	implemented	Stock terrain indices
-0x23d4c80	c6::stats::AdjustPlayerScienceVPPerTurn::Initialize	tests/c6/victory/victory.cpp leaves::ScienceRate	implemented	Amount from resolved Q8 argument
-0x23d4d10	c6::stats::AdjustPlayerScienceVPPerTurn::Apply	tests/c6/victory/victory.cpp leaves::ScienceRate	implemented	-
-0x23d4d50	c6::stats::AdjustPlayerScienceVPPerTurn::Remove	tests/c6/victory/victory.cpp leaves::ScienceRate	implemented	-
-0x241f0f0	c6::stats::GameStats::GetNumUnitsKilled	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2425420	c6::stats::Stats::GetMetCityStateWarCounts	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2425d20	c6::stats::Stats::GetBarbariansKilled	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2425d30	c6::stats::Stats::GetBarbarianCampsCleared	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2425f30	c6::stats::Stats::GetWMDCityHits	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x24292e0	c6::stats::Stats::GetNumCitiesAnnexed	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x24292f0	c6::stats::Stats::GetNumCitiesRevolted	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x263d280	c6::stats::Stats::ChangeBarbarianCampsCleared	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2645850	c6::stats::Stats::GetNumCivicsCompleted	tests/c6/stats/stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
-0x27ea8d0	c6::stats::Stats::GetHasRevivedPlayer	tests/c6/stats/stats.cpp TestObservations, TestLifecycle	implemented	64 valid player slots, live met set from Congress
-0x2849bf0	c6::stats::Stats::ChangeBarbariansKilled	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2897410	c6::stats::GetYieldFromDistricts	tests/c6/stats/stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
-0x28e0a50	c6::stats::Stats::ChangeNumPillagedTiles	tests/c6/stats/stats.cpp TestHistory, TestLifecycle	implemented	Shared score player
-0x29c7510	c6::stats::GameStats::GetNumUnitsConstructed	tests/c6/stats/stats.cpp TestGameStats	implemented	Valid unit type
-0x2a1b730	c6::stats::GameStats::Get	tests/c6/stats/game_stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
-0x2a1b750	c6::stats::GameStats::Edit	tests/c6/stats/game_stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
-0x2a1b860	c6::stats::GameStats::GameStats	tests/c6/stats/game_stats.cpp game_components	implemented	Archive tracking omitted. Definition counts supplied before initialization.
-0x2a1bda0	c6::stats::GameStats::Initialize	tests/c6/stats/stats.cpp TestGameStats	implemented	Shared construction signal and supplied definition counts
-0x2a1beb0	c6::stats::GameStats::Uninitialize	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2a1bee0	c6::stats::GameStats::Reset	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2a1c010	c6::stats::GameStats::DoTurn	tests/c6/stats/stats.cpp TestGameStats	implemented	Empty native body
-0x2a1c020	c6::stats::GameStats::UnitConstructed	tests/c6/stats/stats.cpp TestGameStats	implemented	Host supplies construction event
-0x2a1c040	c6::stats::GameStats::IncrementNumUnitsConstructed	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2a1c080	c6::stats::GameStats::OnCombatOccuredBeforeSignal	tests/c6/ranged_operations/ranged_operations.cpp game_statistics	implemented	Delayed death flags on live participants
-0x2a1c4d0	c6::stats::GameStats::EditParent	tests/c6/stats/game_stats.cpp game_components	implemented	The registered factory binds the game. Detached records return null.
-0x2ab7730	c6::stats::Stats::ChangeMetCityStateWarCounts	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2ab77d0	c6::stats::Stats::ChangePlayerRevived	tests/c6/stats/stats.cpp TestObservations, TestLifecycle	implemented	64 valid player slots, live met set from Congress
-0x2b7d5b0	c6::stats::Stats::Reset	tests/c6/stats/stats.cpp TestLifecycle	implemented	Resets owned counters and bound player components, excludes archive tracking
-0x2b7f670	c6::stats::Stats::Uninitialize	tests/c6/stats/stats.cpp TestLifecycle	implemented	External subscriptions, omits serialization metadata
-0x2b7f6a0	c6::stats::Stats::Initialize	tests/c6/stats/stats.cpp TestBestUnit, TestKnowledge, TestTraining, TestLifecycle	implemented	External subscriptions and scratch flag, omits serialization metadata
-0x2b7f910	c6::stats::Stats::OnCityTransferred	tests/c6/stats/stats.cpp TestHistory	implemented	Resolved city owner at delivery
-0x2b7f9c0	c6::stats::Stats::OnRandomEventDamage	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b7fc20	c6::stats::Stats::DoTurnActivate	tests/c6/stats/stats.cpp TestActivation, TestYields, TestProgress	implemented	Ordered unit, city and yield views, external science subscriber
-0x2b7fe40	c6::stats::Stats::CalculateMilitaryStrength	tests/c6/stats/stats.cpp TestActivation	implemented	Valid nonzero maximum damage, live melee, ranged and gold
-0x2b80080	c6::stats::Stats::GetYield	tests/c6/stats/stats.cpp TestActivation, TestYields, TestLifecycle	implemented	Valid cached index, live queries use CityYields
-0x2b801c0	c6::stats::Stats::GetScienceVictoryPointsPerTurn	tests/c6/stats/stats.cpp TestProgress	implemented	Raw signed Q8
-0x2b801e0	c6::stats::Stats::ChangeScienceVictoryPoints	tests/c6/stats/stats.cpp TestProgress, TestLifecycle	implemented	External player signal subscriber
-0x2b80370	c6::stats::Stats::GetNumImprovedTiles	tests/c6/stats/stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
-0x2b80640	c6::stats::Stats::GetNumCitiesOnLandmassOfSize	tests/c6/map/instance.cpp landmass_cities	implemented	Requires live owner, valid city locations and resolved plot landmasses. Uses the same pre-activation roster fallback as the religion query. Both signed bounds inclusive.
-0x2b80770	c6::stats::Stats::GetNumOwnedTiles	tests/c6/stats/stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
-0x2b807f0	c6::stats::Stats::GetNumOwnedCoastalLandTiles	tests/c6/stats/stats.cpp TestPlots	implemented	Caller supplies IsCoastalLand
-0x2b80880	c6::stats::Stats::GetOverallHappiness	tests/c6/stats/stats.cpp TestPlots	implemented	Resolved city happiness indices
-0x2b80950	c6::stats::Stats::GetNumUnpillagedImprovements	tests/c6/stats/stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
-0x2b80a10	c6::stats::Stats::GetNumCivicsCulturevated	tests/c6/stats/stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
-0x2b80a40	c6::stats::Stats::GetNumCivicsCulturevatedPerEra	tests/c6/stats/stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
-0x2b80ad0	c6::stats::Stats::GetNumTechsResearched	tests/c6/stats/stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
-0x2b80b00	c6::stats::Stats::GetNumTechnologiesResearchedPerEra	tests/c6/stats/stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
-0x2b80b90	c6::stats::Stats::GetNumBuildingsOfType	tests/c6/stats/stats.cpp TestPlots	implemented	Shared score city list
-0x2b80eb0	c6::stats::Stats::GetNumUnitsOfType	tests/c6/stats/stats.cpp TestYields, TestUnits	implemented	Live current production, resolved levies and formation
-0x2b810c0	c6::stats::Stats::GetNumUnitsOfPromotionClass	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b811e0	c6::stats::Stats::GetNumCombatUnits	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b812c0	c6::stats::Stats::GetNumLandUnits	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b813c0	c6::stats::Stats::GetNumReligiousUnits	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b814f0	c6::stats::Stats::GetNumCorps	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81610	c6::stats::Stats::GetNumArmy	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81730	c6::stats::Stats::GetNumFleet	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81850	c6::stats::Stats::GetNumArmada	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81970	c6::stats::Stats::GetNumNavalUnits	tests/c6/stats/stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81a70	c6::stats::Stats::GetMaxMeleeStrengthTrained	tests/c6/stats/stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
-0x2b81a80	c6::stats::Stats::GetMaxRangedStrengthTrained	tests/c6/stats/stats.cpp TestTraining	implemented	Supplied minimum city strike parameter
-0x2b81aa0	c6::stats::Stats::GetMaxBombardStrengthTrained	tests/c6/stats/stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
-0x2b81ab0	c6::stats::Stats::GetMilitaryStrength	tests/c6/stats/stats.cpp TestActivation	implemented	Live melee, treasury, city yield and Congress inputs
-0x2b81af0	c6::stats::Stats::UnitConstructed	tests/c6/stats/stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
-0x2b81b60	c6::stats::Stats::IsUnitAffectMaxStrengthStats	tests/c6/stats/stats.cpp TestTraining	implemented	Resolved domain, property and optional XP2 formation flag
-0x2b81c30	c6::stats::Stats::UpdateMaxBombardStrengthTrained	tests/c6/stats/stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
-0x2b81c50	c6::stats::Stats::IncrementNumUnitsConstructed	tests/c6/stats/stats.cpp TestTraining, TestLifecycle	implemented	Shared starting grants and supplied unit definitions
-0x2b81c90	c6::stats::Stats::UnitUpgraded	tests/c6/stats/stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
-0x2b81d00	c6::stats::Stats::GetNumUnitsConstructed	tests/c6/stats/stats.cpp TestTraining, TestLifecycle	implemented	Shared starting grants and supplied unit definitions
-0x2b81d40	c6::stats::Stats::GetBestUnitOfPromotionClass	tests/c6/stats/stats.cpp TestBestUnit	implemented	Resolved CanEverTrain result and definition references
-0x2b81ed0	c6::stats::Stats::GetBestUnitOfDomain	tests/c6/stats/stats.cpp TestBestUnit	implemented	Resolved CanEverTrain result and definition references
-0x2b820a0	c6::stats::Stats::ChangeWMDCityHits	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b82640	c6::stats::Stats::GetNumImprovementsOfType	tests/c6/stats/stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
-0x2b828b0	c6::stats::Stats::GetNumMyCitiesFollowingSpecificReligion	tests/c6/lua_roster.cpp exercise	implemented	Requires live grant owner and player roster. Missing city manager is empty. Only -1 bypasses lookup.
-0x2b83240	c6::stats::Stats::GetNumGreatWorks	tests/c6/tourism/tourism.cpp work_roster	implemented	Uses Congress visitor_stats for the live player city list and culture queries.
-0x2b835d0	c6::stats::Stats::GetTotalCitiesLostToDisloyalty	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b835e0	c6::stats::Stats::GetTotalCitiesGainedFromDisloyalty	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b835f0	c6::stats::Stats::GetTotalNumberOfAlliancesFormed	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b83600	c6::stats::Stats::GetTotalNumberOfEmergencyAlliancesFormed	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b83610	c6::stats::Stats::GetGoldSpentLevying	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b83620	c6::stats::Stats::ChangeGoldSpentLevying	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b83640	c6::stats::Stats::GetEmergenciesJoined	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b83650	c6::stats::Stats::ChangeEmergenciesJoined	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b83670	c6::stats::Stats::GetNewFavor	tests/c6/stats/stats.cpp TestActivation	implemented	Signed current minus previous snapshot
-0x2b83680	c6::stats::Stats::GetDiplomaticVictoryPoints	tests/c6/stats/stats.cpp TestProgress, TestLifecycle	implemented	Shared Congress Q8 total, no localized breakdown
-0x2b83690	c6::stats::Stats::ChangeDiplomaticVictoryPoints	tests/c6/stats/stats.cpp TestProgress, TestLifecycle	implemented	Mutable Congress Q8 total, no localized breakdown
-0x2b836a0	c6::stats::Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip	tests/c6/stats/stats.cpp TestProgress	implemented	Ordered top-level tracked steps, excludes localized text
-0x2b837a0	c6::stats::Stats::SendDiploVPSignal	tests/c6/stats/stats.cpp TestProgress	implemented	Shared Congress Q8 total, optional game signals and external subscribers
-0x2b837f0	c6::stats::Stats::GetScienceVictoryPoints	tests/c6/stats/stats.cpp TestActivation, TestProgress, TestLifecycle	implemented	Raw signed Q8
-0x2b83810	c6::stats::Stats::ChangeScienceVictoryPointsPerTurn	tests/c6/stats/stats.cpp TestActivation, TestProgress	implemented	Raw signed Q8
-0x2b83850	c6::stats::Stats::GetScienceVictoryPointsTotalNeeded	tests/c6/stats/stats.cpp TestProgress	implemented	Caller supplies global requirement and Economic rules
-0x2b838c0	c6::stats::Stats::GetTotalGovernorsAppointed	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b838d0	c6::stats::Stats::GetTotalGovernorAssignments	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
-0x2b838e0	c6::stats::Stats::GetFertilityAddedByDroughts	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b838f0	c6::stats::Stats::GetTilesDamagedByDroughts	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83900	c6::stats::Stats::GetPopulationLostByDroughts	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83910	c6::stats::Stats::GetUnitsKilledByDroughts	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83920	c6::stats::Stats::GetFertilityAddedByFloods	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83930	c6::stats::Stats::GetTilesDamagedByFloods	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83940	c6::stats::Stats::GetPopulationLostByFloods	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83950	c6::stats::Stats::GetUnitsKilledByFloods	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83960	c6::stats::Stats::GetFertilityAddedByStorms	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83970	c6::stats::Stats::GetTilesDamagedByStorms	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83980	c6::stats::Stats::GetPopulationLostByStorms	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83990	c6::stats::Stats::GetUnitsKilledByStorms	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b839a0	c6::stats::Stats::GetFertilityAddedByVolcanos	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b839b0	c6::stats::Stats::GetTilesDamagedByVolcanos	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b839c0	c6::stats::Stats::GetPopulationLostByVolcanos	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b839d0	c6::stats::Stats::GetUnitsKilledByVolcanos	tests/c6/stats/stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
-0x2b83f90	c6::stats::Stats::GetBuildingYields	tests/c6/stats/stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
-0x2b840b0	c6::stats::Stats::GetPopulationYields	tests/c6/stats/stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
-0x2b841d0	c6::stats::Stats::GetOutgoingTradeRouteYields	tests/c6/stats/stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
-0x2b842f0	c6::stats::Stats::CalculateImprovedTilePercentage	tests/c6/stats/stats.cpp TestPlots	implemented	Purchased lists, district pointers must agree with city districts
-0x2b845f0	c6::stats::Stats::GetTileYields	tests/c6/stats/stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
-0x2b84710	c6::stats::Stats::GetDistrictYields	tests/c6/stats/stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
-0x2b84830	c6::stats::Stats::OnPlayerRemovedPlotFeature	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b848a0	c6::stats::Stats::GetMetOtherPlayerPlotFeatureRemovedCount	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b848c0	c6::stats::Stats::OnNationalParkConstructed	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b84920	c6::stats::Stats::GetMetOtherPlayerParkConstructedCount	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b84940	c6::stats::Stats::OnPlayerPlacedFeature	tests/c6/stats/stats.cpp TestObservations	implemented	Native no-op
-0x2b84950	c6::stats::Stats::OnPlayerPlacedForest	tests/c6/stats/stats.cpp TestObservations	implemented	Resolved forest index and plot owner
-0x2b849e0	c6::stats::Stats::GetMetOtherPlayerPlacedForestCount	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b84a00	c6::stats::Stats::OnPlayerBuiltWMD	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b84a90	c6::stats::Stats::GetOtherPlayerKnownWMDCount	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b84ab0	c6::stats::Stats::OnPlayerClearedBanditCamp	tests/c6/stats/stats.cpp TestObservations	implemented	Supplied camp improvement and live unit owner
-0x2b84b60	c6::stats::Stats::GetMetOtherPlayerClearedBanditCampCount	tests/c6/stats/stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
-0x2b84b80	c6::stats::Stats::AddWonderLostPlot	tests/c6/stats/stats.cpp TestHistory, TestLifecycle	implemented	Historical counters, event dispatch supplied
-0x2b84ba0	c6::stats::Stats::IsWonderLostPlot	tests/c6/stats/stats.cpp TestHistory, TestLifecycle	implemented	Historical counters, event dispatch supplied
-0x2b85320	c6::stats::Stats::GetPlayer	tests/c6/stats/stats.cpp TestKnowledge, TestLifecycle	implemented	Borrowed starting grant player
-0x2c287f0	c6::stats::Unit::GetRangedCombat	tests/c6/stats/stats.cpp TestTraining	implemented	Stock formation bonuses and supplied owner adjustment
-0x2c288d0	c6::stats::Unit::GetBombardCombat	tests/c6/stats/stats.cpp TestTraining	implemented	Stock formation bonuses
-0x2c88de0	c6::stats::GameStats::GetTotalAlliancesFormed	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2c88df0	c6::stats::GameStats::GetTotalEmergencyAlliances	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2c88e00	c6::stats::GameStats::GetTotalFreeCities	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2c88e10	c6::stats::GameStats::GetSmallestEmergencyAllianceSize	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2c88e20	c6::stats::GameStats::GetLargestEmergencyAllianceSize	tests/c6/stats/stats.cpp TestGameStats	implemented	-
-0x2c88e30	c6::stats::GameStats::GetAverageEmergencyAllianceSize	tests/c6/stats/stats.cpp TestGameStats	implemented	-
+0x2037a80	c6::stats::GetDiplomaticFavor	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Live Congress favor balance
+0x20a9180	c6::stats::Unit::GetDamage	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Shared melee damage
+0x20e3580	c6::stats::IsMountain	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Stock terrain indices
+0x23d4c80	c6::stats::AdjustPlayerScienceVPPerTurn::Initialize	tests/GameCore/Game/VictoryManager.cpp leaves::ScienceRate	implemented	Amount from resolved Q8 argument
+0x23d4d10	c6::stats::AdjustPlayerScienceVPPerTurn::Apply	tests/GameCore/Game/VictoryManager.cpp leaves::ScienceRate	implemented	-
+0x23d4d50	c6::stats::AdjustPlayerScienceVPPerTurn::Remove	tests/GameCore/Game/VictoryManager.cpp leaves::ScienceRate	implemented	-
+0x241f0f0	c6::stats::GameStats::GetNumUnitsKilled	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2425420	c6::stats::Stats::GetMetCityStateWarCounts	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2425d20	c6::stats::Stats::GetBarbariansKilled	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2425d30	c6::stats::Stats::GetBarbarianCampsCleared	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2425f30	c6::stats::Stats::GetWMDCityHits	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x24292e0	c6::stats::Stats::GetNumCitiesAnnexed	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x24292f0	c6::stats::Stats::GetNumCitiesRevolted	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x263d280	c6::stats::Stats::ChangeBarbarianCampsCleared	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2645850	c6::stats::Stats::GetNumCivicsCompleted	tests/GameCore/Player/Stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
+0x27ea8d0	c6::stats::Stats::GetHasRevivedPlayer	tests/GameCore/Player/Stats.cpp TestObservations, TestLifecycle	implemented	64 valid player slots, live met set from Congress
+0x2849bf0	c6::stats::Stats::ChangeBarbariansKilled	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2897410	c6::stats::GetYieldFromDistricts	tests/GameCore/Player/Stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
+0x28e0a50	c6::stats::Stats::ChangeNumPillagedTiles	tests/GameCore/Player/Stats.cpp TestHistory, TestLifecycle	implemented	Shared score player
+0x29c7510	c6::stats::GameStats::GetNumUnitsConstructed	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Valid unit type
+0x2a1b730	c6::stats::GameStats::Get	tests/GameCore/Game/Stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
+0x2a1b750	c6::stats::GameStats::Edit	tests/GameCore/Game/Stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
+0x2a1b860	c6::stats::GameStats::GameStats	tests/GameCore/Game/Stats.cpp game_components	implemented	Archive tracking omitted. Definition counts supplied before initialization.
+0x2a1bda0	c6::stats::GameStats::Initialize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Shared construction signal and supplied definition counts
+0x2a1beb0	c6::stats::GameStats::Uninitialize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2a1bee0	c6::stats::GameStats::Reset	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2a1c010	c6::stats::GameStats::DoTurn	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Empty native body
+0x2a1c020	c6::stats::GameStats::UnitConstructed	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Host supplies construction event
+0x2a1c040	c6::stats::GameStats::IncrementNumUnitsConstructed	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2a1c080	c6::stats::GameStats::OnCombatOccuredBeforeSignal	tests/GameCore/Combat/Ranged.cpp game_statistics	implemented	Delayed death flags on live participants
+0x2a1c4d0	c6::stats::GameStats::EditParent	tests/GameCore/Game/Stats.cpp game_components	implemented	The registered factory binds the game. Detached records return null.
+0x2ab7730	c6::stats::Stats::ChangeMetCityStateWarCounts	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2ab77d0	c6::stats::Stats::ChangePlayerRevived	tests/GameCore/Player/Stats.cpp TestObservations, TestLifecycle	implemented	64 valid player slots, live met set from Congress
+0x2b7d5b0	c6::stats::Stats::Reset	tests/GameCore/Player/Stats.cpp TestLifecycle	implemented	Resets owned counters and bound player components, excludes archive tracking
+0x2b7f670	c6::stats::Stats::Uninitialize	tests/GameCore/Player/Stats.cpp TestLifecycle	implemented	External subscriptions, omits serialization metadata
+0x2b7f6a0	c6::stats::Stats::Initialize	tests/GameCore/Player/Stats.cpp TestBestUnit, TestKnowledge, TestTraining, TestLifecycle	implemented	External subscriptions and scratch flag, omits serialization metadata
+0x2b7f910	c6::stats::Stats::OnCityTransferred	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Resolved city owner at delivery
+0x2b7f9c0	c6::stats::Stats::OnRandomEventDamage	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b7fc20	c6::stats::Stats::DoTurnActivate	tests/GameCore/Player/Stats.cpp TestActivation, TestYields, TestProgress	implemented	Ordered unit, city and yield views, external science subscriber
+0x2b7fe40	c6::stats::Stats::CalculateMilitaryStrength	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Valid nonzero maximum damage, live melee, ranged and gold
+0x2b80080	c6::stats::Stats::GetYield	tests/GameCore/Player/Stats.cpp TestActivation, TestYields, TestLifecycle	implemented	Valid cached index, live queries use CityYields
+0x2b801c0	c6::stats::Stats::GetScienceVictoryPointsPerTurn	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Raw signed Q8
+0x2b801e0	c6::stats::Stats::ChangeScienceVictoryPoints	tests/GameCore/Player/Stats.cpp TestProgress, TestLifecycle	implemented	External player signal subscriber
+0x2b80370	c6::stats::Stats::GetNumImprovedTiles	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
+0x2b80640	c6::stats::Stats::GetNumCitiesOnLandmassOfSize	tests/GameCore/Map/Instance.cpp landmass_cities	implemented	Requires live owner, valid city locations and resolved plot landmasses. Uses the same pre-activation roster fallback as the religion query. Both signed bounds inclusive.
+0x2b80770	c6::stats::Stats::GetNumOwnedTiles	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
+0x2b807f0	c6::stats::Stats::GetNumOwnedCoastalLandTiles	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Caller supplies IsCoastalLand
+0x2b80880	c6::stats::Stats::GetOverallHappiness	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Resolved city happiness indices
+0x2b80950	c6::stats::Stats::GetNumUnpillagedImprovements	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
+0x2b80a10	c6::stats::Stats::GetNumCivicsCulturevated	tests/GameCore/Player/Stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
+0x2b80a40	c6::stats::Stats::GetNumCivicsCulturevatedPerEra	tests/GameCore/Player/Stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
+0x2b80ad0	c6::stats::Stats::GetNumTechsResearched	tests/GameCore/Player/Stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
+0x2b80b00	c6::stats::Stats::GetNumTechnologiesResearchedPerEra	tests/GameCore/Player/Stats.cpp TestKnowledge	implemented	Era hashes resolved to graph indices, missing rows allowed
+0x2b80b90	c6::stats::Stats::GetNumBuildingsOfType	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Shared score city list
+0x2b80eb0	c6::stats::Stats::GetNumUnitsOfType	tests/GameCore/Player/Stats.cpp TestYields, TestUnits	implemented	Live current production, resolved levies and formation
+0x2b810c0	c6::stats::Stats::GetNumUnitsOfPromotionClass	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b811e0	c6::stats::Stats::GetNumCombatUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b812c0	c6::stats::Stats::GetNumLandUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b813c0	c6::stats::Stats::GetNumReligiousUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b814f0	c6::stats::Stats::GetNumCorps	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b81610	c6::stats::Stats::GetNumArmy	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b81730	c6::stats::Stats::GetNumFleet	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b81850	c6::stats::Stats::GetNumArmada	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b81970	c6::stats::Stats::GetNumNavalUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b81a70	c6::stats::Stats::GetMaxMeleeStrengthTrained	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
+0x2b81a80	c6::stats::Stats::GetMaxRangedStrengthTrained	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Supplied minimum city strike parameter
+0x2b81aa0	c6::stats::Stats::GetMaxBombardStrengthTrained	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
+0x2b81ab0	c6::stats::Stats::GetMilitaryStrength	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Live melee, treasury, city yield and Congress inputs
+0x2b81af0	c6::stats::Stats::UnitConstructed	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
+0x2b81b60	c6::stats::Stats::IsUnitAffectMaxStrengthStats	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Resolved domain, property and optional XP2 formation flag
+0x2b81c30	c6::stats::Stats::UpdateMaxBombardStrengthTrained	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
+0x2b81c50	c6::stats::Stats::IncrementNumUnitsConstructed	tests/GameCore/Player/Stats.cpp TestTraining, TestLifecycle	implemented	Shared starting grants and supplied unit definitions
+0x2b81c90	c6::stats::Stats::UnitUpgraded	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
+0x2b81d00	c6::stats::Stats::GetNumUnitsConstructed	tests/GameCore/Player/Stats.cpp TestTraining, TestLifecycle	implemented	Shared starting grants and supplied unit definitions
+0x2b81d40	c6::stats::Stats::GetBestUnitOfPromotionClass	tests/GameCore/Player/Stats.cpp TestBestUnit	implemented	Resolved CanEverTrain result and definition references
+0x2b81ed0	c6::stats::Stats::GetBestUnitOfDomain	tests/GameCore/Player/Stats.cpp TestBestUnit	implemented	Resolved CanEverTrain result and definition references
+0x2b820a0	c6::stats::Stats::ChangeWMDCityHits	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b82640	c6::stats::Stats::GetNumImprovementsOfType	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
+0x2b828b0	c6::stats::Stats::GetNumMyCitiesFollowingSpecificReligion	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires live grant owner and player roster. Missing city manager is empty. Only -1 bypasses lookup.
+0x2b83240	c6::stats::Stats::GetNumGreatWorks	tests/GameCore/City/Culture.cpp work_roster	implemented	Uses Congress visitor_stats for the live player city list and culture queries.
+0x2b835d0	c6::stats::Stats::GetTotalCitiesLostToDisloyalty	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b835e0	c6::stats::Stats::GetTotalCitiesGainedFromDisloyalty	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b835f0	c6::stats::Stats::GetTotalNumberOfAlliancesFormed	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b83600	c6::stats::Stats::GetTotalNumberOfEmergencyAlliancesFormed	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b83610	c6::stats::Stats::GetGoldSpentLevying	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b83620	c6::stats::Stats::ChangeGoldSpentLevying	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b83640	c6::stats::Stats::GetEmergenciesJoined	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b83650	c6::stats::Stats::ChangeEmergenciesJoined	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b83670	c6::stats::Stats::GetNewFavor	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Signed current minus previous snapshot
+0x2b83680	c6::stats::Stats::GetDiplomaticVictoryPoints	tests/GameCore/Player/Stats.cpp TestProgress, TestLifecycle	implemented	Shared Congress Q8 total, no localized breakdown
+0x2b83690	c6::stats::Stats::ChangeDiplomaticVictoryPoints	tests/GameCore/Player/Stats.cpp TestProgress, TestLifecycle	implemented	Mutable Congress Q8 total, no localized breakdown
+0x2b836a0	c6::stats::Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Ordered top-level tracked steps, excludes localized text
+0x2b837a0	c6::stats::Stats::SendDiploVPSignal	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Shared Congress Q8 total, optional game signals and external subscribers
+0x2b837f0	c6::stats::Stats::GetScienceVictoryPoints	tests/GameCore/Player/Stats.cpp TestActivation, TestProgress, TestLifecycle	implemented	Raw signed Q8
+0x2b83810	c6::stats::Stats::ChangeScienceVictoryPointsPerTurn	tests/GameCore/Player/Stats.cpp TestActivation, TestProgress	implemented	Raw signed Q8
+0x2b83850	c6::stats::Stats::GetScienceVictoryPointsTotalNeeded	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Caller supplies global requirement and Economic rules
+0x2b838c0	c6::stats::Stats::GetTotalGovernorsAppointed	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b838d0	c6::stats::Stats::GetTotalGovernorAssignments	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
+0x2b838e0	c6::stats::Stats::GetFertilityAddedByDroughts	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b838f0	c6::stats::Stats::GetTilesDamagedByDroughts	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83900	c6::stats::Stats::GetPopulationLostByDroughts	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83910	c6::stats::Stats::GetUnitsKilledByDroughts	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83920	c6::stats::Stats::GetFertilityAddedByFloods	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83930	c6::stats::Stats::GetTilesDamagedByFloods	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83940	c6::stats::Stats::GetPopulationLostByFloods	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83950	c6::stats::Stats::GetUnitsKilledByFloods	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83960	c6::stats::Stats::GetFertilityAddedByStorms	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83970	c6::stats::Stats::GetTilesDamagedByStorms	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83980	c6::stats::Stats::GetPopulationLostByStorms	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83990	c6::stats::Stats::GetUnitsKilledByStorms	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b839a0	c6::stats::Stats::GetFertilityAddedByVolcanos	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b839b0	c6::stats::Stats::GetTilesDamagedByVolcanos	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b839c0	c6::stats::Stats::GetPopulationLostByVolcanos	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b839d0	c6::stats::Stats::GetUnitsKilledByVolcanos	tests/GameCore/Player/Stats.cpp TestDisasters	implemented	Resolved effect operator and per-player damage array
+0x2b83f90	c6::stats::Stats::GetBuildingYields	tests/GameCore/Player/Stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
+0x2b840b0	c6::stats::Stats::GetPopulationYields	tests/GameCore/Player/Stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
+0x2b841d0	c6::stats::Stats::GetOutgoingTradeRouteYields	tests/GameCore/Player/Stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
+0x2b842f0	c6::stats::Stats::CalculateImprovedTilePercentage	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Purchased lists, district pointers must agree with city districts
+0x2b845f0	c6::stats::Stats::GetTileYields	tests/GameCore/Player/Stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
+0x2b84710	c6::stats::Stats::GetDistrictYields	tests/GameCore/Player/Stats.cpp TestYields	implemented	Ordered city views with initialized yield definitions
+0x2b84830	c6::stats::Stats::OnPlayerRemovedPlotFeature	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b848a0	c6::stats::Stats::GetMetOtherPlayerPlotFeatureRemovedCount	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b848c0	c6::stats::Stats::OnNationalParkConstructed	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b84920	c6::stats::Stats::GetMetOtherPlayerParkConstructedCount	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b84940	c6::stats::Stats::OnPlayerPlacedFeature	tests/GameCore/Player/Stats.cpp TestObservations	implemented	Native no-op
+0x2b84950	c6::stats::Stats::OnPlayerPlacedForest	tests/GameCore/Player/Stats.cpp TestObservations	implemented	Resolved forest index and plot owner
+0x2b849e0	c6::stats::Stats::GetMetOtherPlayerPlacedForestCount	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b84a00	c6::stats::Stats::OnPlayerBuiltWMD	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b84a90	c6::stats::Stats::GetOtherPlayerKnownWMDCount	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b84ab0	c6::stats::Stats::OnPlayerClearedBanditCamp	tests/GameCore/Player/Stats.cpp TestObservations	implemented	Supplied camp improvement and live unit owner
+0x2b84b60	c6::stats::Stats::GetMetOtherPlayerClearedBanditCampCount	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
+0x2b84b80	c6::stats::Stats::AddWonderLostPlot	tests/GameCore/Player/Stats.cpp TestHistory, TestLifecycle	implemented	Historical counters, event dispatch supplied
+0x2b84ba0	c6::stats::Stats::IsWonderLostPlot	tests/GameCore/Player/Stats.cpp TestHistory, TestLifecycle	implemented	Historical counters, event dispatch supplied
+0x2b85320	c6::stats::Stats::GetPlayer	tests/GameCore/Player/Stats.cpp TestKnowledge, TestLifecycle	implemented	Borrowed starting grant player
+0x2c287f0	c6::stats::Unit::GetRangedCombat	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Stock formation bonuses and supplied owner adjustment
+0x2c288d0	c6::stats::Unit::GetBombardCombat	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Stock formation bonuses
+0x2c88de0	c6::stats::GameStats::GetTotalAlliancesFormed	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2c88df0	c6::stats::GameStats::GetTotalEmergencyAlliances	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2c88e00	c6::stats::GameStats::GetTotalFreeCities	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2c88e10	c6::stats::GameStats::GetSmallestEmergencyAllianceSize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2c88e20	c6::stats::GameStats::GetLargestEmergencyAllianceSize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2c88e30	c6::stats::GameStats::GetAverageEmergencyAllianceSize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-

@@ -1,79 +1,79 @@
 rva	implementation	test	status	limits	assembly
-0x2021020	GameCore::Reporting::Event::Type::Type	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x206dd00	GameCore::Reporting::Event::Type::Type	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x21a7450	GameCore::Player::UnitID::UnitID	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2002820	GameCore::Player::CityID::CityID	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x242fcc0	GameCore::Player::DistrictID::DistrictID	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x27248c0	GameCore::Events::EventData::EventData	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2724670	GameCore::Events::EventData1::EventData1	tests/GameCore/Reporting/Event/functions.cpp main	implemented	Zero-initialize the two otherwise indeterminate third fields.	-
-0x2d5dfc0	GameCore::WorldBuilder::Manager::Manager	tests/GameCore/Reporting/Event/functions.cpp main	partial	Scalar startup and instance publication only. Seven nested managers remain opaque.	inline
-0x290d890	GameCore::WorldBuilder::Manager::~Manager	tests/GameCore/Reporting/Event/functions.cpp main	partial	Seven nested manager destructors remain opaque. Detach the simulator instance on destruction.	inline
-0x2d5e4e0	GameCore::WorldBuilder::Manager::GetInstance	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d5ea40	GameCore::WorldBuilder::Manager::IsUnserializing	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x290bb30	GameCore::Context::Globals::IsUnserializing	tests/GameCore/Reporting/Event/functions.cpp main	implemented	Tolerate a missing WorldBuilder singleton before simulator initialization.	-
-0x2723400	GameCore::Cache::Dispatcher::Register	tests/GameCore/Reporting/Event/functions.cpp main	implemented	std::function stores each delegate with the native parameter signature.	-
-0x2723550	GameCore::Cache::Dispatcher::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2723640	GameCore::Cache::Dispatcher::AreUpdatesEnabled	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2723ef0	GameCore::Cache::Dispatcher::EnableUpdates	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x27245d0	GameCore::Cache::Entry::Entry	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2725350	GameCore::Cache::Entry::Entry	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2725970	GameCore::Cache::Entry::Entry	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x27254b0	GameCore::Cache::Entry::operator=	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2723650	GameCore::Cache::GetEventData	tests/GameCore/Reporting/Event/functions.cpp main	implemented	Malformed component or coordinate buffers are ignored.	-
-0x2d4b2a0	c6::reporting::Value::GetKey	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4c920	c6::reporting::Value::~Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	Owned strings and containers release through TypedVariant. No external user-type destructor registry.	-
-0x2d4c970	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4c9b0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4c9f0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4ca30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4ca80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cac0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cb00	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cb40	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cb90	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cbe0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cc30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cc80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4ccd0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4cd20	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d4ce30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	Owned buffers copy. Nested maps retain simulator shared ownership.	-
-0x2d4ce80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d49170	GameCore::Reporting::Event::Enable	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d49180	GameCore::Reporting::Event::IsEnabled	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d49190	GameCore::Reporting::Event::IsSuspended	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d491a0	GameCore::Reporting::Event::AddID	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d49230	GameCore::Reporting::Event::AddIDs	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d493f0	GameCore::Reporting::Event::AddLocation	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d49410	GameCore::Reporting::Event::AddLocation	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d49430	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d494d0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49580	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49650	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49730	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49820	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d498f0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	-	-
-0x2d49920	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d499f0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49ab0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49b90	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49ca0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49d90	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49ec0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d49f70	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a040	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a120	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a1d0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a2b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a3a0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a4b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a500	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a590	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
-0x2d4a680	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
-0x2d4a7b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
-0x2d4a8e0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4a9a0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4aa90	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4aba0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4acf0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4ae60	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
-0x2d4b000	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2021020	GameCore::Reporting::Event::Type::Type	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x206dd00	GameCore::Reporting::Event::Type::Type	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x21a7450	GameCore::Player::UnitID::UnitID	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2002820	GameCore::Player::CityID::CityID	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x242fcc0	GameCore::Player::DistrictID::DistrictID	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x27248c0	GameCore::Events::EventData::EventData	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2724670	GameCore::Events::EventData1::EventData1	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Zero-initialize the two otherwise indeterminate third fields.	-
+0x2d5dfc0	GameCore::WorldBuilder::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Scalar startup and instance publication only. Seven nested managers remain opaque.	inline
+0x290d890	GameCore::WorldBuilder::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Seven nested manager destructors remain opaque. Detach the simulator instance on destruction.	inline
+0x2d5e4e0	GameCore::WorldBuilder::Manager::GetInstance	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d5ea40	GameCore::WorldBuilder::Manager::IsUnserializing	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x290bb30	GameCore::Context::Globals::IsUnserializing	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Tolerate a missing WorldBuilder singleton before simulator initialization.	-
+0x2723400	GameCore::Cache::Dispatcher::Register	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	std::function stores each delegate with the native parameter signature.	-
+0x2723550	GameCore::Cache::Dispatcher::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2723640	GameCore::Cache::Dispatcher::AreUpdatesEnabled	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2723ef0	GameCore::Cache::Dispatcher::EnableUpdates	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x27245d0	GameCore::Cache::Entry::Entry	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2725350	GameCore::Cache::Entry::Entry	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2725970	GameCore::Cache::Entry::Entry	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x27254b0	GameCore::Cache::Entry::operator=	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2723650	GameCore::Cache::GetEventData	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Malformed component or coordinate buffers are ignored.	-
+0x2d4b2a0	c6::reporting::Value::GetKey	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4c920	c6::reporting::Value::~Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Owned strings and containers release through TypedVariant. No external user-type destructor registry.	-
+0x2d4c970	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4c9b0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4c9f0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ca30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ca80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cac0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cb00	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cb40	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cb90	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cbe0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cc30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cc80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ccd0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cd20	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ce30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Owned buffers copy. Nested maps retain simulator shared ownership.	-
+0x2d4ce80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d49170	GameCore::Reporting::Event::Enable	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d49180	GameCore::Reporting::Event::IsEnabled	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d49190	GameCore::Reporting::Event::IsSuspended	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d491a0	GameCore::Reporting::Event::AddID	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d49230	GameCore::Reporting::Event::AddIDs	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d493f0	GameCore::Reporting::Event::AddLocation	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d49410	GameCore::Reporting::Event::AddLocation	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d49430	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d494d0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49580	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49650	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49730	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49820	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d498f0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d49920	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d499f0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49ab0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49b90	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49ca0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49d90	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49ec0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d49f70	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a040	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a120	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a1d0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a2b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a3a0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a4b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a500	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a590	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
+0x2d4a680	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
+0x2d4a7b0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Only precomposed UTF-8. Host localization remains external.	inline
+0x2d4a8e0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4a9a0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4aa90	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4aba0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4acf0	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4ae60	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-
+0x2d4b000	GameCore::Reporting::Event::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	No bound engine returns -1 after cache dispatch.	-

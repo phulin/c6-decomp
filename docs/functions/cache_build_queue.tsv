@@ -1,62 +1,62 @@
 rva	implementation	test	status	limits
-0x27096e0	GameCore::Cache::City::BuildQueue::BuildQueue	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x27096f0	GameCore::Cache::City::BuildQueue::Initialize	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x2709700	GameCore::Cache::City::BuildQueue::Update	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x2709730	GameCore::Cache::City::BuildQueue::Check	tests/c6/production.cpp CheckCacheQueue	implemented	Release binary discards scratch results. Corps and army production cost buffers are null.
-0x2709a90	GameCore::Cache::City::BuildQueue::Fill	tests/c6/production.cpp CheckCacheQueue	implemented	Requires bound city yields, production rules and matching definitions. Uses simulator current-turn estimate and logical queue storage. Event publication and lock-based queries remain pending.
-0x2709de0	GameCore::Cache::City::BuildQueue::Update	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x2709df0	GameCore::Cache::City::BuildQueue::GetAt	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x2709e30	GameCore::Cache::City::BuildQueue::GetSize	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x2709f40	GameCore::Cache::City::BuildQueue::GetUnitProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x2709f60	GameCore::Cache::City::BuildQueue::GetDistrictProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x2709f80	GameCore::Cache::City::BuildQueue::GetBuildingProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x2709fa0	GameCore::Cache::City::BuildQueue::GetProjectProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x2709fc0	GameCore::Cache::City::BuildQueue::GetUnitCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x2709fe0	GameCore::Cache::City::BuildQueue::GetUnitCorpsCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a000	GameCore::Cache::City::BuildQueue::GetUnitArmyCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a020	GameCore::Cache::City::BuildQueue::GetUnitResourceCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a070	GameCore::Cache::City::BuildQueue::GetUnitCorpsResourceCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a090	GameCore::Cache::City::BuildQueue::GetUnitArmyResourceCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a0b0	GameCore::Cache::City::BuildQueue::GetBuildingCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a0d0	GameCore::Cache::City::BuildQueue::GetDistrictCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a0f0	GameCore::Cache::City::BuildQueue::GetProjectCost	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270a9e0	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270aa00	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270aa20	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270aa40	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/c6/production.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
-0x270aa60	GameCore::Cache::City::BuildQueue::HasBeenPlaced	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270ab90	GameCore::Cache::City::BuildQueue::NumEntries	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270ac10	GameCore::Cache::City::BuildQueue::NumEntries	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270ac90	GameCore::Cache::City::BuildQueue::NumEntries	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270ad10	GameCore::Cache::City::BuildQueue::NumEntries	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270ad90	GameCore::Cache::City::BuildQueue::NumEntries	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270aea0	GameCore::Cache::City::BuildQueue::GetNumConstructionsAtLocation	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270aef0	GameCore::Cache::City::BuildQueue::GetConstructionsAtLocation	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b1a0	GameCore::Cache::City::BuildQueue::GetConstructionPlot	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b210	GameCore::Cache::City::BuildQueue::GetConstructionLocationListSize	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b220	GameCore::Cache::City::BuildQueue::GetConstructionLocationList	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b280	GameCore::Cache::City::BuildQueue::GetUnitListSize	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b290	GameCore::Cache::City::BuildQueue::GetUnitsProgress	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b2f0	GameCore::Cache::City::BuildQueue::GetUnitsCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b350	GameCore::Cache::City::BuildQueue::GetUnitsCorpsCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b3b0	GameCore::Cache::City::BuildQueue::GetUnitsArmyCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b410	GameCore::Cache::City::BuildQueue::GetUnitsResourceCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b470	GameCore::Cache::City::BuildQueue::GetUnitsCorpsResourceCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b4d0	GameCore::Cache::City::BuildQueue::GetUnitsArmyResourceCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b530	GameCore::Cache::City::BuildQueue::GetBuildingListSize	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b540	GameCore::Cache::City::BuildQueue::GetBuildingsProgress	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b5a0	GameCore::Cache::City::BuildQueue::GetBuildingsCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b600	GameCore::Cache::City::BuildQueue::GetDistrictListSize	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b610	GameCore::Cache::City::BuildQueue::GetDistrictsProgress	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b670	GameCore::Cache::City::BuildQueue::GetDistrictsCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b6d0	GameCore::Cache::City::BuildQueue::GetProjectListSize	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b6e0	GameCore::Cache::City::BuildQueue::GetProjectsProgress	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b740	GameCore::Cache::City::BuildQueue::GetProjectsCost	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x271b280	GameCore::Cache::City::BuildQueue::~BuildQueue	tests/c6/production.cpp CheckCacheQueue	implemented	-
-0x270b7a0	GameCore::Cache::City::BuildQueue::Values::Values	tests/c6/production.cpp CheckCacheQueue	implemented	DWARF implicit construction. Scalar fields unwritten until fill.
-0x270b9a0	GameCore::Cache::City::BuildQueue::Values::operator=	tests/c6/production.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
-0x270d4e0	GameCore::Cache::City::BuildQueue::Values::~Values	tests/c6/production.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
-0x270bae0	GameCore::City::BuildQueueType::operator=	tests/c6/production.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
-0x270bbc0	GameCore::City::BuildQueueType::BuildQueueType	tests/c6/production.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
-0x270cb10	GameCore::Cache::CityBuildQueue::EventStream::Entry::Entry	tests/c6/production.cpp CheckCacheQueue	implemented	DWARF implicit construction. Scalar fields unwritten until fill.
-0x270d4d0	GameCore::Cache::CityBuildQueue::EventStream::Entry::~Entry	tests/c6/production.cpp CheckCacheQueue	implemented	-
+0x27096e0	GameCore::Cache::City::BuildQueue::BuildQueue	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x27096f0	GameCore::Cache::City::BuildQueue::Initialize	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x2709700	GameCore::Cache::City::BuildQueue::Update	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x2709730	GameCore::Cache::City::BuildQueue::Check	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Release binary discards scratch results. Corps and army production cost buffers are null.
+0x2709a90	GameCore::Cache::City::BuildQueue::Fill	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires bound city yields, production rules and matching definitions. Uses simulator current-turn estimate and logical queue storage. Event publication and lock-based queries remain pending.
+0x2709de0	GameCore::Cache::City::BuildQueue::Update	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x2709df0	GameCore::Cache::City::BuildQueue::GetAt	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x2709e30	GameCore::Cache::City::BuildQueue::GetSize	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x2709f40	GameCore::Cache::City::BuildQueue::GetUnitProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x2709f60	GameCore::Cache::City::BuildQueue::GetDistrictProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x2709f80	GameCore::Cache::City::BuildQueue::GetBuildingProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x2709fa0	GameCore::Cache::City::BuildQueue::GetProjectProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x2709fc0	GameCore::Cache::City::BuildQueue::GetUnitCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x2709fe0	GameCore::Cache::City::BuildQueue::GetUnitCorpsCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a000	GameCore::Cache::City::BuildQueue::GetUnitArmyCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a020	GameCore::Cache::City::BuildQueue::GetUnitResourceCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a070	GameCore::Cache::City::BuildQueue::GetUnitCorpsResourceCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a090	GameCore::Cache::City::BuildQueue::GetUnitArmyResourceCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a0b0	GameCore::Cache::City::BuildQueue::GetBuildingCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a0d0	GameCore::Cache::City::BuildQueue::GetDistrictCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a0f0	GameCore::Cache::City::BuildQueue::GetProjectCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270a9e0	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270aa00	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270aa20	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270aa40	GameCore::Cache::City::BuildQueue::HasProductionProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Requires valid dense index, as in XP2.
+0x270aa60	GameCore::Cache::City::BuildQueue::HasBeenPlaced	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270ab90	GameCore::Cache::City::BuildQueue::NumEntries	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270ac10	GameCore::Cache::City::BuildQueue::NumEntries	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270ac90	GameCore::Cache::City::BuildQueue::NumEntries	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270ad10	GameCore::Cache::City::BuildQueue::NumEntries	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270ad90	GameCore::Cache::City::BuildQueue::NumEntries	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270aea0	GameCore::Cache::City::BuildQueue::GetNumConstructionsAtLocation	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270aef0	GameCore::Cache::City::BuildQueue::GetConstructionsAtLocation	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b1a0	GameCore::Cache::City::BuildQueue::GetConstructionPlot	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b210	GameCore::Cache::City::BuildQueue::GetConstructionLocationListSize	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b220	GameCore::Cache::City::BuildQueue::GetConstructionLocationList	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b280	GameCore::Cache::City::BuildQueue::GetUnitListSize	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b290	GameCore::Cache::City::BuildQueue::GetUnitsProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b2f0	GameCore::Cache::City::BuildQueue::GetUnitsCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b350	GameCore::Cache::City::BuildQueue::GetUnitsCorpsCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b3b0	GameCore::Cache::City::BuildQueue::GetUnitsArmyCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b410	GameCore::Cache::City::BuildQueue::GetUnitsResourceCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b470	GameCore::Cache::City::BuildQueue::GetUnitsCorpsResourceCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b4d0	GameCore::Cache::City::BuildQueue::GetUnitsArmyResourceCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b530	GameCore::Cache::City::BuildQueue::GetBuildingListSize	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b540	GameCore::Cache::City::BuildQueue::GetBuildingsProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b5a0	GameCore::Cache::City::BuildQueue::GetBuildingsCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b600	GameCore::Cache::City::BuildQueue::GetDistrictListSize	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b610	GameCore::Cache::City::BuildQueue::GetDistrictsProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b670	GameCore::Cache::City::BuildQueue::GetDistrictsCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b6d0	GameCore::Cache::City::BuildQueue::GetProjectListSize	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b6e0	GameCore::Cache::City::BuildQueue::GetProjectsProgress	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b740	GameCore::Cache::City::BuildQueue::GetProjectsCost	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x271b280	GameCore::Cache::City::BuildQueue::~BuildQueue	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-
+0x270b7a0	GameCore::Cache::City::BuildQueue::Values::Values	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	DWARF implicit construction. Scalar fields unwritten until fill.
+0x270b9a0	GameCore::Cache::City::BuildQueue::Values::operator=	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
+0x270d4e0	GameCore::Cache::City::BuildQueue::Values::~Values	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
+0x270bae0	GameCore::City::BuildQueueType::operator=	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
+0x270bbc0	GameCore::City::BuildQueueType::BuildQueueType	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	Host-owned storage, no native inline allocator or binary layout claim.
+0x270cb10	GameCore::Cache::CityBuildQueue::EventStream::Entry::Entry	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	DWARF implicit construction. Scalar fields unwritten until fill.
+0x270d4d0	GameCore::Cache::CityBuildQueue::EventStream::Entry::~Entry	tests/GameCore/City/BuildQueue.cpp CheckCacheQueue	implemented	-

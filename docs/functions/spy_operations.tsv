@@ -1,380 +1,380 @@
 rva	implementation	test	status	limits
-0x20b3d90	c6::spy_operations::xp1::SpyFabricateScandal::GetOperationHash	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x20b3db0	c6::spy_operations::CityMissionRules::ScandalBaseEnvoysRemoved	tests/c6/spy_operations.cpp city_mission_rules	implemented	Supplied global parameter.
-0x20b3dc0	c6::spy_operations::SpyStealTechBoost::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x20b3de0	c6::spy_operations::SpySabotageProduction::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x20b3df0	c6::spy_operations::SpySiphonFunds::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x20b3e00	c6::spy_operations::Types::GetTurns	tests/c6/spy_operations.cpp registration	implemented	-
-0x20b3e10	c6::spy_operations::SpyRecruitPartisans::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x20b3e20	c6::spy_operations::SpyDisruptRocketry::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x20b3e30	c6::spy_operations::xp1::SpyFomentUnrest::GetOperationHash	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x20b3e90	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetOperationHash	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2354270	c6::spy_operations::AdjustSpyEstablishTime::Initialize	tests/c6/spy_operations.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
-0x2354310	c6::spy_operations::AdjustSpyEstablishTime::Apply	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x2354330	c6::spy_operations::AdjustSpyEstablishTime::Remove	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x23d6c40	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Initialize	tests/c6/spy_operations.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
-0x23d6ce0	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Apply	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x23d6d00	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Remove	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x23d6d40	c6::spy_operations::AdjustSpyCounterspyEntireCity::Initialize	tests/c6/spy_operations.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
-0x23d6dc0	c6::spy_operations::AdjustSpyCounterspyEntireCity::Apply	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x23d6de0	c6::spy_operations::AdjustSpyCounterspyEntireCity::Remove	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x24223c0	c6::spy_operations::UnitEspionage::ChangeEstablishInCityTimeReduction	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x242bd20	c6::spy_operations::CityMissionRules::NeutralizeGovernorBaseTurns	tests/c6/spy_operations.cpp city_mission_rules	implemented	Supplied global parameter.
-0x242cc80	c6::spy_operations::UnitEspionage::ChangeCounterSpyAdjacentLevelBoost	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x242cca0	c6::spy_operations::UnitEspionage::SetCounterSpyEntireCity	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x26ae240	c6::spy_operations::World::AwardCounterYield	tests/c6/spy_operations.cpp casualties	implemented	Loaded yield definitions and gameplay speed. Observer text events excluded.
-0x27048d0	c6::spy_operations::UnitEspionage::GetOperationEndDestination	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x27048f0	c6::spy_operations::UnitEspionage::GetOperationEndTurn	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2704940	c6::spy_operations::UnitEspionage::IsEscapingSpy	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2704970	c6::spy_operations::Types::GetTravelTime	tests/c6/spy_operations.cpp travel_time	implemented	-
-0x27cf250	c6::PlayerEspionage::GetMissionHistories	tests/c6/spy_operations.cpp history	implemented	-
-0x2866a50	c6::spy_operations::RemoveGreatWork	tests/c6/spy_operations.cpp great_work_heist	implemented	Clears the first match and refreshes the local city identity count.
-0x2877900	c6::spy_operations::World::SpawnRebelPartisans	tests/c6/spy_operations.cpp rebellion, recruit_partisans	implemented	Unit type choice supplied per attempt. Ordinary StartingGrants placement and immediate removal through unit lifetime.
-0x2885a70	c6::spy_operations::AreAnyPillaged	tests/c6/spy_operations.cpp recruit_partisans	implemented	District city ID supplied by the district plot.
-0x29588b0	c6::spy_operations::Types::GetTypeIndex	tests/c6/spy_operations.cpp registration	implemented	-
-0x2a5a830	c6::spy_operations::HasSlotForGreatWork	tests/c6/spy_operations.cpp great_work_heist	implemented	Uses the player city list and shared Great Work definitions.
-0x2aaf220	c6::spy_operations::World::AddEspionageIncursion	tests/c6/spy_operations.cpp casualties	implemented	Live war relation and optional incursion signal.
-0x2af1f90	c6::spy_operations::World::GetSpyingOnLevel	tests/c6/spy_operations.cpp spy_visibility	implemented	Live roster and pending queue. First qualifying spy.
-0x2af2160	c6::spy_operations::World::GetPromotionGlobalOffenseBonus	tests/c6/spy_operations.cpp counterspies	implemented	-
-0x2af22d0	c6::spy_operations::World::GetPromotionGlobalDefenseBonus	tests/c6/spy_operations.cpp counterspies	implemented	-
-0x2af2440	c6::spy_operations::World::GetSpyNameIndex	tests/c6/spy_operations.cpp spy_visibility	implemented	Citizen name stored by index.
-0x2af3190	c6::PlayerEspionage::GetCounterSpyYieldAwardPerLevel	tests/c6/spy_operations.cpp casualties	implemented	Resolved yield indices and valid Q8 divisors.
-0x2af39e0	c6::PlayerEspionage::AddSpyMission	tests/c6/spy_operations.cpp history	implemented	Current turn and name index supplied. Reports through a subscriber.
-0x2af3ae0	c6::PlayerEspionage::UpdateWithEscapeResult	tests/c6/spy_operations.cpp history	implemented	Resolved operation index. Reports through a subscriber.
-0x2af5120	c6::MissionHistoryRecord::MissionHistoryRecord	tests/c6/spy_operations.cpp history	implemented	-
-0x2b315d0	c6::spy_operations::World::IsMinor	tests/c6/spy_operations.cpp city_mission_rules	implemented	Uses the configured player level.
-0x2b59760	c6::spy_operations::UnitEspionage::SetEscapeRoute	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2be6270	c6::spy_operations::EspionageRules::Get	tests/c6/spy_operations.cpp rule_component	implemented	Game rule manager replaces singleton storage.
-0x2be6300	c6::spy_operations::EspionageRules::Initialize	tests/c6/spy_operations.cpp rule_component	implemented	Clear the unsigned archive version. Supply the ESPIONAGE component factory.
-0x2be6310	c6::spy_operations::EspionageRules::InitializePostLoad	tests/c6/spy_operations.cpp rule_component	implemented	Empty native body.
-0x2be6350	c6::spy_operations::World::GetEspionageResult	tests/c6/spy_operations.cpp result_weights	implemented	Gameplay RNG through WeightedVector. No native mission replay.
-0x2be6470	c6::spy_operations::World::GetResultsArray	tests/c6/spy_operations.cpp result_weights	implemented	-
-0x2be6620	c6::spy_operations::World::GetResultProbability	tests/c6/spy_operations.cpp result_probability	implemented	Six valid result indices. Q8 output using the live operation registry and supplied mission data.
-0x2be6760	c6::spy_operations::World::GetTimeToComplete	tests/c6/spy_operations.cpp timing	implemented	Loaded turn column and dominance parameter. Economic speeds.
-0x2be6850	c6::spy_operations::World::GetCounterSpy	tests/c6/spy_operations.cpp counterspies	implemented	Counterspy queue supplied. Live unit roster and map.
-0x2be75c0	c6::spy_operations::World::JumpToCityCenter	tests/c6/spy_operations.cpp abort_mission	implemented	Ordinary deployed placement. Missing city uses KillSpy or a supplied override.
-0x2be7650	c6::spy_operations::World::KillSpy	tests/c6/spy_operations.cpp casualties	implemented	Delayed removal through found_city. Notification and report subscribers supplied.
-0x2be7b20	c6::spy_operations::World::JumpToDistrict	tests/c6/spy_operations.cpp result_weights	implemented	Ordinary deployed placement. Missing district uses KillSpy or a supplied override.
-0x2be7bd0	c6::spy_operations::World::IsCityCenterContaminated	tests/c6/spy_operations.cpp eligibility	implemented	Supply the live city district manager.
-0x2be7c30	c6::spy_operations::World::IsRequiredDistrictContaminated	tests/c6/spy_operations.cpp result_weights	implemented	City district manager supplies replacement rules and fallout.
-0x2be7c90	c6::spy_operations::World::AbortMission	tests/c6/spy_operations.cpp abort_mission	implemented	Notification delivery and event subscribers supplied. Localization excluded.
-0x2be7f20	c6::spy_operations::World::ResetSpyData	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2be8070	c6::spy_operations::World::ResetFailedSpy	tests/c6/spy_operations.cpp failures	implemented	Ordinary placement and notification subscriber. Localization excluded.
-0x2be82d0	c6::spy_operations::World::CaptureSpy	tests/c6/spy_operations.cpp casualties	implemented	Borrowed captor list and off-map state. Host destroy callback must retain unit through reporting.
-0x2be8800	c6::spy_operations::World::RewardCounterSpy	tests/c6/spy_operations.cpp counterspies	implemented	Live counterspy manager and target city required. Localization excluded.
-0x2be8b40	c6::spy_operations::World::LevelUpSpy	tests/c6/spy_operations.cpp counterspies	implemented	Requires maximum level and initialized promotion definitions.
-0x2be9530	c6::spy_operations::World::ComputeNeededDieRoll	tests/c6/spy_operations.cpp result_weights	implemented	Initialized operation and modifier data. Live spy roster, districts, plot and city ownership.
-0x2be98f0	c6::spy_operations::World::GetNumRollsForResult	tests/c6/spy_operations.cpp result_weights	implemented	-
-0x2be99f0	c6::spy_operations::World::GetTravelTime	tests/c6/spy_operations.cpp travel_time	implemented	TravelTime in district definition order and live district list.
-0x2be9ab0	c6::spy_operations::World::GetEstablishInCityTime	tests/c6/spy_operations.cpp travel_time	implemented	-
-0x2be9b90	c6::spy_operations::World::DisplaceSpiesOnAlliance	tests/c6/spy_operations.cpp alliance_displacement	implemented	Bind the live alliance city sources and displacement effect.
-0x2be9bb0	c6::spy_operations::World::DisplacePlayerSpiesFromCity	tests/c6/spy_operations.cpp displace_spies, city_displacement	implemented	Live unit and plot rosters. Bind operations, placement, capital lookup, delayed destruction and notification delivery. Localization excluded.
-0x2be9f80	c6::spy_operations::World::DisplaceSpiesOnCityCapture	tests/c6/spy_operations.cpp city_displacement, transfer_displacement	implemented	Initializer living major IDs in order.
-0x2be9fe0	c6::spy_operations::World::DisplaceSpiesOnCityDestroy	tests/c6/spy_operations.cpp city_displacement	implemented	Same living major pass as capture.
-0x2be9ff0	c6::spy_operations::World::DoesPlayerHaveMissionUnderwayAt	tests/c6/spy_operations.cpp eligibility	implemented	Deployed unit records in slot order.
-0x2bea160	c6::spy_operations::UnitEspionage::IsCounterspyEntireCity	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x2bea220	c6::spy_operations::PopFront	tests/c6/spy_operations.cpp registration	implemented	-
-0x2bea2a0	c6::spy_operations::UnitEspionage::SetIsEscaping	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea2b0	c6::spy_operations::UnitEspionage::GetEscapeRoute	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea2c0	c6::spy_operations::UnitEspionage::GetSiphonedGold	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea2d0	c6::spy_operations::UnitEspionage::GetStolenBoost	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea2e0	c6::spy_operations::UnitEspionage::GetStolenGreatWork	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea2f0	c6::spy_operations::UnitEspionage::ChangeSiphonedGold	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea300	c6::spy_operations::UnitEspionage::SetStolenBoost	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea310	c6::spy_operations::UnitEspionage::SetStolenGreatWork	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea320	c6::spy_operations::UnitEspionage::SetOperationEndTurn	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea330	c6::spy_operations::UnitEspionage::SetOperationEndDestination	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2bea390	c6::spy_operations::UnitEspionage::GetCounterSpyAdjacentLevelBoost	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x2bea440	c6::spy_operations::UnitEspionage::GetEstablishInCityTimeReduction	tests/c6/spy_operations.cpp assignment_modifiers	implemented	-
-0x2bea510	c6::spy_operations::EspionageRules::GetID	tests/c6/spy_operations.cpp rule_component	implemented	-
-0x2c15f80	c6::spy_operations::UnitEspionage::UnitEspionage	tests/c6/spy_operations.cpp unit_modifiers	implemented	Binds the unit and definitions without resetting the active operation.
-0x2c160b0	c6::spy_operations::UnitEspionage::SetOperation	tests/c6/spy_operations.cpp unit_state	implemented	-
-0x2c16240	c6::spy_operations::UnitEspionage::GetEspionageBonus	tests/c6/spy_operations.cpp result_weights	implemented	Initialized bonus rows with operation indices.
-0x2c162c0	c6::spy_operations::UnitEspionage::AddEspionageTimeReduction	tests/c6/spy_operations.cpp timing	implemented	-
-0x2c16340	c6::spy_operations::UnitEspionage::RemoveEspionageTimeReduction	tests/c6/spy_operations.cpp timing	implemented	-
-0x2c16420	c6::spy_operations::UnitEspionage::GetEspionageTimeReduction	tests/c6/spy_operations.cpp timing	implemented	First nonmatching index as observed in XP2.
-0x2dadb00	c6::spy_operations::SpyBaseHandler::SpyBaseHandler	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dadb30	c6::spy_operations::SpyCounterspy::Register	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dadb60	c6::spy_operations::SpyCounterspy::Create	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dadbd0	c6::spy_operations::SpyCounterspy::GetOperationType	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dadc00	c6::spy_operations::SpyCounterspy::SpyCounterspy	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dadc30	c6::spy_operations::SpyCounterspy::CanStart	tests/c6/spy_operations.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
-0x2dadf30	c6::spy_operations::SpyCounterspy::Start	tests/c6/spy_operations.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
-0x2dae0e0	c6::spy_operations::SpyCounterspy::MakeParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dae170	c6::spy_operations::SpyCounterspy::Update	tests/c6/spy_operations.cpp counter_assignment	implemented	-
-0x2dae190	c6::spy_operations::SpyCounterspy::CheckComplete	tests/c6/spy_operations.cpp counter_assignment	implemented	-
-0x2dae1a0	c6::spy_operations::SpyCounterspy::ResolveOperation	tests/c6/spy_operations.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
-0x2dae370	c6::spy_operations::SpyCounterspy::TurnStartCheck	tests/c6/spy_operations.cpp counter_assignment	implemented	Also tested through UnitStart in queued_counterspy.
-0x2dae3c0	c6::spy_operations::SpyCounterspy::GetTimeToComplete	tests/c6/spy_operations.cpp travel_time	implemented	Preview duration. Start computes the deadline separately.
-0x2dae3f0	c6::spy_operations::SpyCounterspy::IsValidTeleportDestination	tests/c6/spy_operations.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
-0x2dae510	c6::spy_operations::SpyCounterspy::Deactivate	tests/c6/spy_operations.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
-0x2dae570	c6::spy_operations::SpyCounterspy::GetOperationHash	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dae5c0	c6::spy_operations::SpyCounterspy::EditParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
-0x2dae5d0	c6::spy_operations::SpyCounterspy::GetParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
-0x2dae5e0	c6::spy_operations::SpyDisruptRocketry::Register	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dae610	c6::spy_operations::SpyDisruptRocketry::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dae680	c6::spy_operations::SpyDisruptRocketry::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dae6b0	c6::spy_operations::SpyDisruptRocketry::SpyDisruptRocketry	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dae6e0	c6::spy_operations::SpyDisruptRocketry::CanStart	tests/c6/spy_operations.cpp district_handler, disrupt_rocketry	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
-0x2dae930	c6::spy_operations::SpyDisruptRocketry::Start	tests/c6/spy_operations.cpp district_handler	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
-0x2daea80	c6::spy_operations::SpyDisruptRocketry::Update	tests/c6/spy_operations.cpp district_handler	implemented	Requires movement services.
-0x2daeaa0	c6::spy_operations::SpyDisruptRocketry::CheckComplete	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2daeab0	c6::spy_operations::SpyDisruptRocketry::TurnStartCheck	tests/c6/spy_operations.cpp district_handler, disrupt_rocketry	implemented	Missing city or district reference aborts.
-0x2daebe0	c6::spy_operations::SpyDisruptRocketry::GetTimeToComplete	tests/c6/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
-0x2daecf0	c6::spy_operations::SpyDisruptRocketry::ResolveOperation	tests/c6/spy_operations.cpp district_handler, disrupt_rocketry, mission_failures	implemented	Live district damage. Signals, notifications and escape handled separately.
-0x2daf670	c6::spy_operations::SpyDisruptRocketry::Deactivate	tests/c6/spy_operations.cpp district_handler	implemented	Ordinary placement. Escaping spies retain mission state.
-0x2daf710	c6::spy_operations::SpyGainSources::Register	tests/c6/spy_operations.cpp registration	implemented	-
-0x2daf740	c6::spy_operations::SpyGainSources::Create	tests/c6/spy_operations.cpp registration	implemented	-
-0x2daf7b0	c6::spy_operations::SpyGainSources::GetOperationType	tests/c6/spy_operations.cpp registration	implemented	-
-0x2daf7e0	c6::spy_operations::SpyGainSources::SpyGainSources	tests/c6/spy_operations.cpp registration	implemented	-
-0x2daf810	c6::spy_operations::SpyGainSources::CanStart	tests/c6/spy_operations.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
-0x2daf960	c6::spy_operations::SpyGainSources::Start	tests/c6/spy_operations.cpp gain_handler, queued	implemented	Live operation index, visibility sources and report subscriber.
-0x2dafa50	c6::spy_operations::SpyGainSources::Update	tests/c6/spy_operations.cpp gain_handler	implemented	Requires movement services.
-0x2dafa70	c6::spy_operations::SpyGainSources::CheckComplete	tests/c6/spy_operations.cpp gain_handler	implemented	-
-0x2dafa80	c6::spy_operations::SpyGainSources::TurnStartCheck	tests/c6/spy_operations.cpp gain_handler, queued	implemented	-
-0x2dafb60	c6::spy_operations::SpyGainSources::GetTimeToComplete	tests/c6/spy_operations.cpp timing	implemented	Calls the shared duration rule.
-0x2dafd50	c6::spy_operations::SpyGainSources::ResolveOperation	tests/c6/spy_operations.cpp gain_handler, queued	implemented	Live city and player records. Notifications supplied. Localization excluded.
-0x2db0020	c6::spy_operations::SpyGainSources::Deactivate	tests/c6/spy_operations.cpp gain_handler, interrupted	implemented	Ordinary placement or host kill callback.
-0x2db0090	c6::spy_operations::SpyGainSources::GetOperationHash	tests/c6/spy_operations.cpp registration	implemented	-
-0x2db00c0	c6::spy_operations::SpyGreatWorkHeist::Register	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db00f0	c6::spy_operations::SpyGreatWorkHeist::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db0160	c6::spy_operations::SpyGreatWorkHeist::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db0190	c6::spy_operations::SpyGreatWorkHeist::SpyGreatWorkHeist	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db01c0	c6::spy_operations::SpyGreatWorkHeist::CanStart	tests/c6/spy_operations.cpp district_handler, great_work_heist	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
-0x2db0490	c6::spy_operations::SpyGreatWorkHeist::Start	tests/c6/spy_operations.cpp district_handler	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
-0x2db05d0	c6::spy_operations::SpyGreatWorkHeist::Update	tests/c6/spy_operations.cpp district_handler	implemented	Requires movement services.
-0x2db05f0	c6::spy_operations::SpyGreatWorkHeist::CheckComplete	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db0600	c6::spy_operations::SpyGreatWorkHeist::TurnStartCheck	tests/c6/spy_operations.cpp district_handler, great_work_heist	implemented	Missing city waits. Eligibility rechecks compatible slots.
-0x2db0700	c6::spy_operations::SpyGreatWorkHeist::GetTimeToComplete	tests/c6/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
-0x2db08b0	c6::spy_operations::SpyGreatWorkHeist::ResolveOperation	tests/c6/spy_operations.cpp district_handler, great_work_heist, mission_failures	implemented	Live Great Work transfer. Detected loot awaits escape. Subscribers supplied.
-0x2db1070	c6::spy_operations::SpyGreatWorkHeist::FindBestGreatWorkToSteal	tests/c6/spy_operations.cpp great_work_heist	implemented	Plot ownership resolves the district city. Bind shared culture and both player views.
-0x2db1210	c6::spy_operations::SpyGreatWorkHeist::HasGreatWorkToSteal	tests/c6/spy_operations.cpp great_work_heist	implemented	Requires a completed district, live city and Great Work views.
-0x2db12d0	c6::spy_operations::SpyGreatWorkHeist::Deactivate	tests/c6/spy_operations.cpp district_handler	implemented	Ordinary placement. Escaping spies retain mission state.
-0x2db1350	c6::spy_operations::SpyGreatWorkHeist::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db1380	c6::spy_operations::SpyListeningPost::Register	tests/c6/spy_operations.cpp registration	implemented	-
-0x2db13b0	c6::spy_operations::SpyListeningPost::Create	tests/c6/spy_operations.cpp registration	implemented	-
-0x2db1420	c6::spy_operations::SpyListeningPost::GetOperationType	tests/c6/spy_operations.cpp registration	implemented	-
-0x2db1450	c6::spy_operations::SpyListeningPost::SpyListeningPost	tests/c6/spy_operations.cpp registration	implemented	-
-0x2db1480	c6::spy_operations::SpyListeningPost::CanStart	tests/c6/spy_operations.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
-0x2db1590	c6::spy_operations::SpyListeningPost::Start	tests/c6/spy_operations.cpp post_handler, queued	implemented	Live operation index, visibility sources and report subscriber.
-0x2db1680	c6::spy_operations::SpyListeningPost::Update	tests/c6/spy_operations.cpp post_handler	implemented	Requires movement services.
-0x2db16a0	c6::spy_operations::SpyListeningPost::CheckComplete	tests/c6/spy_operations.cpp post_handler	implemented	-
-0x2db16b0	c6::spy_operations::SpyListeningPost::TurnStartCheck	tests/c6/spy_operations.cpp post_handler, queued	implemented	-
-0x2db1700	c6::spy_operations::SpyListeningPost::ResolveOperation	tests/c6/spy_operations.cpp post_handler, queued	implemented	Live city and player records. Notifications supplied. Localization excluded.
-0x2db1a60	c6::spy_operations::SpyListeningPost::GetTimeToComplete	tests/c6/spy_operations.cpp timing	implemented	Calls the shared duration rule.
-0x2db1b10	c6::spy_operations::SpyListeningPost::Deactivate	tests/c6/spy_operations.cpp post_handler, interrupted	implemented	Ordinary placement or host kill callback.
-0x2db1c10	c6::spy_operations::SpyListeningPost::GetOperationHash	tests/c6/spy_operations.cpp registration	implemented	-
-0x2db1c40	c6::spy_operations::SpyRecruitPartisans::Register	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db1c70	c6::spy_operations::SpyRecruitPartisans::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db1ce0	c6::spy_operations::SpyRecruitPartisans::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db1d10	c6::spy_operations::SpyRecruitPartisans::SpyRecruitPartisans	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db1d40	c6::spy_operations::SpyRecruitPartisans::CanStart	tests/c6/spy_operations.cpp district_handler, recruit_partisans	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
-0x2db1f60	c6::spy_operations::SpyRecruitPartisans::Start	tests/c6/spy_operations.cpp district_handler	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
-0x2db20a0	c6::spy_operations::SpyRecruitPartisans::Update	tests/c6/spy_operations.cpp district_handler	implemented	Requires movement services.
-0x2db20c0	c6::spy_operations::SpyRecruitPartisans::CheckComplete	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db20d0	c6::spy_operations::SpyRecruitPartisans::TurnStartCheck	tests/c6/spy_operations.cpp district_handler, recruit_partisans	implemented	Missing city waits. Both abort paths continue to the deadline check.
-0x2db21e0	c6::spy_operations::SpyRecruitPartisans::GetTimeToComplete	tests/c6/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
-0x2db22f0	c6::spy_operations::SpyRecruitPartisans::ResolveOperation	tests/c6/spy_operations.cpp district_handler, recruit_partisans	implemented	Empty shared resolver. XP1 overrides it.
-0x2db2300	c6::spy_operations::SpyRecruitPartisans::PillageAllBuildingsInTile	tests/c6/spy_operations.cpp recruit_partisans	implemented	Editable buildings, current costs and synchronous pillage effects.
-0x2db2370	c6::spy_operations::SpyRecruitPartisans::HasDistrictsToRecruit	tests/c6/spy_operations.cpp recruit_partisans	implemented	Live city district list, type replacements and fallout.
-0x2db2410	c6::spy_operations::SpyRecruitPartisans::Deactivate	tests/c6/spy_operations.cpp district_handler	implemented	Ordinary placement. Escaping spies retain mission state.
-0x2db24b0	c6::spy_operations::SpySabotageProduction::Register	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db24e0	c6::spy_operations::SpySabotageProduction::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db2550	c6::spy_operations::SpySabotageProduction::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db2580	c6::spy_operations::SpySabotageProduction::SpySabotageProduction	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db25b0	c6::spy_operations::SpySabotageProduction::CanStart	tests/c6/spy_operations.cpp district_handler, sabotage_effects	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
-0x2db2800	c6::spy_operations::SpySabotageProduction::Start	tests/c6/spy_operations.cpp district_handler, sabotage_effects	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
-0x2db2960	c6::spy_operations::SpySabotageProduction::Update	tests/c6/spy_operations.cpp district_handler	implemented	Requires movement services.
-0x2db2980	c6::spy_operations::SpySabotageProduction::CheckComplete	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db2990	c6::spy_operations::SpySabotageProduction::TurnStartCheck	tests/c6/spy_operations.cpp district_handler, sabotage_effects	implemented	Deployed actor. Missing city waits.
-0x2db2a90	c6::spy_operations::SpySabotageProduction::GetTimeToComplete	tests/c6/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
-0x2db2ba0	c6::spy_operations::SpySabotageProduction::ResolveOperation	tests/c6/spy_operations.cpp district_handler, sabotage_effects	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
-0x2db3420	c6::spy_operations::SpySabotageProduction::HasBuildingToPillage	tests/c6/spy_operations.cpp sabotage_effects	implemented	Uses live district and building damage rules.
-0x2db34b0	c6::spy_operations::SpySabotageProduction::PillageAllBuildingsInTile	tests/c6/spy_operations.cpp sabotage_effects	implemented	Requires editable district buildings, current production costs and synchronous pillage effects.
-0x2db3520	c6::spy_operations::SpySabotageProduction::Deactivate	tests/c6/spy_operations.cpp district_handler, sabotage_effects	implemented	Ordinary placement. Escaping spies retain loot and operation.
-0x2db35c0	c6::spy_operations::SpySiphonFunds::Register	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db35f0	c6::spy_operations::SpySiphonFunds::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db3660	c6::spy_operations::SpySiphonFunds::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db3690	c6::spy_operations::SpySiphonFunds::SpySiphonFunds	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db36c0	c6::spy_operations::SpySiphonFunds::CanStart	tests/c6/spy_operations.cpp district_handler, siphoning	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
-0x2db3900	c6::spy_operations::SpySiphonFunds::Start	tests/c6/spy_operations.cpp district_handler, siphoning	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
-0x2db3a60	c6::spy_operations::SpySiphonFunds::Update	tests/c6/spy_operations.cpp district_handler	implemented	Requires movement services.
-0x2db3a80	c6::spy_operations::SpySiphonFunds::CheckComplete	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db3a90	c6::spy_operations::SpySiphonFunds::TurnStartCheck	tests/c6/spy_operations.cpp district_handler, siphoning	implemented	Deployed actor. Missing city waits.
-0x2db3c30	c6::spy_operations::SpySiphonFunds::GetTimeToComplete	tests/c6/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
-0x2db3e20	c6::spy_operations::SpySiphonFunds::ResolveOperation	tests/c6/spy_operations.cpp district_handler, siphoning	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
-0x2db4510	c6::spy_operations::SpySiphonFunds::Deactivate	tests/c6/spy_operations.cpp district_handler, siphoning	implemented	Ordinary placement. Escaping spies retain loot and operation.
-0x2db45b0	c6::spy_operations::SpyStealTechBoost::Register	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db45e0	c6::spy_operations::SpyStealTechBoost::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db4650	c6::spy_operations::SpyStealTechBoost::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db4680	c6::spy_operations::SpyStealTechBoost::SpyStealTechBoost	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db46b0	c6::spy_operations::SpyStealTechBoost::CanStart	tests/c6/spy_operations.cpp district_handler, stealing	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
-0x2db49b0	c6::spy_operations::SpyStealTechBoost::Start	tests/c6/spy_operations.cpp district_handler, stealing	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
-0x2db4b10	c6::spy_operations::SpyStealTechBoost::Update	tests/c6/spy_operations.cpp district_handler	implemented	Requires movement services.
-0x2db4b30	c6::spy_operations::SpyStealTechBoost::CheckComplete	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2db4b40	c6::spy_operations::SpyStealTechBoost::TurnStartCheck	tests/c6/spy_operations.cpp district_handler, stealing	implemented	Deployed actor. Missing city waits.
-0x2db4c50	c6::spy_operations::SpyStealTechBoost::GetTimeToComplete	tests/c6/spy_operations.cpp district_handler	implemented	Calls the shared duration rule.
-0x2db4ea0	c6::spy_operations::SpyStealTechBoost::ResolveOperation	tests/c6/spy_operations.cpp district_handler, stealing	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
-0x2db52e0	c6::spy_operations::SpyStealTechBoost::FindBestBoostToSteal	tests/c6/spy_operations.cpp stealing	implemented	Dispatch through the active handler.
-0x2db5340	c6::spy_operations::SpyStealTechBoost::BestBoostToSteal	tests/c6/spy_operations.cpp stealing	implemented	Shared version uses technology definition order.
-0x2db5500	c6::spy_operations::SpyStealTechBoost::StealBoosts	tests/c6/spy_operations.cpp stealing	implemented	Live technology graph and research effects. Localized text excluded.
-0x2db5840	c6::spy_operations::SpyStealTechBoost::Deactivate	tests/c6/spy_operations.cpp district_handler, stealing	implemented	Ordinary placement. Escaping spies retain loot and operation.
-0x2db58c0	c6::PlayerEspionage::GetExtraStealTechBoosts	tests/c6/spy_operations.cpp stealing	implemented	-
-0x2db58f0	c6::spy_operations::SpyTravelNewCity::Register	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2db5920	c6::spy_operations::SpyTravelNewCity::Create	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2db5990	c6::spy_operations::SpyTravelNewCity::GetOperationType	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2db59c0	c6::spy_operations::SpyTravelNewCity::SpyTravelNewCity	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2db59f0	c6::spy_operations::SpyTravelNewCity::CanStart	tests/c6/spy_operations.cpp travel_targets	implemented	Alive and city order supplied. Missing destination data fails closed.
-0x2db5d00	c6::spy_operations::SpyTravelNewCity::Start	tests/c6/spy_operations.cpp travel_assignment	implemented	PlayerEspionage supplies city lookup and delayed removal. Subscribers external.
-0x2db5e50	c6::spy_operations::SpyTravelNewCity::TurnStartCheck	tests/c6/spy_operations.cpp travel_turn_start	implemented	Deployed unit with saved destination. Ordinary teleport placement.
-0x2db5fc0	c6::spy_operations::SpyTravelNewCity::GetTimeToComplete	tests/c6/spy_operations.cpp travel_time	implemented	Preview duration. Start computes the deadline separately.
-0x2db5ff0	c6::spy_operations::SpyTravelNewCity::MakeParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2db6080	c6::spy_operations::SpyTravelNewCity::CanUnitEverTeleport	tests/c6/spy_operations.cpp travel_targets	implemented	-
-0x2db60d0	c6::spy_operations::SpyTravelNewCity::IsValidTeleportDestination	tests/c6/spy_operations.cpp travel_targets	implemented	Live configuration and placement validation.
-0x2db62a0	c6::spy_operations::SpyTravelNewCity::MakeRequest	tests/c6/spy_operations.cpp travel_targets	implemented	-
-0x2db6360	c6::spy_operations::SpyTravelNewCity::GetOperationHash	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2db6390	c6::spy_operations::SpyTravelNewCity::EditParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
-0x2db63a0	c6::spy_operations::SpyTravelNewCity::GetParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
-0x2db63b0	GameCore::Unit::Operations::SpyZombify::Register	tests/c6/spy_operations.cpp zombify_handler	implemented	Registry requires loaded operation definition.
-0x2db63e0	GameCore::Unit::Operations::SpyZombify::Create	tests/c6/spy_operations.cpp zombify_handler	implemented	Simulator allocation and owning registry.
-0x2db6450	GameCore::Unit::Operations::SpyZombify::GetOperationType	tests/c6/spy_operations.cpp zombify_handler	implemented	-
-0x2db6480	GameCore::Unit::Operations::SpyZombify::SpyZombify	tests/c6/spy_operations.cpp zombify_handler	implemented	Borrows live spy world.
-0x2db64b0	GameCore::Unit::Operations::SpyZombify::CanStart	tests/c6/spy_operations.cpp zombify_handler	implemented	Optional target output uses the resolved district plot. Missing output district fails closed.
-0x2db66c0	GameCore::Unit::Operations::SpyZombify::Start	tests/c6/spy_operations.cpp zombify_handler	implemented	Shared placement, visibility and start report.
-0x2db6800	GameCore::Unit::Operations::SpyZombify::Update	tests/c6/spy_operations.cpp zombify_handler	implemented	-
-0x2db6820	GameCore::Unit::Operations::SpyZombify::CheckComplete	tests/c6/spy_operations.cpp zombify_handler	implemented	-
-0x2db6830	GameCore::Unit::Operations::SpyZombify::TurnStartCheck	tests/c6/spy_operations.cpp zombify_spawn	implemented	Alliance abort falls through to deadline check. Missing city waits.
-0x2db6910	GameCore::Unit::Operations::SpyZombify::GetTimeToComplete	tests/c6/spy_operations.cpp zombify_handler	implemented	Shared espionage timing.
-0x2db6aa0	GameCore::Unit::Operations::SpyZombify::ResolveOperation	tests/c6/spy_operations.cpp zombify_outcomes	implemented	Six-way table 0x2f987d0. Uses live player espionage and notification requests. Localized text excluded.
-0x2db7340	GameCore::Unit::Operations::SpyZombify::SpawnSomeZombies	tests/c6/spy_operations.cpp zombify_spawn	implemented	Unit mode definition, operation property 0x1e75d8ad, living barbarian roster and placement rules required.
-0x2db7620	GameCore::Unit::Operations::SpyZombify::Deactivate	tests/c6/spy_operations.cpp zombify_handler	implemented	Escape retains mission data.
-0x2db76b0	GameCore::Unit::Operations::SpyZombify::~SpyZombify	tests/c6/spy_operations.cpp zombify_handler	implemented	C++ virtual teardown and ordinary allocator.
-0x2dba570	c6::spy_operations::xp1::SpyCounterspy::Register	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dba5a0	c6::spy_operations::xp1::SpyCounterspy::Create	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dba610	c6::spy_operations::xp1::SpyCounterspy::GetOperationType	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dba640	c6::spy_operations::xp1::SpyCounterspy::SpyCounterspy	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dba670	c6::spy_operations::xp1::SpyCounterspy::CanStart	tests/c6/spy_operations.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
-0x2dbaa20	c6::spy_operations::xp1::SpyCounterspy::GetOperationHash	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dbaa50	c6::spy_operations::xp1::SpyDisruptRocketry::Register	tests/c6/spy_operations.cpp district_handler, archived_registry	implemented	-
-0x2dbaa80	c6::spy_operations::xp1::SpyDisruptRocketry::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbaaf0	c6::spy_operations::xp1::SpyDisruptRocketry::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbab20	c6::spy_operations::xp1::SpyDisruptRocketry::SpyDisruptRocketry	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbab50	c6::spy_operations::xp1::SpyDisruptRocketry::CanStart	tests/c6/spy_operations.cpp district_handler, disrupt_rocketry	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
-0x2dbae40	c6::spy_operations::xp1::SpyDisruptRocketry::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbae70	c6::spy_operations::xp1::SpyFabricateScandal::Register	tests/c6/spy_operations.cpp city_handler, archived_registry	implemented	-
-0x2dbaea0	c6::spy_operations::xp1::SpyFabricateScandal::Create	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbaf10	c6::spy_operations::xp1::SpyFabricateScandal::GetOperationType	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbaf40	c6::spy_operations::xp1::SpyFabricateScandal::SpyFabricateScandal	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbaf70	c6::spy_operations::xp1::SpyFabricateScandal::CanStart	tests/c6/spy_operations.cpp city_handler	implemented	Requires live target and player views. Invalid plots fail closed.
-0x2dbb0e0	c6::spy_operations::xp1::SpyFabricateScandal::Start	tests/c6/spy_operations.cpp city_handler	implemented	Visibility and reporting use live bindings.
-0x2dbb1d0	c6::spy_operations::xp1::SpyFabricateScandal::Update	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbb1f0	c6::spy_operations::xp1::SpyFabricateScandal::CheckComplete	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbb200	c6::spy_operations::xp1::SpyFabricateScandal::TurnStartCheck	tests/c6/spy_operations.cpp city_handler	implemented	Null actors fail closed.
-0x2dbb2b0	c6::spy_operations::xp1::SpyFabricateScandal::GetTimeToComplete	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbb420	c6::spy_operations::xp1::SpyFabricateScandal::ResolveOperation	tests/c6/spy_operations.cpp city_handler, city_outcomes	implemented	Uses live spy and target managers. Notification delivery and signal subscribers are external.
-0x2dbbe70	c6::spy_operations::xp1::SpyFabricateScandal::HasEnvoysToRemove	tests/c6/spy_operations.cpp scandal_effects	implemented	Requires EnvoyOrders for an existing city.
-0x2dbbec0	c6::spy_operations::xp1::SpyFabricateScandal::RemoveGovernors	tests/c6/spy_operations.cpp scandal_effects	implemented	Live major roster and governor managers.
-0x2dbbfc0	c6::spy_operations::xp1::SpyFabricateScandal::RemoveEnvoys	tests/c6/spy_operations.cpp scandal_effects	implemented	Live major roster and envoy orders.
-0x2dbc1b0	c6::spy_operations::xp1::SpyFabricateScandal::DistributeEnvoyRemoval	tests/c6/spy_operations.cpp envoy_distribution	implemented	Unique living major IDs with sufficient effective envoys.
-0x2dbc6f0	c6::spy_operations::xp1::SpyFabricateScandal::PlayerEnvoyRecord::GetEnvoys	tests/c6/spy_operations.cpp envoy_distribution	implemented	-
-0x2dbc800	c6::spy_operations::xp1::SpyFabricateScandal::Deactivate	tests/c6/spy_operations.cpp city_handler	implemented	Uses placement and queue bindings.
-0x2dbcc70	c6::spy_operations::CityMissionRules::ScandalLevelEnvoysRemoved	tests/c6/spy_operations.cpp city_mission_rules	implemented	Supplied global parameter.
-0x2dbcea0	c6::spy_operations::xp1::SpyFomentUnrest::Register	tests/c6/spy_operations.cpp city_handler, archived_registry	implemented	-
-0x2dbced0	c6::spy_operations::xp1::SpyFomentUnrest::Create	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbcf40	c6::spy_operations::xp1::SpyFomentUnrest::GetOperationType	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbcf70	c6::spy_operations::xp1::SpyFomentUnrest::SpyFomentUnrest	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbcfa0	c6::spy_operations::xp1::SpyFomentUnrest::CanStart	tests/c6/spy_operations.cpp city_handler	implemented	Requires live target and player views. Invalid plots fail closed.
-0x2dbd0f0	c6::spy_operations::xp1::SpyFomentUnrest::Start	tests/c6/spy_operations.cpp city_handler	implemented	Visibility and reporting use live bindings.
-0x2dbd1e0	c6::spy_operations::xp1::SpyFomentUnrest::Update	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbd200	c6::spy_operations::xp1::SpyFomentUnrest::CheckComplete	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbd210	c6::spy_operations::xp1::SpyFomentUnrest::TurnStartCheck	tests/c6/spy_operations.cpp city_handler	implemented	Null actors fail closed.
-0x2dbd290	c6::spy_operations::xp1::SpyFomentUnrest::GetTimeToComplete	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbd410	c6::spy_operations::xp1::SpyFomentUnrest::ResolveOperation	tests/c6/spy_operations.cpp city_handler, city_outcomes	implemented	Uses live spy and target managers. Notification delivery and signal subscribers are external.
-0x2dbdca0	c6::spy_operations::xp1::SpyFomentUnrest::ResolveFomentUnrest	tests/c6/spy_operations.cpp unrest_effects	implemented	Requires live identity context.
-0x2dbddb0	c6::spy_operations::xp1::SpyFomentUnrest::Deactivate	tests/c6/spy_operations.cpp city_handler	implemented	Uses placement and queue bindings.
-0x2dbde30	c6::spy_operations::CityMissionRules::UnrestBaseLoyaltyChange	tests/c6/spy_operations.cpp city_mission_rules	implemented	Supplied global parameter.
-0x2dbde40	c6::spy_operations::CityMissionRules::UnrestLevelLoyaltyChange	tests/c6/spy_operations.cpp city_mission_rules	implemented	Supplied global parameter.
-0x2dbde50	c6::spy_operations::CityMissionRules::UnrestBaseIdentityChange	tests/c6/spy_operations.cpp city_mission_rules	implemented	Supplied global parameter.
-0x2dbde60	c6::spy_operations::CityMissionRules::UnrestLevelIdentityChange	tests/c6/spy_operations.cpp city_mission_rules	implemented	Supplied global parameter.
-0x2dbde90	c6::spy_operations::xp1::SpyGainSources::Register	tests/c6/spy_operations.cpp registration, archived_registry	implemented	-
-0x2dbdec0	c6::spy_operations::xp1::SpyGainSources::Create	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbdf30	c6::spy_operations::xp1::SpyGainSources::GetOperationType	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbdf60	c6::spy_operations::xp1::SpyGainSources::SpyGainSources	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbdf90	c6::spy_operations::xp1::SpyGainSources::CanStart	tests/c6/spy_operations.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
-0x2dbe160	c6::spy_operations::xp1::SpyGainSources::GetOperationHash	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbe190	c6::spy_operations::xp1::SpyGreatWorkHeist::Register	tests/c6/spy_operations.cpp district_handler, archived_registry	implemented	-
-0x2dbe1c0	c6::spy_operations::xp1::SpyGreatWorkHeist::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbe230	c6::spy_operations::xp1::SpyGreatWorkHeist::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbe260	c6::spy_operations::xp1::SpyGreatWorkHeist::SpyGreatWorkHeist	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbe290	c6::spy_operations::xp1::SpyGreatWorkHeist::CanStart	tests/c6/spy_operations.cpp district_handler, great_work_heist	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
-0x2dbe5d0	c6::spy_operations::xp1::SpyGreatWorkHeist::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbe600	c6::spy_operations::xp1::SpyListeningPost::Register	tests/c6/spy_operations.cpp registration, archived_registry	implemented	-
-0x2dbe630	c6::spy_operations::xp1::SpyListeningPost::Create	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbe6a0	c6::spy_operations::xp1::SpyListeningPost::GetOperationType	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbe6d0	c6::spy_operations::xp1::SpyListeningPost::SpyListeningPost	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbe700	c6::spy_operations::xp1::SpyListeningPost::CanStart	tests/c6/spy_operations.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
-0x2dbe8a0	c6::spy_operations::xp1::SpyListeningPost::GetOperationHash	tests/c6/spy_operations.cpp registration	implemented	-
-0x2dbe8d0	c6::spy_operations::xp1::SpyNeutralizeGovernor::Register	tests/c6/spy_operations.cpp city_handler, archived_registry	implemented	-
-0x2dbe900	c6::spy_operations::xp1::SpyNeutralizeGovernor::Create	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbe970	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetOperationType	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbe9a0	c6::spy_operations::xp1::SpyNeutralizeGovernor::SpyNeutralizeGovernor	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbe9d0	c6::spy_operations::xp1::SpyNeutralizeGovernor::CanStart	tests/c6/spy_operations.cpp city_handler	implemented	Requires live target and player views. Invalid plots fail closed.
-0x2dbeb80	c6::spy_operations::xp1::SpyNeutralizeGovernor::Start	tests/c6/spy_operations.cpp city_handler	implemented	Visibility and reporting use live bindings.
-0x2dbec70	c6::spy_operations::xp1::SpyNeutralizeGovernor::Update	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbec90	c6::spy_operations::xp1::SpyNeutralizeGovernor::CheckComplete	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbeca0	c6::spy_operations::xp1::SpyNeutralizeGovernor::TurnStartCheck	tests/c6/spy_operations.cpp city_handler	implemented	Null actors fail closed.
-0x2dbed50	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetTimeToComplete	tests/c6/spy_operations.cpp city_handler	implemented	-
-0x2dbee90	c6::spy_operations::xp1::SpyNeutralizeGovernor::ResolveOperation	tests/c6/spy_operations.cpp city_handler, city_outcomes	implemented	Uses live spy and target managers. Notification delivery and signal subscribers are external.
-0x2dbf830	c6::spy_operations::xp1::SpyNeutralizeGovernor::NeutralizeGovernor	tests/c6/spy_operations.cpp neutralization_effects	implemented	Governor manager with live city sites.
-0x2dbf8c0	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetEnemyGovernor	tests/c6/spy_operations.cpp neutralization_effects	implemented	Target owner governor manager.
-0x2dbf8f0	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetNeutralizationDuration	tests/c6/spy_operations.cpp neutralization_effects	implemented	Supplied global parameter and game speed.
-0x2dbf940	c6::spy_operations::xp1::SpyNeutralizeGovernor::Deactivate	tests/c6/spy_operations.cpp city_handler	implemented	Uses placement and queue bindings.
-0x2dbf9e0	c6::spy_operations::xp1::SpyRecruitPartisans::Register	tests/c6/spy_operations.cpp district_handler, archived_registry	implemented	-
-0x2dbfa10	c6::spy_operations::xp1::SpyRecruitPartisans::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbfa80	c6::spy_operations::xp1::SpyRecruitPartisans::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbfab0	c6::spy_operations::xp1::SpyRecruitPartisans::SpyRecruitPartisans	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dbfae0	c6::spy_operations::xp1::SpyRecruitPartisans::CanStart	tests/c6/spy_operations.cpp district_handler, recruit_partisans	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
-0x2dbfda0	c6::spy_operations::xp1::SpyRecruitPartisans::ResolveOperation	tests/c6/spy_operations.cpp district_handler, recruit_partisans, mission_failures	implemented	XP1 dispatches recruitment, building and district damage. External type choice and subscribers.
-0x2dc0830	c6::spy_operations::xp1::SpyRecruitPartisans::PillageAllBuildingsInTile	tests/c6/spy_operations.cpp recruit_partisans	implemented	Editable buildings, current costs and synchronous pillage effects.
-0x2dc08a0	c6::spy_operations::xp1::SpyRecruitPartisans::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc08d0	c6::spy_operations::xp1::SpySabotageProduction::Register	tests/c6/spy_operations.cpp district_handler, archived_registry	implemented	-
-0x2dc0900	c6::spy_operations::xp1::SpySabotageProduction::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc0970	c6::spy_operations::xp1::SpySabotageProduction::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc09a0	c6::spy_operations::xp1::SpySabotageProduction::SpySabotageProduction	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc09d0	c6::spy_operations::xp1::SpySabotageProduction::CanStart	tests/c6/spy_operations.cpp district_handler, sabotage_effects	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
-0x2dc0cb0	c6::spy_operations::xp1::SpySabotageProduction::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc0ce0	c6::spy_operations::xp1::SpySiphonFunds::Register	tests/c6/spy_operations.cpp district_handler, archived_registry	implemented	-
-0x2dc0d10	c6::spy_operations::xp1::SpySiphonFunds::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc0d80	c6::spy_operations::xp1::SpySiphonFunds::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc0db0	c6::spy_operations::xp1::SpySiphonFunds::SpySiphonFunds	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc0de0	c6::spy_operations::xp1::SpySiphonFunds::CanStart	tests/c6/spy_operations.cpp district_handler, siphoning	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
-0x2dc10c0	c6::spy_operations::xp1::SpySiphonFunds::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc10f0	c6::spy_operations::xp1::SpyStealTechBoost::Register	tests/c6/spy_operations.cpp district_handler, archived_registry	implemented	-
-0x2dc1120	c6::spy_operations::xp1::SpyStealTechBoost::Create	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc1190	c6::spy_operations::xp1::SpyStealTechBoost::GetOperationType	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc11c0	c6::spy_operations::xp1::SpyStealTechBoost::SpyStealTechBoost	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc11f0	c6::spy_operations::xp1::SpyStealTechBoost::CanStart	tests/c6/spy_operations.cpp district_handler, stealing	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
-0x2dc1580	c6::spy_operations::xp1::SpyStealTechBoost::BestBoostToSteal	tests/c6/spy_operations.cpp stealing	implemented	Critical flags supplied. XP1 uses initialized graph iteration through the relations manager.
-0x2dc15b0	c6::spy_operations::xp1::SpyStealTechBoost::GetOperationHash	tests/c6/spy_operations.cpp district_handler	implemented	-
-0x2dc15e0	c6::spy_operations::xp1::SpyTravelNewCity::Register	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dc1610	c6::spy_operations::xp1::SpyTravelNewCity::Create	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dc1680	c6::spy_operations::xp1::SpyTravelNewCity::GetOperationType	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dc16b0	c6::spy_operations::xp1::SpyTravelNewCity::SpyTravelNewCity	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dc16e0	c6::spy_operations::xp1::SpyTravelNewCity::CanStart	tests/c6/spy_operations.cpp travel_targets	implemented	Alive and city order supplied. Missing destination data fails closed.
-0x2dc1a00	c6::spy_operations::xp1::SpyTravelNewCity::IsValidTeleportDestination	tests/c6/spy_operations.cpp travel_targets	implemented	Live configuration and placement validation.
-0x2dc1be0	c6::spy_operations::xp1::SpyTravelNewCity::GetOperationHash	tests/c6/spy_operations.cpp assignment_registration	implemented	-
-0x2dc8cf0	c6::spy_operations::xp2::SpyBreachDam::Register	tests/c6/spy_operations.cpp archived_registry	implemented	Archive slot 62 in the initialized registry.
-0x2dc8d20	c6::spy_operations::xp2::SpyBreachDam::Create	tests/c6/spy_operations.cpp dam_handler	implemented	-
-0x2dc8d90	c6::spy_operations::xp2::SpyBreachDam::GetOperationType	tests/c6/spy_operations.cpp archived_registry, dam_handler	implemented	-
-0x2dc8dc0	c6::spy_operations::xp2::SpyBreachDam::SpyBreachDam	tests/c6/spy_operations.cpp dam_handler	implemented	-
-0x2dc8df0	c6::spy_operations::xp2::SpyBreachDam::CanStart	tests/c6/spy_operations.cpp dam_handler	implemented	Resolved city, operation and district definitions. Missing city fails closed.
-0x2dc9020	c6::spy_operations::xp2::SpyBreachDam::Start	tests/c6/spy_operations.cpp dam_handler	implemented	Requires live placement, formation and diplomatic visibility.
-0x2dc9180	c6::spy_operations::xp2::SpyBreachDam::Update	tests/c6/spy_operations.cpp dam_handler	implemented	-
-0x2dc91a0	c6::spy_operations::xp2::SpyBreachDam::CheckComplete	tests/c6/spy_operations.cpp dam_handler	implemented	-
-0x2dc91b0	c6::spy_operations::xp2::SpyBreachDam::TurnStartCheck	tests/c6/spy_operations.cpp dam_handler, dam_outcomes	implemented	Missing city fails the dam check.
-0x2dc9260	c6::spy_operations::xp2::SpyBreachDam::GetTimeToComplete	tests/c6/spy_operations.cpp dam_handler	implemented	Uses shared espionage timing.
-0x2dc9370	c6::spy_operations::xp2::SpyBreachDam::ResolveOperation	tests/c6/spy_operations.cpp dam_handler, dam_outcomes, mission_failures	implemented	Supply live spy, city and damage state. Escape decisions and notification delivery are external.
-0x2dc9c00	c6::spy_operations::xp2::SpyBreachDam::ResolveBreachDam	tests/c6/spy_operations.cpp river_damage	implemented	Bound river model, plot river ID lists and disaster manager.
-0x2dc9d40	c6::spy_operations::xp2::SpyBreachDam::Deactivate	tests/c6/spy_operations.cpp dam_handler	implemented	-
-0x2dc9dc0	c6::spy_operations::xp2::SpyBreachDam::HasDamToBreach	tests/c6/spy_operations.cpp dam_handler	implemented	Uses the first district matching the resolved reference and supplied fallout state.
-0x2dc9ee0	c6::spy_operations::xp2::SpyBreachDam::GetOperationHash	tests/c6/spy_operations.cpp dam_handler	implemented	-
+0x20b3d90	c6::spy_operations::xp1::SpyFabricateScandal::GetOperationHash	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x20b3db0	c6::spy_operations::CityMissionRules::ScandalBaseEnvoysRemoved	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
+0x20b3dc0	c6::spy_operations::SpyStealTechBoost::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x20b3de0	c6::spy_operations::SpySabotageProduction::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x20b3df0	c6::spy_operations::SpySiphonFunds::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x20b3e00	c6::spy_operations::Types::GetTurns	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x20b3e10	c6::spy_operations::SpyRecruitPartisans::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x20b3e20	c6::spy_operations::SpyDisruptRocketry::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x20b3e30	c6::spy_operations::xp1::SpyFomentUnrest::GetOperationHash	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x20b3e90	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetOperationHash	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2354270	c6::spy_operations::AdjustSpyEstablishTime::Initialize	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x2354310	c6::spy_operations::AdjustSpyEstablishTime::Apply	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x2354330	c6::spy_operations::AdjustSpyEstablishTime::Remove	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6c40	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Initialize	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6ce0	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Apply	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6d00	c6::spy_operations::AdjustSpyCounterspyAdjacentLevelBoost::Remove	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6d40	c6::spy_operations::AdjustSpyCounterspyEntireCity::Initialize	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6dc0	c6::spy_operations::AdjustSpyCounterspyEntireCity::Apply	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6de0	c6::spy_operations::AdjustSpyCounterspyEntireCity::Remove	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x24223c0	c6::spy_operations::UnitEspionage::ChangeEstablishInCityTimeReduction	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x242bd20	c6::spy_operations::CityMissionRules::NeutralizeGovernorBaseTurns	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
+0x242cc80	c6::spy_operations::UnitEspionage::ChangeCounterSpyAdjacentLevelBoost	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x242cca0	c6::spy_operations::UnitEspionage::SetCounterSpyEntireCity	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x26ae240	c6::spy_operations::World::AwardCounterYield	tests/GameCore/Unit/Espionage.cpp casualties	implemented	Loaded yield definitions and gameplay speed. Observer text events excluded.
+0x27048d0	c6::spy_operations::UnitEspionage::GetOperationEndDestination	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x27048f0	c6::spy_operations::UnitEspionage::GetOperationEndTurn	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2704940	c6::spy_operations::UnitEspionage::IsEscapingSpy	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2704970	c6::spy_operations::Types::GetTravelTime	tests/GameCore/Unit/Espionage.cpp travel_time	implemented	-
+0x27cf250	c6::PlayerEspionage::GetMissionHistories	tests/GameCore/Unit/Espionage.cpp history	implemented	-
+0x2866a50	c6::spy_operations::RemoveGreatWork	tests/GameCore/Unit/Espionage.cpp great_work_heist	implemented	Clears the first match and refreshes the local city identity count.
+0x2877900	c6::spy_operations::World::SpawnRebelPartisans	tests/GameCore/Unit/Espionage.cpp rebellion, recruit_partisans	implemented	Unit type choice supplied per attempt. Ordinary StartingGrants placement and immediate removal through unit lifetime.
+0x2885a70	c6::spy_operations::AreAnyPillaged	tests/GameCore/Unit/Espionage.cpp recruit_partisans	implemented	District city ID supplied by the district plot.
+0x29588b0	c6::spy_operations::Types::GetTypeIndex	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2a5a830	c6::spy_operations::HasSlotForGreatWork	tests/GameCore/Unit/Espionage.cpp great_work_heist	implemented	Uses the player city list and shared Great Work definitions.
+0x2aaf220	c6::spy_operations::World::AddEspionageIncursion	tests/GameCore/Unit/Espionage.cpp casualties	implemented	Live war relation and optional incursion signal.
+0x2af1f90	c6::spy_operations::World::GetSpyingOnLevel	tests/GameCore/Unit/Espionage.cpp spy_visibility	implemented	Live roster and pending queue. First qualifying spy.
+0x2af2160	c6::spy_operations::World::GetPromotionGlobalOffenseBonus	tests/GameCore/Unit/Espionage.cpp counterspies	implemented	-
+0x2af22d0	c6::spy_operations::World::GetPromotionGlobalDefenseBonus	tests/GameCore/Unit/Espionage.cpp counterspies	implemented	-
+0x2af2440	c6::spy_operations::World::GetSpyNameIndex	tests/GameCore/Unit/Espionage.cpp spy_visibility	implemented	Citizen name stored by index.
+0x2af3190	c6::PlayerEspionage::GetCounterSpyYieldAwardPerLevel	tests/GameCore/Unit/Espionage.cpp casualties	implemented	Resolved yield indices and valid Q8 divisors.
+0x2af39e0	c6::PlayerEspionage::AddSpyMission	tests/GameCore/Unit/Espionage.cpp history	implemented	Current turn and name index supplied. Reports through a subscriber.
+0x2af3ae0	c6::PlayerEspionage::UpdateWithEscapeResult	tests/GameCore/Unit/Espionage.cpp history	implemented	Resolved operation index. Reports through a subscriber.
+0x2af5120	c6::MissionHistoryRecord::MissionHistoryRecord	tests/GameCore/Unit/Espionage.cpp history	implemented	-
+0x2b315d0	c6::spy_operations::World::IsMinor	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Uses the configured player level.
+0x2b59760	c6::spy_operations::UnitEspionage::SetEscapeRoute	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2be6270	c6::spy_operations::EspionageRules::Get	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Game rule manager replaces singleton storage.
+0x2be6300	c6::spy_operations::EspionageRules::Initialize	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Clear the unsigned archive version. Supply the ESPIONAGE component factory.
+0x2be6310	c6::spy_operations::EspionageRules::InitializePostLoad	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	Empty native body.
+0x2be6350	c6::spy_operations::World::GetEspionageResult	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	Gameplay RNG through WeightedVector. No native mission replay.
+0x2be6470	c6::spy_operations::World::GetResultsArray	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	-
+0x2be6620	c6::spy_operations::World::GetResultProbability	tests/GameCore/Unit/Espionage.cpp result_probability	implemented	Six valid result indices. Q8 output using the live operation registry and supplied mission data.
+0x2be6760	c6::spy_operations::World::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp timing	implemented	Loaded turn column and dominance parameter. Economic speeds.
+0x2be6850	c6::spy_operations::World::GetCounterSpy	tests/GameCore/Unit/Espionage.cpp counterspies	implemented	Counterspy queue supplied. Live unit roster and map.
+0x2be75c0	c6::spy_operations::World::JumpToCityCenter	tests/GameCore/Unit/Espionage.cpp abort_mission	implemented	Ordinary deployed placement. Missing city uses KillSpy or a supplied override.
+0x2be7650	c6::spy_operations::World::KillSpy	tests/GameCore/Unit/Espionage.cpp casualties	implemented	Delayed removal through found_city. Notification and report subscribers supplied.
+0x2be7b20	c6::spy_operations::World::JumpToDistrict	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	Ordinary deployed placement. Missing district uses KillSpy or a supplied override.
+0x2be7bd0	c6::spy_operations::World::IsCityCenterContaminated	tests/GameCore/Unit/Espionage.cpp eligibility	implemented	Supply the live city district manager.
+0x2be7c30	c6::spy_operations::World::IsRequiredDistrictContaminated	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	City district manager supplies replacement rules and fallout.
+0x2be7c90	c6::spy_operations::World::AbortMission	tests/GameCore/Unit/Espionage.cpp abort_mission	implemented	Notification delivery and event subscribers supplied. Localization excluded.
+0x2be7f20	c6::spy_operations::World::ResetSpyData	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2be8070	c6::spy_operations::World::ResetFailedSpy	tests/GameCore/Unit/Espionage.cpp failures	implemented	Ordinary placement and notification subscriber. Localization excluded.
+0x2be82d0	c6::spy_operations::World::CaptureSpy	tests/GameCore/Unit/Espionage.cpp casualties	implemented	Borrowed captor list and off-map state. Host destroy callback must retain unit through reporting.
+0x2be8800	c6::spy_operations::World::RewardCounterSpy	tests/GameCore/Unit/Espionage.cpp counterspies	implemented	Live counterspy manager and target city required. Localization excluded.
+0x2be8b40	c6::spy_operations::World::LevelUpSpy	tests/GameCore/Unit/Espionage.cpp counterspies	implemented	Requires maximum level and initialized promotion definitions.
+0x2be9530	c6::spy_operations::World::ComputeNeededDieRoll	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	Initialized operation and modifier data. Live spy roster, districts, plot and city ownership.
+0x2be98f0	c6::spy_operations::World::GetNumRollsForResult	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	-
+0x2be99f0	c6::spy_operations::World::GetTravelTime	tests/GameCore/Unit/Espionage.cpp travel_time	implemented	TravelTime in district definition order and live district list.
+0x2be9ab0	c6::spy_operations::World::GetEstablishInCityTime	tests/GameCore/Unit/Espionage.cpp travel_time	implemented	-
+0x2be9b90	c6::spy_operations::World::DisplaceSpiesOnAlliance	tests/GameCore/Unit/Espionage.cpp alliance_displacement	implemented	Bind the live alliance city sources and displacement effect.
+0x2be9bb0	c6::spy_operations::World::DisplacePlayerSpiesFromCity	tests/GameCore/Unit/Espionage.cpp displace_spies, city_displacement	implemented	Live unit and plot rosters. Bind operations, placement, capital lookup, delayed destruction and notification delivery. Localization excluded.
+0x2be9f80	c6::spy_operations::World::DisplaceSpiesOnCityCapture	tests/GameCore/Unit/Espionage.cpp city_displacement, transfer_displacement	implemented	Initializer living major IDs in order.
+0x2be9fe0	c6::spy_operations::World::DisplaceSpiesOnCityDestroy	tests/GameCore/Unit/Espionage.cpp city_displacement	implemented	Same living major pass as capture.
+0x2be9ff0	c6::spy_operations::World::DoesPlayerHaveMissionUnderwayAt	tests/GameCore/Unit/Espionage.cpp eligibility	implemented	Deployed unit records in slot order.
+0x2bea160	c6::spy_operations::UnitEspionage::IsCounterspyEntireCity	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x2bea220	c6::spy_operations::PopFront	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2bea2a0	c6::spy_operations::UnitEspionage::SetIsEscaping	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea2b0	c6::spy_operations::UnitEspionage::GetEscapeRoute	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea2c0	c6::spy_operations::UnitEspionage::GetSiphonedGold	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea2d0	c6::spy_operations::UnitEspionage::GetStolenBoost	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea2e0	c6::spy_operations::UnitEspionage::GetStolenGreatWork	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea2f0	c6::spy_operations::UnitEspionage::ChangeSiphonedGold	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea300	c6::spy_operations::UnitEspionage::SetStolenBoost	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea310	c6::spy_operations::UnitEspionage::SetStolenGreatWork	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea320	c6::spy_operations::UnitEspionage::SetOperationEndTurn	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea330	c6::spy_operations::UnitEspionage::SetOperationEndDestination	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2bea390	c6::spy_operations::UnitEspionage::GetCounterSpyAdjacentLevelBoost	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x2bea440	c6::spy_operations::UnitEspionage::GetEstablishInCityTimeReduction	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x2bea510	c6::spy_operations::EspionageRules::GetID	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	-
+0x2c15f80	c6::spy_operations::UnitEspionage::UnitEspionage	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Binds the unit and definitions without resetting the active operation.
+0x2c160b0	c6::spy_operations::UnitEspionage::SetOperation	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
+0x2c16240	c6::spy_operations::UnitEspionage::GetEspionageBonus	tests/GameCore/Unit/Espionage.cpp result_weights	implemented	Initialized bonus rows with operation indices.
+0x2c162c0	c6::spy_operations::UnitEspionage::AddEspionageTimeReduction	tests/GameCore/Unit/Espionage.cpp timing	implemented	-
+0x2c16340	c6::spy_operations::UnitEspionage::RemoveEspionageTimeReduction	tests/GameCore/Unit/Espionage.cpp timing	implemented	-
+0x2c16420	c6::spy_operations::UnitEspionage::GetEspionageTimeReduction	tests/GameCore/Unit/Espionage.cpp timing	implemented	First nonmatching index as observed in XP2.
+0x2dadb00	c6::spy_operations::SpyBaseHandler::SpyBaseHandler	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dadb30	c6::spy_operations::SpyCounterspy::Register	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dadb60	c6::spy_operations::SpyCounterspy::Create	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dadbd0	c6::spy_operations::SpyCounterspy::GetOperationType	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dadc00	c6::spy_operations::SpyCounterspy::SpyCounterspy	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dadc30	c6::spy_operations::SpyCounterspy::CanStart	tests/GameCore/Unit/Espionage.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
+0x2dadf30	c6::spy_operations::SpyCounterspy::Start	tests/GameCore/Unit/Espionage.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
+0x2dae0e0	c6::spy_operations::SpyCounterspy::MakeParameters	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dae170	c6::spy_operations::SpyCounterspy::Update	tests/GameCore/Unit/Espionage.cpp counter_assignment	implemented	-
+0x2dae190	c6::spy_operations::SpyCounterspy::CheckComplete	tests/GameCore/Unit/Espionage.cpp counter_assignment	implemented	-
+0x2dae1a0	c6::spy_operations::SpyCounterspy::ResolveOperation	tests/GameCore/Unit/Espionage.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
+0x2dae370	c6::spy_operations::SpyCounterspy::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp counter_assignment	implemented	Also tested through UnitStart in queued_counterspy.
+0x2dae3c0	c6::spy_operations::SpyCounterspy::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp travel_time	implemented	Preview duration. Start computes the deadline separately.
+0x2dae3f0	c6::spy_operations::SpyCounterspy::IsValidTeleportDestination	tests/GameCore/Unit/Espionage.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
+0x2dae510	c6::spy_operations::SpyCounterspy::Deactivate	tests/GameCore/Unit/Espionage.cpp counter_assignment	implemented	Ordinary teleport placement. Event subscribers supplied.
+0x2dae570	c6::spy_operations::SpyCounterspy::GetOperationHash	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dae5c0	c6::spy_operations::SpyCounterspy::EditParameters	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2dae5d0	c6::spy_operations::SpyCounterspy::GetParameters	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2dae5e0	c6::spy_operations::SpyDisruptRocketry::Register	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dae610	c6::spy_operations::SpyDisruptRocketry::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dae680	c6::spy_operations::SpyDisruptRocketry::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dae6b0	c6::spy_operations::SpyDisruptRocketry::SpyDisruptRocketry	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dae6e0	c6::spy_operations::SpyDisruptRocketry::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, disrupt_rocketry	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
+0x2dae930	c6::spy_operations::SpyDisruptRocketry::Start	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2daea80	c6::spy_operations::SpyDisruptRocketry::Update	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Requires movement services.
+0x2daeaa0	c6::spy_operations::SpyDisruptRocketry::CheckComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2daeab0	c6::spy_operations::SpyDisruptRocketry::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp district_handler, disrupt_rocketry	implemented	Missing city or district reference aborts.
+0x2daebe0	c6::spy_operations::SpyDisruptRocketry::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Calls the shared duration rule.
+0x2daecf0	c6::spy_operations::SpyDisruptRocketry::ResolveOperation	tests/GameCore/Unit/Espionage.cpp district_handler, disrupt_rocketry, mission_failures	implemented	Live district damage. Signals, notifications and escape handled separately.
+0x2daf670	c6::spy_operations::SpyDisruptRocketry::Deactivate	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Ordinary placement. Escaping spies retain mission state.
+0x2daf710	c6::spy_operations::SpyGainSources::Register	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2daf740	c6::spy_operations::SpyGainSources::Create	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2daf7b0	c6::spy_operations::SpyGainSources::GetOperationType	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2daf7e0	c6::spy_operations::SpyGainSources::SpyGainSources	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2daf810	c6::spy_operations::SpyGainSources::CanStart	tests/GameCore/Unit/Espionage.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
+0x2daf960	c6::spy_operations::SpyGainSources::Start	tests/GameCore/Unit/Espionage.cpp gain_handler, queued	implemented	Live operation index, visibility sources and report subscriber.
+0x2dafa50	c6::spy_operations::SpyGainSources::Update	tests/GameCore/Unit/Espionage.cpp gain_handler	implemented	Requires movement services.
+0x2dafa70	c6::spy_operations::SpyGainSources::CheckComplete	tests/GameCore/Unit/Espionage.cpp gain_handler	implemented	-
+0x2dafa80	c6::spy_operations::SpyGainSources::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp gain_handler, queued	implemented	-
+0x2dafb60	c6::spy_operations::SpyGainSources::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp timing	implemented	Calls the shared duration rule.
+0x2dafd50	c6::spy_operations::SpyGainSources::ResolveOperation	tests/GameCore/Unit/Espionage.cpp gain_handler, queued	implemented	Live city and player records. Notifications supplied. Localization excluded.
+0x2db0020	c6::spy_operations::SpyGainSources::Deactivate	tests/GameCore/Unit/Espionage.cpp gain_handler, interrupted	implemented	Ordinary placement or host kill callback.
+0x2db0090	c6::spy_operations::SpyGainSources::GetOperationHash	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2db00c0	c6::spy_operations::SpyGreatWorkHeist::Register	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db00f0	c6::spy_operations::SpyGreatWorkHeist::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db0160	c6::spy_operations::SpyGreatWorkHeist::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db0190	c6::spy_operations::SpyGreatWorkHeist::SpyGreatWorkHeist	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db01c0	c6::spy_operations::SpyGreatWorkHeist::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, great_work_heist	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
+0x2db0490	c6::spy_operations::SpyGreatWorkHeist::Start	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db05d0	c6::spy_operations::SpyGreatWorkHeist::Update	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Requires movement services.
+0x2db05f0	c6::spy_operations::SpyGreatWorkHeist::CheckComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db0600	c6::spy_operations::SpyGreatWorkHeist::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp district_handler, great_work_heist	implemented	Missing city waits. Eligibility rechecks compatible slots.
+0x2db0700	c6::spy_operations::SpyGreatWorkHeist::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db08b0	c6::spy_operations::SpyGreatWorkHeist::ResolveOperation	tests/GameCore/Unit/Espionage.cpp district_handler, great_work_heist, mission_failures	implemented	Live Great Work transfer. Detected loot awaits escape. Subscribers supplied.
+0x2db1070	c6::spy_operations::SpyGreatWorkHeist::FindBestGreatWorkToSteal	tests/GameCore/Unit/Espionage.cpp great_work_heist	implemented	Plot ownership resolves the district city. Bind shared culture and both player views.
+0x2db1210	c6::spy_operations::SpyGreatWorkHeist::HasGreatWorkToSteal	tests/GameCore/Unit/Espionage.cpp great_work_heist	implemented	Requires a completed district, live city and Great Work views.
+0x2db12d0	c6::spy_operations::SpyGreatWorkHeist::Deactivate	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Ordinary placement. Escaping spies retain mission state.
+0x2db1350	c6::spy_operations::SpyGreatWorkHeist::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db1380	c6::spy_operations::SpyListeningPost::Register	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2db13b0	c6::spy_operations::SpyListeningPost::Create	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2db1420	c6::spy_operations::SpyListeningPost::GetOperationType	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2db1450	c6::spy_operations::SpyListeningPost::SpyListeningPost	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2db1480	c6::spy_operations::SpyListeningPost::CanStart	tests/GameCore/Unit/Espionage.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
+0x2db1590	c6::spy_operations::SpyListeningPost::Start	tests/GameCore/Unit/Espionage.cpp post_handler, queued	implemented	Live operation index, visibility sources and report subscriber.
+0x2db1680	c6::spy_operations::SpyListeningPost::Update	tests/GameCore/Unit/Espionage.cpp post_handler	implemented	Requires movement services.
+0x2db16a0	c6::spy_operations::SpyListeningPost::CheckComplete	tests/GameCore/Unit/Espionage.cpp post_handler	implemented	-
+0x2db16b0	c6::spy_operations::SpyListeningPost::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp post_handler, queued	implemented	-
+0x2db1700	c6::spy_operations::SpyListeningPost::ResolveOperation	tests/GameCore/Unit/Espionage.cpp post_handler, queued	implemented	Live city and player records. Notifications supplied. Localization excluded.
+0x2db1a60	c6::spy_operations::SpyListeningPost::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp timing	implemented	Calls the shared duration rule.
+0x2db1b10	c6::spy_operations::SpyListeningPost::Deactivate	tests/GameCore/Unit/Espionage.cpp post_handler, interrupted	implemented	Ordinary placement or host kill callback.
+0x2db1c10	c6::spy_operations::SpyListeningPost::GetOperationHash	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2db1c40	c6::spy_operations::SpyRecruitPartisans::Register	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db1c70	c6::spy_operations::SpyRecruitPartisans::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db1ce0	c6::spy_operations::SpyRecruitPartisans::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db1d10	c6::spy_operations::SpyRecruitPartisans::SpyRecruitPartisans	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db1d40	c6::spy_operations::SpyRecruitPartisans::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, recruit_partisans	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
+0x2db1f60	c6::spy_operations::SpyRecruitPartisans::Start	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db20a0	c6::spy_operations::SpyRecruitPartisans::Update	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Requires movement services.
+0x2db20c0	c6::spy_operations::SpyRecruitPartisans::CheckComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db20d0	c6::spy_operations::SpyRecruitPartisans::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp district_handler, recruit_partisans	implemented	Missing city waits. Both abort paths continue to the deadline check.
+0x2db21e0	c6::spy_operations::SpyRecruitPartisans::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db22f0	c6::spy_operations::SpyRecruitPartisans::ResolveOperation	tests/GameCore/Unit/Espionage.cpp district_handler, recruit_partisans	implemented	Empty shared resolver. XP1 overrides it.
+0x2db2300	c6::spy_operations::SpyRecruitPartisans::PillageAllBuildingsInTile	tests/GameCore/Unit/Espionage.cpp recruit_partisans	implemented	Editable buildings, current costs and synchronous pillage effects.
+0x2db2370	c6::spy_operations::SpyRecruitPartisans::HasDistrictsToRecruit	tests/GameCore/Unit/Espionage.cpp recruit_partisans	implemented	Live city district list, type replacements and fallout.
+0x2db2410	c6::spy_operations::SpyRecruitPartisans::Deactivate	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Ordinary placement. Escaping spies retain mission state.
+0x2db24b0	c6::spy_operations::SpySabotageProduction::Register	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db24e0	c6::spy_operations::SpySabotageProduction::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db2550	c6::spy_operations::SpySabotageProduction::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db2580	c6::spy_operations::SpySabotageProduction::SpySabotageProduction	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db25b0	c6::spy_operations::SpySabotageProduction::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, sabotage_effects	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2db2800	c6::spy_operations::SpySabotageProduction::Start	tests/GameCore/Unit/Espionage.cpp district_handler, sabotage_effects	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db2960	c6::spy_operations::SpySabotageProduction::Update	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Requires movement services.
+0x2db2980	c6::spy_operations::SpySabotageProduction::CheckComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db2990	c6::spy_operations::SpySabotageProduction::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp district_handler, sabotage_effects	implemented	Deployed actor. Missing city waits.
+0x2db2a90	c6::spy_operations::SpySabotageProduction::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db2ba0	c6::spy_operations::SpySabotageProduction::ResolveOperation	tests/GameCore/Unit/Espionage.cpp district_handler, sabotage_effects	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
+0x2db3420	c6::spy_operations::SpySabotageProduction::HasBuildingToPillage	tests/GameCore/Unit/Espionage.cpp sabotage_effects	implemented	Uses live district and building damage rules.
+0x2db34b0	c6::spy_operations::SpySabotageProduction::PillageAllBuildingsInTile	tests/GameCore/Unit/Espionage.cpp sabotage_effects	implemented	Requires editable district buildings, current production costs and synchronous pillage effects.
+0x2db3520	c6::spy_operations::SpySabotageProduction::Deactivate	tests/GameCore/Unit/Espionage.cpp district_handler, sabotage_effects	implemented	Ordinary placement. Escaping spies retain loot and operation.
+0x2db35c0	c6::spy_operations::SpySiphonFunds::Register	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db35f0	c6::spy_operations::SpySiphonFunds::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db3660	c6::spy_operations::SpySiphonFunds::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db3690	c6::spy_operations::SpySiphonFunds::SpySiphonFunds	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db36c0	c6::spy_operations::SpySiphonFunds::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, siphoning	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2db3900	c6::spy_operations::SpySiphonFunds::Start	tests/GameCore/Unit/Espionage.cpp district_handler, siphoning	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db3a60	c6::spy_operations::SpySiphonFunds::Update	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Requires movement services.
+0x2db3a80	c6::spy_operations::SpySiphonFunds::CheckComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db3a90	c6::spy_operations::SpySiphonFunds::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp district_handler, siphoning	implemented	Deployed actor. Missing city waits.
+0x2db3c30	c6::spy_operations::SpySiphonFunds::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db3e20	c6::spy_operations::SpySiphonFunds::ResolveOperation	tests/GameCore/Unit/Espionage.cpp district_handler, siphoning	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
+0x2db4510	c6::spy_operations::SpySiphonFunds::Deactivate	tests/GameCore/Unit/Espionage.cpp district_handler, siphoning	implemented	Ordinary placement. Escaping spies retain loot and operation.
+0x2db45b0	c6::spy_operations::SpyStealTechBoost::Register	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db45e0	c6::spy_operations::SpyStealTechBoost::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db4650	c6::spy_operations::SpyStealTechBoost::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db4680	c6::spy_operations::SpyStealTechBoost::SpyStealTechBoost	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db46b0	c6::spy_operations::SpyStealTechBoost::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, stealing	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2db49b0	c6::spy_operations::SpyStealTechBoost::Start	tests/GameCore/Unit/Espionage.cpp district_handler, stealing	implemented	Ordinary deployed placement and movement services. Missing target reference fails closed.
+0x2db4b10	c6::spy_operations::SpyStealTechBoost::Update	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Requires movement services.
+0x2db4b30	c6::spy_operations::SpyStealTechBoost::CheckComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2db4b40	c6::spy_operations::SpyStealTechBoost::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp district_handler, stealing	implemented	Deployed actor. Missing city waits.
+0x2db4c50	c6::spy_operations::SpyStealTechBoost::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	Calls the shared duration rule.
+0x2db4ea0	c6::spy_operations::SpyStealTechBoost::ResolveOperation	tests/GameCore/Unit/Espionage.cpp district_handler, stealing	implemented	Six weighted outcomes. Signals and notification subscribers supplied. Escape proceeds separately.
+0x2db52e0	c6::spy_operations::SpyStealTechBoost::FindBestBoostToSteal	tests/GameCore/Unit/Espionage.cpp stealing	implemented	Dispatch through the active handler.
+0x2db5340	c6::spy_operations::SpyStealTechBoost::BestBoostToSteal	tests/GameCore/Unit/Espionage.cpp stealing	implemented	Shared version uses technology definition order.
+0x2db5500	c6::spy_operations::SpyStealTechBoost::StealBoosts	tests/GameCore/Unit/Espionage.cpp stealing	implemented	Live technology graph and research effects. Localized text excluded.
+0x2db5840	c6::spy_operations::SpyStealTechBoost::Deactivate	tests/GameCore/Unit/Espionage.cpp district_handler, stealing	implemented	Ordinary placement. Escaping spies retain loot and operation.
+0x2db58c0	c6::PlayerEspionage::GetExtraStealTechBoosts	tests/GameCore/Unit/Espionage.cpp stealing	implemented	-
+0x2db58f0	c6::spy_operations::SpyTravelNewCity::Register	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2db5920	c6::spy_operations::SpyTravelNewCity::Create	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2db5990	c6::spy_operations::SpyTravelNewCity::GetOperationType	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2db59c0	c6::spy_operations::SpyTravelNewCity::SpyTravelNewCity	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2db59f0	c6::spy_operations::SpyTravelNewCity::CanStart	tests/GameCore/Unit/Espionage.cpp travel_targets	implemented	Alive and city order supplied. Missing destination data fails closed.
+0x2db5d00	c6::spy_operations::SpyTravelNewCity::Start	tests/GameCore/Unit/Espionage.cpp travel_assignment	implemented	PlayerEspionage supplies city lookup and delayed removal. Subscribers external.
+0x2db5e50	c6::spy_operations::SpyTravelNewCity::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp travel_turn_start	implemented	Deployed unit with saved destination. Ordinary teleport placement.
+0x2db5fc0	c6::spy_operations::SpyTravelNewCity::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp travel_time	implemented	Preview duration. Start computes the deadline separately.
+0x2db5ff0	c6::spy_operations::SpyTravelNewCity::MakeParameters	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2db6080	c6::spy_operations::SpyTravelNewCity::CanUnitEverTeleport	tests/GameCore/Unit/Espionage.cpp travel_targets	implemented	-
+0x2db60d0	c6::spy_operations::SpyTravelNewCity::IsValidTeleportDestination	tests/GameCore/Unit/Espionage.cpp travel_targets	implemented	Live configuration and placement validation.
+0x2db62a0	c6::spy_operations::SpyTravelNewCity::MakeRequest	tests/GameCore/Unit/Espionage.cpp travel_targets	implemented	-
+0x2db6360	c6::spy_operations::SpyTravelNewCity::GetOperationHash	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2db6390	c6::spy_operations::SpyTravelNewCity::EditParameters	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2db63a0	c6::spy_operations::SpyTravelNewCity::GetParameters	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2db63b0	GameCore::Unit::Operations::SpyZombify::Register	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	Registry requires loaded operation definition.
+0x2db63e0	GameCore::Unit::Operations::SpyZombify::Create	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	Simulator allocation and owning registry.
+0x2db6450	GameCore::Unit::Operations::SpyZombify::GetOperationType	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	-
+0x2db6480	GameCore::Unit::Operations::SpyZombify::SpyZombify	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	Borrows live spy world.
+0x2db64b0	GameCore::Unit::Operations::SpyZombify::CanStart	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	Optional target output uses the resolved district plot. Missing output district fails closed.
+0x2db66c0	GameCore::Unit::Operations::SpyZombify::Start	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	Shared placement, visibility and start report.
+0x2db6800	GameCore::Unit::Operations::SpyZombify::Update	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	-
+0x2db6820	GameCore::Unit::Operations::SpyZombify::CheckComplete	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	-
+0x2db6830	GameCore::Unit::Operations::SpyZombify::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp zombify_spawn	implemented	Alliance abort falls through to deadline check. Missing city waits.
+0x2db6910	GameCore::Unit::Operations::SpyZombify::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	Shared espionage timing.
+0x2db6aa0	GameCore::Unit::Operations::SpyZombify::ResolveOperation	tests/GameCore/Unit/Espionage.cpp zombify_outcomes	implemented	Six-way table 0x2f987d0. Uses live player espionage and notification requests. Localized text excluded.
+0x2db7340	GameCore::Unit::Operations::SpyZombify::SpawnSomeZombies	tests/GameCore/Unit/Espionage.cpp zombify_spawn	implemented	Unit mode definition, operation property 0x1e75d8ad, living barbarian roster and placement rules required.
+0x2db7620	GameCore::Unit::Operations::SpyZombify::Deactivate	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	Escape retains mission data.
+0x2db76b0	GameCore::Unit::Operations::SpyZombify::~SpyZombify	tests/GameCore/Unit/Espionage.cpp zombify_handler	implemented	C++ virtual teardown and ordinary allocator.
+0x2dba570	c6::spy_operations::xp1::SpyCounterspy::Register	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dba5a0	c6::spy_operations::xp1::SpyCounterspy::Create	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dba610	c6::spy_operations::xp1::SpyCounterspy::GetOperationType	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dba640	c6::spy_operations::xp1::SpyCounterspy::SpyCounterspy	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dba670	c6::spy_operations::xp1::SpyCounterspy::CanStart	tests/GameCore/Unit/Espionage.cpp counter_targets	implemented	City district list, plot ownership and live placement data. Missing records fail closed.
+0x2dbaa20	c6::spy_operations::xp1::SpyCounterspy::GetOperationHash	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dbaa50	c6::spy_operations::xp1::SpyDisruptRocketry::Register	tests/GameCore/Unit/Espionage.cpp district_handler, archived_registry	implemented	-
+0x2dbaa80	c6::spy_operations::xp1::SpyDisruptRocketry::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbaaf0	c6::spy_operations::xp1::SpyDisruptRocketry::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbab20	c6::spy_operations::xp1::SpyDisruptRocketry::SpyDisruptRocketry	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbab50	c6::spy_operations::xp1::SpyDisruptRocketry::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, disrupt_rocketry	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
+0x2dbae40	c6::spy_operations::xp1::SpyDisruptRocketry::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbae70	c6::spy_operations::xp1::SpyFabricateScandal::Register	tests/GameCore/Unit/Espionage.cpp city_handler, archived_registry	implemented	-
+0x2dbaea0	c6::spy_operations::xp1::SpyFabricateScandal::Create	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbaf10	c6::spy_operations::xp1::SpyFabricateScandal::GetOperationType	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbaf40	c6::spy_operations::xp1::SpyFabricateScandal::SpyFabricateScandal	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbaf70	c6::spy_operations::xp1::SpyFabricateScandal::CanStart	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Requires live target and player views. Invalid plots fail closed.
+0x2dbb0e0	c6::spy_operations::xp1::SpyFabricateScandal::Start	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Visibility and reporting use live bindings.
+0x2dbb1d0	c6::spy_operations::xp1::SpyFabricateScandal::Update	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbb1f0	c6::spy_operations::xp1::SpyFabricateScandal::CheckComplete	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbb200	c6::spy_operations::xp1::SpyFabricateScandal::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Null actors fail closed.
+0x2dbb2b0	c6::spy_operations::xp1::SpyFabricateScandal::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbb420	c6::spy_operations::xp1::SpyFabricateScandal::ResolveOperation	tests/GameCore/Unit/Espionage.cpp city_handler, city_outcomes	implemented	Uses live spy and target managers. Notification delivery and signal subscribers are external.
+0x2dbbe70	c6::spy_operations::xp1::SpyFabricateScandal::HasEnvoysToRemove	tests/GameCore/Unit/Espionage.cpp scandal_effects	implemented	Requires EnvoyOrders for an existing city.
+0x2dbbec0	c6::spy_operations::xp1::SpyFabricateScandal::RemoveGovernors	tests/GameCore/Unit/Espionage.cpp scandal_effects	implemented	Live major roster and governor managers.
+0x2dbbfc0	c6::spy_operations::xp1::SpyFabricateScandal::RemoveEnvoys	tests/GameCore/Unit/Espionage.cpp scandal_effects	implemented	Live major roster and envoy orders.
+0x2dbc1b0	c6::spy_operations::xp1::SpyFabricateScandal::DistributeEnvoyRemoval	tests/GameCore/Unit/Espionage.cpp envoy_distribution	implemented	Unique living major IDs with sufficient effective envoys.
+0x2dbc6f0	c6::spy_operations::xp1::SpyFabricateScandal::PlayerEnvoyRecord::GetEnvoys	tests/GameCore/Unit/Espionage.cpp envoy_distribution	implemented	-
+0x2dbc800	c6::spy_operations::xp1::SpyFabricateScandal::Deactivate	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Uses placement and queue bindings.
+0x2dbcc70	c6::spy_operations::CityMissionRules::ScandalLevelEnvoysRemoved	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
+0x2dbcea0	c6::spy_operations::xp1::SpyFomentUnrest::Register	tests/GameCore/Unit/Espionage.cpp city_handler, archived_registry	implemented	-
+0x2dbced0	c6::spy_operations::xp1::SpyFomentUnrest::Create	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbcf40	c6::spy_operations::xp1::SpyFomentUnrest::GetOperationType	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbcf70	c6::spy_operations::xp1::SpyFomentUnrest::SpyFomentUnrest	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbcfa0	c6::spy_operations::xp1::SpyFomentUnrest::CanStart	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Requires live target and player views. Invalid plots fail closed.
+0x2dbd0f0	c6::spy_operations::xp1::SpyFomentUnrest::Start	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Visibility and reporting use live bindings.
+0x2dbd1e0	c6::spy_operations::xp1::SpyFomentUnrest::Update	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbd200	c6::spy_operations::xp1::SpyFomentUnrest::CheckComplete	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbd210	c6::spy_operations::xp1::SpyFomentUnrest::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Null actors fail closed.
+0x2dbd290	c6::spy_operations::xp1::SpyFomentUnrest::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbd410	c6::spy_operations::xp1::SpyFomentUnrest::ResolveOperation	tests/GameCore/Unit/Espionage.cpp city_handler, city_outcomes	implemented	Uses live spy and target managers. Notification delivery and signal subscribers are external.
+0x2dbdca0	c6::spy_operations::xp1::SpyFomentUnrest::ResolveFomentUnrest	tests/GameCore/Unit/Espionage.cpp unrest_effects	implemented	Requires live identity context.
+0x2dbddb0	c6::spy_operations::xp1::SpyFomentUnrest::Deactivate	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Uses placement and queue bindings.
+0x2dbde30	c6::spy_operations::CityMissionRules::UnrestBaseLoyaltyChange	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
+0x2dbde40	c6::spy_operations::CityMissionRules::UnrestLevelLoyaltyChange	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
+0x2dbde50	c6::spy_operations::CityMissionRules::UnrestBaseIdentityChange	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
+0x2dbde60	c6::spy_operations::CityMissionRules::UnrestLevelIdentityChange	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
+0x2dbde90	c6::spy_operations::xp1::SpyGainSources::Register	tests/GameCore/Unit/Espionage.cpp registration, archived_registry	implemented	-
+0x2dbdec0	c6::spy_operations::xp1::SpyGainSources::Create	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbdf30	c6::spy_operations::xp1::SpyGainSources::GetOperationType	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbdf60	c6::spy_operations::xp1::SpyGainSources::SpyGainSources	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbdf90	c6::spy_operations::xp1::SpyGainSources::CanStart	tests/GameCore/Unit/Espionage.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
+0x2dbe160	c6::spy_operations::xp1::SpyGainSources::GetOperationHash	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbe190	c6::spy_operations::xp1::SpyGreatWorkHeist::Register	tests/GameCore/Unit/Espionage.cpp district_handler, archived_registry	implemented	-
+0x2dbe1c0	c6::spy_operations::xp1::SpyGreatWorkHeist::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbe230	c6::spy_operations::xp1::SpyGreatWorkHeist::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbe260	c6::spy_operations::xp1::SpyGreatWorkHeist::SpyGreatWorkHeist	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbe290	c6::spy_operations::xp1::SpyGreatWorkHeist::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, great_work_heist	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
+0x2dbe5d0	c6::spy_operations::xp1::SpyGreatWorkHeist::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbe600	c6::spy_operations::xp1::SpyListeningPost::Register	tests/GameCore/Unit/Espionage.cpp registration, archived_registry	implemented	-
+0x2dbe630	c6::spy_operations::xp1::SpyListeningPost::Create	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbe6a0	c6::spy_operations::xp1::SpyListeningPost::GetOperationType	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbe6d0	c6::spy_operations::xp1::SpyListeningPost::SpyListeningPost	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbe700	c6::spy_operations::xp1::SpyListeningPost::CanStart	tests/GameCore/Unit/Espionage.cpp eligibility	implemented	Live unit, city, alliance and district views. Invalid target fails closed.
+0x2dbe8a0	c6::spy_operations::xp1::SpyListeningPost::GetOperationHash	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
+0x2dbe8d0	c6::spy_operations::xp1::SpyNeutralizeGovernor::Register	tests/GameCore/Unit/Espionage.cpp city_handler, archived_registry	implemented	-
+0x2dbe900	c6::spy_operations::xp1::SpyNeutralizeGovernor::Create	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbe970	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetOperationType	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbe9a0	c6::spy_operations::xp1::SpyNeutralizeGovernor::SpyNeutralizeGovernor	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbe9d0	c6::spy_operations::xp1::SpyNeutralizeGovernor::CanStart	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Requires live target and player views. Invalid plots fail closed.
+0x2dbeb80	c6::spy_operations::xp1::SpyNeutralizeGovernor::Start	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Visibility and reporting use live bindings.
+0x2dbec70	c6::spy_operations::xp1::SpyNeutralizeGovernor::Update	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbec90	c6::spy_operations::xp1::SpyNeutralizeGovernor::CheckComplete	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbeca0	c6::spy_operations::xp1::SpyNeutralizeGovernor::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Null actors fail closed.
+0x2dbed50	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
+0x2dbee90	c6::spy_operations::xp1::SpyNeutralizeGovernor::ResolveOperation	tests/GameCore/Unit/Espionage.cpp city_handler, city_outcomes	implemented	Uses live spy and target managers. Notification delivery and signal subscribers are external.
+0x2dbf830	c6::spy_operations::xp1::SpyNeutralizeGovernor::NeutralizeGovernor	tests/GameCore/Unit/Espionage.cpp neutralization_effects	implemented	Governor manager with live city sites.
+0x2dbf8c0	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetEnemyGovernor	tests/GameCore/Unit/Espionage.cpp neutralization_effects	implemented	Target owner governor manager.
+0x2dbf8f0	c6::spy_operations::xp1::SpyNeutralizeGovernor::GetNeutralizationDuration	tests/GameCore/Unit/Espionage.cpp neutralization_effects	implemented	Supplied global parameter and game speed.
+0x2dbf940	c6::spy_operations::xp1::SpyNeutralizeGovernor::Deactivate	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	Uses placement and queue bindings.
+0x2dbf9e0	c6::spy_operations::xp1::SpyRecruitPartisans::Register	tests/GameCore/Unit/Espionage.cpp district_handler, archived_registry	implemented	-
+0x2dbfa10	c6::spy_operations::xp1::SpyRecruitPartisans::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbfa80	c6::spy_operations::xp1::SpyRecruitPartisans::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbfab0	c6::spy_operations::xp1::SpyRecruitPartisans::SpyRecruitPartisans	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dbfae0	c6::spy_operations::xp1::SpyRecruitPartisans::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, recruit_partisans	implemented	Loaded operation, district and ownership records. Localized diagnostics excluded.
+0x2dbfda0	c6::spy_operations::xp1::SpyRecruitPartisans::ResolveOperation	tests/GameCore/Unit/Espionage.cpp district_handler, recruit_partisans, mission_failures	implemented	XP1 dispatches recruitment, building and district damage. External type choice and subscribers.
+0x2dc0830	c6::spy_operations::xp1::SpyRecruitPartisans::PillageAllBuildingsInTile	tests/GameCore/Unit/Espionage.cpp recruit_partisans	implemented	Editable buildings, current costs and synchronous pillage effects.
+0x2dc08a0	c6::spy_operations::xp1::SpyRecruitPartisans::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc08d0	c6::spy_operations::xp1::SpySabotageProduction::Register	tests/GameCore/Unit/Espionage.cpp district_handler, archived_registry	implemented	-
+0x2dc0900	c6::spy_operations::xp1::SpySabotageProduction::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc0970	c6::spy_operations::xp1::SpySabotageProduction::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc09a0	c6::spy_operations::xp1::SpySabotageProduction::SpySabotageProduction	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc09d0	c6::spy_operations::xp1::SpySabotageProduction::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, sabotage_effects	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2dc0cb0	c6::spy_operations::xp1::SpySabotageProduction::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc0ce0	c6::spy_operations::xp1::SpySiphonFunds::Register	tests/GameCore/Unit/Espionage.cpp district_handler, archived_registry	implemented	-
+0x2dc0d10	c6::spy_operations::xp1::SpySiphonFunds::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc0d80	c6::spy_operations::xp1::SpySiphonFunds::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc0db0	c6::spy_operations::xp1::SpySiphonFunds::SpySiphonFunds	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc0de0	c6::spy_operations::xp1::SpySiphonFunds::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, siphoning	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2dc10c0	c6::spy_operations::xp1::SpySiphonFunds::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc10f0	c6::spy_operations::xp1::SpyStealTechBoost::Register	tests/GameCore/Unit/Espionage.cpp district_handler, archived_registry	implemented	-
+0x2dc1120	c6::spy_operations::xp1::SpyStealTechBoost::Create	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc1190	c6::spy_operations::xp1::SpyStealTechBoost::GetOperationType	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc11c0	c6::spy_operations::xp1::SpyStealTechBoost::SpyStealTechBoost	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc11f0	c6::spy_operations::xp1::SpyStealTechBoost::CanStart	tests/GameCore/Unit/Espionage.cpp district_handler, stealing	implemented	Loaded definition and district references. Optional target plot output. Localized diagnostics excluded.
+0x2dc1580	c6::spy_operations::xp1::SpyStealTechBoost::BestBoostToSteal	tests/GameCore/Unit/Espionage.cpp stealing	implemented	Critical flags supplied. XP1 uses initialized graph iteration through the relations manager.
+0x2dc15b0	c6::spy_operations::xp1::SpyStealTechBoost::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
+0x2dc15e0	c6::spy_operations::xp1::SpyTravelNewCity::Register	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dc1610	c6::spy_operations::xp1::SpyTravelNewCity::Create	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dc1680	c6::spy_operations::xp1::SpyTravelNewCity::GetOperationType	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dc16b0	c6::spy_operations::xp1::SpyTravelNewCity::SpyTravelNewCity	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dc16e0	c6::spy_operations::xp1::SpyTravelNewCity::CanStart	tests/GameCore/Unit/Espionage.cpp travel_targets	implemented	Alive and city order supplied. Missing destination data fails closed.
+0x2dc1a00	c6::spy_operations::xp1::SpyTravelNewCity::IsValidTeleportDestination	tests/GameCore/Unit/Espionage.cpp travel_targets	implemented	Live configuration and placement validation.
+0x2dc1be0	c6::spy_operations::xp1::SpyTravelNewCity::GetOperationHash	tests/GameCore/Unit/Espionage.cpp assignment_registration	implemented	-
+0x2dc8cf0	c6::spy_operations::xp2::SpyBreachDam::Register	tests/GameCore/Unit/Espionage.cpp archived_registry	implemented	Archive slot 62 in the initialized registry.
+0x2dc8d20	c6::spy_operations::xp2::SpyBreachDam::Create	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	-
+0x2dc8d90	c6::spy_operations::xp2::SpyBreachDam::GetOperationType	tests/GameCore/Unit/Espionage.cpp archived_registry, dam_handler	implemented	-
+0x2dc8dc0	c6::spy_operations::xp2::SpyBreachDam::SpyBreachDam	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	-
+0x2dc8df0	c6::spy_operations::xp2::SpyBreachDam::CanStart	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	Resolved city, operation and district definitions. Missing city fails closed.
+0x2dc9020	c6::spy_operations::xp2::SpyBreachDam::Start	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	Requires live placement, formation and diplomatic visibility.
+0x2dc9180	c6::spy_operations::xp2::SpyBreachDam::Update	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	-
+0x2dc91a0	c6::spy_operations::xp2::SpyBreachDam::CheckComplete	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	-
+0x2dc91b0	c6::spy_operations::xp2::SpyBreachDam::TurnStartCheck	tests/GameCore/Unit/Espionage.cpp dam_handler, dam_outcomes	implemented	Missing city fails the dam check.
+0x2dc9260	c6::spy_operations::xp2::SpyBreachDam::GetTimeToComplete	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	Uses shared espionage timing.
+0x2dc9370	c6::spy_operations::xp2::SpyBreachDam::ResolveOperation	tests/GameCore/Unit/Espionage.cpp dam_handler, dam_outcomes, mission_failures	implemented	Supply live spy, city and damage state. Escape decisions and notification delivery are external.
+0x2dc9c00	c6::spy_operations::xp2::SpyBreachDam::ResolveBreachDam	tests/GameCore/Unit/Espionage.cpp river_damage	implemented	Bound river model, plot river ID lists and disaster manager.
+0x2dc9d40	c6::spy_operations::xp2::SpyBreachDam::Deactivate	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	-
+0x2dc9dc0	c6::spy_operations::xp2::SpyBreachDam::HasDamToBreach	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	Uses the first district matching the resolved reference and supplied fallout state.
+0x2dc9ee0	c6::spy_operations::xp2::SpyBreachDam::GetOperationHash	tests/GameCore/Unit/Espionage.cpp dam_handler	implemented	-

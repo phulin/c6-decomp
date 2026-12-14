@@ -1,50 +1,50 @@
 rva	implementation	test	status	limits
-0x1fe4e00	c6::formation_commands::GetParkCharges	tests/c6/formation_commands/formation_commands.cpp merge_corps	implemented	-
-0x20214f0	c6::formation_commands::GetUnitCount	tests/c6/formation_commands/formation_commands.cpp membership	implemented	-
-0x2424880	c6::formation_commands::GetUnitID	tests/c6/formation_commands/formation_commands.cpp membership	implemented	-
-0x293c150	c6::formation_commands::State::CanAddUnit(id)	tests/c6/formation_commands/formation_commands.cpp membership	implemented	Requires consistent live unit and movement stores.
-0x293c180	c6::formation_commands::State::CanAddUnit(pointer)	tests/c6/formation_commands/formation_commands.cpp membership	implemented	Requires consistent live unit and movement stores.
-0x293c450	c6::formation_commands::State::AddUnit	tests/c6/formation_commands/formation_commands.cpp membership	implemented	Uses the founding world removal routine and supplied signal and report sinks.
-0x2c28340	c6::formation_commands::SetFormation	tests/c6/formation_commands/formation_commands.cpp membership	implemented	Optional roster ID represents the live formation reference.
-0x2d51ed0	c6::formation_commands::SingleUnit::Read(keys)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Decoded scalar values.
-0x2d51fb0	c6::formation_commands::SingleUnit::Read(Values)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Decoded scalar values.
-0x2d80d60	c6::formation_commands::FormArmy::GetCommandType	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d80d80	c6::formation_commands::FormArmy::FormArmy	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d80da0	c6::formation_commands::FormArmy::CanStart	tests/c6/formation_commands/formation_commands.cpp military_gates	implemented	Bound training, air capacity, unlocks and occupancy.
-0x2d81250	c6::formation_commands::FormArmy::Start	tests/c6/formation_commands/formation_commands.cpp merge_army	implemented	Indexed veteran names, bound XP, ability, health and lifetime services.
-0x2d81640	c6::formation_commands::FormArmy::MakeRequests(Component)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Requires a registered handler.
-0x2d816e0	c6::formation_commands::FormArmy::MakeRequests(owner, id)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Requires a registered handler.
-0x2d81780	c6::formation_commands::FormArmy::MakeParameters	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d81820	c6::formation_commands::Unit0::AsUnitID	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d81940	c6::formation_commands::SetParkCharges	tests/c6/formation_commands/formation_commands.cpp merge_corps	implemented	-
-0x2d819a0	c6::formation_commands::Unit0::SetAsUnitID(Component)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d819b0	c6::formation_commands::Unit0::SetAsUnitID(owner, id)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d819d0	c6::formation_commands::SingleUnit::SingleUnit	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d81b00	c6::formation_commands::Unit0::Unit0	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d81e50	c6::formation_commands::FormCorps::GetCommandType	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d81e70	c6::formation_commands::FormCorps::FormCorps	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d81e90	c6::formation_commands::FormCorps::CanStart	tests/c6/formation_commands/formation_commands.cpp military_gates	implemented	Bound training, air capacity, unlocks and occupancy.
-0x2d822b0	c6::formation_commands::FormCorps::Start	tests/c6/formation_commands/formation_commands.cpp merge_corps	implemented	Indexed veteran names, bound XP, ability, health and lifetime services.
-0x2d826a0	c6::formation_commands::FormCorps::MakeRequests(Component)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Requires a registered handler.
-0x2d82740	c6::formation_commands::FormCorps::MakeRequests(owner, id)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Requires a registered handler.
-0x2d827e0	c6::formation_commands::FormCorps::MakeParameters	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d82970	c6::formation_commands::EnterFormation::GetCommandType	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d82990	c6::formation_commands::EnterFormation::EnterFormation	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d829b0	c6::formation_commands::EnterFormation::CanStart	tests/c6/formation_commands/formation_commands.cpp escorts	implemented	Live roster and supplied definition tags.
-0x2d82d90	c6::formation_commands::EnterFormation::Start	tests/c6/formation_commands/formation_commands.cpp escorts, implicit_singleton	implemented	Existing roster, placement and removal limits.
-0x2d82f90	c6::formation_commands::EnterFormation::MakeRequests(Component)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Requires a registered handler.
-0x2d83030	c6::formation_commands::EnterFormation::MakeRequests(owner, id)	tests/c6/formation_commands/formation_commands.cpp requests	implemented	Requires a registered handler.
-0x2d830d0	c6::formation_commands::EnterFormation::MakeParameters	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d83220	c6::formation_commands::ExitFormation::GetCommandType	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d83240	c6::formation_commands::ExitFormation::ExitFormation	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d83260	c6::formation_commands::ExitFormation::CanStart	tests/c6/formation_commands/formation_commands.cpp escorts	implemented	Live roster and supplied definition tags.
-0x2d83290	c6::formation_commands::ExitFormation::Start	tests/c6/formation_commands/formation_commands.cpp escorts	implemented	Existing roster, placement and removal limits.
-0x2d83320	c6::formation_commands::ExitFormation::MakeRequests	tests/c6/formation_commands/formation_commands.cpp requests	implemented	-
-0x2d828b0	c6::formation_commands::EnterFormation::Register	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d82930	c6::formation_commands::EnterFormation::Create	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d83160	c6::formation_commands::ExitFormation::Register	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d831e0	c6::formation_commands::ExitFormation::Create	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d81d90	c6::formation_commands::FormCorps::Register	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d81e10	c6::formation_commands::FormCorps::Create	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d80ca0	c6::formation_commands::FormArmy::Register	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d80d20	c6::formation_commands::FormArmy::Create	tests/c6/formation_commands/formation_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x1fe4e00	c6::formation_commands::GetParkCharges	tests/GameCore/Formation/Instance.cpp merge_corps	implemented	-
+0x20214f0	c6::formation_commands::GetUnitCount	tests/GameCore/Formation/Instance.cpp membership	implemented	-
+0x2424880	c6::formation_commands::GetUnitID	tests/GameCore/Formation/Instance.cpp membership	implemented	-
+0x293c150	c6::formation_commands::State::CanAddUnit(id)	tests/GameCore/Formation/Instance.cpp membership	implemented	Requires consistent live unit and movement stores.
+0x293c180	c6::formation_commands::State::CanAddUnit(pointer)	tests/GameCore/Formation/Instance.cpp membership	implemented	Requires consistent live unit and movement stores.
+0x293c450	c6::formation_commands::State::AddUnit	tests/GameCore/Formation/Instance.cpp membership	implemented	Uses the founding world removal routine and supplied signal and report sinks.
+0x2c28340	c6::formation_commands::SetFormation	tests/GameCore/Formation/Instance.cpp membership	implemented	Optional roster ID represents the live formation reference.
+0x2d51ed0	c6::formation_commands::SingleUnit::Read(keys)	tests/GameCore/Formation/Instance.cpp requests	implemented	Decoded scalar values.
+0x2d51fb0	c6::formation_commands::SingleUnit::Read(Values)	tests/GameCore/Formation/Instance.cpp requests	implemented	Decoded scalar values.
+0x2d80d60	c6::formation_commands::FormArmy::GetCommandType	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d80d80	c6::formation_commands::FormArmy::FormArmy	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d80da0	c6::formation_commands::FormArmy::CanStart	tests/GameCore/Formation/Instance.cpp military_gates	implemented	Bound training, air capacity, unlocks and occupancy.
+0x2d81250	c6::formation_commands::FormArmy::Start	tests/GameCore/Formation/Instance.cpp merge_army	implemented	Indexed veteran names, bound XP, ability, health and lifetime services.
+0x2d81640	c6::formation_commands::FormArmy::MakeRequests(Component)	tests/GameCore/Formation/Instance.cpp requests	implemented	Requires a registered handler.
+0x2d816e0	c6::formation_commands::FormArmy::MakeRequests(owner, id)	tests/GameCore/Formation/Instance.cpp requests	implemented	Requires a registered handler.
+0x2d81780	c6::formation_commands::FormArmy::MakeParameters	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d81820	c6::formation_commands::Unit0::AsUnitID	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d81940	c6::formation_commands::SetParkCharges	tests/GameCore/Formation/Instance.cpp merge_corps	implemented	-
+0x2d819a0	c6::formation_commands::Unit0::SetAsUnitID(Component)	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d819b0	c6::formation_commands::Unit0::SetAsUnitID(owner, id)	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d819d0	c6::formation_commands::SingleUnit::SingleUnit	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d81b00	c6::formation_commands::Unit0::Unit0	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d81e50	c6::formation_commands::FormCorps::GetCommandType	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d81e70	c6::formation_commands::FormCorps::FormCorps	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d81e90	c6::formation_commands::FormCorps::CanStart	tests/GameCore/Formation/Instance.cpp military_gates	implemented	Bound training, air capacity, unlocks and occupancy.
+0x2d822b0	c6::formation_commands::FormCorps::Start	tests/GameCore/Formation/Instance.cpp merge_corps	implemented	Indexed veteran names, bound XP, ability, health and lifetime services.
+0x2d826a0	c6::formation_commands::FormCorps::MakeRequests(Component)	tests/GameCore/Formation/Instance.cpp requests	implemented	Requires a registered handler.
+0x2d82740	c6::formation_commands::FormCorps::MakeRequests(owner, id)	tests/GameCore/Formation/Instance.cpp requests	implemented	Requires a registered handler.
+0x2d827e0	c6::formation_commands::FormCorps::MakeParameters	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d82970	c6::formation_commands::EnterFormation::GetCommandType	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d82990	c6::formation_commands::EnterFormation::EnterFormation	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d829b0	c6::formation_commands::EnterFormation::CanStart	tests/GameCore/Formation/Instance.cpp escorts	implemented	Live roster and supplied definition tags.
+0x2d82d90	c6::formation_commands::EnterFormation::Start	tests/GameCore/Formation/Instance.cpp escorts, implicit_singleton	implemented	Existing roster, placement and removal limits.
+0x2d82f90	c6::formation_commands::EnterFormation::MakeRequests(Component)	tests/GameCore/Formation/Instance.cpp requests	implemented	Requires a registered handler.
+0x2d83030	c6::formation_commands::EnterFormation::MakeRequests(owner, id)	tests/GameCore/Formation/Instance.cpp requests	implemented	Requires a registered handler.
+0x2d830d0	c6::formation_commands::EnterFormation::MakeParameters	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d83220	c6::formation_commands::ExitFormation::GetCommandType	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d83240	c6::formation_commands::ExitFormation::ExitFormation	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d83260	c6::formation_commands::ExitFormation::CanStart	tests/GameCore/Formation/Instance.cpp escorts	implemented	Live roster and supplied definition tags.
+0x2d83290	c6::formation_commands::ExitFormation::Start	tests/GameCore/Formation/Instance.cpp escorts	implemented	Existing roster, placement and removal limits.
+0x2d83320	c6::formation_commands::ExitFormation::MakeRequests	tests/GameCore/Formation/Instance.cpp requests	implemented	-
+0x2d828b0	c6::formation_commands::EnterFormation::Register	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d82930	c6::formation_commands::EnterFormation::Create	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d83160	c6::formation_commands::ExitFormation::Register	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d831e0	c6::formation_commands::ExitFormation::Create	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d81d90	c6::formation_commands::FormCorps::Register	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d81e10	c6::formation_commands::FormCorps::Create	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d80ca0	c6::formation_commands::FormArmy::Register	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d80d20	c6::formation_commands::FormArmy::Create	tests/GameCore/Formation/Instance.cpp factories	implemented	Game owns the registry and supplies the live command state.

@@ -2,7 +2,7 @@
 
 The [function records](functions/unit_upgrade.tsv) cover XP2 gold and resource
 quotes, admission, the two command bodies, the operation and transfer helpers.
-The [tests](../tests/c6/unit_upgrade/unit_upgrade.cpp) exercise the handlers directly.
+The [tests](../tests/GameCore/Unit/Upgrade/Manager.cpp) exercise the handlers directly.
 
 ## What changes during an upgrade
 

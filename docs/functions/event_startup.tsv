@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x2a0ef80	c6::random_events::Component::Get	tests/c6/random_events/random_events.cpp lifecycle	implemented	-
-0x2a0efa0	c6::random_events::Component::Edit	tests/c6/random_events/random_events.cpp lifecycle	implemented	-
-0x2a0efc0	c6::random_events::Component::RegisterComponent	tests/c6/random_events/random_events.cpp lifecycle	implemented	-
-0x2a0f040	c6::random_events::Component::CreateComponent	tests/c6/random_events/random_events.cpp lifecycle	implemented	World and event manager provided by caller.
-0x2a0f0b0	c6::random_events::Component::Component	tests/c6/random_events/random_events.cpp lifecycle	implemented	Gameplay storage lives in bound world and manager. Archive identifier only.
-0x2a0f300	c6::random_events::Component::Initialize	tests/c6/random_events/random_events.cpp lifecycle	implemented	Diagnostic log setup omitted.
-0x2a0f450	c6::random_events::Component::Uninitialize	tests/c6/random_events/random_events.cpp lifecycle	implemented	-
-0x2a0f460	c6::random_events::Component::Reset	tests/c6/random_events/random_events.cpp lifecycle	implemented	-
-0x2a12a00	c6::disaster_damage::Manager::GetLocationsForPossibleTriggerableEvents	tests/c6/disaster_damage/disaster_damage.cpp triggerable	implemented	-
-0x2a12ac0	c6::disaster_damage::Manager::IsPossibleToTriggerEventForTile	tests/c6/disaster_damage/disaster_damage.cpp triggerable	implemented	Requires live player and sight. Bind relations for foreign plots.
-0x2a12c00	c6::disaster_damage::Manager::GetPossibleTriggerableEventsForTile	tests/c6/disaster_damage/disaster_damage.cpp triggerable	implemented	Bind relations for foreign plots.
-0x2a12d20	c6::random_events::Component::SetRealism	tests/c6/random_events/random_events.cpp lifecycle	implemented	Borrows the realism definitions and recompiles candidates only on a resolved setting.
+0x2a0ef80	c6::random_events::Component::Get	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	-
+0x2a0efa0	c6::random_events::Component::Edit	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	-
+0x2a0efc0	c6::random_events::Component::RegisterComponent	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	-
+0x2a0f040	c6::random_events::Component::CreateComponent	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	World and event manager provided by caller.
+0x2a0f0b0	c6::random_events::Component::Component	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	Gameplay storage lives in bound world and manager. Archive identifier only.
+0x2a0f300	c6::random_events::Component::Initialize	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	Diagnostic log setup omitted.
+0x2a0f450	c6::random_events::Component::Uninitialize	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	-
+0x2a0f460	c6::random_events::Component::Reset	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	-
+0x2a12a00	c6::disaster_damage::Manager::GetLocationsForPossibleTriggerableEvents	tests/GameCore/Game/RandomEvents/Damage.cpp triggerable	implemented	-
+0x2a12ac0	c6::disaster_damage::Manager::IsPossibleToTriggerEventForTile	tests/GameCore/Game/RandomEvents/Damage.cpp triggerable	implemented	Requires live player and sight. Bind relations for foreign plots.
+0x2a12c00	c6::disaster_damage::Manager::GetPossibleTriggerableEventsForTile	tests/GameCore/Game/RandomEvents/Damage.cpp triggerable	implemented	Bind relations for foreign plots.
+0x2a12d20	c6::random_events::Component::SetRealism	tests/GameCore/Game/RandomEvents.cpp lifecycle	implemented	Borrows the realism definitions and recompiles candidates only on a resolved setting.

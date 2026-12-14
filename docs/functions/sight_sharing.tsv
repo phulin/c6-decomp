@@ -1,22 +1,22 @@
 rva	implementation	test	status	limits
-0x23a59c0	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Initialize	tests/c6/visibility/sight_sharing.cpp alliance_effects	implemented	Resolved optional ShareVis argument
-0x23a5a20	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Apply	tests/c6/visibility/sight_sharing.cpp alliance_effects	implemented	Live player diplomacy record
-0x23a5a40	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Remove	tests/c6/visibility/sight_sharing.cpp alliance_effects	implemented	Live player diplomacy record
-0x23aa070	c6::visibility::AllianceGrantSharedVis::Initialize	tests/c6/visibility/sight_sharing.cpp alliance_effects	implemented	Supplied owner reference
-0x23aa0d0	c6::visibility::AllianceGrantSharedVis::Apply	tests/c6/visibility/sight_sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
-0x23aa150	c6::visibility::AllianceGrantSharedVis::Remove	tests/c6/visibility/sight_sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
-0x2bc3f90	c6::visibility::Manager::AddOutgoingVisibility	tests/c6/visibility/sight_sharing.cpp grants, tests/c6/initialization/discovery.cpp team_sight, placement_and_resources	implemented	Optional live discovery and resources. Live map propagation or host override.
-0x2bc43c0	c6::visibility::Manager::RemoveOutgoingVisibility	tests/c6/visibility/sight_sharing.cpp grants	implemented	Live map propagation or host override
-0x2bc4670	c6::visibility::Manager::RecalculateOutgoingVisibility	tests/c6/visibility/sight_sharing.cpp recalculate	implemented	Requires initialized layers and lists
-0x2bc48b0	c6::visibility::Manager::GetOutgoingVisibilityBlockers	tests/c6/visibility/sight_sharing.cpp blockers	implemented	-
-0x2bc4950	c6::visibility::Manager::AddOutgoingVisibilityBlocker	tests/c6/visibility/sight_sharing.cpp blockers	implemented	Live map propagation or host override
-0x2bc4ae0	c6::visibility::Manager::RemoveOutgoingVisibilityBlocker	tests/c6/visibility/sight_sharing.cpp blockers, tests/c6/initialization/discovery.cpp team_sight	implemented	Optional live discovery and resources. Live map propagation or host override.
-0x2bc4e10	c6::visibility::Manager::IsVisibleToAnyHuman	tests/c6/visibility/sight_sharing.cpp recipients	implemented	-
-0x2bc4f20	c6::visibility::Manager::IsVisibleToPlayerOfCivLevel	tests/c6/visibility/sight_sharing.cpp recipients	implemented	-
-0x2bc4ff0	c6::visibility::Manager::IsVisibleToNonOwner	tests/c6/visibility/sight_sharing.cpp recipients	implemented	Host unit definition lookup, null unit returns false
-0x2bc5070	c6::visibility::Manager::GetLayerCount	tests/c6/visibility/sight_sharing.cpp layers	implemented	-
-0x2bc5090	c6::visibility::Manager::GetLayerIndexID	tests/c6/visibility/sight_sharing.cpp layers	implemented	-
-0x2bc5570	c6::visibility::Instance::GetLayerCount	tests/c6/visibility/sight_sharing.cpp layers	implemented	-
-0x2bc5930	c6::visibility::Instance::GetLayerIndexID	tests/c6/visibility/sight_sharing.cpp layers	implemented	-
-0x2c91f20	c6::visibility::Manager::IsVisibleToAnyHuman	tests/c6/visibility/sight_sharing.cpp recipients	implemented	-
-0x2da30f0	c6::visibility::Manager::IsVisibleToAnyHuman	tests/c6/visibility/sight_sharing.cpp recipients	implemented	-
+0x23a59c0	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Initialize	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Resolved optional ShareVis argument
+0x23a5a20	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Apply	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Live player diplomacy record
+0x23a5a40	c6::visibility::AdjustPlayerAllAlliancesProvideSharedVis::Remove	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Live player diplomacy record
+0x23aa070	c6::visibility::AllianceGrantSharedVis::Initialize	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Supplied owner reference
+0x23aa0d0	c6::visibility::AllianceGrantSharedVis::Apply	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
+0x23aa150	c6::visibility::AllianceGrantSharedVis::Remove	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
+0x2bc3f90	c6::visibility::Manager::AddOutgoingVisibility	tests/GameCore/Map/Player/Visibility/Sharing.cpp grants, tests/GameCore/Player/Discovery.cpp team_sight, placement_and_resources	implemented	Optional live discovery and resources. Live map propagation or host override.
+0x2bc43c0	c6::visibility::Manager::RemoveOutgoingVisibility	tests/GameCore/Map/Player/Visibility/Sharing.cpp grants	implemented	Live map propagation or host override
+0x2bc4670	c6::visibility::Manager::RecalculateOutgoingVisibility	tests/GameCore/Map/Player/Visibility/Sharing.cpp recalculate	implemented	Requires initialized layers and lists
+0x2bc48b0	c6::visibility::Manager::GetOutgoingVisibilityBlockers	tests/GameCore/Map/Player/Visibility/Sharing.cpp blockers	implemented	-
+0x2bc4950	c6::visibility::Manager::AddOutgoingVisibilityBlocker	tests/GameCore/Map/Player/Visibility/Sharing.cpp blockers	implemented	Live map propagation or host override
+0x2bc4ae0	c6::visibility::Manager::RemoveOutgoingVisibilityBlocker	tests/GameCore/Map/Player/Visibility/Sharing.cpp blockers, tests/GameCore/Player/Discovery.cpp team_sight	implemented	Optional live discovery and resources. Live map propagation or host override.
+0x2bc4e10	c6::visibility::Manager::IsVisibleToAnyHuman	tests/GameCore/Map/Player/Visibility/Sharing.cpp recipients	implemented	-
+0x2bc4f20	c6::visibility::Manager::IsVisibleToPlayerOfCivLevel	tests/GameCore/Map/Player/Visibility/Sharing.cpp recipients	implemented	-
+0x2bc4ff0	c6::visibility::Manager::IsVisibleToNonOwner	tests/GameCore/Map/Player/Visibility/Sharing.cpp recipients	implemented	Host unit definition lookup, null unit returns false
+0x2bc5070	c6::visibility::Manager::GetLayerCount	tests/GameCore/Map/Player/Visibility/Sharing.cpp layers	implemented	-
+0x2bc5090	c6::visibility::Manager::GetLayerIndexID	tests/GameCore/Map/Player/Visibility/Sharing.cpp layers	implemented	-
+0x2bc5570	c6::visibility::Instance::GetLayerCount	tests/GameCore/Map/Player/Visibility/Sharing.cpp layers	implemented	-
+0x2bc5930	c6::visibility::Instance::GetLayerIndexID	tests/GameCore/Map/Player/Visibility/Sharing.cpp layers	implemented	-
+0x2c91f20	c6::visibility::Manager::IsVisibleToAnyHuman	tests/GameCore/Map/Player/Visibility/Sharing.cpp recipients	implemented	-
+0x2da30f0	c6::visibility::Manager::IsVisibleToAnyHuman	tests/GameCore/Map/Player/Visibility/Sharing.cpp recipients	implemented	-

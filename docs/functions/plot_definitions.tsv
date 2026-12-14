@@ -1,82 +1,82 @@
 rva	implementation	test	status	limits
-0x1fe25e0	c6::plot_yield::Feature::IsRemovable	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x1fe6ad0	c6::plot_yield::Resource::GetResourceType	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x1fe7d70	c6::plot_yield::Resource::GetTypeHash	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x1fe7fb0	c6::plot_yield::Feature::GetTypeHash	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x1fe8250	c6::plot_yield::Feature::GetCollectionIndex	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Caller supplies collection index
-0x20a11a0	c6::plot_yield::Feature::GetFeatureTypeHash	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x20dfa00	c6::plot_yield::Resource::GetResourceTypeHash	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x20e3230	c6::plot_yield::Terrain::GetTypeName	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x20e3240	c6::plot_yield::Terrain::GetCollectionIndex	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	Caller supplies collection index
-0x20e32b0	c6::plot_yield::Feature::GetTypeName	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x20e33f0	c6::plot_yield::Resource::GetTypeName	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x20f3600	c6::plot_yield::Resource::GetResourceClassType	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x20f4080	c6::plot_yield::Terrain::GetTypeHash	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x2143420	c6::plot_yield::Feature::GetDangerValue	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2194af0	c6::plot_yield::Feature::IsNaturalWonder	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2194c70	c6::plot_yield::Resource::GetImprovementCollection	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed validity rows
-0x21d5560	c6::plot_yield::Resource::GetHarvests	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed harvest rows
-0x21d6720	c6::plot_yield::Feature::GetYieldChanges	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Borrowed feature-specific rows, separate from global base yield list
-0x21d6780	c6::plot_yield::Feature::GetFeatureRemoveCollection	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Borrows ordered Feature_Remove rows
-0x21d6820	c6::plot_yield::Resource::GetYieldChangeCollection	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Ordered optional borrowed rows or resolved yield values
-0x21f8a80	c6::plot_yield::Feature::SetFeatureType	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Uses simulator MakeHash and string storage
-0x2215180	c6::plot_yield::Resource::SetPeakEra	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x22151a0	c6::plot_yield::Resource::SetPrereqCivic	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x2215200	c6::plot_yield::Resource::SetPrereqTech	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x2215260	c6::plot_yield::Resource::SetResourceClassType	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Uses simulator MakeHash and string storage
-0x22152a0	c6::plot_yield::Resource::SetResourceType	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Uses simulator MakeHash and string storage
-0x2219c00	c6::plot_yield::Terrain::SetTerrainType	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	Uses simulator MakeHash and string storage
-0x2233950	c6::plot_yield::Feature::SetIsDoubleAdjacentTerrainYield	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Initialized definition
-0x2233a30	c6::plot_yield::Feature::SetIsNaturalWonder	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Initialized definition
-0x226b670	c6::plot_yield::Resource::SetFrequency	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x226b680	c6::plot_yield::Resource::SetHappiness	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x226b6d0	c6::plot_yield::Resource::SetSeaFrequency	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x2271fe0	c6::plot_yield::Terrain::SetIsMountain	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	Initialized definition
-0x231fc70	c6::plot_yield::Resource::SetPrereqCivicReference	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
-0x231fca0	c6::plot_yield::Resource::SetPrereqTechReference	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
-0x2342580	c6::plot_yield::PlotYieldData::GetPlotIndex	tests/c6/plot_yield/plot_yield.cpp CheckPlotYieldData	implemented	Caller supplies owning geometry
-0x23ee2e0	c6::plot_yield::PlotYieldData::GetPlot	tests/c6/plot_yield/plot_yield.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
-0x23ee420	c6::plot_yield::PlotYieldData::GetPlotLocation	tests/c6/plot_yield/plot_yield.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
-0x23f1ce0	c6::plot_yield::PlotYieldData::GetPlotYields	tests/c6/plot_yield/plot_yield.cpp CheckPlotYieldData	implemented	Vector of signed yield and amount pairs
-0x2427270	c6::plot_yield::Terrain::GetTerrainClasses	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	Definition references represented by ordered indices
-0x242bf60	c6::plot_yield::Resource::GetPrereqTech	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x242bf90	c6::plot_yield::Resource::GetPrereqTechReference	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
-0x26d1570	c6::plot_yield::Feature::GetRemoveTechReference	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Caller supplies resolved technology pointer
-0x28bdf10	c6::plot_yield::Feature::IsSettlement	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2961070	c6::plot_yield::Terrain::GetAntiquityPriority	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x2961080	c6::plot_yield::Feature::GetAntiquityPriority	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2b74860	c6::plot_yield::Resource::GetPrereqCivicReference	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
-0x2b74d70	c6::plot_yield::Resource::GetPrereqCivic	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x2bcad70	c6::plot_yield::Feature::GetMovementChange	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2bcad90	c6::plot_yield::Terrain::GetDefenseModifier	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x2bcada0	c6::plot_yield::Feature::GetDefenseModifier	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2bcadc0	c6::plot_yield::Terrain::IsWater	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x2bcadd0	c6::plot_yield::Terrain::IsShallowWater	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x2be57c0	c6::plot_yield::Resource::GetHappiness	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x2be57d0	c6::plot_yield::Resource::GetPeakEra	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x2bf69d0	c6::plot_yield::Terrain::GetTerrainTypeHash	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x2bf6a00	c6::plot_yield::Feature::IsDoubleAdjacentTerrainYield	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2bf6a90	c6::plot_yield::Feature::GetAdjacentYields	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Resolved yield changes in collection order
-0x2d0cc80	c6::plot_yield::Resource::GetValidTerrains	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Ordered terrain indices
-0x2d19910	c6::plot_yield::Feature::GetTiles	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19920	c6::plot_yield::Feature::IsLake	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19bc0	c6::plot_yield::Feature::IsFollowRulesInWB	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19bd0	c6::plot_yield::Feature::IsNoCoast	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19be0	c6::plot_yield::Feature::IsCoast	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19bf0	c6::plot_yield::Feature::IsNoRiver	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19c00	c6::plot_yield::Feature::IsRequiresRiver	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19c10	c6::plot_yield::Feature::IsNoAdjacentFeatures	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19c20	c6::plot_yield::Feature::GetMaxDistanceLand	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19c30	c6::plot_yield::Feature::GetMinDistanceLand	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19c40	c6::plot_yield::Feature::GetAdjacentTerrains	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19c70	c6::plot_yield::Feature::GetAdjacentFeatures	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19c80	c6::plot_yield::Feature::GetNotAdjacentTerrains	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19ca0	c6::plot_yield::Feature::GetNotNearFeatures	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19cb0	c6::plot_yield::Feature::GetValidTerrains	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19cc0	c6::plot_yield::Feature::GetMinDistanceNW	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19cf0	c6::plot_yield::Feature::GetCustomPlacement	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d19d50	c6::plot_yield::Terrain::IsImpassable	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	-
-0x2d19d60	c6::plot_yield::Feature::IsImpassable	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	-
-0x2d61540	c6::plot_yield::Terrain::IsMountain	tests/c6/plot_yield/plot_yield.cpp CheckTerrainDefinition	implemented	Initialized definition
-0x2d85380	c6::plot_yield::Resource::GetFrequency	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
-0x2d85390	c6::plot_yield::Resource::GetSeaFrequency	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
+0x1fe25e0	c6::plot_yield::Feature::IsRemovable	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x1fe6ad0	c6::plot_yield::Resource::GetResourceType	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x1fe7d70	c6::plot_yield::Resource::GetTypeHash	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x1fe7fb0	c6::plot_yield::Feature::GetTypeHash	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x1fe8250	c6::plot_yield::Feature::GetCollectionIndex	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Caller supplies collection index
+0x20a11a0	c6::plot_yield::Feature::GetFeatureTypeHash	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x20dfa00	c6::plot_yield::Resource::GetResourceTypeHash	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x20e3230	c6::plot_yield::Terrain::GetTypeName	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x20e3240	c6::plot_yield::Terrain::GetCollectionIndex	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Caller supplies collection index
+0x20e32b0	c6::plot_yield::Feature::GetTypeName	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x20e33f0	c6::plot_yield::Resource::GetTypeName	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x20f3600	c6::plot_yield::Resource::GetResourceClassType	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x20f4080	c6::plot_yield::Terrain::GetTypeHash	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x2143420	c6::plot_yield::Feature::GetDangerValue	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2194af0	c6::plot_yield::Feature::IsNaturalWonder	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2194c70	c6::plot_yield::Resource::GetImprovementCollection	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed validity rows
+0x21d5560	c6::plot_yield::Resource::GetHarvests	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed harvest rows
+0x21d6720	c6::plot_yield::Feature::GetYieldChanges	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Borrowed feature-specific rows, separate from global base yield list
+0x21d6780	c6::plot_yield::Feature::GetFeatureRemoveCollection	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Borrows ordered Feature_Remove rows
+0x21d6820	c6::plot_yield::Resource::GetYieldChangeCollection	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Ordered optional borrowed rows or resolved yield values
+0x21f8a80	c6::plot_yield::Feature::SetFeatureType	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Uses simulator MakeHash and string storage
+0x2215180	c6::plot_yield::Resource::SetPeakEra	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x22151a0	c6::plot_yield::Resource::SetPrereqCivic	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2215200	c6::plot_yield::Resource::SetPrereqTech	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2215260	c6::plot_yield::Resource::SetResourceClassType	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Uses simulator MakeHash and string storage
+0x22152a0	c6::plot_yield::Resource::SetResourceType	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Uses simulator MakeHash and string storage
+0x2219c00	c6::plot_yield::Terrain::SetTerrainType	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Uses simulator MakeHash and string storage
+0x2233950	c6::plot_yield::Feature::SetIsDoubleAdjacentTerrainYield	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Initialized definition
+0x2233a30	c6::plot_yield::Feature::SetIsNaturalWonder	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Initialized definition
+0x226b670	c6::plot_yield::Resource::SetFrequency	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x226b680	c6::plot_yield::Resource::SetHappiness	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x226b6d0	c6::plot_yield::Resource::SetSeaFrequency	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2271fe0	c6::plot_yield::Terrain::SetIsMountain	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Initialized definition
+0x231fc70	c6::plot_yield::Resource::SetPrereqCivicReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
+0x231fca0	c6::plot_yield::Resource::SetPrereqTechReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
+0x2342580	c6::plot_yield::PlotYieldData::GetPlotIndex	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Caller supplies owning geometry
+0x23ee2e0	c6::plot_yield::PlotYieldData::GetPlot	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
+0x23ee420	c6::plot_yield::PlotYieldData::GetPlotLocation	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
+0x23f1ce0	c6::plot_yield::PlotYieldData::GetPlotYields	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Vector of signed yield and amount pairs
+0x2427270	c6::plot_yield::Terrain::GetTerrainClasses	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Definition references represented by ordered indices
+0x242bf60	c6::plot_yield::Resource::GetPrereqTech	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x242bf90	c6::plot_yield::Resource::GetPrereqTechReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
+0x26d1570	c6::plot_yield::Feature::GetRemoveTechReference	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Caller supplies resolved technology pointer
+0x28bdf10	c6::plot_yield::Feature::IsSettlement	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2961070	c6::plot_yield::Terrain::GetAntiquityPriority	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x2961080	c6::plot_yield::Feature::GetAntiquityPriority	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2b74860	c6::plot_yield::Resource::GetPrereqCivicReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
+0x2b74d70	c6::plot_yield::Resource::GetPrereqCivic	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2bcad70	c6::plot_yield::Feature::GetMovementChange	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2bcad90	c6::plot_yield::Terrain::GetDefenseModifier	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x2bcada0	c6::plot_yield::Feature::GetDefenseModifier	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2bcadc0	c6::plot_yield::Terrain::IsWater	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x2bcadd0	c6::plot_yield::Terrain::IsShallowWater	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x2be57c0	c6::plot_yield::Resource::GetHappiness	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2be57d0	c6::plot_yield::Resource::GetPeakEra	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2bf69d0	c6::plot_yield::Terrain::GetTerrainTypeHash	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x2bf6a00	c6::plot_yield::Feature::IsDoubleAdjacentTerrainYield	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2bf6a90	c6::plot_yield::Feature::GetAdjacentYields	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Resolved yield changes in collection order
+0x2d0cc80	c6::plot_yield::Resource::GetValidTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Ordered terrain indices
+0x2d19910	c6::plot_yield::Feature::GetTiles	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19920	c6::plot_yield::Feature::IsLake	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19bc0	c6::plot_yield::Feature::IsFollowRulesInWB	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19bd0	c6::plot_yield::Feature::IsNoCoast	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19be0	c6::plot_yield::Feature::IsCoast	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19bf0	c6::plot_yield::Feature::IsNoRiver	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19c00	c6::plot_yield::Feature::IsRequiresRiver	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19c10	c6::plot_yield::Feature::IsNoAdjacentFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19c20	c6::plot_yield::Feature::GetMaxDistanceLand	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19c30	c6::plot_yield::Feature::GetMinDistanceLand	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19c40	c6::plot_yield::Feature::GetAdjacentTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
+0x2d19c70	c6::plot_yield::Feature::GetAdjacentFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
+0x2d19c80	c6::plot_yield::Feature::GetNotAdjacentTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
+0x2d19ca0	c6::plot_yield::Feature::GetNotNearFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
+0x2d19cb0	c6::plot_yield::Feature::GetValidTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
+0x2d19cc0	c6::plot_yield::Feature::GetMinDistanceNW	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19cf0	c6::plot_yield::Feature::GetCustomPlacement	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d19d50	c6::plot_yield::Terrain::IsImpassable	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
+0x2d19d60	c6::plot_yield::Feature::IsImpassable	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2d61540	c6::plot_yield::Terrain::IsMountain	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Initialized definition
+0x2d85380	c6::plot_yield::Resource::GetFrequency	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
+0x2d85390	c6::plot_yield::Resource::GetSeaFrequency	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition

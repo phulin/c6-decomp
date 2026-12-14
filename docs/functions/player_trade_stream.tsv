@@ -1,15 +1,15 @@
 rva	implementation	test	status	limits
-0x1ff7100	c6::initialization::PlayerTradeStream::ReadList	tests/c6/initialization/player_trade_stream.cpp lists	implemented	Zero-default Q8 yield lists as used by player trade.
-0x1ff7480	c6::initialization::PlayerTradeStream::WriteList	tests/c6/initialization/player_trade_stream.cpp lists	implemented	Requires one raw Q8 value per yield.
-0x1ffbe70	c6::initialization::PlayerTradeStream::ImprovementIndex	tests/c6/initialization/player_trade_stream.cpp lists	implemented	Supply unique improvement hashes in collection order.
-0x21951d0	c6::initialization::PlayerTradeStream::TerrainIndex	tests/c6/initialization/player_trade_stream.cpp lists	implemented	Supply unique terrain hashes in collection order.
-0x2b92910	c6::initialization::PlayerTradeStream::WriteTrade	tests/c6/initialization/player_trade_stream.cpp versions, failures, player_body, archived	implemented	Version 35. Requires catalogs matching the initialized trade component.
-0x2b92f00	c6::initialization::PlayerTradeStream::ReadTrade	tests/c6/initialization/player_trade_stream.cpp versions, failures, player_body, archived	implemented	Versions 1 through 35. Supplied player identity, participation and definition catalogs. Checks owner before initialization. Sync bookkeeping excluded.
-0x2b97fb0	c6::initialization::PlayerTradeStream::WriteImprovements	tests/c6/initialization/player_trade_stream.cpp tables	implemented	Transposes sparse player rates into dense lists by improvement.
-0x2b98040	c6::initialization::PlayerTradeStream::WriteTerrains	tests/c6/initialization/player_trade_stream.cpp tables	implemented	Transposes sparse player rates into dense lists by terrain.
-0x2b980f0	c6::initialization::PlayerTradeStream::ReadHistory	tests/c6/initialization/player_trade_stream.cpp lists	implemented	The live trading post histories require 64 entries. Other lengths raise a local error.
-0x2b98240	c6::initialization::PlayerTradeStream::ReadVersionedList	tests/c6/initialization/player_trade_stream.cpp lists	implemented	Uses supplied Q8 list when the saved version predates the field.
-0x2b982b0	c6::initialization::PlayerTradeStream::ReadVersionedImprovements	tests/c6/initialization/player_trade_stream.cpp tables	implemented	Supplied default list per improvement.
-0x2b98340	c6::initialization::PlayerTradeStream::ReadVersionedTerrains	tests/c6/initialization/player_trade_stream.cpp tables	implemented	Supplied default list per terrain.
-0x2b98ba0	c6::initialization::PlayerTradeStream::ReadImprovements	tests/c6/initialization/player_trade_stream.cpp tables	implemented	Unknown definitions consume a list. Each mapped row replaces its predecessor.
-0x2b98c60	c6::initialization::PlayerTradeStream::ReadTerrains	tests/c6/initialization/player_trade_stream.cpp tables	implemented	Unknown definitions consume a list. Each mapped row replaces its predecessor.
+0x1ff7100	c6::initialization::PlayerTradeStream::ReadList	tests/Serialization/PlayerTradeStream.cpp lists	implemented	Zero-default Q8 yield lists as used by player trade.
+0x1ff7480	c6::initialization::PlayerTradeStream::WriteList	tests/Serialization/PlayerTradeStream.cpp lists	implemented	Requires one raw Q8 value per yield.
+0x1ffbe70	c6::initialization::PlayerTradeStream::ImprovementIndex	tests/Serialization/PlayerTradeStream.cpp lists	implemented	Supply unique improvement hashes in collection order.
+0x21951d0	c6::initialization::PlayerTradeStream::TerrainIndex	tests/Serialization/PlayerTradeStream.cpp lists	implemented	Supply unique terrain hashes in collection order.
+0x2b92910	c6::initialization::PlayerTradeStream::WriteTrade	tests/Serialization/PlayerTradeStream.cpp versions, failures, player_body, archived	implemented	Version 35. Requires catalogs matching the initialized trade component.
+0x2b92f00	c6::initialization::PlayerTradeStream::ReadTrade	tests/Serialization/PlayerTradeStream.cpp versions, failures, player_body, archived	implemented	Versions 1 through 35. Supplied player identity, participation and definition catalogs. Checks owner before initialization. Sync bookkeeping excluded.
+0x2b97fb0	c6::initialization::PlayerTradeStream::WriteImprovements	tests/Serialization/PlayerTradeStream.cpp tables	implemented	Transposes sparse player rates into dense lists by improvement.
+0x2b98040	c6::initialization::PlayerTradeStream::WriteTerrains	tests/Serialization/PlayerTradeStream.cpp tables	implemented	Transposes sparse player rates into dense lists by terrain.
+0x2b980f0	c6::initialization::PlayerTradeStream::ReadHistory	tests/Serialization/PlayerTradeStream.cpp lists	implemented	The live trading post histories require 64 entries. Other lengths raise a local error.
+0x2b98240	c6::initialization::PlayerTradeStream::ReadVersionedList	tests/Serialization/PlayerTradeStream.cpp lists	implemented	Uses supplied Q8 list when the saved version predates the field.
+0x2b982b0	c6::initialization::PlayerTradeStream::ReadVersionedImprovements	tests/Serialization/PlayerTradeStream.cpp tables	implemented	Supplied default list per improvement.
+0x2b98340	c6::initialization::PlayerTradeStream::ReadVersionedTerrains	tests/Serialization/PlayerTradeStream.cpp tables	implemented	Supplied default list per terrain.
+0x2b98ba0	c6::initialization::PlayerTradeStream::ReadImprovements	tests/Serialization/PlayerTradeStream.cpp tables	implemented	Unknown definitions consume a list. Each mapped row replaces its predecessor.
+0x2b98c60	c6::initialization::PlayerTradeStream::ReadTerrains	tests/Serialization/PlayerTradeStream.cpp tables	implemented	Unknown definitions consume a list. Each mapped row replaces its predecessor.

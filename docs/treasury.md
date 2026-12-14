@@ -168,4 +168,4 @@ amenity loss and net income at byte offsets 4, 12, 16 and 36 in the record.
   balance change for that quote. The broader command legality check depends on
   additional state.
 
-Other cases in `tests/c6/treasury.cpp` use instruction-derived expectations.
+Other cases in `tests/GameCore/Player/Treasury.cpp` use instruction-derived expectations.

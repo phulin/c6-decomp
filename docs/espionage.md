@@ -1,6 +1,6 @@
 # Espionage on player activation
 
-[State and bindings](../include/c6/espionage.hpp) · [Implementation](../src/c6/espionage.cpp) · [Direct checks](../tests/c6/espionage.cpp) · [Function records](functions/espionage.tsv)
+[State and bindings](../include/GameCore/Player/Espionage.hpp) · [Implementation](../src/GameCore/Player/Espionage.cpp) · [Direct checks](../tests/GameCore/Player/Espionage.cpp) · [Function records](functions/espionage.tsv)
 
 The [Linux XP2 worklist](inventory.md) traces the call from player activation at `0x2ba0c88`. The existing Linux research and samples identify this path but give no turn-output fixture for returning spies. The pinned module in [HANDOFF](../HANDOFF.md) supplies the branches, constants, signed comparisons, call targets and order below. The tests use synthetic state. No live or recorded native output comparison was performed.
 
@@ -13,7 +13,7 @@ record versions and archived byte comparisons.
 2. Copy the off-map list and clear the live one. Each record queries the destination, even if its return turn is −1. That sentinel stays off-map unconditionally. A missing city or changed recorded owner sends a dated spy straight to the capital, regardless of the date. If there is no capital the record disappears. If there is a capital, a mission-aborted notification follows the creation attempt even on failure. When the city is valid, only future returns remain queued. Callback additions remain in the live list and wait for another pass.
 3. Send requests for an escape route and then a dragnet priority, even for an empty roster. The host receives each request through `notify` before definition lookup or filtering. A request alone does not create an end-turn blocker. Supply live own units and living major unit lists in native order for the escape and pursuit queries. The latter skips own units and requires a valid location in the observing player's territory.
 
-The owner test at `0x2af1c69` deserves care. A saved owner of −1 accepts any existing city. Otherwise XP2 compares the saved owner with the city's current owner, then obtains **the saved owner's** diplomacy to ask about that same current owner. With stable city data, [IsAllied](../src/c6/movement/movement.cpp) at `0x2983170` always returns false for this pair. Even an alliance between the spy owner and the destination owner does not by itself abort the mission here.
+The owner test at `0x2af1c69` deserves care. A saved owner of −1 accepts any existing city. Otherwise XP2 compares the saved owner with the city's current owner, then obtains **the saved owner's** diplomacy to ask about that same current owner. With stable city data, [IsAllied](../src/GameCore/Unit/Movement.cpp) at `0x2983170` always returns false for this pair. Even an alliance between the spy owner and the destination owner does not by itself abort the mission here.
 
 ## Return and promotion state
 
@@ -31,4 +31,4 @@ Bind the same player to `spy_operations::World::players` and the same captivity 
 
 Forward captures to `World::city_captured` and destruction to `World::player_destroyed`. A living player checks the new city owner for self or an alliance. Each deployed spy on a tile belonging to this city with an active operation clears its operation queue before aborting. The pinned vtable relocation at `0x3aff8f0` identifies the queue call at `0x2af181d` as `Manager::Clear`. The operation manager lookup comes from `World::manager`. Player destruction drops prisoners of that player. The offensive mission handlers deliver the other ten signals internally. The target city's live `CityYields` must be bound when awarding percentages.
 
-See [modifiers and player events](spy_operations.md#modifiers-and-player-events) for the [function records](functions/spy_modifiers.tsv), argument assumptions and [direct tests](../tests/c6/spy_operations.cpp).
+See [modifiers and player events](spy_operations.md#modifiers-and-player-events) for the [function records](functions/spy_modifiers.tsv), argument assumptions and [direct tests](../tests/GameCore/Unit/Espionage.cpp).

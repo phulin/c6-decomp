@@ -40,7 +40,7 @@ The C++ interfaces expose only these operations. Their vtables have no ABI
 compatibility guarantee. C++20 destroying delete lets XP2's null check and
 virtual Destroy call run while the object is live.
 
-[Tests](../../../tests/GameCore/Definition/property_builders.cpp) execute
+[Tests](../../../tests/GameCore/Definition/PropertyBuilders.cpp) execute
 the district adjacency and first agenda exclusion queries from XP2 data
 addresses 0x2e43be7 and 0x2e44247 against synthetic in-memory SQLite tables.
 They exercise real row lookup, assignment, query failure and exceptional

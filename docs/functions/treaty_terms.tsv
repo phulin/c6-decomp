@@ -1,42 +1,42 @@
 rva	implementation	test	status	limits
-0x206f6f0	c6::deals::Agreements::GetAgreementType	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Reads subtype
-0x2980ea0	c6::diplomacy::DiplomaticRelations::GetWarType	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Self returns -1
-0x2980ec0	c6::diplomacy::DiplomaticRelations::SetJointWarTarget	tests/c6/diplomacy/treaty_terms.cpp WarTerms	implemented	Sentinel partner follows native triangular offset when in range
-0x2984690	c6::diplomacy::DiplomaticRelations::SetResearchAgreementTech	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Signal subscribers supplied
-0x2984840	c6::diplomacy::DiplomaticRelations::GetResearchAgreementTech	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Self returns no technology
-0x2984860	c6::deals::Treaties::SetAtWar	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	First contact, expulsion and optional visibility subscribers supplied
-0x2984e60	c6::diplomacy::DiplomaticRelations::StartedWarWith	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Checks the initiator against the first player
-0x2984e80	c6::diplomacy::DiplomaticRelations::GetWarChangedTurn	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Self returns -1
-0x2984ed0	c6::diplomacy::DiplomaticRelations::GetJointWarTarget	tests/c6/diplomacy/treaty_terms.cpp WarTerms	implemented	Valid pairs
-0x2aa6610	c6::deals::Treaties::MakePeaceWith	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Ordered living roster and teams supplied
-0x2aa67b0	c6::deals::Treaties::IndividualMakePeaceWith	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Live occupation with optional fallback. Influence, notifications and event consumers supplied
-0x2aa6ba0	c6::deals::Treaties::CanMakePeaceWith	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Optional failure template, localized arguments omitted
-0x2aa6dd0	c6::diplomacy::PlayerDiplomacy::ResetOccupiedCities	tests/c6/diplomacy/treaty_terms.cpp Occupation	implemented	Live transfer world with initialized city order
-0x2aa6f90	c6::diplomacy::PlayerDiplomacy::GetAtWarChangeTurn	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Shared relation table
-0x2aa8840	c6::deals::Treaties::GetPlayerWithAllianceType	tests/c6/diplomacy/treaty_terms.cpp Alliances	implemented	Uses the player's current ordered living majors
-0x2aa9390	c6::deals::Treaties::IsDealItemValid	tests/c6/diplomacy/treaty_terms.cpp WarTerms	implemented	War type and declaration queries supplied. See Research and Alliances too
-0x2aabc10	c6::deals::Treaties::ComputeResearchAgreementTurns	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Q8 science inputs and loaded boost definitions, nonzero percentage
-0x2c68a70	c6::deals::Instance::FindItemByType	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Exact class and optional subtype, bidirectional fallback
-0x2c6b0a0	c6::deals::Agreements::Agreements	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Base defaults with unsigned -1 subtype
-0x2c6b0c0	c6::deals::Agreements::~Agreements	tests/c6/diplomacy/treaty_terms.cpp Borders	implemented	Calls Revoke on destruction
-0x2c6b100	c6::deals::Agreements::Revoke	tests/c6/diplomacy/treaty_terms.cpp Borders	implemented	See also WarTerms and Research for symmetric relation writes
-0x2c6b280	c6::deals::Agreements::DoTurn	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Sender tick, invalidation, source 5 boost and revoke
-0x2c6b380	c6::deals::Agreements::Enact	tests/c6/diplomacy/treaty_terms.cpp Borders	implemented	Seven subtypes. War action dispatch supplied. See Alliances, Research, Peace, WarTerms
-0x2c6b7c0	c6::deals::Agreements::IsValid	tests/c6/diplomacy/treaty_terms.cpp Alliances	implemented	Only base validation writes diagnostics. See Research and WarTerms too
-0x2c6bad0	c6::deals::Agreements::IsStillValid	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Tech and war conditions. See WarTerms too
-0x2c6bc90	c6::deals::Agreements::IsBidirectional	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	One-way borders and third-party war
-0x2c6bcc0	c6::deals::Agreements::IsEquivalent	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Bilateral class plus subtype fallback
-0x2c6bd30	c6::deals::Agreements::IsMutuallyExclusiveWith	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Peace excluded
-0x2c6bd80	c6::deals::Agreements::Read	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Proposal-only base reader, legacy subtype tail
-0x2c6bdc0	c6::deals::Agreements::Write	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Base writer and version two
-0x2c6bde0	c6::deals::Agreements::ReadParameters	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Typed variant map, resolves research value
-0x2c6be80	c6::deals::Agreements::WriteParameters	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Writes technology hash into a map copy
-0x2c6bf10	c6::deals::Agreements::SetAgreementType	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Updates subtype
-0x2c6bf20	c6::deals::Agreements::Assign	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Same-class base assignment
-0x2c6bf60	c6::deals::Agreements::Create	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Allocator tracking omitted
-0x2c6bfd0	c6::deals::Agreements::Find	tests/c6/diplomacy/treaty_terms.cpp Borders	implemented	Active agreement lookup in player deal order
-0x2c6d460	c6::deals::Agreements::MakeAssociated	tests/c6/diplomacy/treaty_terms.cpp Occupation	implemented	CityTrade supplies occupied city rosters for peace
-0x2c6d840	c6::deals::Agreements::IsAssociatedWith	tests/c6/diplomacy/treaty_terms.cpp Occupation	implemented	Reverse agreement or raw occupation for peace
-0x2c6d900	c6::deals::Agreements::ValidateAssociated	tests/c6/diplomacy/treaty_terms.cpp Occupation	implemented	Scalar parameters for agreements and raw occupation for peace
-0x2c6da40	c6::deals::IsActionTypeAlliance	tests/c6/diplomacy/treaty_terms.cpp Alliances	implemented	Six action hashes
-0x2c6db20	c6::deals::Agreements::GetType	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Class hash distinct from stored type
+0x206f6f0	c6::deals::Agreements::GetAgreementType	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Reads subtype
+0x2980ea0	c6::diplomacy::DiplomaticRelations::GetWarType	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Self returns -1
+0x2980ec0	c6::diplomacy::DiplomaticRelations::SetJointWarTarget	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp WarTerms	implemented	Sentinel partner follows native triangular offset when in range
+0x2984690	c6::diplomacy::DiplomaticRelations::SetResearchAgreementTech	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Research	implemented	Signal subscribers supplied
+0x2984840	c6::diplomacy::DiplomaticRelations::GetResearchAgreementTech	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Research	implemented	Self returns no technology
+0x2984860	c6::deals::Treaties::SetAtWar	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	First contact, expulsion and optional visibility subscribers supplied
+0x2984e60	c6::diplomacy::DiplomaticRelations::StartedWarWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Checks the initiator against the first player
+0x2984e80	c6::diplomacy::DiplomaticRelations::GetWarChangedTurn	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Self returns -1
+0x2984ed0	c6::diplomacy::DiplomaticRelations::GetJointWarTarget	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp WarTerms	implemented	Valid pairs
+0x2aa6610	c6::deals::Treaties::MakePeaceWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Ordered living roster and teams supplied
+0x2aa67b0	c6::deals::Treaties::IndividualMakePeaceWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Live occupation with optional fallback. Influence, notifications and event consumers supplied
+0x2aa6ba0	c6::deals::Treaties::CanMakePeaceWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Optional failure template, localized arguments omitted
+0x2aa6dd0	c6::diplomacy::PlayerDiplomacy::ResetOccupiedCities	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Occupation	implemented	Live transfer world with initialized city order
+0x2aa6f90	c6::diplomacy::PlayerDiplomacy::GetAtWarChangeTurn	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Shared relation table
+0x2aa8840	c6::deals::Treaties::GetPlayerWithAllianceType	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Alliances	implemented	Uses the player's current ordered living majors
+0x2aa9390	c6::deals::Treaties::IsDealItemValid	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp WarTerms	implemented	War type and declaration queries supplied. See Research and Alliances too
+0x2aabc10	c6::deals::Treaties::ComputeResearchAgreementTurns	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Research	implemented	Q8 science inputs and loaded boost definitions, nonzero percentage
+0x2c68a70	c6::deals::Instance::FindItemByType	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Exact class and optional subtype, bidirectional fallback
+0x2c6b0a0	c6::deals::Agreements::Agreements	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Base defaults with unsigned -1 subtype
+0x2c6b0c0	c6::deals::Agreements::~Agreements	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Borders	implemented	Calls Revoke on destruction
+0x2c6b100	c6::deals::Agreements::Revoke	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Borders	implemented	See also WarTerms and Research for symmetric relation writes
+0x2c6b280	c6::deals::Agreements::DoTurn	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Research	implemented	Sender tick, invalidation, source 5 boost and revoke
+0x2c6b380	c6::deals::Agreements::Enact	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Borders	implemented	Seven subtypes. War action dispatch supplied. See Alliances, Research, Peace, WarTerms
+0x2c6b7c0	c6::deals::Agreements::IsValid	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Alliances	implemented	Only base validation writes diagnostics. See Research and WarTerms too
+0x2c6bad0	c6::deals::Agreements::IsStillValid	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Research	implemented	Tech and war conditions. See WarTerms too
+0x2c6bc90	c6::deals::Agreements::IsBidirectional	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	One-way borders and third-party war
+0x2c6bcc0	c6::deals::Agreements::IsEquivalent	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Bilateral class plus subtype fallback
+0x2c6bd30	c6::deals::Agreements::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Peace excluded
+0x2c6bd80	c6::deals::Agreements::Read	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Wire	implemented	Proposal-only base reader, legacy subtype tail
+0x2c6bdc0	c6::deals::Agreements::Write	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Wire	implemented	Base writer and version two
+0x2c6bde0	c6::deals::Agreements::ReadParameters	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Wire	implemented	Typed variant map, resolves research value
+0x2c6be80	c6::deals::Agreements::WriteParameters	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Wire	implemented	Writes technology hash into a map copy
+0x2c6bf10	c6::deals::Agreements::SetAgreementType	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Updates subtype
+0x2c6bf20	c6::deals::Agreements::Assign	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Same-class base assignment
+0x2c6bf60	c6::deals::Agreements::Create	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Allocator tracking omitted
+0x2c6bfd0	c6::deals::Agreements::Find	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Borders	implemented	Active agreement lookup in player deal order
+0x2c6d460	c6::deals::Agreements::MakeAssociated	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Occupation	implemented	CityTrade supplies occupied city rosters for peace
+0x2c6d840	c6::deals::Agreements::IsAssociatedWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Occupation	implemented	Reverse agreement or raw occupation for peace
+0x2c6d900	c6::deals::Agreements::ValidateAssociated	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Occupation	implemented	Scalar parameters for agreements and raw occupation for peace
+0x2c6da40	c6::deals::IsActionTypeAlliance	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Alliances	implemented	Six action hashes
+0x2c6db20	c6::deals::Agreements::GetType	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Proposal	implemented	Class hash distinct from stored type

@@ -28,7 +28,7 @@ class StitchAudit(unittest.TestCase):
         for path, role in [("include/Native/A.hpp", "declaration"), ("src/Native/A.cpp", "pending"),
                            ("tests/Native/A.cpp", "test")]:
             self.write(path, f"// XP2 {role} 0x10\n// XP2 {role} 0x20\n")
-        self.write("include/c6/B.hpp", "// Linux XP2 RVA 0x30 and 0x40\n// // Linux XP2 RVA 0x30\n")
+        self.write("include/Native/B.hpp", "// Linux XP2 RVA 0x30 and 0x40\n// // Linux XP2 RVA 0x30\n")
 
     def write(self, path, text):
         p = self.root / path
@@ -51,7 +51,7 @@ class StitchAudit(unittest.TestCase):
 
     def test_broken_sites(self):
         self.write("src/Native/A.cpp", "#if 0\n// XP2 pending 0x10\n// XP2 pending 0x10\n#endif\n")
-        self.write("include/c6/B.hpp", "// Linux XP2 RVA 0x30\n// Linux XP2 RVA 0x30\n")
+        self.write("include/Native/B.hpp", "// Linux XP2 RVA 0x30\n// Linux XP2 RVA 0x30\n")
         self.write("tests/Native/B.cpp", "// XP2 test 0x10\n// XP2 test 0x80\n")
         self.write("docs/scaffold_outside.tsv", "rva\tdisposition\thome\n0x60\tlambda\tsrc/Native/A.cpp#0x20\n")
         errors = "\n".join(self.check()["problems"])
@@ -65,9 +65,9 @@ class StitchAudit(unittest.TestCase):
         self.write("docs/templates/example/addresses.tsv", "rva\tarchetype\n0x30\tcopy\n0x40\tcopy\n")
         self.write("docs/templates/example/archetypes.tsv",
                    "archetype\toperation\tcount\texample\ncopy\tView.Copy\t2\t0x30\n")
-        self.write("include/c6/B.hpp", "// Linux XP2 template View.Copy\nvoid copy() {}\n")
+        self.write("include/Native/B.hpp", "// Linux XP2 template View.Copy\nvoid copy() {}\n")
         self.assertEqual(self.check()["problems"], [])
-        self.write("src/Native/extra.cpp", "// Linux XP2 RVA 0x30\n")
+        self.write("src/Native/Extra.cpp", "// Linux XP2 RVA 0x30\n")
         self.assertIn("0x30: duplicate implementation", self.check()["problems"])
         self.write("docs/templates/example/addresses.tsv", "rva\tarchetype\n0x40\tcopy\n")
         self.assertIn("wrong membership or example", str(self.check()["problems"]))

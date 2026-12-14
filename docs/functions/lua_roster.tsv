@@ -1,45 +1,45 @@
 rva	implementation	test	status	limits
-0x2cd25d0	GameCore::Lua::IPlayer::lGetCities	tests/c6/lua_roster.cpp exercise	implemented	Live player component with map roster fallback. Missing player returns zero values.
-0x2cd2630	GameCore::Lua::IPlayer::lGetUnits	tests/c6/lua_roster.cpp exercise	implemented	Live player component with map roster fallback. Missing player returns zero values.
-0x2cd26c0	GameCore::Lua::IPlayer::lGetStats	tests/c6/lua_roster.cpp exercise	implemented	Live player component with map roster fallback. Missing player returns zero values.
-0x2cd2c90	GameCore::Lua::IPlayer::lGetScoringScenario1	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2cc0	GameCore::Lua::IPlayer::lGetScoringScenario2	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2cf0	GameCore::Lua::IPlayer::lGetScoringScenario3	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2d20	GameCore::Lua::IPlayer::lChangeScoringScenario1	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2d60	GameCore::Lua::IPlayer::lChangeScoringScenario2	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2da0	GameCore::Lua::IPlayer::lChangeScoringScenario3	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2de0	GameCore::Lua::IPlayer::lSetScoringScenario1	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2e30	GameCore::Lua::IPlayer::lSetScoringScenario2	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2e80	GameCore::Lua::IPlayer::lSetScoringScenario3	tests/c6/lua_roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
-0x2cd2fd0	GameCore::Lua::IPlayer::lAttachModifierByID	tests/c6/lua_roster.cpp exercise	implemented	Live modifier object cache and system. Missing modifier ID raises a Lua error.
-0x2cd64a0	GameCore::Lua::IPlayerCities::lMembersAux	tests/c6/lua_roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
-0x2cd6530	GameCore::Lua::IPlayerCities::lMembers	tests/c6/lua_roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
-0x2cd6560	GameCore::Lua::IPlayerCities::lGetCount	tests/c6/lua_roster.cpp exercise	implemented	Live occupied slot count.
-0x2cd65a0	GameCore::Lua::IPlayerCities::lFindID	tests/c6/lua_roster.cpp exercise	implemented	Lookup uses the low 16 bits of the ID except the -1 sentinel.
-0x2cd65f0	GameCore::Lua::IPlayerCities::lGetCapitalCity	tests/c6/lua_roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
-0x2cd6620	GameCore::Lua::IPlayerCities::lGetOriginalCapitalCity	tests/c6/lua_roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
-0x2cd6650	GameCore::Lua::IPlayerCities::lFindClosest	tests/c6/lua_roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
-0x2cd6700	GameCore::Lua::IPlayerCities::lCreate	tests/c6/lua_roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
-0x2cd67f0	GameCore::Lua::IPlayerCities::lDestroy	tests/c6/lua_roster.cpp exercise	implemented	Ignore pointers outside the receiving roster. Drop Lua references before storage reuse. Requires bound transfers.
-0x2cd6840	GameCore::Lua::IPlayerCities::lIsValidFoundLocation	tests/c6/lua_roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
-0x2cdc820	GameCore::Lua::IPlayerStats::lGetNumCitiesFollowingReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
-0x2cdc860	GameCore::Lua::IPlayerStats::lGetNumFollowers	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
-0x2cdc8a0	GameCore::Lua::IPlayerStats::lGetNumForeignCitiesFollowingReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
-0x2cdc8e0	GameCore::Lua::IPlayerStats::lGetNumForeignFollowers	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
-0x2cdc920	GameCore::Lua::IPlayerStats::lGetNumDistrictsFollowingReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
-0x2cdc970	GameCore::Lua::IPlayerStats::lGetNumCitiesFollowingReligionWithWonder	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
-0x2cdc9d0	GameCore::Lua::IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion	tests/c6/lua_roster.cpp exercise	implemented	BasicLuaMethod on the live component with enum arguments.
-0x2cdc9e0	GameCore::Lua::IPlayerStats::lGetNumBeliefsInReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Reads the current belief vector.
-0x2cdc9f0	GameCore::Lua::IPlayerStats::lUpdateMaxMeleeStrengthTrained	tests/c6/lua_roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
-0x2cdca00	GameCore::Lua::IPlayerStats::lUpdateMaxRangedStrengthTrained	tests/c6/lua_roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
-0x2cdca10	GameCore::Lua::IPlayerStats::lUpdateMaxBombardStrengthTrained	tests/c6/lua_roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
-0x2cde210	GameCore::Lua::IPlayerUnits::lMembersAux	tests/c6/lua_roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
-0x2cde2a0	GameCore::Lua::IPlayerUnits::lMembers	tests/c6/lua_roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
-0x2cde2d0	GameCore::Lua::IPlayerUnits::lGetCount	tests/c6/lua_roster.cpp exercise	implemented	Live occupied slot count.
-0x2cde310	GameCore::Lua::IPlayerUnits::lFindID	tests/c6/lua_roster.cpp exercise	implemented	Lookup uses the low 16 bits of the ID except the -1 sentinel.
-0x2cde360	GameCore::Lua::IPlayerUnits::lCreate	tests/c6/lua_roster.cpp exercise	implemented	Definition index only. Negative or missing coordinate calls the unplaced overload.
-0x2cde440	GameCore::Lua::IPlayerUnits::lDestroy	tests/c6/lua_roster.cpp exercise	implemented	Ignore pointers outside the receiving roster. Drop Lua references before storage reuse.
-0x2cde4a0	GameCore::Lua::IPlayerUnits::lIsBuildDisabled	tests/c6/lua_roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.
-0x2cde4b0	GameCore::Lua::IPlayerUnits::lSetBuildDisabled	tests/c6/lua_roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.
-0x2cde4c0	GameCore::Lua::IPlayerUnits::lRecomputeCost	tests/c6/lua_roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.
-0x2cde4d0	GameCore::Lua::IPlayerUnits::lRecomputeAllCosts	tests/c6/lua_roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.
+0x2cd25d0	GameCore::Lua::IPlayer::lGetCities	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player component with map roster fallback. Missing player returns zero values.
+0x2cd2630	GameCore::Lua::IPlayer::lGetUnits	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player component with map roster fallback. Missing player returns zero values.
+0x2cd26c0	GameCore::Lua::IPlayer::lGetStats	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player component with map roster fallback. Missing player returns zero values.
+0x2cd2c90	GameCore::Lua::IPlayer::lGetScoringScenario1	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2cc0	GameCore::Lua::IPlayer::lGetScoringScenario2	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2cf0	GameCore::Lua::IPlayer::lGetScoringScenario3	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2d20	GameCore::Lua::IPlayer::lChangeScoringScenario1	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2d60	GameCore::Lua::IPlayer::lChangeScoringScenario2	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2da0	GameCore::Lua::IPlayer::lChangeScoringScenario3	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2de0	GameCore::Lua::IPlayer::lSetScoringScenario1	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2e30	GameCore::Lua::IPlayer::lSetScoringScenario2	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2e80	GameCore::Lua::IPlayer::lSetScoringScenario3	tests/GameCore/Lua/Roster.cpp exercise	implemented	Requires the mutable score view on stats. Change on missing player raises a Lua error. Mutators return the existing stack top.
+0x2cd2fd0	GameCore::Lua::IPlayer::lAttachModifierByID	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live modifier object cache and system. Missing modifier ID raises a Lua error.
+0x2cd64a0	GameCore::Lua::IPlayerCities::lMembersAux	tests/GameCore/Lua/Roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
+0x2cd6530	GameCore::Lua::IPlayerCities::lMembers	tests/GameCore/Lua/Roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
+0x2cd6560	GameCore::Lua::IPlayerCities::lGetCount	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live occupied slot count.
+0x2cd65a0	GameCore::Lua::IPlayerCities::lFindID	tests/GameCore/Lua/Roster.cpp exercise	implemented	Lookup uses the low 16 bits of the ID except the -1 sentinel.
+0x2cd65f0	GameCore::Lua::IPlayerCities::lGetCapitalCity	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
+0x2cd6620	GameCore::Lua::IPlayerCities::lGetOriginalCapitalCity	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
+0x2cd6650	GameCore::Lua::IPlayerCities::lFindClosest	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
+0x2cd6700	GameCore::Lua::IPlayerCities::lCreate	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
+0x2cd67f0	GameCore::Lua::IPlayerCities::lDestroy	tests/GameCore/Lua/Roster.cpp exercise	implemented	Ignore pointers outside the receiving roster. Drop Lua references before storage reuse. Requires bound transfers.
+0x2cd6840	GameCore::Lua::IPlayerCities::lIsValidFoundLocation	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
+0x2cdc820	GameCore::Lua::IPlayerStats::lGetNumCitiesFollowingReligion	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc860	GameCore::Lua::IPlayerStats::lGetNumFollowers	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc8a0	GameCore::Lua::IPlayerStats::lGetNumForeignCitiesFollowingReligion	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc8e0	GameCore::Lua::IPlayerStats::lGetNumForeignFollowers	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc920	GameCore::Lua::IPlayerStats::lGetNumDistrictsFollowingReligion	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc970	GameCore::Lua::IPlayerStats::lGetNumCitiesFollowingReligionWithWonder	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc9d0	GameCore::Lua::IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion	tests/GameCore/Lua/Roster.cpp exercise	implemented	BasicLuaMethod on the live component with enum arguments.
+0x2cdc9e0	GameCore::Lua::IPlayerStats::lGetNumBeliefsInReligion	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live player religion and script world. Reads the current belief vector.
+0x2cdc9f0	GameCore::Lua::IPlayerStats::lUpdateMaxMeleeStrengthTrained	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
+0x2cdca00	GameCore::Lua::IPlayerStats::lUpdateMaxRangedStrengthTrained	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
+0x2cdca10	GameCore::Lua::IPlayerStats::lUpdateMaxBombardStrengthTrained	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
+0x2cde210	GameCore::Lua::IPlayerUnits::lMembersAux	tests/GameCore/Lua/Roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
+0x2cde2a0	GameCore::Lua::IPlayerUnits::lMembers	tests/GameCore/Lua/Roster.cpp exercise	implemented	Recycled slot order. Cursor is one past the occupied slot. Negative cursors restart at zero.
+0x2cde2d0	GameCore::Lua::IPlayerUnits::lGetCount	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live occupied slot count.
+0x2cde310	GameCore::Lua::IPlayerUnits::lFindID	tests/GameCore/Lua/Roster.cpp exercise	implemented	Lookup uses the low 16 bits of the ID except the -1 sentinel.
+0x2cde360	GameCore::Lua::IPlayerUnits::lCreate	tests/GameCore/Lua/Roster.cpp exercise	implemented	Definition index only. Negative or missing coordinate calls the unplaced overload.
+0x2cde440	GameCore::Lua::IPlayerUnits::lDestroy	tests/GameCore/Lua/Roster.cpp exercise	implemented	Ignore pointers outside the receiving roster. Drop Lua references before storage reuse.
+0x2cde4a0	GameCore::Lua::IPlayerUnits::lIsBuildDisabled	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.
+0x2cde4b0	GameCore::Lua::IPlayerUnits::lSetBuildDisabled	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.
+0x2cde4c0	GameCore::Lua::IPlayerUnits::lRecomputeCost	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.
+0x2cde4d0	GameCore::Lua::IPlayerUnits::lRecomputeAllCosts	tests/GameCore/Lua/Roster.cpp exercise	implemented	Live grant owner and training. Reject invalid writes and missing cost inputs.

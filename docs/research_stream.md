@@ -1,7 +1,7 @@
 # Saved research and culture
 
-The [technology](../include/c6/research/stream/research_stream.hpp) and
-[culture](../include/c6/research/stream/culture_stream.hpp) stream functions read or write
+The [technology](../include/Serialization/ResearchStream.hpp) and
+[culture](../include/Serialization/CultureStream.hpp) stream functions read or write
 one Linux XP2 component body at the current position. They use the live
 graphs, player records and policy state. The caller locates the component
 within a larger save and supplies the loaded definition collections.
@@ -24,7 +24,7 @@ before the player ID is initialized. During restoration before roster
 attachment the accessors look up existing grants by player ID. The culture record
 also restores the policy state from that same turn context or grant record.
 Mismatched graphs or policy contexts are rejected before processing the
-player prefix. The synthetic `player_body` test in `tests/c6/research/stream/research_stream.cpp`
+player prefix. The synthetic `player_body` test in `tests/Serialization/ResearchStream.cpp`
 checks both directions across this boundary and supplies marker bytes for
 unrelated components.
 

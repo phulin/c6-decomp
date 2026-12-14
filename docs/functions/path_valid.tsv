@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
-0x29455b0	c6::movement::MoveOptionsToPlacementValidateOptions	tests/c6/movement/movement.cpp CheckPathDestination	implemented	-
-0x2945790	c6::movement::PathSearch::CalculateMovementPoints	tests/c6/movement/movement.cpp CheckPathPreview	implemented	Resolved Step and both ZOC queries, stable search nodes
-0x2945c40	c6::movement::PathSearch::PathAdd	tests/c6/movement/movement.cpp CheckPathPreview	implemented	Uses per-search preview
-0x2946400	c6::movement::PathSearch::PathDest	tests/c6/movement/movement.cpp CheckPathDestination	implemented	-
-0x2946440	c6::movement::PathSearch::PathDestValid	tests/c6/movement/movement.cpp CheckPathDestination	implemented	Visibility and placement callbacks
-0x2946a80	c6::movement::PathSearch::PathValid	tests/c6/movement/movement.cpp CheckPathValid, CheckPathTerritory	implemented	Resolved formation scratch, world and shore queries, initialized acyclic ancestor chain
-0x2948fc0	c6::movement::PathSearch::PathHeuristic	tests/c6/movement/movement.cpp CheckPathDestination	implemented	Initialized grid
-0x2949230	c6::movement::PathSearch::PathNodeInitializeCache	tests/c6/movement/movement.cpp CheckPathCache	implemented	Canonical plot coordinates and stable resolved plot, occupant and feature inputs
-0x2c43140	c6::movement::Formation::IsValidLocation	tests/c6/movement/movement.cpp CheckFormationPlacement	implemented	Resolved owner unit map and per-unit placement callback
+0x29455b0	c6::movement::MoveOptionsToPlacementValidateOptions	tests/GameCore/Unit/Movement.cpp CheckPathDestination	implemented	-
+0x2945790	c6::movement::PathSearch::CalculateMovementPoints	tests/GameCore/Unit/Movement.cpp CheckPathPreview	implemented	Resolved Step and both ZOC queries, stable search nodes
+0x2945c40	c6::movement::PathSearch::PathAdd	tests/GameCore/Unit/Movement.cpp CheckPathPreview	implemented	Uses per-search preview
+0x2946400	c6::movement::PathSearch::PathDest	tests/GameCore/Unit/Movement.cpp CheckPathDestination	implemented	-
+0x2946440	c6::movement::PathSearch::PathDestValid	tests/GameCore/Unit/Movement.cpp CheckPathDestination	implemented	Visibility and placement callbacks
+0x2946a80	c6::movement::PathSearch::PathValid	tests/GameCore/Unit/Movement.cpp CheckPathValid, CheckPathTerritory	implemented	Resolved formation scratch, world and shore queries, initialized acyclic ancestor chain
+0x2948fc0	c6::movement::PathSearch::PathHeuristic	tests/GameCore/Unit/Movement.cpp CheckPathDestination	implemented	Initialized grid
+0x2949230	c6::movement::PathSearch::PathNodeInitializeCache	tests/GameCore/Unit/Movement.cpp CheckPathCache	implemented	Canonical plot coordinates and stable resolved plot, occupant and feature inputs
+0x2c43140	c6::movement::Formation::IsValidLocation	tests/GameCore/Unit/Movement.cpp CheckFormationPlacement	implemented	Resolved owner unit map and per-unit placement callback

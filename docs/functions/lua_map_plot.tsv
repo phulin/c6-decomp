@@ -1,90 +1,90 @@
 rva	implementation	test	status	limits
-0x2cc5010	GameCore::Lua::IMapArea::lGetID	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5040	GameCore::Lua::IMapArea::lGetPlotCount	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5070	GameCore::Lua::IMapArea::lGetRiverEdgeCount	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc50a0	GameCore::Lua::IMapArea::lIsWater	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc50d0	GameCore::Lua::IMapArea::lIsMountains	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5100	GameCore::Lua::IMapArea::lIsCanyons	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5130	GameCore::Lua::IMapArea::lHasNoFlatCoast	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5160	GameCore::Lua::IMapArea::lGetResourceCount	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation. Out-of-range definition indices raise Lua errors.
-0x2cc51b0	GameCore::Lua::IMapArea::lGetTotalResources	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc51e0	GameCore::Lua::IMapArea::lGetImprovementCount	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation. Out-of-range definition indices raise Lua errors.
-0x2cc5230	GameCore::Lua::IMapArea::lGetTotalImprovements	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5260	GameCore::Lua::IMapArea::lGetTotalNaturalWonders	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5290	GameCore::Lua::IMapArea::lGetBoundaries	tests/c6/lua_script_map.cpp exercise	implemented	Live map area after area calculation.
-0x2cc5d10	GameCore::Lua::IMapFeature::lGetType	tests/c6/lua_script_map.cpp exercise	implemented	Live feature view on the scoped plot.
-0x2cc5d60	GameCore::Lua::IMapFeature::lGetDirection	tests/c6/lua_script_map.cpp exercise	implemented	Live feature view on the scoped plot.
-0x2cc5db0	GameCore::Lua::IMapFeature::lGetPlots	tests/c6/lua_script_map.cpp exercise	implemented	One-based unsigned-short layout order or singleton plot index when no layout exists.
-0x2cc7bf0	GameCore::Lua::IMapPlot::lGetComponentID	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7c30	GameCore::Lua::IMapPlot::lGetArea	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7c60	GameCore::Lua::IMapPlot::lGetAreaID	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7cb0	GameCore::Lua::IMapPlot::lIsRiverCrossingToPlot	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7d60	GameCore::Lua::IMapPlot::lIsRiverCrossingFlowClockwise	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7db0	GameCore::Lua::IMapPlot::lGetResourceType	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7df0	GameCore::Lua::IMapPlot::lGetResourceTypeHash	tests/c6/lua_script_map.cpp exercise	implemented	Raw deposit type, signed 32-bit definition hash or -1. Requires valid resource definitions.
-0x2cc7e50	GameCore::Lua::IMapPlot::lGetFeatureType	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7e90	GameCore::Lua::IMapPlot::lGetFeature	tests/c6/lua_script_map.cpp exercise	implemented	Feature scope keyed by plot even when no feature is present.
-0x2cc7ed0	GameCore::Lua::IMapPlot::lGetTerrainType	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7f10	GameCore::Lua::IMapPlot::lGetTerrainClassType	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7f50	GameCore::Lua::IMapPlot::lGetDistrictType	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc7fa0	GameCore::Lua::IMapPlot::lGetDistrictID	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc8020	GameCore::Lua::IMapPlot::lIsInternalOnlyDistrict	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc8080	GameCore::Lua::IMapPlot::lGetWonderType	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc80d0	GameCore::Lua::IMapPlot::lIsWonderComplete	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc8300	GameCore::Lua::IMapPlot::lIsAdjacentToArea	tests/c6/lua_script_map.cpp exercise	implemented	Requires calculated areas for all neighbors.
-0x2cc8360	GameCore::Lua::IMapPlot::lSharesAdjacentArea	tests/c6/lua_script_map.cpp exercise	implemented	Requires calculated areas for all neighbors.
-0x2cc83b0	GameCore::Lua::IMapPlot::lGetNearestLandArea	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc83e0	GameCore::Lua::IMapPlot::lGetNearestLandPlot	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot on an initialized map.
-0x2cc8410	GameCore::Lua::IMapPlot::lGetContinentType	tests/c6/lua_script_map.cpp builders	implemented	Live scoped plot on an initialized map.
-0x2cc8450	GameCore::Lua::IMapPlot::lGetYield	tests/c6/lua_script_map.cpp exercise	implemented	Gameplay plots only. GetYield defaults to natural yields and player -1. Cache observer path out of scope.
-0x2cc8680	GameCore::Lua::IMapPlot::lGetAdjacencyYield	tests/c6/lua_script_map.cpp exercise	implemented	Full arguments require initialized YIELDS rules. Short form returns zero.
-0x2cc92b0	GameCore::Lua::IMapPlot::GetPlotInstance	tests/c6/lua_script_map.cpp exercise	implemented	Accepts scoped plot, index or coordinates after reserving trailing arguments. Null lookup still consumes arguments.
-0x2cc9470	GameCore::Lua::IMapPlot::EditPlotInstance	tests/c6/lua_script_map.cpp exercise	implemented	Scoped plot or coordinates. Missing arguments leave both outputs unchanged.
-0x2cc9540	GameCore::Lua::IMapPlot::lGetX	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9550	GameCore::Lua::IMapPlot::lGetY	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9560	GameCore::Lua::IMapPlot::lIsAt	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9570	GameCore::Lua::IMapPlot::lGetIndex	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc95a0	GameCore::Lua::IMapPlot::lIsFlatlands	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc95b0	GameCore::Lua::IMapPlot::lIsHills	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc95c0	GameCore::Lua::IMapPlot::lIsOpenGround	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc95d0	GameCore::Lua::IMapPlot::lIsRoughGround	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc95e0	GameCore::Lua::IMapPlot::lIsMountain	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc95f0	GameCore::Lua::IMapPlot::lIsCanyon	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9600	GameCore::Lua::IMapPlot::lIsRiver	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9610	GameCore::Lua::IMapPlot::lIsWater	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9630	GameCore::Lua::IMapPlot::lIsLake	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9640	GameCore::Lua::IMapPlot::lIsFreshWater	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9650	GameCore::Lua::IMapPlot::lIsImpassable	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9660	GameCore::Lua::IMapPlot::lIsNaturalWonder	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9670	GameCore::Lua::IMapPlot::lIsStartingPlot	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9680	GameCore::Lua::IMapPlot::lGetWorkerCount	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9690	GameCore::Lua::IMapPlot::lIsCity	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc96a0	GameCore::Lua::IMapPlot::lIsUnit	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc96b0	GameCore::Lua::IMapPlot::lGetUnitCount	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc96c0	GameCore::Lua::IMapPlot::lIsRiverAdjacent	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc96d0	GameCore::Lua::IMapPlot::lIsRiverSide	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc96e0	GameCore::Lua::IMapPlot::lIsRiverConnection	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc96f0	GameCore::Lua::IMapPlot::lIsNEOfRiver	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9700	GameCore::Lua::IMapPlot::lIsWOfRiver	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9710	GameCore::Lua::IMapPlot::lIsNWOfRiver	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9720	GameCore::Lua::IMapPlot::lGetRiverEFlowDirection	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9730	GameCore::Lua::IMapPlot::lGetRiverSEFlowDirection	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9740	GameCore::Lua::IMapPlot::lGetRiverSWFlowDirection	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9750	GameCore::Lua::IMapPlot::lGetRiverCrossingCount	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9760	GameCore::Lua::IMapPlot::lIsRiverCrossing	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9770	GameCore::Lua::IMapPlot::lIsNEOfCliff	tests/c6/lua_script_map.cpp builders	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9780	GameCore::Lua::IMapPlot::lIsWOfCliff	tests/c6/lua_script_map.cpp builders	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9790	GameCore::Lua::IMapPlot::lIsNWOfCliff	tests/c6/lua_script_map.cpp builders	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc97a0	GameCore::Lua::IMapPlot::lIsCoastalLand	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc97b0	GameCore::Lua::IMapPlot::lGetResourceCount	tests/c6/lua_script_map.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc97c0	GameCore::Lua::IMapPlot::lGetRouteType	tests/c6/lua_script_map.cpp exercise	implemented	Requires a bound route builder. Absent owner raises a Lua error.
-0x2cc97d0	GameCore::Lua::IMapPlot::lIsRoute	tests/c6/lua_script_map.cpp exercise	implemented	Requires a bound route builder. Absent owner raises a Lua error.
-0x2cc97e0	GameCore::Lua::IMapPlot::lIsRoutePillaged	tests/c6/lua_script_map.cpp exercise	implemented	Requires a bound route builder. Absent owner raises a Lua error.
-0x2cc97f0	GameCore::Lua::IMapPlot::lHasFeatureBeenAdded	tests/c6/lua_script_map.cpp exercise	implemented	Reads live feature state through the bound appeal manager. Missing planting context raises a Lua error.
-0x2cc9800	GameCore::Lua::IMapPlot::lGetImprovementType	tests/c6/lua_script_map.cpp builders	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9810	GameCore::Lua::IMapPlot::lIsImprovementPillaged	tests/c6/lua_script_map.cpp builders	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9820	GameCore::Lua::IMapPlot::lGetImprovementOwner	tests/c6/lua_script_map.cpp builders	implemented	Live scoped plot. XP2 method wrapper conversion.
-0x2cc9850	GameCore::Lua::IMapPlot::lIsAdjacentOwned	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9860	GameCore::Lua::IMapPlot::lIsAdjacentPlayer	tests/c6/lua_script_map.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
-0x2cc9870	GameCore::Lua::IMapPlot::lGetAppeal	tests/c6/lua_script_map.cpp exercise	implemented	Requires the existing appeal calculation for unowned plots.
-0x2cc9890	c6::plot_views::Instance::GetComponentID	tests/c6/lua_script_map.cpp exercise	implemented	XP2 -1 player, plot index, component kind 0x4e.
+0x2cc5010	GameCore::Lua::IMapArea::lGetID	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5040	GameCore::Lua::IMapArea::lGetPlotCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5070	GameCore::Lua::IMapArea::lGetRiverEdgeCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc50a0	GameCore::Lua::IMapArea::lIsWater	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc50d0	GameCore::Lua::IMapArea::lIsMountains	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5100	GameCore::Lua::IMapArea::lIsCanyons	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5130	GameCore::Lua::IMapArea::lHasNoFlatCoast	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5160	GameCore::Lua::IMapArea::lGetResourceCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation. Out-of-range definition indices raise Lua errors.
+0x2cc51b0	GameCore::Lua::IMapArea::lGetTotalResources	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc51e0	GameCore::Lua::IMapArea::lGetImprovementCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation. Out-of-range definition indices raise Lua errors.
+0x2cc5230	GameCore::Lua::IMapArea::lGetTotalImprovements	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5260	GameCore::Lua::IMapArea::lGetTotalNaturalWonders	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5290	GameCore::Lua::IMapArea::lGetBoundaries	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live map area after area calculation.
+0x2cc5d10	GameCore::Lua::IMapFeature::lGetType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live feature view on the scoped plot.
+0x2cc5d60	GameCore::Lua::IMapFeature::lGetDirection	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live feature view on the scoped plot.
+0x2cc5db0	GameCore::Lua::IMapFeature::lGetPlots	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	One-based unsigned-short layout order or singleton plot index when no layout exists.
+0x2cc7bf0	GameCore::Lua::IMapPlot::lGetComponentID	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7c30	GameCore::Lua::IMapPlot::lGetArea	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7c60	GameCore::Lua::IMapPlot::lGetAreaID	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7cb0	GameCore::Lua::IMapPlot::lIsRiverCrossingToPlot	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7d60	GameCore::Lua::IMapPlot::lIsRiverCrossingFlowClockwise	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7db0	GameCore::Lua::IMapPlot::lGetResourceType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7df0	GameCore::Lua::IMapPlot::lGetResourceTypeHash	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Raw deposit type, signed 32-bit definition hash or -1. Requires valid resource definitions.
+0x2cc7e50	GameCore::Lua::IMapPlot::lGetFeatureType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7e90	GameCore::Lua::IMapPlot::lGetFeature	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Feature scope keyed by plot even when no feature is present.
+0x2cc7ed0	GameCore::Lua::IMapPlot::lGetTerrainType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7f10	GameCore::Lua::IMapPlot::lGetTerrainClassType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7f50	GameCore::Lua::IMapPlot::lGetDistrictType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc7fa0	GameCore::Lua::IMapPlot::lGetDistrictID	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc8020	GameCore::Lua::IMapPlot::lIsInternalOnlyDistrict	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc8080	GameCore::Lua::IMapPlot::lGetWonderType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc80d0	GameCore::Lua::IMapPlot::lIsWonderComplete	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc8300	GameCore::Lua::IMapPlot::lIsAdjacentToArea	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Requires calculated areas for all neighbors.
+0x2cc8360	GameCore::Lua::IMapPlot::lSharesAdjacentArea	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Requires calculated areas for all neighbors.
+0x2cc83b0	GameCore::Lua::IMapPlot::lGetNearestLandArea	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc83e0	GameCore::Lua::IMapPlot::lGetNearestLandPlot	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot on an initialized map.
+0x2cc8410	GameCore::Lua::IMapPlot::lGetContinentType	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Live scoped plot on an initialized map.
+0x2cc8450	GameCore::Lua::IMapPlot::lGetYield	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Gameplay plots only. GetYield defaults to natural yields and player -1. Cache observer path out of scope.
+0x2cc8680	GameCore::Lua::IMapPlot::lGetAdjacencyYield	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Full arguments require initialized YIELDS rules. Short form returns zero.
+0x2cc92b0	GameCore::Lua::IMapPlot::GetPlotInstance	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Accepts scoped plot, index or coordinates after reserving trailing arguments. Null lookup still consumes arguments.
+0x2cc9470	GameCore::Lua::IMapPlot::EditPlotInstance	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped plot or coordinates. Missing arguments leave both outputs unchanged.
+0x2cc9540	GameCore::Lua::IMapPlot::lGetX	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9550	GameCore::Lua::IMapPlot::lGetY	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9560	GameCore::Lua::IMapPlot::lIsAt	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9570	GameCore::Lua::IMapPlot::lGetIndex	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc95a0	GameCore::Lua::IMapPlot::lIsFlatlands	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc95b0	GameCore::Lua::IMapPlot::lIsHills	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc95c0	GameCore::Lua::IMapPlot::lIsOpenGround	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc95d0	GameCore::Lua::IMapPlot::lIsRoughGround	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc95e0	GameCore::Lua::IMapPlot::lIsMountain	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc95f0	GameCore::Lua::IMapPlot::lIsCanyon	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9600	GameCore::Lua::IMapPlot::lIsRiver	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9610	GameCore::Lua::IMapPlot::lIsWater	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9630	GameCore::Lua::IMapPlot::lIsLake	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9640	GameCore::Lua::IMapPlot::lIsFreshWater	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9650	GameCore::Lua::IMapPlot::lIsImpassable	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9660	GameCore::Lua::IMapPlot::lIsNaturalWonder	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9670	GameCore::Lua::IMapPlot::lIsStartingPlot	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9680	GameCore::Lua::IMapPlot::lGetWorkerCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9690	GameCore::Lua::IMapPlot::lIsCity	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc96a0	GameCore::Lua::IMapPlot::lIsUnit	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc96b0	GameCore::Lua::IMapPlot::lGetUnitCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc96c0	GameCore::Lua::IMapPlot::lIsRiverAdjacent	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc96d0	GameCore::Lua::IMapPlot::lIsRiverSide	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc96e0	GameCore::Lua::IMapPlot::lIsRiverConnection	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc96f0	GameCore::Lua::IMapPlot::lIsNEOfRiver	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9700	GameCore::Lua::IMapPlot::lIsWOfRiver	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9710	GameCore::Lua::IMapPlot::lIsNWOfRiver	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9720	GameCore::Lua::IMapPlot::lGetRiverEFlowDirection	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9730	GameCore::Lua::IMapPlot::lGetRiverSEFlowDirection	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9740	GameCore::Lua::IMapPlot::lGetRiverSWFlowDirection	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9750	GameCore::Lua::IMapPlot::lGetRiverCrossingCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9760	GameCore::Lua::IMapPlot::lIsRiverCrossing	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9770	GameCore::Lua::IMapPlot::lIsNEOfCliff	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9780	GameCore::Lua::IMapPlot::lIsWOfCliff	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9790	GameCore::Lua::IMapPlot::lIsNWOfCliff	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc97a0	GameCore::Lua::IMapPlot::lIsCoastalLand	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc97b0	GameCore::Lua::IMapPlot::lGetResourceCount	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc97c0	GameCore::Lua::IMapPlot::lGetRouteType	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Requires a bound route builder. Absent owner raises a Lua error.
+0x2cc97d0	GameCore::Lua::IMapPlot::lIsRoute	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Requires a bound route builder. Absent owner raises a Lua error.
+0x2cc97e0	GameCore::Lua::IMapPlot::lIsRoutePillaged	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Requires a bound route builder. Absent owner raises a Lua error.
+0x2cc97f0	GameCore::Lua::IMapPlot::lHasFeatureBeenAdded	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Reads live feature state through the bound appeal manager. Missing planting context raises a Lua error.
+0x2cc9800	GameCore::Lua::IMapPlot::lGetImprovementType	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9810	GameCore::Lua::IMapPlot::lIsImprovementPillaged	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9820	GameCore::Lua::IMapPlot::lGetImprovementOwner	tests/GameCore/Lua/ScriptMap.cpp builders	implemented	Live scoped plot. XP2 method wrapper conversion.
+0x2cc9850	GameCore::Lua::IMapPlot::lIsAdjacentOwned	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9860	GameCore::Lua::IMapPlot::lIsAdjacentPlayer	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
+0x2cc9870	GameCore::Lua::IMapPlot::lGetAppeal	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Requires the existing appeal calculation for unowned plots.
+0x2cc9890	c6::plot_views::Instance::GetComponentID	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	XP2 -1 player, plot index, component kind 0x4e.

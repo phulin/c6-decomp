@@ -1,7 +1,7 @@
 # Religious Heal, Condemn Heretic and Spread Dissent
 
 The [function records](functions/religious_actions.tsv) cover 71 distinct Linux
-XP2 addresses. The [direct tests](../tests/c6/religious_actions/religious_actions.cpp) use the
+XP2 addresses. The [direct tests](../tests/GameCore/Unit/Operations/ReligiousActions.cpp) use the
 same live roster, movement state, placement layers and city world for all
 three handlers.
 

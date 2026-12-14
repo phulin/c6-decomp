@@ -1,50 +1,50 @@
 rva	implementation	test	status	limits
-0x1fcf740	c6::ai_cities::CityManager::Initialize	tests/c6/ai_cities/ai_cities.cpp registration, activation	implemented	State transitions, pool clear and five ordered subscriptions. Repeated initialization overwrites handles. Stable roster and caller-supplied time check.
-0x1fcf9f0	c6::ai_cities::CityManager::DoTurnActivate	tests/c6/ai_cities/ai_cities.cpp activation	implemented	First pass uses the current roster. Terrain, food curve, defender analysis, threat level and score producers are supplied.
-0x1fcfa90	c6::ai_cities::CityManager::DoTurn	tests/c6/ai_cities/ai_cities.cpp activation	implemented	Live roster order substitutes for the separate city AI pool. Assumes no deletion during traversal.
-0x1fcfb20	c6::ai_cities::CityManager::DoTurnDeactivate	tests/c6/ai_cities/ai_cities.cpp activation	implemented	Visits current cities. The per-city method is empty, including priority -1.
-0x1fcfbb0	c6::ai_cities::CityManager::StartTurn	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
-0x1fcfc60	c6::ai_cities::CityManager::DoOffTurn	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
-0x1fcffa0	c6::ai_cities::CityManager::IsDoneOffTurn	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
-0x1fd0a10	c6::ai_cities::CityBuild::HasAnalyzedSurroundings	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
-0x1fd0a50	c6::ai_cities::CityEvaluationJob::ResetTurn	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
-0x1fd10a0	c6::ai_cities::CityEvaluationJob::IsUpdated	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
-0x1fd3bf0	c6::ai_cities::CityEvaluationJob::Execute	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
-0x1fd7dd0	c6::ai_cities::CityBuild::ReceiveContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
-0x1fd87c0	c6::ai_cities::CityBuild::CalculateYields	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live CityYields and found-city plot ownership. Assumes initialized yield definitions and city location.
-0x1fd8cb0	c6::ai_cities::CityBuild::DoOffTurn	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
-0x1fd9590	c6::ai_cities::CityBuild::QueueNextBuild	tests/c6/ai_cities/ai_cities.cpp decisions	implemented	Supplied score and contract producers. Includes major-only fallback.
-0x1fd9e00	c6::ai_cities::CityBuild::GetBestBuilding	tests/c6/ai_cities/ai_cities.cpp scoring	implemented	Supplied evaluation arrays and planner preferences. Eligibility follows existing production and religion handlers.
-0x1fda0f0	c6::ai_cities::CityBuild::GetBestProject	tests/c6/ai_cities/ai_cities.cpp scoring	implemented	Supplied evaluation arrays and planner preferences. Eligibility follows existing production and religion handlers.
-0x1fda1f0	c6::ai_cities::CityBuild::GetBestUnit	tests/c6/ai_cities/ai_cities.cpp scoring	implemented	Supplied evaluation arrays and planner preferences. Eligibility follows existing production and religion handlers.
-0x1fda3c0	c6::ai_cities::CityBuild::BuildBuilding	tests/c6/ai_cities/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
-0x1fda530	c6::ai_cities::CityBuild::BuildUnit	tests/c6/ai_cities/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
-0x1fda630	c6::ai_cities::CityBuild::BuildProject	tests/c6/ai_cities/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
-0x1fda700	c6::ai_cities::CityBuild::GetBestUnitToBuild	tests/c6/ai_cities/ai_cities.cpp scoring	implemented	Supplied ordered efficiency rows. CanTrain uses live training state. No tie draw.
-0x1fda930	c6::ai_cities::CityBuild::UpdateWorkingContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
-0x1fdaa10	c6::ai_cities::CityBuild::CheckGrowth	tests/c6/ai_cities/ai_cities.cpp focus	implemented	Uses the registered SetFocus request and Start with supplied yield inputs.
-0x1fdab40	c6::ai_cities::CityBuild::UpdateBuildQueueForThreat	tests/c6/ai_cities/ai_cities.cpp threats	implemented	Uses the current front and supplied unit request fields, defense data and task bias.
-0x1fdb2e0	c6::ai_cities::CityBuild::UnitValue	tests/c6/ai_cities/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
-0x1fdb360	c6::ai_cities::CityBuild::BuildingValue	tests/c6/ai_cities/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
-0x1fdb460	c6::ai_cities::CityBuild::DistrictValue	tests/c6/ai_cities/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
-0x1fdb5c0	c6::ai_cities::CityBuild::ProjectValue	tests/c6/ai_cities/ai_cities.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
-0x1fdb640	c6::ai_cities::CityBuild::CheckForThreat	tests/c6/ai_cities/ai_cities.cpp threats	implemented	City-state military start and defense tree assignment. Unknown city value is zero. Known cities call pending CityValue. Major choices external.
-0x1fdbe10	c6::ai_cities::CityBuild::CheckForUnitOrBuilding	tests/c6/ai_cities/ai_cities.cpp trees	implemented	City-state only. Bound catalogs and prerequisite checks, one-use manager tree at city priority, ID before live trigger.
-0x1fdc1b0	c6::ai_cities::CityBuild::CheckForDistrict	tests/c6/ai_cities/ai_cities.cpp trees	implemented	Bound definition catalogs, prerequisite lookups and one-use tree creation and registration.
-0x1fdc450	c6::ai_cities::CityBuild::GetBestDistrict	tests/c6/ai_cities/ai_cities.cpp trees	implemented	Resolved plot values and controller IDs. Ties use the supplied gameplay stream.
-0x1fdc610	c6::ai_cities::CityBuild::CheckForImprovement	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
-0x1fdc860	c6::ai_cities::CityBuild::GetBestLocationFor	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
-0x1fdca40	c6::ai_cities::CityBuild::ImprovementValue	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
-0x1fdcbe0	c6::ai_cities::CityBuild::CheckForWonder	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied plot scores, wonder preferences, knowledge and tree effects. Does not place a wonder.
-0x1fdd0c0	c6::ai_cities::CityBuild::IsValidReservation	tests/c6/ai_cities/ai_cities.cpp trees	implemented	Resolved plot values and controller IDs. Ties use the supplied gameplay stream.
-0x1fdd100	c6::ai_cities::CityBuild::DoTurnActivate	tests/c6/ai_cities/ai_cities.cpp activation	implemented	First pass uses the current roster. Terrain, food curve, defender analysis, threat level and score producers are supplied.
-0x1fde4e0	c6::ai_cities::CityBuild::DoTurn	tests/c6/ai_cities/ai_cities.cpp purchases	implemented	Ordered unit recommendations, live purchases and reselection. Other AI managers and score producers are external.
-0x1fde5b0	c6::ai_cities::CityBuild::DoTurnDeactivate	tests/c6/ai_cities/ai_cities.cpp activation	implemented	Visits current cities. The per-city method is empty, including priority -1.
-0x1fdf250	c6::ai_cities::CityBuild::DefensiveBuildsOnly	tests/c6/ai_cities/ai_cities.cpp decisions	implemented	Supplied threat and war footing with live center damage.
-0x1fe3a90	c6::ai_cities::Contract::FailContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
-0x1fe4a90	c6::ai_cities::CityBuild::IsUnderThreat	tests/c6/ai_cities/ai_cities.cpp decisions	implemented	Supplied threat and war footing with live center damage.
-0x1fe4b80	c6::ai_cities::Contract::CancelContract	tests/c6/ai_cities/ai_cities.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
-0x1fe4ff0	c6::ai_cities::CityBuild::GetBestImprovementToMake	tests/c6/ai_cities/ai_cities.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
-0x1fe6430	c6::ai_cities::CityEvaluationJob::MarkUpdated	tests/c6/ai_cities/ai_cities.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
-0x20a4af0	c6::ai_cities::EconomicAI::TryPurchaseUnit	tests/c6/ai_cities/ai_cities.cpp purchases	implemented	AI savings and balances supplied before the call. Uses the existing gold purchase handler. Creation and placement effects supplied.
-0x2855d50	c6::ai_cities::GetBestFormationFor	tests/c6/ai_cities/ai_cities.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
+0x1fcf740	c6::ai_cities::CityManager::Initialize	tests/GameCore/AI/CityBuild.cpp registration, activation	implemented	State transitions, pool clear and five ordered subscriptions. Repeated initialization overwrites handles. Stable roster and caller-supplied time check.
+0x1fcf9f0	c6::ai_cities::CityManager::DoTurnActivate	tests/GameCore/AI/CityBuild.cpp activation	implemented	First pass uses the current roster. Terrain, food curve, defender analysis, threat level and score producers are supplied.
+0x1fcfa90	c6::ai_cities::CityManager::DoTurn	tests/GameCore/AI/CityBuild.cpp activation	implemented	Live roster order substitutes for the separate city AI pool. Assumes no deletion during traversal.
+0x1fcfb20	c6::ai_cities::CityManager::DoTurnDeactivate	tests/GameCore/AI/CityBuild.cpp activation	implemented	Visits current cities. The per-city method is empty, including priority -1.
+0x1fcfbb0	c6::ai_cities::CityManager::StartTurn	tests/GameCore/AI/CityBuild.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
+0x1fcfc60	c6::ai_cities::CityManager::DoOffTurn	tests/GameCore/AI/CityBuild.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
+0x1fcffa0	c6::ai_cities::CityManager::IsDoneOffTurn	tests/GameCore/AI/CityBuild.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
+0x1fd0a10	c6::ai_cities::CityBuild::HasAnalyzedSurroundings	tests/GameCore/AI/CityBuild.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
+0x1fd0a50	c6::ai_cities::CityEvaluationJob::ResetTurn	tests/GameCore/AI/CityBuild.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
+0x1fd10a0	c6::ai_cities::CityEvaluationJob::IsUpdated	tests/GameCore/AI/CityBuild.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
+0x1fd3bf0	c6::ai_cities::CityEvaluationJob::Execute	tests/GameCore/AI/CityBuild.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
+0x1fd7dd0	c6::ai_cities::CityBuild::ReceiveContract	tests/GameCore/AI/CityBuild.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
+0x1fd87c0	c6::ai_cities::CityBuild::CalculateYields	tests/GameCore/AI/CityBuild.cpp jobs	implemented	Live CityYields and found-city plot ownership. Assumes initialized yield definitions and city location.
+0x1fd8cb0	c6::ai_cities::CityBuild::DoOffTurn	tests/GameCore/AI/CityBuild.cpp jobs	implemented	Live roster order. The caller supplies dependency readiness, trade updates, the optional job executor and time check.
+0x1fd9590	c6::ai_cities::CityBuild::QueueNextBuild	tests/GameCore/AI/CityBuild.cpp decisions	implemented	Supplied score and contract producers. Includes major-only fallback.
+0x1fd9e00	c6::ai_cities::CityBuild::GetBestBuilding	tests/GameCore/AI/CityBuild.cpp scoring	implemented	Supplied evaluation arrays and planner preferences. Eligibility follows existing production and religion handlers.
+0x1fda0f0	c6::ai_cities::CityBuild::GetBestProject	tests/GameCore/AI/CityBuild.cpp scoring	implemented	Supplied evaluation arrays and planner preferences. Eligibility follows existing production and religion handlers.
+0x1fda1f0	c6::ai_cities::CityBuild::GetBestUnit	tests/GameCore/AI/CityBuild.cpp scoring	implemented	Supplied evaluation arrays and planner preferences. Eligibility follows existing production and religion handlers.
+0x1fda3c0	c6::ai_cities::CityBuild::BuildBuilding	tests/GameCore/AI/CityBuild.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
+0x1fda530	c6::ai_cities::CityBuild::BuildUnit	tests/GameCore/AI/CityBuild.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
+0x1fda630	c6::ai_cities::CityBuild::BuildProject	tests/GameCore/AI/CityBuild.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.
+0x1fda700	c6::ai_cities::CityBuild::GetBestUnitToBuild	tests/GameCore/AI/CityBuild.cpp scoring	implemented	Supplied ordered efficiency rows. CanTrain uses live training state. No tie draw.
+0x1fda930	c6::ai_cities::CityBuild::UpdateWorkingContract	tests/GameCore/AI/CityBuild.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
+0x1fdaa10	c6::ai_cities::CityBuild::CheckGrowth	tests/GameCore/AI/CityBuild.cpp focus	implemented	Uses the registered SetFocus request and Start with supplied yield inputs.
+0x1fdab40	c6::ai_cities::CityBuild::UpdateBuildQueueForThreat	tests/GameCore/AI/CityBuild.cpp threats	implemented	Uses the current front and supplied unit request fields, defense data and task bias.
+0x1fdb2e0	c6::ai_cities::CityBuild::UnitValue	tests/GameCore/AI/CityBuild.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
+0x1fdb360	c6::ai_cities::CityBuild::BuildingValue	tests/GameCore/AI/CityBuild.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
+0x1fdb460	c6::ai_cities::CityBuild::DistrictValue	tests/GameCore/AI/CityBuild.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
+0x1fdb5c0	c6::ai_cities::CityBuild::ProjectValue	tests/GameCore/AI/CityBuild.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
+0x1fdb640	c6::ai_cities::CityBuild::CheckForThreat	tests/GameCore/AI/CityBuild.cpp threats	implemented	City-state military start and defense tree assignment. Unknown city value is zero. Known cities call pending CityValue. Major choices external.
+0x1fdbe10	c6::ai_cities::CityBuild::CheckForUnitOrBuilding	tests/GameCore/AI/CityBuild.cpp trees	implemented	City-state only. Bound catalogs and prerequisite checks, one-use manager tree at city priority, ID before live trigger.
+0x1fdc1b0	c6::ai_cities::CityBuild::CheckForDistrict	tests/GameCore/AI/CityBuild.cpp trees	implemented	Bound definition catalogs, prerequisite lookups and one-use tree creation and registration.
+0x1fdc450	c6::ai_cities::CityBuild::GetBestDistrict	tests/GameCore/AI/CityBuild.cpp trees	implemented	Resolved plot values and controller IDs. Ties use the supplied gameplay stream.
+0x1fdc610	c6::ai_cities::CityBuild::CheckForImprovement	tests/GameCore/AI/CityBuild.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
+0x1fdc860	c6::ai_cities::CityBuild::GetBestLocationFor	tests/GameCore/AI/CityBuild.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
+0x1fdca40	c6::ai_cities::CityBuild::ImprovementValue	tests/GameCore/AI/CityBuild.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
+0x1fdcbe0	c6::ai_cities::CityBuild::CheckForWonder	tests/GameCore/AI/CityBuild.cpp sites	implemented	Supplied plot scores, wonder preferences, knowledge and tree effects. Does not place a wonder.
+0x1fdd0c0	c6::ai_cities::CityBuild::IsValidReservation	tests/GameCore/AI/CityBuild.cpp trees	implemented	Resolved plot values and controller IDs. Ties use the supplied gameplay stream.
+0x1fdd100	c6::ai_cities::CityBuild::DoTurnActivate	tests/GameCore/AI/CityBuild.cpp activation	implemented	First pass uses the current roster. Terrain, food curve, defender analysis, threat level and score producers are supplied.
+0x1fde4e0	c6::ai_cities::CityBuild::DoTurn	tests/GameCore/AI/CityBuild.cpp purchases	implemented	Ordered unit recommendations, live purchases and reselection. Other AI managers and score producers are external.
+0x1fde5b0	c6::ai_cities::CityBuild::DoTurnDeactivate	tests/GameCore/AI/CityBuild.cpp activation	implemented	Visits current cities. The per-city method is empty, including priority -1.
+0x1fdf250	c6::ai_cities::CityBuild::DefensiveBuildsOnly	tests/GameCore/AI/CityBuild.cpp decisions	implemented	Supplied threat and war footing with live center damage.
+0x1fe3a90	c6::ai_cities::Contract::FailContract	tests/GameCore/AI/CityBuild.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
+0x1fe4a90	c6::ai_cities::CityBuild::IsUnderThreat	tests/GameCore/AI/CityBuild.cpp decisions	implemented	Supplied threat and war footing with live center damage.
+0x1fe4b80	c6::ai_cities::Contract::CancelContract	tests/GameCore/AI/CityBuild.cpp contracts	implemented	Control handles and virtual city contract dispatch. See city_requests.tsv for supported order kinds.
+0x1fe4ff0	c6::ai_cities::CityBuild::GetBestImprovementToMake	tests/GameCore/AI/CityBuild.cpp sites	implemented	Supplied improvement evaluations, resource eligibility and one-use behavior tree effects.
+0x1fe6430	c6::ai_cities::CityEvaluationJob::MarkUpdated	tests/GameCore/AI/CityBuild.cpp jobs	implemented	One city evaluation job with supplied per-plot evaluators. No worker scheduling or archive tracking.
+0x20a4af0	c6::ai_cities::EconomicAI::TryPurchaseUnit	tests/GameCore/AI/CityBuild.cpp purchases	implemented	AI savings and balances supplied before the call. Uses the existing gold purchase handler. Creation and placement effects supplied.
+0x2855d50	c6::ai_cities::GetBestFormationFor	tests/GameCore/AI/CityBuild.cpp orders	implemented	Live queue and build operation handlers. Underlying placement and eligibility limitations apply.

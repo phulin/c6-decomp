@@ -17,11 +17,13 @@ gameplay RNG consumption. See the [NPC worklist](docs/npc.md#autonomous-barbaria
 
 ## Source and current records
 
-The tree mirrors native namespaces across `include`, `src` and `tests`.
-XP2-shaped shared code is under `GameCore`, `GameEffects`, `Hex` and related
-namespaces; simulator components and integrations are under `c6`. The current
-queue is the generated [runtime worklist](docs/runtime_worklist.md); do not
-copy historical sampling totals into it. [Function records](docs/functions/)
+The `include`, `src` and `tests` trees share the same module paths. Follow
+native ownership under `GameCore`, `GameEffects`, `Hex` and related directories.
+Use PascalCase for class and topic files, including simulator integrations.
+The hotseat driver lives under `Simulation`.
+
+Use the generated [runtime worklist](docs/runtime_worklist.md) as the current
+queue. Keep historical sampling totals separate. [Function records](docs/functions/)
 connect native addresses to implementations, direct checks and known limits.
 The guides under `docs/templates` describe shared generic C++ families and
 their evidence.
@@ -31,14 +33,14 @@ available, their recorded checks. Review the retained assembly and limits
 in the function records, such as [tree execution](docs/functions/tree_execution.tsv),
 before extending a partial.
 
-The sequential hotseat driver in `src/c6/hotseat.cpp` is a partial synthetic
-scenario, not a full match runner. It accepts external choices for research,
+The sequential hotseat driver in `src/Simulation/Hotseat.cpp` runs a partial
+synthetic scenario. It accepts external choices for research,
 civics, government and policies, building production, worker locks, yield
 preferences, gold purchases and end-turn messages. See [README.md](README.md)
-and [hotseat details](docs/hotseat.md). The 15-turn check in `tests/c6/game.cpp`
-compares computed city and player state and gameplay RNG on synthetic terrain
-with supplied rules. Archived XP2 captures separately check scheduler
-handoffs and selected state.
+and [hotseat details](docs/hotseat.md). The 15-turn check in
+`tests/GameCore/Game/Instance.cpp` compares computed city and player state
+and gameplay RNG on synthetic terrain with supplied rules. Archived XP2
+captures separately check scheduler handoffs and selected state.
 
 ## Reconstruct a native function
 

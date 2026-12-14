@@ -106,7 +106,7 @@ that plot.
   once. The last removal drops the pair. The district's own pillage check
   precedes both ordinary yield and mirrored adjacency.
 
-[Direct tests](../tests/c6/plot_yield/district_adjacency.cpp) use synthetic maps and selected
+[Direct tests](../tests/GameCore/Map/Plot/DistrictAdjacency.cpp) use synthetic maps and selected
 Campus, Industrial Zone, Harbor, Commercial Hub and Machu Picchu values from
 the archived [Granary rules database](growth.md). The sources are
 `District_Adjacencies`, `Adjacency_YieldChanges` and `ModifierArguments`.
@@ -117,7 +117,7 @@ database at runtime or compare results against a running engine.
 
 The [effect records](functions/yield_effects.tsv) cover 24 sets of
 `Initialize`, `Apply` and `Remove` plus ten supporting functions.
-[These effects](../include/c6/yield_effects/yield_effects.hpp) take the argument processor's
+[These effects](../include/GameEffects/Effects/Yields.hpp) take the argument processor's
 resolved definition indices and signed Q8 amounts. Call them on the stable
 city record, placed district or player that owns the affected component.
 The caller supplies effect dispatch, argument parsing and initialized rules.
@@ -162,8 +162,8 @@ bonus.Remove(city);
 
 The evidence is offline inspection of the same pinned Linux module,
 including symbols absent from the active-rule worklist, after consulting
-the city and plot yield research above. The [effect tests](../tests/c6/yield_effects/yield_effects.cpp)
-and [player upkeep test](../tests/c6/city_transfer/city_transfer.cpp) use synthetic state.
+the city and plot yield research above. The [effect tests](../tests/GameEffects/Effects/Yields.cpp)
+and [player upkeep test](../tests/GameCore/City/Transfer.cpp) use synthetic state.
 They check mutations, removal, live yield queries and reports. They do
 not establish live-engine parity. These paths contain no gameplay RNG calls.
 
@@ -192,7 +192,7 @@ Empty trade callbacks signify no applicable routes. Localized breakdowns and
 archive dirty flags are omitted. This component draws no random numbers.
 External providers retain responsibility for their side effects.
 
-`CheckGranary` uses the three plots from `tests/c6/plot_yield/plot_yield.cpp`, live citizen
+`CheckGranary` uses the three plots from `tests/GameCore/Map/Plot/Yields.cpp`, live citizen
 assignment and the stock Palace and Granary yields. The first and second
 production rates are 4 and 5. Stored food of 3839, 767 and 1535 Q8 and
 food yields of 1024 before and 1792 after growth agree with the archived

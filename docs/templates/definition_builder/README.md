@@ -27,7 +27,7 @@ addresses, indirect slots, local control flow and cleanup.
   reference queries at 0x2e4ae77 and 0x2e4a1f1 join rows by yield change ID
   and district type. The row's own property method at 0x231ba60 just returns.
 
-[Tests](../../../tests/GameCore/Definition/property_builders.cpp) exercise
+[Tests](../../../tests/GameCore/Definition/PropertyBuilders.cpp) exercise
 both templates, scalar and collection reference assignment on in-memory
 SQLite data, plus a synthetic indexed row for query failures, ordering and
 unwinding. The C++ rows use standard strings and smart pointers, including
@@ -41,7 +41,7 @@ The 648 concrete getter methods each return an XP2 data literal. The paired
 addresses were checked against the inlined loads above. Two addresses appear
 in [the district records](../../functions/definition_builder.tsv), with the
 remaining 646 in [the SQL records](../../functions/builder_sql.tsv).
-[The SQL test](../../../tests/GameCore/Definition/builder_sql.cpp) calls every
+[The SQL test](../../../tests/GameCore/Definition/BuilderSQL.cpp) calls every
 pair and checks FNV-1a on both strings including their NUL terminators against
 the bytes from the pinned image. It constructs empty SQLite tables using the
 returned column lists and checks counts and row order with two synthetic
@@ -80,7 +80,7 @@ optional and hash paths. The simulator uses standard strings and optionals
 and cleans up row storage on exceptions. Construction and destruction use
 C++ member lifetimes, including for rows with pending lifecycle listings.
 
-[The row tests](../../../tests/GameCore/Definition/builder_rows.cpp) run the
+[The row tests](../../../tests/GameCore/Definition/BuilderRows.cpp) run the
 293 SQL queries on synthetic SQLite tables with three rows each. They check
 call order, value types, null branches, accessible fields and getters, and
 directly clear the text fields again. Fields without public read access
@@ -111,7 +111,7 @@ offset 0x30. The host binds the current context and supplies its repository
 before calling namespace getters. Context startup and shutdown still have
 pending work outside this path.
 
-[Initialize](../../../src/GameCore/Definition/repository/initialize.cpp)
+[Initialize](../../../src/GameCore/Definition/Repository/Initialize.cpp)
 uses a single borrowed connection. It builds every collection, resolves
 527 relationships against the loaded collections, then loads properties
 for every collection. Repeated calls append rows. Six source files group
@@ -128,6 +128,6 @@ target of each relationship function.
 [Repository tests](../../../tests/GameCore/Definition/Repository.cpp)
 exercise context switches, release on replacement, primary and hash order,
 SQLite links, absent tables, properties and repeated initialization.
-[Link tests](../../../tests/GameCore/Definition/functions.cpp) call each
+[Link tests](../../../tests/GameCore/Definition/Functions.cpp) call each
 forwarder with a connection that checks SQL and returns no query. These
 synthetic cases do not establish complete stock database equivalence.

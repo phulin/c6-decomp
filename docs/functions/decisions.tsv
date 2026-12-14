@@ -1,196 +1,196 @@
 rva	implementation	test	status	limits
-0x1fcd080	c6::PlayerDecisions::CityCount	tests/c6/blocking.cpp test_fill_civic_slot	implemented	Complete owner roster supplied.
-0x1fd0e30	c6::NotificationTarget::GetPlayer	tests/c6/blocking.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
-0x1fd1080	c6::NotificationTarget::GetID	tests/c6/blocking.cpp test_component_fields	implemented	Unsigned 32-bit ID.
-0x1fe6b70	c6::NotificationTarget::GetOwner	tests/c6/blocking.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
-0x2003830	c6::victory::VictoryManager::GetVictoryRequirements() const	tests/c6/victory/victory.cpp CheckSetup, tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Live registration order
-0x2003840	c6::NotificationTarget::Reset	tests/c6/blocking.cpp test_component_fields	implemented	Retains the type.
-0x2006720	c6::NotificationTarget::operator==	tests/c6/improvement_capture.cpp test_pairing	implemented	Compares owner, ID and type.
-0x206f320	c6::victory::DiplomaticPoints::DiplomaticVictoryPointsRequired	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Signed global parameter.
-0x208e9e0	c6::NotificationTarget::IsValid	tests/c6/initialization/discovery.cpp units, tests/c6/blocking.cpp test_component_ids	implemented	Owner and ID validation independent of type
-0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/c6/victory/victory.cpp CheckRoster	implemented	Resolved damage threshold
-0x21a37d0	c6::NotificationTarget::IsInvalid	tests/c6/blocking.cpp test_component_fields	implemented	Both owner and ID sentinels are required.
-0x237a840	c6::victory::GameTurnMaxReached::IsTurnLimitReached	tests/c6/elimination/elimination.cpp test_turn_limit	implemented	Resolved game subject, current and configured end turn
-0x237a8a0	c6::victory::GameTurnMaxReached::OnInitialize	tests/c6/elimination/elimination.cpp test_turn_limit	implemented	Player begin signal supplied
-0x237a950	c6::victory::GameTurnMaxReached::~GameTurnMaxReached	tests/c6/elimination/elimination.cpp test_turn_limit	implemented	Unsubscribe on release
-0x237a9d0	c6::victory::GameTurnMaxReached::Test	tests/c6/elimination/elimination.cpp test_turn_limit	implemented	-
-0x237a9e0	c6::victory::GameTurnMaxReached::OnGameTurnIncremented	tests/c6/elimination/elimination.cpp test_turn_limit	implemented	-
-0x237aa10	c6::victory::GameVictoryEnabled::OnInitialize	tests/c6/victory/victory.cpp CheckVictoryEnabled	implemented	Resolved definition hash. Constant result adapted to SimpleRequirement inversion.
-0x237d3e0	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/c6/victory/victory.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
-0x237d770	c6::victory::PlayerDefaultDefeat::~PlayerDefaultDefeat	tests/c6/victory/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released
-0x237d810	c6::victory::PlayerDefaultDefeat::Test	tests/c6/victory/victory.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
-0x237da90	c6::victory::PlayerDefaultDefeat::OnCityDestroyed	tests/c6/victory/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
-0x237dac0	c6::victory::PlayerDefaultDefeat::OnUnitDestroyed	tests/c6/victory/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
-0x23f3e80	c6::victory::TeamDiplomaticVictory::GetProgress	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Live team lookup and player Stats for living members
-0x23f3f80	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Resolved team ID and supplied player begin signal
-0x23f4070	c6::victory::TeamDiplomaticVictory::~TeamDiplomaticVictory	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Unsubscribe on release
-0x23f40f0	c6::victory::TeamDiplomaticVictory::Test	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Configured threshold and live player Stats
-0x23f41e0	c6::victory::TeamDiplomaticVictory::OnDiplomaticVPEarned	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Gameplay slots
-0x23ffc90	c6::victory::GameTurnMaxReached::OnInitialize	tests/c6/elimination/elimination.cpp test_turn_limit, test_time_defeat	implemented	Begin callback ignores player ID
-0x2400440	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/c6/victory/victory.cpp CheckRoster	implemented	First exact unit name in collection order
-0x2400580	c6::victory::PlayerDefaultDefeat::Bind	tests/c6/victory/victory.cpp CheckDefaultDefeat	implemented	City signal forwards the victim while bound
-0x2400660	c6::victory::PlayerDefaultDefeat::Bind	tests/c6/victory/victory.cpp CheckDefaultDefeat	implemented	Unit signal forwards the victim while bound
-0x2400670	c6::victory::PlayerDefaultDefeat::Test	tests/c6/victory/victory.cpp CheckRoster	implemented	City survival predicate
-0x2400680	c6::victory::PlayerDefaultDefeat::Test	tests/c6/victory/victory.cpp CheckRoster	implemented	Typed unit survival predicate
-0x24006c0	c6::victory::PlayerDefaultDefeat::Test	tests/c6/victory/victory.cpp CheckRoster	implemented	Wildcard unit survival predicate
-0x241aa60	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/c6/elimination/elimination.cpp test_diplomatic_victory	implemented	Begin callback takes the resolved player ID
-0x2722dd0	c6::Notification::IsDismissed	tests/c6/blocking.cpp test_initialization	implemented	Dismissal flag.
-0x2722e10	c6::Notification::GetID	tests/c6/blocking.cpp test_initialization	implemented	Component field widths retained.
-0x2724910	c6::NotificationTarget::SetOwner	tests/c6/blocking.cpp test_component_fields	implemented	Low 16 bits.
-0x2724930	c6::NotificationTarget::SetID	tests/c6/blocking.cpp test_component_fields	implemented	-
-0x2724940	c6::NotificationTarget::SetType	tests/c6/blocking.cpp test_component_fields	implemented	Low 16 bits.
-0x2724990	c6::NotificationTarget::Set	tests/c6/blocking.cpp test_component_fields	implemented	Two arguments preserve type.
-0x277c7f0	c6::NotificationTarget::SetPlayer	tests/c6/blocking.cpp test_component_fields	implemented	Low 16 bits.
-0x27a9f20	c6::UnitCounts::UnitCounts	tests/c6/blocking.cpp test_unit_counts	implemented	Zero initialization of all four counters
-0x2907400	c6::victory::Find	tests/c6/victory/victory.cpp CheckSetup	implemented	Victory index or unsigned type hash for dense unique definitions
-0x2913620	c6::DiplomacyNotification::IsStatementTypeInGroup	tests/c6/blocking.cpp test_supersession	implemented	Five groups keyed by statement hash.
-0x291b100	c6::DiplomacyNotification::HasDealItems	tests/c6/blocking.cpp test_deal_notice	implemented	Tests for a nonempty deal field map.
-0x295c6c0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/c6/victory/victory.cpp CheckDefeat	implemented	Index-only defeat lookup folded into the bounds check
-0x295c6e0	c6::victory::Find	tests/c6/victory/victory.cpp CheckSetup	implemented	Defeat index or unsigned type hash for dense unique definitions
-0x295c8e0	c6::victory::VictoryManager::HandleTeamVictory	tests/c6/victory/victory.cpp CheckVictory	implemented	Index-only victory lookup folded into the bounds check
-0x2a31aa0	c6::victory::VictoryManager::VictoryManager	tests/c6/victory/victory.cpp CheckSetup	implemented	-
-0x2a31af0	c6::victory::VictoryManager::~VictoryManager	tests/c6/victory/victory.cpp CheckDestruction	implemented	Reverse release within victories then defeats, player registration last
-0x2a31b30	c6::victory::VictoryManager::Initialize	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	Configuration overrides supplied as optional booleans
-0x2a31db0	c6::victory::VictoryManager::IsInitialized	tests/c6/victory/victory.cpp CheckSetup	implemented	-
-0x2a31dc0	c6::victory::VictoryManager::Uninitialize	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	-
-0x2a31f00	c6::victory::VictoryManager::InitializeGlobalDefeats	tests/c6/victory/victory.cpp CheckSetup, CheckGlobalDefeat	implemented	Host resolves requirement sets for the game
-0x2a32320	c6::victory::VictoryManager::CullRequirements	tests/c6/victory/victory.cpp CheckSetup	implemented	-
-0x2a32420	c6::victory::VictoryManager::InitializePlayer	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	Host resolves requirement sets for teams and players
-0x2a32d40	c6::victory::VictoryManager::IsDefeatEnabled	tests/c6/victory/victory.cpp CheckSetup	implemented	-
-0x2a32d90	c6::victory::VictoryManager::IsVictoryEnabled	tests/c6/victory/victory.cpp CheckSetup	implemented	-
-0x2a32de0	c6::victory::VictoryManager::RetirePlayer	tests/c6/victory/victory.cpp CheckDefeat	implemented	-
-0x2a32df0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/c6/victory/victory.cpp CheckDefeat, CheckDefaultDefeat, CheckNotices, tests/c6/elimination/elimination.cpp test_victory	implemented	Host delivers typed notifications and diplomacy requests. Localization external.
-0x2a33790	c6::victory::VictoryManager::GetWinningTeam	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	-
-0x2a337a0	c6::victory::VictoryManager::SetWinningTeam	tests/c6/victory/victory.cpp CheckVictory	implemented	-
-0x2a337c0	c6::victory::VictoryManager::HandleTeamVictory	tests/c6/victory/victory.cpp CheckVictory	implemented	Alive majors, requirement sets and event delivery supplied
-0x2a33ac0	c6::victory::VictoryManager::GetWinningVictoryType	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	-
-0x2a33ad0	c6::victory::VictoryManager::GetDefeatRequirements	tests/c6/victory/victory.cpp CheckSetup, CheckDefeat	implemented	-
-0x2a33b80	c6::victory::VictoryManager::GetVictoryRequirements	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	-
-0x2a33c40	c6::victory::VictoryManager::GetVictoryProgress	tests/c6/victory/victory.cpp CheckVictory, CheckGlobalDefeat	implemented	-
-0x2a33e00	c6::victory::VictoryManager::HandleGlobalDefeat	tests/c6/victory/victory.cpp CheckGlobalDefeat	implemented	Host supplies alive majors and handles individual elimination
-0x2a340b0	c6::victory::VictoryManager::Fill	tests/c6/victory/victory.cpp CheckVictory	implemented	Caller supplies team-map order
-0x2a34340	c6::victory::VictoryManager::Initialize	tests/c6/victory/victory.cpp CheckSetup	implemented	Player registration callback
-0x2a34420	c6::victory::VictoryManager::Bind	tests/c6/victory/victory.cpp CheckGlobalDefeat	implemented	Null, unmet and met global defeat callbacks
-0x2a34460	c6::victory::VictoryManager::InitializePlayer	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	Existing team predicate
-0x2a34540	c6::victory::VictoryManager::Bind	tests/c6/victory/victory.cpp CheckVictory	implemented	Team victory callback
-0x2a34650	c6::victory::VictoryManager::Bind	tests/c6/victory/victory.cpp CheckDefeat, CheckDefaultDefeat	implemented	Null, unmet and met player defeat callbacks
-0x2a34690	c6::victory::VictoryManager::Lookup	tests/c6/victory/victory.cpp CheckSetup, CheckDefeat	implemented	Defeat owner and index predicate
-0x2a346b0	c6::victory::VictoryManager::Lookup	tests/c6/victory/victory.cpp CheckSetup, CheckVictory	implemented	Victory owner and index predicate
-0x2a346d0	c6::victory::VictoryManager::CullRequirements	tests/c6/victory/victory.cpp CheckSetup	implemented	Defeat removal predicate
-0x2a346f0	c6::victory::VictoryManager::CullRequirements	tests/c6/victory/victory.cpp CheckSetup	implemented	Victory removal predicate
-0x2a34710	c6::victory::VictoryManager::HandlePlayerDefeat	tests/c6/victory/victory.cpp CheckDefeat	implemented	Defeated team's victory removal predicate
-0x2a34720	c6::victory::VictoryManager::HandlePlayerDefeat	tests/c6/victory/victory.cpp CheckDefeat	implemented	Defeated player's requirement removal predicate
-0x2a34730	c6::victory::VictoryManager::HandlePlayerDefeat	tests/c6/victory/victory.cpp CheckDefeat	implemented	Multiple-team requirement removal predicate
-0x2a59e30	c6::PlayerDecisions::GetFirstRangedAttackCityID	tests/c6/city_combat/city_range_attack.cpp range_notification	implemented	Ordered center lookups supplied. Calls the live command manager.
-0x2aa9300	c6::DiplomacyNotification::RemoveOlderPendingNotificationsForAction	tests/c6/blocking.cpp test_deal_notice	implemented	Both directions using the existing dismissal scans.
-0x2ab70e0	c6::Notification::IsLocked	tests/c6/blocking.cpp test_auto_activate	implemented	Positive signed lock count.
-0x2b2bf50	c6::PlayerDecisions::GetStartingGovernmentNotification	tests/c6/blocking.cpp test_government	implemented	Resolved era rows and ordered government change flags supplied.
-0x2b5bd70	c6::NotificationManager::UpdateEndTurnBlockingState	tests/c6/blocking.cpp test_refresh	implemented	Caller passes refresh for an incomplete turn
-0x2b5be10	c6::NotificationManager::SetEndTurnBlockingState	tests/c6/blocking.cpp test_set_blocker	implemented	State change and local event dispatch
-0x2b5c0d0	c6::GetUnitCounts, c6::UnitStart::GetUnitCounts	tests/c6/blocking.cpp test_unit_counts, tests/c6/unit_activation.cpp live_counts	implemented	Live slot traversal or supplied predicates. Placement and cycling inputs supplied.
-0x2c27600	c6::victory::DefeatUnit::GetMaxDamage	tests/c6/victory/victory.cpp CheckRoster	implemented	Caller supplies converted dynamic override and global maximum
-0x2c75900	c6::DiplomacyNotification::OnNotificationAdded	tests/c6/blocking.cpp test_deal_notice	implemented	Null receiver or directed update through the existing deal and notice scans.
-0x2c9b100	c6::NotificationTarget::Set	tests/c6/blocking.cpp test_component_fields	implemented	Three arguments replace all fields.
-0x2cd05c0	c6::Notification::GetSeverity	tests/c6/blocking.cpp test_queries	implemented	Raw 32-bit field. Consumers choose signed or unsigned comparison.
-0x2d29200	c6::Notification::IsValidForPhase	tests/c6/blocking.cpp test_queries	implemented	Base records always qualify
-0x2d297a0	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_decisions	implemented	Sets production type on a fresh record
-0x2d297c0	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_decisions	implemented	Production overrides on a definition-initialized record
-0x2d297f0	c6::Notification::IsDuplicate	tests/c6/blocking.cpp test_decisions	implemented	Production delegates to the base comparison.
-0x2d29800	c6::Notification::IsExpired	tests/c6/blocking.cpp test_decisions	implemented	Owner's city range and queue state supplied
-0x2d29870	c6::Notification::IsValidForPhase	tests/c6/blocking.cpp test_decisions	implemented	Strategic phase result for production
-0x2d29980	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_decisions	implemented	Sets civic type on a fresh record
-0x2d299a0	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_decisions	implemented	Civic overrides on a definition-initialized record
-0x2d299d0	c6::Notification::IsExpired	tests/c6/blocking.cpp test_decisions	implemented	Current civic and eligibility supplied
-0x2d29a40	c6::Notification::IsValidForPhase	tests/c6/blocking.cpp test_decisions	implemented	Strategic phase result for civics
-0x2d2a2d0	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_decisions	implemented	Sets technology type on a fresh record
-0x2d2a2f0	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_decisions	implemented	Technology overrides on a definition-initialized record
-0x2d2a320	c6::Notification::IsExpired	tests/c6/blocking.cpp test_decisions	implemented	Current technology, eligibility and human control supplied
-0x2d2a3a0	c6::Notification::IsValidForPhase	tests/c6/blocking.cpp test_decisions	implemented	Strategic phase result for technologies
-0x2d2a4d0	c6::CityRangeAttackNotice::Initialize	tests/c6/city_combat/city_range_attack.cpp range_notification	implemented	Overrides on a definition-initialized record.
-0x2d2a500	c6::Notification::IsDuplicate	tests/c6/city_combat/city_range_attack.cpp range_notification	implemented	Base comparison and count equality.
-0x2d2a540	c6::CityRangeAttackNotice::IsExpired	tests/c6/city_combat/city_range_attack.cpp range_notification	implemented	Owner and first city with an available attack.
-0x2d2a570	c6::CityRangeAttackNotice::IsValidForPhase	tests/c6/city_combat/city_range_attack.cpp range_notification	implemented	Strategic permission supplied.
-0x2d2a9c0	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_unit_counts	implemented	Sets command type on a fresh record
-0x2d2a9e0	c6::Notification::InitializeDecision	tests/c6/blocking.cpp test_unit_counts, test_records	implemented	Unit command overrides on a definition-initialized record
-0x2d2aa20	c6::PlayerDecisions::CommandUnitCounts	tests/c6/blocking.cpp test_unit_counts	implemented	Returns all four fields.
-0x2d2aa70	c6::Notification::IsDuplicate	tests/c6/blocking.cpp test_records, test_refresh	implemented	Unit command count compared after base fields
-0x2d2aab0	c6::Notification::IsExpired	tests/c6/blocking.cpp test_unit_counts	implemented	Command count change or exhaustion
-0x2d2aae0	c6::Notification::IsValidForPhase	tests/c6/blocking.cpp test_unit_counts	implemented	Tactical phase result for unit commands
-0x2d2b540	c6::ConsiderGovernmentChange::Initialize	tests/c6/blocking.cpp test_government	implemented	Overrides on a definition-initialized record.
-0x2d2b570	c6::ConsiderGovernmentChange::IsExpired	tests/c6/blocking.cpp test_government	implemented	Live culture, policies and start context.
-0x2d2b5f0	c6::ConsiderGovernmentChange::IsValidForPhase	tests/c6/blocking.cpp test_government	implemented	Strategic permission supplied.
-0x2d2b600	c6::Notification::IsNeeded	tests/c6/blocking.cpp test_government	implemented	Delegates to the base predicate.
-0x2d2b730	c6::Notification::InitializeDecision	tests/c6/city_transfer/city_transfer.cpp archived_dispositions	implemented	Consider Raze on a definition-initialized record
-0x2d2b760	c6::Notification::IsExpired	tests/c6/city_transfer/city_transfer.cpp archived_dispositions	implemented	Live owner roster and pending conquest markers supplied
-0x2d2b820	c6::Notification::IsValidForPhase	tests/c6/city_transfer/city_transfer.cpp archived_dispositions	implemented	Tactical phase query for Consider Raze
-0x2d2bb30	c6::DiplomacyNotification::Initialize	tests/c6/blocking.cpp test_supersession	implemented	Session overrides on a definition-initialized record.
-0x2d2bbc0	c6::DiplomacyNotification::IsExpired	tests/c6/blocking.cpp test_supersession, test_deal_notice	implemented	War change query supplied. Deal validation limited to supported proposals.
-0x2d2bda0	c6::DiplomacyNotification::GetStatementType	tests/c6/blocking.cpp test_supersession	implemented	First scalar statement type or unsigned sentinel.
-0x2d2be30	c6::Notification::IsValidForPhase	tests/c6/blocking.cpp test_supersession	implemented	Strategic permission supplied.
-0x2d2be40	c6::DiplomacyNotification::IsNeeded	tests/c6/blocking.cpp test_deal_notice	implemented	Uses existing statement reconstruction.
-0x2d2bf30	c6::Notification::IsDuplicate	tests/c6/blocking.cpp test_supersession	implemented	Session notices never duplicate.
-0x2d2bf40	c6::DiplomacyNotification::ExpireIfSupersededBy	tests/c6/blocking.cpp test_supersession	implemented	Requires bound session fields on both records.
-0x2d2c180	c6::Notification::OnAdd	tests/c6/blocking.cpp test_deal_notice	implemented	Dispatches to the deal manager for bound sessions.
-0x2d2c910	c6::FillCivicSlot::Initialize	tests/c6/blocking.cpp test_fill_civic_slot	implemented	Overrides on a definition-initialized record.
-0x2d2c940	c6::FillCivicSlot::IsExpired	tests/c6/blocking.cpp test_fill_civic_slot	implemented	Live policy state and context supplied.
-0x2d2c9e0	c6::FillCivicSlot::IsValidForPhase	tests/c6/blocking.cpp test_fill_civic_slot	implemented	Strategic permission supplied.
-0x2d2c9f0	c6::Notification::IsNeeded	tests/c6/blocking.cpp test_fill_civic_slot	implemented	Fill Civic Slot jumps to base predicate.
-0x2d2d640	c6::Notification::GetSeverityTypeFromHash	tests/c6/blocking.cpp test_initialization	implemented	Five hashes, direct indices and invalid sentinel.
-0x2d2d6a0	c6::Notification::Construct	tests/c6/blocking.cpp test_initialization	implemented	Typed aggregate construction for gameplay fields.
-0x2d2d7e0	c6::Notification::Initialize	tests/c6/blocking.cpp test_initialization	implemented	Typed inputs after variant conversion and definition lookup. Base strings only.
-0x2d2dd00	c6::Notification::SetPlayerID	tests/c6/blocking.cpp test_initialization	implemented	Preserves component type and numeric ID.
-0x2d2dd80	c6::Notification::Activate	tests/c6/blocking.cpp test_initialization	implemented	Base stores the flag before event delivery.
-0x2d2de30	c6::Notification::Release	tests/c6/blocking.cpp test_pool	implemented	Pooled value move or ordinary C++ destruction by the caller.
-0x2d2e1f0	c6::Notification::IsAutoActivate	tests/c6/blocking.cpp test_auto_activate	implemented	Offline definition override supplied
-0x2d2e250	c6::Notification::BaseExpired	tests/c6/blocking.cpp test_decisions	implemented	Base deadline
-0x2d2e290	c6::Notification::IsNeeded	tests/c6/blocking.cpp test_decisions	implemented	-
-0x2d2e2b0	c6::Notification::BaseExpired	tests/c6/blocking.cpp test_decisions	implemented	Positive deadline delta predicate
-0x2d2e2c0	c6::PlayerNotifications::CanUserDismiss	tests/c6/blocking.cpp test_component_ids	implemented	Returns the instance flag after ID lookup
-0x2d2e2d0	c6::Notification::IsDuplicate	tests/c6/blocking.cpp test_records	implemented	Caller supplies duplicate parameters as a boolean and optional integer
-0x2d2e3b0	c6::Notification::GetEndTurnBlocking	tests/c6/blocking.cpp test_decisions, test_queries	implemented	-
-0x2d2e3e0	c6::Notification::SetID	tests/c6/blocking.cpp test_initialization	implemented	Preserves component type.
-0x2d2e410	c6::Notification::SetAddedTurn	tests/c6/blocking.cpp test_initialization	implemented	Current turn supplied.
-0x2d2e450	c6::Notification::Dismiss	tests/c6/blocking.cpp test_initialization	implemented	Base stores the flag before event delivery.
-0x2d2e4b0	c6::Notification::OnAdd	tests/c6/blocking.cpp test_supersession	implemented	Base no-op.
-0x2d2e4c0	c6::Notification::ExpireIfSupersededBy	tests/c6/blocking.cpp test_supersession	implemented	Base no-op.
-0x2d2e4d0	c6::Notification::GetLock	tests/c6/blocking.cpp test_auto_activate	implemented	Signed counter with 32-bit wrap.
-0x2d2e4e0	c6::Notification::ReleaseLock	tests/c6/blocking.cpp test_auto_activate	implemented	Signed decrement clamped at zero.
-0x2d2e5b0	c6::Notification::Create	tests/c6/blocking.cpp test_pool, test_manager	implemented	LIFO reuse before initialization. Automatic and typed manual requests.
-0x2d2ee00	c6::NotificationManager::Initialize	tests/c6/blocking.cpp test_manager	implemented	Game presence, 64 owners and supported registrations. Text aliases excluded.
-0x2d2eef0	c6::NotificationManager::Uninitialize	tests/c6/blocking.cpp test_manager	implemented	Releases owners in order and clears local registrations.
-0x2d2ef40	c6::NotificationManager::IsInitialized	tests/c6/blocking.cpp test_manager	implemented	Presence of initialized storage represented by a flag.
-0x2d2f000	c6::NotificationManager::AcceptsNotifications	tests/c6/blocking.cpp test_manager	implemented	Configuration and teardown supplied.
-0x2d2f120	c6::NotificationManager::Send	tests/c6/blocking.cpp test_manager	implemented	Definition lookup supplied. Rejected detached records are released.
-0x2d2f270	c6::NotificationManager::Activate	tests/c6/blocking.cpp test_component_ids	implemented	-
-0x2d2f2d0	c6::NotificationManager::Dismiss	tests/c6/blocking.cpp test_component_ids	implemented	-
-0x2d2f330	c6::NotificationManager::GetEndTurnBlocking	tests/c6/blocking.cpp test_queries	implemented	Invalid array indices throw locally
-0x2d2f350	c6::NotificationManager::GetPlayerNotifications	tests/c6/blocking.cpp test_manager	implemented	Const owner lookup by player index.
-0x2d2f360	c6::NotificationManager::Update	tests/c6/blocking.cpp test_manager, test_refresh	implemented	Cloud activation requires an attached game and local owner.
-0x2d2f3d0	c6::NotificationManager::Find	tests/c6/blocking.cpp test_component_ids	implemented	-
-0x2d2f430	c6::NotificationManager::FindEndTurnBlocking	tests/c6/blocking.cpp test_queries	implemented	-
-0x2d2f450	c6::NotificationManager::HasEndTurnBlocking	tests/c6/blocking.cpp test_queries	implemented	-
-0x2d2f480	c6::NotificationManager::FindType	tests/c6/blocking.cpp test_queries	implemented	-
-0x2d2f4a0	c6::NotificationManager::DismissExpired	tests/c6/blocking.cpp test_manager	implemented	Per-player expiry dispatch.
-0x2d2f4b0	c6::NotificationManager::SendAutoNotify	tests/c6/blocking.cpp test_manager, test_government	implemented	Ordered auto flags, virtual creation, duplicate release and add. Text omitted.
-0x2d2f5a0	c6::NotificationManager::ProcessAutoActivate	tests/c6/blocking.cpp test_manager, test_auto_activate	implemented	Synchronous activation and rescan. Non-progressing custom activations throw.
-0x2d2f640	c6::NotificationManager::Cleanup	tests/c6/blocking.cpp test_manager	implemented	Per-player cleanup dispatch.
-0x2d2f700	c6::NotificationManager::Create	tests/c6/blocking.cpp test_manager	implemented	Manual and automatic requests. Missing or null creators fall back to base.
-0x2d2fa90	c6::NotificationManager::EditPlayerNotifications	tests/c6/blocking.cpp test_manager	implemented	Mutable owner lookup by player index.
-0x2d307a0	c6::PlayerNotifications::Uninitialize	tests/c6/blocking.cpp test_pool	implemented	Releases live records and clears the list.
-0x2d30840	c6::PlayerNotifications::Initialize	tests/c6/blocking.cpp test_manager	implemented	Resets owner and counter only.
-0x2d30850	c6::PlayerNotifications::Dismiss	tests/c6/blocking.cpp test_records	implemented	-
-0x2d30920	c6::PlayerNotifications::CanUserDismiss	tests/c6/blocking.cpp test_component_ids	implemented	-
-0x2d30940	c6::PlayerNotifications::Find	tests/c6/blocking.cpp test_manager	implemented	Mutable ID search.
-0x2d309f0	c6::PlayerNotifications::Activate	tests/c6/blocking.cpp test_records	implemented	-
-0x2d30ad0	c6::PlayerNotifications::IsRedundant	tests/c6/blocking.cpp test_records, test_refresh	implemented	-
-0x2d30b90	c6::PlayerNotifications::Add	tests/c6/blocking.cpp test_records, test_supersession, test_manager	implemented	Captures ID after OnAdd, reports then supersedes.
-0x2d30c40	c6::PlayerNotifications::ExpireAllSupersededBy	tests/c6/blocking.cpp test_supersession	implemented	Skips only the identical list occurrence.
-0x2d30cd0	c6::PlayerNotifications::Find	tests/c6/blocking.cpp test_queries, test_records	implemented	Const ID lookup
-0x2d30d80	c6::PlayerNotifications::FindEndTurnBlocking	tests/c6/blocking.cpp test_queries	implemented	-
-0x2d30e20	c6::PlayerNotifications::HasEndTurnBlocking	tests/c6/blocking.cpp test_queries	implemented	-
-0x2d30ec0	c6::PlayerNotifications::FindAutoActivate	tests/c6/blocking.cpp test_auto_activate	implemented	Handles null entries, effective bypass parameter and lock priority.
-0x2d30fd0	c6::PlayerNotifications::FindType	tests/c6/blocking.cpp test_queries, test_component_ids	implemented	-
-0x2d31060	c6::PlayerNotifications::GetEndTurnBlocking	tests/c6/blocking.cpp test_queries	implemented	Stable phase and expiry inputs
-0x2d31130	c6::PlayerNotifications::DismissExpired	tests/c6/blocking.cpp test_manager	implemented	Already dismissed records bypass expiry.
-0x2d311e0	c6::PlayerNotifications::Cleanup	tests/c6/blocking.cpp test_records, test_refresh	implemented	Erases owned records in list order
-0x2d313c0	c6::Notification::HasBeenActivated	tests/c6/blocking.cpp test_auto_activate	implemented	Activation flag independent of auto-activation eligibility.
+0x1fcd080	c6::PlayerDecisions::CityCount	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	Complete owner roster supplied.
+0x1fd0e30	c6::NotificationTarget::GetPlayer	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
+0x1fd1080	c6::NotificationTarget::GetID	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Unsigned 32-bit ID.
+0x1fe6b70	c6::NotificationTarget::GetOwner	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Sign-extended 16-bit owner.
+0x2003830	c6::victory::VictoryManager::GetVictoryRequirements() const	tests/GameCore/Game/VictoryManager.cpp CheckSetup, tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Live registration order
+0x2003840	c6::NotificationTarget::Reset	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Retains the type.
+0x2006720	c6::NotificationTarget::operator==	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	Compares owner, ID and type.
+0x206f320	c6::victory::DiplomaticPoints::DiplomaticVictoryPointsRequired	tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Signed global parameter.
+0x208e9e0	c6::NotificationTarget::IsValid	tests/GameCore/Player/Discovery.cpp units, tests/GameCore/Reporting/Notification/Manager.cpp test_component_ids	implemented	Owner and ID validation independent of type
+0x20a8dc0	c6::victory::DefeatUnit::IsDead	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	Resolved damage threshold
+0x21a37d0	c6::NotificationTarget::IsInvalid	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Both owner and ID sentinels are required.
+0x237a840	c6::victory::GameTurnMaxReached::IsTurnLimitReached	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	Resolved game subject, current and configured end turn
+0x237a8a0	c6::victory::GameTurnMaxReached::OnInitialize	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	Player begin signal supplied
+0x237a950	c6::victory::GameTurnMaxReached::~GameTurnMaxReached	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	Unsubscribe on release
+0x237a9d0	c6::victory::GameTurnMaxReached::Test	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	-
+0x237a9e0	c6::victory::GameTurnMaxReached::OnGameTurnIncremented	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	-
+0x237aa10	c6::victory::GameVictoryEnabled::OnInitialize	tests/GameCore/Game/VictoryManager.cpp CheckVictoryEnabled	implemented	Resolved definition hash. Constant result adapted to SimpleRequirement inversion.
+0x237d3e0	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/GameCore/Game/VictoryManager.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
+0x237d770	c6::victory::PlayerDefaultDefeat::~PlayerDefaultDefeat	tests/GameCore/Game/VictoryManager.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released
+0x237d810	c6::victory::PlayerDefaultDefeat::Test	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
+0x237da90	c6::victory::PlayerDefaultDefeat::OnCityDestroyed	tests/GameCore/Game/VictoryManager.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x237dac0	c6::victory::PlayerDefaultDefeat::OnUnitDestroyed	tests/GameCore/Game/VictoryManager.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x23f3e80	c6::victory::TeamDiplomaticVictory::GetProgress	tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Live team lookup and player Stats for living members
+0x23f3f80	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Resolved team ID and supplied player begin signal
+0x23f4070	c6::victory::TeamDiplomaticVictory::~TeamDiplomaticVictory	tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Unsubscribe on release
+0x23f40f0	c6::victory::TeamDiplomaticVictory::Test	tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Configured threshold and live player Stats
+0x23f41e0	c6::victory::TeamDiplomaticVictory::OnDiplomaticVPEarned	tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Gameplay slots
+0x23ffc90	c6::victory::GameTurnMaxReached::OnInitialize	tests/GameCore/Player/Elimination.cpp test_turn_limit, test_time_defeat	implemented	Begin callback ignores player ID
+0x2400440	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	First exact unit name in collection order
+0x2400580	c6::victory::PlayerDefaultDefeat::Bind	tests/GameCore/Game/VictoryManager.cpp CheckDefaultDefeat	implemented	City signal forwards the victim while bound
+0x2400660	c6::victory::PlayerDefaultDefeat::Bind	tests/GameCore/Game/VictoryManager.cpp CheckDefaultDefeat	implemented	Unit signal forwards the victim while bound
+0x2400670	c6::victory::PlayerDefaultDefeat::Test	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	City survival predicate
+0x2400680	c6::victory::PlayerDefaultDefeat::Test	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	Typed unit survival predicate
+0x24006c0	c6::victory::PlayerDefaultDefeat::Test	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	Wildcard unit survival predicate
+0x241aa60	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Begin callback takes the resolved player ID
+0x2722dd0	c6::Notification::IsDismissed	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Dismissal flag.
+0x2722e10	c6::Notification::GetID	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Component field widths retained.
+0x2724910	c6::NotificationTarget::SetOwner	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Low 16 bits.
+0x2724930	c6::NotificationTarget::SetID	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	-
+0x2724940	c6::NotificationTarget::SetType	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Low 16 bits.
+0x2724990	c6::NotificationTarget::Set	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Two arguments preserve type.
+0x277c7f0	c6::NotificationTarget::SetPlayer	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Low 16 bits.
+0x27a9f20	c6::UnitCounts::UnitCounts	tests/GameCore/Reporting/Notification/Manager.cpp test_unit_counts	implemented	Zero initialization of all four counters
+0x2907400	c6::victory::Find	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	Victory index or unsigned type hash for dense unique definitions
+0x2913620	c6::DiplomacyNotification::IsStatementTypeInGroup	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Five groups keyed by statement hash.
+0x291b100	c6::DiplomacyNotification::HasDealItems	tests/GameCore/Reporting/Notification/Manager.cpp test_deal_notice	implemented	Tests for a nonempty deal field map.
+0x295c6c0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	Index-only defeat lookup folded into the bounds check
+0x295c6e0	c6::victory::Find	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	Defeat index or unsigned type hash for dense unique definitions
+0x295c8e0	c6::victory::VictoryManager::HandleTeamVictory	tests/GameCore/Game/VictoryManager.cpp CheckVictory	implemented	Index-only victory lookup folded into the bounds check
+0x2a31aa0	c6::victory::VictoryManager::VictoryManager	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	-
+0x2a31af0	c6::victory::VictoryManager::~VictoryManager	tests/GameCore/Game/VictoryManager.cpp CheckDestruction	implemented	Reverse release within victories then defeats, player registration last
+0x2a31b30	c6::victory::VictoryManager::Initialize	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	Configuration overrides supplied as optional booleans
+0x2a31db0	c6::victory::VictoryManager::IsInitialized	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	-
+0x2a31dc0	c6::victory::VictoryManager::Uninitialize	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	-
+0x2a31f00	c6::victory::VictoryManager::InitializeGlobalDefeats	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckGlobalDefeat	implemented	Host resolves requirement sets for the game
+0x2a32320	c6::victory::VictoryManager::CullRequirements	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	-
+0x2a32420	c6::victory::VictoryManager::InitializePlayer	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	Host resolves requirement sets for teams and players
+0x2a32d40	c6::victory::VictoryManager::IsDefeatEnabled	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	-
+0x2a32d90	c6::victory::VictoryManager::IsVictoryEnabled	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	-
+0x2a32de0	c6::victory::VictoryManager::RetirePlayer	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2a32df0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/GameCore/Game/VictoryManager.cpp CheckDefeat, CheckDefaultDefeat, CheckNotices, tests/GameCore/Player/Elimination.cpp test_victory	implemented	Host delivers typed notifications and diplomacy requests. Localization external.
+0x2a33790	c6::victory::VictoryManager::GetWinningTeam	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	-
+0x2a337a0	c6::victory::VictoryManager::SetWinningTeam	tests/GameCore/Game/VictoryManager.cpp CheckVictory	implemented	-
+0x2a337c0	c6::victory::VictoryManager::HandleTeamVictory	tests/GameCore/Game/VictoryManager.cpp CheckVictory	implemented	Alive majors, requirement sets and event delivery supplied
+0x2a33ac0	c6::victory::VictoryManager::GetWinningVictoryType	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	-
+0x2a33ad0	c6::victory::VictoryManager::GetDefeatRequirements	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckDefeat	implemented	-
+0x2a33b80	c6::victory::VictoryManager::GetVictoryRequirements	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	-
+0x2a33c40	c6::victory::VictoryManager::GetVictoryProgress	tests/GameCore/Game/VictoryManager.cpp CheckVictory, CheckGlobalDefeat	implemented	-
+0x2a33e00	c6::victory::VictoryManager::HandleGlobalDefeat	tests/GameCore/Game/VictoryManager.cpp CheckGlobalDefeat	implemented	Host supplies alive majors and handles individual elimination
+0x2a340b0	c6::victory::VictoryManager::Fill	tests/GameCore/Game/VictoryManager.cpp CheckVictory	implemented	Caller supplies team-map order
+0x2a34340	c6::victory::VictoryManager::Initialize	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	Player registration callback
+0x2a34420	c6::victory::VictoryManager::Bind	tests/GameCore/Game/VictoryManager.cpp CheckGlobalDefeat	implemented	Null, unmet and met global defeat callbacks
+0x2a34460	c6::victory::VictoryManager::InitializePlayer	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	Existing team predicate
+0x2a34540	c6::victory::VictoryManager::Bind	tests/GameCore/Game/VictoryManager.cpp CheckVictory	implemented	Team victory callback
+0x2a34650	c6::victory::VictoryManager::Bind	tests/GameCore/Game/VictoryManager.cpp CheckDefeat, CheckDefaultDefeat	implemented	Null, unmet and met player defeat callbacks
+0x2a34690	c6::victory::VictoryManager::Lookup	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckDefeat	implemented	Defeat owner and index predicate
+0x2a346b0	c6::victory::VictoryManager::Lookup	tests/GameCore/Game/VictoryManager.cpp CheckSetup, CheckVictory	implemented	Victory owner and index predicate
+0x2a346d0	c6::victory::VictoryManager::CullRequirements	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	Defeat removal predicate
+0x2a346f0	c6::victory::VictoryManager::CullRequirements	tests/GameCore/Game/VictoryManager.cpp CheckSetup	implemented	Victory removal predicate
+0x2a34710	c6::victory::VictoryManager::HandlePlayerDefeat	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	Defeated team's victory removal predicate
+0x2a34720	c6::victory::VictoryManager::HandlePlayerDefeat	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	Defeated player's requirement removal predicate
+0x2a34730	c6::victory::VictoryManager::HandlePlayerDefeat	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	Multiple-team requirement removal predicate
+0x2a59e30	c6::PlayerDecisions::GetFirstRangedAttackCityID	tests/GameCore/City/Commands/RangeAttack.cpp range_notification	implemented	Ordered center lookups supplied. Calls the live command manager.
+0x2aa9300	c6::DiplomacyNotification::RemoveOlderPendingNotificationsForAction	tests/GameCore/Reporting/Notification/Manager.cpp test_deal_notice	implemented	Both directions using the existing dismissal scans.
+0x2ab70e0	c6::Notification::IsLocked	tests/GameCore/Reporting/Notification/Manager.cpp test_auto_activate	implemented	Positive signed lock count.
+0x2b2bf50	c6::PlayerDecisions::GetStartingGovernmentNotification	tests/GameCore/Reporting/Notification/Manager.cpp test_government	implemented	Resolved era rows and ordered government change flags supplied.
+0x2b5bd70	c6::NotificationManager::UpdateEndTurnBlockingState	tests/GameCore/Reporting/Notification/Manager.cpp test_refresh	implemented	Caller passes refresh for an incomplete turn
+0x2b5be10	c6::NotificationManager::SetEndTurnBlockingState	tests/GameCore/Reporting/Notification/Manager.cpp test_set_blocker	implemented	State change and local event dispatch
+0x2b5c0d0	c6::GetUnitCounts, c6::UnitStart::GetUnitCounts	tests/GameCore/Reporting/Notification/Manager.cpp test_unit_counts, tests/GameCore/Unit/Activation.cpp live_counts	implemented	Live slot traversal or supplied predicates. Placement and cycling inputs supplied.
+0x2c27600	c6::victory::DefeatUnit::GetMaxDamage	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	Caller supplies converted dynamic override and global maximum
+0x2c75900	c6::DiplomacyNotification::OnNotificationAdded	tests/GameCore/Reporting/Notification/Manager.cpp test_deal_notice	implemented	Null receiver or directed update through the existing deal and notice scans.
+0x2c9b100	c6::NotificationTarget::Set	tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Three arguments replace all fields.
+0x2cd05c0	c6::Notification::GetSeverity	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	Raw 32-bit field. Consumers choose signed or unsigned comparison.
+0x2d29200	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	Base records always qualify
+0x2d297a0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Sets production type on a fresh record
+0x2d297c0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Production overrides on a definition-initialized record
+0x2d297f0	c6::Notification::IsDuplicate	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Production delegates to the base comparison.
+0x2d29800	c6::Notification::IsExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Owner's city range and queue state supplied
+0x2d29870	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Strategic phase result for production
+0x2d29980	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Sets civic type on a fresh record
+0x2d299a0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Civic overrides on a definition-initialized record
+0x2d299d0	c6::Notification::IsExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Current civic and eligibility supplied
+0x2d29a40	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Strategic phase result for civics
+0x2d2a2d0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Sets technology type on a fresh record
+0x2d2a2f0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Technology overrides on a definition-initialized record
+0x2d2a320	c6::Notification::IsExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Current technology, eligibility and human control supplied
+0x2d2a3a0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Strategic phase result for technologies
+0x2d2a4d0	c6::CityRangeAttackNotice::Initialize	tests/GameCore/City/Commands/RangeAttack.cpp range_notification	implemented	Overrides on a definition-initialized record.
+0x2d2a500	c6::Notification::IsDuplicate	tests/GameCore/City/Commands/RangeAttack.cpp range_notification	implemented	Base comparison and count equality.
+0x2d2a540	c6::CityRangeAttackNotice::IsExpired	tests/GameCore/City/Commands/RangeAttack.cpp range_notification	implemented	Owner and first city with an available attack.
+0x2d2a570	c6::CityRangeAttackNotice::IsValidForPhase	tests/GameCore/City/Commands/RangeAttack.cpp range_notification	implemented	Strategic permission supplied.
+0x2d2a9c0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_unit_counts	implemented	Sets command type on a fresh record
+0x2d2a9e0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/Manager.cpp test_unit_counts, test_records	implemented	Unit command overrides on a definition-initialized record
+0x2d2aa20	c6::PlayerDecisions::CommandUnitCounts	tests/GameCore/Reporting/Notification/Manager.cpp test_unit_counts	implemented	Returns all four fields.
+0x2d2aa70	c6::Notification::IsDuplicate	tests/GameCore/Reporting/Notification/Manager.cpp test_records, test_refresh	implemented	Unit command count compared after base fields
+0x2d2aab0	c6::Notification::IsExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_unit_counts	implemented	Command count change or exhaustion
+0x2d2aae0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_unit_counts	implemented	Tactical phase result for unit commands
+0x2d2b540	c6::ConsiderGovernmentChange::Initialize	tests/GameCore/Reporting/Notification/Manager.cpp test_government	implemented	Overrides on a definition-initialized record.
+0x2d2b570	c6::ConsiderGovernmentChange::IsExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_government	implemented	Live culture, policies and start context.
+0x2d2b5f0	c6::ConsiderGovernmentChange::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_government	implemented	Strategic permission supplied.
+0x2d2b600	c6::Notification::IsNeeded	tests/GameCore/Reporting/Notification/Manager.cpp test_government	implemented	Delegates to the base predicate.
+0x2d2b730	c6::Notification::InitializeDecision	tests/GameCore/City/Transfer.cpp archived_dispositions	implemented	Consider Raze on a definition-initialized record
+0x2d2b760	c6::Notification::IsExpired	tests/GameCore/City/Transfer.cpp archived_dispositions	implemented	Live owner roster and pending conquest markers supplied
+0x2d2b820	c6::Notification::IsValidForPhase	tests/GameCore/City/Transfer.cpp archived_dispositions	implemented	Tactical phase query for Consider Raze
+0x2d2bb30	c6::DiplomacyNotification::Initialize	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Session overrides on a definition-initialized record.
+0x2d2bbc0	c6::DiplomacyNotification::IsExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession, test_deal_notice	implemented	War change query supplied. Deal validation limited to supported proposals.
+0x2d2bda0	c6::DiplomacyNotification::GetStatementType	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	First scalar statement type or unsigned sentinel.
+0x2d2be30	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Strategic permission supplied.
+0x2d2be40	c6::DiplomacyNotification::IsNeeded	tests/GameCore/Reporting/Notification/Manager.cpp test_deal_notice	implemented	Uses existing statement reconstruction.
+0x2d2bf30	c6::Notification::IsDuplicate	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Session notices never duplicate.
+0x2d2bf40	c6::DiplomacyNotification::ExpireIfSupersededBy	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Requires bound session fields on both records.
+0x2d2c180	c6::Notification::OnAdd	tests/GameCore/Reporting/Notification/Manager.cpp test_deal_notice	implemented	Dispatches to the deal manager for bound sessions.
+0x2d2c910	c6::FillCivicSlot::Initialize	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	Overrides on a definition-initialized record.
+0x2d2c940	c6::FillCivicSlot::IsExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	Live policy state and context supplied.
+0x2d2c9e0	c6::FillCivicSlot::IsValidForPhase	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	Strategic permission supplied.
+0x2d2c9f0	c6::Notification::IsNeeded	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	Fill Civic Slot jumps to base predicate.
+0x2d2d640	c6::Notification::GetSeverityTypeFromHash	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Five hashes, direct indices and invalid sentinel.
+0x2d2d6a0	c6::Notification::Construct	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Typed aggregate construction for gameplay fields.
+0x2d2d7e0	c6::Notification::Initialize	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Typed inputs after variant conversion and definition lookup. Base strings only.
+0x2d2dd00	c6::Notification::SetPlayerID	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Preserves component type and numeric ID.
+0x2d2dd80	c6::Notification::Activate	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Base stores the flag before event delivery.
+0x2d2de30	c6::Notification::Release	tests/GameCore/Reporting/Notification/Manager.cpp test_pool	implemented	Pooled value move or ordinary C++ destruction by the caller.
+0x2d2e1f0	c6::Notification::IsAutoActivate	tests/GameCore/Reporting/Notification/Manager.cpp test_auto_activate	implemented	Offline definition override supplied
+0x2d2e250	c6::Notification::BaseExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Base deadline
+0x2d2e290	c6::Notification::IsNeeded	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	-
+0x2d2e2b0	c6::Notification::BaseExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions	implemented	Positive deadline delta predicate
+0x2d2e2c0	c6::PlayerNotifications::CanUserDismiss	tests/GameCore/Reporting/Notification/Manager.cpp test_component_ids	implemented	Returns the instance flag after ID lookup
+0x2d2e2d0	c6::Notification::IsDuplicate	tests/GameCore/Reporting/Notification/Manager.cpp test_records	implemented	Caller supplies duplicate parameters as a boolean and optional integer
+0x2d2e3b0	c6::Notification::GetEndTurnBlocking	tests/GameCore/Reporting/Notification/Manager.cpp test_decisions, test_queries	implemented	-
+0x2d2e3e0	c6::Notification::SetID	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Preserves component type.
+0x2d2e410	c6::Notification::SetAddedTurn	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Current turn supplied.
+0x2d2e450	c6::Notification::Dismiss	tests/GameCore/Reporting/Notification/Manager.cpp test_initialization	implemented	Base stores the flag before event delivery.
+0x2d2e4b0	c6::Notification::OnAdd	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Base no-op.
+0x2d2e4c0	c6::Notification::ExpireIfSupersededBy	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Base no-op.
+0x2d2e4d0	c6::Notification::GetLock	tests/GameCore/Reporting/Notification/Manager.cpp test_auto_activate	implemented	Signed counter with 32-bit wrap.
+0x2d2e4e0	c6::Notification::ReleaseLock	tests/GameCore/Reporting/Notification/Manager.cpp test_auto_activate	implemented	Signed decrement clamped at zero.
+0x2d2e5b0	c6::Notification::Create	tests/GameCore/Reporting/Notification/Manager.cpp test_pool, test_manager	implemented	LIFO reuse before initialization. Automatic and typed manual requests.
+0x2d2ee00	c6::NotificationManager::Initialize	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Game presence, 64 owners and supported registrations. Text aliases excluded.
+0x2d2eef0	c6::NotificationManager::Uninitialize	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Releases owners in order and clears local registrations.
+0x2d2ef40	c6::NotificationManager::IsInitialized	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Presence of initialized storage represented by a flag.
+0x2d2f000	c6::NotificationManager::AcceptsNotifications	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Configuration and teardown supplied.
+0x2d2f120	c6::NotificationManager::Send	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Definition lookup supplied. Rejected detached records are released.
+0x2d2f270	c6::NotificationManager::Activate	tests/GameCore/Reporting/Notification/Manager.cpp test_component_ids	implemented	-
+0x2d2f2d0	c6::NotificationManager::Dismiss	tests/GameCore/Reporting/Notification/Manager.cpp test_component_ids	implemented	-
+0x2d2f330	c6::NotificationManager::GetEndTurnBlocking	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	Invalid array indices throw locally
+0x2d2f350	c6::NotificationManager::GetPlayerNotifications	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Const owner lookup by player index.
+0x2d2f360	c6::NotificationManager::Update	tests/GameCore/Reporting/Notification/Manager.cpp test_manager, test_refresh	implemented	Cloud activation requires an attached game and local owner.
+0x2d2f3d0	c6::NotificationManager::Find	tests/GameCore/Reporting/Notification/Manager.cpp test_component_ids	implemented	-
+0x2d2f430	c6::NotificationManager::FindEndTurnBlocking	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	-
+0x2d2f450	c6::NotificationManager::HasEndTurnBlocking	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	-
+0x2d2f480	c6::NotificationManager::FindType	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	-
+0x2d2f4a0	c6::NotificationManager::DismissExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Per-player expiry dispatch.
+0x2d2f4b0	c6::NotificationManager::SendAutoNotify	tests/GameCore/Reporting/Notification/Manager.cpp test_manager, test_government	implemented	Ordered auto flags, virtual creation, duplicate release and add. Text omitted.
+0x2d2f5a0	c6::NotificationManager::ProcessAutoActivate	tests/GameCore/Reporting/Notification/Manager.cpp test_manager, test_auto_activate	implemented	Synchronous activation and rescan. Non-progressing custom activations throw.
+0x2d2f640	c6::NotificationManager::Cleanup	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Per-player cleanup dispatch.
+0x2d2f700	c6::NotificationManager::Create	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Manual and automatic requests. Missing or null creators fall back to base.
+0x2d2fa90	c6::NotificationManager::EditPlayerNotifications	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Mutable owner lookup by player index.
+0x2d307a0	c6::PlayerNotifications::Uninitialize	tests/GameCore/Reporting/Notification/Manager.cpp test_pool	implemented	Releases live records and clears the list.
+0x2d30840	c6::PlayerNotifications::Initialize	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Resets owner and counter only.
+0x2d30850	c6::PlayerNotifications::Dismiss	tests/GameCore/Reporting/Notification/Manager.cpp test_records	implemented	-
+0x2d30920	c6::PlayerNotifications::CanUserDismiss	tests/GameCore/Reporting/Notification/Manager.cpp test_component_ids	implemented	-
+0x2d30940	c6::PlayerNotifications::Find	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Mutable ID search.
+0x2d309f0	c6::PlayerNotifications::Activate	tests/GameCore/Reporting/Notification/Manager.cpp test_records	implemented	-
+0x2d30ad0	c6::PlayerNotifications::IsRedundant	tests/GameCore/Reporting/Notification/Manager.cpp test_records, test_refresh	implemented	-
+0x2d30b90	c6::PlayerNotifications::Add	tests/GameCore/Reporting/Notification/Manager.cpp test_records, test_supersession, test_manager	implemented	Captures ID after OnAdd, reports then supersedes.
+0x2d30c40	c6::PlayerNotifications::ExpireAllSupersededBy	tests/GameCore/Reporting/Notification/Manager.cpp test_supersession	implemented	Skips only the identical list occurrence.
+0x2d30cd0	c6::PlayerNotifications::Find	tests/GameCore/Reporting/Notification/Manager.cpp test_queries, test_records	implemented	Const ID lookup
+0x2d30d80	c6::PlayerNotifications::FindEndTurnBlocking	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	-
+0x2d30e20	c6::PlayerNotifications::HasEndTurnBlocking	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	-
+0x2d30ec0	c6::PlayerNotifications::FindAutoActivate	tests/GameCore/Reporting/Notification/Manager.cpp test_auto_activate	implemented	Handles null entries, effective bypass parameter and lock priority.
+0x2d30fd0	c6::PlayerNotifications::FindType	tests/GameCore/Reporting/Notification/Manager.cpp test_queries, test_component_ids	implemented	-
+0x2d31060	c6::PlayerNotifications::GetEndTurnBlocking	tests/GameCore/Reporting/Notification/Manager.cpp test_queries	implemented	Stable phase and expiry inputs
+0x2d31130	c6::PlayerNotifications::DismissExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Already dismissed records bypass expiry.
+0x2d311e0	c6::PlayerNotifications::Cleanup	tests/GameCore/Reporting/Notification/Manager.cpp test_records, test_refresh	implemented	Erases owned records in list order
+0x2d313c0	c6::Notification::HasBeenActivated	tests/GameCore/Reporting/Notification/Manager.cpp test_auto_activate	implemented	Activation flag independent of auto-activation eligibility.

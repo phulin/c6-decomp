@@ -1,72 +1,72 @@
 rva	implementation	test	status	limits
-0x234c2b0	c6::player_effects::AdjustFlatBonus::Initialize	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Decoded arguments with signed Q8 numeric values.
-0x234c3a0	c6::player_effects::AdjustFlatBonus::Apply	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
-0x234c3c0	c6::player_effects::AdjustFlatBonus::Remove	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
-0x23547f0	c6::trade_effects::AdjustTradeRouteCapacity::Initialize	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Decoded arguments with signed Q8 numeric values.
-0x2354870	c6::trade_effects::AdjustTradeRouteCapacity::Apply	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Uses the shared capacity update and supplied report subscriber.
-0x2354890	c6::trade_effects::AdjustTradeRouteCapacity::Remove	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Uses the shared capacity update and supplied report subscriber.
-0x2369cd0	c6::trade_effects::GrantCityRoadToCapital::Apply	tests/c6/builder/builder_operations.cpp grant_routes	implemented	Uses live city order and capital flags. Test supplies the path.
-0x2369d40	c6::trade_effects::GrantCityRoadToCapital::Remove	tests/c6/builder/builder_operations.cpp grant_routes	implemented	Returns false.
-0x2369d50	c6::trade_effects::GrantCityRoadToCapital::SupportsRemove	tests/c6/builder/builder_operations.cpp grant_routes	implemented	Returns false.
-0x2369d80	c6::trade_effects::GrantCityTradingPost::Apply	tests/c6/builder/builder_operations.cpp grant_routes	implemented	Updates the city and matching manager view before the report.
-0x2369dc0	c6::trade_effects::GrantCityTradingPost::Remove	tests/c6/builder/builder_operations.cpp grant_routes	implemented	Returns false.
-0x2369dd0	c6::trade_effects::GrantCityTradingPost::SupportsRemove	tests/c6/builder/builder_operations.cpp grant_routes	implemented	Returns false.
-0x236acc0	c6::resource_effects::GrantFreeResourceFromUnitPlot::Initialize	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
-0x236ad40	c6::resource_effects::GrantFreeResourceFromUnitPlot::Apply	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Unit owner visibility and builder stock.
-0x236adc0	c6::resource_effects::GrantFreeResourceFromUnitPlot::Remove	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Returns false.
-0x236add0	c6::resource_effects::GrantFreeResourceFromUnitPlot::SupportsRemove	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Returns false.
-0x236ae00	c6::resource_effects::GrantFreeResourceInCity::Initialize	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
-0x236aec0	c6::resource_effects::GrantFreeResourceInCity::Apply	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Resolves current city owner against builder accounts.
-0x236aef0	c6::resource_effects::GrantFreeResourceInCity::Remove	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Resolves current city owner against builder accounts.
-0x236af40	c6::resource_effects::GrantFreeResourceVisibility::Initialize	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
-0x236afb0	c6::resource_effects::GrantFreeResourceVisibility::Apply	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Bound visibility, plot rules and resource subscribers.
-0x236afd0	c6::resource_effects::GrantFreeResourceVisibility::Remove	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Returns false.
-0x236afe0	c6::resource_effects::GrantFreeResourceVisibility::SupportsRemove	tests/c6/resource_effects/resource_effects.cpp immediate_grants	implemented	Returns false.
-0x236ebf0	c6::village::GrantYield::Initialize	tests/c6/village/village.cpp yield_grant	implemented	Decoded arguments with signed Q8 numeric values.
-0x236ed40	c6::village::GrantYield::Remove	tests/c6/village/village.cpp yield_grant	implemented	Returns false.
-0x236ed50	c6::village::GrantYield::SupportsRemove	tests/c6/village/village.cpp yield_grant	implemented	Returns false.
-0x236ed80	c6::village::GrantYieldBasedOnCurrentYieldRate::Initialize	tests/c6/village/village.cpp rate_grant	implemented	Decoded arguments with signed Q8 numeric values.
-0x236ee80	c6::village::GrantYieldBasedOnCurrentYieldRate::operator()	tests/c6/village/village.cpp rate_grant	implemented	Bound upkeep and starting grants must share yield components.
-0x236eef0	c6::village::GrantYieldBasedOnCurrentYieldRate::Remove	tests/c6/village/village.cpp rate_grant	implemented	Returns false.
-0x236ef00	c6::village::GrantYieldBasedOnCurrentYieldRate::SupportsRemove	tests/c6/village/village.cpp rate_grant	implemented	Returns false.
-0x23d1ed0	c6::village::AdjustMostAdvancedStrategicResourceCount::Initialize	tests/c6/village/village.cpp strategic	implemented	Decoded arguments with signed Q8 numeric values.
-0x23d2180	c6::village::AdjustMostAdvancedStrategicResourceCount::Remove	tests/c6/village/village.cpp strategic	implemented	Returns false.
-0x23d2190	c6::village::AdjustMostAdvancedStrategicResourceCount::SupportsRemove	tests/c6/village/village.cpp strategic	implemented	Returns false.
-0x23dd190	c6::trade_effects::GrantRouteInRadius::Initialize	tests/c6/builder/builder_operations.cpp radius_routes	implemented	Decoded arguments with signed Q8 numeric values.
-0x23dd250	c6::trade_effects::GrantRouteInRadius::Apply	tests/c6/builder/builder_operations.cpp radius_routes	implemented	Resolved center or null. Live route rows and plot attributes.
-0x23dd450	c6::trade_effects::GrantRouteInRadius::Remove	tests/c6/builder/builder_operations.cpp radius_routes	implemented	Returns false and leaves routes in place.
-0x23dd920	c6::trade_effects::TradeRouteDisable::Initialize	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Decoded arguments with signed Q8 numeric values.
-0x23dd9e0	c6::trade_effects::TradeRouteDisable::Apply	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
-0x23dda50	c6::trade_effects::TradeRouteDisable::Remove	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
-0x27e84a0	c6::PlayerResources::GetCityResourceAllocation	tests/c6/stockpile.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
-0x2958a70	c6::player_effects::Bonuses::GetTypeIndex	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
-0x2a568b0	c6::player_effects::Bonuses::GetFlatBonus	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
-0x2a56900	c6::player_effects::Bonuses::GetTotalBonus	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
-0x2a56910	c6::player_effects::Bonuses::ChangeFlatBonus	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
-0x2b6b890	c6::PlayerResources::Reset	tests/c6/stockpile.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2b6c640	c6::PlayerResources::Uninitialize	tests/c6/stockpile.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2b6c650	c6::PlayerResources::Initialize	tests/c6/stockpile.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2b6d290	c6::PlayerResources::GetExportedResourceAmounts	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b6d340	c6::PlayerResources::GetReservedResourceAmounts	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b6d3f0	c6::PlayerResources::GetAccumulatedResourcesPerTurn	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b6d4b0	c6::PlayerResources::GetImportedResourcesPerTurn	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b6d5a0	c6::PlayerResources::GetUnitResourceDemandPerTurn	tests/c6/stockpile.cpp RateQueries	implemented	Supply initialized unit demand by resource index.
-0x2b6d600	c6::PlayerResources::GetUnitResourceDemandsPerTurn	tests/c6/stockpile.cpp RateQueries	implemented	Supply initialized unit demand by resource index.
-0x2b6d720	c6::PlayerResources::GetPowerResourceDemandsPerTurn	tests/c6/stockpile.cpp RateQueries	implemented	Returns whole power demand.
-0x2b6da50	c6::PlayerResources::ChangeExportResourceExtracted	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b6daa0	c6::PlayerResources::GetResourceExportedExtracted	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b6dbc0	c6::PlayerResources::GetCityStateResourcesPerTurn	tests/c6/stockpile.cpp MinorRates	implemented	Bound minor upkeep, alive minors and envoy orders.
-0x2b6dda0	c6::PlayerResources::GetBonusResourcesPerTurn	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b6de60	c6::PlayerResources::GetResourcesExtractedByCity(ResourceSource)	tests/c6/stockpile.cpp ResourceSources	implemented	Supply purchased plot indices in city order. Live builder extractability.
-0x2b6e020	c6::PlayerResources::GetResourcesExtractedByCity(ResourceSourceSummary)	tests/c6/stockpile.cpp ResourceSources	implemented	Supply purchased plot indices in city order. Live builder extractability.
-0x2b70060	c6::PlayerResources::CheckNotifications	tests/c6/stockpile.cpp Advisor, tests/c6/turn.cpp test_unit_and_trade_upkeep	implemented	AdvisorNegativeResourceRate delivery is external.
-0x2b71270	c6::PlayerResources::GetResourceStockpileCaps	tests/c6/stockpile.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
-0x2b71320	c6::PlayerResources::CalculateExcessLuxuries	tests/c6/stockpile.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
-0x2b74740	c6::PlayerResources::GetPlayer	tests/c6/stockpile.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2b74b50	c6::PlayerResources::EditPlayer	tests/c6/stockpile.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
-0x2bfd7f0	c6::trade::Route::GetTraderUnit	tests/c6/trade_effects/trade_effects.cpp route_state	implemented	-
-0x2c0d2b0	c6::trade::Route::SetFinalizing	tests/c6/trade_effects/trade_effects.cpp route_state	implemented	-
-0x2c0db10	c6::trade::Route::GetID	tests/c6/trade_effects/trade_effects.cpp route_state	implemented	-
-0x2c11a20	c6::trade::Route::GetResourceTypeAttached	tests/c6/trade_effects/trade_effects.cpp route_state	implemented	-
-0x2c11a30	c6::trade::Route::GetResourceAmountAttached	tests/c6/trade_effects/trade_effects.cpp route_state	implemented	-
-0x2c11a40	c6::trade::Route::SetResourceAttached	tests/c6/trade_effects/trade_effects.cpp route_state	implemented	-
+0x234c2b0	c6::player_effects::AdjustFlatBonus::Initialize	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Decoded arguments with signed Q8 numeric values.
+0x234c3a0	c6::player_effects::AdjustFlatBonus::Apply	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
+0x234c3c0	c6::player_effects::AdjustFlatBonus::Remove	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
+0x23547f0	c6::trade_effects::AdjustTradeRouteCapacity::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Decoded arguments with signed Q8 numeric values.
+0x2354870	c6::trade_effects::AdjustTradeRouteCapacity::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses the shared capacity update and supplied report subscriber.
+0x2354890	c6::trade_effects::AdjustTradeRouteCapacity::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses the shared capacity update and supplied report subscriber.
+0x2369cd0	c6::trade_effects::GrantCityRoadToCapital::Apply	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Uses live city order and capital flags. Test supplies the path.
+0x2369d40	c6::trade_effects::GrantCityRoadToCapital::Remove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
+0x2369d50	c6::trade_effects::GrantCityRoadToCapital::SupportsRemove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
+0x2369d80	c6::trade_effects::GrantCityTradingPost::Apply	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Updates the city and matching manager view before the report.
+0x2369dc0	c6::trade_effects::GrantCityTradingPost::Remove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
+0x2369dd0	c6::trade_effects::GrantCityTradingPost::SupportsRemove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
+0x236acc0	c6::resource_effects::GrantFreeResourceFromUnitPlot::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
+0x236ad40	c6::resource_effects::GrantFreeResourceFromUnitPlot::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Unit owner visibility and builder stock.
+0x236adc0	c6::resource_effects::GrantFreeResourceFromUnitPlot::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
+0x236add0	c6::resource_effects::GrantFreeResourceFromUnitPlot::SupportsRemove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
+0x236ae00	c6::resource_effects::GrantFreeResourceInCity::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
+0x236aec0	c6::resource_effects::GrantFreeResourceInCity::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Resolves current city owner against builder accounts.
+0x236aef0	c6::resource_effects::GrantFreeResourceInCity::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Resolves current city owner against builder accounts.
+0x236af40	c6::resource_effects::GrantFreeResourceVisibility::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
+0x236afb0	c6::resource_effects::GrantFreeResourceVisibility::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Bound visibility, plot rules and resource subscribers.
+0x236afd0	c6::resource_effects::GrantFreeResourceVisibility::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
+0x236afe0	c6::resource_effects::GrantFreeResourceVisibility::SupportsRemove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
+0x236ebf0	c6::village::GrantYield::Initialize	tests/GameCore/Player/Goody_Hut.cpp yield_grant	implemented	Decoded arguments with signed Q8 numeric values.
+0x236ed40	c6::village::GrantYield::Remove	tests/GameCore/Player/Goody_Hut.cpp yield_grant	implemented	Returns false.
+0x236ed50	c6::village::GrantYield::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp yield_grant	implemented	Returns false.
+0x236ed80	c6::village::GrantYieldBasedOnCurrentYieldRate::Initialize	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Decoded arguments with signed Q8 numeric values.
+0x236ee80	c6::village::GrantYieldBasedOnCurrentYieldRate::operator()	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Bound upkeep and starting grants must share yield components.
+0x236eef0	c6::village::GrantYieldBasedOnCurrentYieldRate::Remove	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Returns false.
+0x236ef00	c6::village::GrantYieldBasedOnCurrentYieldRate::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Returns false.
+0x23d1ed0	c6::village::AdjustMostAdvancedStrategicResourceCount::Initialize	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Decoded arguments with signed Q8 numeric values.
+0x23d2180	c6::village::AdjustMostAdvancedStrategicResourceCount::Remove	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Returns false.
+0x23d2190	c6::village::AdjustMostAdvancedStrategicResourceCount::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Returns false.
+0x23dd190	c6::trade_effects::GrantRouteInRadius::Initialize	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Decoded arguments with signed Q8 numeric values.
+0x23dd250	c6::trade_effects::GrantRouteInRadius::Apply	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Resolved center or null. Live route rows and plot attributes.
+0x23dd450	c6::trade_effects::GrantRouteInRadius::Remove	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Returns false and leaves routes in place.
+0x23dd920	c6::trade_effects::TradeRouteDisable::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Decoded arguments with signed Q8 numeric values.
+0x23dd9e0	c6::trade_effects::TradeRouteDisable::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
+0x23dda50	c6::trade_effects::TradeRouteDisable::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
+0x27e84a0	c6::PlayerResources::GetCityResourceAllocation	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
+0x2958a70	c6::player_effects::Bonuses::GetTypeIndex	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
+0x2a568b0	c6::player_effects::Bonuses::GetFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
+0x2a56900	c6::player_effects::Bonuses::GetTotalBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
+0x2a56910	c6::player_effects::Bonuses::ChangeFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
+0x2b6b890	c6::PlayerResources::Reset	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
+0x2b6c640	c6::PlayerResources::Uninitialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
+0x2b6c650	c6::PlayerResources::Initialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
+0x2b6d290	c6::PlayerResources::GetExportedResourceAmounts	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b6d340	c6::PlayerResources::GetReservedResourceAmounts	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b6d3f0	c6::PlayerResources::GetAccumulatedResourcesPerTurn	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b6d4b0	c6::PlayerResources::GetImportedResourcesPerTurn	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b6d5a0	c6::PlayerResources::GetUnitResourceDemandPerTurn	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Supply initialized unit demand by resource index.
+0x2b6d600	c6::PlayerResources::GetUnitResourceDemandsPerTurn	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Supply initialized unit demand by resource index.
+0x2b6d720	c6::PlayerResources::GetPowerResourceDemandsPerTurn	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Returns whole power demand.
+0x2b6da50	c6::PlayerResources::ChangeExportResourceExtracted	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b6daa0	c6::PlayerResources::GetResourceExportedExtracted	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b6dbc0	c6::PlayerResources::GetCityStateResourcesPerTurn	tests/GameCore/Player/Resources.cpp MinorRates	implemented	Bound minor upkeep, alive minors and envoy orders.
+0x2b6dda0	c6::PlayerResources::GetBonusResourcesPerTurn	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b6de60	c6::PlayerResources::GetResourcesExtractedByCity(ResourceSource)	tests/GameCore/Player/Resources.cpp ResourceSources	implemented	Supply purchased plot indices in city order. Live builder extractability.
+0x2b6e020	c6::PlayerResources::GetResourcesExtractedByCity(ResourceSourceSummary)	tests/GameCore/Player/Resources.cpp ResourceSources	implemented	Supply purchased plot indices in city order. Live builder extractability.
+0x2b70060	c6::PlayerResources::CheckNotifications	tests/GameCore/Player/Resources.cpp Advisor, tests/GameCore/Player/Processor.cpp test_unit_and_trade_upkeep	implemented	AdvisorNegativeResourceRate delivery is external.
+0x2b71270	c6::PlayerResources::GetResourceStockpileCaps	tests/GameCore/Player/Resources.cpp RateQueries	implemented	Resolved resource indices. Missing rows stay zero in vector results.
+0x2b71320	c6::PlayerResources::CalculateExcessLuxuries	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
+0x2b74740	c6::PlayerResources::GetPlayer	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
+0x2b74b50	c6::PlayerResources::EditPlayer	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
+0x2bfd7f0	c6::trade::Route::GetTraderUnit	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
+0x2c0d2b0	c6::trade::Route::SetFinalizing	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
+0x2c0db10	c6::trade::Route::GetID	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
+0x2c11a20	c6::trade::Route::GetResourceTypeAttached	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
+0x2c11a30	c6::trade::Route::GetResourceAmountAttached	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-
+0x2c11a40	c6::trade::Route::SetResourceAttached	tests/GameEffects/Effects/Trade.cpp route_state	implemented	-

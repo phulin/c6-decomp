@@ -1,6 +1,6 @@
 # Shared map visibility
 
-The [manager](../src/c6/visibility/sight_sharing.cpp) changes sight on an initialized map. Give it the same map dimensions and player allocation order as the [visibility instances](visibility.md). The manager changes both existing sight and the reference lists used by later `ChangeVisibilityCount` calls. The lower-level `Instance` operations only change references.
+The [manager](../src/GameCore/Map/Player/Visibility/Sharing.cpp) changes sight on an initialized map. Give it the same map dimensions and player allocation order as the [visibility instances](visibility.md). The manager changes both existing sight and the reference lists used by later `ChangeVisibilityCount` calls. The lower-level `Instance` operations only change references.
 
 ## Grant and blocker transitions
 
@@ -21,9 +21,9 @@ Only the enabled local observer receives propagation. Shared messages use origin
 
 ## Teams and alliances
 
-Bind `Discovery::contacts` and `RelationEffects::sight` to run permanent alliances and visibility rechecks in team initialization. The [integration test](../tests/c6/initialization/discovery.cpp) checks existing and newly unblocked discovery and two independent diplomatic visibility levels.
+Bind `Discovery::contacts` and `RelationEffects::sight` to run permanent alliances and visibility rechecks in team initialization. The [integration test](../tests/GameCore/Player/Discovery.cpp) checks existing and newly unblocked discovery and two independent diplomatic visibility levels.
 
-With these bindings absent, the [team test](../tests/c6/visibility/sight_sharing.cpp) connects `Initializer::InitializeTeams` through the existing effects interfaces. Route each `Step::permanent_alliance` to `DiplomaticRelations::SetPermanentAlliance` with the current turn. Bind `RelationEffects::visibility` to the two grant mutators in the direction supplied. When the game setting `allies_share_visibility` is enabled, each permanent alliance call grants both directions. The initializer calls it twice per pair. The result is two references per direction and a single contribution of sight. The rechecks that follow update diplomatic access separately.
+With these bindings absent, the [team test](../tests/GameCore/Map/Player/Visibility/Sharing.cpp) connects `Initializer::InitializeTeams` through the existing effects interfaces. Route each `Step::permanent_alliance` to `DiplomaticRelations::SetPermanentAlliance` with the current turn. Bind `RelationEffects::visibility` to the two grant mutators in the direction supplied. When the game setting `allies_share_visibility` is enabled, each permanent alliance call grants both directions. The initializer calls it twice per pair. The result is two references per direction and a single contribution of sight. The rechecks that follow update diplomatic access separately.
 
 The stock alliance modifier keeps its owner's shared reference. Pass the live relation table on each application and removal. Both paths call `GetAlliesShareVisFlag`. This script flag is separate from the game setting controlling permanent alliances. The all-alliances player modifier accepts the resolved `ShareVis` argument and writes the inverse on removal. That flag feeds the existing `SetIsAllied` transition. Script dispatch, argument parsing, and registration of diplomacy and modifier callbacks remain host work.
 

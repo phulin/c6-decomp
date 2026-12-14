@@ -1,71 +1,71 @@
 rva	implementation	test	status	limits
-0x2395ee0	c6::requirements::UnitAdjacentToOwnerTerritory::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x2395f00	c6::requirements::UnitAdjacentToOwnerTerritory::OnInitialize	tests/c6/requirements/unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x2396050	c6::requirements::UnitAdjacentToOwnerTerritory::Test	tests/c6/requirements/unit.cpp territory	implemented	-
-0x2396100	c6::requirements::UnitAdjacentToOwnerTerritory::OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x23968c0	c6::requirements::UnitDomainMatches::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23968e0	c6::requirements::UnitDomainMatches::OnInitialize	tests/c6/requirements/unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x2396a40	c6::requirements::UnitEraTypeMatches::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x2396a60	c6::requirements::UnitEraTypeMatches::OnInitialize	tests/c6/requirements/unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23970a0	c6::requirements::UnitInEnemyTerritory::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23970c0	c6::requirements::UnitInEnemyTerritory::OnInitialize	tests/c6/requirements/unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x2397210	c6::requirements::UnitInEnemyTerritory::Test	tests/c6/requirements/unit.cpp territory	implemented	-
-0x23972d0	c6::requirements::UnitInEnemyTerritory::OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x2397380	c6::requirements::UnitInFormation::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23973a0	c6::requirements::UnitInFormation::OnInitialize	tests/c6/requirements/unit.cpp state	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23974e0	c6::requirements::UnitInFormation::Test	tests/c6/requirements/unit.cpp state	implemented	-
-0x2397530	c6::requirements::UnitInFormation::OnUnitFormationChanged	tests/c6/requirements/unit.cpp state	implemented	-
-0x23975a0	c6::requirements::UnitInOwnerTerritory::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23975c0	c6::requirements::UnitInOwnerTerritory::OnInitialize	tests/c6/requirements/unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23977c0	c6::requirements::UnitInOwnerTerritory::Test	tests/c6/requirements/unit.cpp territory	implemented	-
-0x2397840	c6::requirements::UnitInOwnerTerritory::OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x23978f0	c6::requirements::UnitInOwnerTerritory::OnPlotAnnexed	tests/c6/requirements/unit.cpp territory	implemented	-
-0x2397900	c6::requirements::UnitIsBarbarian::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x2397920	c6::requirements::UnitIsBarbarian::OnInitialize	tests/c6/requirements/unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23979b0	c6::requirements::UnitIsCombat::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23979d0	c6::requirements::UnitIsCombat::OnInitialize	tests/c6/requirements/unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x2397a20	c6::requirements::UnitNearReligiousCity::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x2397a40	c6::requirements::UnitNearReligiousCity::OnInitialize	tests/c6/requirements/unit.cpp faith	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x2397d60	c6::requirements::UnitNearReligiousCity::Test	tests/c6/requirements/unit.cpp faith	implemented	-
-0x2397ee0	c6::requirements::UnitNearReligiousCity::OnUnitMoved	tests/c6/requirements/unit.cpp faith	implemented	-
-0x2397f90	c6::requirements::UnitNearReligiousCity::OnCityChangedReligion	tests/c6/requirements/unit.cpp faith	implemented	-
-0x2397fa0	c6::requirements::UnitNearReligiousCity::OnCityChanged	tests/c6/requirements/unit.cpp faith	implemented	-
-0x2397fb0	c6::requirements::UnitOnCoast::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x2397fd0	c6::requirements::UnitOnCoast::OnInitialize	tests/c6/requirements/unit.cpp coast	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x2398180	c6::requirements::UnitOnCoast::Test	tests/c6/requirements/unit.cpp coast	implemented	Water gates both shallow water and coastal land.
-0x23981f0	c6::requirements::UnitOnCoast::OnUnitMoved	tests/c6/requirements/unit.cpp coast	implemented	-
-0x2398260	c6::requirements::UnitOnHomeContinent::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x2398280	c6::requirements::UnitOnHomeContinent::OnInitialize	tests/c6/requirements/unit.cpp coast	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23983d0	c6::requirements::UnitOnHomeContinent::Test	tests/c6/requirements/unit.cpp coast	implemented	Reads the live city manager home continent.
-0x2398460	c6::requirements::UnitOnHomeContinent::OnUnitMoved	tests/c6/requirements/unit.cpp coast	implemented	-
-0x23984d0	c6::requirements::UnitPromotionClassMatches::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23984f0	c6::requirements::UnitPromotionClassMatches::OnInitialize	tests/c6/requirements/unit.cpp participants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23986d0	c6::requirements::UnitTagMatches::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23986f0	c6::requirements::UnitTagMatches::OnInitialize	tests/c6/requirements/unit.cpp participants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23988a0	c6::requirements::UnitTypeMatches::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23988c0	c6::requirements::UnitTypeMatches::OnInitialize	tests/c6/requirements/unit.cpp participants	implemented	Invert rejects matches and leaves mismatches false.
-0x23c9c80	c6::requirements::UnitEmbarked::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23c9ca0	c6::requirements::UnitEmbarked::OnInitialize	tests/c6/requirements/unit.cpp state	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23c9de0	c6::requirements::UnitEmbarked::Test	tests/c6/requirements/unit.cpp state	implemented	-
-0x23c9e20	c6::requirements::UnitEmbarked::OnUnitMoved	tests/c6/requirements/unit.cpp state	implemented	-
-0x23c9e90	c6::requirements::UnitInEmergencyTargetTerritory::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23c9eb0	c6::requirements::UnitInEmergencyTargetTerritory::OnInitialize	tests/c6/requirements/unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23ca000	c6::requirements::UnitInEmergencyTargetTerritory::Test	tests/c6/requirements/unit.cpp territory	implemented	Caller resolves context emergency.
-0x23ca130	c6::requirements::UnitInEmergencyTargetTerritory::OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x23f4370	c6::requirements::UnitIsLevied::GetTypeName	tests/c6/requirements/unit.cpp registration	implemented	-
-0x23f4390	c6::requirements::UnitIsLevied::OnInitialize	tests/c6/requirements/unit.cpp state	implemented	Caller supplies unit interfaces, resolved arguments and signals.
-0x23f44d0	c6::requirements::UnitIsLevied::Test	tests/c6/requirements/unit.cpp state	implemented	-
-0x23f4510	c6::requirements::UnitIsLevied::OnUnitChanged	tests/c6/requirements/unit.cpp state	implemented	-
-0x2409750	c6::requirements::UnitAdjacentToOwnerTerritory::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x24099f0	c6::requirements::UnitInEnemyTerritory::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x2409ad0	c6::requirements::UnitInFormation::OnInitialize lambda OnUnitFormationChanged	tests/c6/requirements/unit.cpp state	implemented	-
-0x2409bb0	c6::requirements::UnitInOwnerTerritory::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x2409cb0	c6::requirements::UnitInOwnerTerritory::OnInitialize lambda OnPlotAnnexed	tests/c6/requirements/unit.cpp territory	implemented	-
-0x2409d90	c6::requirements::UnitNearReligiousCity::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp faith	implemented	-
-0x2409e70	c6::requirements::UnitNearReligiousCity::OnInitialize lambda OnCityChangedReligion	tests/c6/requirements/unit.cpp faith	implemented	-
-0x2409f50	c6::requirements::UnitNearReligiousCity::OnInitialize lambda OnCityChanged	tests/c6/requirements/unit.cpp faith	implemented	-
-0x240a030	c6::requirements::UnitOnCoast::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp coast	implemented	-
-0x240a110	c6::requirements::UnitOnHomeContinent::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp coast	implemented	-
-0x24194d0	c6::requirements::UnitEmbarked::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp state	implemented	-
-0x24195b0	c6::requirements::UnitInEmergencyTargetTerritory::OnInitialize lambda OnUnitMoved	tests/c6/requirements/unit.cpp territory	implemented	-
-0x241ab50	c6::requirements::UnitIsLevied::OnInitialize lambda OnUnitChanged	tests/c6/requirements/unit.cpp state	implemented	-
+0x2395ee0	c6::requirements::UnitAdjacentToOwnerTerritory::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x2395f00	c6::requirements::UnitAdjacentToOwnerTerritory::OnInitialize	tests/GameEffects/Requirements/Unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2396050	c6::requirements::UnitAdjacentToOwnerTerritory::Test	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x2396100	c6::requirements::UnitAdjacentToOwnerTerritory::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x23968c0	c6::requirements::UnitDomainMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23968e0	c6::requirements::UnitDomainMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2396a40	c6::requirements::UnitEraTypeMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x2396a60	c6::requirements::UnitEraTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23970a0	c6::requirements::UnitInEnemyTerritory::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23970c0	c6::requirements::UnitInEnemyTerritory::OnInitialize	tests/GameEffects/Requirements/Unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2397210	c6::requirements::UnitInEnemyTerritory::Test	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x23972d0	c6::requirements::UnitInEnemyTerritory::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x2397380	c6::requirements::UnitInFormation::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23973a0	c6::requirements::UnitInFormation::OnInitialize	tests/GameEffects/Requirements/Unit.cpp state	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23974e0	c6::requirements::UnitInFormation::Test	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x2397530	c6::requirements::UnitInFormation::OnUnitFormationChanged	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x23975a0	c6::requirements::UnitInOwnerTerritory::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23975c0	c6::requirements::UnitInOwnerTerritory::OnInitialize	tests/GameEffects/Requirements/Unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23977c0	c6::requirements::UnitInOwnerTerritory::Test	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x2397840	c6::requirements::UnitInOwnerTerritory::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x23978f0	c6::requirements::UnitInOwnerTerritory::OnPlotAnnexed	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x2397900	c6::requirements::UnitIsBarbarian::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x2397920	c6::requirements::UnitIsBarbarian::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23979b0	c6::requirements::UnitIsCombat::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23979d0	c6::requirements::UnitIsCombat::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2397a20	c6::requirements::UnitNearReligiousCity::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x2397a40	c6::requirements::UnitNearReligiousCity::OnInitialize	tests/GameEffects/Requirements/Unit.cpp faith	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2397d60	c6::requirements::UnitNearReligiousCity::Test	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
+0x2397ee0	c6::requirements::UnitNearReligiousCity::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
+0x2397f90	c6::requirements::UnitNearReligiousCity::OnCityChangedReligion	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
+0x2397fa0	c6::requirements::UnitNearReligiousCity::OnCityChanged	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
+0x2397fb0	c6::requirements::UnitOnCoast::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x2397fd0	c6::requirements::UnitOnCoast::OnInitialize	tests/GameEffects/Requirements/Unit.cpp coast	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2398180	c6::requirements::UnitOnCoast::Test	tests/GameEffects/Requirements/Unit.cpp coast	implemented	Water gates both shallow water and coastal land.
+0x23981f0	c6::requirements::UnitOnCoast::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp coast	implemented	-
+0x2398260	c6::requirements::UnitOnHomeContinent::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x2398280	c6::requirements::UnitOnHomeContinent::OnInitialize	tests/GameEffects/Requirements/Unit.cpp coast	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23983d0	c6::requirements::UnitOnHomeContinent::Test	tests/GameEffects/Requirements/Unit.cpp coast	implemented	Reads the live city manager home continent.
+0x2398460	c6::requirements::UnitOnHomeContinent::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp coast	implemented	-
+0x23984d0	c6::requirements::UnitPromotionClassMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23984f0	c6::requirements::UnitPromotionClassMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23986d0	c6::requirements::UnitTagMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23986f0	c6::requirements::UnitTagMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23988a0	c6::requirements::UnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23988c0	c6::requirements::UnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	Invert rejects matches and leaves mismatches false.
+0x23c9c80	c6::requirements::UnitEmbarked::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23c9ca0	c6::requirements::UnitEmbarked::OnInitialize	tests/GameEffects/Requirements/Unit.cpp state	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23c9de0	c6::requirements::UnitEmbarked::Test	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x23c9e20	c6::requirements::UnitEmbarked::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x23c9e90	c6::requirements::UnitInEmergencyTargetTerritory::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23c9eb0	c6::requirements::UnitInEmergencyTargetTerritory::OnInitialize	tests/GameEffects/Requirements/Unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23ca000	c6::requirements::UnitInEmergencyTargetTerritory::Test	tests/GameEffects/Requirements/Unit.cpp territory	implemented	Caller resolves context emergency.
+0x23ca130	c6::requirements::UnitInEmergencyTargetTerritory::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x23f4370	c6::requirements::UnitIsLevied::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23f4390	c6::requirements::UnitIsLevied::OnInitialize	tests/GameEffects/Requirements/Unit.cpp state	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23f44d0	c6::requirements::UnitIsLevied::Test	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x23f4510	c6::requirements::UnitIsLevied::OnUnitChanged	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x2409750	c6::requirements::UnitAdjacentToOwnerTerritory::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x24099f0	c6::requirements::UnitInEnemyTerritory::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x2409ad0	c6::requirements::UnitInFormation::OnInitialize lambda OnUnitFormationChanged	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x2409bb0	c6::requirements::UnitInOwnerTerritory::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x2409cb0	c6::requirements::UnitInOwnerTerritory::OnInitialize lambda OnPlotAnnexed	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x2409d90	c6::requirements::UnitNearReligiousCity::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
+0x2409e70	c6::requirements::UnitNearReligiousCity::OnInitialize lambda OnCityChangedReligion	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
+0x2409f50	c6::requirements::UnitNearReligiousCity::OnInitialize lambda OnCityChanged	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
+0x240a030	c6::requirements::UnitOnCoast::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp coast	implemented	-
+0x240a110	c6::requirements::UnitOnHomeContinent::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp coast	implemented	-
+0x24194d0	c6::requirements::UnitEmbarked::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x24195b0	c6::requirements::UnitInEmergencyTargetTerritory::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
+0x241ab50	c6::requirements::UnitIsLevied::OnInitialize lambda OnUnitChanged	tests/GameEffects/Requirements/Unit.cpp state	implemented	-

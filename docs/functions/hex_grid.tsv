@@ -14,24 +14,24 @@ rva	implementation	test	status	limits
 0x2d08540	Hex::SquareGridPolicyX_OptionalWrapX::ToGridFromHex	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	-
 0x2d08570	Hex::GridPolicy_Base::IsIndexValid	tests/Hex/GridPolicy_Base.cpp	implemented	-
 0x2d09260	Hex::SquareGridPolicyX_OptionalWrapX::IsPositionValid(const HEXVec_i&)	tests/Hex/SquareGridPolicyX_OptionalWrapX.cpp	implemented	Same width domain as ToIndexFromGrid.
-0x2a46ce0	Platform::Allocator::Allocator	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2a46ce0	Platform::Allocator::Allocator	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
 0x2d07250	Hex::DynamicHexGrid::DynamicHexGrid (RegionSplitter::MarkData)	tests/Hex/DynamicHexGrid.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d07280	Platform::HeapAllocator<0,0>::HeapAllocator	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2d07280	Platform::HeapAllocator<0,0>::HeapAllocator	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
 0x2d07300	Hex::DynamicHexGrid::Resize (RegionSplitter::MarkData)	tests/Hex/DynamicHexGrid.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d07450	Hex::DynamicHexGrid::~DynamicHexGrid (RegionSplitter::MarkData)	tests/Hex/DynamicHexGrid.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d07490	Hex::HexGridData::HexGridData (RegionSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d074b0	Hex::InitializeHexGridData (RegionSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d074e0	TFGXInt2<int>::set	tests/Hex/functions.cpp	implemented	-
-0x2d07510	Platform::HeapAllocator<0,0>::Allocate	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
-0x2d07530	Platform::HeapAllocator<0,0>::Free	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
-0x2d07540	Platform::Allocator::Allocator(copy)	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
-0x2d07550	Hex::ReleaseHexGridData (RegionSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d07580	Platform::HeapAllocator<0,0>::HeapAllocator(copy)	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
-0x2d075a0	Hex::InitializeHexGridData (RegionSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d075f0	Hex::ReleaseHexGridData (RegionSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d07610	Hex::InitializeHexGridData (RegionSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d07650	Platform::Allocator::LocalFree	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
-0x2d07660	Platform::Allocator::LocalAlloc	tests/Hex/functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2d074b0	Hex::InitializeHexGridData (RegionSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d074e0	TFGXInt2<int>::set	tests/Hex/Functions.cpp	implemented	-
+0x2d07510	Platform::HeapAllocator<0,0>::Allocate	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2d07530	Platform::HeapAllocator<0,0>::Free	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2d07540	Platform::Allocator::Allocator(copy)	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2d07550	Hex::ReleaseHexGridData (RegionSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d07580	Platform::HeapAllocator<0,0>::HeapAllocator(copy)	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2d075a0	Hex::InitializeHexGridData (RegionSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d075f0	Hex::ReleaseHexGridData (RegionSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d07610	Hex::InitializeHexGridData (RegionSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d07650	Platform::Allocator::LocalFree	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
+0x2d07660	Platform::Allocator::LocalAlloc	tests/Hex/Functions.cpp	implemented	External aligned heap uses POSIX allocation and free.
 0x2d07770	Hex::HexGridData::SetAll (RegionSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d083e0	Hex::HexGridData::SetValue (RegionSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d08450	Hex::HexGridData::SetValueFromIndex (RegionSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
@@ -44,20 +44,20 @@ rva	implementation	test	status	limits
 0x2d1b2e0	Hex::HexGridData::GetValueFromIndex (CachedPlotData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1b530	Hex::DynamicHexGrid::~DynamicHexGrid (CachedPlotData)	tests/Hex/DynamicHexGrid.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1b570	Hex::HexGridData::HexGridData (CachedPlotData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1b590	Hex::InitializeHexGridData (CachedPlotData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1b5b0	Hex::ReleaseHexGridData (CachedPlotData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1b5e0	Hex::InitializeHexGridData (CachedPlotData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1b620	Hex::ReleaseHexGridData (CachedPlotData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1b640	Hex::InitializeHexGridData (CachedPlotData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1b590	Hex::InitializeHexGridData (CachedPlotData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1b5b0	Hex::ReleaseHexGridData (CachedPlotData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1b5e0	Hex::InitializeHexGridData (CachedPlotData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1b620	Hex::ReleaseHexGridData (CachedPlotData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1b640	Hex::InitializeHexGridData (CachedPlotData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1cce0	Hex::DynamicHexGrid::DynamicHexGrid (OceanSplitter::MarkData)	tests/Hex/DynamicHexGrid.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1cd40	Hex::DynamicHexGrid::Resize (OceanSplitter::MarkData)	tests/Hex/DynamicHexGrid.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1ce80	Hex::DynamicHexGrid::~DynamicHexGrid (OceanSplitter::MarkData)	tests/Hex/DynamicHexGrid.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1cec0	Hex::HexGridData::HexGridData (OceanSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1cee0	Hex::InitializeHexGridData (OceanSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1cf00	Hex::ReleaseHexGridData (OceanSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1cf30	Hex::InitializeHexGridData (OceanSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1cf80	Hex::ReleaseHexGridData (OceanSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
-0x2d1cfa0	Hex::InitializeHexGridData (OceanSplitter::MarkData)	tests/Hex/functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1cee0	Hex::InitializeHexGridData (OceanSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1cf00	Hex::ReleaseHexGridData (OceanSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1cf30	Hex::InitializeHexGridData (OceanSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1cf80	Hex::ReleaseHexGridData (OceanSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2d1cfa0	Hex::InitializeHexGridData (OceanSplitter::MarkData)	tests/Hex/Functions.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1d060	Hex::HexGridData::SetAll (OceanSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1dd90	Hex::HexGridData::SetValue (OceanSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1ddd0	Hex::HexGridData::GetValue (OceanSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.

@@ -1,25 +1,25 @@
 rva	implementation	test	status	limits
-0x20e8250	c6::initialization::PlayerSpyStream::WriteOperation	tests/c6/initialization/player_spy_stream.cpp references	implemented	Supply the unit operation collection.
-0x20e8570	c6::initialization::PlayerSpyStream::ReadVersionedOperation	tests/c6/initialization/player_spy_stream.cpp references	implemented	Older versions return the supplied fallback without consuming input.
-0x20e9b70	c6::initialization::PlayerSpyStream::OperationHash	tests/c6/initialization/player_spy_stream.cpp references	implemented	Accepts collection indices and known hashes.
-0x20e9f70	c6::initialization::PlayerSpyStream::OperationIndex	tests/c6/initialization/player_spy_stream.cpp references	implemented	Uses live definitions. Missing keys resolve to -1.
-0x2aefe20	c6::initialization::PlayerSpyStream::WriteCaptured	tests/c6/initialization/player_spy_stream.cpp prisoners	implemented	Version 17 includes both the legacy promotion and the vector.
-0x2aefe90	c6::initialization::PlayerSpyStream::ReadCaptured	tests/c6/initialization/player_spy_stream.cpp prisoners	implemented	Promotion vector retained before version 8.
-0x2aeff70	c6::initialization::PlayerSpyStream::WriteOffMap	tests/c6/initialization/player_spy_stream.cpp travelers	implemented	Version 17 with controller, destination owner, ordered promotions and previous unit ID.
-0x2af0010	c6::initialization::PlayerSpyStream::ReadOffMap	tests/c6/initialization/player_spy_stream.cpp travelers, player_body	implemented	Discards the single promotion through version 12. Old IDs default to unsigned -1.
-0x2af0150	c6::initialization::PlayerSpyStream::WriteSource	tests/c6/initialization/player_spy_stream.cpp sources_and_yields	implemented	Signed owner and expiry with unsigned city.
-0x2af01a0	c6::initialization::PlayerSpyStream::ReadSource	tests/c6/initialization/player_spy_stream.cpp sources_and_yields	implemented	Consumes the nested version independently.
-0x2af01f0	c6::initialization::PlayerSpyStream::WriteMission	tests/c6/initialization/player_spy_stream.cpp missions	implemented	Version 17 stores the operation as a hash.
-0x2af02a0	c6::initialization::PlayerSpyStream::ReadMission	tests/c6/initialization/player_spy_stream.cpp missions	implemented	Operation, extra and plot added in versions 9, 11 and 15.
-0x2af03a0	c6::initialization::PlayerSpyStream::WriteCounterYield	tests/c6/initialization/player_spy_stream.cpp sources_and_yields	implemented	Raw yield ordinal. Nonempty list tested synthetically.
-0x2af03f0	c6::initialization::PlayerSpyStream::ReadCounterYield	tests/c6/initialization/player_spy_stream.cpp sources_and_yields	implemented	Nonempty list tested synthetically.
-0x2af0440	c6::initialization::PlayerSpyStream::WriteTargetYield	tests/c6/initialization/player_spy_stream.cpp sources_and_yields	implemented	Raw yield ordinal. Nonempty list tested synthetically.
-0x2af0480	c6::initialization::PlayerSpyStream::ReadTargetYield	tests/c6/initialization/player_spy_stream.cpp sources_and_yields	implemented	Nonempty list tested synthetically.
-0x2af04c0	c6::initialization::PlayerSpyStream::WriteEspionage	tests/c6/initialization/player_spy_stream.cpp versions, player_body	implemented	Version 17. Bind captivity separately and supply promotion and operation definitions.
-0x2af0580	c6::initialization::PlayerSpyStream::ReadEspionage	tests/c6/initialization/player_spy_stream.cpp versions, player_body	implemented	Versions 1 through 17. Missing lists retain prior state. No archive bookkeeping.
-0x2af3f10	c6::initialization::PlayerSpyStream::WritePromotions	tests/c6/initialization/player_spy_stream.cpp references	implemented	Unsigned count and promotion hashes in order.
-0x2af3f70	c6::initialization::PlayerSpyStream::ReadVersionedPromotion	tests/c6/initialization/player_spy_stream.cpp references	implemented	Uses the command codec for definition resolution.
-0x2af3f90	c6::initialization::PlayerSpyStream::ReadVersionedPromotions	tests/c6/initialization/player_spy_stream.cpp references	implemented	Supports self-assignment for missing lists.
-0x2af3fc0	c6::initialization::PlayerSpyStream::WriteResult	tests/c6/initialization/player_spy_stream.cpp references	implemented	Signed 32-bit result.
-0x2af3fe0	c6::initialization::PlayerSpyStream::ReadResult	tests/c6/initialization/player_spy_stream.cpp references	implemented	Signed 32-bit result.
-0x2af5670	c6::initialization::PlayerSpyStream::ReadPromotions	tests/c6/initialization/player_spy_stream.cpp references	implemented	Replaces prior list in order. Missing promotions resolve to -1.
+0x20e8250	c6::initialization::PlayerSpyStream::WriteOperation	tests/Serialization/PlayerSpyStream.cpp references	implemented	Supply the unit operation collection.
+0x20e8570	c6::initialization::PlayerSpyStream::ReadVersionedOperation	tests/Serialization/PlayerSpyStream.cpp references	implemented	Older versions return the supplied fallback without consuming input.
+0x20e9b70	c6::initialization::PlayerSpyStream::OperationHash	tests/Serialization/PlayerSpyStream.cpp references	implemented	Accepts collection indices and known hashes.
+0x20e9f70	c6::initialization::PlayerSpyStream::OperationIndex	tests/Serialization/PlayerSpyStream.cpp references	implemented	Uses live definitions. Missing keys resolve to -1.
+0x2aefe20	c6::initialization::PlayerSpyStream::WriteCaptured	tests/Serialization/PlayerSpyStream.cpp prisoners	implemented	Version 17 includes both the legacy promotion and the vector.
+0x2aefe90	c6::initialization::PlayerSpyStream::ReadCaptured	tests/Serialization/PlayerSpyStream.cpp prisoners	implemented	Promotion vector retained before version 8.
+0x2aeff70	c6::initialization::PlayerSpyStream::WriteOffMap	tests/Serialization/PlayerSpyStream.cpp travelers	implemented	Version 17 with controller, destination owner, ordered promotions and previous unit ID.
+0x2af0010	c6::initialization::PlayerSpyStream::ReadOffMap	tests/Serialization/PlayerSpyStream.cpp travelers, player_body	implemented	Discards the single promotion through version 12. Old IDs default to unsigned -1.
+0x2af0150	c6::initialization::PlayerSpyStream::WriteSource	tests/Serialization/PlayerSpyStream.cpp sources_and_yields	implemented	Signed owner and expiry with unsigned city.
+0x2af01a0	c6::initialization::PlayerSpyStream::ReadSource	tests/Serialization/PlayerSpyStream.cpp sources_and_yields	implemented	Consumes the nested version independently.
+0x2af01f0	c6::initialization::PlayerSpyStream::WriteMission	tests/Serialization/PlayerSpyStream.cpp missions	implemented	Version 17 stores the operation as a hash.
+0x2af02a0	c6::initialization::PlayerSpyStream::ReadMission	tests/Serialization/PlayerSpyStream.cpp missions	implemented	Operation, extra and plot added in versions 9, 11 and 15.
+0x2af03a0	c6::initialization::PlayerSpyStream::WriteCounterYield	tests/Serialization/PlayerSpyStream.cpp sources_and_yields	implemented	Raw yield ordinal. Nonempty list tested synthetically.
+0x2af03f0	c6::initialization::PlayerSpyStream::ReadCounterYield	tests/Serialization/PlayerSpyStream.cpp sources_and_yields	implemented	Nonempty list tested synthetically.
+0x2af0440	c6::initialization::PlayerSpyStream::WriteTargetYield	tests/Serialization/PlayerSpyStream.cpp sources_and_yields	implemented	Raw yield ordinal. Nonempty list tested synthetically.
+0x2af0480	c6::initialization::PlayerSpyStream::ReadTargetYield	tests/Serialization/PlayerSpyStream.cpp sources_and_yields	implemented	Nonempty list tested synthetically.
+0x2af04c0	c6::initialization::PlayerSpyStream::WriteEspionage	tests/Serialization/PlayerSpyStream.cpp versions, player_body	implemented	Version 17. Bind captivity separately and supply promotion and operation definitions.
+0x2af0580	c6::initialization::PlayerSpyStream::ReadEspionage	tests/Serialization/PlayerSpyStream.cpp versions, player_body	implemented	Versions 1 through 17. Missing lists retain prior state. No archive bookkeeping.
+0x2af3f10	c6::initialization::PlayerSpyStream::WritePromotions	tests/Serialization/PlayerSpyStream.cpp references	implemented	Unsigned count and promotion hashes in order.
+0x2af3f70	c6::initialization::PlayerSpyStream::ReadVersionedPromotion	tests/Serialization/PlayerSpyStream.cpp references	implemented	Uses the command codec for definition resolution.
+0x2af3f90	c6::initialization::PlayerSpyStream::ReadVersionedPromotions	tests/Serialization/PlayerSpyStream.cpp references	implemented	Supports self-assignment for missing lists.
+0x2af3fc0	c6::initialization::PlayerSpyStream::WriteResult	tests/Serialization/PlayerSpyStream.cpp references	implemented	Signed 32-bit result.
+0x2af3fe0	c6::initialization::PlayerSpyStream::ReadResult	tests/Serialization/PlayerSpyStream.cpp references	implemented	Signed 32-bit result.
+0x2af5670	c6::initialization::PlayerSpyStream::ReadPromotions	tests/Serialization/PlayerSpyStream.cpp references	implemented	Replaces prior list in order. Missing promotions resolve to -1.

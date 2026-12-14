@@ -1,6 +1,6 @@
 # World random events
 
-The [event manager](../include/c6/random_events/random_events.hpp) compiles candidates for [world turns](turn.md) and applies the selected event. Supply definitions in collection order, including resolved realism, natural wonder, damage and yield joins. Event types are collection indices. Effect operators are hashes. For inputs that may contain hashes, supply the four type-index lookups. Supply the configured game speed, local player's allowance for capability `0x5fbfd802`, multiplayer flag, first-occurrence boost and standard map area. The boost defaults to 30. An absent standard map definition disables area scaling.
+The [event manager](../include/GameCore/Game/RandomEvents.hpp) compiles candidates for [world turns](turn.md) and applies the selected event. Supply definitions in collection order, including resolved realism, natural wonder, damage and yield joins. Event types are collection indices. Effect operators are hashes. For inputs that may contain hashes, supply the four type-index lookups. Supply the configured game speed, local player's allowance for capability `0x5fbfd802`, multiplayer flag, first-occurrence boost and standard map area. The boost defaults to 30. An absent standard map definition disables area scaling.
 
 Use the same [climate manager](climate.md), [map managers](map_turn.md), volcano lists and [plot yield rules](plot_yield.md) as the running game. A sea-level definition also needs its matching climate row. River pointers, map indices, wonder footprints and definitions must stay valid during callbacks. History queries return pointers into the manager's vector and appending events can invalidate them.
 
@@ -50,7 +50,7 @@ live city building owner.
 
 ## Evidence
 
-The [function records](functions/random_events.tsv) link each method to a direct [C++ check](../tests/c6/random_events/random_events.cpp). The supplied Linux research under `c6-re/evidence/linux` includes `round-random-events-source.json`, `round-random-events-population-source.json`, `round-random-event-trigger-source.json`, `round-random-event-application-source.json` and `river-flood-dependency-source-1.json`. The [inventory](inventory.md) samples compilation and application below `0x2a0f470`. Disassembly and debug types from build 15296837, Linux XP2 SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`, establish field identities, instruction order, signed integer operations and float conversions. The affected-city branches at `0x2a122f0–0x2a12564` use the event's current plot at offset `0x14`. The feature manager relocation at `0x3b04b08` identifies the virtual lookup as `GetVolcanoAt` at `0x2dd5ea0`. Relocations at `0x3b04c38` and `0x3b04c98` identify the following test as `IsNaturalWonder`. The [terrain tests](../tests/c6/terrain/terrain.cpp) exercise both volcano variants. The sparse edit at `0x2dd8f10` also explains the fallback for invalid plots.
+The [function records](functions/random_events.tsv) link each method to a direct [C++ check](../tests/GameCore/Game/RandomEvents.cpp). The supplied Linux research under `c6-re/evidence/linux` includes `round-random-events-source.json`, `round-random-events-population-source.json`, `round-random-event-trigger-source.json`, `round-random-event-application-source.json` and `river-flood-dependency-source-1.json`. The [inventory](inventory.md) samples compilation and application below `0x2a0f470`. Disassembly and debug types from build 15296837, Linux XP2 SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`, establish field identities, instruction order, signed integer operations and float conversions. The affected-city branches at `0x2a122f0–0x2a12564` use the event's current plot at offset `0x14`. The feature manager relocation at `0x3b04b08` identifies the virtual lookup as `GetVolcanoAt` at `0x2dd5ea0`. Relocations at `0x3b04c38` and `0x3b04c98` identify the following test as `IsNaturalWonder`. The [terrain tests](../tests/GameCore/Map/Terrain/Builder.cpp) exercise both volcano variants. The sparse edit at `0x2dd8f10` also explains the fallback for invalid plots.
 
 These are synthetic tests with fixed RNG states and supplied dependencies. No live engine or recorded end-state comparison was made for these functions.
 
@@ -62,6 +62,6 @@ yield rules' visibility manager to dispatch individual eruption notifications.
 tile. Every major who has revealed that tile receives the notice in roster
 order. Later tiles are skipped. The three severity hashes and the damage and
 fertility arguments come from the pinned Linux XP2 disassembly. The
-[direct test](../tests/c6/plot_yield/plot_views.cpp) uses synthetic sight layers. The
+[direct test](../tests/GameCore/Map/Plot/Instance.cpp) uses synthetic sight layers. The
 subscriber supplies presentation. Without this binding the event retains
 the general notification callback.

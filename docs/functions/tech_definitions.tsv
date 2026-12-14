@@ -1,35 +1,35 @@
 rva	implementation	test	status	limits
-0x1fcca50	c6::research::Technology::GetBoostCollectionReference	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	Ordered boost indices. An absent collection requests inference by the caller.
-0x1fccb90	c6::research::Boost::GetBoostReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fccc50	c6::research::Boost::GetBuildingReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fccca0	c6::research::Boost::GetUnit1Reference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fccce0	c6::research::Boost::GetDistrictReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fccd00	c6::research::Boost::GetImprovementReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fccd20	c6::research::Boost::GetBoostingTechReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fccd30	c6::research::Technology::GetCollectionIndex	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x1fccd40	c6::research::Boost::GetTechnologyReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fccdc0	c6::research::Boost::GetCivicReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x1fcd100	c6::research::Boost::GetNumItems	tests/c6/research/research.cpp CheckBoostDefinition	implemented	-
-0x1fcd180	c6::research::Boost::IsRequiresResource	tests/c6/research/research.cpp CheckBoostDefinition	implemented	-
-0x1fcd1b0	c6::research::Boost::GetResourceReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x20de450	c6::research::Technology::GetEraReference	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
-0x210ce20	c6::research::Technology::GetDatabaseRowId	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x2189420	c6::research::Technology::IsRepeatable	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x21d6240	c6::research::Technology::IsEmbarkAll	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x21e3a00	c6::research::Technology::GetEraType	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x22195e0	c6::research::Technology::SetEraType	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x2270b20	c6::research::Technology::SetDatabaseRowId	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x2270b40	c6::research::Technology::SetCost	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x2270b70	c6::research::Technology::SetIsRepeatable	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x2309e70	c6::research::Technology::SetCollectionIndex	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x231e890	c6::research::Technology::GetTypeName	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x2321fb0	c6::research::Technology::SetEraReference	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
-0x252ad20	c6::research::Technology::GetPrereqTechCollection	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	Borrows ordered TechnologyPrereq rows.
-0x263d620	c6::research::Technology::IsCritical	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x2832d30	c6::research::Technology::IsBarbarianFree	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
-0x28499a0	c6::research::Boost::GetRequirementSetId	tests/c6/research/research.cpp CheckBoostDefinition	implemented	-
-0x2849bd0	c6::research::Boost::GetBoost	tests/c6/research/research.cpp CheckBoostDefinition	implemented	-
-0x2849c50	c6::research::Boost::GetBoostingCivicReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x2849ca0	c6::research::Boost::GetGovernmentTierReference	tests/c6/research/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
-0x2a81140	c6::research::Boost::GetCivicType	tests/c6/research/research.cpp CheckBoostDefinition	implemented	-
-0x2baaa60	c6::research::Technology::GetEmbarkUnitType	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
+0x1fcca50	c6::research::Technology::GetBoostCollectionReference	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Ordered boost indices. An absent collection requests inference by the caller.
+0x1fccb90	c6::research::Boost::GetBoostReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccc50	c6::research::Boost::GetBuildingReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccca0	c6::research::Boost::GetUnit1Reference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccce0	c6::research::Boost::GetDistrictReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccd00	c6::research::Boost::GetImprovementReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccd20	c6::research::Boost::GetBoostingTechReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccd30	c6::research::Technology::GetCollectionIndex	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x1fccd40	c6::research::Boost::GetTechnologyReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccdc0	c6::research::Boost::GetCivicReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fcd100	c6::research::Boost::GetNumItems	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	-
+0x1fcd180	c6::research::Boost::IsRequiresResource	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	-
+0x1fcd1b0	c6::research::Boost::GetResourceReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x20de450	c6::research::Technology::GetEraReference	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
+0x210ce20	c6::research::Technology::GetDatabaseRowId	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x2189420	c6::research::Technology::IsRepeatable	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x21d6240	c6::research::Technology::IsEmbarkAll	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x21e3a00	c6::research::Technology::GetEraType	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x22195e0	c6::research::Technology::SetEraType	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x2270b20	c6::research::Technology::SetDatabaseRowId	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x2270b40	c6::research::Technology::SetCost	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x2270b70	c6::research::Technology::SetIsRepeatable	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x2309e70	c6::research::Technology::SetCollectionIndex	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x231e890	c6::research::Technology::GetTypeName	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x2321fb0	c6::research::Technology::SetEraReference	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
+0x252ad20	c6::research::Technology::GetPrereqTechCollection	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Borrows ordered TechnologyPrereq rows.
+0x263d620	c6::research::Technology::IsCritical	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x2832d30	c6::research::Technology::IsBarbarianFree	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
+0x28499a0	c6::research::Boost::GetRequirementSetId	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	-
+0x2849bd0	c6::research::Boost::GetBoost	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	-
+0x2849c50	c6::research::Boost::GetBoostingCivicReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x2849ca0	c6::research::Boost::GetGovernmentTierReference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x2a81140	c6::research::Boost::GetCivicType	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	-
+0x2baaa60	c6::research::Technology::GetEmbarkUnitType	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-

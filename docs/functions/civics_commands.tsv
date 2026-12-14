@@ -1,84 +1,84 @@
 rva	implementation	test	status	limits
-0x1fe5490	GameAttribute::~GameAttribute	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
-0x1fe7400	TrackedValue::~TrackedValue	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
-0x2126a00	GameAttribute::GameAttribute	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
-0x2128a20	TrackedValue::TrackedValue	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
-0x27a1030	c6::civics_commands::SlotValuePair::SlotValuePair	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x27a1050	GameCore::Cache::Player::Culture::GetTurnsLeft	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27a1070	GameCore::Cache::Player::Culture::HasCivic	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27a10b0	GameCore::Cache::Player::Culture::GetResearchQueue	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27a12e0	GameCore::Cache::Player::Culture::GetExtraTradeRouteTourismModifier	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27a1470	GameCore::Cache::Player::Culture::GetCulturalProgress	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27a1530	GameCore::Cache::Player::Culture::CanTriggerBoost	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	XP2 bounds on the triggered array before reading the parallel eligibility array.
-0x27a15e0	GameCore::Cache::Player::Culture::HasBoostBeenTriggered	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27a18b0	GameCore::Cache::Player::Culture::IsCivicRevealed	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27a8b00	GameCore::Cache::Player::Techs::GetResearchQueue	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca080	GameCore::Cache::Player::Culture::Culture	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca0b0	GameCore::Cache::Player::Culture::~Culture	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca140	GameCore::Cache::Player::Culture::Uninitialize	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca470	GameCore::Cache::Player::Culture::Update	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host vectors. Caller supplies populated event fields.
-0x27ca580	GameCore::Cache::Player::Culture::GetCultureYield	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca5c0	GameCore::Cache::Player::Culture::GetLifetimeCulture	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca5e0	GameCore::Cache::Player::Culture::GetStaycationers	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca5f0	GameCore::Cache::Player::Culture::GetTouristsTo	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca6d0	GameCore::Cache::Player::Culture::GetCurrentGovernment	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca6e0	GameCore::Cache::Player::Culture::IsInAnarchy	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca6f0	GameCore::Cache::Player::Culture::GetNumPolicySlots	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca700	GameCore::Cache::Player::Culture::GetNumPolicySlotsOpen	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca710	GameCore::Cache::Player::Culture::GetNumPoliciesUnlocked	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ca7f0	c6::civics_commands::Cache::IsPolicyObsolete	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	Live recipient and definition catalog supplied.
-0x27ca960	c6::civics_commands::Cache::RequestEnactPolicy	tests/c6/civics_commands/civics_commands.cpp requests, archived	implemented	Broadcast supplied.
-0x27ca9f0	c6::civics_commands::Cache::RequestPolicyChanges	tests/c6/civics_commands/civics_commands.cpp requests, batch	implemented	Broadcast supplied.
-0x27caa70	c6::civics_commands::Cache::RequestClearSlot	tests/c6/civics_commands/civics_commands.cpp requests	implemented	Broadcast supplied.
-0x27cab40	c6::civics_commands::Cache::CanSlotPolicy	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
-0x27cabf0	c6::civics_commands::Cache::GetAnarchyTurns	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	Valid government index supplied.
-0x27cac20	c6::civics_commands::Cache::GetAnarchyEndTurn	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	Live recipient supplied.
-0x27cac80	c6::civics_commands::Cache::CanChangeGovernment	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
-0x27cacd0	c6::civics_commands::Cache::CanChangeGovernmentAtAll	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
-0x27cad00	c6::civics_commands::Cache::RequestChangeGovernment	tests/c6/civics_commands/civics_commands.cpp requests, archived	implemented	Broadcast supplied.
-0x27cada0	GameCore::Cache::Player::Culture::GetProgressingCivic	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27cadb0	GameCore::Cache::Player::Culture::GetTurnsLeft	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27cae20	c6::civics_commands::Cache::CanProgress	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
-0x27cae50	c6::civics_commands::Cache::CivicCompletedThisTurn	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
-0x27cae80	c6::civics_commands::Cache::GetCivicCompletedThisTurn	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
-0x27caeb0	c6::civics_commands::Cache::CivicUnlocksGovernment	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
-0x27caee0	c6::civics_commands::Cache::PolicyChangeMade	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
-0x27caf10	c6::civics_commands::Cache::GovernmentChangeMade	tests/c6/civics_commands/civics_commands.cpp archived	implemented	-
-0x27caf40	c6::civics_commands::Cache::GetCostToUnlockPolicies	tests/c6/civics_commands/civics_commands.cpp cost	implemented	-
-0x27caf70	c6::civics_commands::Cache::GovernmentChangeConsidered	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
-0x27cafa0	c6::civics_commands::Cache::SetGovernmentChangeConsidered	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
-0x27cb030	GameCore::Cache::Player::Culture::DoesLockExist	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27cb040	GameCore::Cache::Player::Culture::DoesLockExist	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27cb1c0	GameCore::Cache::Player::Culture::Values::Values	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host EASTL vector size depends on allocator name support. Uses empty host blocks.
-0x27cb300	GameCore::Cache::Player::Culture::Values::~Values	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host allocator for vector storage.
-0x27cb360	GameCore::Cache::Player::Culture::Values::operator=	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	Host vectors. Caller supplies populated event fields.
-0x27cb5a0	c6::policies::PlayerPolicies::GetAnarchyEndTurn	tests/c6/civics_commands/civics_commands.cpp eligibility	implemented	-
-0x27cb620	GameCore::PlayerCulture::Reflection::Variants1::Variants1	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27cb700	GameCore::PlayerCulture::Reflection::Variants1::operator=	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ccd60	GameCore::Cache::PlayerCulture::EventStream::Entry::Entry	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27cd740	GameCore::Cache::PlayerCulture::EventStream::Entry::~Entry	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ec5d0	GameCore::Cache::Player::Techs::Techs	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ec600	GameCore::Cache::Player::Techs::~Techs	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ecba0	GameCore::Cache::Player::Techs::Values::Values	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ecca0	GameCore::Cache::Player::Techs::Values::~Values	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x27ecd80	GameCore::PlayerTechs::Reflection::Variants1::Variants1	tests/c6/civics_commands/civics_commands.cpp cache_lifetime	implemented	-
-0x2954c70	c6::policies::Rules::GetPolicyIndex	tests/c6/civics_commands/civics_commands.cpp archived	implemented	Ordered definitions and hashes supplied.
-0x29558b0	c6::policies::Rules::GetGovernmentIndex	tests/c6/civics_commands/civics_commands.cpp archived	implemented	Ordered definitions and hashes supplied.
-0x2a750f0	c6::civics::PlayerCulture::SetGovernmentChangeConsidered	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	Blocking update supplied.
-0x2a78460	c6::policies::PlayerPolicies::CivicUnlocksGovernment	tests/c6/civics_commands/civics_commands.cpp culture_queries	implemented	-
-0x2a78520	c6::policies::PlayerPolicies::GetCostToUnlockPolicies	tests/c6/civics_commands/civics_commands.cpp cost	implemented	Uses supplied speed and parameters. Zero purchase divisor rejected.
-0x2a812f0	c6::policies::UnlockSpeed::GetCivicUnlockMaxCost	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved speed row.
-0x2a81300	c6::policies::UnlockSpeed::GetCivicUnlockMinCost	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved speed row.
-0x2a81310	c6::policies::UnlockSpeed::GetCivicUnlockPerTurnDrop	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved speed row.
-0x2a81320	c6::policies::UnlockRules::GovernmentUnlockWithFaith	tests/c6/hotseat_policies.cpp definitions	implemented	Resolved game parameter.
-0x2d21990	c6::civics_commands::Message::Message	tests/c6/civics_commands/civics_commands.cpp streams	implemented	Native scalar fields unset. Local sentinels are -1.
-0x2d21a00	c6::civics_commands::Message::Message	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d21a90	c6::civics_commands::Message::Message	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d21b20	c6::civics_commands::Message::Execute	tests/c6/civics_commands/civics_commands.cpp requests, batch	implemented	Bound culture, turn effects and reporting. Invalid recipient indexes ignored.
-0x2d21cc0	c6::civics_commands::Message::PutInBufferBody	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d21de0	c6::civics_commands::Message::SetFromBufferBody	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d21fd0	c6::civics_commands::Message::GetInstanceName	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d22070	c6::civics_commands::WriteCommand	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d22090	c6::civics_commands::ReadCommand	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d22110	c6::civics_commands::Message::CreateMessage	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
-0x2d22180	c6::civics_commands::Message::GetUnreadiesTurn	tests/c6/civics_commands/civics_commands.cpp streams	implemented	-
+0x1fe5490	GameAttribute::~GameAttribute	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
+0x1fe7400	TrackedValue::~TrackedValue	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
+0x2126a00	GameAttribute::GameAttribute	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
+0x2128a20	TrackedValue::TrackedValue	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host detail vectors. No formatting or rendering.
+0x27a1030	c6::civics_commands::SlotValuePair::SlotValuePair	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x27a1050	GameCore::Cache::Player::Culture::GetTurnsLeft	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27a1070	GameCore::Cache::Player::Culture::HasCivic	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27a10b0	GameCore::Cache::Player::Culture::GetResearchQueue	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27a12e0	GameCore::Cache::Player::Culture::GetExtraTradeRouteTourismModifier	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27a1470	GameCore::Cache::Player::Culture::GetCulturalProgress	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27a1530	GameCore::Cache::Player::Culture::CanTriggerBoost	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	XP2 bounds on the triggered array before reading the parallel eligibility array.
+0x27a15e0	GameCore::Cache::Player::Culture::HasBoostBeenTriggered	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27a18b0	GameCore::Cache::Player::Culture::IsCivicRevealed	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27a8b00	GameCore::Cache::Player::Techs::GetResearchQueue	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca080	GameCore::Cache::Player::Culture::Culture	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca0b0	GameCore::Cache::Player::Culture::~Culture	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca140	GameCore::Cache::Player::Culture::Uninitialize	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca470	GameCore::Cache::Player::Culture::Update	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host vectors. Caller supplies populated event fields.
+0x27ca580	GameCore::Cache::Player::Culture::GetCultureYield	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca5c0	GameCore::Cache::Player::Culture::GetLifetimeCulture	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca5e0	GameCore::Cache::Player::Culture::GetStaycationers	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca5f0	GameCore::Cache::Player::Culture::GetTouristsTo	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca6d0	GameCore::Cache::Player::Culture::GetCurrentGovernment	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca6e0	GameCore::Cache::Player::Culture::IsInAnarchy	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca6f0	GameCore::Cache::Player::Culture::GetNumPolicySlots	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca700	GameCore::Cache::Player::Culture::GetNumPolicySlotsOpen	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca710	GameCore::Cache::Player::Culture::GetNumPoliciesUnlocked	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ca7f0	c6::civics_commands::Cache::IsPolicyObsolete	tests/GameCore/Messages/CivicsCommand.cpp eligibility	implemented	Live recipient and definition catalog supplied.
+0x27ca960	c6::civics_commands::Cache::RequestEnactPolicy	tests/GameCore/Messages/CivicsCommand.cpp requests, archived	implemented	Broadcast supplied.
+0x27ca9f0	c6::civics_commands::Cache::RequestPolicyChanges	tests/GameCore/Messages/CivicsCommand.cpp requests, batch	implemented	Broadcast supplied.
+0x27caa70	c6::civics_commands::Cache::RequestClearSlot	tests/GameCore/Messages/CivicsCommand.cpp requests	implemented	Broadcast supplied.
+0x27cab40	c6::civics_commands::Cache::CanSlotPolicy	tests/GameCore/Messages/CivicsCommand.cpp archived	implemented	-
+0x27cabf0	c6::civics_commands::Cache::GetAnarchyTurns	tests/GameCore/Messages/CivicsCommand.cpp eligibility	implemented	Valid government index supplied.
+0x27cac20	c6::civics_commands::Cache::GetAnarchyEndTurn	tests/GameCore/Messages/CivicsCommand.cpp eligibility	implemented	Live recipient supplied.
+0x27cac80	c6::civics_commands::Cache::CanChangeGovernment	tests/GameCore/Messages/CivicsCommand.cpp archived	implemented	-
+0x27cacd0	c6::civics_commands::Cache::CanChangeGovernmentAtAll	tests/GameCore/Messages/CivicsCommand.cpp archived	implemented	-
+0x27cad00	c6::civics_commands::Cache::RequestChangeGovernment	tests/GameCore/Messages/CivicsCommand.cpp requests, archived	implemented	Broadcast supplied.
+0x27cada0	GameCore::Cache::Player::Culture::GetProgressingCivic	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27cadb0	GameCore::Cache::Player::Culture::GetTurnsLeft	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27cae20	c6::civics_commands::Cache::CanProgress	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	-
+0x27cae50	c6::civics_commands::Cache::CivicCompletedThisTurn	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	-
+0x27cae80	c6::civics_commands::Cache::GetCivicCompletedThisTurn	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	-
+0x27caeb0	c6::civics_commands::Cache::CivicUnlocksGovernment	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	-
+0x27caee0	c6::civics_commands::Cache::PolicyChangeMade	tests/GameCore/Messages/CivicsCommand.cpp archived	implemented	-
+0x27caf10	c6::civics_commands::Cache::GovernmentChangeMade	tests/GameCore/Messages/CivicsCommand.cpp archived	implemented	-
+0x27caf40	c6::civics_commands::Cache::GetCostToUnlockPolicies	tests/GameCore/Messages/CivicsCommand.cpp cost	implemented	-
+0x27caf70	c6::civics_commands::Cache::GovernmentChangeConsidered	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	-
+0x27cafa0	c6::civics_commands::Cache::SetGovernmentChangeConsidered	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	-
+0x27cb030	GameCore::Cache::Player::Culture::DoesLockExist	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27cb040	GameCore::Cache::Player::Culture::DoesLockExist	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27cb1c0	GameCore::Cache::Player::Culture::Values::Values	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host EASTL vector size depends on allocator name support. Uses empty host blocks.
+0x27cb300	GameCore::Cache::Player::Culture::Values::~Values	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host allocator for vector storage.
+0x27cb360	GameCore::Cache::Player::Culture::Values::operator=	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	Host vectors. Caller supplies populated event fields.
+0x27cb5a0	c6::policies::PlayerPolicies::GetAnarchyEndTurn	tests/GameCore/Messages/CivicsCommand.cpp eligibility	implemented	-
+0x27cb620	GameCore::PlayerCulture::Reflection::Variants1::Variants1	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27cb700	GameCore::PlayerCulture::Reflection::Variants1::operator=	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ccd60	GameCore::Cache::PlayerCulture::EventStream::Entry::Entry	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27cd740	GameCore::Cache::PlayerCulture::EventStream::Entry::~Entry	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ec5d0	GameCore::Cache::Player::Techs::Techs	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ec600	GameCore::Cache::Player::Techs::~Techs	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ecba0	GameCore::Cache::Player::Techs::Values::Values	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ecca0	GameCore::Cache::Player::Techs::Values::~Values	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x27ecd80	GameCore::PlayerTechs::Reflection::Variants1::Variants1	tests/GameCore/Messages/CivicsCommand.cpp cache_lifetime	implemented	-
+0x2954c70	c6::policies::Rules::GetPolicyIndex	tests/GameCore/Messages/CivicsCommand.cpp archived	implemented	Ordered definitions and hashes supplied.
+0x29558b0	c6::policies::Rules::GetGovernmentIndex	tests/GameCore/Messages/CivicsCommand.cpp archived	implemented	Ordered definitions and hashes supplied.
+0x2a750f0	c6::civics::PlayerCulture::SetGovernmentChangeConsidered	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	Blocking update supplied.
+0x2a78460	c6::policies::PlayerPolicies::CivicUnlocksGovernment	tests/GameCore/Messages/CivicsCommand.cpp culture_queries	implemented	-
+0x2a78520	c6::policies::PlayerPolicies::GetCostToUnlockPolicies	tests/GameCore/Messages/CivicsCommand.cpp cost	implemented	Uses supplied speed and parameters. Zero purchase divisor rejected.
+0x2a812f0	c6::policies::UnlockSpeed::GetCivicUnlockMaxCost	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved speed row.
+0x2a81300	c6::policies::UnlockSpeed::GetCivicUnlockMinCost	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved speed row.
+0x2a81310	c6::policies::UnlockSpeed::GetCivicUnlockPerTurnDrop	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved speed row.
+0x2a81320	c6::policies::UnlockRules::GovernmentUnlockWithFaith	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved game parameter.
+0x2d21990	c6::civics_commands::Message::Message	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	Native scalar fields unset. Local sentinels are -1.
+0x2d21a00	c6::civics_commands::Message::Message	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d21a90	c6::civics_commands::Message::Message	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d21b20	c6::civics_commands::Message::Execute	tests/GameCore/Messages/CivicsCommand.cpp requests, batch	implemented	Bound culture, turn effects and reporting. Invalid recipient indexes ignored.
+0x2d21cc0	c6::civics_commands::Message::PutInBufferBody	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d21de0	c6::civics_commands::Message::SetFromBufferBody	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d21fd0	c6::civics_commands::Message::GetInstanceName	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d22070	c6::civics_commands::WriteCommand	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d22090	c6::civics_commands::ReadCommand	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d22110	c6::civics_commands::Message::CreateMessage	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-
+0x2d22180	c6::civics_commands::Message::GetUnreadiesTurn	tests/GameCore/Messages/CivicsCommand.cpp streams	implemented	-

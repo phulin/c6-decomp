@@ -1,6 +1,6 @@
 # Linux XP2 map geometry
 
-The dense map in `geometry.hpp` owns one plot per rectangular cell. Plot identity and location are the only modeled fields. Coordinates, index arithmetic and axial conversions preserve 32-bit results. Indexing is row-major. Equivalent lookups return the same address during the lifetime of the map and its storage.
+The dense map in `GameCore/Map/IInstance.hpp` owns one plot per rectangular cell. Plot identity and location are the only modeled fields. Coordinates, index arithmetic and axial conversions preserve 32-bit results. Indexing is row-major. Equivalent lookups return the same address during the lifetime of the map and its storage.
 
 ## Evidence
 

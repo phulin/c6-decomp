@@ -4,10 +4,10 @@ A standalone C++20 reconstruction of simulation-relevant functions from the
 pinned Linux Gathering Storm XP2 build. Production builds a C++ library and
 CLI. It does not use a Rust simulator or support older builds and save formats.
 
-The source tree mirrors native namespaces. Shared engine types and systems live
-under GameCore, GameEffects, Hex and related paths; simulator components live
-under c6. Headers, implementations and tests follow the same layout. Use the
-[current worklist](docs/runtime_worklist.md) to locate pending functions by
+Headers, implementations and tests use matching paths under `include`, `src`
+and `tests`. Modules follow native ownership under `GameCore`, `GameEffects`,
+`Hex` and related directories. The hotseat driver lives under `Simulation`.
+Use the [current worklist](docs/runtime_worklist.md) to locate pending functions by
 address and the [implementation guide](docs/stitching.md) for the reconstruction
 procedure. [Function records](docs/functions/) describe implemented behavior
 and limits. Calling a pending body prints its original address and aborts.

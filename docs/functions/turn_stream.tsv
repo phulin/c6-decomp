@@ -1,20 +1,20 @@
 rva	implementation	test	status	limits
-0x28e4910	c6::initialization::Configuration::GetLastTurnPhaseType	tests/c6/turn.cpp test_initialize_post_load	implemented	Configuration stores the optional 32-bit value directly.
-0x28e4940	c6::initialization::Configuration::SetLastTurnPhaseType	tests/c6/turn.cpp test_initialize_post_load	implemented	Stores the phase type in configuration.
-0x2a0b120	c6::Processor::Read	tests/c6/turn.cpp test_processor_stream, test_restored_handoff	implemented	Older records clear new game. Supply the player instances and configuration independently.
-0x2a0b1c0	c6::Processor::Write	tests/c6/turn.cpp test_processor_stream	implemented	Game v2 including the player and phase records.
-0x2a0b390	c6::Processor::InitializePostLoad	tests/c6/turn.cpp test_initialize_post_load, test_restored_handoff	implemented	The host receives the last phase configuration event. Diagnostic logging excluded.
-0x2a54690	c6::Processor::ReadPhaseProcessor	tests/c6/turn.cpp test_phase_processor_stream	implemented	Rebuilds definitions when supplied. Older versions leave omitted fields unchanged.
-0x2a547c0	c6::Processor::WritePhaseProcessor	tests/c6/turn.cpp test_phase_processor_stream	implemented	Phase v3. Supply the complete catalog and any live Congress overrides.
-0x2a55a90	c6::world::TurnSegments::Read	tests/c6/turn.cpp test_segment_stream	implemented	Resets to catalog size with false default.
-0x2a55ae0	c6::world::TurnSegments::Write	tests/c6/turn.cpp test_segment_stream	implemented	-
-0x2a55dc0	c6::world::TurnSegments::ReadIndexHashArray	tests/c6/turn.cpp test_segment_stream	implemented	Consumes missing definitions without assigning them.
-0x2a55eb0	c6::world::TurnSegments::HashToIndex	tests/c6/turn.cpp test_segment_stream	implemented	Host supplies segment definition indices.
-0x2a55ee0	c6::world::TurnSegments::WriteIndexHashArray	tests/c6/turn.cpp test_segment_stream	implemented	Requires matching dense definition indices and flags.
-0x2b5a620	c6::Processor::ReadPlayerProcessor	tests/c6/turn.cpp test_player_processor_stream	implemented	Older records leave game completion untouched. Truncated input throws locally.
-0x2b5a6f0	c6::Processor::WritePlayerProcessor	tests/c6/turn.cpp test_player_processor_stream	implemented	Version 2, all 64 slots. Active flags live on the player instances.
-0x2ba0b10	c6::PlayerTurnManager::PlayerTurnManager	tests/c6/turn.cpp test_turn_manager_constructor	implemented	The owner is borrowed by reference. The host supplies callbacks and optional upkeep.
-0x2d4f9d0	c6::world::TurnSegments::WriteSegment	tests/c6/turn.cpp test_segment_stream	implemented	-
-0x2d4fa00	c6::world::TurnSegments::ReadSegment	tests/c6/turn.cpp test_segment_stream	implemented	-
-0x2d51470	c6::world::TurnSegments::WriteIndexToHash	tests/c6/turn.cpp test_segment_stream	implemented	-
-0x2d51af0	c6::world::TurnSegments::IndexToHash	tests/c6/turn.cpp test_segment_stream	implemented	Write requires a dense catalog. An out-of-range input may already be a hash.
+0x28e4910	c6::initialization::Configuration::GetLastTurnPhaseType	tests/GameCore/Player/Processor.cpp test_initialize_post_load	implemented	Configuration stores the optional 32-bit value directly.
+0x28e4940	c6::initialization::Configuration::SetLastTurnPhaseType	tests/GameCore/Player/Processor.cpp test_initialize_post_load	implemented	Stores the phase type in configuration.
+0x2a0b120	c6::Processor::Read	tests/GameCore/Player/Processor.cpp test_processor_stream, test_restored_handoff	implemented	Older records clear new game. Supply the player instances and configuration independently.
+0x2a0b1c0	c6::Processor::Write	tests/GameCore/Player/Processor.cpp test_processor_stream	implemented	Game v2 including the player and phase records.
+0x2a0b390	c6::Processor::InitializePostLoad	tests/GameCore/Player/Processor.cpp test_initialize_post_load, test_restored_handoff	implemented	The host receives the last phase configuration event. Diagnostic logging excluded.
+0x2a54690	c6::Processor::ReadPhaseProcessor	tests/GameCore/Player/Processor.cpp test_phase_processor_stream	implemented	Rebuilds definitions when supplied. Older versions leave omitted fields unchanged.
+0x2a547c0	c6::Processor::WritePhaseProcessor	tests/GameCore/Player/Processor.cpp test_phase_processor_stream	implemented	Phase v3. Supply the complete catalog and any live Congress overrides.
+0x2a55a90	c6::world::TurnSegments::Read	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	Resets to catalog size with false default.
+0x2a55ae0	c6::world::TurnSegments::Write	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	-
+0x2a55dc0	c6::world::TurnSegments::ReadIndexHashArray	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	Consumes missing definitions without assigning them.
+0x2a55eb0	c6::world::TurnSegments::HashToIndex	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	Host supplies segment definition indices.
+0x2a55ee0	c6::world::TurnSegments::WriteIndexHashArray	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	Requires matching dense definition indices and flags.
+0x2b5a620	c6::Processor::ReadPlayerProcessor	tests/GameCore/Player/Processor.cpp test_player_processor_stream	implemented	Older records leave game completion untouched. Truncated input throws locally.
+0x2b5a6f0	c6::Processor::WritePlayerProcessor	tests/GameCore/Player/Processor.cpp test_player_processor_stream	implemented	Version 2, all 64 slots. Active flags live on the player instances.
+0x2ba0b10	c6::PlayerTurnManager::PlayerTurnManager	tests/GameCore/Player/Processor.cpp test_turn_manager_constructor	implemented	The owner is borrowed by reference. The host supplies callbacks and optional upkeep.
+0x2d4f9d0	c6::world::TurnSegments::WriteSegment	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	-
+0x2d4fa00	c6::world::TurnSegments::ReadSegment	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	-
+0x2d51470	c6::world::TurnSegments::WriteIndexToHash	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	-
+0x2d51af0	c6::world::TurnSegments::IndexToHash	tests/GameCore/Player/Processor.cpp test_segment_stream	implemented	Write requires a dense catalog. An out-of-range input may already be a hash.

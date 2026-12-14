@@ -1,3 +1,3 @@
 rva	implementation	test	status	limits
-0x2189570	c6::research::PlayerTechs::GetResearchQueue	tests/c6/game.cpp test_hotseat	implemented	Borrowed queue. No draws or mutation.
-0x2036530	c6::civics::PlayerCulture::GetCivicQueue	tests/c6/game.cpp test_hotseat	implemented	Borrowed queue. No draws or mutation.
+0x2189570	c6::research::PlayerTechs::GetResearchQueue	tests/GameCore/Game/Instance.cpp test_hotseat	implemented	Borrowed queue. No draws or mutation.
+0x2036530	c6::civics::PlayerCulture::GetCivicQueue	tests/GameCore/Game/Instance.cpp test_hotseat	implemented	Borrowed queue. No draws or mutation.

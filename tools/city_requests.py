@@ -17,7 +17,7 @@ def host():
 #include "{ROOT}/src/GameCore/AI/Control/UnitRequestContract.cpp"
 #include "{ROOT}/src/GameCore/AI/Control/Factory.cpp"
 #include "{ROOT}/src/GameCore/AI/BehaviorTree/BuildFromCityNode.cpp"
-#include "{ROOT}/src/c6/ai_cities/ai_cities.cpp"
+#include "{ROOT}/src/GameCore/AI/CityBuild.cpp"
 #include "{ROOT}/src/GameCore/AI/GrandStrategic.cpp"
 using Request = GameCore::AI::Control::UnitRequestContract;
 extern "C" void releaseRequest(Request* r) {{ delete r; }}

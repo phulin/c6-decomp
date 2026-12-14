@@ -92,7 +92,7 @@ integer widths and branches come from the local inventory and disassembly of
 Linux XP2 with SHA-256
 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 
-The [capture check](../tests/c6/harvest/harvest.cpp) models the queued forest removal at
+The [capture check](../tests/GameCore/Unit/Operations/HarvestResource.cpp) models the queued forest removal at
 (19, 11) by owner 0, unit 196610 in
 `c6-re/artifacts/native-small-builder-chop-1/action/`. Archived phases 1 and
 4 show charges 3 → 2, remaining moves 512 → 0 in Q8, no delayed death and

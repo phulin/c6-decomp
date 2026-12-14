@@ -19,9 +19,9 @@ def canonical(name):
 
 def group(folder, listings):
     modules = {r['rva']: r['module'] for r in read_tsv(ROOT / 'docs/scaffold_inventory.tsv')
-               if r['module'] in {'GameCore/Message/functions', 'GameCore/Message/CollectorOr',
+               if r['module'] in {'GameCore/Message/Functions', 'GameCore/Message/CollectorOr',
                                   'GameCore/Message/SignalBase/CollectorDefault',
-                                  'GameCore/Message/SignalBase/CollectorInvocation', 'c6/player_signals'}
+                                  'GameCore/Message/SignalBase/CollectorInvocation', 'GameCore/Player/Signals/Collectors'}
                and r['rva'] != '0x2b4d1d0'}
     owners = {r['owner'] for r in read_tsv(folder / 'classes.tsv')}
     methods = {r['rva']: r for r in read_tsv(folder / 'methods.tsv') if r['rva'] in modules}
@@ -44,7 +44,7 @@ def group(folder, listings):
     for a, module in modules.items():
         name = symbols[a]
         raw = assembly(a)
-        if module.endswith('/functions'):
+        if module == 'GameCore/Message/Functions':
             # Namespace functions have no class DIE. Match the ELF signature to
             # the factory's exact std::function constructor and lambda symbol.
             cb, slot = name.split(' GameCore::Message::Slot<')

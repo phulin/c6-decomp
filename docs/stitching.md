@@ -1,9 +1,9 @@
 # Reconstructing XP2 functions
 
-The source tree mirrors native namespaces. Shared engine and XP2-shaped code
-lives under paths such as GameCore, GameEffects and Hex; simulator components
-and integrations live under c6. The matching headers, sources and checks are
-under include, src and tests. The
+Use the same module path under `include`, `src` and `tests`. Follow the native
+owner's namespace and class where possible. Use PascalCase for class and
+topic files. For example, the game instance uses `GameCore/Game/Instance`
+in all three trees. The hotseat driver lives under `Simulation`. The
 [runtime worklist](runtime_worklist.md) gives source and test homes from
 pending/test markers or tagged partial definitions and their recorded checks.
 For `scaffold=partial`, inspect the retained assembly and the limits listed in
@@ -56,7 +56,10 @@ python3 -B tools/inline_assembly.py
 ~~~
 
 The stitch audit checks source locations, markers, provenance and import
-decisions. The inline assembly audit checks retained listings and template
+decisions. The [import findings](scaffold_import.tsv) preserve the original
+paths at commit `b204c9524`. Look up the address in
+[implementation sites](scaffold_tags.tsv) for current paths.
+The inline assembly audit checks retained listings and template
 coverage against the pinned image and local indexes. Their inputs include
 DWARF, GNU objdump and graph caches; see the relevant guide under
 docs/templates for family-specific commands and limits. After regenerating

@@ -80,7 +80,7 @@ that retains the ID, rejects requests and throws on parameter creation.
 Supply the real handler before replaying streams that require it.
 
 The call count agrees with `c6-re/docs/linux-operation-registry.md`.
-Synthetic tests in `tests/c6/initialization/initialization.cpp` and `tests/c6/unit_operations/unit_operations.cpp`
+Synthetic tests in `tests/GameCore/Game/Initialization.cpp` and `tests/GameCore/Unit/Operations/Manager.cpp`
 check the registration sequence, four replacements, teardown and missing
 definitions. The tests use synthetic definition order and factory results.
 

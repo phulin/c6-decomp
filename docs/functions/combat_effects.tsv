@@ -1,50 +1,50 @@
 rva	implementation	test	status	limits
-0x234de30	c6::combat::AdjustNumUnitsSupported::Initialize	tests/c6/combat/combat_effects.cpp support	implemented	Resolved arguments.
-0x234df00	c6::combat::AdjustNumUnitsSupported::Apply	tests/c6/combat/combat_effects.cpp support	implemented	Bind current owner building replacements.
-0x234df60	c6::combat::AdjustNumUnitsSupported::Remove	tests/c6/combat/combat_effects.cpp support	implemented	Bind current owner building replacements.
-0x2350280	c6::combat::AdjustPlayerStrengthModifier::GetTypeName	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	-
-0x23502a0	c6::combat::AdjustPlayerStrengthModifier::Initialize	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	Host supplies registered argument functions.
-0x23505b0	c6::combat::AdjustPlayerStrengthModifier::AttachModifier	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	-
-0x23505c0	c6::combat::AdjustPlayerStrengthModifier::DetachModifier	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	-
-0x23505d0	c6::combat::AdjustPlayerStrengthModifier::BeforeUpdate	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	-
-0x23505e0	c6::combat::AdjustPlayerStrengthModifier::AfterUpdate	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	-
-0x23505f0	c6::combat::AdjustPlayerStrengthModifier::Apply	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	Host float power. Native library rounding unverified.
-0x23508d0	c6::combat::AdjustPlayerStrengthModifier::Remove	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	Subtracts the last shared total.
-0x23554f0	c6::combat::AdjustUnitAttackRange::Initialize	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	Resolved arguments.
-0x2355570	c6::combat::AdjustUnitAttackRange::Apply	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	-
-0x2355590	c6::combat::AdjustUnitAttackRange::Remove	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	-
-0x23a1a40	c6::combat::AdjustAlliancePlayerStrengthModifier::GetTypeName	tests/c6/combat/combat_effects.cpp alliances	implemented	-
-0x23a1a60	c6::combat::AdjustAlliancePlayerStrengthModifier::Initialize	tests/c6/combat/combat_effects.cpp alliances	implemented	Host supplies registered argument functions.
-0x23a1b40	c6::combat::AdjustAlliancePlayerStrengthModifier::Apply	tests/c6/combat/combat_effects.cpp alliances	implemented	Host resolves the current alliance.
-0x23a1bc0	c6::combat::AdjustAlliancePlayerStrengthModifier::Remove	tests/c6/combat/combat_effects.cpp alliances	implemented	Host resolves the current alliance.
-0x23a1c40	c6::combat::AdjustAttackerStrengthModifier::GetTypeName	tests/c6/combat/combat_effects.cpp sides	implemented	-
-0x23a1c60	c6::combat::AdjustAttackerStrengthModifier::Initialize	tests/c6/combat/combat_effects.cpp sides	implemented	Host supplies registered argument functions.
-0x23a1d60	c6::combat::AdjustAttackerStrengthModifier::Apply	tests/c6/combat/combat_effects.cpp sides	implemented	Host float power. Native library rounding unverified.
-0x23a1e20	c6::combat::AdjustAttackerStrengthModifier::Remove	tests/c6/combat/combat_effects.cpp sides	implemented	Host float power. Native library rounding unverified.
-0x23a4340	c6::combat::AdjustDefenderStrengthModifier::GetTypeName	tests/c6/combat/combat_effects.cpp sides	implemented	-
-0x23a4360	c6::combat::AdjustDefenderStrengthModifier::Initialize	tests/c6/combat/combat_effects.cpp sides	implemented	Host supplies registered argument functions.
-0x23a4460	c6::combat::AdjustDefenderStrengthModifier::Apply	tests/c6/combat/combat_effects.cpp sides	implemented	Host float power. Native library rounding unverified.
-0x23a4520	c6::combat::AdjustDefenderStrengthModifier::Remove	tests/c6/combat/combat_effects.cpp sides	implemented	Host float power. Native library rounding unverified.
-0x23a9010	c6::combat::AdjustUnitCombatUnitCapture::GetTypeName	tests/c6/combat/combat_effects.cpp capture	implemented	-
-0x23a9030	c6::combat::AdjustUnitCombatUnitCapture::Initialize	tests/c6/combat/combat_effects.cpp capture	implemented	Host supplies definition lookup.
-0x23a9140	c6::combat::AdjustUnitCombatUnitCapture::Apply	tests/c6/combat/combat_effects.cpp capture	implemented	Valid owner player for proposal application. Unused interface queries have no modeled side effects.
-0x23a91a0	c6::combat::AdjustUnitCombatUnitCapture::Remove	tests/c6/combat/combat_effects.cpp capture	implemented	Valid owner player for proposal application. Unused interface queries have no modeled side effects.
-0x23d78b0	c6::combat::AdjustUnitBypassWallsPromotionClass::Initialize	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	Resolved arguments.
-0x23d7920	c6::combat::AdjustUnitBypassWallsPromotionClass::Apply	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	-
-0x23d7940	c6::combat::AdjustUnitBypassWallsPromotionClass::Remove	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	-
-0x23d7b10	c6::combat::AdjustUnitEnableWallAttackPromotionClass::Initialize	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	Resolved arguments.
-0x23d7b80	c6::combat::AdjustUnitEnableWallAttackPromotionClass::Apply	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	-
-0x23d7ba0	c6::combat::AdjustUnitEnableWallAttackPromotionClass::Remove	tests/c6/movement/unit_modifiers.cpp range_and_walls	implemented	-
-0x23d7cc0	c6::combat::AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize	tests/c6/melee_operations/melee_operations.cpp district_generation	implemented	Resolved arguments.
-0x23d7d30	c6::combat::AdjustUnitEnableWallAttackWholeGamePromotionClass::Apply	tests/c6/melee_operations/melee_operations.cpp district_generation	implemented	Valid promotion class index.
-0x23d7d50	c6::combat::AdjustUnitEnableWallAttackWholeGamePromotionClass::Remove	tests/c6/melee_operations/melee_operations.cpp district_generation	implemented	Valid promotion class index.
-0x23d83e0	c6::combat::AdjustUnitPostCombatYield::GetTypeName	tests/c6/combat/combat_effects.cpp rewards	implemented	-
-0x23d8400	c6::combat::AdjustUnitPostCombatYield::Initialize	tests/c6/combat/combat_effects.cpp rewards	implemented	Host supplies definition lookup.
-0x23d8560	c6::combat::AdjustUnitPostCombatYield::Apply	tests/c6/combat/combat_effects.cpp rewards	implemented	Returns false even after appending.
-0x23d85e0	c6::combat::AdjustUnitPostCombatYield::AttachModifier	tests/c6/combat/combat_effects.cpp rewards	implemented	-
-0x23d85f0	c6::combat::AdjustUnitPostCombatYield::DetachModifier	tests/c6/combat/combat_effects.cpp rewards	implemented	-
-0x23d8600	c6::combat::AdjustUnitPostCombatYield::Remove	tests/c6/combat/combat_effects.cpp rewards	implemented	Returns false without editing rewards.
-0x23d8610	c6::combat::AdjustUnitPostCombatYield::BeforeUpdate	tests/c6/combat/combat_effects.cpp rewards	implemented	-
-0x23d8620	c6::combat::AdjustUnitPostCombatYield::AfterUpdate	tests/c6/combat/combat_effects.cpp rewards	implemented	-
-0x2432390	c6::combat::AdjustPlayerStrengthModifier::SupportsRemove	tests/c6/combat/combat_effects.cpp player_strength, player_limits	implemented	-
-0x2438650	c6::combat::AdjustUnitPostCombatYield::SupportsRemove	tests/c6/combat/combat_effects.cpp rewards	implemented	-
+0x234de30	c6::combat::AdjustNumUnitsSupported::Initialize	tests/GameEffects/Effects/Combat.cpp support	implemented	Resolved arguments.
+0x234df00	c6::combat::AdjustNumUnitsSupported::Apply	tests/GameEffects/Effects/Combat.cpp support	implemented	Bind current owner building replacements.
+0x234df60	c6::combat::AdjustNumUnitsSupported::Remove	tests/GameEffects/Effects/Combat.cpp support	implemented	Bind current owner building replacements.
+0x2350280	c6::combat::AdjustPlayerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
+0x23502a0	c6::combat::AdjustPlayerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	Host supplies registered argument functions.
+0x23505b0	c6::combat::AdjustPlayerStrengthModifier::AttachModifier	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
+0x23505c0	c6::combat::AdjustPlayerStrengthModifier::DetachModifier	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
+0x23505d0	c6::combat::AdjustPlayerStrengthModifier::BeforeUpdate	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
+0x23505e0	c6::combat::AdjustPlayerStrengthModifier::AfterUpdate	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
+0x23505f0	c6::combat::AdjustPlayerStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	Host float power. Native library rounding unverified.
+0x23508d0	c6::combat::AdjustPlayerStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	Subtracts the last shared total.
+0x23554f0	c6::combat::AdjustUnitAttackRange::Initialize	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	Resolved arguments.
+0x2355570	c6::combat::AdjustUnitAttackRange::Apply	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
+0x2355590	c6::combat::AdjustUnitAttackRange::Remove	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
+0x23a1a40	c6::combat::AdjustAlliancePlayerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp alliances	implemented	-
+0x23a1a60	c6::combat::AdjustAlliancePlayerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp alliances	implemented	Host supplies registered argument functions.
+0x23a1b40	c6::combat::AdjustAlliancePlayerStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp alliances	implemented	Host resolves the current alliance.
+0x23a1bc0	c6::combat::AdjustAlliancePlayerStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp alliances	implemented	Host resolves the current alliance.
+0x23a1c40	c6::combat::AdjustAttackerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp sides	implemented	-
+0x23a1c60	c6::combat::AdjustAttackerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host supplies registered argument functions.
+0x23a1d60	c6::combat::AdjustAttackerStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
+0x23a1e20	c6::combat::AdjustAttackerStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
+0x23a4340	c6::combat::AdjustDefenderStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp sides	implemented	-
+0x23a4360	c6::combat::AdjustDefenderStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host supplies registered argument functions.
+0x23a4460	c6::combat::AdjustDefenderStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
+0x23a4520	c6::combat::AdjustDefenderStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
+0x23a9010	c6::combat::AdjustUnitCombatUnitCapture::GetTypeName	tests/GameEffects/Effects/Combat.cpp capture	implemented	-
+0x23a9030	c6::combat::AdjustUnitCombatUnitCapture::Initialize	tests/GameEffects/Effects/Combat.cpp capture	implemented	Host supplies definition lookup.
+0x23a9140	c6::combat::AdjustUnitCombatUnitCapture::Apply	tests/GameEffects/Effects/Combat.cpp capture	implemented	Valid owner player for proposal application. Unused interface queries have no modeled side effects.
+0x23a91a0	c6::combat::AdjustUnitCombatUnitCapture::Remove	tests/GameEffects/Effects/Combat.cpp capture	implemented	Valid owner player for proposal application. Unused interface queries have no modeled side effects.
+0x23d78b0	c6::combat::AdjustUnitBypassWallsPromotionClass::Initialize	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	Resolved arguments.
+0x23d7920	c6::combat::AdjustUnitBypassWallsPromotionClass::Apply	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
+0x23d7940	c6::combat::AdjustUnitBypassWallsPromotionClass::Remove	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
+0x23d7b10	c6::combat::AdjustUnitEnableWallAttackPromotionClass::Initialize	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	Resolved arguments.
+0x23d7b80	c6::combat::AdjustUnitEnableWallAttackPromotionClass::Apply	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
+0x23d7ba0	c6::combat::AdjustUnitEnableWallAttackPromotionClass::Remove	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
+0x23d7cc0	c6::combat::AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Resolved arguments.
+0x23d7d30	c6::combat::AdjustUnitEnableWallAttackWholeGamePromotionClass::Apply	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Valid promotion class index.
+0x23d7d50	c6::combat::AdjustUnitEnableWallAttackWholeGamePromotionClass::Remove	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Valid promotion class index.
+0x23d83e0	c6::combat::AdjustUnitPostCombatYield::GetTypeName	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
+0x23d8400	c6::combat::AdjustUnitPostCombatYield::Initialize	tests/GameEffects/Effects/Combat.cpp rewards	implemented	Host supplies definition lookup.
+0x23d8560	c6::combat::AdjustUnitPostCombatYield::Apply	tests/GameEffects/Effects/Combat.cpp rewards	implemented	Returns false even after appending.
+0x23d85e0	c6::combat::AdjustUnitPostCombatYield::AttachModifier	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
+0x23d85f0	c6::combat::AdjustUnitPostCombatYield::DetachModifier	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
+0x23d8600	c6::combat::AdjustUnitPostCombatYield::Remove	tests/GameEffects/Effects/Combat.cpp rewards	implemented	Returns false without editing rewards.
+0x23d8610	c6::combat::AdjustUnitPostCombatYield::BeforeUpdate	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
+0x23d8620	c6::combat::AdjustUnitPostCombatYield::AfterUpdate	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
+0x2432390	c6::combat::AdjustPlayerStrengthModifier::SupportsRemove	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
+0x2438650	c6::combat::AdjustUnitPostCombatYield::SupportsRemove	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-

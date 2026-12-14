@@ -35,7 +35,7 @@ occupant. Removal leaves the high index unchanged. Clear destroys occupied
 slots in block order and retains storage, while Destroy releases blocks.
 
 The computed player_lists and district_cache checks in
-[accessors.cpp](../../tests/GameCore/Cache/accessors.cpp) cover sparse district
+[Accessors.cpp](../../tests/GameCore/Cache/Accessors.cpp) cover sparse district
 slots, insertion order, unlinking, reuse and owned child arrays. City checks cover empty lists only. City instance construction and
 destruction are still pending. The player district event at 0x27d1560 also
 updates the map, so only the individual district event copy at 0x27282f0

@@ -1,110 +1,110 @@
 rva	implementation	test	status	limits
-0x1fccc80	c6::initialization::GrantPlayer::GetBuildUnit	tests/c6/initialization/starting_grants.cpp test_upgrade	implemented	-
-0x1fe4ef0	c6::initialization::StartingUnit::GetType	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	Stored collection index.
-0x1ffc150	c6::initialization::StartingGrants::FindUnitDefinition	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	Equivalent collision precedence via reverse traversal.
-0x206dfd0	c6::initialization::StartingUnit::GetEspionage	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	Live mission component on Operations. Additional spy data is bound by spy_operations.
-0x2429090	c6::initialization::StartingGrants::SetInvalidTerrain	tests/c6/initialization/starting_grants.cpp test_placement	implemented	-
-0x26ae920	c6::initialization::StartingGrants::AreSameOrReplacement	tests/c6/initialization/starting_grants.cpp test_unit_rules	implemented	Resolved direct replacement rows.
-0x26aea30	c6::initialization::StartingGrants::GetUnitBaseLifespan	tests/c6/initialization/starting_grants.cpp test_unit_rules	implemented	Unscaled definition property and optional duration scaling table supplied.
-0x26aeeb0	c6::initialization::StartingGrants::InitUnitByName	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	-
-0x26aef20	c6::initialization::StartingGrants::InitUnit(Id, Id, PlotCoord)	tests/c6/initialization/starting_grants.cpp test_unit_creation	implemented	-
-0x26aefa0	c6::initialization::StartingGrants::InitUnit(Id, PlotCoord, Hash, Hash)	tests/c6/initialization/starting_grants.cpp test_unit_creation, tests/c6/training.cpp CheckScout	implemented	Initialization parameters reduced to type hash and originating city ID.
-0x26af8c0	c6::initialization::StartingGrants::AreTheSameType	tests/c6/initialization/starting_grants.cpp test_placement	implemented	Stock domain IDs and resolved formation class hashes.
-0x26afa40	c6::initialization::StartingGrants::AreSameFormationClass	tests/c6/initialization/starting_grants.cpp test_placement	implemented	-
-0x2807b20	c6::initialization::LayeredPlotCoord::LayeredPlotCoord	tests/c6/initialization/starting_grants.cpp test_grid_construction	implemented	Copies coordinates and the full unsigned layer ID.
-0x2a4dd00	c6::initialization::UnitContainer::AddLayer	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a4e010	c6::initialization::UnitLayer::Get(Hash)	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a4e030	c6::initialization::UnitLayer::Get(PlotCoord)	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a4e040	c6::initialization::UnitLayer::Add(Occupant, Hash)	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a4e0b0	c6::initialization::UnitLayer::Add(Occupant, PlotCoord)	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a4e100	c6::initialization::UnitLayer::Remove	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a4e6c0	c6::initialization::UnitContainer::GetUnits(Id, Id, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	-
-0x2a4e7f0	c6::initialization::UnitContainer::AddUnit	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a4e820	c6::initialization::UnitContainer::RemoveUnit	tests/c6/initialization/starting_grants.cpp test_layers	implemented	-
-0x2a76c10	c6::initialization::StartingGrants::SetAllCivicsByPreviousEra	tests/c6/initialization/starting_grants.cpp test_previous	implemented	Subscribers supplied.
-0x2b04e20	c6::initialization::StartingGrants::CreateFormation	tests/c6/initialization/starting_grants.cpp test_formation_attachment, test_unit_creation	implemented	The movement roster owns formations and their locations. Bind formation_commands::State for reattachment and its subscribers.
-0x2b2b000	c6::initialization::StartingGrants::InitializeStartingState	tests/c6/initialization/starting_grants.cpp test_tracked_grants, test_upgrade, test_minor, test_boosts_and_balances, test_recorded_start	implemented	Live stats binding for tracked diplomatic victory points, otherwise the grants observer receives the delta. Era rows and initial positions supplied.
-0x2b2bae0	c6::initialization::StartingGrants::BoostCivics	tests/c6/initialization/starting_grants.cpp test_boosts_and_balances	implemented	Uses the existing civic boost callee, which omits source reports.
-0x2b2bb90	c6::initialization::StartingGrants::BoostTechs	tests/c6/initialization/starting_grants.cpp test_boosts_and_balances	implemented	Technology boost effects bound per player.
-0x2b55220	c6::initialization::StartingGrants::GetNextCitizenNameIndex	tests/c6/initialization/starting_grants.cpp test_names	implemented	An impossible nonempty candidate pool raises instead of searching indefinitely.
-0x2b55830	c6::initialization::StartingGrants::ChooseByWeight	tests/c6/initialization/starting_grants.cpp test_names	implemented	-
-0x2b55f40	c6::initialization::StartingGrants::GetTotalWeight	tests/c6/initialization/starting_grants.cpp test_names	implemented	-
-0x2b81bf0	c6::initialization::GrantPlayer::UpdateMaxMeleeStrengthTrained	tests/c6/initialization/starting_grants.cpp test_boosts_and_balances	implemented	-
-0x2b81c10	c6::initialization::GrantPlayer::UpdateMaxRangedStrengthTrained	tests/c6/initialization/starting_grants.cpp test_boosts_and_balances	implemented	-
-0x2b8c6b0	c6::initialization::StartingGrants::SetAllTechsByPreviousEra	tests/c6/initialization/starting_grants.cpp test_previous, tests/c6/training.cpp CheckAcquisitionCosts	implemented	Bound unit and district costs recomputed per earlier technology without formation updates. Subscribers supplied.
-0x2ba4f30	c6::initialization::StartingGrants::Create	tests/c6/initialization/starting_grants.cpp test_creation_parameters, test_formation_attachment, test_names, test_unit_creation	implemented	Requested low-word slots, scratch player, levies, names and formation requests. Bind formation manager for joins. Originating city resolved by subscriber.
-0x2ba5590	c6::initialization::GrantPlayer::Find	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	Unit slot order.
-0x2ba6a50	c6::initialization::GrantPlayer::SetModifiedArmyCorpsStrength	tests/c6/initialization/starting_grants.cpp test_formation_strength, tests/c6/training.cpp CheckFormationAndCost	implemented	Wraps addition and refreshes resolved combat inputs for matching units.
-0x2ba6ab0	c6::initialization::GrantPlayer::GetModifiedArmyCorpsStrength	tests/c6/initialization/starting_grants.cpp test_formation_strength, tests/c6/training.cpp CheckFormationAndCost	implemented	Four signed words by domain and rank.
-0x2ba6bf0	c6::initialization::GrantPlayer::ChangeAddOnDistrictFounding	tests/c6/initialization/starting_grants.cpp test_upgrade	implemented	-
-0x2ba71d0	c6::initialization::StartingGrants::AssignBasePromotions	tests/c6/initialization/starting_grants.cpp test_unit_creation	implemented	Promotion effects supplied.
-0x2ba88e0	c6::initialization::GrantPlayer::MatchesType	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	-
-0x2baa9e0	c6::initialization::StartingGrants::Set(StartingUnit&, Id, Id, Hash, Hash)	tests/c6/initialization/starting_grants.cpp test_scalar_placement	implemented	Forwards to the coordinate overload.
-0x2be38b0	c6::initialization::StartingGrants::AdjustForGameSpeed	tests/c6/initialization/starting_grants.cpp test_boosts_and_balances	implemented	Same supported speed percentages as Economic.
-0x2bf4080	c6::initialization::StartingGrants::GetAvailableUpgrade	tests/c6/initialization/starting_grants.cpp test_upgrade	implemented	-
-0x2bf4100	c6::initialization::StartingGrants::GetNextUpgrade(UnitType)	tests/c6/initialization/starting_grants.cpp test_upgrade	implemented	-
-0x2bf4190	c6::initialization::StartingGrants::HasPrerequisites	tests/c6/initialization/starting_grants.cpp test_upgrade	implemented	-
-0x2bf4200	c6::initialization::StartingGrants::CheckForUnitUpgradeCycle	tests/c6/initialization/starting_grants.cpp test_upgrade	implemented	-
-0x2bf52e0	c6::initialization::StartingGrants::GetNextUpgrade(Id)	tests/c6/initialization/starting_grants.cpp test_upgrade	implemented	-
-0x2c1c740	c6::initialization::StartingUnit::IsHuman	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	Valid current owner slot.
-0x2c23dc0	c6::initialization::StartingGrants::ResetUnit	tests/c6/initialization/starting_grants.cpp test_initial_abilities	implemented	Operation and class tables supplied. External component hook for additional spy, rock band and hero state.
-0x2c26ab0	c6::initialization::StartingGrants::InitializeUnit	tests/c6/initialization/starting_grants.cpp test_creation_parameters, test_base_promotions, test_unit_creation	implemented	Live experience optional. Hero rows, duration scaling, ability definitions and special component bindings supplied. AI roles excluded.
-0x2c27260	c6::initialization::StartingGrants::AddInitialAbilities	tests/c6/initialization/starting_grants.cpp test_initial_abilities	implemented	Definition indices, tags and game signal subscribers supplied.
-0x2c27c30	c6::initialization::StartingGrants::GetInvalidTerrain	tests/c6/initialization/starting_grants.cpp test_placement	implemented	-
-0x2c41520	c6::initialization::StartingGrants::Set(StartingUnit&, PlotCoord, Hash, Hash)	tests/c6/initialization/starting_grants.cpp test_placement_reports, test_placement_visibility, test_placement, test_scalar_placement, test_placement_effects, tests/c6/initialization/discovery.cpp first_contact, placement_and_resources, tests/c6/improvement_entry.cpp owner_and_placement, tests/c6/modifiers/societies.cpp conditions	implemented	Shares c6::initialization::UnitPlacement::Set with movement, relocation, teleport and rebase. Live or supplied visibility, reports, pairing, identity, siege and rule bindings. Emit unit_moved for live units after fortification and before city updates (0x2c42123), or immediately after setting location without a map (0x2c41670).
-0x2c424c0	c6::initialization::StartingGrants::IsValidLocation	tests/c6/initialization/starting_grants.cpp test_placement_filters, test_water_search, test_placement	implemented	Custom filters, defender flags and live clan bribes. Terrain, border, combat and defender queries supplied.
-0x2c42d70	c6::initialization::StartingGrants::FindAlternateLocation	tests/c6/initialization/starting_grants.cpp test_placement_filters, test_water_search, test_placement	implemented	Copies filter per candidate, resolves live layer and effective domain. Visibility, areas and closest water supplied.
-0x2c43240	c6::initialization::StartingGrants::AreUnitsOfSameType	tests/c6/initialization/starting_grants.cpp test_placement	implemented	-
-0x2d577c0	c6::initialization::MakeHash	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	-
-0x2a4ece0	c6::initialization::FindOccupant	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ede0	c6::initialization::FindOccupant	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ed80	c6::initialization::RemoveOccupant	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ec80	c6::initialization::UnitLayer::GetID	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ef60	c6::initialization::UnitLayer::GetAllocationCount	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ef70	c6::initialization::UnitLayer::GetWidth	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ef80	c6::initialization::UnitLayer::GetHeight	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e170	c6::initialization::UnitLayer::Contains	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e1a0	c6::initialization::UnitLayer::Clear	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ddc0	c6::initialization::UnitLayer::Clear	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e270	c6::initialization::UnitContainer::DestroyLayers	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e480	c6::initialization::UnitContainer::Initialize	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e520	c6::initialization::UnitContainer::Uninitialize	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4eb90	c6::initialization::UnitContainer::Clear	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e540	c6::initialization::UnitContainer::GetLayerIDIndex	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e5b0	c6::initialization::UnitContainer::GetLayerIndexID	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e600	c6::initialization::UnitContainer::FindLayer	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e660	c6::initialization::UnitContainer::FindLayer	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e8f0	c6::initialization::UnitContainer::IsUnitAt	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e990	c6::initialization::UnitContainer::GetUnitLayerID(Occupant, Id, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e740	c6::initialization::UnitContainer::GetUnits(Id, Id, const UnitLayer*)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x21ac9c0	c6::initialization::UnitContainer::GetUnits(PlotCoord, const UnitLayer*)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e7d0	c6::initialization::UnitContainer::GetUnits(PlotCoord)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x213d060	c6::initialization::UnitContainer::GetUnits(PlotCoord, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ea30	c6::initialization::UnitContainer::GetUnitCount(Id, Id, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x27b5c20	c6::initialization::UnitContainer::GetUnitCount(PlotCoord, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ea70	c6::initialization::UnitContainer::GetUnitCount(Id, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2167940	c6::initialization::UnitContainer::GetUnitCount(PlotCoord)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4eab0	c6::initialization::UnitContainer::GetUnitCountByIndex(Id, Id, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x27b5c30	c6::initialization::UnitContainer::GetUnitCountByIndex(PlotCoord, Id)	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x1fcd120	c6::initialization::StartingGrants::At	tests/c6/initialization/starting_grants.cpp test_unit_catalog	implemented	Dense unit rows in collection order.
-0x265b2e0	c6::initialization::StartingGrants::Find	tests/c6/initialization/starting_grants.cpp test_unit_catalog	implemented	Uses MakeHash and the existing numeric or hash lookup.
-0x1fe82a0	c6::initialization::StartingGrants::size	tests/c6/initialization/starting_grants.cpp test_unit_catalog	implemented	-
-0x1fe2280	c6::initialization::StartingGrants::GetCount	tests/c6/initialization/starting_grants.cpp test_unit_catalog	implemented	-
-0x24228b0	c6::initialization::StartingUnit::EditArchaeology	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Embedded archaeology record.
-0x2421030	c6::initialization::StartingUnit::EditEspionage	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Mission index on Operations. Spy manager owns other state.
-0x2423180	c6::initialization::StartingUnit::EditTrade	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Embedded trade record.
-0x24224d0	c6::initialization::StartingUnit::EditCombatModifiers	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Uses the combat fields on MeleeUnit.
-0x2422630	c6::initialization::StartingUnit::EditMovementModifiers	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Requires the live owner and unit in the movement roster.
-0x2423e60	c6::initialization::StartingUnit::EditHealthModifiers	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Healing modifiers on MeleeUnit.
-0x21a3c00	c6::initialization::StartingUnit::EditFormation	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Resolves the live movement link by owner and full ID.
-0x24229e0	c6::initialization::StartingUnit::EditGreatPerson	tests/c6/initialization/starting_grants.cpp test_unit_editors	implemented	Mutable view of individual, class and charges.
-0x2a4df10	c6::initialization::UnitLayer::UnitLayer	tests/c6/initialization/starting_grants.cpp test_grid_construction	implemented	Sparse storage represents zeroed cells. Native allocator omitted.
-0x2a4ef50	c6::initialization::UnitLayer::GetGridSize	tests/c6/initialization/starting_grants.cpp test_grid_construction	implemented	-
-0x2a4e1e0	c6::initialization::UnitContainer::UnitContainer	tests/c6/initialization/starting_grants.cpp test_grid_construction	implemented	Standard containers own layer and cell storage.
-0x2beef60	c6::initialization::LayeredPlotCoord::GetLayerID	tests/c6/initialization/starting_grants.cpp test_grid_construction	implemented	-
-0x27f3fa0	c6::initialization::UnitContainer::AddUnit	tests/c6/initialization/starting_grants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
-0x27f4010	c6::initialization::UnitContainer::RemoveUnit	tests/c6/initialization/starting_grants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
-0x2907780	c6::initialization::StartingGrants::FindIndex	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	Name hashed with MakeHash.
-0x290b650	c6::initialization::StartingGrants::FindIndex	tests/c6/initialization/starting_grants.cpp test_lookup	implemented	Collection index is the offset into the live unit definition vector. Numeric indices take priority.
-0x2c299b0	c6::initialization::StartingUnit::RestoreVisibility	tests/c6/initialization/starting_grants.cpp test_restore_visibility	implemented	Uses local unit sight and placement reports. Absent visibility manager means unknown. Host invokes restoration and consumes reports.
-0x2bf1050	c6::initialization::AddOccupant	tests/c6/initialization/starting_grants.cpp test_layer_queries	implemented	Live unit occupants have implicit unit type and compare owner plus ID. Uses std::vector storage.
+0x1fccc80	c6::initialization::GrantPlayer::GetBuildUnit	tests/GameCore/Game/StartingGrants.cpp test_upgrade	implemented	-
+0x1fe4ef0	c6::initialization::StartingUnit::GetType	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Stored collection index.
+0x1ffc150	c6::initialization::StartingGrants::FindUnitDefinition	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Equivalent collision precedence via reverse traversal.
+0x206dfd0	c6::initialization::StartingUnit::GetEspionage	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Live mission component on Operations. Additional spy data is bound by spy_operations.
+0x2429090	c6::initialization::StartingGrants::SetInvalidTerrain	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	-
+0x26ae920	c6::initialization::StartingGrants::AreSameOrReplacement	tests/GameCore/Game/StartingGrants.cpp test_unit_rules	implemented	Resolved direct replacement rows.
+0x26aea30	c6::initialization::StartingGrants::GetUnitBaseLifespan	tests/GameCore/Game/StartingGrants.cpp test_unit_rules	implemented	Unscaled definition property and optional duration scaling table supplied.
+0x26aeeb0	c6::initialization::StartingGrants::InitUnitByName	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	-
+0x26aef20	c6::initialization::StartingGrants::InitUnit(Id, Id, PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_unit_creation	implemented	-
+0x26aefa0	c6::initialization::StartingGrants::InitUnit(Id, PlotCoord, Hash, Hash)	tests/GameCore/Game/StartingGrants.cpp test_unit_creation, tests/GameCore/City/Training.cpp CheckScout	implemented	Initialization parameters reduced to type hash and originating city ID.
+0x26af8c0	c6::initialization::StartingGrants::AreTheSameType	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	Stock domain IDs and resolved formation class hashes.
+0x26afa40	c6::initialization::StartingGrants::AreSameFormationClass	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	-
+0x2807b20	c6::initialization::LayeredPlotCoord::LayeredPlotCoord	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	Copies coordinates and the full unsigned layer ID.
+0x2a4dd00	c6::initialization::UnitContainer::AddLayer	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a4e010	c6::initialization::UnitLayer::Get(Hash)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a4e030	c6::initialization::UnitLayer::Get(PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a4e040	c6::initialization::UnitLayer::Add(Occupant, Hash)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a4e0b0	c6::initialization::UnitLayer::Add(Occupant, PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a4e100	c6::initialization::UnitLayer::Remove	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a4e6c0	c6::initialization::UnitContainer::GetUnits(Id, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	-
+0x2a4e7f0	c6::initialization::UnitContainer::AddUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a4e820	c6::initialization::UnitContainer::RemoveUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
+0x2a76c10	c6::initialization::StartingGrants::SetAllCivicsByPreviousEra	tests/GameCore/Game/StartingGrants.cpp test_previous	implemented	Subscribers supplied.
+0x2b04e20	c6::initialization::StartingGrants::CreateFormation	tests/GameCore/Game/StartingGrants.cpp test_formation_attachment, test_unit_creation	implemented	The movement roster owns formations and their locations. Bind formation_commands::State for reattachment and its subscribers.
+0x2b2b000	c6::initialization::StartingGrants::InitializeStartingState	tests/GameCore/Game/StartingGrants.cpp test_tracked_grants, test_upgrade, test_minor, test_boosts_and_balances, test_recorded_start	implemented	Live stats binding for tracked diplomatic victory points, otherwise the grants observer receives the delta. Era rows and initial positions supplied.
+0x2b2bae0	c6::initialization::StartingGrants::BoostCivics	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	Uses the existing civic boost callee, which omits source reports.
+0x2b2bb90	c6::initialization::StartingGrants::BoostTechs	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	Technology boost effects bound per player.
+0x2b55220	c6::initialization::StartingGrants::GetNextCitizenNameIndex	tests/GameCore/Game/StartingGrants.cpp test_names	implemented	An impossible nonempty candidate pool raises instead of searching indefinitely.
+0x2b55830	c6::initialization::StartingGrants::ChooseByWeight	tests/GameCore/Game/StartingGrants.cpp test_names	implemented	-
+0x2b55f40	c6::initialization::StartingGrants::GetTotalWeight	tests/GameCore/Game/StartingGrants.cpp test_names	implemented	-
+0x2b81bf0	c6::initialization::GrantPlayer::UpdateMaxMeleeStrengthTrained	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	-
+0x2b81c10	c6::initialization::GrantPlayer::UpdateMaxRangedStrengthTrained	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	-
+0x2b8c6b0	c6::initialization::StartingGrants::SetAllTechsByPreviousEra	tests/GameCore/Game/StartingGrants.cpp test_previous, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Bound unit and district costs recomputed per earlier technology without formation updates. Subscribers supplied.
+0x2ba4f30	c6::initialization::StartingGrants::Create	tests/GameCore/Game/StartingGrants.cpp test_creation_parameters, test_formation_attachment, test_names, test_unit_creation	implemented	Requested low-word slots, scratch player, levies, names and formation requests. Bind formation manager for joins. Originating city resolved by subscriber.
+0x2ba5590	c6::initialization::GrantPlayer::Find	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Unit slot order.
+0x2ba6a50	c6::initialization::GrantPlayer::SetModifiedArmyCorpsStrength	tests/GameCore/Game/StartingGrants.cpp test_formation_strength, tests/GameCore/City/Training.cpp CheckFormationAndCost	implemented	Wraps addition and refreshes resolved combat inputs for matching units.
+0x2ba6ab0	c6::initialization::GrantPlayer::GetModifiedArmyCorpsStrength	tests/GameCore/Game/StartingGrants.cpp test_formation_strength, tests/GameCore/City/Training.cpp CheckFormationAndCost	implemented	Four signed words by domain and rank.
+0x2ba6bf0	c6::initialization::GrantPlayer::ChangeAddOnDistrictFounding	tests/GameCore/Game/StartingGrants.cpp test_upgrade	implemented	-
+0x2ba71d0	c6::initialization::StartingGrants::AssignBasePromotions	tests/GameCore/Game/StartingGrants.cpp test_unit_creation	implemented	Promotion effects supplied.
+0x2ba88e0	c6::initialization::GrantPlayer::MatchesType	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	-
+0x2baa9e0	c6::initialization::StartingGrants::Set(StartingUnit&, Id, Id, Hash, Hash)	tests/GameCore/Game/StartingGrants.cpp test_scalar_placement	implemented	Forwards to the coordinate overload.
+0x2be38b0	c6::initialization::StartingGrants::AdjustForGameSpeed	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	Same supported speed percentages as Economic.
+0x2bf4080	c6::initialization::StartingGrants::GetAvailableUpgrade	tests/GameCore/Game/StartingGrants.cpp test_upgrade	implemented	-
+0x2bf4100	c6::initialization::StartingGrants::GetNextUpgrade(UnitType)	tests/GameCore/Game/StartingGrants.cpp test_upgrade	implemented	-
+0x2bf4190	c6::initialization::StartingGrants::HasPrerequisites	tests/GameCore/Game/StartingGrants.cpp test_upgrade	implemented	-
+0x2bf4200	c6::initialization::StartingGrants::CheckForUnitUpgradeCycle	tests/GameCore/Game/StartingGrants.cpp test_upgrade	implemented	-
+0x2bf52e0	c6::initialization::StartingGrants::GetNextUpgrade(Id)	tests/GameCore/Game/StartingGrants.cpp test_upgrade	implemented	-
+0x2c1c740	c6::initialization::StartingUnit::IsHuman	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Valid current owner slot.
+0x2c23dc0	c6::initialization::StartingGrants::ResetUnit	tests/GameCore/Game/StartingGrants.cpp test_initial_abilities	implemented	Operation and class tables supplied. External component hook for additional spy, rock band and hero state.
+0x2c26ab0	c6::initialization::StartingGrants::InitializeUnit	tests/GameCore/Game/StartingGrants.cpp test_creation_parameters, test_base_promotions, test_unit_creation	implemented	Live experience optional. Hero rows, duration scaling, ability definitions and special component bindings supplied. AI roles excluded.
+0x2c27260	c6::initialization::StartingGrants::AddInitialAbilities	tests/GameCore/Game/StartingGrants.cpp test_initial_abilities	implemented	Definition indices, tags and game signal subscribers supplied.
+0x2c27c30	c6::initialization::StartingGrants::GetInvalidTerrain	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	-
+0x2c41520	c6::initialization::StartingGrants::Set(StartingUnit&, PlotCoord, Hash, Hash)	tests/GameCore/Game/StartingGrants.cpp test_placement_reports, test_placement_visibility, test_placement, test_scalar_placement, test_placement_effects, tests/GameCore/Player/Discovery.cpp first_contact, placement_and_resources, tests/GameCore/Map/Improvement/Entry.cpp owner_and_placement, tests/GameEffects/Effects/Societies.cpp conditions	implemented	Shares c6::initialization::UnitPlacement::Set with movement, relocation, teleport and rebase. Live or supplied visibility, reports, pairing, identity, siege and rule bindings. Emit unit_moved for live units after fortification and before city updates (0x2c42123), or immediately after setting location without a map (0x2c41670).
+0x2c424c0	c6::initialization::StartingGrants::IsValidLocation	tests/GameCore/Game/StartingGrants.cpp test_placement_filters, test_water_search, test_placement	implemented	Custom filters, defender flags and live clan bribes. Terrain, border, combat and defender queries supplied.
+0x2c42d70	c6::initialization::StartingGrants::FindAlternateLocation	tests/GameCore/Game/StartingGrants.cpp test_placement_filters, test_water_search, test_placement	implemented	Copies filter per candidate, resolves live layer and effective domain. Visibility, areas and closest water supplied.
+0x2c43240	c6::initialization::StartingGrants::AreUnitsOfSameType	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	-
+0x2d577c0	c6::initialization::MakeHash	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	-
+0x2a4ece0	c6::initialization::FindOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ede0	c6::initialization::FindOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ed80	c6::initialization::RemoveOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ec80	c6::initialization::UnitLayer::GetID	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ef60	c6::initialization::UnitLayer::GetAllocationCount	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ef70	c6::initialization::UnitLayer::GetWidth	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ef80	c6::initialization::UnitLayer::GetHeight	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e170	c6::initialization::UnitLayer::Contains	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e1a0	c6::initialization::UnitLayer::Clear	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ddc0	c6::initialization::UnitLayer::Clear	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e270	c6::initialization::UnitContainer::DestroyLayers	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e480	c6::initialization::UnitContainer::Initialize	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e520	c6::initialization::UnitContainer::Uninitialize	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4eb90	c6::initialization::UnitContainer::Clear	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e540	c6::initialization::UnitContainer::GetLayerIDIndex	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e5b0	c6::initialization::UnitContainer::GetLayerIndexID	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e600	c6::initialization::UnitContainer::FindLayer	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e660	c6::initialization::UnitContainer::FindLayer	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e8f0	c6::initialization::UnitContainer::IsUnitAt	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e990	c6::initialization::UnitContainer::GetUnitLayerID(Occupant, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e740	c6::initialization::UnitContainer::GetUnits(Id, Id, const UnitLayer*)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x21ac9c0	c6::initialization::UnitContainer::GetUnits(PlotCoord, const UnitLayer*)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4e7d0	c6::initialization::UnitContainer::GetUnits(PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x213d060	c6::initialization::UnitContainer::GetUnits(PlotCoord, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ea30	c6::initialization::UnitContainer::GetUnitCount(Id, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x27b5c20	c6::initialization::UnitContainer::GetUnitCount(PlotCoord, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4ea70	c6::initialization::UnitContainer::GetUnitCount(Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2167940	c6::initialization::UnitContainer::GetUnitCount(PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x2a4eab0	c6::initialization::UnitContainer::GetUnitCountByIndex(Id, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x27b5c30	c6::initialization::UnitContainer::GetUnitCountByIndex(PlotCoord, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
+0x1fcd120	c6::initialization::StartingGrants::At	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	Dense unit rows in collection order.
+0x265b2e0	c6::initialization::StartingGrants::Find	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	Uses MakeHash and the existing numeric or hash lookup.
+0x1fe82a0	c6::initialization::StartingGrants::size	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	-
+0x1fe2280	c6::initialization::StartingGrants::GetCount	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	-
+0x24228b0	c6::initialization::StartingUnit::EditArchaeology	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Embedded archaeology record.
+0x2421030	c6::initialization::StartingUnit::EditEspionage	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Mission index on Operations. Spy manager owns other state.
+0x2423180	c6::initialization::StartingUnit::EditTrade	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Embedded trade record.
+0x24224d0	c6::initialization::StartingUnit::EditCombatModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Uses the combat fields on MeleeUnit.
+0x2422630	c6::initialization::StartingUnit::EditMovementModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Requires the live owner and unit in the movement roster.
+0x2423e60	c6::initialization::StartingUnit::EditHealthModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Healing modifiers on MeleeUnit.
+0x21a3c00	c6::initialization::StartingUnit::EditFormation	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Resolves the live movement link by owner and full ID.
+0x24229e0	c6::initialization::StartingUnit::EditGreatPerson	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Mutable view of individual, class and charges.
+0x2a4df10	c6::initialization::UnitLayer::UnitLayer	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	Sparse storage represents zeroed cells. Native allocator omitted.
+0x2a4ef50	c6::initialization::UnitLayer::GetGridSize	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	-
+0x2a4e1e0	c6::initialization::UnitContainer::UnitContainer	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	Standard containers own layer and cell storage.
+0x2beef60	c6::initialization::LayeredPlotCoord::GetLayerID	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	-
+0x27f3fa0	c6::initialization::UnitContainer::AddUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
+0x27f4010	c6::initialization::UnitContainer::RemoveUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
+0x2907780	c6::initialization::StartingGrants::FindIndex	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Name hashed with MakeHash.
+0x290b650	c6::initialization::StartingGrants::FindIndex	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Collection index is the offset into the live unit definition vector. Numeric indices take priority.
+0x2c299b0	c6::initialization::StartingUnit::RestoreVisibility	tests/GameCore/Game/StartingGrants.cpp test_restore_visibility	implemented	Uses local unit sight and placement reports. Absent visibility manager means unknown. Host invokes restoration and consumes reports.
+0x2bf1050	c6::initialization::AddOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live unit occupants have implicit unit type and compare owner plus ID. Uses std::vector storage.

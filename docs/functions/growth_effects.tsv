@@ -1,117 +1,117 @@
 rva	implementation	test	status	limits
-0x21f1620	c6::growth_effects::NameToFreePowerSourceType	tests/c6/growth_effects/growth_effects.cpp power	implemented	-
-0x2344850	c6::growth_effects::AdjustAddAmenityPerAdjacentLuxury::Initialize	tests/c6/growth_effects/growth_effects.cpp flags	implemented	Resolved AddAmenity.
-0x23448b0	c6::growth_effects::AdjustAddAmenityPerAdjacentLuxury::Apply	tests/c6/growth_effects/growth_effects.cpp flags	implemented	-
-0x23448e0	c6::growth_effects::AdjustAddAmenityPerAdjacentLuxury::Remove	tests/c6/growth_effects/growth_effects.cpp flags	implemented	-
-0x2344ec0	c6::growth_effects::AdjustBuildingHousing::Initialize	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Resolved Amount in Q8.
-0x2344f40	c6::growth_effects::AdjustBuildingHousing::Apply	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x2344f60	c6::growth_effects::AdjustBuildingHousing::Remove	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x2345830	c6::growth_effects::AdjustCitiesFreshWaterBonus::Initialize	tests/c6/growth_effects/growth_effects.cpp flags	implemented	Resolved HasBonus.
-0x2345890	c6::growth_effects::AdjustCitiesFreshWaterBonus::Apply	tests/c6/growth_effects/growth_effects.cpp flags	implemented	-
-0x23458b0	c6::growth_effects::AdjustCitiesFreshWaterBonus::Remove	tests/c6/growth_effects/growth_effects.cpp flags	implemented	-
-0x2346040	c6::growth_effects::AdjustCityAmenitiesFromCityStates::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x23460c0	c6::growth_effects::AdjustCityAmenitiesFromCityStates::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23460e0	c6::growth_effects::AdjustCityAmenitiesFromCityStates::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x2346120	c6::growth_effects::AdjustCityAmenitiesFromGreatPeople::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x23461a0	c6::growth_effects::AdjustCityAmenitiesFromGreatPeople::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23461c0	c6::growth_effects::AdjustCityAmenitiesFromGreatPeople::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x2346200	c6::growth_effects::AdjustCityAmenitiesFromReligion::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x2346280	c6::growth_effects::AdjustCityAmenitiesFromReligion::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23462a0	c6::growth_effects::AdjustCityAmenitiesFromReligion::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x2346720	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize	tests/c6/growth_effects/growth_effects.cpp lake	implemented	Resolved BuildingType.
-0x23467b0	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply	tests/c6/growth_effects/growth_effects.cpp lake	implemented	Uses bound map and landmass sizes. Includes the wonder tile.
-0x2346880	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove	tests/c6/growth_effects/growth_effects.cpp lake	implemented	-
-0x2346890	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::SupportsRemove	tests/c6/growth_effects/growth_effects.cpp lake	implemented	-
-0x2346bd0	c6::growth_effects::AdjustCityGrowth::Initialize	tests/c6/growth_effects/growth_effects.cpp growth	implemented	Resolved Amount in Q8.
-0x2346c50	c6::growth_effects::AdjustCityGrowth::Apply	tests/c6/growth_effects/growth_effects.cpp growth	implemented	-
-0x2346c90	c6::growth_effects::AdjustCityGrowth::Remove	tests/c6/growth_effects/growth_effects.cpp growth	implemented	-
-0x2346e60	c6::growth_effects::AdjustCityHappinessYield::Initialize	tests/c6/growth_effects/growth_effects.cpp happiness	implemented	Resolved HappinessType, YieldType and Amount.
-0x2346f50	c6::growth_effects::AdjustCityHappinessYield::Apply	tests/c6/growth_effects/growth_effects.cpp happiness	implemented	Requires bound city yields.
-0x2346f80	c6::growth_effects::AdjustCityHappinessYield::Remove	tests/c6/growth_effects/growth_effects.cpp happiness	implemented	Passes the original signed amount to bound city yields.
-0x2346fd0	c6::growth_effects::AdjustCityHousingFromGreatPeople::Initialize	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Resolved Amount in Q8.
-0x2347050	c6::growth_effects::AdjustCityHousingFromGreatPeople::Apply	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x2347070	c6::growth_effects::AdjustCityHousingFromGreatPeople::Remove	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x23470b0	c6::growth_effects::AdjustCityHousingFromGreatWorks::Initialize	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Resolved Amount in Q8.
-0x2347130	c6::growth_effects::AdjustCityHousingFromGreatWorks::Apply	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x2347150	c6::growth_effects::AdjustCityHousingFromGreatWorks::Remove	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x2347350	c6::village::AdjustCityPopulation::Initialize	tests/c6/growth_effects/growth_effects.cpp population	implemented	Resolved Amount in Q8.
-0x23473f0	c6::village::AdjustCityPopulation::Remove	tests/c6/growth_effects/growth_effects.cpp population	implemented	Population subscribers supplied by the caller.
-0x234a1c0	c6::growth_effects::AdjustDistrictAmenity::Initialize	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Resolved Amount in Q8.
-0x234a240	c6::growth_effects::AdjustDistrictAmenity::Apply	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Requires a registered city.
-0x234a270	c6::growth_effects::AdjustDistrictAmenity::Remove	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Requires a registered city.
-0x234a3e0	c6::growth_effects::AdjustDistrictExtraEntertainment::Initialize	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Resolved Amount in Q8.
-0x234a460	c6::growth_effects::AdjustDistrictExtraEntertainment::Apply	tests/c6/growth_effects/growth_effects.cpp districts	implemented	-
-0x234a480	c6::growth_effects::AdjustDistrictExtraEntertainment::Remove	tests/c6/growth_effects/growth_effects.cpp districts	implemented	-
-0x234a4c0	c6::growth_effects::AdjustDistrictExtraRegionalEntertainment::Initialize	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Resolved Amount in Q8.
-0x234a540	c6::growth_effects::AdjustDistrictExtraRegionalEntertainment::Apply	tests/c6/growth_effects/growth_effects.cpp districts	implemented	-
-0x234a560	c6::growth_effects::AdjustDistrictExtraRegionalEntertainment::Remove	tests/c6/growth_effects/growth_effects.cpp districts	implemented	-
-0x234a5a0	c6::growth_effects::AdjustDistrictExtraRegionalRange::Initialize	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Resolved Amount in Q8.
-0x234a620	c6::growth_effects::AdjustDistrictExtraRegionalRange::Apply	tests/c6/growth_effects/growth_effects.cpp districts	implemented	-
-0x234a640	c6::growth_effects::AdjustDistrictExtraRegionalRange::Remove	tests/c6/growth_effects/growth_effects.cpp districts	implemented	-
-0x234a7a0	c6::growth_effects::AdjustDistrictHousing::Initialize	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Resolved Amount in Q8.
-0x234a820	c6::growth_effects::AdjustDistrictHousing::Apply	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Requires a registered city.
-0x234a850	c6::growth_effects::AdjustDistrictHousing::Remove	tests/c6/growth_effects/growth_effects.cpp districts	implemented	Requires a registered city.
-0x234d750	c6::growth_effects::AdjustImprovementHousing::Initialize	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Resolved Amount in Q8.
-0x234d7d0	c6::growth_effects::AdjustImprovementHousing::Apply	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x234d7f0	c6::growth_effects::AdjustImprovementHousing::Remove	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x234dd50	c6::growth_effects::AdjustNoFreshWaterHousing::Initialize	tests/c6/growth_effects/growth_effects.cpp flags	implemented	Resolved NoHousing.
-0x234ddb0	c6::growth_effects::AdjustNoFreshWaterHousing::Apply	tests/c6/growth_effects/growth_effects.cpp flags	implemented	-
-0x234dde0	c6::growth_effects::AdjustNoFreshWaterHousing::Remove	tests/c6/growth_effects/growth_effects.cpp flags	implemented	-
-0x2353340	c6::growth_effects::AdjustPolicyAmenity::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x23533c0	c6::growth_effects::AdjustPolicyAmenity::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23533e0	c6::growth_effects::AdjustPolicyAmenity::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x2353420	c6::growth_effects::AdjustPolicyHousing::Initialize	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Resolved Amount in Q8.
-0x23534a0	c6::growth_effects::AdjustPolicyHousing::Apply	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x23534c0	c6::growth_effects::AdjustPolicyHousing::Remove	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x2353500	c6::growth_effects::AdjustPopulationFromPlot::Initialize	tests/c6/growth_effects/growth_effects.cpp population	implemented	Resolved Amount and retained modifier object.
-0x23535d0	c6::growth_effects::AdjustPopulationFromPlot::Apply	tests/c6/growth_effects/growth_effects.cpp population	implemented	Supplied plot interface and optional population subscribers.
-0x2353680	c6::growth_effects::AdjustPopulationFromPlot::Remove	tests/c6/growth_effects/growth_effects.cpp population	implemented	-
-0x2353690	c6::growth_effects::AdjustPopulationFromPlot::SupportsRemove	tests/c6/growth_effects/growth_effects.cpp population	implemented	-
-0x235c640	c6::growth_effects::AdjustWaterHousing::Initialize	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Resolved Amount in Q8.
-0x235c6c0	c6::growth_effects::AdjustWaterHousing::Apply	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x235c6e0	c6::growth_effects::AdjustWaterHousing::Remove	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x23a2f30	c6::growth_effects::AdjustCityHousingPerDistrict::Initialize	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Resolved Amount in Q8.
-0x23a2fb0	c6::growth_effects::AdjustCityHousingPerDistrict::Apply	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x23a2fd0	c6::growth_effects::AdjustCityHousingPerDistrict::Remove	tests/c6/growth_effects/growth_effects.cpp housing	implemented	-
-0x23a3aa0	c6::growth_effects::AdjustCitySettlerConsumePop::Initialize	tests/c6/growth_effects/growth_effects.cpp training	implemented	Resolved Enabled.
-0x23a3b00	c6::growth_effects::AdjustCitySettlerConsumePop::Apply	tests/c6/growth_effects/growth_effects.cpp training	implemented	-
-0x23a3b20	c6::growth_effects::AdjustCitySettlerConsumePop::Remove	tests/c6/growth_effects/growth_effects.cpp training	implemented	-
-0x23a5060	c6::growth_effects::AdjustExtraStartingPopulationOffHomeContinent::Initialize	tests/c6/growth_effects/growth_effects.cpp population	implemented	Resolved Amount in Q8.
-0x23a50e0	c6::growth_effects::AdjustExtraStartingPopulationOffHomeContinent::Apply	tests/c6/growth_effects/growth_effects.cpp population	implemented	-
-0x23a5100	c6::growth_effects::AdjustExtraStartingPopulationOffHomeContinent::Remove	tests/c6/growth_effects/growth_effects.cpp population	implemented	-
-0x23a5440	c6::growth_effects::AdjustImprovementAmenity::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x23a54c0	c6::growth_effects::AdjustImprovementAmenity::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23a54e0	c6::growth_effects::AdjustImprovementAmenity::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23a8f50	c6::growth_effects::AdjustTraitAmenity::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x23a8fd0	c6::growth_effects::AdjustTraitAmenity::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23a8ff0	c6::growth_effects::AdjustTraitAmenity::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23ce620	c6::growth_effects::AdjustCityEntertainment::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x23ce6a0	c6::growth_effects::AdjustCityEntertainment::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Writes the counter and returns false.
-0x23ce6c0	c6::growth_effects::AdjustCityEntertainment::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Writes the counter and returns false.
-0x23ce6e0	c6::growth_effects::AdjustCityEntertainment::SupportsRemove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23cead0	c6::growth_effects::AdjustCityFreePower::Initialize	tests/c6/growth_effects/growth_effects.cpp power	implemented	Resolved Amount and SourceType.
-0x23cebc0	c6::growth_effects::AdjustCityFreePower::Apply	tests/c6/growth_effects/growth_effects.cpp power	implemented	Supplied city and plot interfaces, rules and power subscribers.
-0x23cec90	c6::growth_effects::AdjustCityFreePower::Remove	tests/c6/growth_effects/growth_effects.cpp power	implemented	Supplied city and plot interfaces, rules and power subscribers.
-0x23cf100	c6::growth_effects::AdjustCityPopulationCreateUnit::Initialize	tests/c6/growth_effects/growth_effects.cpp training	implemented	Resolved Amount and UnitType.
-0x23cf1c0	c6::growth_effects::AdjustCityPopulationCreateUnit::Apply	tests/c6/growth_effects/growth_effects.cpp training	implemented	Requires initialized unit row.
-0x23cf1e0	c6::growth_effects::AdjustCityPopulationCreateUnit::Remove	tests/c6/growth_effects/growth_effects.cpp training	implemented	Requires initialized unit row.
-0x23cf2c0	c6::growth_effects::AdjustCityRequiredPower::Initialize	tests/c6/growth_effects/growth_effects.cpp power	implemented	Resolved Amount in Q8.
-0x23cf340	c6::growth_effects::AdjustCityRequiredPower::Apply	tests/c6/growth_effects/growth_effects.cpp power	implemented	Bound rules and power subscribers.
-0x23cf380	c6::growth_effects::AdjustCityRequiredPower::Remove	tests/c6/growth_effects/growth_effects.cpp power	implemented	Bound rules and power subscribers.
-0x23d1de0	c6::growth_effects::AdjustModifiedFreePowerInCity::Initialize	tests/c6/growth_effects/growth_effects.cpp power	implemented	Resolved Amount in Q8.
-0x23d1e60	c6::growth_effects::AdjustModifiedFreePowerInCity::Apply	tests/c6/growth_effects/growth_effects.cpp power	implemented	Bound rules and power subscribers.
-0x23d1e80	c6::growth_effects::AdjustModifiedFreePowerInCity::Remove	tests/c6/growth_effects/growth_effects.cpp power	implemented	Bound rules and power subscribers.
-0x23d1ea0	c6::growth_effects::AdjustModifiedFreePowerInCity::SupportsRemove	tests/c6/growth_effects/growth_effects.cpp power	implemented	-
-0x23d21c0	c6::growth_effects::AdjustNaturalWonderAmenity::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amount in Q8.
-0x23d2240	c6::growth_effects::AdjustNaturalWonderAmenity::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23d2260	c6::growth_effects::AdjustNaturalWonderAmenity::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23d2280	c6::growth_effects::AdjustNaturalWonderAmenity::SupportsRemove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23d6110	c6::growth_effects::AdjustPopulationAfterConquest::Initialize	tests/c6/growth_effects/growth_effects.cpp population	implemented	Resolved Percent in Q8.
-0x23d6190	c6::growth_effects::AdjustPopulationAfterConquest::Apply	tests/c6/growth_effects/growth_effects.cpp population	implemented	-
-0x23d61b0	c6::growth_effects::AdjustPopulationAfterConquest::Remove	tests/c6/growth_effects/growth_effects.cpp population	implemented	Setter ignores zero.
-0x23d6510	c6::growth_effects::AdjustReligionAmenitiesForMinimumFollowers::Initialize	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	Resolved Amenities and Followers in Q8.
-0x23d65e0	c6::growth_effects::AdjustReligionAmenitiesForMinimumFollowers::Apply	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x23d6620	c6::growth_effects::AdjustReligionAmenitiesForMinimumFollowers::Remove	tests/c6/growth_effects/growth_effects.cpp amenities	implemented	-
-0x2428590	c6::found_city::Record::ChangeHousingPerDistrict	tests/c6/growth_effects/growth_effects.cpp housing	implemented	Archive bookkeeping omitted.
-0x286df40	c6::growth_effects::EditCity(player, id)	tests/c6/growth_effects/growth_effects.cpp population	implemented	Requires bound player slots and city roster.
-0x286df80	c6::growth_effects::EditCity(component)	tests/c6/growth_effects/growth_effects.cpp population	implemented	-
+0x21f1620	c6::growth_effects::NameToFreePowerSourceType	tests/GameEffects/Effects/Growth.cpp power	implemented	-
+0x2344850	c6::growth_effects::AdjustAddAmenityPerAdjacentLuxury::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved AddAmenity.
+0x23448b0	c6::growth_effects::AdjustAddAmenityPerAdjacentLuxury::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x23448e0	c6::growth_effects::AdjustAddAmenityPerAdjacentLuxury::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x2344ec0	c6::growth_effects::AdjustBuildingHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x2344f40	c6::growth_effects::AdjustBuildingHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x2344f60	c6::growth_effects::AdjustBuildingHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x2345830	c6::growth_effects::AdjustCitiesFreshWaterBonus::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved HasBonus.
+0x2345890	c6::growth_effects::AdjustCitiesFreshWaterBonus::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x23458b0	c6::growth_effects::AdjustCitiesFreshWaterBonus::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x2346040	c6::growth_effects::AdjustCityAmenitiesFromCityStates::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23460c0	c6::growth_effects::AdjustCityAmenitiesFromCityStates::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23460e0	c6::growth_effects::AdjustCityAmenitiesFromCityStates::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x2346120	c6::growth_effects::AdjustCityAmenitiesFromGreatPeople::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23461a0	c6::growth_effects::AdjustCityAmenitiesFromGreatPeople::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23461c0	c6::growth_effects::AdjustCityAmenitiesFromGreatPeople::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x2346200	c6::growth_effects::AdjustCityAmenitiesFromReligion::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x2346280	c6::growth_effects::AdjustCityAmenitiesFromReligion::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23462a0	c6::growth_effects::AdjustCityAmenitiesFromReligion::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x2346720	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize	tests/GameEffects/Effects/Growth.cpp lake	implemented	Resolved BuildingType.
+0x23467b0	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply	tests/GameEffects/Effects/Growth.cpp lake	implemented	Uses bound map and landmass sizes. Includes the wonder tile.
+0x2346880	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove	tests/GameEffects/Effects/Growth.cpp lake	implemented	-
+0x2346890	c6::growth_effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::SupportsRemove	tests/GameEffects/Effects/Growth.cpp lake	implemented	-
+0x2346bd0	c6::growth_effects::AdjustCityGrowth::Initialize	tests/GameEffects/Effects/Growth.cpp growth	implemented	Resolved Amount in Q8.
+0x2346c50	c6::growth_effects::AdjustCityGrowth::Apply	tests/GameEffects/Effects/Growth.cpp growth	implemented	-
+0x2346c90	c6::growth_effects::AdjustCityGrowth::Remove	tests/GameEffects/Effects/Growth.cpp growth	implemented	-
+0x2346e60	c6::growth_effects::AdjustCityHappinessYield::Initialize	tests/GameEffects/Effects/Growth.cpp happiness	implemented	Resolved HappinessType, YieldType and Amount.
+0x2346f50	c6::growth_effects::AdjustCityHappinessYield::Apply	tests/GameEffects/Effects/Growth.cpp happiness	implemented	Requires bound city yields.
+0x2346f80	c6::growth_effects::AdjustCityHappinessYield::Remove	tests/GameEffects/Effects/Growth.cpp happiness	implemented	Passes the original signed amount to bound city yields.
+0x2346fd0	c6::growth_effects::AdjustCityHousingFromGreatPeople::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x2347050	c6::growth_effects::AdjustCityHousingFromGreatPeople::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x2347070	c6::growth_effects::AdjustCityHousingFromGreatPeople::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x23470b0	c6::growth_effects::AdjustCityHousingFromGreatWorks::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x2347130	c6::growth_effects::AdjustCityHousingFromGreatWorks::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x2347150	c6::growth_effects::AdjustCityHousingFromGreatWorks::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x2347350	c6::village::AdjustCityPopulation::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount in Q8.
+0x23473f0	c6::village::AdjustCityPopulation::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	Population subscribers supplied by the caller.
+0x234a1c0	c6::growth_effects::AdjustDistrictAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
+0x234a240	c6::growth_effects::AdjustDistrictAmenity::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
+0x234a270	c6::growth_effects::AdjustDistrictAmenity::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
+0x234a3e0	c6::growth_effects::AdjustDistrictExtraEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
+0x234a460	c6::growth_effects::AdjustDistrictExtraEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
+0x234a480	c6::growth_effects::AdjustDistrictExtraEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
+0x234a4c0	c6::growth_effects::AdjustDistrictExtraRegionalEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
+0x234a540	c6::growth_effects::AdjustDistrictExtraRegionalEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
+0x234a560	c6::growth_effects::AdjustDistrictExtraRegionalEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
+0x234a5a0	c6::growth_effects::AdjustDistrictExtraRegionalRange::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
+0x234a620	c6::growth_effects::AdjustDistrictExtraRegionalRange::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
+0x234a640	c6::growth_effects::AdjustDistrictExtraRegionalRange::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
+0x234a7a0	c6::growth_effects::AdjustDistrictHousing::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
+0x234a820	c6::growth_effects::AdjustDistrictHousing::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
+0x234a850	c6::growth_effects::AdjustDistrictHousing::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
+0x234d750	c6::growth_effects::AdjustImprovementHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x234d7d0	c6::growth_effects::AdjustImprovementHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x234d7f0	c6::growth_effects::AdjustImprovementHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x234dd50	c6::growth_effects::AdjustNoFreshWaterHousing::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved NoHousing.
+0x234ddb0	c6::growth_effects::AdjustNoFreshWaterHousing::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x234dde0	c6::growth_effects::AdjustNoFreshWaterHousing::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x2353340	c6::growth_effects::AdjustPolicyAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23533c0	c6::growth_effects::AdjustPolicyAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23533e0	c6::growth_effects::AdjustPolicyAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x2353420	c6::growth_effects::AdjustPolicyHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x23534a0	c6::growth_effects::AdjustPolicyHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x23534c0	c6::growth_effects::AdjustPolicyHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x2353500	c6::growth_effects::AdjustPopulationFromPlot::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount and retained modifier object.
+0x23535d0	c6::growth_effects::AdjustPopulationFromPlot::Apply	tests/GameEffects/Effects/Growth.cpp population	implemented	Supplied plot interface and optional population subscribers.
+0x2353680	c6::growth_effects::AdjustPopulationFromPlot::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	-
+0x2353690	c6::growth_effects::AdjustPopulationFromPlot::SupportsRemove	tests/GameEffects/Effects/Growth.cpp population	implemented	-
+0x235c640	c6::growth_effects::AdjustWaterHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x235c6c0	c6::growth_effects::AdjustWaterHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x235c6e0	c6::growth_effects::AdjustWaterHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x23a2f30	c6::growth_effects::AdjustCityHousingPerDistrict::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x23a2fb0	c6::growth_effects::AdjustCityHousingPerDistrict::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x23a2fd0	c6::growth_effects::AdjustCityHousingPerDistrict::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x23a3aa0	c6::growth_effects::AdjustCitySettlerConsumePop::Initialize	tests/GameEffects/Effects/Growth.cpp training	implemented	Resolved Enabled.
+0x23a3b00	c6::growth_effects::AdjustCitySettlerConsumePop::Apply	tests/GameEffects/Effects/Growth.cpp training	implemented	-
+0x23a3b20	c6::growth_effects::AdjustCitySettlerConsumePop::Remove	tests/GameEffects/Effects/Growth.cpp training	implemented	-
+0x23a5060	c6::growth_effects::AdjustExtraStartingPopulationOffHomeContinent::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount in Q8.
+0x23a50e0	c6::growth_effects::AdjustExtraStartingPopulationOffHomeContinent::Apply	tests/GameEffects/Effects/Growth.cpp population	implemented	-
+0x23a5100	c6::growth_effects::AdjustExtraStartingPopulationOffHomeContinent::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	-
+0x23a5440	c6::growth_effects::AdjustImprovementAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23a54c0	c6::growth_effects::AdjustImprovementAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23a54e0	c6::growth_effects::AdjustImprovementAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23a8f50	c6::growth_effects::AdjustTraitAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23a8fd0	c6::growth_effects::AdjustTraitAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23a8ff0	c6::growth_effects::AdjustTraitAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23ce620	c6::growth_effects::AdjustCityEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23ce6a0	c6::growth_effects::AdjustCityEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Writes the counter and returns false.
+0x23ce6c0	c6::growth_effects::AdjustCityEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Writes the counter and returns false.
+0x23ce6e0	c6::growth_effects::AdjustCityEntertainment::SupportsRemove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23cead0	c6::growth_effects::AdjustCityFreePower::Initialize	tests/GameEffects/Effects/Growth.cpp power	implemented	Resolved Amount and SourceType.
+0x23cebc0	c6::growth_effects::AdjustCityFreePower::Apply	tests/GameEffects/Effects/Growth.cpp power	implemented	Supplied city and plot interfaces, rules and power subscribers.
+0x23cec90	c6::growth_effects::AdjustCityFreePower::Remove	tests/GameEffects/Effects/Growth.cpp power	implemented	Supplied city and plot interfaces, rules and power subscribers.
+0x23cf100	c6::growth_effects::AdjustCityPopulationCreateUnit::Initialize	tests/GameEffects/Effects/Growth.cpp training	implemented	Resolved Amount and UnitType.
+0x23cf1c0	c6::growth_effects::AdjustCityPopulationCreateUnit::Apply	tests/GameEffects/Effects/Growth.cpp training	implemented	Requires initialized unit row.
+0x23cf1e0	c6::growth_effects::AdjustCityPopulationCreateUnit::Remove	tests/GameEffects/Effects/Growth.cpp training	implemented	Requires initialized unit row.
+0x23cf2c0	c6::growth_effects::AdjustCityRequiredPower::Initialize	tests/GameEffects/Effects/Growth.cpp power	implemented	Resolved Amount in Q8.
+0x23cf340	c6::growth_effects::AdjustCityRequiredPower::Apply	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
+0x23cf380	c6::growth_effects::AdjustCityRequiredPower::Remove	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
+0x23d1de0	c6::growth_effects::AdjustModifiedFreePowerInCity::Initialize	tests/GameEffects/Effects/Growth.cpp power	implemented	Resolved Amount in Q8.
+0x23d1e60	c6::growth_effects::AdjustModifiedFreePowerInCity::Apply	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
+0x23d1e80	c6::growth_effects::AdjustModifiedFreePowerInCity::Remove	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
+0x23d1ea0	c6::growth_effects::AdjustModifiedFreePowerInCity::SupportsRemove	tests/GameEffects/Effects/Growth.cpp power	implemented	-
+0x23d21c0	c6::growth_effects::AdjustNaturalWonderAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23d2240	c6::growth_effects::AdjustNaturalWonderAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23d2260	c6::growth_effects::AdjustNaturalWonderAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23d2280	c6::growth_effects::AdjustNaturalWonderAmenity::SupportsRemove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23d6110	c6::growth_effects::AdjustPopulationAfterConquest::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Percent in Q8.
+0x23d6190	c6::growth_effects::AdjustPopulationAfterConquest::Apply	tests/GameEffects/Effects/Growth.cpp population	implemented	-
+0x23d61b0	c6::growth_effects::AdjustPopulationAfterConquest::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	Setter ignores zero.
+0x23d6510	c6::growth_effects::AdjustReligionAmenitiesForMinimumFollowers::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amenities and Followers in Q8.
+0x23d65e0	c6::growth_effects::AdjustReligionAmenitiesForMinimumFollowers::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x23d6620	c6::growth_effects::AdjustReligionAmenitiesForMinimumFollowers::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
+0x2428590	c6::found_city::Record::ChangeHousingPerDistrict	tests/GameEffects/Effects/Growth.cpp housing	implemented	Archive bookkeeping omitted.
+0x286df40	c6::growth_effects::EditCity(player, id)	tests/GameEffects/Effects/Growth.cpp population	implemented	Requires bound player slots and city roster.
+0x286df80	c6::growth_effects::EditCity(component)	tests/GameEffects/Effects/Growth.cpp population	implemented	-

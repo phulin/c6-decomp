@@ -1,6 +1,6 @@
 # National parks and rock bands
 
-The [operation records](functions/culture_operations.tsv) cover 102 Linux XP2 addresses and the [Rock Band effects](functions/rock_band_effects.tsv) cover another 42. The [operation checks](../tests/c6/culture_operations/culture_operations.cpp) and [effect checks](../tests/c6/rock_band_effects/rock_band_effects.cpp) use synthetic initial states. The supplied Linux research had no matching operation fixture. Evidence comes from the pinned build 15296837 disassembly, the local function inventory and the Rock Band field list in `c6-re/evidence/linux/unit-wire-contracts.json`. No engine comparison was run.
+The [operation records](functions/culture_operations.tsv) cover 102 Linux XP2 addresses and the [Rock Band effects](functions/rock_band_effects.tsv) cover another 42. The [operation checks](../tests/GameCore/Unit/RockBand.cpp) and [effect checks](../tests/GameEffects/Effects/RockBand.cpp) use synthetic initial states. The supplied Linux research had no matching operation fixture. Evidence comes from the pinned build 15296837 disassembly, the local function inventory and the Rock Band field list in `c6-re/evidence/linux/unit-wire-contracts.json`. No engine comparison was run.
 
 ## Binding
 
@@ -16,8 +16,8 @@ Call `culture_operations::RegisterAvailable(registry, tourism)` after loading op
 [Park function records](functions/parks.tsv) cover 20 additional Linux XP2
 addresses. The supplied research lists the removal call in
 `tools/linux/small_fixture_city_raze.py`. The behavior here comes from
-disassembly of the pinned Linux XP2 library. The [park tests](../tests/c6/culture_operations/parks.cpp)
-and the registered manager case in [city transfer](../tests/c6/city_transfer/city_transfer.cpp)
+disassembly of the pinned Linux XP2 library. The [park tests](../tests/GameCore/Game/NationalParks.cpp)
+and the registered manager case in [city transfer](../tests/GameCore/City/Transfer.cpp)
 use synthetic state. No engine comparison was run.
 
 For the `GameNationalParks` entry in the [game registry](game_components.md),

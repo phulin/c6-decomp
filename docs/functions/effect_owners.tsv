@@ -1,124 +1,124 @@
 rva	implementation	test	status	limits
-0x233e320	c6::modifiers::events::Objects::MakeObject(const City* value)	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x233e900	c6::modifiers::events::Objects::MakeObject(const Player* value)	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x233f590	c6::modifiers::events::Objects::MakeObject(const Unit* value)	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23990a0	c6::modifiers::events::Objects::MakeObject(const District* value)	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23ddb10	c6::modifiers::events::Objects::MakeObject(const City* value, Id subtype, Hash hash)	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23ddb70	c6::modifiers::events::Objects::MakeObject(const District* value, Id subtype, Hash hash)	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23ddba0	c6::modifiers::events::Objects::MakeBuilding	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	Caller supplies definition hashes.
-0x23ddbf0	c6::modifiers::events::Objects::MakeObject(const Player* value, Id subtype, Hash hash)	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x23ddc20	c6::modifiers::events::Objects::MakeCivic	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
-0x23ddc70	c6::modifiers::events::Objects::MakeGovernment	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
-0x23ddcc0	c6::modifiers::events::Objects::MakePolicy	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
-0x23ddd10	c6::modifiers::events::Objects::MakeTechnology	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	Caller supplies definition hashes.
-0x23dddb0	c6::modifiers::events::Objects::MakeObject(const Unit* value, Id subtype, Hash hash)	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23ddde0	c6::modifiers::events::Objects::MakePromotion	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	Caller supplies definition hashes.
-0x23dde30	c6::modifiers::events::Objects::MakeAbility	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	Caller supplies definition hashes.
-0x23dde80	c6::modifiers::events::Objects::MakeObject(Id belief, Id player, Id religion)	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23ddeb0	c6::modifiers::events::ImprovementReference::ImprovementReference()	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23dded0	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, const Map::Plot* location, Id type)	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23ddf40	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, Component key, const Map::Plot* location, Id type)	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ddfa0	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, const Map::Plot* location, Id type, Id owner)	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23de050	c6::modifiers::events::ImprovementReference::operator==	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23e8620	c6::modifiers::events::BeliefObject::BeliefObject	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e86d0	c6::modifiers::events::BeliefObject::GetTypeId	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23e8b00	c6::modifiers::events::BeliefObject::Equal	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23e8b80	c6::modifiers::events::BeliefObject::GetBelief	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e8ba0	c6::modifiers::events::BeliefObject::GetReligion	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e8bc0	c6::modifiers::events::BeliefObject::EditGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23e8be0	c6::modifiers::events::BeliefObject::GetGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23e8d70	c6::modifiers::events::CityObject::CityObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e8ec0	c6::modifiers::events::CityObject::GetTypeId	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e8ee0	c6::modifiers::events::CityObject::GetPrimaryObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e8f00	c6::modifiers::events::CityObject::GetCity	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e93e0	c6::modifiers::events::CityObject::Equal	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e9490	c6::modifiers::events::CityObject::EditCity	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e94e0	c6::modifiers::events::CityObject::GetPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e9530	c6::modifiers::events::CityObject::GetCityComponentId	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e9570	c6::modifiers::events::CityObject::EditPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e95c0	c6::modifiers::events::CityObject::GetPlayerId	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e95e0	c6::modifiers::events::CityObject::GetPlot	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e9610	c6::modifiers::events::CityObject::GetPlotIndex	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e9640	c6::modifiers::events::CityObject::GetPlotLocation	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e96b0	c6::modifiers::events::CityObject::GetTeam	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e96e0	c6::modifiers::events::CityObject::GetTeamPlayers	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23e9720	c6::modifiers::events::CityObject::EditGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23e9740	c6::modifiers::events::CityObject::GetGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23e9e40	c6::modifiers::events::DistrictObject::DistrictObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e9fa0	c6::modifiers::events::DistrictObject::GetTypeId	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e9fc0	c6::modifiers::events::DistrictObject::GetPrimaryObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23e9fe0	c6::modifiers::events::DistrictObject::GetDistrict	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	Host resolves live district by component ID.
-0x23ea0d0	c6::modifiers::events::DistrictObject::QueryInterface	tests/c6/modifiers/events/effect_owners.cpp interface_queries	implemented	Diagnostic sink receives the object and unsupported GUID. Formatting is external.
-0x23ea530	c6::modifiers::events::DistrictObject::Equal	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23ea5e0	c6::modifiers::events::DistrictObject::EditDistrict	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	District lookup uses the bound mutable player district resolver.
-0x23ea630	c6::modifiers::events::DistrictObject::GetPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea6c0	c6::modifiers::events::DistrictObject::EditCity	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea6f0	c6::modifiers::events::DistrictObject::GetCity	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	Host resolves live district by component ID.
-0x23ea720	c6::modifiers::events::DistrictObject::GetCityComponentId	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23ea790	c6::modifiers::events::DistrictObject::EditPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea7e0	c6::modifiers::events::DistrictObject::GetPlayerId	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea800	c6::modifiers::events::DistrictObject::GetPlot	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea830	c6::modifiers::events::DistrictObject::GetPlotIndex	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea860	c6::modifiers::events::DistrictObject::GetPlotLocation	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea8d0	c6::modifiers::events::DistrictObject::GetTeam	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea900	c6::modifiers::events::DistrictObject::GetTeamPlayers	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ea940	c6::modifiers::events::DistrictObject::EditGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23ea960	c6::modifiers::events::DistrictObject::GetGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23ec890	c6::modifiers::events::ImprovementObject::ImprovementObject	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ec9a0	c6::modifiers::events::ImprovementObject::GetTypeId	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23ecc10	c6::modifiers::events::ImprovementObject::GetCity	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ece90	c6::modifiers::events::ImprovementObject::Equal	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23ecf20	c6::modifiers::events::ImprovementObject::EditCity	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ecf70	c6::modifiers::events::ImprovementObject::GetCityComponentId	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23ecf90	c6::modifiers::events::ImprovementObject::GetPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed000	c6::modifiers::events::ImprovementObject::GetPlot	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed040	c6::modifiers::events::ImprovementObject::GetPlotIndex	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed060	c6::modifiers::events::ImprovementObject::GetPlotLocation	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed0d0	c6::modifiers::events::ImprovementObject::EditPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed100	c6::modifiers::events::ImprovementObject::GetPlayerId	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed140	c6::modifiers::events::ImprovementObject::GetTeam	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed170	c6::modifiers::events::ImprovementObject::GetTeamPlayers	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ed1b0	c6::modifiers::events::ImprovementObject::EditGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23ed1d0	c6::modifiers::events::ImprovementObject::GetGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23ed4c0	c6::modifiers::events::PlayerObject::PlayerObject	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x23ed5b0	c6::modifiers::events::PlayerObject::GetTypeId	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x23ed5d0	c6::modifiers::events::PlayerObject::GetPrimaryObject	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x23ed690	c6::modifiers::events::PlayerObject::QueryInterface	tests/c6/modifiers/events/effect_owners.cpp interface_queries	implemented	Diagnostic sink receives the object and unsupported GUID. Formatting is external.
-0x23ed840	c6::modifiers::events::PlayerObject::Equal	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x23eda40	c6::modifiers::events::PlayerObject::EditPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23eda70	c6::modifiers::events::PlayerObject::GetPlayer	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x23edaa0	c6::modifiers::events::PlayerObject::GetPlayerId	tests/c6/modifiers/events/effect_owners.cpp player_owners	implemented	-
-0x23edac0	c6::modifiers::events::PlayerObject::GetTeam	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23edaf0	c6::modifiers::events::PlayerObject::GetTeamPlayers	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23edb30	c6::modifiers::events::PlayerObject::EditGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23edb50	c6::modifiers::events::PlayerObject::GetGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23ef780	c6::modifiers::events::TeamObject::TeamObject	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23ef820	c6::modifiers::events::TeamObject::GetTypeId	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23efa90	c6::modifiers::events::TeamObject::Equal	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23efc40	c6::modifiers::events::TeamObject::IsTemporary	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23efc50	c6::modifiers::events::TeamObject::EditPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23efc90	c6::modifiers::events::TeamObject::GetPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23efcd0	c6::modifiers::events::TeamObject::GetPlayerId	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23efd60	c6::modifiers::events::TeamObject::EditGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23efd80	c6::modifiers::events::TeamObject::GetGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23efda0	c6::modifiers::events::TeamObject::GetTeam	tests/c6/modifiers/events/effect_owners.cpp other_owners	implemented	-
-0x23efdc0	c6::modifiers::events::TeamObject::GetTeamPlayers	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f0b90	c6::modifiers::events::UnitObject::UnitObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23f0ce0	c6::modifiers::events::UnitObject::GetTypeId	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23f0d00	c6::modifiers::events::UnitObject::GetPrimaryObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23f0d20	c6::modifiers::events::UnitObject::GetUnit	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23f1230	c6::modifiers::events::UnitObject::Equal	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23f12e0	c6::modifiers::events::UnitObject::EditUnit	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f1310	c6::modifiers::events::UnitObject::GetUnitComponentId	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23f1350	c6::modifiers::events::UnitObject::EditPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f1390	c6::modifiers::events::UnitObject::GetPlayer	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f13d0	c6::modifiers::events::UnitObject::GetPlayerId	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x23f13f0	c6::modifiers::events::UnitObject::GetPlot	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f1420	c6::modifiers::events::UnitObject::GetPlotIndex	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f1450	c6::modifiers::events::UnitObject::GetPlotLocation	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f14c0	c6::modifiers::events::UnitObject::GetTeam	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f14f0	c6::modifiers::events::UnitObject::GetTeamPlayers	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	-
-0x23f1530	c6::modifiers::events::UnitObject::EditGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x23f1550	c6::modifiers::events::UnitObject::GetGame	tests/c6/modifiers/events/effect_owners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
-0x2c26a20	c6::initialization::StartingUnit::SetModifierObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
-0x2c29b40	c6::initialization::StartingUnit::GetModifierObject	tests/c6/modifiers/events/effect_owners.cpp component_owners	implemented	-
+0x233e320	c6::modifiers::events::Objects::MakeObject(const City* value)	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x233e900	c6::modifiers::events::Objects::MakeObject(const Player* value)	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x233f590	c6::modifiers::events::Objects::MakeObject(const Unit* value)	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23990a0	c6::modifiers::events::Objects::MakeObject(const District* value)	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23ddb10	c6::modifiers::events::Objects::MakeObject(const City* value, Id subtype, Hash hash)	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23ddb70	c6::modifiers::events::Objects::MakeObject(const District* value, Id subtype, Hash hash)	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23ddba0	c6::modifiers::events::Objects::MakeBuilding	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	Caller supplies definition hashes.
+0x23ddbf0	c6::modifiers::events::Objects::MakeObject(const Player* value, Id subtype, Hash hash)	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x23ddc20	c6::modifiers::events::Objects::MakeCivic	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23ddc70	c6::modifiers::events::Objects::MakeGovernment	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23ddcc0	c6::modifiers::events::Objects::MakePolicy	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23ddd10	c6::modifiers::events::Objects::MakeTechnology	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	Caller supplies definition hashes.
+0x23dddb0	c6::modifiers::events::Objects::MakeObject(const Unit* value, Id subtype, Hash hash)	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23ddde0	c6::modifiers::events::Objects::MakePromotion	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	Caller supplies definition hashes.
+0x23dde30	c6::modifiers::events::Objects::MakeAbility	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	Caller supplies definition hashes.
+0x23dde80	c6::modifiers::events::Objects::MakeObject(Id belief, Id player, Id religion)	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23ddeb0	c6::modifiers::events::ImprovementReference::ImprovementReference()	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23dded0	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, const Map::Plot* location, Id type)	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23ddf40	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, Component key, const Map::Plot* location, Id type)	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ddfa0	c6::modifiers::events::ImprovementReference::ImprovementReference(const found_city::World& game, const Map::Plot* location, Id type, Id owner)	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23de050	c6::modifiers::events::ImprovementReference::operator==	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23e8620	c6::modifiers::events::BeliefObject::BeliefObject	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e86d0	c6::modifiers::events::BeliefObject::GetTypeId	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23e8b00	c6::modifiers::events::BeliefObject::Equal	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23e8b80	c6::modifiers::events::BeliefObject::GetBelief	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e8ba0	c6::modifiers::events::BeliefObject::GetReligion	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e8bc0	c6::modifiers::events::BeliefObject::EditGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23e8be0	c6::modifiers::events::BeliefObject::GetGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23e8d70	c6::modifiers::events::CityObject::CityObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e8ec0	c6::modifiers::events::CityObject::GetTypeId	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e8ee0	c6::modifiers::events::CityObject::GetPrimaryObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e8f00	c6::modifiers::events::CityObject::GetCity	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e93e0	c6::modifiers::events::CityObject::Equal	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e9490	c6::modifiers::events::CityObject::EditCity	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e94e0	c6::modifiers::events::CityObject::GetPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e9530	c6::modifiers::events::CityObject::GetCityComponentId	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e9570	c6::modifiers::events::CityObject::EditPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e95c0	c6::modifiers::events::CityObject::GetPlayerId	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e95e0	c6::modifiers::events::CityObject::GetPlot	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e9610	c6::modifiers::events::CityObject::GetPlotIndex	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e9640	c6::modifiers::events::CityObject::GetPlotLocation	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e96b0	c6::modifiers::events::CityObject::GetTeam	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e96e0	c6::modifiers::events::CityObject::GetTeamPlayers	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23e9720	c6::modifiers::events::CityObject::EditGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23e9740	c6::modifiers::events::CityObject::GetGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23e9e40	c6::modifiers::events::DistrictObject::DistrictObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e9fa0	c6::modifiers::events::DistrictObject::GetTypeId	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e9fc0	c6::modifiers::events::DistrictObject::GetPrimaryObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23e9fe0	c6::modifiers::events::DistrictObject::GetDistrict	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	Host resolves live district by component ID.
+0x23ea0d0	c6::modifiers::events::DistrictObject::QueryInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	Diagnostic sink receives the object and unsupported GUID. Formatting is external.
+0x23ea530	c6::modifiers::events::DistrictObject::Equal	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23ea5e0	c6::modifiers::events::DistrictObject::EditDistrict	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	District lookup uses the bound mutable player district resolver.
+0x23ea630	c6::modifiers::events::DistrictObject::GetPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea6c0	c6::modifiers::events::DistrictObject::EditCity	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea6f0	c6::modifiers::events::DistrictObject::GetCity	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	Host resolves live district by component ID.
+0x23ea720	c6::modifiers::events::DistrictObject::GetCityComponentId	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23ea790	c6::modifiers::events::DistrictObject::EditPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea7e0	c6::modifiers::events::DistrictObject::GetPlayerId	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea800	c6::modifiers::events::DistrictObject::GetPlot	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea830	c6::modifiers::events::DistrictObject::GetPlotIndex	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea860	c6::modifiers::events::DistrictObject::GetPlotLocation	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea8d0	c6::modifiers::events::DistrictObject::GetTeam	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea900	c6::modifiers::events::DistrictObject::GetTeamPlayers	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ea940	c6::modifiers::events::DistrictObject::EditGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23ea960	c6::modifiers::events::DistrictObject::GetGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23ec890	c6::modifiers::events::ImprovementObject::ImprovementObject	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ec9a0	c6::modifiers::events::ImprovementObject::GetTypeId	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23ecc10	c6::modifiers::events::ImprovementObject::GetCity	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ece90	c6::modifiers::events::ImprovementObject::Equal	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23ecf20	c6::modifiers::events::ImprovementObject::EditCity	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ecf70	c6::modifiers::events::ImprovementObject::GetCityComponentId	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23ecf90	c6::modifiers::events::ImprovementObject::GetPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed000	c6::modifiers::events::ImprovementObject::GetPlot	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed040	c6::modifiers::events::ImprovementObject::GetPlotIndex	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed060	c6::modifiers::events::ImprovementObject::GetPlotLocation	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed0d0	c6::modifiers::events::ImprovementObject::EditPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed100	c6::modifiers::events::ImprovementObject::GetPlayerId	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed140	c6::modifiers::events::ImprovementObject::GetTeam	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed170	c6::modifiers::events::ImprovementObject::GetTeamPlayers	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ed1b0	c6::modifiers::events::ImprovementObject::EditGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23ed1d0	c6::modifiers::events::ImprovementObject::GetGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23ed4c0	c6::modifiers::events::PlayerObject::PlayerObject	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x23ed5b0	c6::modifiers::events::PlayerObject::GetTypeId	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x23ed5d0	c6::modifiers::events::PlayerObject::GetPrimaryObject	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x23ed690	c6::modifiers::events::PlayerObject::QueryInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	Diagnostic sink receives the object and unsupported GUID. Formatting is external.
+0x23ed840	c6::modifiers::events::PlayerObject::Equal	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x23eda40	c6::modifiers::events::PlayerObject::EditPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23eda70	c6::modifiers::events::PlayerObject::GetPlayer	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x23edaa0	c6::modifiers::events::PlayerObject::GetPlayerId	tests/GameEffects/Objects/EffectOwners.cpp player_owners	implemented	-
+0x23edac0	c6::modifiers::events::PlayerObject::GetTeam	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23edaf0	c6::modifiers::events::PlayerObject::GetTeamPlayers	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23edb30	c6::modifiers::events::PlayerObject::EditGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23edb50	c6::modifiers::events::PlayerObject::GetGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23ef780	c6::modifiers::events::TeamObject::TeamObject	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23ef820	c6::modifiers::events::TeamObject::GetTypeId	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23efa90	c6::modifiers::events::TeamObject::Equal	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23efc40	c6::modifiers::events::TeamObject::IsTemporary	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23efc50	c6::modifiers::events::TeamObject::EditPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23efc90	c6::modifiers::events::TeamObject::GetPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23efcd0	c6::modifiers::events::TeamObject::GetPlayerId	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23efd60	c6::modifiers::events::TeamObject::EditGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23efd80	c6::modifiers::events::TeamObject::GetGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23efda0	c6::modifiers::events::TeamObject::GetTeam	tests/GameEffects/Objects/EffectOwners.cpp other_owners	implemented	-
+0x23efdc0	c6::modifiers::events::TeamObject::GetTeamPlayers	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f0b90	c6::modifiers::events::UnitObject::UnitObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23f0ce0	c6::modifiers::events::UnitObject::GetTypeId	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23f0d00	c6::modifiers::events::UnitObject::GetPrimaryObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23f0d20	c6::modifiers::events::UnitObject::GetUnit	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23f1230	c6::modifiers::events::UnitObject::Equal	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23f12e0	c6::modifiers::events::UnitObject::EditUnit	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f1310	c6::modifiers::events::UnitObject::GetUnitComponentId	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23f1350	c6::modifiers::events::UnitObject::EditPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f1390	c6::modifiers::events::UnitObject::GetPlayer	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f13d0	c6::modifiers::events::UnitObject::GetPlayerId	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x23f13f0	c6::modifiers::events::UnitObject::GetPlot	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f1420	c6::modifiers::events::UnitObject::GetPlotIndex	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f1450	c6::modifiers::events::UnitObject::GetPlotLocation	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f14c0	c6::modifiers::events::UnitObject::GetTeam	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f14f0	c6::modifiers::events::UnitObject::GetTeamPlayers	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	-
+0x23f1530	c6::modifiers::events::UnitObject::EditGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x23f1550	c6::modifiers::events::UnitObject::GetGame	tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	Game globals use the owner context and live Initializer.
+0x2c26a20	c6::initialization::StartingUnit::SetModifierObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-
+0x2c29b40	c6::initialization::StartingUnit::GetModifierObject	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	-

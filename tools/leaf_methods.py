@@ -12,17 +12,17 @@ from special_members import Native, compile_probe
 RECORDS = ROOT / "docs/functions/leaf_methods.tsv"
 # Local type homes for methods that never use the receiver.
 LOCAL = {
-    "c6/production_modifiers/production_modifiers": "c6::production_modifiers",
-    "c6/combat/combat_effects": "c6::combat",
-    "c6/research_effects/research_effects": "c6::research_effects",
-    "c6/modifiers/attachment_effects": "c6::modifiers",
-    "c6/modifiers/modifiers": "c6::modifiers",
-    "c6/initialization/starting_grants": "c6::initialization",
-    "c6/npc": "c6",
-    "c6/map/instance": "c6::map",
-    "c6/regions/regions": "c6::regions",
-    "c6/appeal": "c6::appeal",
-    "c6/religion/religion": "c6::religion",
+    "GameEffects/Effects/Production": "c6::production_modifiers",
+    "GameEffects/Effects/Combat": "c6::combat",
+    "GameEffects/Effects/Research": "c6::research_effects",
+    "GameEffects/Effects/Attachment": "c6::modifiers",
+    "GameEffects/Modifiers/DynamicModifier": "c6::modifiers",
+    "GameCore/Game/StartingGrants": "c6::initialization",
+    "GameCore/Barbarian/Manager": "c6",
+    "GameCore/Map/Instance": "c6::map",
+    "GameCore/Map/Region/RegionSplitter": "c6::regions",
+    "GameCore/Rules/Appeal/Instance": "c6::appeal",
+    "GameCore/Player/Religion": "c6::religion",
 }
 RENAMED = {
     "GameCore::Unit::Instance": "StartingUnit",

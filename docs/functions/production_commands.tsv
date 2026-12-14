@@ -1,43 +1,43 @@
 rva	implementation	test	status	limits
-0x2421bf0	c6::production_commands::Player::EditUnitModifiedDistrictPercent	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2421c40	c6::production_commands::Player::EditUnitModifiedWonderPercent	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2428e10	c6::production_commands::Player::EditUnitModifiedProjectPercent	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x26d4550	c6::production_commands::Player::GetUnitModifiedWonderPercent	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x26d4560	c6::production_commands::Player::GetUnitModifiedDistrictPercent	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2d7ea30	c6::production_commands::BuildingProduction::BuildingProduction	tests/c6/production_commands/production_commands.cpp buildings	implemented	-
-0x2d7ea50	c6::production_commands::BuildingProduction::CanStart	tests/c6/production_commands/production_commands.cpp buildings	implemented	-
-0x2d7ebd0	c6::production_commands::BuildingProduction::CanAddProduction	tests/c6/production_commands/production_commands.cpp buildings	implemented	Ordered resolved charge rows.
-0x2d7ecb0	c6::production_commands::BuildingProduction::Start	tests/c6/production_commands/production_commands.cpp buildings	implemented	Bound building cost or supplied rules and live queue.
-0x2d801f0	c6::production_commands::DistrictProduction::DistrictProduction	tests/c6/production_commands/production_commands.cpp districts	implemented	-
-0x2d80210	c6::production_commands::DistrictProduction::CanStart	tests/c6/production_commands/production_commands.cpp districts	implemented	-
-0x2d80380	c6::production_commands::DistrictProduction::Start	tests/c6/production_commands/production_commands.cpp districts	implemented	-
-0x2d805a0	c6::production_commands::DistrictProduction::MakeRequest	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2d835f0	c6::production_commands::HarvestWonder::HarvestWonder	tests/c6/production_commands/production_commands.cpp check_harvest	implemented	-
-0x2d83610	c6::production_commands::HarvestWonder::CanStart	tests/c6/production_commands/production_commands.cpp check_harvest	implemented	-
-0x2d83620	c6::production_commands::HarvestWonder::Start	tests/c6/production_commands/production_commands.cpp check_harvest	implemented	Only reachable through unchecked dispatch.
-0x2d838d0	c6::production_commands::HarvestWonder::MakeRequest	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2d8f4e0	c6::production_commands::ProjectProduction::ProjectProduction	tests/c6/production_commands/production_commands.cpp projects	implemented	-
-0x2d8f500	c6::production_commands::ProjectProduction::CanStart	tests/c6/production_commands/production_commands.cpp projects	implemented	-
-0x2d8f660	c6::production_commands::ProjectProduction::Start	tests/c6/production_commands/production_commands.cpp projects	implemented	Positive charge delta before delayed destruction.
-0x2d8f880	c6::production_commands::ProjectProduction::MakeRequest	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2d8f8d0	c6::production_commands::Player::GetUnitModifiedProjectPercent	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2d922d0	c6::production_commands::WonderProduction::WonderProduction	tests/c6/production_commands/production_commands.cpp wonder_production	implemented	-
-0x2d922f0	c6::production_commands::WonderProduction::CanStart	tests/c6/production_commands/production_commands.cpp wonder_production	implemented	Loaded maximum era and prerequisite references.
-0x2d924d0	c6::production_commands::WonderProduction::Start	tests/c6/production_commands/production_commands.cpp wonder_production	implemented	Bound building cost or supplied rules and live queue.
-0x2d926f0	c6::production_commands::WonderProduction::MakeRequest	tests/c6/production_commands/production_commands.cpp registration	implemented	-
-0x2d931f0	c6::production_commands::XP2DistrictProduction::XP2DistrictProduction	tests/c6/production_commands/production_commands.cpp districts	implemented	-
-0x2d93210	c6::production_commands::XP2DistrictProduction::CanStart	tests/c6/production_commands/production_commands.cpp districts	implemented	-
-0x2d93390	c6::production_commands::XP2DistrictProduction::CanAddProduction	tests/c6/production_commands/production_commands.cpp districts	implemented	Ordered resolved charge rows.
-0x2d934a0	c6::production_commands::XP2DistrictProduction::Start	tests/c6/production_commands/production_commands.cpp districts	implemented	-
-0x2d80130	c6::production_commands::DistrictProduction::Register	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d801b0	c6::production_commands::DistrictProduction::Create	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d92210	c6::production_commands::WonderProduction::Register	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d92290	c6::production_commands::WonderProduction::Create	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d83530	c6::production_commands::HarvestWonder::Register	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d835b0	c6::production_commands::HarvestWonder::Create	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d7e950	c6::production_commands::BuildingProduction::Register	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d7e9d0	c6::production_commands::BuildingProduction::Create	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d8f420	c6::production_commands::ProjectProduction::Register	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d8f4a0	c6::production_commands::ProjectProduction::Create	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d93100	c6::production_commands::XP2DistrictProduction::Register	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
-0x2d93180	c6::production_commands::XP2DistrictProduction::Create	tests/c6/production_commands/production_commands.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2421bf0	c6::production_commands::Player::EditUnitModifiedDistrictPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2421c40	c6::production_commands::Player::EditUnitModifiedWonderPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2428e10	c6::production_commands::Player::EditUnitModifiedProjectPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x26d4550	c6::production_commands::Player::GetUnitModifiedWonderPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x26d4560	c6::production_commands::Player::GetUnitModifiedDistrictPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2d7ea30	c6::production_commands::BuildingProduction::BuildingProduction	tests/GameCore/Unit/Commands/Production.cpp buildings	implemented	-
+0x2d7ea50	c6::production_commands::BuildingProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp buildings	implemented	-
+0x2d7ebd0	c6::production_commands::BuildingProduction::CanAddProduction	tests/GameCore/Unit/Commands/Production.cpp buildings	implemented	Ordered resolved charge rows.
+0x2d7ecb0	c6::production_commands::BuildingProduction::Start	tests/GameCore/Unit/Commands/Production.cpp buildings	implemented	Bound building cost or supplied rules and live queue.
+0x2d801f0	c6::production_commands::DistrictProduction::DistrictProduction	tests/GameCore/Unit/Commands/Production.cpp districts	implemented	-
+0x2d80210	c6::production_commands::DistrictProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp districts	implemented	-
+0x2d80380	c6::production_commands::DistrictProduction::Start	tests/GameCore/Unit/Commands/Production.cpp districts	implemented	-
+0x2d805a0	c6::production_commands::DistrictProduction::MakeRequest	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2d835f0	c6::production_commands::HarvestWonder::HarvestWonder	tests/GameCore/Unit/Commands/Production.cpp check_harvest	implemented	-
+0x2d83610	c6::production_commands::HarvestWonder::CanStart	tests/GameCore/Unit/Commands/Production.cpp check_harvest	implemented	-
+0x2d83620	c6::production_commands::HarvestWonder::Start	tests/GameCore/Unit/Commands/Production.cpp check_harvest	implemented	Only reachable through unchecked dispatch.
+0x2d838d0	c6::production_commands::HarvestWonder::MakeRequest	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2d8f4e0	c6::production_commands::ProjectProduction::ProjectProduction	tests/GameCore/Unit/Commands/Production.cpp projects	implemented	-
+0x2d8f500	c6::production_commands::ProjectProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp projects	implemented	-
+0x2d8f660	c6::production_commands::ProjectProduction::Start	tests/GameCore/Unit/Commands/Production.cpp projects	implemented	Positive charge delta before delayed destruction.
+0x2d8f880	c6::production_commands::ProjectProduction::MakeRequest	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2d8f8d0	c6::production_commands::Player::GetUnitModifiedProjectPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2d922d0	c6::production_commands::WonderProduction::WonderProduction	tests/GameCore/Unit/Commands/Production.cpp wonder_production	implemented	-
+0x2d922f0	c6::production_commands::WonderProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp wonder_production	implemented	Loaded maximum era and prerequisite references.
+0x2d924d0	c6::production_commands::WonderProduction::Start	tests/GameCore/Unit/Commands/Production.cpp wonder_production	implemented	Bound building cost or supplied rules and live queue.
+0x2d926f0	c6::production_commands::WonderProduction::MakeRequest	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2d931f0	c6::production_commands::XP2DistrictProduction::XP2DistrictProduction	tests/GameCore/Unit/Commands/Production.cpp districts	implemented	-
+0x2d93210	c6::production_commands::XP2DistrictProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp districts	implemented	-
+0x2d93390	c6::production_commands::XP2DistrictProduction::CanAddProduction	tests/GameCore/Unit/Commands/Production.cpp districts	implemented	Ordered resolved charge rows.
+0x2d934a0	c6::production_commands::XP2DistrictProduction::Start	tests/GameCore/Unit/Commands/Production.cpp districts	implemented	-
+0x2d80130	c6::production_commands::DistrictProduction::Register	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d801b0	c6::production_commands::DistrictProduction::Create	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d92210	c6::production_commands::WonderProduction::Register	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d92290	c6::production_commands::WonderProduction::Create	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d83530	c6::production_commands::HarvestWonder::Register	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d835b0	c6::production_commands::HarvestWonder::Create	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d7e950	c6::production_commands::BuildingProduction::Register	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d7e9d0	c6::production_commands::BuildingProduction::Create	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8f420	c6::production_commands::ProjectProduction::Register	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d8f4a0	c6::production_commands::ProjectProduction::Create	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d93100	c6::production_commands::XP2DistrictProduction::Register	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.
+0x2d93180	c6::production_commands::XP2DistrictProduction::Create	tests/GameCore/Unit/Commands/Production.cpp factories	implemented	Game owns the registry and supplies the live command state.

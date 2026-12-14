@@ -45,8 +45,8 @@ add    rsp,0x8
 pop    rbx
 pop    r14
 jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>""", owner)
-        call = ('GameCore::Definition::ResolveViewProperties(definition_properties, '
-                if module.startswith('c6/') else '_ResolveProperties(')
+        call = ('_ResolveProperties(' if module.startswith('GameCore/Definition/')
+                else 'GameCore::Definition::ResolveViewProperties(definition_properties, ')
         require(body == call + 'query, GetTypeName());', owner)
         counts['forward'] += 1
     require(counts == {'ret': 152, 'forward': 172}, str(counts))
@@ -54,7 +54,7 @@ jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::
     image = folder.parents[2] / 'c6-assets-linux/libGameCore_XP2.so'
     require(digest(image) == MODULE, 'wrong Linux XP2 module')
     builder = (ROOT / 'include/GameCore/Definition/DefinitionCollectionBuilder.hpp').read_text()
-    resolver = (ROOT / 'src/GameCore/Definition/i_properties.cpp').read_text()
+    resolver = (ROOT / 'src/GameCore/Definition/IProperties.cpp').read_text()
     addresses = re.findall(r'lea +rsi,\[rip[^]]+\] +# (\w+)', listing(listings, '0x2641270'))
     require(addresses == ['2e9cf3a', '2e990f0'], 'Boolean literal references')
     with image.open('rb') as f:

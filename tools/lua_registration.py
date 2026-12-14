@@ -147,7 +147,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     expected = generate(args.image)
-    fixture = ROOT / 'tests/c6/lua_registration.inc'
+    fixture = ROOT / 'tests/GameCore/Lua/Registration.inc'
     if args.write:
         fixture.write_text(expected)
     require(fixture.read_text() == expected, 'Lua fixture differs from XP2')

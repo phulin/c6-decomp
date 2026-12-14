@@ -1,52 +1,52 @@
 rva	implementation	test	status	limits
-0x234d830	c6::plot_effects::AdjustImprovementProperty::Initialize	tests/c6/plot_effects.cpp properties	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x234d920	c6::plot_effects::AdjustImprovementProperty::Apply	tests/c6/plot_effects.cpp properties	implemented	Supplied plot interface and live map. Standard writable typed containers.
-0x234da10	c6::plot_effects::AdjustImprovementProperty::Remove	tests/c6/plot_effects.cpp properties	implemented	Supplied plot interface and live map. Standard writable typed containers.
-0x2352660	c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize	tests/c6/plot_effects.cpp person_resource	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x2352790	c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply	tests/c6/plot_effects.cpp person_resource	implemented	-
-0x23527c0	c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove	tests/c6/plot_effects.cpp person_resource	implemented	Passes the original amount unchanged.
-0x236f6b0	c6::plot_effects::ImprovementAdjacency::Initialize	tests/c6/plot_effects.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x236f8a0	c6::plot_effects::ImprovementAdjacency::Apply	tests/c6/plot_effects.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x236f920	c6::plot_effects::ImprovementAdjacency::Remove	tests/c6/plot_effects.cpp district_bonuses	implemented	-
-0x23a2760	c6::plot_effects::AdjustCityAllowedImprovement::Initialize	tests/c6/plot_effects.cpp permissions	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23a27d0	c6::plot_effects::AdjustCityAllowedImprovement::Apply	tests/c6/plot_effects.cpp permissions	implemented	-
-0x23a27f0	c6::plot_effects::AdjustCityAllowedImprovement::Remove	tests/c6/plot_effects.cpp permissions	implemented	-
-0x23ad470	c6::plot_effects::DistrictAdjacency::Initialize	tests/c6/plot_effects.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23ad620	c6::plot_effects::DistrictAdjacency::Apply	tests/c6/plot_effects.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x23ad6b0	c6::plot_effects::DistrictAdjacency::Remove	tests/c6/plot_effects.cpp district_bonuses	implemented	-
-0x23ad710	c6::plot_effects::FeatureAdjacency::Initialize	tests/c6/plot_effects.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23ad900	c6::plot_effects::FeatureAdjacency::Apply	tests/c6/plot_effects.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x23ad990	c6::plot_effects::FeatureAdjacency::Remove	tests/c6/plot_effects.cpp district_bonuses	implemented	-
-0x23ae210	c6::plot_effects::GrantImprovementAdjacentYields::Initialize	tests/c6/plot_effects.cpp adjacent_grant	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23ae2a0	c6::plot_effects::GrantImprovementAdjacentYields::Apply	tests/c6/plot_effects.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
-0x23ae500	c6::plot_effects::GrantImprovementAdjacentYields::Remove	tests/c6/plot_effects.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
-0x23af010	c6::plot_effects::RiverAdjacency::Initialize	tests/c6/plot_effects.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23af170	c6::plot_effects::RiverAdjacency::Apply	tests/c6/plot_effects.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x23af200	c6::plot_effects::RiverAdjacency::Remove	tests/c6/plot_effects.cpp district_bonuses	implemented	-
-0x23af350	c6::plot_effects::TerrainAdjacency::Initialize	tests/c6/plot_effects.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23af540	c6::plot_effects::TerrainAdjacency::Apply	tests/c6/plot_effects.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x23af5d0	c6::plot_effects::TerrainAdjacency::Remove	tests/c6/plot_effects.cpp district_bonuses	implemented	-
-0x23cf710	c6::plot_effects::AdjustCityYieldPerFlood::Initialize	tests/c6/plot_effects.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23cf7d0	c6::plot_effects::AdjustCityYieldPerFlood::Apply	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x23cf7f0	c6::plot_effects::AdjustCityYieldPerFlood::Remove	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x23cf950	c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Initialize	tests/c6/plot_effects.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23cfa40	c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Apply	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x23cfa60	c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Remove	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x23d1bf0	c6::plot_effects::AdjustImprovementValidTerrain::Initialize	tests/c6/plot_effects.cpp permissions	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23d1ca0	c6::plot_effects::AdjustImprovementValidTerrain::Apply	tests/c6/plot_effects.cpp permissions	implemented	-
-0x23d1cc0	c6::plot_effects::AdjustImprovementValidTerrain::Remove	tests/c6/plot_effects.cpp permissions	implemented	-
-0x23d6e30	c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::Initialize	tests/c6/plot_effects.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23d6f60	c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::Apply	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x23d6f80	c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::Remove	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x242b550	c6::plot_yield::CityState::ChangeYieldPerFlood	tests/c6/plot_effects.cpp city_yields	implemented	Supply a yield-sized list. Out-of-range edits share the fallback.
-0x2897f90	c6::plot_yield::CityState::AddCityTerrainModifier	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x2897fd0	c6::plot_yield::CityState::RemoveCityTerrainModifier	tests/c6/plot_effects.cpp city_yields	implemented	Truncates on the first matching terrain, improvement or amount. Ignores yield.
-0x28981d0	c6::plot_yield::CityState::AddCityValidTerrainImprovement	tests/c6/plot_effects.cpp permissions	implemented	-
-0x2898200	c6::plot_yield::CityState::RemoveCityValidTerrainImprovement	tests/c6/plot_effects.cpp permissions	implemented	Truncates on the first matching terrain or improvement.
-0x28982f0	c6::plot_yield::CityState::HasCityValidTerrainImprovement	tests/c6/plot_effects.cpp permissions	implemented	-
-0x2898350	c6::plot_yield::CityState::AddYieldPerTerrainClassCitiesImprovement	tests/c6/plot_effects.cpp city_yields	implemented	-
-0x2898390	c6::plot_yield::CityState::RemoveYieldPerTerrainClassCitiesImprovement	tests/c6/plot_effects.cpp city_yields	implemented	Truncates on the first matching yield, improvement or amount.
-0x2898eb0	c6::plot_yield::CityState::AddCityAllowedImprovement	tests/c6/plot_effects.cpp permissions	implemented	-
-0x2898ed0	c6::plot_yield::CityState::RemoveCityAllowedImprovement	tests/c6/plot_effects.cpp permissions	implemented	-
-0x2898fb0	c6::plot_yield::CityState::GetCityAllowedImprovement	tests/c6/plot_effects.cpp permissions	implemented	-
-0x2b12ef0	c6::plot_yield::Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource	tests/c6/plot_effects.cpp person_resource	implemented	Negative amounts truncate on the first exact match.
+0x234d830	c6::plot_effects::AdjustImprovementProperty::Initialize	tests/GameEffects/Effects/Plot.cpp properties	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x234d920	c6::plot_effects::AdjustImprovementProperty::Apply	tests/GameEffects/Effects/Plot.cpp properties	implemented	Supplied plot interface and live map. Standard writable typed containers.
+0x234da10	c6::plot_effects::AdjustImprovementProperty::Remove	tests/GameEffects/Effects/Plot.cpp properties	implemented	Supplied plot interface and live map. Standard writable typed containers.
+0x2352660	c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x2352790	c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	-
+0x23527c0	c6::plot_effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	Passes the original amount unchanged.
+0x236f6b0	c6::plot_effects::ImprovementAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x236f8a0	c6::plot_effects::ImprovementAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
+0x236f920	c6::plot_effects::ImprovementAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
+0x23a2760	c6::plot_effects::AdjustCityAllowedImprovement::Initialize	tests/GameEffects/Effects/Plot.cpp permissions	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23a27d0	c6::plot_effects::AdjustCityAllowedImprovement::Apply	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x23a27f0	c6::plot_effects::AdjustCityAllowedImprovement::Remove	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x23ad470	c6::plot_effects::DistrictAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23ad620	c6::plot_effects::DistrictAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
+0x23ad6b0	c6::plot_effects::DistrictAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
+0x23ad710	c6::plot_effects::FeatureAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23ad900	c6::plot_effects::FeatureAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
+0x23ad990	c6::plot_effects::FeatureAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
+0x23ae210	c6::plot_effects::GrantImprovementAdjacentYields::Initialize	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23ae2a0	c6::plot_effects::GrantImprovementAdjacentYields::Apply	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
+0x23ae500	c6::plot_effects::GrantImprovementAdjacentYields::Remove	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
+0x23af010	c6::plot_effects::RiverAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23af170	c6::plot_effects::RiverAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
+0x23af200	c6::plot_effects::RiverAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
+0x23af350	c6::plot_effects::TerrainAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23af540	c6::plot_effects::TerrainAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
+0x23af5d0	c6::plot_effects::TerrainAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
+0x23cf710	c6::plot_effects::AdjustCityYieldPerFlood::Initialize	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23cf7d0	c6::plot_effects::AdjustCityYieldPerFlood::Apply	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x23cf7f0	c6::plot_effects::AdjustCityYieldPerFlood::Remove	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x23cf950	c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Initialize	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23cfa40	c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Apply	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x23cfa60	c6::plot_effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Remove	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x23d1bf0	c6::plot_effects::AdjustImprovementValidTerrain::Initialize	tests/GameEffects/Effects/Plot.cpp permissions	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23d1ca0	c6::plot_effects::AdjustImprovementValidTerrain::Apply	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x23d1cc0	c6::plot_effects::AdjustImprovementValidTerrain::Remove	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x23d6e30	c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::Initialize	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
+0x23d6f60	c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::Apply	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x23d6f80	c6::plot_effects::AdjustTerrainYieldFromAdjacentImprovements::Remove	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x242b550	c6::plot_yield::CityState::ChangeYieldPerFlood	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Supply a yield-sized list. Out-of-range edits share the fallback.
+0x2897f90	c6::plot_yield::CityState::AddCityTerrainModifier	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x2897fd0	c6::plot_yield::CityState::RemoveCityTerrainModifier	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Truncates on the first matching terrain, improvement or amount. Ignores yield.
+0x28981d0	c6::plot_yield::CityState::AddCityValidTerrainImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2898200	c6::plot_yield::CityState::RemoveCityValidTerrainImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	Truncates on the first matching terrain or improvement.
+0x28982f0	c6::plot_yield::CityState::HasCityValidTerrainImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2898350	c6::plot_yield::CityState::AddYieldPerTerrainClassCitiesImprovement	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x2898390	c6::plot_yield::CityState::RemoveYieldPerTerrainClassCitiesImprovement	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Truncates on the first matching yield, improvement or amount.
+0x2898eb0	c6::plot_yield::CityState::AddCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2898ed0	c6::plot_yield::CityState::RemoveCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2898fb0	c6::plot_yield::CityState::GetCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2b12ef0	c6::plot_yield::Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	Negative amounts truncate on the first exact match.

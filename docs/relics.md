@@ -1,6 +1,6 @@
 # Relic creation and Great Work slots
 
-[Function records](functions/relics.tsv) and [direct tests](../tests/c6/relics/relics.cpp) cover slot changes and creation. The [tourism tests](../tests/c6/tourism/tourism.cpp) also cover the city work list and player theming settings. The tests use synthetic definitions and known RNG seeds. These paths have no live comparison. Evidence comes from the pinned [Linux module](../HANDOFF.md), the local [inventory](inventory.md), and the Linux symbol list under `c6-re/artifacts/linux-unit-activation-managers`. The wire notes in `c6-re/docs/linux-player38-post-stats.md`, `linux-city-buildings8-reader.md` and `linux-player-religion.md` distinguish the game list, city slots and player religion state.
+[Function records](functions/relics.tsv) and [direct tests](../tests/GameCore/City/Buildings/Relics.cpp) cover slot changes and creation. The [tourism tests](../tests/GameCore/City/Culture.cpp) also cover the city work list and player theming settings. The tests use synthetic definitions and known RNG seeds. These paths have no live comparison. Evidence comes from the pinned [Linux module](../HANDOFF.md), the local [inventory](inventory.md), and the Linux symbol list under `c6-re/artifacts/linux-unit-activation-managers`. The wire notes in `c6-re/docs/linux-player38-post-stats.md`, `linux-city-buildings8-reader.md` and `linux-player-religion.md` distinguish the game list, city slots and player religion state.
 
 ## Creation
 

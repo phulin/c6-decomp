@@ -1,147 +1,147 @@
 rva	implementation	test	status	limits
-0x20b3d20	c6::unit_operations::Definitions::Find	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	Loaded collection order with stable unsigned hash ordering.
-0x20b4030	c6::unit_operations::Definitions::At	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x20b42c0	c6::unit_operations::Definition::GetCollectionIndex	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x20b4900	c6::unit_operations::Definition::GetTypeHash	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x20e9bd0	c6::unit_operations::Definitions::size	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x270bbb0	c6::unit_operations::IsIndex	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x2806020	c6::unit_operations::Cache::CanStartOperation	tests/c6/unit_operations/unit_operations.cpp cache_preview	implemented	Live lookup, lock callbacks and optional caller-owned results. No engine synchronization by default.
-0x28061a0	c6::unit_operations::Cache::RequestOperation	tests/c6/unit_operations/unit_operations.cpp admission	implemented	Turn state and broadcast supplied by the host.
-0x2954570	c6::unit_operations::Improvements::GetTypeIndex	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	Aligned improvement collection with unique hashes.
-0x2c297e0	c6::unit_operations::Disabled::IsOperationDisabled	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x2c29830	c6::unit_operations::Disabled::SetOperationDisabled	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	Archive bookkeeping omitted.
-0x2c2c220	c6::unit_operations::Definitions::FindIndex	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x2c2c250	c6::unit_operations::Disabled::IsValidIndex	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	Uses the supplied live per-unit list length.
-0x2c7e2c0	c6::unit_operations::RequestUnitOperation	tests/c6/unit_operations/unit_operations.cpp archived_skip	implemented	-
-0x2c94340	c6::unit_operations::UnitOperations::CanStart	tests/c6/unit_operations/unit_operations.cpp public_preview	implemented	Forwards optional results with no supplied plot.
-0x2c94350	c6::unit_operations::UnitOperations::Request	tests/c6/unit_operations/unit_operations.cpp admission	implemented	-
-0x2d289d0	c6::skip_turn::UnitOperation::Init	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2d28e00	c6::skip_turn::UnitOperation::GetUnreadiesTurn	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2d51d60	c6::unit_operations::SingleLocation::Read	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2d51d80	c6::unit_operations::SingleLocation::Read(keys)	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2d95610	c6::skip_turn::BaseHandler::GetType	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2d956d0	c6::skip_turn::BaseHandler::GetTargetPlot	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2d96490	c6::skip_turn::BaseHandler::Register	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2d964a0	c6::skip_turn::BaseHandler::CanStart	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2d96720	c6::skip_turn::BaseHandler::MakeRequestFromArguments	tests/c6/unit_operations/unit_operations.cpp requests	implemented	32-bit scalar values after conversion. Other variant types unavailable.
-0x2d96820	c6::skip_turn::BaseHandler::MakeParameters	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2d96830	c6::skip_turn::BaseHandler::GetTimeToComplete	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2da1050	c6::skip_turn::Operations::GetAt	tests/c6/unit_operations/unit_operations.cpp queue	implemented	-
-0x2da1260	c6::unit_operations::Registry::Get	tests/c6/unit_upgrade/unit_upgrade.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
-0x2da1280	c6::unit_operations::Registry::Edit	tests/c6/unit_upgrade/unit_upgrade.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
-0x2da13b0	c6::unit_operations::Registry::Initialize	tests/c6/unit_operations/unit_operations.cpp registration	implemented	Loaded definition count. Logging omitted.
-0x2da1450	c6::unit_operations::Registry::Uninitialize	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2da14b0	c6::unit_operations::Registry::Reset	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2da14c0	c6::unit_operations::Registry::Register	tests/c6/unit_operations/unit_operations.cpp registration	implemented	Takes ownership on success and rejection. Logging omitted.
-0x2da15f0	c6::unit_operations::Registry::GetHandler(Id)	tests/c6/unit_operations/unit_operations.cpp registration	implemented	Returns null for an out-of-bounds numeric index where native lookup is unchecked.
-0x2da1650	c6::unit_operations::Registry::GetHandler(Id) const	tests/c6/unit_operations/unit_operations.cpp registration	implemented	Returns null for an out-of-bounds numeric index where native lookup is unchecked.
-0x2da16c0	c6::unit_operations::Registry::GetHandlerFromHash(Hash)	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2da16f0	c6::unit_operations::Registry::GetHandlerFromHash(Hash) const	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2da1720	c6::unit_operations::Registry::GetHandlerIDFromHash	tests/c6/unit_operations/unit_operations.cpp registration	implemented	Owning registry version of the existing Context lookup.
-0x2da1780	c6::unit_operations::Registry::GetHandlerHash	tests/c6/unit_operations/unit_operations.cpp registration	implemented	Throws for a null in-range slot where native code dereferences it.
-0x2da2440	c6::skip_turn::Manager::GetTargetPlot	tests/c6/unit_operations/unit_operations.cpp queue	implemented	Requires live map and registered queue nodes.
-0x2da25d0	c6::skip_turn::Manager::GetNodeData	tests/c6/unit_operations/unit_operations.cpp queue	implemented	-
-0x2da2a40	c6::skip_turn::Manager::GetQueue()	tests/c6/unit_operations/unit_operations.cpp queue	implemented	Live queue reference. Archive edit omitted.
-0x2da2a50	c6::skip_turn::Manager::GetQueue() const	tests/c6/unit_operations/unit_operations.cpp queue	implemented	-
-0x2da2af0	c6::unit_operations::Registry::MakeRequest	tests/c6/unit_operations/unit_operations.cpp requests	implemented	32-bit scalar map and required output.
-0x2da2b50	c6::unit_operations::Registry::MakeParameters	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2da2b90	c6::unit_operations::Registry::HoldCycling	tests/c6/unit_operations/unit_operations.cpp cycling_results	implemented	Fresh result map per holding slot. Registry structure must remain stable.
-0x2da2ce0	c6::unit_operations::Registry::GetTimeToComplete	tests/c6/unit_operations/unit_operations.cpp requests	implemented	Requires registered index and corresponding time override.
-0x2da2e10	c6::unit_operations::Registry::Registry	tests/c6/unit_upgrade/unit_upgrade.cpp registered_managers	implemented	Definition table supplied by the host. Per-unit queues bind separately.
-0x2da3220	c6::unit_operations::Definition::IsHoldCycling	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
-0x2da4240	c6::skip_turn::MoveTo::Register	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2da4270	c6::skip_turn::MoveTo::Create	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2da42b0	c6::skip_turn::MoveTo::GetOperationType	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2da4c70	c6::skip_turn::MoveTo::MakeRequest(PlotCoord)	tests/c6/unit_operations/unit_operations.cpp requests	implemented	Coordinate overload with nonnull output and compatible parameter factory.
-0x2da4d30	c6::skip_turn::MoveTo::MakeParameters	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2da5320	c6::unit_operations::PillageParameters::Read	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2da5be0	c6::unit_pillage::Pillage::MakeParameters	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daa1e0	c6::unit_operations::RepairParameters::Read	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daa660	c6::unit_pillage::Repair::MakeParameters	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dac810	c6::skip_turn::SkipTurn::Register	tests/c6/unit_operations/unit_operations.cpp registration	implemented	-
-0x2dac840	c6::skip_turn::SkipTurn::Create	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2dac880	c6::skip_turn::SkipTurn::GetOperationType	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2daca30	c6::skip_turn::SkipTurn::MakeRequest	tests/c6/unit_operations/unit_operations.cpp requests	implemented	-
-0x2dc2140	c6::unit_operations::BuildParameters::Read	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc38b0	c6::builder::BuildImprovement::MakeParameters	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9e100	c6::found_city::FoundCity::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9e0d0	c6::found_city::FoundCity::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9e810	c6::religious_units::FoundReligion::Create	tests/c6/religion/found_religion.cpp registration	implemented	-
-0x2d9e7e0	c6::religious_units::FoundReligion::Register	tests/c6/religion/found_religion.cpp registration	implemented	-
-0x2da9780	c6::religious_units::RemoveHeresy::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2da9750	c6::religious_units::RemoveHeresy::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dacd20	c6::religious_units::SpreadReligion::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daccf0	c6::religious_units::SpreadReligion::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc2050	c6::builder::BuildImprovement::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc2020	c6::builder::BuildImprovement::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9f060	c6::harvest::HarvestResource::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9f030	c6::harvest::HarvestResource::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dacab0	c6::rest_repair::Sleep::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daca80	c6::rest_repair::Sleep::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2db8de0	c6::unit_upgrade::Operation::Create	tests/c6/unit_upgrade/unit_upgrade.cpp operation	implemented	-
-0x2db8db0	c6::unit_upgrade::Operation::Register	tests/c6/unit_upgrade/unit_upgrade.cpp operation	implemented	-
-0x2d9de20	c6::rest_repair::Fortify::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9ddf0	c6::rest_repair::Fortify::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daaab0	c6::rest_repair::RestRepair::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daaa80	c6::rest_repair::RestRepair::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9fbd0	c6::rest_repair::Heal::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d9fba0	c6::rest_repair::Heal::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2da5e60	c6::unit_pillage::PillageRoute::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2da5e30	c6::unit_pillage::PillageRoute::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc72e0	c6::harvest::RemoveFeature::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc72b0	c6::harvest::RemoveFeature::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc7b90	GameCore::Unit::Operations::XP2::Repair::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc7b60	GameCore::Unit::Operations::XP2::Repair::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daa890	c6::unit_pillage::RepairRoute::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daa860	c6::unit_pillage::RepairRoute::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d95730	c6::rest_repair::Alert::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d95700	c6::rest_repair::Alert::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc6d00	GameCore::Unit::Operations::XP2::Pillage::Create	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
-0x2dc6cd0	GameCore::Unit::Operations::XP2::Pillage::Register	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
-0x2dc8580	c6::religious_units::xp2::SpreadReligion::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc8550	c6::religious_units::xp2::SpreadReligion::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2db8e20	c6::unit_upgrade::Operation::GetOperationType	tests/c6/unit_upgrade/unit_upgrade.cpp operation	implemented	-
-0x2d28970	c6::skip_turn::UnitOperation::UnitOperation	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28cc0	c6::skip_turn::UnitOperation::GetInstanceName	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28d90	c6::skip_turn::UnitOperation::CreateMessage	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d4fed0	c6::skip_turn::WriteSavedDirective	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d4ff00	c6::skip_turn::ReadSavedDirective	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d4fdb0	c6::skip_turn::WriteActivity	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d4fde0	c6::skip_turn::ReadActivity	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d4fe10	c6::skip_turn::WriteAutomation	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d4fe40	c6::skip_turn::ReadAutomation	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d965a0	c6::skip_turn::BaseHandler::Write	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2d96630	c6::skip_turn::BaseHandler::Read	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2d28c40	c6::unit_operations::Codec::WriteType	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28c80	c6::unit_operations::Codec::ReadType	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28c60	c6::unit_operations::Codec::WriteDirective	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28ca0	c6::unit_operations::Codec::ReadDirective	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28cd0	c6::unit_operations::Codec::WriteMode	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28cf0	c6::unit_operations::Codec::ReadMode	tests/c6/unit_operations/unit_operations.cpp streams	implemented	-
-0x2d28880	c6::unit_operations::Codec::WriteRequest	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2d288d0	c6::unit_operations::Codec::ReadRequest	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2d28ab0	c6::unit_operations::Codec::PutInBufferBody	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2d28af0	c6::unit_operations::Codec::SetFromBufferBody	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2da66b0	c6::unit_operations::Codec::WriteQueue	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Native missing-handler branch skips only the hash. No generic record length.
-0x2da6780	c6::unit_operations::Codec::ReadQueue	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Native missing-handler branch skips only the hash. No generic record length.
-0x2d4ee10	c6::WriteImprovement	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d4ee40	c6::ReadImprovement	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2d4f5e0	c6::WriteRoute	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d4f610	c6::ReadRoute	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d4ee80	c6::WriteResource	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
-0x2d4eeb0	c6::ReadResource	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
-0x2dc20c0	c6::unit_operations::BuildParameters::WriteStream	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc2100	c6::unit_operations::BuildParameters::ReadStream	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2da5280	c6::unit_operations::PillageParameters::WriteStream	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2da52c0	c6::unit_operations::PillageParameters::ReadStream	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daa160	c6::unit_operations::RepairParameters::WriteStream	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2daa1a0	c6::unit_operations::RepairParameters::ReadStream	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc3b50	c6::builder::AdjacentParameters::WriteStream	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc3ba0	c6::builder::AdjacentParameters::ReadStream	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d98d30	c6::builder::RouteParameters::WriteStream	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d98d70	c6::builder::RouteParameters::ReadStream	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da04c0	c6::trade_operations::MakeTradeRoute::ClassParameters::WriteStream	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
-0x2da0520	c6::trade_operations::MakeTradeRoute::ClassParameters::ReadStream	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
-0x2d20ec0	c6::message_stream::PutInBuffer	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2d20ef0	c6::message_stream::SetFromBuffer	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
-0x2dc2180	c6::unit_operations::BuildParameters::Write	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	Writes the resolved improvement index as unsigned. Shares the active parameters with Read.
+0x20b3d20	c6::unit_operations::Definitions::Find	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	Loaded collection order with stable unsigned hash ordering.
+0x20b4030	c6::unit_operations::Definitions::At	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x20b42c0	c6::unit_operations::Definition::GetCollectionIndex	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x20b4900	c6::unit_operations::Definition::GetTypeHash	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x20e9bd0	c6::unit_operations::Definitions::size	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x270bbb0	c6::unit_operations::IsIndex	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x2806020	c6::unit_operations::Cache::CanStartOperation	tests/GameCore/Unit/Operations/Manager.cpp cache_preview	implemented	Live lookup, lock callbacks and optional caller-owned results. No engine synchronization by default.
+0x28061a0	c6::unit_operations::Cache::RequestOperation	tests/GameCore/Unit/Operations/Manager.cpp admission	implemented	Turn state and broadcast supplied by the host.
+0x2954570	c6::unit_operations::Improvements::GetTypeIndex	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	Aligned improvement collection with unique hashes.
+0x2c297e0	c6::unit_operations::Disabled::IsOperationDisabled	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x2c29830	c6::unit_operations::Disabled::SetOperationDisabled	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	Archive bookkeeping omitted.
+0x2c2c220	c6::unit_operations::Definitions::FindIndex	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x2c2c250	c6::unit_operations::Disabled::IsValidIndex	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	Uses the supplied live per-unit list length.
+0x2c7e2c0	c6::unit_operations::RequestUnitOperation	tests/GameCore/Unit/Operations/Manager.cpp archived_skip	implemented	-
+0x2c94340	c6::unit_operations::UnitOperations::CanStart	tests/GameCore/Unit/Operations/Manager.cpp public_preview	implemented	Forwards optional results with no supplied plot.
+0x2c94350	c6::unit_operations::UnitOperations::Request	tests/GameCore/Unit/Operations/Manager.cpp admission	implemented	-
+0x2d289d0	c6::skip_turn::UnitOperation::Init	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2d28e00	c6::skip_turn::UnitOperation::GetUnreadiesTurn	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2d51d60	c6::unit_operations::SingleLocation::Read	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2d51d80	c6::unit_operations::SingleLocation::Read(keys)	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2d95610	c6::skip_turn::BaseHandler::GetType	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2d956d0	c6::skip_turn::BaseHandler::GetTargetPlot	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2d96490	c6::skip_turn::BaseHandler::Register	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2d964a0	c6::skip_turn::BaseHandler::CanStart	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2d96720	c6::skip_turn::BaseHandler::MakeRequestFromArguments	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	32-bit scalar values after conversion. Other variant types unavailable.
+0x2d96820	c6::skip_turn::BaseHandler::MakeParameters	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2d96830	c6::skip_turn::BaseHandler::GetTimeToComplete	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2da1050	c6::skip_turn::Operations::GetAt	tests/GameCore/Unit/Operations/Manager.cpp queue	implemented	-
+0x2da1260	c6::unit_operations::Registry::Get	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
+0x2da1280	c6::unit_operations::Registry::Edit	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
+0x2da13b0	c6::unit_operations::Registry::Initialize	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Loaded definition count. Logging omitted.
+0x2da1450	c6::unit_operations::Registry::Uninitialize	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2da14b0	c6::unit_operations::Registry::Reset	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2da14c0	c6::unit_operations::Registry::Register	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Takes ownership on success and rejection. Logging omitted.
+0x2da15f0	c6::unit_operations::Registry::GetHandler(Id)	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Returns null for an out-of-bounds numeric index where native lookup is unchecked.
+0x2da1650	c6::unit_operations::Registry::GetHandler(Id) const	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Returns null for an out-of-bounds numeric index where native lookup is unchecked.
+0x2da16c0	c6::unit_operations::Registry::GetHandlerFromHash(Hash)	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2da16f0	c6::unit_operations::Registry::GetHandlerFromHash(Hash) const	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2da1720	c6::unit_operations::Registry::GetHandlerIDFromHash	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Owning registry version of the existing Context lookup.
+0x2da1780	c6::unit_operations::Registry::GetHandlerHash	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Throws for a null in-range slot where native code dereferences it.
+0x2da2440	c6::skip_turn::Manager::GetTargetPlot	tests/GameCore/Unit/Operations/Manager.cpp queue	implemented	Requires live map and registered queue nodes.
+0x2da25d0	c6::skip_turn::Manager::GetNodeData	tests/GameCore/Unit/Operations/Manager.cpp queue	implemented	-
+0x2da2a40	c6::skip_turn::Manager::GetQueue()	tests/GameCore/Unit/Operations/Manager.cpp queue	implemented	Live queue reference. Archive edit omitted.
+0x2da2a50	c6::skip_turn::Manager::GetQueue() const	tests/GameCore/Unit/Operations/Manager.cpp queue	implemented	-
+0x2da2af0	c6::unit_operations::Registry::MakeRequest	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	32-bit scalar map and required output.
+0x2da2b50	c6::unit_operations::Registry::MakeParameters	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2da2b90	c6::unit_operations::Registry::HoldCycling	tests/GameCore/Unit/Operations/Manager.cpp cycling_results	implemented	Fresh result map per holding slot. Registry structure must remain stable.
+0x2da2ce0	c6::unit_operations::Registry::GetTimeToComplete	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	Requires registered index and corresponding time override.
+0x2da2e10	c6::unit_operations::Registry::Registry	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Definition table supplied by the host. Per-unit queues bind separately.
+0x2da3220	c6::unit_operations::Definition::IsHoldCycling	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x2da4240	c6::skip_turn::MoveTo::Register	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2da4270	c6::skip_turn::MoveTo::Create	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2da42b0	c6::skip_turn::MoveTo::GetOperationType	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2da4c70	c6::skip_turn::MoveTo::MakeRequest(PlotCoord)	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	Coordinate overload with nonnull output and compatible parameter factory.
+0x2da4d30	c6::skip_turn::MoveTo::MakeParameters	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2da5320	c6::unit_operations::PillageParameters::Read	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2da5be0	c6::unit_pillage::Pillage::MakeParameters	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daa1e0	c6::unit_operations::RepairParameters::Read	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daa660	c6::unit_pillage::Repair::MakeParameters	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dac810	c6::skip_turn::SkipTurn::Register	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
+0x2dac840	c6::skip_turn::SkipTurn::Create	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2dac880	c6::skip_turn::SkipTurn::GetOperationType	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2daca30	c6::skip_turn::SkipTurn::MakeRequest	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
+0x2dc2140	c6::unit_operations::BuildParameters::Read	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc38b0	c6::builder::BuildImprovement::MakeParameters	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9e100	c6::found_city::FoundCity::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9e0d0	c6::found_city::FoundCity::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9e810	c6::religious_units::FoundReligion::Create	tests/GameCore/Unit/Operations/FoundReligion.cpp registration	implemented	-
+0x2d9e7e0	c6::religious_units::FoundReligion::Register	tests/GameCore/Unit/Operations/FoundReligion.cpp registration	implemented	-
+0x2da9780	c6::religious_units::RemoveHeresy::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2da9750	c6::religious_units::RemoveHeresy::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dacd20	c6::religious_units::SpreadReligion::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daccf0	c6::religious_units::SpreadReligion::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc2050	c6::builder::BuildImprovement::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc2020	c6::builder::BuildImprovement::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9f060	c6::harvest::HarvestResource::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9f030	c6::harvest::HarvestResource::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dacab0	c6::rest_repair::Sleep::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daca80	c6::rest_repair::Sleep::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2db8de0	c6::unit_upgrade::Operation::Create	tests/GameCore/Unit/Upgrade/Manager.cpp operation	implemented	-
+0x2db8db0	c6::unit_upgrade::Operation::Register	tests/GameCore/Unit/Upgrade/Manager.cpp operation	implemented	-
+0x2d9de20	c6::rest_repair::Fortify::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9ddf0	c6::rest_repair::Fortify::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daaab0	c6::rest_repair::RestRepair::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daaa80	c6::rest_repair::RestRepair::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9fbd0	c6::rest_repair::Heal::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d9fba0	c6::rest_repair::Heal::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2da5e60	c6::unit_pillage::PillageRoute::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2da5e30	c6::unit_pillage::PillageRoute::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc72e0	c6::harvest::RemoveFeature::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc72b0	c6::harvest::RemoveFeature::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc7b90	GameCore::Unit::Operations::XP2::Repair::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc7b60	GameCore::Unit::Operations::XP2::Repair::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daa890	c6::unit_pillage::RepairRoute::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daa860	c6::unit_pillage::RepairRoute::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d95730	c6::rest_repair::Alert::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d95700	c6::rest_repair::Alert::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc6d00	GameCore::Unit::Operations::XP2::Pillage::Create	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
+0x2dc6cd0	GameCore::Unit::Operations::XP2::Pillage::Register	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
+0x2dc8580	c6::religious_units::xp2::SpreadReligion::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc8550	c6::religious_units::xp2::SpreadReligion::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2db8e20	c6::unit_upgrade::Operation::GetOperationType	tests/GameCore/Unit/Upgrade/Manager.cpp operation	implemented	-
+0x2d28970	c6::skip_turn::UnitOperation::UnitOperation	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28cc0	c6::skip_turn::UnitOperation::GetInstanceName	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28d90	c6::skip_turn::UnitOperation::CreateMessage	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d4fed0	c6::skip_turn::WriteSavedDirective	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d4ff00	c6::skip_turn::ReadSavedDirective	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d4fdb0	c6::skip_turn::WriteActivity	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d4fde0	c6::skip_turn::ReadActivity	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d4fe10	c6::skip_turn::WriteAutomation	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d4fe40	c6::skip_turn::ReadAutomation	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d965a0	c6::skip_turn::BaseHandler::Write	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d96630	c6::skip_turn::BaseHandler::Read	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d28c40	c6::unit_operations::Codec::WriteType	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28c80	c6::unit_operations::Codec::ReadType	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28c60	c6::unit_operations::Codec::WriteDirective	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28ca0	c6::unit_operations::Codec::ReadDirective	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28cd0	c6::unit_operations::Codec::WriteMode	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28cf0	c6::unit_operations::Codec::ReadMode	tests/GameCore/Unit/Operations/Manager.cpp streams	implemented	-
+0x2d28880	c6::unit_operations::Codec::WriteRequest	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d288d0	c6::unit_operations::Codec::ReadRequest	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d28ab0	c6::unit_operations::Codec::PutInBufferBody	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d28af0	c6::unit_operations::Codec::SetFromBufferBody	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2da66b0	c6::unit_operations::Codec::WriteQueue	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Native missing-handler branch skips only the hash. No generic record length.
+0x2da6780	c6::unit_operations::Codec::ReadQueue	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Native missing-handler branch skips only the hash. No generic record length.
+0x2d4ee10	c6::WriteImprovement	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d4ee40	c6::ReadImprovement	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2d4f5e0	c6::WriteRoute	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d4f610	c6::ReadRoute	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d4ee80	c6::WriteResource	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2d4eeb0	c6::ReadResource	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2dc20c0	c6::unit_operations::BuildParameters::WriteStream	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc2100	c6::unit_operations::BuildParameters::ReadStream	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2da5280	c6::unit_operations::PillageParameters::WriteStream	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2da52c0	c6::unit_operations::PillageParameters::ReadStream	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daa160	c6::unit_operations::RepairParameters::WriteStream	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daa1a0	c6::unit_operations::RepairParameters::ReadStream	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2dc3b50	c6::builder::AdjacentParameters::WriteStream	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc3ba0	c6::builder::AdjacentParameters::ReadStream	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d98d30	c6::builder::RouteParameters::WriteStream	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d98d70	c6::builder::RouteParameters::ReadStream	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da04c0	c6::trade_operations::MakeTradeRoute::ClassParameters::WriteStream	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da0520	c6::trade_operations::MakeTradeRoute::ClassParameters::ReadStream	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2d20ec0	c6::message_stream::PutInBuffer	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2d20ef0	c6::message_stream::SetFromBuffer	tests/GameCore/Unit/Operations/Manager.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2dc2180	c6::unit_operations::BuildParameters::Write	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	Writes the resolved improvement index as unsigned. Shares the active parameters with Read.

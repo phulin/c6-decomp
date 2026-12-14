@@ -24,8 +24,8 @@ FACTORIES = {
 
 def compile_lifetimes(owners):
     # Compile only the real special members. Keep D1/D2 aliases visible.
-    text = (ROOT / "src/c6/requirements/plot.cpp").read_text()
-    source = '#include "c6/requirements/plot.hpp"\nnamespace c6::requirements {\n'
+    text = (ROOT / "src/GameEffects/Requirements/Plot.cpp").read_text()
+    source = '#include "GameEffects/Requirements/Plot.hpp"\nnamespace c6::requirements {\n'
     for owner in owners:
         name = owner.split("::")[-1]
         source += f"static_assert(std::is_same_v<{owner}, {name}>);\n"

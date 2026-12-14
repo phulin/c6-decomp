@@ -54,7 +54,7 @@ def check_plt(native, image, entries):
 
 def check_builder_handlers(native, types, slots):
     source = """
-#include "c6/builder/builder_operations.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 using Params = c6::skip_turn::Parameters;
@@ -126,7 +126,7 @@ def check():
     modules = {r["rva"]: r["module"] for r in read_tsv(ROOT / "docs/scaffold_inventory.tsv")}
     records = {r["rva"]: r["implementation"] for r in read_tsv(ROOT / "docs/functions/unit_handler_lifetimes.tsv")}
     methods = {r["rva"]: r for r in read_tsv(native.folder / "methods.tsv") if r["rva"] in records}
-    base_source = '#include "c6/unit_commands/unit_commands.hpp"\n'
+    base_source = '#include "GameCore/Unit/Commands/Handlers.hpp"\n'
     source = "".join(f'#include "{p}.hpp"\n' for p in sorted({modules[a] for a in records}))
     imports = {DELETE: "_ZdlPv"}
     for family, (namespace, plt, complete, deleting) in FAMILIES.items():

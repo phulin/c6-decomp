@@ -129,16 +129,16 @@ The pinned XP2 registration sequence at `0x2d23910` matches the local
 inventory's constructor edges. The duplicate check and the second hash
 lookup follow `0x2d23d60`. At `0x2c7d4f0` the five notice branches lead
 to local reporting, including the original player check at `0x2c7d70c`.
-The [message checks](../tests/c6/messages/messages.cpp) verify the typed instances,
+The [message checks](../tests/GameCore/Messages/Manager.cpp) verify the typed instances,
 duplicate suppression, rebinding, action parameters and local reports
 with synthetic inputs.
 
-The [turn checks](../tests/c6/turn.cpp) queue a pause, a rejected forced
+The [turn checks](../tests/GameCore/Player/Processor.cpp) queue a pause, a rejected forced
 completion, a resume and another completion. The accepted request clears
 idle production overflow and hands off to the next human. Further cases
 exercise game updates, game completion and restoring a player's active
 turn. Retirement reaches the existing team defeat and requirement checks.
-The [unit check](../tests/c6/unit_operations/unit_operations.cpp) delivers the Skip Turn
+The [unit check](../tests/GameCore/Unit/Operations/Manager.cpp) delivers the Skip Turn
 packet whose SHA-256 matches the supplied Core component capture. It
 checks the nine resulting unit reports and selected fields. The other
 delivery and recording checks are synthetic. No live engine ran.

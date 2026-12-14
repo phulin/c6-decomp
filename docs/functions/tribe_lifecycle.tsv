@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x1fe4de0	c6::NpcUnit::GetAIType	tests/c6/tribe_lifecycle.cpp combat_events	implemented	AI state lives on the NPC unit.
-0x1fe4e10	c6::NpcUnit::SetAIType	tests/c6/tribe_lifecycle.cpp combat_events	implemented	AI state lives on the NPC unit.
-0x1fe4e30	c6::NpcUnit::SetBarbarianTribeIndex	tests/c6/tribe_lifecycle.cpp combat_events	implemented	Also updates the attached StartingUnit.
-0x2639f60	c6::Clans::IsClanExcludeUnitType	tests/c6/tribe_lifecycle.cpp bribe	implemented	Supply the converted unit definition property.
-0x263af10	c6::Clans::OnTribeDestroyed	tests/c6/tribe_lifecycle.cpp destruction	implemented	Live revealed state. Notification delivery and logging supplied.
-0x263d420	c6::BarbarianTribe::IsAlive	tests/c6/tribe_lifecycle.cpp destruction	implemented	-
-0x2708f30	c6::BarbarianTribe::GetTribeNameType	tests/c6/tribe_lifecycle.cpp destruction	implemented	-
-0x2827500	c6::BarbarianTribe::OnUnitDied	tests/c6/tribe_lifecycle.cpp combat_events	implemented	Supply global parameters, AI records and unit definition classes.
-0x2827ba0	c6::BarbarianTribe::ExpelForeignUnitsFromCamp	tests/c6/tribe_lifecycle.cpp expel_camp	implemented	Uses the existing partial StartingGrants placement and lifetime managers. Requires live layer entries.
-0x2827f60	c6::BarbarianTribe::ExpelTribeUnitsFromPlayerTerritory	tests/c6/tribe_lifecycle.cpp bribe	implemented	Supply live operation managers, validation and relocation for formation members.
-0x2828b20	c6::BribedTerritory::operator()	tests/c6/tribe_lifecycle.cpp bribe	implemented	Rejection predicate for candidate plots.
-0x282ef30	c6::BarbarianManager::GetCampForTribe	tests/c6/tribe_lifecycle.cpp destruction	implemented	Requires initialized barbarian player.
-0x282efc0	c6::BarbarianManager::OnCombatOccurred	tests/c6/tribe_lifecycle.cpp combat_events	implemented	Supply attacker and defender resolved from combat results, with final health.
-0x282f500	c6::BarbarianManager::OnImprovementDestroyed	tests/c6/tribe_lifecycle.cpp destruction	implemented	Bound builder, layer zero, live NPC units and synchronous subscribers. Also covered by clear_camp.
-0x282f910	c6::BarbarianManager::OnPillage	tests/c6/tribe_lifecycle.cpp combat_events	implemented	Nonnegative tribe indices must identify allocated slots.
-0x2830ec0	c6::BarbarianManager::RemoveTribe	tests/c6/tribe_lifecycle.cpp removal	implemented	Uses the shared builder and its supplied listeners.
-0x2832c90	c6::BarbarianTribe::SetAlive	tests/c6/tribe_lifecycle.cpp destruction	implemented	-
+0x1fe4de0	c6::NpcUnit::GetAIType	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	AI state lives on the NPC unit.
+0x1fe4e10	c6::NpcUnit::SetAIType	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	AI state lives on the NPC unit.
+0x1fe4e30	c6::NpcUnit::SetBarbarianTribeIndex	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	Also updates the attached StartingUnit.
+0x2639f60	c6::Clans::IsClanExcludeUnitType	tests/GameCore/Barbarian/Instance.cpp bribe	implemented	Supply the converted unit definition property.
+0x263af10	c6::Clans::OnTribeDestroyed	tests/GameCore/Barbarian/Instance.cpp destruction	implemented	Live revealed state. Notification delivery and logging supplied.
+0x263d420	c6::BarbarianTribe::IsAlive	tests/GameCore/Barbarian/Instance.cpp destruction	implemented	-
+0x2708f30	c6::BarbarianTribe::GetTribeNameType	tests/GameCore/Barbarian/Instance.cpp destruction	implemented	-
+0x2827500	c6::BarbarianTribe::OnUnitDied	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	Supply global parameters, AI records and unit definition classes.
+0x2827ba0	c6::BarbarianTribe::ExpelForeignUnitsFromCamp	tests/GameCore/Barbarian/Instance.cpp expel_camp	implemented	Uses the existing partial StartingGrants placement and lifetime managers. Requires live layer entries.
+0x2827f60	c6::BarbarianTribe::ExpelTribeUnitsFromPlayerTerritory	tests/GameCore/Barbarian/Instance.cpp bribe	implemented	Supply live operation managers, validation and relocation for formation members.
+0x2828b20	c6::BribedTerritory::operator()	tests/GameCore/Barbarian/Instance.cpp bribe	implemented	Rejection predicate for candidate plots.
+0x282ef30	c6::BarbarianManager::GetCampForTribe	tests/GameCore/Barbarian/Instance.cpp destruction	implemented	Requires initialized barbarian player.
+0x282efc0	c6::BarbarianManager::OnCombatOccurred	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	Supply attacker and defender resolved from combat results, with final health.
+0x282f500	c6::BarbarianManager::OnImprovementDestroyed	tests/GameCore/Barbarian/Instance.cpp destruction	implemented	Bound builder, layer zero, live NPC units and synchronous subscribers. Also covered by clear_camp.
+0x282f910	c6::BarbarianManager::OnPillage	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	Nonnegative tribe indices must identify allocated slots.
+0x2830ec0	c6::BarbarianManager::RemoveTribe	tests/GameCore/Barbarian/Instance.cpp removal	implemented	Uses the shared builder and its supplied listeners.
+0x2832c90	c6::BarbarianTribe::SetAlive	tests/GameCore/Barbarian/Instance.cpp destruction	implemented	-

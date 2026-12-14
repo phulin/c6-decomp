@@ -18,7 +18,7 @@ checks validity before freeing and checks the reserve only on transition to
 empty. A positive limit at 0x2707c40 only queries capacity. A zero limit
 releases the blocks and resets both key and high-water mark.
 
-The [focused test](../../../tests/GameCore/Cache/containers.cpp) uses real
+The [focused test](../../../tests/GameCore/Cache/Containers.cpp) uses real
 inline payloads and a lifetime-counting payload. Host allocations keep free
 pointers outside inactive objects. Explicit clear destroys live slots newest
 block first. As in XP2, normal teardown releases the index and owned raw

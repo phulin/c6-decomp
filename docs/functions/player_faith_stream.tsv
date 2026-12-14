@@ -1,23 +1,23 @@
 rva	implementation	test	status	limits
-0x2b10b30	c6::initialization::GreatPeoplePointsStream::WriteResourceModifier	tests/c6/initialization/player_faith_stream.cpp points_entries	implemented	Raw yield ordinal, class and resource hashes. Nonempty entries tested synthetically.
-0x2b10b90	c6::initialization::GreatPeoplePointsStream::ReadResourceModifier	tests/c6/initialization/player_faith_stream.cpp points_entries	implemented	Requires class and resource catalogs. Nonempty entries tested synthetically.
-0x2b10bf0	c6::initialization::GreatPeoplePointsStream::WriteBoost	tests/c6/initialization/player_faith_stream.cpp points_entries	implemented	Version 13. Nonempty entries tested synthetically.
-0x2b10c40	c6::initialization::GreatPeoplePointsStream::ReadBoost	tests/c6/initialization/player_faith_stream.cpp points_entries	implemented	Before version 11 the other-player flag defaults to true.
-0x2b10cb0	c6::initialization::GreatPeoplePointsStream::WritePoints	tests/c6/initialization/player_faith_stream.cpp points_versions, points_bindings	implemented	Version 13. Supply the class and yield catalogs. Resource effects live on the plot player.
-0x2b10e80	c6::initialization::GreatPeoplePointsStream::ReadPoints	tests/c6/initialization/player_faith_stream.cpp points_versions, points_bindings	implemented	Versions 1 through 13 with supplied owner and catalogs. Refuses unresolved owner and missing storage for nonempty resource effects.
-0x2b5d020	c6::initialization::PlayerReligionStream::WriteBeliefYield	tests/c6/initialization/player_faith_stream.cpp religion_entries	implemented	Version 20. Requires district definitions.
-0x2b5d080	c6::initialization::PlayerReligionStream::ReadBeliefYield	tests/c6/initialization/player_faith_stream.cpp religion_entries	implemented	District defaults to -1 before version 5.
-0x2b5d100	c6::initialization::PlayerReligionStream::WriteWorshipModifier	tests/c6/initialization/player_faith_stream.cpp religion_entries	implemented	Version 20 with a one-byte founder flag.
-0x2b5d150	c6::initialization::PlayerReligionStream::ReadWorshipModifier	tests/c6/initialization/player_faith_stream.cpp religion_entries	implemented	Reads the nested version independently.
-0x2b5d1a0	c6::initialization::PlayerReligionStream::WriteReligion	tests/c6/initialization/player_faith_stream.cpp religion_versions	implemented	Version 20. Supply live faith and wall state and catalogs.
-0x2b5d3d0	c6::initialization::PlayerReligionStream::ReadReligion	tests/c6/initialization/player_faith_stream.cpp religion_versions	implemented	Versions 1 through 20. Supply prior state including old vector defaults. No archive bookkeeping.
-0x2d4f340	c6::initialization::GreatPeoplePointsStream::WriteClass	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Requires Great Person class hashes in collection order.
-0x2d4f370	c6::initialization::GreatPeoplePointsStream::ReadClass	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Requires Great Person class hashes in collection order.
-0x2d4f3b0	c6::initialization::PlayerReligionStream::WriteIndividual	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Requires individual hashes in collection order.
-0x2d4f3e0	c6::initialization::PlayerReligionStream::ReadIndividual	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Requires individual hashes in collection order.
-0x2d4f7a0	c6::initialization::PlayerReligionStream::WriteBelief	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Requires belief hashes in collection order.
-0x2d4f7d0	c6::initialization::PlayerReligionStream::ReadBelief	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Requires belief hashes in collection order.
-0x2d4fb70	c6::initialization::WriteYieldType	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Signed ordinal.
-0x2d4fba0	c6::initialization::ReadYieldType	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Signed ordinal.
-0x2d4fbd0	c6::initialization::WriteBeliefYieldType	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Signed ordinal.
-0x2d4fc00	c6::initialization::ReadBeliefYieldType	tests/c6/initialization/player_faith_stream.cpp enums	implemented	Signed ordinal.
+0x2b10b30	c6::initialization::GreatPeoplePointsStream::WriteResourceModifier	tests/Serialization/PlayerFaithStream.cpp points_entries	implemented	Raw yield ordinal, class and resource hashes. Nonempty entries tested synthetically.
+0x2b10b90	c6::initialization::GreatPeoplePointsStream::ReadResourceModifier	tests/Serialization/PlayerFaithStream.cpp points_entries	implemented	Requires class and resource catalogs. Nonempty entries tested synthetically.
+0x2b10bf0	c6::initialization::GreatPeoplePointsStream::WriteBoost	tests/Serialization/PlayerFaithStream.cpp points_entries	implemented	Version 13. Nonempty entries tested synthetically.
+0x2b10c40	c6::initialization::GreatPeoplePointsStream::ReadBoost	tests/Serialization/PlayerFaithStream.cpp points_entries	implemented	Before version 11 the other-player flag defaults to true.
+0x2b10cb0	c6::initialization::GreatPeoplePointsStream::WritePoints	tests/Serialization/PlayerFaithStream.cpp points_versions, points_bindings	implemented	Version 13. Supply the class and yield catalogs. Resource effects live on the plot player.
+0x2b10e80	c6::initialization::GreatPeoplePointsStream::ReadPoints	tests/Serialization/PlayerFaithStream.cpp points_versions, points_bindings	implemented	Versions 1 through 13 with supplied owner and catalogs. Refuses unresolved owner and missing storage for nonempty resource effects.
+0x2b5d020	c6::initialization::PlayerReligionStream::WriteBeliefYield	tests/Serialization/PlayerFaithStream.cpp religion_entries	implemented	Version 20. Requires district definitions.
+0x2b5d080	c6::initialization::PlayerReligionStream::ReadBeliefYield	tests/Serialization/PlayerFaithStream.cpp religion_entries	implemented	District defaults to -1 before version 5.
+0x2b5d100	c6::initialization::PlayerReligionStream::WriteWorshipModifier	tests/Serialization/PlayerFaithStream.cpp religion_entries	implemented	Version 20 with a one-byte founder flag.
+0x2b5d150	c6::initialization::PlayerReligionStream::ReadWorshipModifier	tests/Serialization/PlayerFaithStream.cpp religion_entries	implemented	Reads the nested version independently.
+0x2b5d1a0	c6::initialization::PlayerReligionStream::WriteReligion	tests/Serialization/PlayerFaithStream.cpp religion_versions	implemented	Version 20. Supply live faith and wall state and catalogs.
+0x2b5d3d0	c6::initialization::PlayerReligionStream::ReadReligion	tests/Serialization/PlayerFaithStream.cpp religion_versions	implemented	Versions 1 through 20. Supply prior state including old vector defaults. No archive bookkeeping.
+0x2d4f340	c6::initialization::GreatPeoplePointsStream::WriteClass	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires Great Person class hashes in collection order.
+0x2d4f370	c6::initialization::GreatPeoplePointsStream::ReadClass	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires Great Person class hashes in collection order.
+0x2d4f3b0	c6::initialization::PlayerReligionStream::WriteIndividual	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires individual hashes in collection order.
+0x2d4f3e0	c6::initialization::PlayerReligionStream::ReadIndividual	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires individual hashes in collection order.
+0x2d4f7a0	c6::initialization::PlayerReligionStream::WriteBelief	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires belief hashes in collection order.
+0x2d4f7d0	c6::initialization::PlayerReligionStream::ReadBelief	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires belief hashes in collection order.
+0x2d4fb70	c6::initialization::WriteYieldType	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Signed ordinal.
+0x2d4fba0	c6::initialization::ReadYieldType	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Signed ordinal.
+0x2d4fbd0	c6::initialization::WriteBeliefYieldType	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Signed ordinal.
+0x2d4fc00	c6::initialization::ReadBeliefYieldType	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Signed ordinal.

@@ -59,7 +59,7 @@ at `0x2d96820` returns null for all three handlers.
 The local archive `c6-re/artifacts/linux-operation-registry/native-1.json`
 (SHA-256 `d8a43667523e9385bfa9ac35594027609b26d7755551c0bab46d226917899901`)
 supplies three out of 63 operation slots for the
-[direct checks](../tests/c6/apostle_operations/apostle_operations.cpp). Other hashes are synthetic.
+[direct checks](../tests/GameCore/Unit/Operations/Apostle.cpp). Other hashes are synthetic.
 
 | Handler | Slot | Hash |
 |---|---:|---|

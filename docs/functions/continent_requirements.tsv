@@ -1,47 +1,47 @@
 rva	implementation	test	status	limits
-0x23b7f30	c6::requirements::PlayerAttackedContinent::OnInitialize	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x23b8060	c6::requirements::PlayerAttackedContinent::Test	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x23b81d0	c6::requirements::PlayerAttackedContinent::OnWarDeclared	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x23b84b0	c6::requirements::PlayerCoastalCities::OnInitialize	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23b88e0	c6::requirements::PlayerCoastalCities::Test	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23b8a40	c6::requirements::PlayerCoastalCities::OnCityBuilt	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23b8ae0	c6::requirements::PlayerCoastalCities::OnCityConquered	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23b8b80	c6::requirements::PlayerCoastalCities::OnCityDestroyed	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23bc810	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::OnInitialize	tests/c6/requirements/continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
-0x23bc940	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::Test	tests/c6/requirements/continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
-0x23bcaa0	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::OnPlayerTurnStart	tests/c6/requirements/continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
-0x23c0e80	c6::requirements::PlayerMountainCities::OnInitialize	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23c1310	c6::requirements::PlayerMountainCities::Test	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23c1470	c6::requirements::PlayerMountainCities::IsMountainWithinXTiles	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23c1520	c6::requirements::PlayerMountainCities::OnCityBuilt	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23c15c0	c6::requirements::PlayerMountainCities::OnCityConquered	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23c1660	c6::requirements::PlayerMountainCities::OnCityDestroyed	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x23c1e90	c6::requirements::PlayerOnNonHomeContinent::OnInitialize	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c21c0	c6::requirements::PlayerOnNonHomeContinent::Test	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c2300	c6::requirements::PlayerOnNonHomeContinent::OnCityBuilt	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c23a0	c6::requirements::PlayerOnNonHomeContinent::OnCityConquered	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c2440	c6::requirements::PlayerOnNonHomeContinent::OnCityDestroyed	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c2500	c6::requirements::PlayerPeacefulOnContinent::OnInitialize	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x23c2630	c6::requirements::PlayerPeacefulOnContinent::Test	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x23c2780	c6::requirements::PlayerPeacefulOnContinent::OnPeaceDeclared	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x23c2ef0	c6::requirements::PlayerSharesHomeContinent::OnInitialize	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c3220	c6::requirements::PlayerSharesHomeContinent::Test	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c32c0	c6::requirements::PlayerSharesHomeContinent::OnCityBuilt	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c3360	c6::requirements::PlayerSharesHomeContinent::OnCityConquered	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x23c3400	c6::requirements::PlayerSharesHomeContinent::OnCityDestroyed	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x2411df0	c6::requirements::PlayerAttackedContinent::OnInitialize lambda OnWarDeclared	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x2411fb0	c6::requirements::PlayerCoastalCities::OnInitialize lambda OnCityBuilt	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x2412090	c6::requirements::PlayerCoastalCities::OnInitialize lambda OnCityConquered	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x2412170	c6::requirements::PlayerCoastalCities::OnInitialize lambda OnCityDestroyed	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x2413de0	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
-0x2415790	c6::requirements::PlayerMountainCities::OnInitialize lambda OnCityBuilt	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x2415870	c6::requirements::PlayerMountainCities::OnInitialize lambda OnCityConquered	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x2415950	c6::requirements::PlayerMountainCities::OnInitialize lambda OnCityDestroyed	tests/c6/requirements/continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
-0x2415db0	c6::requirements::PlayerOnNonHomeContinent::OnInitialize lambda OnCityBuilt	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x2415e90	c6::requirements::PlayerOnNonHomeContinent::OnInitialize lambda OnCityConquered	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x2415f70	c6::requirements::PlayerOnNonHomeContinent::OnInitialize lambda OnCityDestroyed	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x2416050	c6::requirements::PlayerPeacefulOnContinent::OnInitialize lambda OnPeaceDeclared	tests/c6/requirements/continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
-0x24163d0	c6::requirements::PlayerSharesHomeContinent::OnInitialize lambda OnCityBuilt	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x24164b0	c6::requirements::PlayerSharesHomeContinent::OnInitialize lambda OnCityConquered	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x2416590	c6::requirements::PlayerSharesHomeContinent::OnInitialize lambda OnCityDestroyed	tests/c6/requirements/continent.cpp home	implemented	Live home continent and city records.
-0x2a5af10	c6::requirements::ContinentQueries::HasCityOnContinent	tests/c6/requirements/continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
+0x23b7f30	c6::requirements::PlayerAttackedContinent::OnInitialize	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x23b8060	c6::requirements::PlayerAttackedContinent::Test	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x23b81d0	c6::requirements::PlayerAttackedContinent::OnWarDeclared	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x23b84b0	c6::requirements::PlayerCoastalCities::OnInitialize	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23b88e0	c6::requirements::PlayerCoastalCities::Test	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23b8a40	c6::requirements::PlayerCoastalCities::OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23b8ae0	c6::requirements::PlayerCoastalCities::OnCityConquered	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23b8b80	c6::requirements::PlayerCoastalCities::OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23bc810	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::OnInitialize	tests/GameEffects/Requirements/Continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
+0x23bc940	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::Test	tests/GameEffects/Requirements/Continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
+0x23bcaa0	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::OnPlayerTurnStart	tests/GameEffects/Requirements/Continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
+0x23c0e80	c6::requirements::PlayerMountainCities::OnInitialize	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23c1310	c6::requirements::PlayerMountainCities::Test	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23c1470	c6::requirements::PlayerMountainCities::IsMountainWithinXTiles	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23c1520	c6::requirements::PlayerMountainCities::OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23c15c0	c6::requirements::PlayerMountainCities::OnCityConquered	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23c1660	c6::requirements::PlayerMountainCities::OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x23c1e90	c6::requirements::PlayerOnNonHomeContinent::OnInitialize	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c21c0	c6::requirements::PlayerOnNonHomeContinent::Test	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c2300	c6::requirements::PlayerOnNonHomeContinent::OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c23a0	c6::requirements::PlayerOnNonHomeContinent::OnCityConquered	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c2440	c6::requirements::PlayerOnNonHomeContinent::OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c2500	c6::requirements::PlayerPeacefulOnContinent::OnInitialize	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x23c2630	c6::requirements::PlayerPeacefulOnContinent::Test	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x23c2780	c6::requirements::PlayerPeacefulOnContinent::OnPeaceDeclared	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x23c2ef0	c6::requirements::PlayerSharesHomeContinent::OnInitialize	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c3220	c6::requirements::PlayerSharesHomeContinent::Test	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c32c0	c6::requirements::PlayerSharesHomeContinent::OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c3360	c6::requirements::PlayerSharesHomeContinent::OnCityConquered	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x23c3400	c6::requirements::PlayerSharesHomeContinent::OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x2411df0	c6::requirements::PlayerAttackedContinent::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x2411fb0	c6::requirements::PlayerCoastalCities::OnInitialize lambda OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x2412090	c6::requirements::PlayerCoastalCities::OnInitialize lambda OnCityConquered	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x2412170	c6::requirements::PlayerCoastalCities::OnInitialize lambda OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x2413de0	c6::requirements::PlayerHasCityOnEmergencyPlotContinent::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.
+0x2415790	c6::requirements::PlayerMountainCities::OnInitialize lambda OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x2415870	c6::requirements::PlayerMountainCities::OnInitialize lambda OnCityConquered	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x2415950	c6::requirements::PlayerMountainCities::OnInitialize lambda OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp terrain_counts	implemented	Bound map, terrain and city roster.
+0x2415db0	c6::requirements::PlayerOnNonHomeContinent::OnInitialize lambda OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x2415e90	c6::requirements::PlayerOnNonHomeContinent::OnInitialize lambda OnCityConquered	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x2415f70	c6::requirements::PlayerOnNonHomeContinent::OnInitialize lambda OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x2416050	c6::requirements::PlayerPeacefulOnContinent::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Continent.cpp declarations	implemented	Live diplomatic relations, home continents and supplied alive roster.
+0x24163d0	c6::requirements::PlayerSharesHomeContinent::OnInitialize lambda OnCityBuilt	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x24164b0	c6::requirements::PlayerSharesHomeContinent::OnInitialize lambda OnCityConquered	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x2416590	c6::requirements::PlayerSharesHomeContinent::OnInitialize lambda OnCityDestroyed	tests/GameEffects/Requirements/Continent.cpp home	implemented	Live home continent and city records.
+0x2a5af10	c6::requirements::ContinentQueries::HasCityOnContinent	tests/GameEffects/Requirements/Continent.cpp emergency_continent	implemented	Bound emergency data and continent cache.

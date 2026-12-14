@@ -1,6 +1,6 @@
 # Diplomatic requirements
 
-The [function records](functions/relation_requirements.tsv) cover the Linux XP2 entry points and their [direct tests](../tests/c6/requirements/relation.cpp). The supplied Linux symbol tables identify the routines. The pinned executable provides the branch order, subscription offsets and lambda forwarding. The tests use synthetic player identities and the live diplomatic relation table.
+The [function records](functions/relation_requirements.tsv) cover the Linux XP2 entry points and their [direct tests](../tests/GameEffects/Requirements/Relation.cpp). The supplied Linux symbol tables identify the routines. The pinned executable provides the branch order, subscription offsets and lambda forwarding. The tests use synthetic player identities and the live diplomatic relation table.
 
 Bind both modifier interfaces and keep the player roster, game turn and relations live. Update the span of alive majors when that roster changes. Emit contact, turn, war, peace and alliance signals after writing the corresponding state. The caller supplies these events and emergency lookup. No new engine comparison was run.
 

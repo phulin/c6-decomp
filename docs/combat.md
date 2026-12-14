@@ -50,7 +50,7 @@ already resolve some of these effects and combat type penalties themselves.
 
 ## Proposals and promotions
 
-`combat_strength.hpp` declares the proposal manager and the two unit
+`GameEffects/ProposedCombat.hpp` declares the proposal manager and the two unit
 percentage effects. Bound proposal subscribers can inspect the same
 `ProposedCombat` participant view used by the healing requirement leaves.
 The manager owns a copy, publishes it after insertion and unlinks it before
@@ -162,7 +162,7 @@ and domain 1 as air. Stock values below come from
 
 ## Verification
 
-`tests/c6/combat.cpp` checks both directions of the recorded wrapper call in
+`tests/GameCore/Combat/Manager.cpp` checks both directions of the recorded wrapper call in
 `c6-re/evidence/linux/melee-damage-wrapper-60916.json`. The referenced
 `damage.jsonl` has SHA-256
 `82b6a7e56ac08b22779cffa57d94c4c7e164b6ee3bab766e6efac7f04f07e6e1`.

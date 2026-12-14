@@ -1,40 +1,40 @@
 rva	implementation	test	status	limits
-0x23289e0	GameEffects::GetObjectPool	tests/c6/lua_game_effects.cpp exercise	implemented	Pass the active instance explicitly for the native shared pool. FindObject locks the existing weak reference.
-0x233ba90	c6::modifiers::TextProvider::GetTextKeyByContext	tests/c6/lua_game_effects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
-0x233bf40	c6::modifiers::TextProvider::GetRequirementTextKeyByContext	tests/c6/lua_game_effects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
-0x23ddac0	GameEffects::GetModifierObject	tests/c6/lua_game_effects.cpp exercise	implemented	Pass the active instance explicitly for the native shared pool. FindObject locks the existing weak reference.
-0x2cb7ba0	GameCore::Lua::IGameEffects::GetInstance	tests/c6/lua_game_effects.cpp exercise	implemented	Lua registry borrows the live gameplay instance in place of the engine singleton.
-0x2cb7f10	GameCore::Lua::IGameEffects::lGetModifierCount	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb7f50	GameCore::Lua::IGameEffects::lGetModifiers	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb8010	GameCore::Lua::IGameEffects::lGetModifierDefinition	tests/c6/lua_game_effects.cpp exercise	implemented	Lua string keys replace HKS prehashed keys.
-0x2cb8420	GameCore::Lua::IGameEffects::lGetModifierActive	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb8480	GameCore::Lua::IGameEffects::lGetModifierArgumentString	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb8580	GameCore::Lua::IGameEffects::lGetModifierOwner	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb85f0	GameCore::Lua::IGameEffects::lGetModifierOwnerRequirementSet	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb8660	GameCore::Lua::IGameEffects::lGetModifierReferenceCount	tests/c6/lua_game_effects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
-0x2cb86d0	GameCore::Lua::IGameEffects::lGetModifierSubjectCount	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb8740	GameCore::Lua::IGameEffects::lGetModifierSubjects	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb8840	GameCore::Lua::IGameEffects::lGetModifierTrackedObjectCount	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb88b0	GameCore::Lua::IGameEffects::lGetModifierTrackedObjects	tests/c6/lua_game_effects.cpp exercise	implemented	0x2cb891b suppresses lists with fewer than two entries.
-0x2cb89b0	GameCore::Lua::IGameEffects::lGetModifierTrackedOjectRequirementSet	tests/c6/lua_game_effects.cpp exercise	implemented	0x2cba440 to 0x2cbb310. Native spelling preserved. Zero set ID returns no values.
-0x2cb8bf0	GameCore::Lua::IGameEffects::lGetModifierTextKey	tests/c6/lua_game_effects.cpp exercise	implemented	String IDs use ModifierStrings in both wrappers. The third argument is ignored.
-0x2cb8e10	GameCore::Lua::IGameEffects::lGetObjectReferenceCount	tests/c6/lua_game_effects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
-0x2cb9000	GameCore::Lua::IGameEffects::lGetObjectsPlayerId	tests/c6/lua_game_effects.cpp exercise	implemented	Uses simulator PlayerInterface for the native interface query.
-0x2cb9070	GameCore::Lua::IGameEffects::lGetRequirementCount	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb90b0	GameCore::Lua::IGameEffects::lGetRequirements	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb9170	GameCore::Lua::IGameEffects::lGetRequirementDefinition	tests/c6/lua_game_effects.cpp exercise	implemented	Lua string keys replace HKS prehashed keys.
-0x2cb9480	GameCore::Lua::IGameEffects::lGetRequirementContext	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb94f0	GameCore::Lua::IGameEffects::lGetRequirementReferenceCount	tests/c6/lua_game_effects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
-0x2cb9560	GameCore::Lua::IGameEffects::lGetRequirementSubject	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb95d0	GameCore::Lua::IGameEffects::lGetRequirementState	tests/c6/lua_game_effects.cpp exercise	implemented	Jump tables at 0x2f7f6c0 and 0x2f7f6d0. Values outside 0..3 map to Unknown.
-0x2cb9690	GameCore::Lua::IGameEffects::lGetRequirementInnerRequirements	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb9790	GameCore::Lua::IGameEffects::lGetRequirementInnerRequirementSets	tests/c6/lua_game_effects.cpp exercise	implemented	Only gameplay SimpleRequirementSet instances have native IDs.
-0x2cb99f0	GameCore::Lua::IGameEffects::lGetRequirementTextKey	tests/c6/lua_game_effects.cpp exercise	implemented	String IDs use ModifierStrings in both wrappers. The third argument is ignored.
-0x2cb9b50	GameCore::Lua::IGameEffects::lGetRequirementSetCount	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb9b90	GameCore::Lua::IGameEffects::lGetRequirementSets	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb9c50	GameCore::Lua::IGameEffects::lGetRequirementSetDefinition	tests/c6/lua_game_effects.cpp exercise	implemented	Lua string keys replace HKS prehashed keys.
-0x2cb9e60	GameCore::Lua::IGameEffects::lGetRequirementSetContext	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb9ed0	GameCore::Lua::IGameEffects::lGetRequirementSetReferenceCount	tests/c6/lua_game_effects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
-0x2cb9f40	GameCore::Lua::IGameEffects::lGetRequirementSetSubject	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
-0x2cb9fb0	GameCore::Lua::IGameEffects::lGetRequirementSetState	tests/c6/lua_game_effects.cpp exercise	implemented	Jump tables at 0x2f7f6c0 and 0x2f7f6d0. Values outside 0..3 map to Unknown.
-0x2cba070	GameCore::Lua::IGameEffects::lGetRequirementSetInnerRequirements	tests/c6/lua_game_effects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x23289e0	GameEffects::GetObjectPool	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Pass the active instance explicitly for the native shared pool. FindObject locks the existing weak reference.
+0x233ba90	c6::modifiers::TextProvider::GetTextKeyByContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
+0x233bf40	c6::modifiers::TextProvider::GetRequirementTextKeyByContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
+0x23ddac0	GameEffects::GetModifierObject	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Pass the active instance explicitly for the native shared pool. FindObject locks the existing weak reference.
+0x2cb7ba0	GameCore::Lua::IGameEffects::GetInstance	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Lua registry borrows the live gameplay instance in place of the engine singleton.
+0x2cb7f10	GameCore::Lua::IGameEffects::lGetModifierCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb7f50	GameCore::Lua::IGameEffects::lGetModifiers	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb8010	GameCore::Lua::IGameEffects::lGetModifierDefinition	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Lua string keys replace HKS prehashed keys.
+0x2cb8420	GameCore::Lua::IGameEffects::lGetModifierActive	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb8480	GameCore::Lua::IGameEffects::lGetModifierArgumentString	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb8580	GameCore::Lua::IGameEffects::lGetModifierOwner	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb85f0	GameCore::Lua::IGameEffects::lGetModifierOwnerRequirementSet	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb8660	GameCore::Lua::IGameEffects::lGetModifierReferenceCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
+0x2cb86d0	GameCore::Lua::IGameEffects::lGetModifierSubjectCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb8740	GameCore::Lua::IGameEffects::lGetModifierSubjects	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb8840	GameCore::Lua::IGameEffects::lGetModifierTrackedObjectCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb88b0	GameCore::Lua::IGameEffects::lGetModifierTrackedObjects	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	0x2cb891b suppresses lists with fewer than two entries.
+0x2cb89b0	GameCore::Lua::IGameEffects::lGetModifierTrackedOjectRequirementSet	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	0x2cba440 to 0x2cbb310. Native spelling preserved. Zero set ID returns no values.
+0x2cb8bf0	GameCore::Lua::IGameEffects::lGetModifierTextKey	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	String IDs use ModifierStrings in both wrappers. The third argument is ignored.
+0x2cb8e10	GameCore::Lua::IGameEffects::lGetObjectReferenceCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
+0x2cb9000	GameCore::Lua::IGameEffects::lGetObjectsPlayerId	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Uses simulator PlayerInterface for the native interface query.
+0x2cb9070	GameCore::Lua::IGameEffects::lGetRequirementCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb90b0	GameCore::Lua::IGameEffects::lGetRequirements	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb9170	GameCore::Lua::IGameEffects::lGetRequirementDefinition	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Lua string keys replace HKS prehashed keys.
+0x2cb9480	GameCore::Lua::IGameEffects::lGetRequirementContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb94f0	GameCore::Lua::IGameEffects::lGetRequirementReferenceCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
+0x2cb9560	GameCore::Lua::IGameEffects::lGetRequirementSubject	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb95d0	GameCore::Lua::IGameEffects::lGetRequirementState	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Jump tables at 0x2f7f6c0 and 0x2f7f6d0. Values outside 0..3 map to Unknown.
+0x2cb9690	GameCore::Lua::IGameEffects::lGetRequirementInnerRequirements	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb9790	GameCore::Lua::IGameEffects::lGetRequirementInnerRequirementSets	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Only gameplay SimpleRequirementSet instances have native IDs.
+0x2cb99f0	GameCore::Lua::IGameEffects::lGetRequirementTextKey	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	String IDs use ModifierStrings in both wrappers. The third argument is ignored.
+0x2cb9b50	GameCore::Lua::IGameEffects::lGetRequirementSetCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb9b90	GameCore::Lua::IGameEffects::lGetRequirementSets	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb9c50	GameCore::Lua::IGameEffects::lGetRequirementSetDefinition	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Lua string keys replace HKS prehashed keys.
+0x2cb9e60	GameCore::Lua::IGameEffects::lGetRequirementSetContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb9ed0	GameCore::Lua::IGameEffects::lGetRequirementSetReferenceCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Includes the lookup reference. Counts reflect simulator ownership.
+0x2cb9f40	GameCore::Lua::IGameEffects::lGetRequirementSetSubject	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.
+0x2cb9fb0	GameCore::Lua::IGameEffects::lGetRequirementSetState	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Jump tables at 0x2f7f6c0 and 0x2f7f6d0. Values outside 0..3 map to Unknown.
+0x2cba070	GameCore::Lua::IGameEffects::lGetRequirementSetInnerRequirements	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.

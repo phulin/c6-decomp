@@ -2,8 +2,8 @@
 
 [Builder records](functions/builder_operations.tsv) cover road placement and search.
 [Route records](functions/routes.tsv) cover the bit fields, portals, sparse table
-and stream methods. The tests use [builder state](../tests/c6/builder/builder_operations.cpp)
-and [portal fixtures](../tests/c6/routes/routes.cpp).
+and stream methods. The tests use [builder state](../tests/GameCore/Map/Route/Builder.cpp)
+and [portal fixtures](../tests/GameCore/Map/Route/Manager.cpp).
 
 ## Road state
 
@@ -84,7 +84,7 @@ SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
 The archived map described there has no portals. These are synthetic C++
 checks, including hand-authored stream bytes, cold path results and
 unchanged gameplay RNG call counts. No live engine or archived differential
-was run. The [map fixture](../tests/c6/map/instance.cpp) connects real area slots,
+was run. The [map fixture](../tests/GameCore/Map/Instance.cpp) connects real area slots,
 component creation, property registration and movement queries. Rebuilding
 the area pool with active portals still requires the caller to restore
 links. Improvement events, definition loading and subscriber effects

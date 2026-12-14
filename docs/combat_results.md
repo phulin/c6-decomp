@@ -1,7 +1,7 @@
 # Combat members and results
 
 The [Linux XP2 function records](functions/combat_results.tsv) cover the
-shared result object in [combat_results.hpp](../include/c6/ranged_operations/combat_results.hpp).
+shared result object in [Results.hpp](../include/GameCore/Combat/Results.hpp).
 It is part of `c6::ranged_operations`, alongside the unit and district bindings
 used by melee, ranged, religious and air orders.
 

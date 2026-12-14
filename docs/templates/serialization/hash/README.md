@@ -1,6 +1,6 @@
 # Scalar definition hashes
 
-[Serialization/hash.hpp](../../../../include/Serialization/hash.hpp) implements the
+[Serialization/Hash.hpp](../../../../include/Serialization/Hash.hpp) implements the
 five scalar templates in the XP2 namespace. The [function records](../../../functions/serialization_hash.tsv)
 map 200 entries to these templates. The other 50 entries in [addresses.tsv](addresses.tsv)
 have existing, separately tagged simulator adapters marked with a dash.
@@ -42,7 +42,7 @@ reader identify these declarations in `Serialization_Helpers.h`.
 
 ## Checks and limits
 
-The [focused check](../../../../tests/Serialization/hash.cpp) exercises all 65
+The [focused check](../../../../tests/Serialization/Hash.cpp) exercises all 65
 row types in the new records with real DefinitionCollectionWithTypeIndex
 instances. Resource rows distinguish stored indices from positions and
 exercise equal hashes, small keys, high-bit hashes, missing values, exact

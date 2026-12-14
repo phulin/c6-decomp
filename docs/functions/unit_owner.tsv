@@ -1,2 +1,2 @@
 rva	implementation	test	status	limits
-0x26af340	c6::unit_owner::Manager::ChangeOwner	tests/c6/unit_owner/unit_owner.cpp transfer, failures	implemented	Shared placement subset, supplied experience and consumers, levy initialization callback
+0x26af340	c6::unit_owner::Manager::ChangeOwner	tests/GameCore/Unit/Owner.cpp transfer, failures	implemented	Shared placement subset, supplied experience and consumers, levy initialization callback

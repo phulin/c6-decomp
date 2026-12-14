@@ -1,48 +1,48 @@
 rva	implementation	test	status	limits
-0x20a12c0	c6::PlayerResources::GetResourceAccumulationPerTurn	tests/c6/stockpile.cpp:Mine	implemented	-
-0x21d5f70	c6::ResourceCity::GetExtraAccumulationTerrainModifier	tests/c6/stockpile.cpp:TerrainAndDiversity	implemented	-
-0x2b6cf50	c6::PlayerResources::HasResource	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b6cf70	c6::PlayerResources::GetResourceAmount	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b6cff0	c6::PlayerResources::GetReservedResourceAmount	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b6d030	c6::PlayerResources::GetAvailableResourceAmount	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b6d090	c6::PlayerResources::ChangeAccumulatedResourcesPerTurn	tests/c6/stockpile.cpp:Accounts	implemented	-
-0x2b6d0f0	c6::PlayerResources::GetAvailableResourceAmounts	tests/c6/stockpile.cpp:SparseAmounts	implemented	Resource indices are collection positions, including null slots.
-0x2b6d200	c6::PlayerResources::GetResourceStockpileCap	tests/c6/stockpile.cpp:Caps	implemented	-
-0x2b6d560	c6::PlayerResources::GetResourceImportedExtracted	tests/c6/stockpile.cpp:Extraction	implemented	-
-0x2b6d820	c6::PlayerResources::ChangeResourceAmount	tests/c6/stockpile.cpp:Lifecycle	implemented	Player-bound signal and reporting subscribers are external.
-0x2b6da40	c6::PlayerResources::ChangeFreeResources	tests/c6/stockpile.cpp:Lifecycle	implemented	-
-0x2b6dae0	c6::PlayerResources::ChangeImportResourceExtracted	tests/c6/stockpile.cpp:Extraction	implemented	-
-0x2b6db30	c6::PlayerResources::ChangeFreeResourcesExtracted	tests/c6/stockpile.cpp:Extraction	implemented	-
-0x2b6db80	c6::PlayerResources::GetFreeResourcesExtracted	tests/c6/stockpile.cpp:Extraction	implemented	-
-0x2b6e2d0	c6::PlayerResources::DoTurnActivate	tests/c6/stockpile.cpp:Extraction	implemented	Caller supplies a luxury roster or allocator and a park amenities callback.
-0x2b6e310	c6::PlayerResources::IncrementAccumulatedResources	tests/c6/stockpile.cpp:TerrainAndDiversity	implemented	Caller supplies purchased plots, visible resources, improvement compatibility, district and owning-city views.
-0x2b6ea90	c6::PlayerResources::AllocateLuxuries	tests/c6/luxury.cpp:CheckEvents	implemented	Caller supplies growth sources, chronology and event recipient. Demand uses Economic::GetAmenitiesNeeded.
-0x2b6eee0	c6::PlayerResources::PayResourceMaintenanceCosts	tests/c6/stockpile.cpp:Maintenance	implemented	Ordered building rows and climate callback supplied by caller.
-0x2b6ffc0	c6::PlayerResources::IsNoCapResource	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b70200	c6::PlayerResources::IsObsolete	tests/c6/stockpile.cpp:Obsolescence	implemented	Queries the bound owner's live research graph when present. Native return is always false.
-0x2b70290	c6::PlayerResources::DoTurnDeactivate	tests/c6/stockpile.cpp:Caps	implemented	-
-0x2b70350	c6::PlayerResources::GetLuxuries	tests/c6/luxury.cpp:CheckModifiers	implemented	-
-0x2b703c0	c6::PlayerResources::GetNumOwnedLuxuries	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b70450	c6::PlayerResources::GetExtraAccumulationModifier	tests/c6/stockpile.cpp:Extraction	implemented	-
-0x2b70470	c6::PlayerResources::ChangeExtraAmenitiesPerOwnedLuxuryResource	tests/c6/luxury.cpp:CheckEvents	implemented	-
-0x2b704b0	c6::PlayerResources::ChangeExtraAmenitiesPerOwnedBonusResource	tests/c6/luxury.cpp:CheckEvents	implemented	-
-0x2b710b0	c6::PlayerResources::ChangeReservedResourceAmount	tests/c6/stockpile.cpp:Accounts	implemented	-
-0x2b71100	c6::PlayerResources::IsBannedResource	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2b71140	c6::PlayerResources::ChangeBannedResource	tests/c6/luxury.cpp:CheckEvents	implemented	-
-0x2b71190	c6::PlayerResources::ChangeNoCapResource	tests/c6/luxury.cpp:CheckEvents	implemented	-
-0x2b711e0	c6::PlayerResources::ChangeExtraAccumulationModifier	tests/c6/stockpile.cpp:Extraction	implemented	-
-0x2b71210	c6::PlayerResources::ChangeResourceStockpileCapModifier	tests/c6/stockpile.cpp:Caps	implemented	-
-0x2b71e70	c6::luxury::SortCities	tests/c6/luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.
-0x2b723a0	c6::luxury::LowerSurplus	tests/c6/luxury.cpp:CheckRanking	implemented	-
-0x2b729d0	c6::luxury::SortSupply	tests/c6/luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.
-0x2b72f00	c6::luxury::MorePoints	tests/c6/luxury.cpp:CheckRanking	implemented	-
-0x2b732d0	c6::luxury::SortCities	tests/c6/luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.
-0x2b73800	c6::luxury::LowerSurplus	tests/c6/luxury.cpp:CheckRanking	implemented	-
-0x2b74cb0	c6::PlayerResources::GetExtraAmenitiesPerOwnedLuxuryResource	tests/c6/luxury.cpp:CheckEvents	implemented	-
-0x2b74cc0	c6::PlayerResources::GetExtraAmenitiesPerOwnedBonusResource	tests/c6/luxury.cpp:CheckEvents	implemented	-
-0x2b74d20	c6::ResourceCity::GetExtraAccumulationModifier	tests/c6/stockpile.cpp:TerrainAndDiversity	implemented	-
-0x2b74d30	c6::ResourceCity::GetExtraAccumulationSpecificResourceModifier	tests/c6/stockpile.cpp:TerrainAndDiversity	implemented	-
-0x2b74d50	c6::ResourceCity::GetExtraAccumulationForStrategicDiversityModifier	tests/c6/stockpile.cpp:TerrainAndDiversity	implemented	-
-0x2b74d60	c6::ResourceConsumption::GetTechnologyReference	tests/c6/stockpile.cpp:Obsolescence	implemented	Optional resolved technology index.
-0x2bcc800	c6::PlayerResources::CanAccessResourceForAmenities	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2be30c0	c6::plot_yield::Resource::GetHappinessInEra	tests/c6/luxury.cpp:CheckQueries	implemented	Stock luxury parameters and resolved chronology indices.
+0x20a12c0	c6::PlayerResources::GetResourceAccumulationPerTurn	tests/GameCore/Player/Resources.cpp:Mine	implemented	-
+0x21d5f70	c6::ResourceCity::GetExtraAccumulationTerrainModifier	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	-
+0x2b6cf50	c6::PlayerResources::HasResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2b6cf70	c6::PlayerResources::GetResourceAmount	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2b6cff0	c6::PlayerResources::GetReservedResourceAmount	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2b6d030	c6::PlayerResources::GetAvailableResourceAmount	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2b6d090	c6::PlayerResources::ChangeAccumulatedResourcesPerTurn	tests/GameCore/Player/Resources.cpp:Accounts	implemented	-
+0x2b6d0f0	c6::PlayerResources::GetAvailableResourceAmounts	tests/GameCore/Player/Resources.cpp:SparseAmounts	implemented	Resource indices are collection positions, including null slots.
+0x2b6d200	c6::PlayerResources::GetResourceStockpileCap	tests/GameCore/Player/Resources.cpp:Caps	implemented	-
+0x2b6d560	c6::PlayerResources::GetResourceImportedExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
+0x2b6d820	c6::PlayerResources::ChangeResourceAmount	tests/GameCore/Player/Resources.cpp:Lifecycle	implemented	Player-bound signal and reporting subscribers are external.
+0x2b6da40	c6::PlayerResources::ChangeFreeResources	tests/GameCore/Player/Resources.cpp:Lifecycle	implemented	-
+0x2b6dae0	c6::PlayerResources::ChangeImportResourceExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
+0x2b6db30	c6::PlayerResources::ChangeFreeResourcesExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
+0x2b6db80	c6::PlayerResources::GetFreeResourcesExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
+0x2b6e2d0	c6::PlayerResources::DoTurnActivate	tests/GameCore/Player/Resources.cpp:Extraction	implemented	Caller supplies a luxury roster or allocator and a park amenities callback.
+0x2b6e310	c6::PlayerResources::IncrementAccumulatedResources	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	Caller supplies purchased plots, visible resources, improvement compatibility, district and owning-city views.
+0x2b6ea90	c6::PlayerResources::AllocateLuxuries	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	Caller supplies growth sources, chronology and event recipient. Demand uses Economic::GetAmenitiesNeeded.
+0x2b6eee0	c6::PlayerResources::PayResourceMaintenanceCosts	tests/GameCore/Player/Resources.cpp:Maintenance	implemented	Ordered building rows and climate callback supplied by caller.
+0x2b6ffc0	c6::PlayerResources::IsNoCapResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2b70200	c6::PlayerResources::IsObsolete	tests/GameCore/Player/Resources.cpp:Obsolescence	implemented	Queries the bound owner's live research graph when present. Native return is always false.
+0x2b70290	c6::PlayerResources::DoTurnDeactivate	tests/GameCore/Player/Resources.cpp:Caps	implemented	-
+0x2b70350	c6::PlayerResources::GetLuxuries	tests/GameCore/Player/Resources/Luxury.cpp:CheckModifiers	implemented	-
+0x2b703c0	c6::PlayerResources::GetNumOwnedLuxuries	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2b70450	c6::PlayerResources::GetExtraAccumulationModifier	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
+0x2b70470	c6::PlayerResources::ChangeExtraAmenitiesPerOwnedLuxuryResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
+0x2b704b0	c6::PlayerResources::ChangeExtraAmenitiesPerOwnedBonusResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
+0x2b710b0	c6::PlayerResources::ChangeReservedResourceAmount	tests/GameCore/Player/Resources.cpp:Accounts	implemented	-
+0x2b71100	c6::PlayerResources::IsBannedResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2b71140	c6::PlayerResources::ChangeBannedResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
+0x2b71190	c6::PlayerResources::ChangeNoCapResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
+0x2b711e0	c6::PlayerResources::ChangeExtraAccumulationModifier	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
+0x2b71210	c6::PlayerResources::ChangeResourceStockpileCapModifier	tests/GameCore/Player/Resources.cpp:Caps	implemented	-
+0x2b71e70	c6::luxury::SortCities	tests/GameCore/Player/Resources/Luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.
+0x2b723a0	c6::luxury::LowerSurplus	tests/GameCore/Player/Resources/Luxury.cpp:CheckRanking	implemented	-
+0x2b729d0	c6::luxury::SortSupply	tests/GameCore/Player/Resources/Luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.
+0x2b72f00	c6::luxury::MorePoints	tests/GameCore/Player/Resources/Luxury.cpp:CheckRanking	implemented	-
+0x2b732d0	c6::luxury::SortCities	tests/GameCore/Player/Resources/Luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.
+0x2b73800	c6::luxury::LowerSurplus	tests/GameCore/Player/Resources/Luxury.cpp:CheckRanking	implemented	-
+0x2b74cb0	c6::PlayerResources::GetExtraAmenitiesPerOwnedLuxuryResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
+0x2b74cc0	c6::PlayerResources::GetExtraAmenitiesPerOwnedBonusResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
+0x2b74d20	c6::ResourceCity::GetExtraAccumulationModifier	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	-
+0x2b74d30	c6::ResourceCity::GetExtraAccumulationSpecificResourceModifier	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	-
+0x2b74d50	c6::ResourceCity::GetExtraAccumulationForStrategicDiversityModifier	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	-
+0x2b74d60	c6::ResourceConsumption::GetTechnologyReference	tests/GameCore/Player/Resources.cpp:Obsolescence	implemented	Optional resolved technology index.
+0x2bcc800	c6::PlayerResources::CanAccessResourceForAmenities	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
+0x2be30c0	c6::plot_yield::Resource::GetHappinessInEra	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	Stock luxury parameters and resolved chronology indices.

@@ -1,85 +1,85 @@
 rva	implementation	test	status	limits
-0x242d630	c6::builder::Route::GetPlacementValue	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2955df0	c6::builder::Routes::GetTypeIndex	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2a3e000	c6::builder::Improvement::IsBuildOnAdjacentPlot	tests/c6/builder/builder_operations.cpp adjacency	implemented	-
-0x2a3e290	c6::builder::Improvement::IsRemovable	tests/c6/builder/builder_operations.cpp removal	implemented	-
-0x2a78350	c6::builder::Planting::HasFeaturesModifiedUnlock	tests/c6/builder/builder_operations.cpp forest	implemented	Supplied feature and civic unlock pairs.
-0x2b95f00	c6::trade::Player::GetImprovedRouteLevel	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcd420	c6::builder::Routes::SetRouteType(Id, Id, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcd460	c6::builder::Routes::SetRouteType(Plot*, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection, route_visibility	implemented	Supplied signal subscribers.
-0x2bcd5c0	c6::builder::Routes::SetRouteType(PlotCoord, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcd6c0	c6::builder::Routes::RestoreVisualState	tests/c6/builder/builder_operations.cpp route_visibility	implemented	Initialized visibility layers. Computed or supplied connectivity, external reports.
-0x2bcd940	c6::builder::Routes::CalculateRouteConnectivity	tests/c6/builder/builder_operations.cpp route_connectivity	implemented	Shared game map and external update subscribers.
-0x2bcdb40	c6::builder::Routes::CanHaveRoute(PlotCoord, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcdb70	c6::builder::Routes::CanHaveRoute(Plot*, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcdc10	c6::builder::Routes::GetBestRouteToBuild(PlotCoord, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcdc40	c6::builder::Routes::GetBestRouteToBuild(Plot*, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	Loaded era chronology, resolved route rows and tile owner trade modifier.
-0x2bcdf00	c6::builder::Routes::GetBestRoutePossibleInGame	tests/c6/builder/builder_operations.cpp route_upgrades	implemented	Dense loaded definitions in collection order.
-0x2bcdf80	c6::builder::Routes::PlaceRouteForPlayer	tests/c6/builder/builder_operations.cpp route_placement	implemented	Trade city views on the same map. Tests inject cold path results.
-0x2bce120	c6::builder::Routes::UpgradePlayerRoutes	tests/c6/builder/builder_operations.cpp route_upgrades	implemented	Pillage reports use the existing map hook.
-0x2bce500	c6::builder::Routes::HasTwoCitiesConnectedByRoute	tests/c6/builder/builder_operations.cpp route_cities	implemented	Loaded district definitions.
-0x2bce5f0	c6::builder::Routes::FindTwoCitiesConnectedByRoute	tests/c6/builder/builder_operations.cpp route_cities	implemented	Map and plot layers must correspond.
-0x2bce900	c6::builder::Routes::VisitRouteNeighbor	tests/c6/builder/builder_operations.cpp route_cities	implemented	-
-0x2bce960	c6::builder::Route::IsSupportsBridges	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcea40	c6::builder::Route::IsPlacementRequiresRoutePresent	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bcea50	c6::builder::Route::IsPlacementRequiresOwnedTile	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bceae0	c6::builder::RouteXP2::IsBuildOnlyWithUnit	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2c066c0	c6::builder::Routes::PlaceRoadAlongPath	tests/c6/builder/builder_operations.cpp route_placement	implemented	Trade manager method implemented against the shared builder. External reports.
-0x2d18950	c6::builder::Planting::CanUnitAddFeature	tests/c6/builder/builder_operations.cpp forest	implemented	-
-0x2d189f0	c6::builder::Planting::CanPlayerAddFeature	tests/c6/builder/builder_operations.cpp forest	implemented	Missing prerequisite returned as a civic ID.
-0x2d98db0	c6::builder::RouteParameters::Read	tests/c6/builder/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.
-0x2d991c0	GameCore::Unit::Operations::BuildRoute::GetRequestRouteType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d991e0	GameCore::Unit::Operations::BuildRoute::SetAsRequestRouteType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d991f0	GameCore::Unit::Operations::BuildRoute::MakeParameters	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d992d0	c6::builder::RouteParameters::RouteParameters	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da6220	c6::builder::PlantForest::Register	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da6250	c6::builder::PlantForest::Create	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da6290	c6::builder::PlantForest::GetOperationType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da62c0	c6::builder::PlantForest::PlantForest	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da62f0	c6::builder::PlantForest::CanStart	tests/c6/builder/builder_operations.cpp forest	implemented	No localized output through the manager interface.
-0x2da6420	c6::builder::PlantForest::Start	tests/c6/builder/builder_operations.cpp forest	implemented	Supply initialized local sight and event receivers.
-0x2da6650	c6::builder::PlantForest::MakeRequest	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da6670	c6::builder::PlantForest::GetOperationHash	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2da6680	c6::builder::Planting::SetFeatureHasBeenAdded	tests/c6/builder/builder_operations.cpp forest	implemented	-
-0x2da9f50	c6::builder::RemoveImprovement::Start	tests/c6/builder/builder_operations.cpp removal	implemented	Destruction uses the shared improvement subscribers.
-0x2daa070	c6::builder::RemoveImprovement::MakeRequest	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc3ab0	c6::builder::BuildImprovementAdjacent::Register	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc3ae0	c6::builder::BuildImprovementAdjacent::Create	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc3b20	c6::builder::BuildImprovementAdjacent::GetOperationType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc3bf0	c6::builder::AdjacentParameters::Read	tests/c6/builder/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.
-0x2dc3cc0	c6::builder::BuildImprovementAdjacent::BuildImprovementAdjacent	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc3cf0	c6::builder::BuildImprovementAdjacent::CanStart	tests/c6/builder/builder_operations.cpp adjacency	implemented	Structured preview values before localization. Bound cleanup world supplies live fallout permission; missing binding denies work.
-0x2dc4690	c6::builder::BuildImprovementAdjacent::GetImprovementReference	tests/c6/builder/builder_operations.cpp requests	implemented	Shares index and hash lookup with BuildImprovement.
-0x2dc4730	c6::builder::BuildImprovementAdjacent::Start	tests/c6/builder/builder_operations.cpp adjacency	implemented	Bind culture bomb, visibility team query, worker inputs and report handlers.
-0x2dc4b70	c6::builder::BuildImprovementAdjacent::MakeRequest	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc4c60	c6::builder::BuildImprovementAdjacent::MakeParameters	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc4e50	c6::builder::BuildImprovementAdjacent::CollectAdjacent	tests/c6/builder/builder_operations.cpp adjacency	implemented	Ring visitor. Aligned rule collections required.
-0x2dc5180	c6::builder::BuildImprovementAdjacent::GetOperationHash	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5190	c6::builder::Improvement::IsAllowImpassableMovement	tests/c6/builder/builder_operations.cpp adjacency	implemented	-
-0x2dc51a0	c6::builder::AdjacentParameters::AdjacentParameters	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5350	c6::builder::BuildRoute::Register	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5380	c6::builder::BuildRoute::Create	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc53f0	c6::builder::BuildRoute::GetOperationType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5420	c6::builder::BuildRoute::BuildRoute	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5450	c6::builder::BuildRoute::CanStart	tests/c6/builder/builder_operations.cpp route_build	implemented	Resolved builders and resource costs. No localized output.
-0x2dc58f0	c6::builder::BuildRoute::Start	tests/c6/builder/builder_operations.cpp route_build	implemented	Supply local unit visibility, resource and climate accounts.
-0x2dc5c90	c6::builder::BuildRoute::MakeRequest	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5d30	c6::builder::BuildRoute::GetOperationHash	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5d40	c6::builder::RouteXP2::GetBuildWithUnitChargeCost	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2dc5d90	c6::builder::RouteCost::GetBuildWithUnitCost	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2dc78e0	c6::builder::RemoveImprovement::Register	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc7910	c6::builder::RemoveImprovement::Create	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc7980	c6::builder::RemoveImprovement::GetOperationType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc79b0	c6::builder::RemoveImprovement::RemoveImprovement	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc79e0	c6::builder::RemoveImprovement::CanStart	tests/c6/builder/builder_operations.cpp removal	implemented	-
-0x2dc7b30	c6::builder::RemoveImprovement::GetOperationHash	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d98c90	GameCore::Unit::Operations::BuildRoute::Register	tests/c6/builder/builder_operations.cpp base_route	implemented	Base registration only. InitializeComponents calls XP2::BuildRoute::Register at 0x2d77e30.
-0x2d98cc0	GameCore::Unit::Operations::BuildRoute::Create	tests/c6/builder/builder_operations.cpp base_route	implemented	Registry owns the handler. Simulator allocator and injected route builder.
-0x2d98d00	GameCore::Unit::Operations::BuildRoute::GetOperationType	tests/c6/builder/builder_operations.cpp base_route	implemented	Live hash lookup via bound context.
-0x2d98e40	GameCore::Unit::Operations::BuildRoute::BuildRoute	tests/c6/builder/builder_operations.cpp base_route	implemented	BaseHandler hash. XP2 derives at offset zero and repeats the same constant.
-0x2d98e70	GameCore::Unit::Operations::BuildRoute::CanStart	tests/c6/builder/builder_operations.cpp base_route	implemented	Live unit and map required by reference. Select at unit with NO_UNIT, test supplied plot before resolved rows outside exclusion.
-0x2d98fc0	GameCore::Unit::Operations::BuildRoute::Start	tests/c6/builder/builder_operations.cpp base_route	implemented	Anonymous placement and fixed one-charge cost. Local visibility needs team visibility effects. No presentation.
-0x2d98de0	c6::builder::RouteParameters::toString	tests/c6/builder/builder_operations.cpp base_route	implemented	Resolved catalog name, signed route and unsigned modifiers. Local string storage.
-0x2d99360	c6::builder::RouteParameters::~RouteParameters	tests/c6/builder/builder_operations.cpp base_route	implemented	Shared parameter release. Native D0 calls base then delete. Local shared allocation and layout differ.
-0x2bcd8d0	c6::builder::Routes::SetRoutePillaged	tests/c6/builder/builder_operations.cpp base_route	implemented	Map lookup then live pillage owner. Ignore absent local plot.
-0x2a39530	c6::builder::World::SetImprovementPillaged	tests/c6/initialization/player_events.cpp improvements_and_history	implemented	Map lookup and actor forwarding require the matching pillage owner bound to game signals.
+0x242d630	c6::builder::Route::GetPlacementValue	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2955df0	c6::builder::Routes::GetTypeIndex	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2a3e000	c6::builder::Improvement::IsBuildOnAdjacentPlot	tests/GameCore/Map/Route/Builder.cpp adjacency	implemented	-
+0x2a3e290	c6::builder::Improvement::IsRemovable	tests/GameCore/Map/Route/Builder.cpp removal	implemented	-
+0x2a78350	c6::builder::Planting::HasFeaturesModifiedUnlock	tests/GameCore/Map/Route/Builder.cpp forest	implemented	Supplied feature and civic unlock pairs.
+0x2b95f00	c6::trade::Player::GetImprovedRouteLevel	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcd420	c6::builder::Routes::SetRouteType(Id, Id, Id, Id)	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcd460	c6::builder::Routes::SetRouteType(Plot*, Id, Id)	tests/GameCore/Map/Route/Builder.cpp route_selection, route_visibility	implemented	Supplied signal subscribers.
+0x2bcd5c0	c6::builder::Routes::SetRouteType(PlotCoord, Id, Id)	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcd6c0	c6::builder::Routes::RestoreVisualState	tests/GameCore/Map/Route/Builder.cpp route_visibility	implemented	Initialized visibility layers. Computed or supplied connectivity, external reports.
+0x2bcd940	c6::builder::Routes::CalculateRouteConnectivity	tests/GameCore/Map/Route/Builder.cpp route_connectivity	implemented	Shared game map and external update subscribers.
+0x2bcdb40	c6::builder::Routes::CanHaveRoute(PlotCoord, Id)	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcdb70	c6::builder::Routes::CanHaveRoute(Plot*, Id)	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcdc10	c6::builder::Routes::GetBestRouteToBuild(PlotCoord, Id, Id)	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcdc40	c6::builder::Routes::GetBestRouteToBuild(Plot*, Id, Id)	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	Loaded era chronology, resolved route rows and tile owner trade modifier.
+0x2bcdf00	c6::builder::Routes::GetBestRoutePossibleInGame	tests/GameCore/Map/Route/Builder.cpp route_upgrades	implemented	Dense loaded definitions in collection order.
+0x2bcdf80	c6::builder::Routes::PlaceRouteForPlayer	tests/GameCore/Map/Route/Builder.cpp route_placement	implemented	Trade city views on the same map. Tests inject cold path results.
+0x2bce120	c6::builder::Routes::UpgradePlayerRoutes	tests/GameCore/Map/Route/Builder.cpp route_upgrades	implemented	Pillage reports use the existing map hook.
+0x2bce500	c6::builder::Routes::HasTwoCitiesConnectedByRoute	tests/GameCore/Map/Route/Builder.cpp route_cities	implemented	Loaded district definitions.
+0x2bce5f0	c6::builder::Routes::FindTwoCitiesConnectedByRoute	tests/GameCore/Map/Route/Builder.cpp route_cities	implemented	Map and plot layers must correspond.
+0x2bce900	c6::builder::Routes::VisitRouteNeighbor	tests/GameCore/Map/Route/Builder.cpp route_cities	implemented	-
+0x2bce960	c6::builder::Route::IsSupportsBridges	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcea40	c6::builder::Route::IsPlacementRequiresRoutePresent	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bcea50	c6::builder::Route::IsPlacementRequiresOwnedTile	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2bceae0	c6::builder::RouteXP2::IsBuildOnlyWithUnit	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2c066c0	c6::builder::Routes::PlaceRoadAlongPath	tests/GameCore/Map/Route/Builder.cpp route_placement	implemented	Trade manager method implemented against the shared builder. External reports.
+0x2d18950	c6::builder::Planting::CanUnitAddFeature	tests/GameCore/Map/Route/Builder.cpp forest	implemented	-
+0x2d189f0	c6::builder::Planting::CanPlayerAddFeature	tests/GameCore/Map/Route/Builder.cpp forest	implemented	Missing prerequisite returned as a civic ID.
+0x2d98db0	c6::builder::RouteParameters::Read	tests/GameCore/Map/Route/Builder.cpp requests	implemented	After typed scalar conversion. No wire serialization.
+0x2d991c0	GameCore::Unit::Operations::BuildRoute::GetRequestRouteType	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d991e0	GameCore::Unit::Operations::BuildRoute::SetAsRequestRouteType	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d991f0	GameCore::Unit::Operations::BuildRoute::MakeParameters	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d992d0	c6::builder::RouteParameters::RouteParameters	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da6220	c6::builder::PlantForest::Register	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da6250	c6::builder::PlantForest::Create	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da6290	c6::builder::PlantForest::GetOperationType	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da62c0	c6::builder::PlantForest::PlantForest	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da62f0	c6::builder::PlantForest::CanStart	tests/GameCore/Map/Route/Builder.cpp forest	implemented	No localized output through the manager interface.
+0x2da6420	c6::builder::PlantForest::Start	tests/GameCore/Map/Route/Builder.cpp forest	implemented	Supply initialized local sight and event receivers.
+0x2da6650	c6::builder::PlantForest::MakeRequest	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da6670	c6::builder::PlantForest::GetOperationHash	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2da6680	c6::builder::Planting::SetFeatureHasBeenAdded	tests/GameCore/Map/Route/Builder.cpp forest	implemented	-
+0x2da9f50	c6::builder::RemoveImprovement::Start	tests/GameCore/Map/Route/Builder.cpp removal	implemented	Destruction uses the shared improvement subscribers.
+0x2daa070	c6::builder::RemoveImprovement::MakeRequest	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc3ab0	c6::builder::BuildImprovementAdjacent::Register	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc3ae0	c6::builder::BuildImprovementAdjacent::Create	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc3b20	c6::builder::BuildImprovementAdjacent::GetOperationType	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc3bf0	c6::builder::AdjacentParameters::Read	tests/GameCore/Map/Route/Builder.cpp requests	implemented	After typed scalar conversion. No wire serialization.
+0x2dc3cc0	c6::builder::BuildImprovementAdjacent::BuildImprovementAdjacent	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc3cf0	c6::builder::BuildImprovementAdjacent::CanStart	tests/GameCore/Map/Route/Builder.cpp adjacency	implemented	Structured preview values before localization. Bound cleanup world supplies live fallout permission; missing binding denies work.
+0x2dc4690	c6::builder::BuildImprovementAdjacent::GetImprovementReference	tests/GameCore/Map/Route/Builder.cpp requests	implemented	Shares index and hash lookup with BuildImprovement.
+0x2dc4730	c6::builder::BuildImprovementAdjacent::Start	tests/GameCore/Map/Route/Builder.cpp adjacency	implemented	Bind culture bomb, visibility team query, worker inputs and report handlers.
+0x2dc4b70	c6::builder::BuildImprovementAdjacent::MakeRequest	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc4c60	c6::builder::BuildImprovementAdjacent::MakeParameters	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc4e50	c6::builder::BuildImprovementAdjacent::CollectAdjacent	tests/GameCore/Map/Route/Builder.cpp adjacency	implemented	Ring visitor. Aligned rule collections required.
+0x2dc5180	c6::builder::BuildImprovementAdjacent::GetOperationHash	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc5190	c6::builder::Improvement::IsAllowImpassableMovement	tests/GameCore/Map/Route/Builder.cpp adjacency	implemented	-
+0x2dc51a0	c6::builder::AdjacentParameters::AdjacentParameters	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc5350	c6::builder::BuildRoute::Register	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc5380	c6::builder::BuildRoute::Create	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc53f0	c6::builder::BuildRoute::GetOperationType	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc5420	c6::builder::BuildRoute::BuildRoute	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc5450	c6::builder::BuildRoute::CanStart	tests/GameCore/Map/Route/Builder.cpp route_build	implemented	Resolved builders and resource costs. No localized output.
+0x2dc58f0	c6::builder::BuildRoute::Start	tests/GameCore/Map/Route/Builder.cpp route_build	implemented	Supply local unit visibility, resource and climate accounts.
+0x2dc5c90	c6::builder::BuildRoute::MakeRequest	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc5d30	c6::builder::BuildRoute::GetOperationHash	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc5d40	c6::builder::RouteXP2::GetBuildWithUnitChargeCost	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2dc5d90	c6::builder::RouteCost::GetBuildWithUnitCost	tests/GameCore/Map/Route/Builder.cpp route_selection	implemented	-
+0x2dc78e0	c6::builder::RemoveImprovement::Register	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc7910	c6::builder::RemoveImprovement::Create	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc7980	c6::builder::RemoveImprovement::GetOperationType	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc79b0	c6::builder::RemoveImprovement::RemoveImprovement	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2dc79e0	c6::builder::RemoveImprovement::CanStart	tests/GameCore/Map/Route/Builder.cpp removal	implemented	-
+0x2dc7b30	c6::builder::RemoveImprovement::GetOperationHash	tests/GameCore/Map/Route/Builder.cpp requests	implemented	-
+0x2d98c90	GameCore::Unit::Operations::BuildRoute::Register	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Base registration only. InitializeComponents calls XP2::BuildRoute::Register at 0x2d77e30.
+0x2d98cc0	GameCore::Unit::Operations::BuildRoute::Create	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Registry owns the handler. Simulator allocator and injected route builder.
+0x2d98d00	GameCore::Unit::Operations::BuildRoute::GetOperationType	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Live hash lookup via bound context.
+0x2d98e40	GameCore::Unit::Operations::BuildRoute::BuildRoute	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	BaseHandler hash. XP2 derives at offset zero and repeats the same constant.
+0x2d98e70	GameCore::Unit::Operations::BuildRoute::CanStart	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Live unit and map required by reference. Select at unit with NO_UNIT, test supplied plot before resolved rows outside exclusion.
+0x2d98fc0	GameCore::Unit::Operations::BuildRoute::Start	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Anonymous placement and fixed one-charge cost. Local visibility needs team visibility effects. No presentation.
+0x2d98de0	c6::builder::RouteParameters::toString	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Resolved catalog name, signed route and unsigned modifiers. Local string storage.
+0x2d99360	c6::builder::RouteParameters::~RouteParameters	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Shared parameter release. Native D0 calls base then delete. Local shared allocation and layout differ.
+0x2bcd8d0	c6::builder::Routes::SetRoutePillaged	tests/GameCore/Map/Route/Builder.cpp base_route	implemented	Map lookup then live pillage owner. Ignore absent local plot.
+0x2a39530	c6::builder::World::SetImprovementPillaged	tests/GameCore/Player/EventManager.cpp improvements_and_history	implemented	Map lookup and actor forwarding require the matching pillage owner bound to game signals.

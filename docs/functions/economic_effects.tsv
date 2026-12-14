@@ -29,5 +29,5 @@ rva	implementation	test	status	limits
 0x235f3b0	GameEffects::Effects::CityRemoveOtherReligions::Remove	tests/GameEffects/Effects/CityRemoveOtherReligions.cpp CheckCityRemoveOtherReligions	implemented	Resolve the current owner and founded religion each time. Existing pressure helper omits the unused player argument. Missing simulator owner or religion component returns false.
 0x2433c00	GameEffects::Effects::CityRemoveOtherReligions::~CityRemoveOtherReligions	tests/GameEffects/Effects/CityRemoveOtherReligions.cpp CheckCityRemoveOtherReligions	implemented	Base and vtable lifecycle via C++ with borrowed world bindings.
 0x24d33a0	GameEffects::Effects::CityRemoveOtherReligions::CityRemoveOtherReligions	tests/GameEffects/Effects/CityRemoveOtherReligions.cpp CheckCityRemoveOtherReligions	implemented	Base and vtable lifecycle via C++ with borrowed world bindings.
-0x23adf00	GameEffects::Effects::GovernorEffect::Initialize	tests/c6/modifiers/owner_effects.cpp main	implemented	Unconditional success without reading parameters.
-0x23af6b0	GameEffects::Effects::TradeRouteEffect::Initialize	tests/c6/modifiers/owner_effects.cpp main	implemented	Unconditional success without reading parameters.
+0x23adf00	GameEffects::Effects::GovernorEffect::Initialize	tests/GameEffects/Effects/Owner.cpp main	implemented	Unconditional success without reading parameters.
+0x23af6b0	GameEffects::Effects::TradeRouteEffect::Initialize	tests/GameEffects/Effects/Owner.cpp main	implemented	Unconditional success without reading parameters.

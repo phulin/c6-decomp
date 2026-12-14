@@ -1,61 +1,61 @@
 rva	implementation	test	status	limits
-0x2866b00	c6::deals::IsInCity	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Exact slot value including the vacancy sentinel
-0x2a7c160	c6::deals::HasSlotsForGreatWorks	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Greedy first compatible slot in player city order, valid definition indices
-0x2a7c4f0	c6::deals::ReceiveGreatWork	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Uses supplied live player culture and building views
-0x2af29b0	c6::deals::RemoveOffMapSpy	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	Removes all spies with matching veteran name
-0x2c6dba0	c6::deals::Captive::Captive	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
-0x2c6dbf0	c6::deals::Captive::SetCapturedSpyIndex	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
-0x2c6dc80	c6::deals::Captive::DoTurn	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	No per-turn effects
-0x2c6dc90	c6::deals::Captive::Enact	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	Uses live captivity and espionage, supplied capital and unit creation
-0x2c6de20	c6::deals::Captive::IsValid	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	Bound captor roster. Missing spy appends even after base rejection
-0x2c6df50	c6::deals::Captive::Assign	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
-0x2c6df90	c6::deals::Captive::IsEquivalent	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
-0x2c6dfe0	c6::deals::Captive::Read	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Version one requires captor roster for index translation
-0x2c6e070	c6::deals::Captive::Write	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
-0x2c6e090	c6::deals::Captive::Create	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
-0x2c6e490	c6::deals::Captive::GetCapturedSpyIndex	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
-0x2c6e4c0	c6::deals::Captive::GetType	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
-0x2c6e510	c6::deals::Cities::Cities	tests/c6/deals/deal_terms.cpp TestCities	implemented	-
-0x2c6e560	c6::deals::Cities::SetCityID	tests/c6/deals/deal_terms.cpp TestCities	implemented	-
-0x2c6e5f0	c6::deals::Cities::DoTurn	tests/c6/deals/deal_terms.cpp TestCities	implemented	No per-turn effects
-0x2c6e600	c6::deals::Cities::Enact	tests/c6/deals/deal_terms.cpp TestCityTransfer	implemented	Calls partial city transfer, supplied penalties and event subscribers
-0x2c6e8d0	c6::deals::Cities::EditCity	tests/c6/deals/deal_terms.cpp TestCities	implemented	Uses supplied city transfer world
-0x2c6ea00	c6::deals::Cities::GetCity	tests/c6/deals/deal_terms.cpp TestCities	implemented	Uses supplied city transfer world
-0x2c6eaa0	c6::deals::Cities::IsValid	tests/c6/deals/deal_terms.cpp TestCities	implemented	Missing and duplicate cities append messages. Occupation and original owner checks can fail silently
-0x2c6ec80	c6::deals::Cities::Assign	tests/c6/deals/deal_terms.cpp TestCities	implemented	-
-0x2c6ecc0	c6::deals::Cities::Read	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
-0x2c6ece0	c6::deals::Cities::Write	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
-0x2c6ed00	c6::deals::Cities::Create	tests/c6/deals/deal_terms.cpp TestCities	implemented	-
-0x2c6f600	c6::deals::Cities::IsEquivalent	tests/c6/deals/deal_terms.cpp TestCities	implemented	City component identity alone for matching classes
-0x2c6f660	c6::deals::Cities::GetCityComponentID	tests/c6/deals/deal_terms.cpp TestCities	implemented	Logical owner and city ID
-0x2c6f700	c6::deals::Cities::OnRemoveFromDeal	tests/c6/deals/deal_terms.cpp TestCities	implemented	Bound city roster, may append a reverse term
-0x2c6fa20	c6::deals::Cities::MakeAssociated	tests/c6/deals/deal_terms.cpp TestCities	implemented	Supplied extraction and work lists in native order, dense resource definitions
-0x2c6fe00	c6::deals::Cities::ValidateAssociated	tests/c6/deals/deal_terms.cpp TestCities	implemented	Locks matching children
-0x2c6fe40	c6::deals::Cities::GetCityID	tests/c6/deals/deal_terms.cpp TestCities	implemented	-
-0x2c6fe70	c6::deals::Cities::GetType	tests/c6/deals/deal_terms.cpp TestCities	implemented	-
-0x2c6feb0	c6::deals::Favor::Favor	tests/c6/deals/deal_terms.cpp TestFavor	implemented	-
-0x2c6fee0	c6::deals::Favor::DoTurn	tests/c6/deals/deal_terms.cpp TestFavor	implemented	No per-turn effects
-0x2c6fef0	c6::deals::Favor::Enact	tests/c6/deals/deal_terms.cpp TestFavor	implemented	Transfers once even with nonzero duration
-0x2c6ff10	c6::deals::Favor::DoTransfer	tests/c6/deals/deal_terms.cpp TestFavor	implemented	Congress and sender trade counter, callbacks synchronous
-0x2c6fff0	c6::deals::Favor::IsValid	tests/c6/deals/deal_terms.cpp TestFavor	implemented	Preserves success register on base failure
-0x2c70080	c6::deals::Favor::Assign	tests/c6/deals/deal_terms.cpp TestFavor	implemented	-
-0x2c700d0	c6::deals::Favor::Read	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
-0x2c70110	c6::deals::Favor::Write	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
-0x2c70150	c6::deals::Favor::Create	tests/c6/deals/deal_terms.cpp TestFavor	implemented	-
-0x2c70320	c6::deals::Favor::IsEquivalent	tests/c6/deals/deal_terms.cpp TestFavor	implemented	-
-0x2c703c0	c6::deals::Favor::GetMaxAmount	tests/c6/deals/deal_terms.cpp TestFavor	implemented	Requires Congress for a valid sender
-0x2c70470	c6::deals::Favor::GetType	tests/c6/deals/deal_terms.cpp TestFavor	implemented	-
-0x2c71060	c6::deals::GreatWork::GreatWork	tests/c6/deals/deal_terms.cpp TestWorks	implemented	-
-0x2c710b0	c6::deals::GreatWork::SetGreatWorkIndex	tests/c6/deals/deal_terms.cpp TestWorks	implemented	-
-0x2c71140	c6::deals::GreatWork::DoTurn	tests/c6/deals/deal_terms.cpp TestWorks	implemented	No per-turn effects
-0x2c71150	c6::deals::GreatWork::Enact	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Uses live city slots. City children defer to city transfer
-0x2c71300	c6::deals::GreatWork::PostEnact	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Retries deferred receipt once per call
-0x2c71350	c6::deals::GreatWork::IsValid	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Bound culture and ordered building views. Slot failure reports status two and a message
-0x2c716b0	c6::deals::GreatWork::Assign	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Does not copy transient retry index
-0x2c716f0	c6::deals::GreatWork::IsEquivalent	tests/c6/deals/deal_terms.cpp TestWorks	implemented	-
-0x2c71740	c6::deals::GreatWork::Read	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
-0x2c71760	c6::deals::GreatWork::Write	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
-0x2c71780	c6::deals::GreatWork::Create	tests/c6/deals/deal_terms.cpp TestWorks	implemented	-
-0x2c71c60	c6::deals::GreatWork::GetGreatWorkIndex	tests/c6/deals/deal_terms.cpp TestWorks	implemented	-
-0x2c71cd0	c6::deals::GreatWork::GetType	tests/c6/deals/deal_terms.cpp TestWorks	implemented	-
-0x2c73650	c6::deals::Resources::CanTrade	tests/c6/deals/deal_terms.cpp TestCities	implemented	Dense resource definitions and class hashes
+0x2866b00	c6::deals::IsInCity	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Exact slot value including the vacancy sentinel
+0x2a7c160	c6::deals::HasSlotsForGreatWorks	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Greedy first compatible slot in player city order, valid definition indices
+0x2a7c4f0	c6::deals::ReceiveGreatWork	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Uses supplied live player culture and building views
+0x2af29b0	c6::deals::RemoveOffMapSpy	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	Removes all spies with matching veteran name
+0x2c6dba0	c6::deals::Captive::Captive	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
+0x2c6dbf0	c6::deals::Captive::SetCapturedSpyIndex	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
+0x2c6dc80	c6::deals::Captive::DoTurn	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	No per-turn effects
+0x2c6dc90	c6::deals::Captive::Enact	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	Uses live captivity and espionage, supplied capital and unit creation
+0x2c6de20	c6::deals::Captive::IsValid	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	Bound captor roster. Missing spy appends even after base rejection
+0x2c6df50	c6::deals::Captive::Assign	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
+0x2c6df90	c6::deals::Captive::IsEquivalent	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
+0x2c6dfe0	c6::deals::Captive::Read	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Version one requires captor roster for index translation
+0x2c6e070	c6::deals::Captive::Write	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Scalar parameter adapter
+0x2c6e090	c6::deals::Captive::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
+0x2c6e490	c6::deals::Captive::GetCapturedSpyIndex	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
+0x2c6e4c0	c6::deals::Captive::GetType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCaptive	implemented	-
+0x2c6e510	c6::deals::Cities::Cities	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	-
+0x2c6e560	c6::deals::Cities::SetCityID	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	-
+0x2c6e5f0	c6::deals::Cities::DoTurn	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	No per-turn effects
+0x2c6e600	c6::deals::Cities::Enact	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCityTransfer	implemented	Calls partial city transfer, supplied penalties and event subscribers
+0x2c6e8d0	c6::deals::Cities::EditCity	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Uses supplied city transfer world
+0x2c6ea00	c6::deals::Cities::GetCity	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Uses supplied city transfer world
+0x2c6eaa0	c6::deals::Cities::IsValid	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Missing and duplicate cities append messages. Occupation and original owner checks can fail silently
+0x2c6ec80	c6::deals::Cities::Assign	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	-
+0x2c6ecc0	c6::deals::Cities::Read	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Scalar parameter adapter
+0x2c6ece0	c6::deals::Cities::Write	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Scalar parameter adapter
+0x2c6ed00	c6::deals::Cities::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	-
+0x2c6f600	c6::deals::Cities::IsEquivalent	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	City component identity alone for matching classes
+0x2c6f660	c6::deals::Cities::GetCityComponentID	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Logical owner and city ID
+0x2c6f700	c6::deals::Cities::OnRemoveFromDeal	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Bound city roster, may append a reverse term
+0x2c6fa20	c6::deals::Cities::MakeAssociated	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Supplied extraction and work lists in native order, dense resource definitions
+0x2c6fe00	c6::deals::Cities::ValidateAssociated	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Locks matching children
+0x2c6fe40	c6::deals::Cities::GetCityID	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	-
+0x2c6fe70	c6::deals::Cities::GetType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	-
+0x2c6feb0	c6::deals::Favor::Favor	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	-
+0x2c6fee0	c6::deals::Favor::DoTurn	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	No per-turn effects
+0x2c6fef0	c6::deals::Favor::Enact	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	Transfers once even with nonzero duration
+0x2c6ff10	c6::deals::Favor::DoTransfer	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	Congress and sender trade counter, callbacks synchronous
+0x2c6fff0	c6::deals::Favor::IsValid	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	Preserves success register on base failure
+0x2c70080	c6::deals::Favor::Assign	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	-
+0x2c700d0	c6::deals::Favor::Read	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Scalar parameter adapter
+0x2c70110	c6::deals::Favor::Write	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Scalar parameter adapter
+0x2c70150	c6::deals::Favor::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	-
+0x2c70320	c6::deals::Favor::IsEquivalent	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	-
+0x2c703c0	c6::deals::Favor::GetMaxAmount	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	Requires Congress for a valid sender
+0x2c70470	c6::deals::Favor::GetType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestFavor	implemented	-
+0x2c71060	c6::deals::GreatWork::GreatWork	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
+0x2c710b0	c6::deals::GreatWork::SetGreatWorkIndex	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
+0x2c71140	c6::deals::GreatWork::DoTurn	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	No per-turn effects
+0x2c71150	c6::deals::GreatWork::Enact	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Uses live city slots. City children defer to city transfer
+0x2c71300	c6::deals::GreatWork::PostEnact	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Retries deferred receipt once per call
+0x2c71350	c6::deals::GreatWork::IsValid	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Bound culture and ordered building views. Slot failure reports status two and a message
+0x2c716b0	c6::deals::GreatWork::Assign	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	Does not copy transient retry index
+0x2c716f0	c6::deals::GreatWork::IsEquivalent	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
+0x2c71740	c6::deals::GreatWork::Read	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Scalar parameter adapter
+0x2c71760	c6::deals::GreatWork::Write	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestTradeStream	implemented	Scalar parameter adapter
+0x2c71780	c6::deals::GreatWork::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
+0x2c71c60	c6::deals::GreatWork::GetGreatWorkIndex	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
+0x2c71cd0	c6::deals::GreatWork::GetType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestWorks	implemented	-
+0x2c73650	c6::deals::Resources::CanTrade	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestCities	implemented	Dense resource definitions and class hashes

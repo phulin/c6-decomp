@@ -1,39 +1,39 @@
 rva	implementation	test	status	limits
-0x21ef600	GameCore::Definition::CivicPrereq::SetCivic	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x21ef620	GameCore::Definition::CivicPrereq::SetPrereqCivic	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x21ef720	GameCore::Definition::CivicRandomCost::SetCivicType	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x21ef810	GameCore::Definition::Civic_XP2::SetCivicType	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x22198e0	GameCore::Definition::TechnologyPrereq::SetPrereqTech	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2219900	GameCore::Definition::TechnologyPrereq::SetTechnology	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x22199e0	GameCore::Definition::TechnologyRandomCost::SetTechnologyType	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2219ac0	GameCore::Definition::Technology_XP2::SetTechnologyType	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2229510	GameCore::Definition::CivicPrereq::CivicPrereq	tests/GameCore/Definition/scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
-0x2229780	GameCore::Definition::CivicRandomCost::CivicRandomCost	tests/GameCore/Definition/scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
-0x22298e0	GameCore::Definition::Civic_XP2::Civic_XP2	tests/GameCore/Definition/scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
-0x2229930	GameCore::Definition::Civic_XP2::SetIsHiddenUntilPrereqComplete	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2229940	GameCore::Definition::Civic_XP2::SetIsRandomPrereqs	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2271aa0	GameCore::Definition::TechnologyPrereq::TechnologyPrereq	tests/GameCore/Definition/scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
-0x2271d10	GameCore::Definition::TechnologyRandomCost::TechnologyRandomCost	tests/GameCore/Definition/scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
-0x2271e70	GameCore::Definition::Technology_XP2::Technology_XP2	tests/GameCore/Definition/scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
-0x2271ec0	GameCore::Definition::Technology_XP2::SetIsHiddenUntilPrereqComplete	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2271ed0	GameCore::Definition::Technology_XP2::SetIsRandomPrereqs	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x231abc0	GameCore::Definition::Alliance::GetTypeName	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x242d330	GameCore::Definition::Happiness::GetNonFoodYieldModifier	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x281db00	GameCore::Definition::Unit::GetPopulationCost	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2882d40	GameCore::Definition::CivilizationLevel::IsCanAnnexTilesWithCulture	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x28c0310	GameCore::Definition::Project_XP2::IsFullyPoweredWhileActive	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x29388c0	GameCore::Definition::EmergencyScoreSource::GetFromProject	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2938920	GameCore::Definition::EmergencyScoreSource::IsAttackedEnemyCity	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x29aabc0	GameCore::Definition::RealismSetting::GetRealismSettingTypeHash	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x29d4120	GameCore::Definition::Map::GetGreatPersonClassesReference	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2a3e1e0	GameCore::Definition::Improvement::IsAdjacentSeaResource	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2a3e280	GameCore::Definition::District::IsAdjacentToLand	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2a3e340	GameCore::Definition::Building::IsCoast	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2a3e3b0	GameCore::Definition::Building::IsAdjacentCapital	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2a80e60	GameCore::Definition::Policy::IsRequiresGovernmentUnlock	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2a81050	GameCore::Definition::Building::IsUnlocksGovernmentPolicy	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2ab6f10	GameCore::Definition::DiplomaticAction::GetInitiatorPrereqTech	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2bab600	GameCore::Definition::Unit::IsAllowBarbarians	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2be58b0	GameCore::Definition::Happiness::GetGrowthModifier	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2c6daa0	GameCore::Definition::DiplomaticAction::IsAgreement	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
-0x2d2e840	GameCore::Definition::Notification::GetSummary	tests/GameCore/Definition/scalars.cpp check_rows	implemented	-
+0x21ef600	GameCore::Definition::CivicPrereq::SetCivic	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x21ef620	GameCore::Definition::CivicPrereq::SetPrereqCivic	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x21ef720	GameCore::Definition::CivicRandomCost::SetCivicType	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x21ef810	GameCore::Definition::Civic_XP2::SetCivicType	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x22198e0	GameCore::Definition::TechnologyPrereq::SetPrereqTech	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2219900	GameCore::Definition::TechnologyPrereq::SetTechnology	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x22199e0	GameCore::Definition::TechnologyRandomCost::SetTechnologyType	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2219ac0	GameCore::Definition::Technology_XP2::SetTechnologyType	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2229510	GameCore::Definition::CivicPrereq::CivicPrereq	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
+0x2229780	GameCore::Definition::CivicRandomCost::CivicRandomCost	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
+0x22298e0	GameCore::Definition::Civic_XP2::Civic_XP2	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
+0x2229930	GameCore::Definition::Civic_XP2::SetIsHiddenUntilPrereqComplete	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2229940	GameCore::Definition::Civic_XP2::SetIsRandomPrereqs	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2271aa0	GameCore::Definition::TechnologyPrereq::TechnologyPrereq	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
+0x2271d10	GameCore::Definition::TechnologyRandomCost::TechnologyRandomCost	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
+0x2271e70	GameCore::Definition::Technology_XP2::Technology_XP2	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	Native constructor initializes strings and base. Scalar fields use simulator defaults.
+0x2271ec0	GameCore::Definition::Technology_XP2::SetIsHiddenUntilPrereqComplete	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2271ed0	GameCore::Definition::Technology_XP2::SetIsRandomPrereqs	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x231abc0	GameCore::Definition::Alliance::GetTypeName	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x242d330	GameCore::Definition::Happiness::GetNonFoodYieldModifier	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x281db00	GameCore::Definition::Unit::GetPopulationCost	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2882d40	GameCore::Definition::CivilizationLevel::IsCanAnnexTilesWithCulture	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x28c0310	GameCore::Definition::Project_XP2::IsFullyPoweredWhileActive	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x29388c0	GameCore::Definition::EmergencyScoreSource::GetFromProject	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2938920	GameCore::Definition::EmergencyScoreSource::IsAttackedEnemyCity	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x29aabc0	GameCore::Definition::RealismSetting::GetRealismSettingTypeHash	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x29d4120	GameCore::Definition::Map::GetGreatPersonClassesReference	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2a3e1e0	GameCore::Definition::Improvement::IsAdjacentSeaResource	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2a3e280	GameCore::Definition::District::IsAdjacentToLand	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2a3e340	GameCore::Definition::Building::IsCoast	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2a3e3b0	GameCore::Definition::Building::IsAdjacentCapital	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2a80e60	GameCore::Definition::Policy::IsRequiresGovernmentUnlock	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2a81050	GameCore::Definition::Building::IsUnlocksGovernmentPolicy	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2ab6f10	GameCore::Definition::DiplomaticAction::GetInitiatorPrereqTech	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2bab600	GameCore::Definition::Unit::IsAllowBarbarians	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2be58b0	GameCore::Definition::Happiness::GetGrowthModifier	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2c6daa0	GameCore::Definition::DiplomaticAction::IsAgreement	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-
+0x2d2e840	GameCore::Definition::Notification::GetSummary	tests/GameCore/Definition/Scalars.cpp check_rows	implemented	-

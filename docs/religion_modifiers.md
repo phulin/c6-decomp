@@ -68,7 +68,7 @@ within the inclusive range of the subject gains the target religion's pressure
 with responsible player −1. The city then loses that much pressure once for
 each copied type other than −1, with the emergency target responsible.
 Both phases can immediately change followers. Reason 11 has no separate
-gameplay branch. The [test](../tests/c6/religion_effects/religion_effects.cpp) attaches the
+gameplay branch. The [test](../tests/GameEffects/Effects/Religion.cpp) attaches the
 reward through `ApplyRewards`, mutates membership during a callback and
 checks attribution, wrapping distance, order and unchanged RNG.
 
@@ -77,7 +77,7 @@ string and hashes nonempty values. Its default is the invalid hash.
 `village::GrantRelic::Apply` takes the live player and [relic manager](relics.md).
 It copies the capital location once and attempts creation for every positive
 counted grant. Both application and removal return false. The [village
-checks](../tests/c6/village/village.cpp) cover missing capital, slot exhaustion and
+checks](../tests/GameCore/Player/Goody_Hut.cpp) cover missing capital, slot exhaustion and
 gameplay RNG consumption. The modifier dispatcher and context bindings
 remain external. These reward checks use synthetic inputs and static XP2
 evidence without a live engine comparison.
@@ -101,7 +101,7 @@ with the founder ID, `GetWorshipBuilding(game)` and the founder's
 `worship_modifiers`. The view borrows the current rows until the next
 mutation. A domestic city receives founder-only and general rows. The
 building purchase discount reads the founder's separate counter. The
-[tests](../tests/c6/religion_effects/religion_effects.cpp) bind both price and yield queries.
+[tests](../tests/GameEffects/Effects/Religion.cpp) bind both price and yield queries.
 Training, purchasing and yield managers still need the host's founder
 and definition lookups.
 
@@ -174,7 +174,7 @@ callback ring from `native-small-pantheon-1`. The phase 4 comparison in
 belief object 286, belief index 15, founder 0 and religion type 0. The
 subscriber entry `0x2403900` forwards through `0x2403940` to the
 `PlayerHasPantheon` callback at `0x2403950`. The before projection had
-no such leaves. The [test](../tests/c6/requirements/religion.cpp) supplies
+no such leaves. The [test](../tests/GameEffects/Requirements/Religion.cpp) supplies
 the selected pantheon and compares the following state values using a
 single-member TestAll set.
 
@@ -187,7 +187,7 @@ single-member TestAll set.
 
 This checks eight final fields. It does not establish creation order or the
 exact set definition. The other requirement checks and the [effect
-tests](../tests/c6/religion_effects/religion_effects.cpp) use synthetic inputs. No original
+tests](../tests/GameEffects/Effects/Religion.cpp) use synthetic inputs. No original
 engine ran. Modifier resolution, subscription routing from game services
 and downstream subscribers are host bindings. The spread order integration
 test supplies one such binding and checks unchanged gameplay and map RNG.

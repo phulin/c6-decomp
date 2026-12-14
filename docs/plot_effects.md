@@ -1,6 +1,6 @@
 # Linux XP2 plot effects
 
-The [51 function records](functions/plot_effects.tsv) cover thirteen effects and the city and player methods that update their state. The [implementation](../src/c6/plot_effects.cpp) uses the same records as [plot yields](plot_yield.md). The caller supplies the resolved argument values, selects the effect and invokes it on the live city, player or plot subject. These operations draw no random numbers.
+The [51 function records](functions/plot_effects.tsv) cover thirteen effects and the city and player methods that update their state. The [implementation](../src/GameEffects/Effects/Plot.cpp) uses the same records as [plot yields](plot_yield.md). The caller supplies the resolved argument values, selects the effect and invokes it on the live city, player or plot subject. These operations draw no random numbers.
 
 ## Improvement properties
 
@@ -29,4 +29,4 @@ The five adjacency effects add rows to the city's [dynamic adjacency list](funct
 
 ## Evidence and limits
 
-The [direct checks](../tests/c6/plot_effects.cpp) use synthetic rules and initialized plot state. They verify stored properties, ordering, duplicate keys across yield definitions, signed overflow, removal, and the resulting yields. The source evidence is static disassembly of the pinned Linux XP2 library and matching host identified in [plot yields](plot_yield.md). No engine or native differential run was performed. Modifier scheduling, definition and subject resolution, complete builder eligibility, save import, allocator internals and archive tracking remain outside this module.
+The [direct checks](../tests/GameEffects/Effects/Plot.cpp) use synthetic rules and initialized plot state. They verify stored properties, ordering, duplicate keys across yield definitions, signed overflow, removal, and the resulting yields. The source evidence is static disassembly of the pinned Linux XP2 library and matching host identified in [plot yields](plot_yield.md). No engine or native differential run was performed. Modifier scheduling, definition and subject resolution, complete builder eligibility, save import, allocator internals and archive tracking remain outside this module.

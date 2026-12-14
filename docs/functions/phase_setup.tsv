@@ -1,20 +1,20 @@
 rva	implementation	test	status	limits
-0x28e4870	c6::initialization::Configuration::GetTurnPhaseType	tests/c6/initialization/initialization.cpp test_phase_setup	implemented	Network option supplied as resolved hash.
-0x28e48b0	c6::initialization::Configuration::IsNetworkMultiplayer	tests/c6/initialization/initialization.cpp test_phase_setup	implemented	-
-0x295d3a0	c6::TurnSegment::GetName	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a54700	c6::Processor::InitializeTurnPhaseData	tests/c6/turn.cpp test_phase_catalog	implemented	Loaded phase rows. Stable order on ties, large equal-order groups unverified.
-0x2a54fe0	c6::Processor::GetPhaseName	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a553c0	c6::Processor::IsCurrentTurnSegment	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55800	c6::Processor::InitializeTurnPhaseData order predicate	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55b80	c6::TurnPhase::GetActiveSegmentTypeHash	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55ba0	c6::TurnPhase::GetActiveSegment	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55bb0	c6::TurnSegment::IsAllowStrategicCommands	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55bc0	c6::TurnSegment::IsAllowTacticalCommands	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55bd0	c6::TurnSegment::IsAllowTurnUnready	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55be0	c6::TurnPhase::GetTurnModeHash	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55c70	c6::TurnSegment::GetTurnSegmentTypeHash	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55c80	c6::TurnSegment::GetTimeLimit_Base	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55c90	c6::TurnSegment::GetTimeLimit_PerCity	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55ca0	c6::TurnSegment::GetTimeLimit_PerUnit	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a55cf0	c6::TurnPhase::GetTurnPhaseTypeHash	tests/c6/turn.cpp test_phase_catalog	implemented	-
-0x2a562c0	c6::TurnPhase::GetPhaseOrder	tests/c6/turn.cpp test_phase_catalog	implemented	-
+0x28e4870	c6::initialization::Configuration::GetTurnPhaseType	tests/GameCore/Game/Initialization.cpp test_phase_setup	implemented	Network option supplied as resolved hash.
+0x28e48b0	c6::initialization::Configuration::IsNetworkMultiplayer	tests/GameCore/Game/Initialization.cpp test_phase_setup	implemented	-
+0x295d3a0	c6::TurnSegment::GetName	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a54700	c6::Processor::InitializeTurnPhaseData	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	Loaded phase rows. Stable order on ties, large equal-order groups unverified.
+0x2a54fe0	c6::Processor::GetPhaseName	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a553c0	c6::Processor::IsCurrentTurnSegment	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55800	c6::Processor::InitializeTurnPhaseData order predicate	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55b80	c6::TurnPhase::GetActiveSegmentTypeHash	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55ba0	c6::TurnPhase::GetActiveSegment	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55bb0	c6::TurnSegment::IsAllowStrategicCommands	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55bc0	c6::TurnSegment::IsAllowTacticalCommands	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55bd0	c6::TurnSegment::IsAllowTurnUnready	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55be0	c6::TurnPhase::GetTurnModeHash	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55c70	c6::TurnSegment::GetTurnSegmentTypeHash	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55c80	c6::TurnSegment::GetTimeLimit_Base	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55c90	c6::TurnSegment::GetTimeLimit_PerCity	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55ca0	c6::TurnSegment::GetTimeLimit_PerUnit	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a55cf0	c6::TurnPhase::GetTurnPhaseTypeHash	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-
+0x2a562c0	c6::TurnPhase::GetPhaseOrder	tests/GameCore/Player/Processor.cpp test_phase_catalog	implemented	-

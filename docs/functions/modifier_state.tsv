@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
-0x23316e0	c6::modifiers::TrackedSubject::TrackedSubject	tests/c6/modifiers/modifiers.cpp owner_defaults	implemented	-
-0x2331da0	c6::modifiers::DynamicModifier::SubscribeToDesyncCallbacks	tests/c6/modifiers/modifiers.cpp owner_defaults	implemented	Host reports archive mismatches and supplies the desync logger.
-0x23357f0	c6::modifiers::ModifierObject::ModifierObject	tests/c6/modifiers/modifiers.cpp owner_defaults	implemented	-
-0x2335960	c6::modifiers::ModifierObject::Equals	tests/c6/modifiers/modifiers.cpp owner_defaults	implemented	-
-0x233d560	c6::modifiers::StringOrEmpty	tests/c6/modifiers/modifiers.cpp owner_defaults	implemented	-
-0x244c060	c6::modifiers::MakeHash	tests/c6/modifiers/modifiers.cpp owner_defaults	implemented	-
-0x232fa90	c6::modifiers::ModifierSystem::AttachModifierWithState	tests/c6/modifiers/modifier_system.cpp restore	implemented	Diagnostic logging omitted.
-0x2333620	c6::modifiers::DynamicModifier::LoadState	tests/c6/modifiers/modifier_system.cpp restore	implemented	Diagnostic logging and archive dirty flags omitted.
+0x23316e0	c6::modifiers::TrackedSubject::TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
+0x2331da0	c6::modifiers::DynamicModifier::SubscribeToDesyncCallbacks	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	Host reports archive mismatches and supplies the desync logger.
+0x23357f0	c6::modifiers::ModifierObject::ModifierObject	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
+0x2335960	c6::modifiers::ModifierObject::Equals	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
+0x233d560	c6::modifiers::StringOrEmpty	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
+0x244c060	c6::modifiers::MakeHash	tests/GameEffects/Modifiers/DynamicModifier.cpp owner_defaults	implemented	-
+0x232fa90	c6::modifiers::ModifierSystem::AttachModifierWithState	tests/GameEffects/ModifierSystem.cpp restore	implemented	Diagnostic logging omitted.
+0x2333620	c6::modifiers::DynamicModifier::LoadState	tests/GameEffects/ModifierSystem.cpp restore	implemented	Diagnostic logging and archive dirty flags omitted.

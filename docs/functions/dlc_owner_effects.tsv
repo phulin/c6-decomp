@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x2349dd0	GameEffects::Effects::AdjustCultureBombConvertsCity::Initialize	tests/c6/modifiers/world_effects.cpp conversion	implemented	Poland Jadwiga TRAIT_CULTURE_BOMB_CONVERTS_CITY via COLLECTION_OWNER. ConvertsCity defaults true.
-0x2349e40	GameEffects::Effects::AdjustCultureBombConvertsCity::Apply	tests/c6/modifiers/world_effects.cpp conversion	implemented	SetCultureBombConvertsCity on the live player. Missing component rejected.
-0x2349e60	GameEffects::Effects::AdjustCultureBombConvertsCity::Remove	tests/c6/modifiers/world_effects.cpp conversion	implemented	SetCultureBombConvertsCity with inverted flag.
-0x234ebf0	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::Initialize	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Macedonia Persia TRAIT_SATRAPIES_IMPROVED_ROUTE_LEVEL via COLLECTION_OWNER. ImprovedRouteLevel defaults zero, signed Q8 AsInt.
-0x234ec70	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::Apply	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	ChangeImprovedRouteLevel on the live player. Missing component rejected.
-0x234ec90	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::Remove	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	ChangeImprovedRouteLevel with negated amount.
-0x2369bf0	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::Initialize	tests/c6/modifiers/world_effects.cpp wonder_envoys	implemented	Macedonia Persia APADANA_AWARD_TWO_INFLUENCE_TOKEN_MODIFIER via COLLECTION_OWNER. Amount defaults zero, signed Q8 AsInt.
-0x2369c70	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::Apply	tests/c6/modifiers/world_effects.cpp wonder_envoys	implemented	ChangeWonderGrantEnvoys on the archived city counter.
-0x2369c90	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::Remove	tests/c6/modifiers/world_effects.cpp wonder_envoys	implemented	ChangeWonderGrantEnvoys with negated amount.
-0x23a7600	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::Initialize	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Expansion1 TRAIT_TRADE_GAIN_TILES_EN_ROUTE via COLLECTION_OWNER. GainTileRadius defaults zero, signed Q8 AsInt.
-0x23a7680	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::Apply	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	SetGainTilesEnRouteRadius on the live player. Missing component rejected.
-0x23a76a0	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::Remove	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	SetGainTilesEnRouteRadius with negative radius, not a reset.
-0x23a78f0	GameEffects::Effects::AdjustPlayerImmediateTradingPost::Initialize	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Expansion1 TRAIT_IMMEDIATE_TRADING_POST via COLLECTION_OWNER. ImmediateTradingPost defaults zero, signed Q8 AsInt.
-0x23a7970	GameEffects::Effects::AdjustPlayerImmediateTradingPost::Apply	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	ChangeImmediateTradingPost on the live player. Missing component rejected.
-0x23a7990	GameEffects::Effects::AdjustPlayerImmediateTradingPost::Remove	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	ChangeImmediateTradingPost with negated amount.
-0x24317f0	GameEffects::Effects::AdjustCultureBombConvertsCity::~AdjustCultureBombConvertsCity	tests/c6/modifiers/world_effects.cpp conversion	implemented	C++ virtual deletion, no ABI claim.
-0x2432100	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::~AdjustPlayerImprovedRouteLevel	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	C++ virtual deletion, no ABI claim.
-0x2434390	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::~GrantCityOwnerInfluenceTokenWonder	tests/c6/modifiers/world_effects.cpp wonder_envoys	implemented	C++ virtual deletion, no ABI claim.
-0x2436270	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::~AdjustPlayerGainTilesEnRoute	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	C++ virtual deletion, no ABI claim.
-0x24362d0	GameEffects::Effects::AdjustPlayerImmediateTradingPost::~AdjustPlayerImmediateTradingPost	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	C++ virtual deletion, no ABI claim.
-0x2480300	GameEffects::Effects::AdjustCultureBombConvertsCity::AdjustCultureBombConvertsCity	tests/c6/modifiers/world_effects.cpp conversion	implemented	C++ base construction with world bindings.
-0x2496760	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::AdjustPlayerImprovedRouteLevel	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	C++ base construction with world bindings.
-0x24e29c0	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::GrantCityOwnerInfluenceTokenWonder	tests/c6/modifiers/world_effects.cpp wonder_envoys	implemented	C++ base construction.
-0x258dbb0	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::AdjustPlayerGainTilesEnRoute	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	C++ base construction with world bindings.
-0x258ec10	GameEffects::Effects::AdjustPlayerImmediateTradingPost::AdjustPlayerImmediateTradingPost	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	C++ base construction with world bindings.
+0x2349dd0	GameEffects::Effects::AdjustCultureBombConvertsCity::Initialize	tests/GameEffects/Effects/World.cpp conversion	implemented	Poland Jadwiga TRAIT_CULTURE_BOMB_CONVERTS_CITY via COLLECTION_OWNER. ConvertsCity defaults true.
+0x2349e40	GameEffects::Effects::AdjustCultureBombConvertsCity::Apply	tests/GameEffects/Effects/World.cpp conversion	implemented	SetCultureBombConvertsCity on the live player. Missing component rejected.
+0x2349e60	GameEffects::Effects::AdjustCultureBombConvertsCity::Remove	tests/GameEffects/Effects/World.cpp conversion	implemented	SetCultureBombConvertsCity with inverted flag.
+0x234ebf0	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::Initialize	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Macedonia Persia TRAIT_SATRAPIES_IMPROVED_ROUTE_LEVEL via COLLECTION_OWNER. ImprovedRouteLevel defaults zero, signed Q8 AsInt.
+0x234ec70	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::Apply	tests/GameEffects/Effects/World.cpp trade_traits	implemented	ChangeImprovedRouteLevel on the live player. Missing component rejected.
+0x234ec90	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::Remove	tests/GameEffects/Effects/World.cpp trade_traits	implemented	ChangeImprovedRouteLevel with negated amount.
+0x2369bf0	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::Initialize	tests/GameEffects/Effects/World.cpp wonder_envoys	implemented	Macedonia Persia APADANA_AWARD_TWO_INFLUENCE_TOKEN_MODIFIER via COLLECTION_OWNER. Amount defaults zero, signed Q8 AsInt.
+0x2369c70	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::Apply	tests/GameEffects/Effects/World.cpp wonder_envoys	implemented	ChangeWonderGrantEnvoys on the archived city counter.
+0x2369c90	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::Remove	tests/GameEffects/Effects/World.cpp wonder_envoys	implemented	ChangeWonderGrantEnvoys with negated amount.
+0x23a7600	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::Initialize	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Expansion1 TRAIT_TRADE_GAIN_TILES_EN_ROUTE via COLLECTION_OWNER. GainTileRadius defaults zero, signed Q8 AsInt.
+0x23a7680	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::Apply	tests/GameEffects/Effects/World.cpp trade_traits	implemented	SetGainTilesEnRouteRadius on the live player. Missing component rejected.
+0x23a76a0	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::Remove	tests/GameEffects/Effects/World.cpp trade_traits	implemented	SetGainTilesEnRouteRadius with negative radius, not a reset.
+0x23a78f0	GameEffects::Effects::AdjustPlayerImmediateTradingPost::Initialize	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Expansion1 TRAIT_IMMEDIATE_TRADING_POST via COLLECTION_OWNER. ImmediateTradingPost defaults zero, signed Q8 AsInt.
+0x23a7970	GameEffects::Effects::AdjustPlayerImmediateTradingPost::Apply	tests/GameEffects/Effects/World.cpp trade_traits	implemented	ChangeImmediateTradingPost on the live player. Missing component rejected.
+0x23a7990	GameEffects::Effects::AdjustPlayerImmediateTradingPost::Remove	tests/GameEffects/Effects/World.cpp trade_traits	implemented	ChangeImmediateTradingPost with negated amount.
+0x24317f0	GameEffects::Effects::AdjustCultureBombConvertsCity::~AdjustCultureBombConvertsCity	tests/GameEffects/Effects/World.cpp conversion	implemented	C++ virtual deletion, no ABI claim.
+0x2432100	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::~AdjustPlayerImprovedRouteLevel	tests/GameEffects/Effects/World.cpp trade_traits	implemented	C++ virtual deletion, no ABI claim.
+0x2434390	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::~GrantCityOwnerInfluenceTokenWonder	tests/GameEffects/Effects/World.cpp wonder_envoys	implemented	C++ virtual deletion, no ABI claim.
+0x2436270	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::~AdjustPlayerGainTilesEnRoute	tests/GameEffects/Effects/World.cpp trade_traits	implemented	C++ virtual deletion, no ABI claim.
+0x24362d0	GameEffects::Effects::AdjustPlayerImmediateTradingPost::~AdjustPlayerImmediateTradingPost	tests/GameEffects/Effects/World.cpp trade_traits	implemented	C++ virtual deletion, no ABI claim.
+0x2480300	GameEffects::Effects::AdjustCultureBombConvertsCity::AdjustCultureBombConvertsCity	tests/GameEffects/Effects/World.cpp conversion	implemented	C++ base construction with world bindings.
+0x2496760	GameEffects::Effects::AdjustPlayerImprovedRouteLevel::AdjustPlayerImprovedRouteLevel	tests/GameEffects/Effects/World.cpp trade_traits	implemented	C++ base construction with world bindings.
+0x24e29c0	GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::GrantCityOwnerInfluenceTokenWonder	tests/GameEffects/Effects/World.cpp wonder_envoys	implemented	C++ base construction.
+0x258dbb0	GameEffects::Effects::AdjustPlayerGainTilesEnRoute::AdjustPlayerGainTilesEnRoute	tests/GameEffects/Effects/World.cpp trade_traits	implemented	C++ base construction with world bindings.
+0x258ec10	GameEffects::Effects::AdjustPlayerImmediateTradingPost::AdjustPlayerImmediateTradingPost	tests/GameEffects/Effects/World.cpp trade_traits	implemented	C++ base construction with world bindings.

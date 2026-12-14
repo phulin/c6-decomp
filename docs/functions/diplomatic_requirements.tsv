@@ -1,28 +1,28 @@
 rva	implementation	test	status	limits
-0x237c6f0	c6::requirements::PlayerCivilized::GetTypeName	tests/c6/requirements/diplomatic.cpp registration	implemented	-
-0x237c710	c6::requirements::PlayerCivilized::OnInitialize	tests/c6/requirements/diplomatic.cpp camps	implemented	Host supplies arguments and dispatch.
-0x237ca00	c6::requirements::PlayerCivilized::Test	tests/c6/requirements/diplomatic.cpp camps	implemented	Caller supplies observed camps.
-0x237cc00	c6::requirements::PlayerCivilized::OnTurnStarted	tests/c6/requirements/diplomatic.cpp camps	implemented	-
-0x2386820	c6::requirements::PlayerIsNotWarmonger::GetTypeName	tests/c6/requirements/diplomatic.cpp registration	implemented	-
-0x2386840	c6::requirements::PlayerIsNotWarmonger::OnInitialize	tests/c6/requirements/diplomatic.cpp grievances	implemented	Host supplies arguments and dispatch.
-0x2386a90	c6::requirements::PlayerIsNotWarmonger::Test	tests/c6/requirements/diplomatic.cpp grievances	implemented	-
-0x2386b70	c6::requirements::PlayerIsNotWarmonger::OnPlayerTurnStart	tests/c6/requirements/diplomatic.cpp grievances	implemented	-
-0x23b5ab0	c6::requirements::NearCultureBorder::GetTypeName	tests/c6/requirements/diplomatic.cpp registration	implemented	-
-0x23b5ad0	c6::requirements::NearCultureBorder::OnInitialize	tests/c6/requirements/diplomatic.cpp borders	implemented	Host supplies arguments and dispatch.
-0x23b5d20	c6::requirements::NearCultureBorder::Test	tests/c6/requirements/diplomatic.cpp borders	implemented	Caller supplies unit observations and resolved definition flags. Nonnegative radius.
-0x23b61d0	c6::requirements::NearCultureBorder::OnPlayerTurnStart	tests/c6/requirements/diplomatic.cpp borders	implemented	-
-0x23bf730	c6::requirements::PlayerIsSameReligion::GetTypeName	tests/c6/requirements/diplomatic.cpp registration	implemented	-
-0x23bf750	c6::requirements::PlayerIsSameReligion::OnInitialize	tests/c6/requirements/diplomatic.cpp religion_match	implemented	Host supplies arguments and dispatch.
-0x23bf880	c6::requirements::PlayerIsSameReligion::Test	tests/c6/requirements/diplomatic.cpp religion_match	implemented	-
-0x23bf900	c6::requirements::PlayerIsSameReligion::ArePlayersFollowingSameReligion	tests/c6/requirements/diplomatic.cpp religion_match	implemented	-
-0x23bf990	c6::requirements::PlayerIsSameReligion::OnCityConverted	tests/c6/requirements/diplomatic.cpp religion_match	implemented	-
-0x23bfe10	c6::requirements::PlayerIsSharingInfo::GetTypeName	tests/c6/requirements/diplomatic.cpp registration	implemented	-
-0x23bfe30	c6::requirements::PlayerIsSharingInfo::OnInitialize	tests/c6/requirements/diplomatic.cpp exchanges	implemented	Host supplies arguments and dispatch.
-0x23c03d0	c6::requirements::PlayerIsSharingInfo::Test	tests/c6/requirements/diplomatic.cpp exchanges	implemented	-
-0x23c0550	c6::requirements::PlayerIsSharingInfo::OnUpdate	tests/c6/requirements/diplomatic.cpp exchanges	implemented	-
-0x2400270	c6::requirements::PlayerCivilized::OnInitialize lambda OnTurnStarted	tests/c6/requirements/diplomatic.cpp camps	implemented	-
-0x2404680	c6::requirements::PlayerIsNotWarmonger::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/diplomatic.cpp grievances	implemented	-
-0x24115a0	c6::requirements::NearCultureBorder::OnInitialize lambda OnPlayerTurnStart	tests/c6/requirements/diplomatic.cpp borders	implemented	-
-0x24115b0	c6::requirements::NearCultureBorder::Test lambda visit	tests/c6/requirements/diplomatic.cpp borders	implemented	-
-0x2415040	c6::requirements::PlayerIsSameReligion::OnInitialize lambda OnCityConverted	tests/c6/requirements/diplomatic.cpp religion_match	implemented	-
-0x2415200	c6::requirements::PlayerIsSharingInfo::OnInitialize lambda OnUpdate	tests/c6/requirements/diplomatic.cpp exchanges	implemented	-
+0x237c6f0	c6::requirements::PlayerCivilized::GetTypeName	tests/GameEffects/Requirements/Diplomatic.cpp registration	implemented	-
+0x237c710	c6::requirements::PlayerCivilized::OnInitialize	tests/GameEffects/Requirements/Diplomatic.cpp camps	implemented	Host supplies arguments and dispatch.
+0x237ca00	c6::requirements::PlayerCivilized::Test	tests/GameEffects/Requirements/Diplomatic.cpp camps	implemented	Caller supplies observed camps.
+0x237cc00	c6::requirements::PlayerCivilized::OnTurnStarted	tests/GameEffects/Requirements/Diplomatic.cpp camps	implemented	-
+0x2386820	c6::requirements::PlayerIsNotWarmonger::GetTypeName	tests/GameEffects/Requirements/Diplomatic.cpp registration	implemented	-
+0x2386840	c6::requirements::PlayerIsNotWarmonger::OnInitialize	tests/GameEffects/Requirements/Diplomatic.cpp grievances	implemented	Host supplies arguments and dispatch.
+0x2386a90	c6::requirements::PlayerIsNotWarmonger::Test	tests/GameEffects/Requirements/Diplomatic.cpp grievances	implemented	-
+0x2386b70	c6::requirements::PlayerIsNotWarmonger::OnPlayerTurnStart	tests/GameEffects/Requirements/Diplomatic.cpp grievances	implemented	-
+0x23b5ab0	c6::requirements::NearCultureBorder::GetTypeName	tests/GameEffects/Requirements/Diplomatic.cpp registration	implemented	-
+0x23b5ad0	c6::requirements::NearCultureBorder::OnInitialize	tests/GameEffects/Requirements/Diplomatic.cpp borders	implemented	Host supplies arguments and dispatch.
+0x23b5d20	c6::requirements::NearCultureBorder::Test	tests/GameEffects/Requirements/Diplomatic.cpp borders	implemented	Caller supplies unit observations and resolved definition flags. Nonnegative radius.
+0x23b61d0	c6::requirements::NearCultureBorder::OnPlayerTurnStart	tests/GameEffects/Requirements/Diplomatic.cpp borders	implemented	-
+0x23bf730	c6::requirements::PlayerIsSameReligion::GetTypeName	tests/GameEffects/Requirements/Diplomatic.cpp registration	implemented	-
+0x23bf750	c6::requirements::PlayerIsSameReligion::OnInitialize	tests/GameEffects/Requirements/Diplomatic.cpp religion_match	implemented	Host supplies arguments and dispatch.
+0x23bf880	c6::requirements::PlayerIsSameReligion::Test	tests/GameEffects/Requirements/Diplomatic.cpp religion_match	implemented	-
+0x23bf900	c6::requirements::PlayerIsSameReligion::ArePlayersFollowingSameReligion	tests/GameEffects/Requirements/Diplomatic.cpp religion_match	implemented	-
+0x23bf990	c6::requirements::PlayerIsSameReligion::OnCityConverted	tests/GameEffects/Requirements/Diplomatic.cpp religion_match	implemented	-
+0x23bfe10	c6::requirements::PlayerIsSharingInfo::GetTypeName	tests/GameEffects/Requirements/Diplomatic.cpp registration	implemented	-
+0x23bfe30	c6::requirements::PlayerIsSharingInfo::OnInitialize	tests/GameEffects/Requirements/Diplomatic.cpp exchanges	implemented	Host supplies arguments and dispatch.
+0x23c03d0	c6::requirements::PlayerIsSharingInfo::Test	tests/GameEffects/Requirements/Diplomatic.cpp exchanges	implemented	-
+0x23c0550	c6::requirements::PlayerIsSharingInfo::OnUpdate	tests/GameEffects/Requirements/Diplomatic.cpp exchanges	implemented	-
+0x2400270	c6::requirements::PlayerCivilized::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Diplomatic.cpp camps	implemented	-
+0x2404680	c6::requirements::PlayerIsNotWarmonger::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Diplomatic.cpp grievances	implemented	-
+0x24115a0	c6::requirements::NearCultureBorder::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Diplomatic.cpp borders	implemented	-
+0x24115b0	c6::requirements::NearCultureBorder::Test lambda visit	tests/GameEffects/Requirements/Diplomatic.cpp borders	implemented	-
+0x2415040	c6::requirements::PlayerIsSameReligion::OnInitialize lambda OnCityConverted	tests/GameEffects/Requirements/Diplomatic.cpp religion_match	implemented	-
+0x2415200	c6::requirements::PlayerIsSharingInfo::OnInitialize lambda OnUpdate	tests/GameEffects/Requirements/Diplomatic.cpp exchanges	implemented	-

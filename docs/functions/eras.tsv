@@ -1,186 +1,186 @@
 rva	implementation	test	status	limits
-0x2036940	c6::eras::PlayerEras::GetGameEra	tests/c6/eras/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
-0x20de3f0	c6::eras::GameEras::GetCurrentEra	tests/c6/eras/eras.cpp TestTiming	implemented	Shared with Great People
-0x21d5c00	c6::eras::GameEras::GetThresholdShiftFromGovernment	tests/c6/eras/eras.cpp TestShifts	implemented	Always returns zero in this build
-0x23a5e40	c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a5ec0	c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a5f00	c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a5f70	c6::eras::AdjustPlayerEraScorePerArmyKilled::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a5ff0	c6::eras::AdjustPlayerEraScorePerArmyKilled::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6030	c6::eras::AdjustPlayerEraScorePerArmyKilled::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a60a0	c6::eras::AdjustPlayerEraScorePerArtifactExtracted::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6120	c6::eras::AdjustPlayerEraScorePerArtifactExtracted::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6160	c6::eras::AdjustPlayerEraScorePerArtifactExtracted::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a61d0	c6::eras::AdjustPlayerEraScorePerCityReligionConversion::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6250	c6::eras::AdjustPlayerEraScorePerCityReligionConversion::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6290	c6::eras::AdjustPlayerEraScorePerCityReligionConversion::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6300	c6::eras::AdjustPlayerEraScorePerCivicBoost::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6380	c6::eras::AdjustPlayerEraScorePerCivicBoost::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a63c0	c6::eras::AdjustPlayerEraScorePerCivicBoost::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6430	c6::eras::AdjustPlayerEraScorePerContinentDiscovered::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a64b0	c6::eras::AdjustPlayerEraScorePerContinentDiscovered::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a64f0	c6::eras::AdjustPlayerEraScorePerContinentDiscovered::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6560	c6::eras::AdjustPlayerEraScorePerCorpsKilled::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a65e0	c6::eras::AdjustPlayerEraScorePerCorpsKilled::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6620	c6::eras::AdjustPlayerEraScorePerCorpsKilled::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6690	c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6710	c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6750	c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a67c0	c6::eras::AdjustPlayerEraScorePerCurrentCivic::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6840	c6::eras::AdjustPlayerEraScorePerCurrentCivic::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6880	c6::eras::AdjustPlayerEraScorePerCurrentCivic::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a68f0	c6::eras::AdjustPlayerEraScorePerCurrentTech::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6970	c6::eras::AdjustPlayerEraScorePerCurrentTech::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a69b0	c6::eras::AdjustPlayerEraScorePerCurrentTech::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6a20	c6::eras::AdjustPlayerEraScorePerDistrictConstructed::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6aa0	c6::eras::AdjustPlayerEraScorePerDistrictConstructed::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6ae0	c6::eras::AdjustPlayerEraScorePerDistrictConstructed::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6b50	c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6bd0	c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6c10	c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6c80	c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6d00	c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6d40	c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6db0	c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6e30	c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6e70	c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6ee0	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a6f60	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a6fa0	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a7010	c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a7090	c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a70d0	c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a7140	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Initialize	tests/c6/eras/eras.cpp TestSpyMission	implemented	Resolved signed Q8 Amount.
-0x23a71c0	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Apply	tests/c6/eras/eras.cpp TestSpyMission	implemented	Supplied game attachment and player ID.
-0x23a7200	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Remove	tests/c6/eras/eras.cpp TestSpyMission	implemented	Supplied game attachment and player ID.
-0x23a7270	c6::eras::AdjustPlayerEraScorePerTechBoost::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a72f0	c6::eras::AdjustPlayerEraScorePerTechBoost::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a7330	c6::eras::AdjustPlayerEraScorePerTechBoost::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a73a0	c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a7420	c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a7460	c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a74d0	c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23a7550	c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23a7590	c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23d3600	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Initialize	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
-0x23d3680	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Apply	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x23d36c0	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Remove	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x24235f0	c6::eras::PlayerEras::GetEra	tests/c6/eras/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
-0x26adc20	c6::eras::GameEras::GetFirstEra	tests/c6/eras/eras.cpp TestPlayer	implemented	Dense era definitions in collection order
-0x274c3c0	c6::eras::GameEras::GetCurrentEraStartTurn	tests/c6/eras/eras.cpp TestTiming	implemented	Initialized era and game contexts
-0x2994540	c6::eras::PlayerChoices::PlayerChoices	tests/c6/eras/eras.cpp TestChoices	implemented	Fresh choice vectors
-0x2994590	c6::eras::PlayerChoices::Reset	tests/c6/eras/eras.cpp TestChoices	implemented	Fresh choice vectors
-0x29946a0	c6::eras::PlayerThresholds::PlayerThresholds	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x29946e0	c6::eras::PlayerThresholds::Reset	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2994720	c6::eras::PlayerThresholds::SetBaseline	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2994790	c6::eras::PlayerThresholds::GetGoldenAgeThreshold	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x29947e0	c6::eras::PlayerThresholds::GetDarkAgeThreshold	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2994830	c6::eras::PlayerThresholds::GetBaseline	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x29948b0	c6::eras::GameEras::Get	tests/c6/eras/eras.cpp TestConstruction	implemented	Explicit game registry, absent or incompatible slot returns null
-0x29949e0	c6::eras::GameEras::Construct	tests/c6/eras/eras.cpp TestConstruction	implemented	Shared era and score storage supplied, no native sync bookkeeping
-0x2995540	c6::eras::GameEras::Initialize	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host supplies the parent and configuration. Diagnostic logging omitted.
-0x2995590	c6::eras::GameEras::SubscribeToSignals	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Live Great Person and team victory signals plus isolated host inputs. Logging-only subscriber omitted.
-0x29961d0	c6::eras::GameEras::SetCurrentEra	tests/c6/eras/eras.cpp TestTiming	implemented	Game turn supplied, listeners external
-0x2996430	c6::eras::GameEras::GetCurrentEraMinimumEndTurn	tests/c6/eras/eras.cpp TestTiming	implemented	Resolved durations, ordinary supported speeds
-0x29964f0	c6::eras::GameEras::GetCurrentEraMaximumEndTurn	tests/c6/eras/eras.cpp TestTiming	implemented	Bound game supplies fallback end turn, ordinary supported speeds
-0x2996600	c6::eras::GameEras::GetParent	tests/c6/eras/eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
-0x2996610	c6::eras::GameEras::GetCurrentEraNumPlayersMoreAdvanced	tests/c6/eras/eras.cpp TestTiming	implemented	Initialized era and game contexts
-0x29966c0	c6::eras::GameEras::GetCurrentEraNumPlayersAsOrLessAdvanced	tests/c6/eras/eras.cpp TestTiming	implemented	Initialized era and game contexts
-0x29966f0	c6::eras::GameEras::HasGoldenAge	tests/c6/eras/eras.cpp TestAges	implemented	Bound world, signals supplied
-0x2996730	c6::eras::GameEras::HasHeroicGoldenAge	tests/c6/eras/eras.cpp TestAges	implemented	Bound world, signals supplied
-0x29967a0	c6::eras::GameEras::HasDarkAge	tests/c6/eras/eras.cpp TestAges	implemented	Bound world, signals supplied
-0x29967e0	c6::eras::GameEras::GetPlayerCommemorateChoices	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2996830	c6::eras::GameEras::GetPlayerComplimentChoices	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2996920	c6::eras::GameEras::HasActiveCommemoration	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x29969a0	c6::eras::GameEras::GetPlayerActiveCommemorations	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x29969f0	c6::eras::GameEras::GetPlayerNumAllowedCommemorations	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2996a30	c6::eras::GameEras::GetPlayerGoldenAgeThreshold	tests/c6/eras/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
-0x2996a80	c6::eras::GameEras::GetPlayerDarkAgeThreshold	tests/c6/eras/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
-0x2996ad0	c6::eras::GameEras::GetPlayerPreviousGoldenAgeThreshold	tests/c6/eras/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
-0x2996b20	c6::eras::GameEras::GetPlayerPreviousDarkAgeThreshold	tests/c6/eras/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
-0x2996b70	c6::eras::GameEras::IsPlayerAlwaysAllowedCommemorationQuest	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2996cd0	c6::eras::GameEras::DoTurn	tests/c6/eras/eras.cpp TestTransition	implemented	Resolved definitions and external agenda selection, excludes logging
-0x29972b0	c6::eras::GameEras::RecalculateThresholdShifts	tests/c6/eras/eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
-0x2997890	c6::eras::GameEras::IsReadyForTransition	tests/c6/eras/eras.cpp TestTiming	implemented	Initialized era and game contexts
-0x2997ad0	c6::eras::GameEras::UncommemorateAll	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2997bf0	c6::eras::GameEras::DoGoldenAgesAndDarkAges	tests/c6/eras/eras.cpp TestAges	implemented	Initialized rows and supplied effects, excludes logging
-0x2998cd0	c6::eras::GameEras::ChangePlayerEraScorePerTechBoost	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2998d40	c6::eras::GameEras::ChangePlayerEraScorePerCivicBoost	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2998db0	c6::eras::GameEras::ChangePlayerEraScorePerCurrentTech	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2998e20	c6::eras::GameEras::ChangePlayerEraScorePerCurrentCivic	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2998e90	c6::eras::GameEras::ChangePlayerEraScorePerCityReligionConversion	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2998f00	c6::eras::GameEras::ChangePlayerEraScorePerDistrictConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2998f70	c6::eras::GameEras::ChangePlayerEraScorePerCorpsKilled	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2998fe0	c6::eras::GameEras::ChangePlayerEraScorePerArmyKilled	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999050	c6::eras::GameEras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29990c0	c6::eras::GameEras::ChangePlayerEraScorePerTradeRouteCompleted	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999130	c6::eras::GameEras::ChangePlayerEraScorePerContinentDiscovered	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29991a0	c6::eras::GameEras::ChangePlayerEraScorePerNaturalWonderDiscovered	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999210	c6::eras::GameEras::ChangePlayerEraScorePerScienceBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999280	c6::eras::GameEras::ChangePlayerEraScorePerCultureBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29992f0	c6::eras::GameEras::ChangePlayerEraScorePerAerodromeBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999360	c6::eras::GameEras::ChangePlayerEraScorePerIndustrialBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29993d0	c6::eras::GameEras::ChangePlayerEraScorePerSpySuccessfulMission	tests/c6/eras/eras.cpp TestSpyMission	implemented	Uses the shared player score modifiers and reporting subscriber.
-0x2999440	c6::eras::GameEras::ChangePlayerEraScorePerArtifactExtracted	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29994b0	c6::eras::GameEras::ChangePlayerEraScorePerGreatPersonEarned	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999520	c6::eras::GameEras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999590	c6::eras::GameEras::ChangePlayerEraScorePerUnitPromotionEarned	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999600	c6::eras::GameEras::GetPlayerEraScorePerTechBoost	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999640	c6::eras::GameEras::GetPlayerEraScorePerCivicBoost	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999680	c6::eras::GameEras::GetPlayerEraScorePerCurrentTech	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29996c0	c6::eras::GameEras::GetPlayerEraScorePerCurrentCivic	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999700	c6::eras::GameEras::GetPlayerEraScorePerCityReligionConversion	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999740	c6::eras::GameEras::GetPlayerEraScorePerDistrictConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999780	c6::eras::GameEras::GetPlayerEraScorePerCorpsKilled	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29997c0	c6::eras::GameEras::GetPlayerEraScorePerArmyKilled	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999800	c6::eras::GameEras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999840	c6::eras::GameEras::GetPlayerEraScorePerTradeRouteCompleted	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999880	c6::eras::GameEras::GetPlayerEraScorePerContinentDiscovered	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29998c0	c6::eras::GameEras::GetPlayerEraScorePerNaturalWonderDiscovered	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999900	c6::eras::GameEras::GetPlayerEraScorePerScienceBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999940	c6::eras::GameEras::GetPlayerEraScorePerCultureBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999980	c6::eras::GameEras::GetPlayerEraScorePerAerodromeBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x29999c0	c6::eras::GameEras::GetPlayerEraScorePerIndustrialBuildingConstructed	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999a00	c6::eras::GameEras::GetPlayerEraScorePerSpySuccessfulMission	tests/c6/eras/eras.cpp TestSpyMission	implemented	-
-0x2999a40	c6::eras::GameEras::GetPlayerEraScorePerArtifactExtracted	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999a80	c6::eras::GameEras::GetPlayerEraScorePerGreatPersonEarned	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999ac0	c6::eras::GameEras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999b00	c6::eras::GameEras::GetPlayerEraScorePerUnitPromotionEarned	tests/c6/eras/eras.cpp TestScoreModifiers	implemented	-
-0x2999b40	c6::eras::GameEras::Commemorate	tests/c6/eras/eras.cpp TestChoices	implemented	Command legality external, excludes logging
-0x2999d50	c6::eras::GameEras::ComplimentPrideMoment	tests/c6/eras/eras.cpp TestChoices	implemented	Uses live history when bound. Otherwise supply moment IDs, types and actors.
-0x2999e70	c6::eras::GameEras::ChangePlayerAlwaysAllowedCommemorationQuestCount	tests/c6/eras/eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2999ec0	c6::eras::GameEras::Reset	tests/c6/eras/eras.cpp TestShifts	implemented	Initializes all 64 player slots for a fresh game
-0x299a2a0	c6::eras::GameEras::SetGoldenAge	tests/c6/eras/eras.cpp TestAges	implemented	Bound world, signals supplied
-0x299a320	c6::eras::GameEras::SetDarkAge	tests/c6/eras/eras.cpp TestAges	implemented	Bound world, signals supplied
-0x299a3a0	c6::eras::GameEras::HandleDarkAgeCityLoss	tests/c6/eras/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
-0x299aa40	c6::eras::GameEras::EditParent	tests/c6/eras/eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
-0x299aee0	c6::eras::GameEras::SortByPressure	tests/c6/eras/eras.cpp TestCityLoss	implemented	Pure pressure queries, median partitions above 28 cities
-0x299b4e0	c6::eras::GameEras::LessPressure	tests/c6/eras/eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
-0x299b970	c6::eras::GameEras::SubscribeToSignals lambda 2	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299bad0	c6::eras::GameEras::SubscribeToSignals lambda 3	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299bc30	c6::eras::GameEras::SubscribeToSignals lambda 4	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299bd90	c6::eras::GameEras::SubscribeToSignals lambda 5	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299bef0	c6::eras::GameEras::SubscribeToSignals lambda 6	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299c050	c6::eras::GameEras::SubscribeToSignals lambda 7	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299c1d0	c6::eras::GameEras::OnCombatOccurred	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host supplies resolved combatants, district owners and unit types.
-0x299c670	c6::eras::GameEras::SubscribeToSignals lambda 9	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299c7a0	c6::eras::GameEras::SubscribeToSignals lambda 10	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299c8e0	c6::eras::GameEras::SubscribeToSignals lambda 11	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299ca00	c6::eras::GameEras::OnBuildingConstructed	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host resolves building, district, yield and prerequisite rows.
-0x299cd40	c6::eras::GameEras::OnSpySuccessfulMission	tests/c6/eras/eras.cpp TestSpyMission	implemented	SubscribeToSignals lambda 13. Bind World::eras for the ten mission signals.
-0x299ce60	c6::eras::GameEras::SubscribeToSignals lambda 14	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299cf90	c6::eras::GameEras::SubscribeToSignals lambda 15	tests/c6/eras/eras.cpp TestScoreSignals, tests/c6/great_people/great_grants.cpp creation	implemented	Live Great Person unit or isolated owner ID.
-0x299d0c0	c6::eras::GameEras::OnTeamVictorious	tests/c6/eras/eras.cpp TestScoreSignals, tests/c6/elimination/elimination.cpp test_score_turns	implemented	Requires the live major roster and era collection.
-0x299d270	c6::eras::GameEras::SubscribeToSignals lambda 0	tests/c6/eras/eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299efc0	c6::eras::PlayerChoices::PlayerChoices	tests/c6/eras/eras.cpp TestConstruction	implemented	Value copy of all three ordered lists and remaining count
-0x299f390	c6::eras::PlayerChoices::PlayerChoices	tests/c6/eras/eras.cpp TestConstruction	implemented	Standard vector move, source scalar unchanged
-0x2aee4c0	c6::eras::PlayerEras::Construct	tests/c6/eras/eras.cpp TestConstruction	implemented	Parent resolved by player ID including scratch, era fields live on initializer player
-0x2aee750	c6::eras::PlayerEras::Reset	tests/c6/eras/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
-0x2aee980	c6::eras::PlayerEras::HasGoldenAge	tests/c6/eras/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
-0x2aeea00	c6::eras::PlayerEras::HasDarkAge	tests/c6/eras/eras.cpp TestPlayer	implemented	Initializer owns the player era fields
-0x2aeea80	c6::eras::PlayerEras::DoTurnActivate	tests/c6/eras/eras.cpp TestPlayer	implemented	Reuses initializer SetEra and its supplied effects
-0x2aeead0	c6::eras::PlayerEras::CalculateEra	tests/c6/eras/eras.cpp TestPlayer	implemented	Resolved definition rows, live techs and culture
-0x2be3980	c6::eras::Speed::GameSpeedScalingMultiplier	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2be3a70	c6::eras::Speed::AdjustForGameSpeed	tests/c6/eras/eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2d578f0	c6::eras::ClampToInt	tests/c6/eras/eras.cpp TestThresholds	implemented	Symmetric signed range
-0x2d57930	c6::eras::ScaleByPercentageClamped	tests/c6/eras/eras.cpp TestThresholds	implemented	Signed 64-bit product
+0x2036940	c6::eras::PlayerEras::GetGameEra	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x20de3f0	c6::eras::GameEras::GetCurrentEra	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Shared with Great People
+0x21d5c00	c6::eras::GameEras::GetThresholdShiftFromGovernment	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Always returns zero in this build
+0x23a5e40	c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a5ec0	c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a5f00	c6::eras::AdjustPlayerEraScorePerAerodromeBuildingConstructed::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a5f70	c6::eras::AdjustPlayerEraScorePerArmyKilled::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a5ff0	c6::eras::AdjustPlayerEraScorePerArmyKilled::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6030	c6::eras::AdjustPlayerEraScorePerArmyKilled::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a60a0	c6::eras::AdjustPlayerEraScorePerArtifactExtracted::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6120	c6::eras::AdjustPlayerEraScorePerArtifactExtracted::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6160	c6::eras::AdjustPlayerEraScorePerArtifactExtracted::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a61d0	c6::eras::AdjustPlayerEraScorePerCityReligionConversion::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6250	c6::eras::AdjustPlayerEraScorePerCityReligionConversion::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6290	c6::eras::AdjustPlayerEraScorePerCityReligionConversion::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6300	c6::eras::AdjustPlayerEraScorePerCivicBoost::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6380	c6::eras::AdjustPlayerEraScorePerCivicBoost::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a63c0	c6::eras::AdjustPlayerEraScorePerCivicBoost::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6430	c6::eras::AdjustPlayerEraScorePerContinentDiscovered::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a64b0	c6::eras::AdjustPlayerEraScorePerContinentDiscovered::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a64f0	c6::eras::AdjustPlayerEraScorePerContinentDiscovered::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6560	c6::eras::AdjustPlayerEraScorePerCorpsKilled::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a65e0	c6::eras::AdjustPlayerEraScorePerCorpsKilled::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6620	c6::eras::AdjustPlayerEraScorePerCorpsKilled::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6690	c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6710	c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6750	c6::eras::AdjustPlayerEraScorePerCultureBuildingConstructed::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a67c0	c6::eras::AdjustPlayerEraScorePerCurrentCivic::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6840	c6::eras::AdjustPlayerEraScorePerCurrentCivic::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6880	c6::eras::AdjustPlayerEraScorePerCurrentCivic::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a68f0	c6::eras::AdjustPlayerEraScorePerCurrentTech::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6970	c6::eras::AdjustPlayerEraScorePerCurrentTech::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a69b0	c6::eras::AdjustPlayerEraScorePerCurrentTech::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6a20	c6::eras::AdjustPlayerEraScorePerDistrictConstructed::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6aa0	c6::eras::AdjustPlayerEraScorePerDistrictConstructed::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6ae0	c6::eras::AdjustPlayerEraScorePerDistrictConstructed::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6b50	c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6bd0	c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6c10	c6::eras::AdjustPlayerEraScorePerGreatPersonEarned::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6c80	c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6d00	c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6d40	c6::eras::AdjustPlayerEraScorePerIndustrialBuildingConstructed::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6db0	c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6e30	c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6e70	c6::eras::AdjustPlayerEraScorePerNaturalWonderDiscovered::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6ee0	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a6f60	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a6fa0	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a7010	c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a7090	c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a70d0	c6::eras::AdjustPlayerEraScorePerScienceBuildingConstructed::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a7140	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Initialize	tests/GameCore/Game/Eras.cpp TestSpyMission	implemented	Resolved signed Q8 Amount.
+0x23a71c0	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Apply	tests/GameCore/Game/Eras.cpp TestSpyMission	implemented	Supplied game attachment and player ID.
+0x23a7200	c6::eras::AdjustPlayerEraScorePerSpySuccessfulMission::Remove	tests/GameCore/Game/Eras.cpp TestSpyMission	implemented	Supplied game attachment and player ID.
+0x23a7270	c6::eras::AdjustPlayerEraScorePerTechBoost::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a72f0	c6::eras::AdjustPlayerEraScorePerTechBoost::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a7330	c6::eras::AdjustPlayerEraScorePerTechBoost::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a73a0	c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a7420	c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a7460	c6::eras::AdjustPlayerEraScorePerTradeRouteCompleted::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a74d0	c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23a7550	c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23a7590	c6::eras::AdjustPlayerEraScorePerUnitPromotionEarned::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23d3600	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Initialize	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	Resolved Q8 Amount.
+0x23d3680	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Apply	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x23d36c0	c6::eras::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Remove	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x24235f0	c6::eras::PlayerEras::GetEra	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x26adc20	c6::eras::GameEras::GetFirstEra	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Dense era definitions in collection order
+0x274c3c0	c6::eras::GameEras::GetCurrentEraStartTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x2994540	c6::eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Fresh choice vectors
+0x2994590	c6::eras::PlayerChoices::Reset	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Fresh choice vectors
+0x29946a0	c6::eras::PlayerThresholds::PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29946e0	c6::eras::PlayerThresholds::Reset	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994720	c6::eras::PlayerThresholds::SetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994790	c6::eras::PlayerThresholds::GetGoldenAgeThreshold	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29947e0	c6::eras::PlayerThresholds::GetDarkAgeThreshold	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994830	c6::eras::PlayerThresholds::GetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29948b0	c6::eras::GameEras::Get	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Explicit game registry, absent or incompatible slot returns null
+0x29949e0	c6::eras::GameEras::Construct	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Shared era and score storage supplied, no native sync bookkeeping
+0x2995540	c6::eras::GameEras::Initialize	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host supplies the parent and configuration. Diagnostic logging omitted.
+0x2995590	c6::eras::GameEras::SubscribeToSignals	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Live Great Person and team victory signals plus isolated host inputs. Logging-only subscriber omitted.
+0x29961d0	c6::eras::GameEras::SetCurrentEra	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Game turn supplied, listeners external
+0x2996430	c6::eras::GameEras::GetCurrentEraMinimumEndTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Resolved durations, ordinary supported speeds
+0x29964f0	c6::eras::GameEras::GetCurrentEraMaximumEndTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Bound game supplies fallback end turn, ordinary supported speeds
+0x2996600	c6::eras::GameEras::GetParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
+0x2996610	c6::eras::GameEras::GetCurrentEraNumPlayersMoreAdvanced	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x29966c0	c6::eras::GameEras::GetCurrentEraNumPlayersAsOrLessAdvanced	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x29966f0	c6::eras::GameEras::HasGoldenAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
+0x2996730	c6::eras::GameEras::HasHeroicGoldenAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
+0x29967a0	c6::eras::GameEras::HasDarkAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
+0x29967e0	c6::eras::GameEras::GetPlayerCommemorateChoices	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996830	c6::eras::GameEras::GetPlayerComplimentChoices	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996920	c6::eras::GameEras::HasActiveCommemoration	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x29969a0	c6::eras::GameEras::GetPlayerActiveCommemorations	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x29969f0	c6::eras::GameEras::GetPlayerNumAllowedCommemorations	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996a30	c6::eras::GameEras::GetPlayerGoldenAgeThreshold	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996a80	c6::eras::GameEras::GetPlayerDarkAgeThreshold	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996ad0	c6::eras::GameEras::GetPlayerPreviousGoldenAgeThreshold	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996b20	c6::eras::GameEras::GetPlayerPreviousDarkAgeThreshold	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2996b70	c6::eras::GameEras::IsPlayerAlwaysAllowedCommemorationQuest	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2996cd0	c6::eras::GameEras::DoTurn	tests/GameCore/Game/Eras.cpp TestTransition	implemented	Resolved definitions and external agenda selection, excludes logging
+0x29972b0	c6::eras::GameEras::RecalculateThresholdShifts	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
+0x2997890	c6::eras::GameEras::IsReadyForTransition	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
+0x2997ad0	c6::eras::GameEras::UncommemorateAll	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2997bf0	c6::eras::GameEras::DoGoldenAgesAndDarkAges	tests/GameCore/Game/Eras.cpp TestAges	implemented	Initialized rows and supplied effects, excludes logging
+0x2998cd0	c6::eras::GameEras::ChangePlayerEraScorePerTechBoost	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2998d40	c6::eras::GameEras::ChangePlayerEraScorePerCivicBoost	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2998db0	c6::eras::GameEras::ChangePlayerEraScorePerCurrentTech	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2998e20	c6::eras::GameEras::ChangePlayerEraScorePerCurrentCivic	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2998e90	c6::eras::GameEras::ChangePlayerEraScorePerCityReligionConversion	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2998f00	c6::eras::GameEras::ChangePlayerEraScorePerDistrictConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2998f70	c6::eras::GameEras::ChangePlayerEraScorePerCorpsKilled	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2998fe0	c6::eras::GameEras::ChangePlayerEraScorePerArmyKilled	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999050	c6::eras::GameEras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29990c0	c6::eras::GameEras::ChangePlayerEraScorePerTradeRouteCompleted	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999130	c6::eras::GameEras::ChangePlayerEraScorePerContinentDiscovered	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29991a0	c6::eras::GameEras::ChangePlayerEraScorePerNaturalWonderDiscovered	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999210	c6::eras::GameEras::ChangePlayerEraScorePerScienceBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999280	c6::eras::GameEras::ChangePlayerEraScorePerCultureBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29992f0	c6::eras::GameEras::ChangePlayerEraScorePerAerodromeBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999360	c6::eras::GameEras::ChangePlayerEraScorePerIndustrialBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29993d0	c6::eras::GameEras::ChangePlayerEraScorePerSpySuccessfulMission	tests/GameCore/Game/Eras.cpp TestSpyMission	implemented	Uses the shared player score modifiers and reporting subscriber.
+0x2999440	c6::eras::GameEras::ChangePlayerEraScorePerArtifactExtracted	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29994b0	c6::eras::GameEras::ChangePlayerEraScorePerGreatPersonEarned	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999520	c6::eras::GameEras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999590	c6::eras::GameEras::ChangePlayerEraScorePerUnitPromotionEarned	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999600	c6::eras::GameEras::GetPlayerEraScorePerTechBoost	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999640	c6::eras::GameEras::GetPlayerEraScorePerCivicBoost	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999680	c6::eras::GameEras::GetPlayerEraScorePerCurrentTech	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29996c0	c6::eras::GameEras::GetPlayerEraScorePerCurrentCivic	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999700	c6::eras::GameEras::GetPlayerEraScorePerCityReligionConversion	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999740	c6::eras::GameEras::GetPlayerEraScorePerDistrictConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999780	c6::eras::GameEras::GetPlayerEraScorePerCorpsKilled	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29997c0	c6::eras::GameEras::GetPlayerEraScorePerArmyKilled	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999800	c6::eras::GameEras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999840	c6::eras::GameEras::GetPlayerEraScorePerTradeRouteCompleted	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999880	c6::eras::GameEras::GetPlayerEraScorePerContinentDiscovered	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29998c0	c6::eras::GameEras::GetPlayerEraScorePerNaturalWonderDiscovered	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999900	c6::eras::GameEras::GetPlayerEraScorePerScienceBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999940	c6::eras::GameEras::GetPlayerEraScorePerCultureBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999980	c6::eras::GameEras::GetPlayerEraScorePerAerodromeBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x29999c0	c6::eras::GameEras::GetPlayerEraScorePerIndustrialBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999a00	c6::eras::GameEras::GetPlayerEraScorePerSpySuccessfulMission	tests/GameCore/Game/Eras.cpp TestSpyMission	implemented	-
+0x2999a40	c6::eras::GameEras::GetPlayerEraScorePerArtifactExtracted	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999a80	c6::eras::GameEras::GetPlayerEraScorePerGreatPersonEarned	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999ac0	c6::eras::GameEras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999b00	c6::eras::GameEras::GetPlayerEraScorePerUnitPromotionEarned	tests/GameCore/Game/Eras.cpp TestScoreModifiers	implemented	-
+0x2999b40	c6::eras::GameEras::Commemorate	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Command legality external, excludes logging
+0x2999d50	c6::eras::GameEras::ComplimentPrideMoment	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Uses live history when bound. Otherwise supply moment IDs, types and actors.
+0x2999e70	c6::eras::GameEras::ChangePlayerAlwaysAllowedCommemorationQuestCount	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
+0x2999ec0	c6::eras::GameEras::Reset	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initializes all 64 player slots for a fresh game
+0x299a2a0	c6::eras::GameEras::SetGoldenAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
+0x299a320	c6::eras::GameEras::SetDarkAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
+0x299a3a0	c6::eras::GameEras::HandleDarkAgeCityLoss	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
+0x299aa40	c6::eras::GameEras::EditParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
+0x299aee0	c6::eras::GameEras::SortByPressure	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Pure pressure queries, median partitions above 28 cities
+0x299b4e0	c6::eras::GameEras::LessPressure	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
+0x299b970	c6::eras::GameEras::SubscribeToSignals lambda 2	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299bad0	c6::eras::GameEras::SubscribeToSignals lambda 3	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299bc30	c6::eras::GameEras::SubscribeToSignals lambda 4	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299bd90	c6::eras::GameEras::SubscribeToSignals lambda 5	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299bef0	c6::eras::GameEras::SubscribeToSignals lambda 6	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299c050	c6::eras::GameEras::SubscribeToSignals lambda 7	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299c1d0	c6::eras::GameEras::OnCombatOccurred	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host supplies resolved combatants, district owners and unit types.
+0x299c670	c6::eras::GameEras::SubscribeToSignals lambda 9	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299c7a0	c6::eras::GameEras::SubscribeToSignals lambda 10	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299c8e0	c6::eras::GameEras::SubscribeToSignals lambda 11	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299ca00	c6::eras::GameEras::OnBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host resolves building, district, yield and prerequisite rows.
+0x299cd40	c6::eras::GameEras::OnSpySuccessfulMission	tests/GameCore/Game/Eras.cpp TestSpyMission	implemented	SubscribeToSignals lambda 13. Bind World::eras for the ten mission signals.
+0x299ce60	c6::eras::GameEras::SubscribeToSignals lambda 14	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299cf90	c6::eras::GameEras::SubscribeToSignals lambda 15	tests/GameCore/Game/Eras.cpp TestScoreSignals, tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Live Great Person unit or isolated owner ID.
+0x299d0c0	c6::eras::GameEras::OnTeamVictorious	tests/GameCore/Game/Eras.cpp TestScoreSignals, tests/GameCore/Player/Elimination.cpp test_score_turns	implemented	Requires the live major roster and era collection.
+0x299d270	c6::eras::GameEras::SubscribeToSignals lambda 0	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299efc0	c6::eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Value copy of all three ordered lists and remaining count
+0x299f390	c6::eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Standard vector move, source scalar unchanged
+0x2aee4c0	c6::eras::PlayerEras::Construct	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Parent resolved by player ID including scratch, era fields live on initializer player
+0x2aee750	c6::eras::PlayerEras::Reset	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x2aee980	c6::eras::PlayerEras::HasGoldenAge	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x2aeea00	c6::eras::PlayerEras::HasDarkAge	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
+0x2aeea80	c6::eras::PlayerEras::DoTurnActivate	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Reuses initializer SetEra and its supplied effects
+0x2aeead0	c6::eras::PlayerEras::CalculateEra	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Resolved definition rows, live techs and culture
+0x2be3980	c6::eras::Speed::GameSpeedScalingMultiplier	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2be3a70	c6::eras::Speed::AdjustForGameSpeed	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2d578f0	c6::eras::ClampToInt	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Symmetric signed range
+0x2d57930	c6::eras::ScaleByPercentageClamped	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Signed 64-bit product

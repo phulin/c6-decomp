@@ -237,7 +237,7 @@ award general envoys first. Each positive award changes player influence
 separately, allowing a subscriber to affect the next award.
 
 The [function records](functions/player_districts.tsv) use the pinned Linux
-XP2 disassembly. The [tests](../tests/c6/player_districts.cpp) use synthetic
+XP2 disassembly. The [tests](../tests/GameCore/Player/Districts.cpp) use synthetic
 definitions, gameplay state and signals. They check a stable gameplay RNG
 seed and call count for the grants. A separate synthetic wonder event
 checks that two draws for technology and civic boosts follow the unit grant.
@@ -251,12 +251,12 @@ to resolve both queries. The separate growth inputs accept a borrowed
 instance on each regional building copy and local district row. Discard
 borrowed rows before destroying their source.
 
-[District instance checks](../tests/c6/district_instance.cpp) exercise
+[District instance checks](../tests/GameCore/District/State.cpp) exercise
 the state changes, signal order, live training and alternate placement,
 route selection, building adjustments and regional effects with synthetic
 inputs. Archive dirty tracking and priority are outside this model.
 
-[Direct checks](../tests/c6/district_placement.cpp) exercise these branches,
+[Direct checks](../tests/GameCore/City/Districts.cpp) exercise these branches,
 including rejected orders, both kinds of district counts across cities,
 shared placement, cost locking, completion, overflow and unchanged
 gameplay and map RNG counters. These are synthetic checks. The Campus

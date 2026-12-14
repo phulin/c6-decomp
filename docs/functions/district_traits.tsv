@@ -1,20 +1,20 @@
 rva	implementation	test	status	limits
-0x234abf0	c6::tourism::AdjustDistrictTourismAdjacencyYieldModifier::Initialize	tests/c6/tourism/tourism_effects.cpp thanh_tourism	implemented	Thanh culture Amount 100 in kublaikhan_vietnam_districts.xml. Caller supplies yields in collection order and handles the Flight requirement.
-0x234acb0	c6::tourism::AdjustDistrictTourismAdjacencyYieldModifier::Apply	tests/c6/tourism/tourism_effects.cpp thanh_tourism	implemented	-
-0x234acd0	c6::tourism::AdjustDistrictTourismAdjacencyYieldModifier::Remove	tests/c6/tourism/tourism_effects.cpp thanh_tourism	implemented	-
-0x234c190	c6::player_effects::AdjustFeaturePrereq::Initialize	tests/c6/player_effects/player_effects.cpp district_traits	implemented	Forest and Medieval Faires in kublaikhan_vietnam_civilizations.xml. Caller supplies feature and civic names in collection order.
-0x234c240	c6::player_effects::AdjustFeaturePrereq::Apply	tests/c6/player_effects/player_effects.cpp district_traits	implemented	Only a missing civic suppresses the write.
-0x234c270	c6::player_effects::AdjustFeaturePrereq::Remove	tests/c6/player_effects/player_effects.cpp district_traits	implemented	-
-0x234c280	c6::player_effects::AdjustFeaturePrereq::SupportsRemove	tests/c6/player_effects/player_effects.cpp district_traits	implemented	-
-0x23548d0	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::Initialize	tests/c6/trade_effects/trade_effects.cpp meeting_capacity	implemented	TRAIT_JOAO_TRADE_ROUTE_ON_MEET in portugal_leaders.xml supplies Amount 1.
-0x2354950	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::Apply	tests/c6/trade_effects/trade_effects.cpp meeting_capacity	implemented	-
-0x2354970	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::Remove	tests/c6/trade_effects/trade_effects.cpp meeting_capacity	implemented	-
-0x2354990	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::SupportsRemove	tests/c6/trade_effects/trade_effects.cpp meeting_capacity	implemented	-
-0x236fee0	c6::player_effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize	tests/c6/player_effects/player_effects.cpp district_traits	implemented	Forest, marsh and jungle in kublaikhan_vietnam_civilizations.xml. Caller supplies feature names in collection order.
-0x236ff50	c6::player_effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply	tests/c6/player_effects/player_effects.cpp district_traits	implemented	Requires initialized district counters and a valid feature index.
-0x236ff70	c6::player_effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Remove	tests/c6/player_effects/player_effects.cpp district_traits	implemented	Requires initialized district counters and a valid feature index.
-0x2370100	c6::player_effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize	tests/c6/player_effects/player_effects.cpp district_traits	implemented	TRAIT_CIVILIZATION_GAUL_CITY_NO_ADJACENT_DISTRICT in byzantium_gaul_civilizations.xml takes no arguments.
-0x2370120	c6::player_effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply	tests/c6/player_effects/player_effects.cpp district_traits	implemented	Zoning definitions in collection order. Present entries requiring population are specialty districts.
-0x23701a0	c6::player_effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove	tests/c6/player_effects/player_effects.cpp district_traits	implemented	Zoning definitions in collection order. Present entries requiring population are specialty districts.
-0x291f470	c6::tourism::District::ChangeTourismAdjacencyYieldModifier	tests/c6/tourism/tourism.cpp power_and_districts	implemented	District adjacency vector size represents NUM_YIELD_TYPES.
-0x2a78410	c6::civics::PlayerCulture::SetFeatureModifiedUnlock	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	Appends even for duplicate features or sentinel values.
+0x234abf0	c6::tourism::AdjustDistrictTourismAdjacencyYieldModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp thanh_tourism	implemented	Thanh culture Amount 100 in kublaikhan_vietnam_districts.xml. Caller supplies yields in collection order and handles the Flight requirement.
+0x234acb0	c6::tourism::AdjustDistrictTourismAdjacencyYieldModifier::Apply	tests/GameEffects/Effects/Tourism.cpp thanh_tourism	implemented	-
+0x234acd0	c6::tourism::AdjustDistrictTourismAdjacencyYieldModifier::Remove	tests/GameEffects/Effects/Tourism.cpp thanh_tourism	implemented	-
+0x234c190	c6::player_effects::AdjustFeaturePrereq::Initialize	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Forest and Medieval Faires in kublaikhan_vietnam_civilizations.xml. Caller supplies feature and civic names in collection order.
+0x234c240	c6::player_effects::AdjustFeaturePrereq::Apply	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Only a missing civic suppresses the write.
+0x234c270	c6::player_effects::AdjustFeaturePrereq::Remove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	-
+0x234c280	c6::player_effects::AdjustFeaturePrereq::SupportsRemove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	-
+0x23548d0	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::Initialize	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	TRAIT_JOAO_TRADE_ROUTE_ON_MEET in portugal_leaders.xml supplies Amount 1.
+0x2354950	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::Apply	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	-
+0x2354970	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::Remove	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	-
+0x2354990	c6::trade_effects::AdjustTradeRouteCapacityOnMeeting::SupportsRemove	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	-
+0x236fee0	c6::player_effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Forest, marsh and jungle in kublaikhan_vietnam_civilizations.xml. Caller supplies feature names in collection order.
+0x236ff50	c6::player_effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Requires initialized district counters and a valid feature index.
+0x236ff70	c6::player_effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Remove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Requires initialized district counters and a valid feature index.
+0x2370100	c6::player_effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize	tests/GameEffects/Effects/Player.cpp district_traits	implemented	TRAIT_CIVILIZATION_GAUL_CITY_NO_ADJACENT_DISTRICT in byzantium_gaul_civilizations.xml takes no arguments.
+0x2370120	c6::player_effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Zoning definitions in collection order. Present entries requiring population are specialty districts.
+0x23701a0	c6::player_effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Zoning definitions in collection order. Present entries requiring population are specialty districts.
+0x291f470	c6::tourism::District::ChangeTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp power_and_districts	implemented	District adjacency vector size represents NUM_YIELD_TYPES.
+0x2a78410	c6::civics::PlayerCulture::SetFeatureModifiedUnlock	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Appends even for duplicate features or sentinel values.

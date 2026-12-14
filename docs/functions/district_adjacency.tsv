@@ -1,32 +1,32 @@
 rva	implementation	test	status	limits
-0x212a180	c6::YieldIndexList::operator[]	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	Mutable yield list and fallback.
-0x212a1d0	c6::YieldIndexList::operator[]	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	Const yield list and fallback.
-0x21d5870	c6::DistrictYields::GetYieldChange	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	-
-0x21d5890	c6::DistrictYields::GetBaseYieldChange	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	-
-0x2420d10	c6::DistrictYields::ChangeBaseYieldChange	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x2420ec0	c6::DistrictYields::ChangeYieldChange	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x2420f00	c6::DistrictYields::ChangeAdjacencyYieldModifier	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x2898840	c6::plot_yield::CityState::AddDynamicAdjacencyBonus	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	Omits localized description and archive dirty tracking.
-0x2898910	c6::plot_yield::CityState::RemoveDynamicAdjacencyBonus	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	No archive dirty tracking.
-0x2898a90	c6::plot_yield::CityState::AddImprovementAdjacencyBonus	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	Omits localized description and archive dirty tracking.
-0x2898b50	c6::plot_yield::CityState::RemoveImprovementAdjacencyBonus	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	No archive dirty tracking.
-0x2898c80	c6::plot_yield::CityState::GetDynamicAdjacencyBonuses	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	Resolved district replacements.
-0x2899520	c6::plot_yield::DynamicAdjacencyBonus::MatchesDynamic	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	Removal predicate.
-0x2899570	c6::plot_yield::DynamicAdjacencyBonus::MatchesImprovement	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	Removal predicate.
-0x291efb0	c6::DistrictYields::AddYieldAdjacencyBonusMirror	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x291f0b0	c6::DistrictYields::RemoveYieldAdjacencyBonusMirror	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x29218c0	c6::DistrictYields::GetAdjacencyYieldModifier	tests/c6/plot_yield/district_adjacency.cpp CheckDistrictModifiers	implemented	-
-0x2a3e910	c6::plot_yield::Rules::GetDistrictYieldFrom	tests/c6/plot_yield/district_adjacency.cpp CheckDynamicDistricts	implemented	XY lookup passes the AI map changes through to the district plot overload.
-0x2a3e980	c6::plot_yield::Rules::GetDistrictYieldFrom	tests/c6/plot_yield/district_adjacency.cpp CheckCampus, CheckResources	implemented	Plot pointer overload.
-0x2a3ea20	c6::plot_yield::Rules::GetDistrictYieldFrom	tests/c6/plot_yield/district_adjacency.cpp CheckCampus, CheckDynamicDistricts	implemented	Plot coordinate overload.
-0x2a3ea80	c6::plot_yield::Rules::GetPlayerDistrictYieldFrom	tests/c6/plot_yield/district_adjacency.cpp CheckCampus, CheckDynamicDistricts	implemented	Supplied map, definitions, player slots and city state. Dynamic bonuses require a plot.
-0x2a3f9c0	c6::plot_yield::Rules::GetYieldFromTerrain	tests/c6/plot_yield/district_adjacency.cpp CheckDynamicTiles	implemented	-
-0x2a3fa50	c6::plot_yield::Rules::GetYieldFromFeature	tests/c6/plot_yield/district_adjacency.cpp CheckDynamicTiles	implemented	-
-0x2a3fae0	c6::plot_yield::Rules::GetYieldFromImprovement	tests/c6/plot_yield/district_adjacency.cpp CheckDynamicTiles	implemented	-
-0x2a3fb70	c6::plot_yield::Rules::GetYieldFromAdjacentDistrict	tests/c6/plot_yield/district_adjacency.cpp CheckDynamicDistricts	implemented	Supplied player slot mapping.
-0x2a40190	c6::plot_yield::Rules::GetAdjacencyBonusType	tests/c6/plot_yield/plot_views.cpp adjacency_types	implemented	DWARF AdjacencyBonusTypes. First valid static selector then dynamic rows across yields. Direction points from center to neighbor. Uses supplied live district state, visibility, definitions and terrain edges.
-0x2a41190	c6::plot_yield::Rules::AccumulateAdjacentDistrict	tests/c6/plot_yield/district_adjacency.cpp CheckDynamicDistricts	implemented	Ring callback. Supplied district pointers resolve to their plot.
-0x2a41270	c6::plot_yield::MapChange::MatchesPlot	tests/c6/plot_yield/district_adjacency.cpp CheckDynamicDistricts	implemented	First matching change predicate.
-0x2a5cc90	c6::plot_yield::Rules::FindCity	tests/c6/plot_yield/district_adjacency.cpp CheckBonuses	implemented	Supplied occupied slots by owner, independent of generation.
-0x2bcaa90	c6::plot_views::Instance::GetAdjacencyYield	tests/c6/plot_yield/plot_views.cpp adjacency_yield	implemented	Requires the active map and registered YIELDS rule. Computed Campus fixture uses Jungle_Science and District_Science from Base districts.xml and Reef_Science from expansion2_districts.xml.
-0x2bf6880	c6::components::YieldRules::GetAdjacencyYield	tests/c6/plot_yield/plot_views.cpp adjacency_yield	implemented	Explicit map owner. Plot vtable +0x18 is IsFinalKindOf(0). Resolve cached views by location before player and city lookup without AI changes.
+0x212a180	c6::YieldIndexList::operator[]	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	Mutable yield list and fallback.
+0x212a1d0	c6::YieldIndexList::operator[]	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	Const yield list and fallback.
+0x21d5870	c6::DistrictYields::GetYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	-
+0x21d5890	c6::DistrictYields::GetBaseYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	-
+0x2420d10	c6::DistrictYields::ChangeBaseYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
+0x2420ec0	c6::DistrictYields::ChangeYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
+0x2420f00	c6::DistrictYields::ChangeAdjacencyYieldModifier	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
+0x2898840	c6::plot_yield::CityState::AddDynamicAdjacencyBonus	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Omits localized description and archive dirty tracking.
+0x2898910	c6::plot_yield::CityState::RemoveDynamicAdjacencyBonus	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	No archive dirty tracking.
+0x2898a90	c6::plot_yield::CityState::AddImprovementAdjacencyBonus	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Omits localized description and archive dirty tracking.
+0x2898b50	c6::plot_yield::CityState::RemoveImprovementAdjacencyBonus	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	No archive dirty tracking.
+0x2898c80	c6::plot_yield::CityState::GetDynamicAdjacencyBonuses	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Resolved district replacements.
+0x2899520	c6::plot_yield::DynamicAdjacencyBonus::MatchesDynamic	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Removal predicate.
+0x2899570	c6::plot_yield::DynamicAdjacencyBonus::MatchesImprovement	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Removal predicate.
+0x291efb0	c6::DistrictYields::AddYieldAdjacencyBonusMirror	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
+0x291f0b0	c6::DistrictYields::RemoveYieldAdjacencyBonusMirror	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
+0x29218c0	c6::DistrictYields::GetAdjacencyYieldModifier	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	-
+0x2a3e910	c6::plot_yield::Rules::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicDistricts	implemented	XY lookup passes the AI map changes through to the district plot overload.
+0x2a3e980	c6::plot_yield::Rules::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckCampus, CheckResources	implemented	Plot pointer overload.
+0x2a3ea20	c6::plot_yield::Rules::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckCampus, CheckDynamicDistricts	implemented	Plot coordinate overload.
+0x2a3ea80	c6::plot_yield::Rules::GetPlayerDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckCampus, CheckDynamicDistricts	implemented	Supplied map, definitions, player slots and city state. Dynamic bonuses require a plot.
+0x2a3f9c0	c6::plot_yield::Rules::GetYieldFromTerrain	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicTiles	implemented	-
+0x2a3fa50	c6::plot_yield::Rules::GetYieldFromFeature	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicTiles	implemented	-
+0x2a3fae0	c6::plot_yield::Rules::GetYieldFromImprovement	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicTiles	implemented	-
+0x2a3fb70	c6::plot_yield::Rules::GetYieldFromAdjacentDistrict	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicDistricts	implemented	Supplied player slot mapping.
+0x2a40190	c6::plot_yield::Rules::GetAdjacencyBonusType	tests/GameCore/Map/Plot/Instance.cpp adjacency_types	implemented	DWARF AdjacencyBonusTypes. First valid static selector then dynamic rows across yields. Direction points from center to neighbor. Uses supplied live district state, visibility, definitions and terrain edges.
+0x2a41190	c6::plot_yield::Rules::AccumulateAdjacentDistrict	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicDistricts	implemented	Ring callback. Supplied district pointers resolve to their plot.
+0x2a41270	c6::plot_yield::MapChange::MatchesPlot	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicDistricts	implemented	First matching change predicate.
+0x2a5cc90	c6::plot_yield::Rules::FindCity	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Supplied occupied slots by owner, independent of generation.
+0x2bcaa90	c6::plot_views::Instance::GetAdjacencyYield	tests/GameCore/Map/Plot/Instance.cpp adjacency_yield	implemented	Requires the active map and registered YIELDS rule. Computed Campus fixture uses Jungle_Science and District_Science from Base districts.xml and Reef_Science from expansion2_districts.xml.
+0x2bf6880	c6::components::YieldRules::GetAdjacencyYield	tests/GameCore/Map/Plot/Instance.cpp adjacency_yield	implemented	Explicit map owner. Plot vtable +0x18 is IsFinalKindOf(0). Resolve cached views by location before player and city lookup without AI changes.

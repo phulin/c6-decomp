@@ -1,49 +1,49 @@
 rva	implementation	test	status	limits
-0x2346cf0	c6::great_people::AdjustCityHappinessGreatPerson::Initialize	tests/c6/great_people/great_effects.cpp cities	implemented	Resolved argument processor values.
-0x2346de0	c6::great_people::AdjustCityHappinessGreatPerson::Apply	tests/c6/great_people/great_effects.cpp cities	implemented	-
-0x2346e10	c6::great_people::AdjustCityHappinessGreatPerson::Remove	tests/c6/great_people/great_effects.cpp cities	implemented	-
-0x234cf90	c6::great_people::AdjustGreatPersonGuarantee::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x234d040	c6::great_people::AdjustGreatPersonGuarantee::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d080	c6::great_people::AdjustGreatPersonGuarantee::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d090	c6::great_people::AdjustGreatPersonGuarantee::SupportsRemove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d0c0	c6::great_people::AdjustGreatPersonPatronageDiscountPercent::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x234d180	c6::great_people::AdjustGreatPersonPatronageDiscountPercent::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d1a0	c6::great_people::AdjustGreatPersonPatronageDiscountPercent::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d1e0	c6::great_people::AdjustGreatPersonPointPercent::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x234d2a0	c6::great_people::AdjustGreatPersonPointPercent::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d2c0	c6::great_people::AdjustGreatPersonPointPercent::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d300	c6::great_people::AdjustGreatPersonPoints::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x234d3c0	c6::great_people::AdjustGreatPersonPoints::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d410	c6::great_people::AdjustGreatPersonPoints::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d480	c6::great_people::AdjustGreatPersonPointsRefundPercent::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x234d500	c6::great_people::AdjustGreatPersonPointsRefundPercent::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234d520	c6::great_people::AdjustGreatPersonPointsRefundPercent::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234e7c0	c6::great_people::AdjustPlayerFreeGreatPersonPoints::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x234e840	c6::great_people::AdjustPlayerFreeGreatPersonPoints::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x234e860	c6::great_people::AdjustPlayerFreeGreatPersonPoints::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x2352b10	c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x2352bd0	c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x2352c20	c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x2357d60	c6::great_people::AdjustUnitGreatPeoplePointsPerKill::Initialize	tests/c6/movement/unit_modifiers.cpp kill_bonuses	implemented	Resolved argument processor values.
-0x2357e20	c6::great_people::AdjustUnitGreatPeoplePointsPerKill::Apply	tests/c6/movement/unit_modifiers.cpp kill_bonuses	implemented	-
-0x2357e40	c6::great_people::AdjustUnitGreatPeoplePointsPerKill::Remove	tests/c6/movement/unit_modifiers.cpp kill_bonuses	implemented	-
-0x2357e80	c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::Initialize	tests/c6/movement/unit_modifiers.cpp kill_bonuses	implemented	Resolved argument processor values.
-0x2357f40	c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::Apply	tests/c6/movement/unit_modifiers.cpp kill_bonuses	implemented	-
-0x2357f60	c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::Remove	tests/c6/movement/unit_modifiers.cpp kill_bonuses	implemented	-
-0x2357fa0	c6::great_people::AdjustUnitGreatPersonCharges::Initialize	tests/c6/great_people/great_grants.cpp city_grant	implemented	Resolved argument processor values.
-0x2358020	c6::great_people::AdjustUnitGreatPersonCharges::Apply	tests/c6/great_people/great_grants.cpp city_grant	implemented	-
-0x2358040	c6::great_people::AdjustUnitGreatPersonCharges::Remove	tests/c6/great_people/great_grants.cpp city_grant	implemented	-
-0x236ab60	c6::great_people::GrantFreeGreatPersonClassInCity::Initialize	tests/c6/great_people/great_grants.cpp city_grant	implemented	Resolved argument processor values.
-0x236ac20	c6::great_people::GrantFreeGreatPersonClassInCity::Apply	tests/c6/great_people/great_grants.cpp city_grant	implemented	Live owner and grant manager. Spawn and placement use the grant bindings.
-0x236ac80	c6::great_people::GrantFreeGreatPersonClassInCity::Remove	tests/c6/great_people/great_grants.cpp city_grant	implemented	-
-0x236ac90	c6::great_people::GrantFreeGreatPersonClassInCity::SupportsRemove	tests/c6/great_people/great_grants.cpp city_grant	implemented	-
-0x23a2e50	c6::great_people::AdjustCityGreatPersonPointsModifier::Initialize	tests/c6/great_people/great_effects.cpp cities	implemented	Resolved argument processor values.
-0x23a2ed0	c6::great_people::AdjustCityGreatPersonPointsModifier::Apply	tests/c6/great_people/great_effects.cpp cities	implemented	-
-0x23a2ef0	c6::great_people::AdjustCityGreatPersonPointsModifier::Remove	tests/c6/great_people/great_effects.cpp cities	implemented	-
-0x23a4a30	c6::great_people::AdjustDistrictGreatPersonPoints::Initialize	tests/c6/great_people/great_effects.cpp cities	implemented	Resolved argument processor values.
-0x23a4b20	c6::great_people::AdjustDistrictGreatPersonPoints::Apply	tests/c6/great_people/great_effects.cpp cities	implemented	-
-0x23a4ba0	c6::great_people::AdjustDistrictGreatPersonPoints::Remove	tests/c6/great_people/great_effects.cpp cities	implemented	-
-0x23d22b0	c6::great_people::AdjustNoGreatPersonPoints::Initialize	tests/c6/great_people/great_effects.cpp player_effects	implemented	Resolved argument processor values.
-0x23d2320	c6::great_people::AdjustNoGreatPersonPoints::Apply	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x23d2340	c6::great_people::AdjustNoGreatPersonPoints::Remove	tests/c6/great_people/great_effects.cpp player_effects	implemented	-
-0x2c29160	c6::ranged_operations::Actor::ChangeBonusPointsPerKillStrength	tests/c6/movement/unit_modifiers.cpp kill_bonuses	implemented	Caller sizes the indexed counters.
+0x2346cf0	c6::great_people::AdjustCityHappinessGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Resolved argument processor values.
+0x2346de0	c6::great_people::AdjustCityHappinessGreatPerson::Apply	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
+0x2346e10	c6::great_people::AdjustCityHappinessGreatPerson::Remove	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
+0x234cf90	c6::great_people::AdjustGreatPersonGuarantee::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x234d040	c6::great_people::AdjustGreatPersonGuarantee::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d080	c6::great_people::AdjustGreatPersonGuarantee::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d090	c6::great_people::AdjustGreatPersonGuarantee::SupportsRemove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d0c0	c6::great_people::AdjustGreatPersonPatronageDiscountPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x234d180	c6::great_people::AdjustGreatPersonPatronageDiscountPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d1a0	c6::great_people::AdjustGreatPersonPatronageDiscountPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d1e0	c6::great_people::AdjustGreatPersonPointPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x234d2a0	c6::great_people::AdjustGreatPersonPointPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d2c0	c6::great_people::AdjustGreatPersonPointPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d300	c6::great_people::AdjustGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x234d3c0	c6::great_people::AdjustGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d410	c6::great_people::AdjustGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d480	c6::great_people::AdjustGreatPersonPointsRefundPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x234d500	c6::great_people::AdjustGreatPersonPointsRefundPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d520	c6::great_people::AdjustGreatPersonPointsRefundPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234e7c0	c6::great_people::AdjustPlayerFreeGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x234e840	c6::great_people::AdjustPlayerFreeGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234e860	c6::great_people::AdjustPlayerFreeGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x2352b10	c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x2352bd0	c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x2352c20	c6::great_people::AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x2357d60	c6::great_people::AdjustUnitGreatPeoplePointsPerKill::Initialize	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Resolved argument processor values.
+0x2357e20	c6::great_people::AdjustUnitGreatPeoplePointsPerKill::Apply	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
+0x2357e40	c6::great_people::AdjustUnitGreatPeoplePointsPerKill::Remove	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
+0x2357e80	c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Resolved argument processor values.
+0x2357f40	c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::Apply	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
+0x2357f60	c6::great_people::AdjustUnitGreatPeoplePointsPerKillStrength::Remove	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
+0x2357fa0	c6::great_people::AdjustUnitGreatPersonCharges::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Resolved argument processor values.
+0x2358020	c6::great_people::AdjustUnitGreatPersonCharges::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
+0x2358040	c6::great_people::AdjustUnitGreatPersonCharges::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
+0x236ab60	c6::great_people::GrantFreeGreatPersonClassInCity::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Resolved argument processor values.
+0x236ac20	c6::great_people::GrantFreeGreatPersonClassInCity::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Live owner and grant manager. Spawn and placement use the grant bindings.
+0x236ac80	c6::great_people::GrantFreeGreatPersonClassInCity::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
+0x236ac90	c6::great_people::GrantFreeGreatPersonClassInCity::SupportsRemove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
+0x23a2e50	c6::great_people::AdjustCityGreatPersonPointsModifier::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Resolved argument processor values.
+0x23a2ed0	c6::great_people::AdjustCityGreatPersonPointsModifier::Apply	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
+0x23a2ef0	c6::great_people::AdjustCityGreatPersonPointsModifier::Remove	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
+0x23a4a30	c6::great_people::AdjustDistrictGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Resolved argument processor values.
+0x23a4b20	c6::great_people::AdjustDistrictGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
+0x23a4ba0	c6::great_people::AdjustDistrictGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
+0x23d22b0	c6::great_people::AdjustNoGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x23d2320	c6::great_people::AdjustNoGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x23d2340	c6::great_people::AdjustNoGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x2c29160	c6::ranged_operations::Actor::ChangeBonusPointsPerKillStrength	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Caller sizes the indexed counters.

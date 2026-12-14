@@ -72,7 +72,7 @@ def verify():
     rows += [r for r in read_tsv(ROOT / "docs/functions/deals.tsv")
              if r["rva"] in ("0x2c72520", "0x2c72530", "0x2c72540", "0x2c72550")]
     methods = {r["rva"]: r for r in read_tsv(native.folder / "methods.tsv")}
-    sources = {"src/c6/deals/deals.cpp"}
+    sources = {"src/GameCore/Diplomacy/Deal/Instance.cpp"}
     for row in rows:
         method = methods[row["rva"]]
         owner, name = method["owner"], method["method"]
@@ -113,7 +113,7 @@ def verify():
             if method == "GetName":
                 managers.append((methods[a]["owner"], json.dumps(expected.decode())))
             counts[method] += 1
-        subprocess.run([*flags, "tests/GameCore/Unit/Operations/operation_hashes.cpp", obj,
+        subprocess.run([*flags, "tests/GameCore/Unit/Operations/OperationHashes.cpp", obj,
                         "-Wl,--gc-sections", "-o", run], cwd=ROOT, check=True)
         subprocess.run([run], check=True)
         # Exercise virtual dispatch on each available manager, including the
@@ -132,7 +132,7 @@ int main() {
 """
         probe += "".join(f"    check({owner}{{}}, {literal});\n" for owner, literal in managers)
         probe += "}\n"
-        subprocess.run([*flags, obj, "src/xp2/unimplemented.cpp", "-x", "c++", "-",
+        subprocess.run([*flags, obj, "src/XP2/Unimplemented.cpp", "-x", "c++", "-",
                         "-Wl,--gc-sections", "-o", run], cwd=ROOT, input=probe, text=True, check=True)
         subprocess.run([run], check=True)
         print(f"{len(rows)} XP2 bodies checked", dict(counts))

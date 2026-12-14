@@ -1,25 +1,25 @@
 rva	implementation	test	status	limits
-0x1fe5290	c6::deploy_operations::GetPromotionClass	tests/c6/deploy_operations/deploy_operations.cpp admission	implemented	An empty stored promotion class represents an absent definition field.
-0x28cd470	c6::deploy_operations::Patrol::GetBestInterceptor	tests/c6/deploy_operations/deploy_operations.cpp patrol, queue_and_return	implemented	Live placement, ordered layer occupants, delayed death and visibility inputs.
-0x294ad50	c6::deploy_operations::Feature::GetUnitMovements	tests/c6/deploy_operations/deploy_operations.cpp deployment_terrain	implemented	Feature movement rows in reference order.
-0x294ad60	c6::deploy_operations::UnitMovements::GetCount	tests/c6/deploy_operations/deploy_operations.cpp deployment_terrain	implemented	-
-0x294ad70	c6::deploy_operations::UnitMovements::At	tests/c6/deploy_operations/deploy_operations.cpp deployment_terrain	implemented	Valid reference rows. Out-of-range lookup returns null.
-0x294ad90	c6::deploy_operations::IsAllowPassthrough	tests/c6/deploy_operations/deploy_operations.cpp deployment_terrain	implemented	-
-0x294ada0	c6::deploy_operations::IsAllowDestination	tests/c6/deploy_operations/deploy_operations.cpp deployment_terrain	implemented	-
-0x2ae12e0	c6::deploy_operations::FindDistrict	tests/c6/deploy_operations/deploy_operations.cpp parents_and_stacking	implemented	Owner's live district list.
-0x2ae4290	c6::deploy_operations::FindSlot	tests/c6/deploy_operations/deploy_operations.cpp parents_and_stacking	implemented	Unique occupied low-word district slots.
-0x2bdfe30	c6::deploy_operations::Patrol::IsBetterInterceptorThan	tests/c6/deploy_operations/deploy_operations.cpp patrol	implemented	Resolved combat and supplied air defense modifier in Q8.
-0x2c15810	c6::deploy_operations::World::GetUnit	tests/c6/deploy_operations/deploy_operations.cpp parents_and_stacking	implemented	Grants table supplies valid players. Also in discovery.tsv.
-0x2d9b930	c6::deploy_operations::Deploy::Register	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	Archived runtime slot 6.
-0x2d9b960	c6::deploy_operations::Deploy::Create	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	-
-0x2d9b9a0	c6::deploy_operations::Deploy::GetOperationType	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	-
-0x2d9b9d0	c6::deploy_operations::Deploy::Deploy	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	-
-0x2d9ba00	c6::deploy_operations::Deploy::Start	tests/c6/deploy_operations/deploy_operations.cpp start, queue_and_return	implemented	Requires single-location parameters for a live actor. Calls shared movement and placement.
-0x2d9baf0	c6::deploy_operations::Deploy::CanStart	tests/c6/deploy_operations/deploy_operations.cpp admission, queue_and_return	implemented	Valid air definitions and nonnegative radius. Plot visibility supplied.
-0x2d9be00	c6::deploy_operations::Deploy::CanDeployInPlot	tests/c6/deploy_operations/deploy_operations.cpp deployment_terrain, parents_and_stacking	implemented	Loaded feature rows, unit definitions, pairing, plots and owner rosters.
-0x2d9c140	c6::deploy_operations::Deploy::MakeParameters	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	-
-0x2d9c1d0	c6::deploy_operations::Deploy::MakeRequest	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	-
-0x2d9c380	c6::deploy_operations::Deploy::Inspect	tests/c6/deploy_operations/deploy_operations.cpp admission	implemented	Neighbor visitor for CanStart.
-0x2d9c420	c6::deploy_operations::Deploy::GetOperationHash	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	-
-0x2d9c460	c6::deploy_operations::Deploy::EditParameters	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	Single-location payload.
-0x2d9c470	c6::deploy_operations::Deploy::GetParameters	tests/c6/deploy_operations/deploy_operations.cpp registration	implemented	Single-location payload.
+0x1fe5290	c6::deploy_operations::GetPromotionClass	tests/GameCore/Unit/Operations/Deploy.cpp admission	implemented	An empty stored promotion class represents an absent definition field.
+0x28cd470	c6::deploy_operations::Patrol::GetBestInterceptor	tests/GameCore/Unit/Operations/Deploy.cpp patrol, queue_and_return	implemented	Live placement, ordered layer occupants, delayed death and visibility inputs.
+0x294ad50	c6::deploy_operations::Feature::GetUnitMovements	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain	implemented	Feature movement rows in reference order.
+0x294ad60	c6::deploy_operations::UnitMovements::GetCount	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain	implemented	-
+0x294ad70	c6::deploy_operations::UnitMovements::At	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain	implemented	Valid reference rows. Out-of-range lookup returns null.
+0x294ad90	c6::deploy_operations::IsAllowPassthrough	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain	implemented	-
+0x294ada0	c6::deploy_operations::IsAllowDestination	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain	implemented	-
+0x2ae12e0	c6::deploy_operations::FindDistrict	tests/GameCore/Unit/Operations/Deploy.cpp parents_and_stacking	implemented	Owner's live district list.
+0x2ae4290	c6::deploy_operations::FindSlot	tests/GameCore/Unit/Operations/Deploy.cpp parents_and_stacking	implemented	Unique occupied low-word district slots.
+0x2bdfe30	c6::deploy_operations::Patrol::IsBetterInterceptorThan	tests/GameCore/Unit/Operations/Deploy.cpp patrol	implemented	Resolved combat and supplied air defense modifier in Q8.
+0x2c15810	c6::deploy_operations::World::GetUnit	tests/GameCore/Unit/Operations/Deploy.cpp parents_and_stacking	implemented	Grants table supplies valid players. Also in discovery.tsv.
+0x2d9b930	c6::deploy_operations::Deploy::Register	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	Archived runtime slot 6.
+0x2d9b960	c6::deploy_operations::Deploy::Create	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	-
+0x2d9b9a0	c6::deploy_operations::Deploy::GetOperationType	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	-
+0x2d9b9d0	c6::deploy_operations::Deploy::Deploy	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	-
+0x2d9ba00	c6::deploy_operations::Deploy::Start	tests/GameCore/Unit/Operations/Deploy.cpp start, queue_and_return	implemented	Requires single-location parameters for a live actor. Calls shared movement and placement.
+0x2d9baf0	c6::deploy_operations::Deploy::CanStart	tests/GameCore/Unit/Operations/Deploy.cpp admission, queue_and_return	implemented	Valid air definitions and nonnegative radius. Plot visibility supplied.
+0x2d9be00	c6::deploy_operations::Deploy::CanDeployInPlot	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain, parents_and_stacking	implemented	Loaded feature rows, unit definitions, pairing, plots and owner rosters.
+0x2d9c140	c6::deploy_operations::Deploy::MakeParameters	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	-
+0x2d9c1d0	c6::deploy_operations::Deploy::MakeRequest	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	-
+0x2d9c380	c6::deploy_operations::Deploy::Inspect	tests/GameCore/Unit/Operations/Deploy.cpp admission	implemented	Neighbor visitor for CanStart.
+0x2d9c420	c6::deploy_operations::Deploy::GetOperationHash	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	-
+0x2d9c460	c6::deploy_operations::Deploy::EditParameters	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	Single-location payload.
+0x2d9c470	c6::deploy_operations::Deploy::GetParameters	tests/GameCore/Unit/Operations/Deploy.cpp registration	implemented	Single-location payload.

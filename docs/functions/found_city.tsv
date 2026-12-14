@@ -1,136 +1,136 @@
 rva	implementation	test	status	limits
-0x1fe3bf0	c6::found_city::CityHexspace::GetNumPlots	tests/c6/found_city/found_city.cpp test_city_hexspace	implemented	Radius three.
-0x1fe6e30	c6::found_city::CityHexspace::ComputePlotsFromRadius	tests/c6/found_city/found_city.cpp test_city_hexspace	implemented	Closed form of ring recurrence.
-0x20214b0	c6::found_city::Record::GetAiController	tests/c6/found_city/player_cities_stream.cpp archive_city	implemented	Unsigned controller ID only.
-0x21269c0	c6::found_city::World::IsValidFoundLocation(Id, PlotCoord)	tests/c6/found_city/found_city.cpp test_location	implemented	-
-0x233f850	c6::found_city::CityPlotYields::GetItems	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x233f8f0	c6::found_city::CityPlotYields::ObjectRelevant	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x233f940	c6::found_city::CityPlotYields::OnInitialize	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	Owner interface supplied.
-0x2341df0	c6::found_city::PlayerPlotYields::GetItems	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x2341e90	c6::found_city::PlayerPlotYields::ObjectRelevant	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x2341ec0	c6::found_city::PlayerPlotYields::OnInitialize	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	Owner interface supplied.
-0x23423b0	c6::found_city::SinglePlotYields::GetItems	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x2342450	c6::found_city::SinglePlotYields::ObjectRelevant	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x2342480	c6::found_city::SinglePlotYields::OnInitialize	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	Owner interface supplied.
-0x2344de0	c6::found_city::AdjustBorderExpansion::Initialize	tests/c6/found_city/found_city.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
-0x2344e60	c6::found_city::AdjustBorderExpansion::Apply	tests/c6/found_city/found_city.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
-0x2344e80	c6::found_city::AdjustBorderExpansion::Remove	tests/c6/found_city/found_city.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
-0x2347a80	c6::found_city::AdjustCityReligionOnCapture::Initialize	tests/c6/city_transfer/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2347af0	c6::found_city::AdjustCityReligionOnCapture::Apply	tests/c6/city_transfer/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2347b10	c6::found_city::AdjustCityReligionOnCapture::Remove	tests/c6/city_transfer/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2347b20	c6::found_city::AdjustCityReligionOnCapture::SupportsRemove	tests/c6/city_transfer/city_transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2352f80	c6::found_city::AdjustPlotYield::Initialize	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	Supplied resolved argument ranges of up to 32 entries each.
-0x2353110	c6::found_city::AdjustPlotYield::Apply	tests/c6/found_city/found_city.cpp test_yield_objects, test_yield_collections	implemented	-
-0x23531c0	c6::found_city::PlotYieldObject::ChangePlotYield	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	-
-0x2353270	c6::found_city::AdjustPlotYield::Remove	tests/c6/found_city/found_city.cpp test_yield_objects, test_yield_collections	implemented	-
-0x236c560	c6::found_city::GrantPlot::Apply	tests/c6/harvest/harvest.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
-0x236c600	c6::found_city::GrantPlot::Remove	tests/c6/harvest/harvest.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
-0x236c610	c6::found_city::GrantPlot::SupportsRemove	tests/c6/harvest/harvest.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
-0x23a4950	c6::found_city::AdjustDisableSettling::Initialize	tests/c6/found_city/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
-0x23a49b0	c6::found_city::AdjustDisableSettling::Apply	tests/c6/found_city/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
-0x23a49d0	c6::found_city::AdjustDisableSettling::Remove	tests/c6/found_city/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
-0x23a4a00	c6::found_city::AdjustDisableSettling::SupportsRemove	tests/c6/found_city/found_city.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
-0x23dd480	c6::found_city::NoCultureBorderExpansion::Initialize	tests/c6/found_city/found_city.cpp test_border_effects	implemented	Single city flag
-0x23dd4a0	c6::found_city::NoCultureBorderExpansion::Apply	tests/c6/found_city/found_city.cpp test_border_effects	implemented	Single city flag
-0x23dd4c0	c6::found_city::NoCultureBorderExpansion::Remove	tests/c6/found_city/found_city.cpp test_border_effects	implemented	Single city flag
-0x23edd30	c6::found_city::PlotYieldObject::PlotYieldObject	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	Logical type and interfaces. Stores the original city key and reads the live plot by index.
-0x23edec0	c6::found_city::PlotYieldObject::QueryInterface	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Unsupported requests use the supplied reporting hook.
-0x23ee1e0	c6::found_city::PlotYieldObject::Equal	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	-
-0x23ee240	c6::found_city::PlotYieldObject::IsTemporary	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	-
-0x23ee250	c6::found_city::PlotYieldObject::EditGame	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Live game from starting grants.
-0x23ee270	c6::found_city::PlotYieldObject::GetGame	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Live game from starting grants.
-0x23ee290	c6::found_city::PlotYieldObject::EditPlotYields	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	-
-0x23ee2b0	c6::found_city::PlotYieldObject::GetPlotYields	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	-
-0x23ee2d0	c6::found_city::PlotYieldObject::GetPlot	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	-
-0x23ee300	c6::found_city::PlotYieldObject::GetPlotIndex	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Returns -1 for an unbound map.
-0x23ee320	c6::found_city::PlotYieldObject::EditPlayer	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Current plot or improvement owner.
-0x23ee350	c6::found_city::PlotYieldObject::GetPlayerId	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	-
-0x23ee3b0	c6::found_city::PlotYieldObject::GetPlayer	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Current plot or improvement owner.
-0x23ee400	c6::found_city::PlotYieldObject::GetPlotLocation	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	-
-0x23ee460	c6::found_city::PlotYieldObject::IsFixedLocation	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	-
-0x23ee480	c6::found_city::PlotYieldObject::EditCity	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Live city roster keyed by current owner and generation.
-0x23ee4e0	c6::found_city::PlotYieldObject::GetCityComponentId	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	-
-0x23ee550	c6::found_city::PlotYieldObject::GetCity	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Live city roster keyed by current owner and generation.
-0x23ee5e0	c6::found_city::PlotYieldObject::GetTeam	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Initialized configuration.
-0x23ee610	c6::found_city::PlotYieldObject::GetTeamPlayers	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	Borrowed team roster.
-0x23f1790	c6::found_city::PlotYieldBindings::PlotYieldBindings	tests/c6/found_city/found_city.cpp test_yield_interfaces	implemented	World owns the zero counter and empty handle/object collection. The modifier system can be unbound.
-0x23f1840	c6::found_city::World::AddPlotYields	tests/c6/found_city/found_city.cpp test_yield_objects, test_yield_collections	implemented	Temporary modifier objects. Supply active definitions and subscriber bindings.
-0x23f1970	c6::found_city::World::RemovePlotYields	tests/c6/found_city/found_city.cpp test_ownership, test_yield_collections	implemented	Destruction through the bound modifier system or the object signal.
-0x23f1c20	c6::found_city::World::GetPlotYields	tests/c6/found_city/found_city.cpp test_yield_objects	implemented	Ordered unsigned IDs.
-0x23faaf0	c6::found_city::CityPlotYields::ItemAdded	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x23fc080	c6::found_city::PlayerPlotYields::ItemAdded	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x23fc420	c6::found_city::SinglePlotYields::ItemAdded	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
-0x263d9b0	c6::found_city::World::PlacementParameters::PlacementParameters()	tests/c6/found_city/found_city.cpp test_opening, test_placement	implemented	Default PlotCoord before assigning settler location at 0x2d9e448.
-0x287ff20	c6::found_city::World::DoFoundCity	tests/c6/found_city/found_city.cpp test_territory	implemented	Alive major list from the initializer.
-0x287fff0	c6::found_city::World::GetNumStartingPlots	tests/c6/found_city/found_city.cpp test_rules	implemented	Civilization level and modifier values supplied.
-0x28800d0	c6::found_city::World::AcquirePlots	tests/c6/found_city/found_city.cpp test_territory	implemented	Uses supplied ordered buyable plot candidates.
-0x28801d0	c6::found_city::World::OnPlayerGaveInfluenceToken	tests/c6/found_city/found_city.cpp test_territory	implemented	Resolved influence totals and civilization capability.
-0x28805e0	c6::found_city::World::AnnexPlot	tests/c6/found_city/found_city.cpp test_territory, test_annex_transition, test_culture_acquisitions, tests/c6/improvement_entry.cpp annex, tests/c6/modifiers/societies.cpp improvements	implemented	Supply expulsion outcomes and subscribers. Bind improvement entry for builder effects. Emit plot_annexed after the recipient report and before adjusting the prior owner (0x2880884).
-0x2881db0	c6::found_city::World::AnnexPlot(Record&, Id)	tests/c6/found_city/found_city.cpp test_culture_acquisitions	implemented	Resolves the live plot location and delegates to coordinate annexation. Invalid indices throw locally.
-0x28826f0	c6::found_city::World::AcquireRingPlot	tests/c6/found_city/found_city.cpp test_territory	implemented	-
-0x2882a00	c6::found_city::World::AnnexFailure	tests/c6/found_city/found_city.cpp test_annex_transition	implemented	Air notification subscriber supplied.
-0x2894370	c6::found_city::Record::IsKindOf	tests/c6/found_city/found_city.cpp test_placement	implemented	Type zero.
-0x2894380	c6::found_city::Record::IsFinalKindOf	tests/c6/found_city/found_city.cpp test_placement	implemented	Type zero.
-0x2894390	c6::found_city::World::Initialize	tests/c6/found_city/found_city.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Optional city build component creation and initialization supplied.
-0x2894da0	c6::found_city::World::SetAsCapital	tests/c6/found_city/found_city.cpp test_placement, test_instance_events	implemented	Signal and report subscribers supplied.
-0x2898760	c6::found_city::World::HasDistrict	tests/c6/found_city/found_city.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
-0x28bcf00	c6::found_city::World::PlacementParameters::PlacementParameters(const PlotCoord&)	tests/c6/found_city/found_city.cpp test_placement	implemented	Copy both coordinates.
-0x28bcfb0	c6::found_city::Record::GetAutoArchive	tests/c6/found_city/found_city.cpp test_city_archive	implemented	Simulator stores the city archive on Record.
-0x28bd1c0	c6::found_city::World::Set(Record&, Id, Id, bool)	tests/c6/found_city/found_city.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Send city-added through reporting before population and appeal. Expulsion, AI and other reports supplied.
-0x28bd7a0	c6::found_city::World::IsValidLocation	tests/c6/found_city/found_city.cpp test_location	implemented	-
-0x28bda20	c6::found_city::World::IsValidFoundLocation(Id, Id, Id)	tests/c6/found_city/found_city.cpp test_location	implemented	-
-0x28bde20	c6::found_city::World::ReportMinimumDistance	tests/c6/found_city/found_city.cpp test_placement_effects	implemented	Report delivery supplied.
-0x28bdec0	c6::found_city::Record::ChangeHousingFromStartingEraModifier	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x28bded0	c6::found_city::Record::ChangeAmenitiesFromStartingEra	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x28c9230	c6::found_city::CityHexspace::GetPlotFromCityIndex	tests/c6/found_city/found_city.cpp test_city_hexspace	implemented	Live city identity location.
-0x28c9260	c6::found_city::CityHexspace::GetPlotFromCenterLocation	tests/c6/found_city/found_city.cpp test_city_hexspace	implemented	City offsets computed from adjacent axial corners.
-0x28c94b0	c6::found_city::CityHexspace::FindClosestCityPlot	tests/c6/appeal.cpp find_closest_city_plot	implemented	Live plot owner and map from yield rules. No in-module caller identified.
-0x28c9590	c6::found_city::CityHexspace::EditClosestCityPlot	tests/c6/appeal.cpp edit_closest_city_plot	implemented	Borrowed map handle through appeal edits. No in-module caller identified.
-0x293c5c0	c6::found_city::World::RemoveUnit	tests/c6/found_city/found_city.cpp test_removal, test_split_reports	implemented	Bound formation reports and complete movement views for surviving members.
-0x2a41a10	c6::found_city::World::RestoreValidDomainData	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
-0x2a41a80	c6::found_city::World::SetValidDomains	tests/c6/found_city/found_city.cpp test_plot_domains	implemented	Base domain mask.
-0x2a41b40	c6::found_city::World::IsValidForDomain	tests/c6/found_city/found_city.cpp test_plot_domains	implemented	Resolved terrain, city and water flags.
-0x2a41ca0	c6::found_city::World::SetWorkingCity	tests/c6/found_city/found_city.cpp test_ownership	implemented	-
-0x2a41e70	c6::found_city::World::SetPurchasedByCity	tests/c6/found_city/found_city.cpp test_ownership, test_attributes	implemented	Grant roster supplies valid players. City lookup uses slot, preserving the requested owning ID.
-0x2a42610	c6::found_city::Plot::GetPlotYieldEffect	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
-0x2a42620	c6::found_city::Plot::SetPlotYieldEffect	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
-0x2a42630	c6::found_city::Plot::SetWorkingCity	tests/c6/found_city/found_city.cpp test_ownership	implemented	Working player follows current owner.
-0x2a58e10	c6::found_city::World::Create(Id, const Parameters&)	tests/c6/found_city/found_city.cpp test_rules, test_city_slots	implemented	Recycled slots. Optional city build component supplied.
-0x2a58ef0	c6::found_city::World::Create(Id, const Parameters&, const PlacementParameters&, bool)	tests/c6/found_city/found_city.cpp test_placement, test_yield_collections, test_second, test_founding_names	implemented	Optional NameManager binding, supplied signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state.
-0x2a59150	c6::found_city::World::AddPalace	tests/c6/found_city/found_city.cpp test_placement, test_placement_effects	implemented	Live building definitions and queue. Ordinary completion inputs when only capital flags are supplied.
-0x2a59720	c6::found_city::World::Create(Id, const Parameters&, Id, Id, const PlacementParameters*)	tests/c6/found_city/found_city.cpp test_placement	implemented	Copy optional placement before replacing coordinates and calling Create with transfer false.
-0x2a59a90	c6::found_city::World::GetOriginalCapitalCity	tests/c6/found_city/found_city.cpp test_rules	implemented	Supplied ever-alive player list.
-0x2a5c640	c6::found_city::Player::Add	tests/c6/found_city/found_city.cpp test_city_slots	implemented	City records constructed in stable map nodes. World maintains the slot-ordered city list.
-0x2a5c7a0	c6::found_city::World::Set(Record&, PlotCoord, bool)	tests/c6/found_city/found_city.cpp test_placement	implemented	-
-0x2a5cb90	c6::found_city::Player::Remove	tests/c6/found_city/found_city.cpp test_city_slots	implemented	Calls ReleaseCity before erasing the slot. Callers maintain the initializer order.
-0x2a5d560	c6::found_city::Player::AddBlock	tests/c6/found_city/found_city.cpp test_city_slots	implemented	Eight slots per logical block. Host memory exhaustion not simulated.
-0x2ae17a0	c6::found_city::World::RecomputeAllCosts	tests/c6/found_city/found_city.cpp test_placement_effects	implemented	Initialized player district production.
-0x2b04ee0	c6::found_city::World::DestroyFormation	tests/c6/found_city/found_city.cpp test_removal	implemented	Removes both records and releases the slot.
-0x2b2bcd0	c6::found_city::World::GetStartingCapitalPopulation	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2b2bd10	c6::found_city::World::GetStartingOtherPopulation	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2b2bd50	c6::found_city::World::GetStartingCapitalHousing	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2b2bd90	c6::found_city::World::GetStartingOtherHousing	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2b2bdd0	c6::found_city::World::GetStartingCapitalAmenities	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2b2be00	c6::found_city::World::GetStartingOtherAmenities	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2b2be30	c6::found_city::World::GetNumTiles	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2b2c010	c6::found_city::World::StartingBuildings	tests/c6/found_city/found_city.cpp test_placement_effects	implemented	Configured era chronology and starting rows. Bind building and district production for replacements and grants.
-0x2ba5310	c6::found_city::World::Destroy	tests/c6/unit_lifetime/unit_lifetime.cpp test_promotions, tests/c6/found_city/found_city.cpp test_second	implemented	Caller supplies destruction timing and promotion lookup.
-0x2ba54b0	c6::found_city::World::DelayedDestroy	tests/c6/found_city/found_city.cpp test_removal, tests/c6/unit_lifetime/unit_lifetime.cpp test_promotions	implemented	Retains the roster until disposal.
-0x2bc8390	c6::found_city::Plot::SetDomainValid	tests/c6/found_city/found_city.cpp test_plot_domains	implemented	-
-0x2bc8db0	c6::found_city::World::SetOwner	tests/c6/found_city/found_city.cpp test_ownership, test_attributes, tests/c6/improvement_entry.cpp live_sight, tests/c6/terrain/terrain.cpp ownership_protection	implemented	Grant roster supplies player mapping. Live sight, sparse attributes and optional coastal protection listener. Other subscribers supplied.
-0x2bc9710	c6::found_city::World::IsCoastalLand	tests/c6/found_city/found_city.cpp test_plot_domains	implemented	Supplied landmass sizes. Stock ocean minimum ten.
-0x2bca790	c6::found_city::World::EditCityAttributes	tests/c6/found_city/found_city.cpp test_attributes	implemented	Logical sparse handles. Requires a representable 16-bit slot.
-0x2bca7b0	c6::found_city::Plot::HasCityAttributes	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
-0x2bca7c0	c6::found_city::World::ClearCityAttributes	tests/c6/found_city/found_city.cpp test_attributes	implemented	Data remains on the plot. Recycles the sparse handle and destroys its yield subject.
-0x2bcac40	c6::found_city::Plot::SetOwningCity	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
-0x2bd5680	c6::found_city::World::EnumerateCityMinimumDistancePlots	tests/c6/found_city/found_city.cpp test_location	implemented	Directly tested. Placement visitor produces reports only.
-0x2bd57d0	c6::found_city::World::FindCityWithinMinimumDistanceToCity	tests/c6/found_city/found_city.cpp test_location	implemented	-
-0x2bf1580	c6::found_city::World::CanSetOriginalCapital	tests/c6/found_city/found_city.cpp test_rules	implemented	-
-0x2c42bb0	c6::found_city::World::Remove	tests/c6/found_city/found_city.cpp test_removal, tests/c6/improvement_entry.cpp live_sight	implemented	Subscriber receives event ID, unit and prior location. No wire serialization.
-0x2d9e140	c6::found_city::FoundCity::GetOperationType	tests/c6/found_city/found_city.cpp test_opening	implemented	Explicit live operation registry.
-0x2d9e170	c6::found_city::FoundCity::FoundCity	tests/c6/found_city/found_city.cpp test_preview	implemented	-
-0x2d9e1a0	c6::found_city::FoundCity::CanStart	tests/c6/found_city/found_city.cpp test_preview, test_opening	implemented	FoundCity and feature definition flags supplied. Optional preview result.
-0x2d9e2b0	c6::found_city::FoundCity::Start	tests/c6/found_city/found_city.cpp test_founding_reports, test_second, test_opening	implemented	Roster and operation must refer to the same placed unit. Optional terrain and sight.
-0x2d9e6f0	c6::found_city::FoundCity::MakeRequest	tests/c6/found_city/found_city.cpp test_opening	implemented	Unused UnitID omitted. Registered handler supplies type and parameter lifetime. Only these two request fields change.
-0x2d9e790	c6::found_city::FoundCity::GetOperationHash	tests/c6/found_city/found_city.cpp test_preview	implemented	-
-0x2d9e7a0	c6::initialization::GrantPlayer::IsSettlingDisabled	tests/c6/found_city/found_city.cpp test_preview	implemented	-
+0x1fe3bf0	c6::found_city::CityHexspace::GetNumPlots	tests/GameCore/City/Founding.cpp test_city_hexspace	implemented	Radius three.
+0x1fe6e30	c6::found_city::CityHexspace::ComputePlotsFromRadius	tests/GameCore/City/Founding.cpp test_city_hexspace	implemented	Closed form of ring recurrence.
+0x20214b0	c6::found_city::Record::GetAiController	tests/Serialization/PlayerCitiesStream.cpp archive_city	implemented	Unsigned controller ID only.
+0x21269c0	c6::found_city::World::IsValidFoundLocation(Id, PlotCoord)	tests/GameCore/City/Founding.cpp test_location	implemented	-
+0x233f850	c6::found_city::CityPlotYields::GetItems	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x233f8f0	c6::found_city::CityPlotYields::ObjectRelevant	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x233f940	c6::found_city::CityPlotYields::OnInitialize	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	Owner interface supplied.
+0x2341df0	c6::found_city::PlayerPlotYields::GetItems	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x2341e90	c6::found_city::PlayerPlotYields::ObjectRelevant	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x2341ec0	c6::found_city::PlayerPlotYields::OnInitialize	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	Owner interface supplied.
+0x23423b0	c6::found_city::SinglePlotYields::GetItems	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x2342450	c6::found_city::SinglePlotYields::ObjectRelevant	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x2342480	c6::found_city::SinglePlotYields::OnInitialize	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	Owner interface supplied.
+0x2344de0	c6::found_city::AdjustBorderExpansion::Initialize	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
+0x2344e60	c6::found_city::AdjustBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
+0x2344e80	c6::found_city::AdjustBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
+0x2347a80	c6::found_city::AdjustCityReligionOnCapture::Initialize	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2347af0	c6::found_city::AdjustCityReligionOnCapture::Apply	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2347b10	c6::found_city::AdjustCityReligionOnCapture::Remove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2347b20	c6::found_city::AdjustCityReligionOnCapture::SupportsRemove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2352f80	c6::found_city::AdjustPlotYield::Initialize	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Supplied resolved argument ranges of up to 32 entries each.
+0x2353110	c6::found_city::AdjustPlotYield::Apply	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	-
+0x23531c0	c6::found_city::PlotYieldObject::ChangePlotYield	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
+0x2353270	c6::found_city::AdjustPlotYield::Remove	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	-
+0x236c560	c6::found_city::GrantPlot::Apply	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
+0x236c600	c6::found_city::GrantPlot::Remove	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
+0x236c610	c6::found_city::GrantPlot::SupportsRemove	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
+0x23a4950	c6::found_city::AdjustDisableSettling::Initialize	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23a49b0	c6::found_city::AdjustDisableSettling::Apply	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23a49d0	c6::found_city::AdjustDisableSettling::Remove	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23a4a00	c6::found_city::AdjustDisableSettling::SupportsRemove	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23dd480	c6::found_city::NoCultureBorderExpansion::Initialize	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
+0x23dd4a0	c6::found_city::NoCultureBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
+0x23dd4c0	c6::found_city::NoCultureBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
+0x23edd30	c6::found_city::PlotYieldObject::PlotYieldObject	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Logical type and interfaces. Stores the original city key and reads the live plot by index.
+0x23edec0	c6::found_city::PlotYieldObject::QueryInterface	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Unsupported requests use the supplied reporting hook.
+0x23ee1e0	c6::found_city::PlotYieldObject::Equal	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
+0x23ee240	c6::found_city::PlotYieldObject::IsTemporary	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
+0x23ee250	c6::found_city::PlotYieldObject::EditGame	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Live game from starting grants.
+0x23ee270	c6::found_city::PlotYieldObject::GetGame	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Live game from starting grants.
+0x23ee290	c6::found_city::PlotYieldObject::EditPlotYields	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	-
+0x23ee2b0	c6::found_city::PlotYieldObject::GetPlotYields	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	-
+0x23ee2d0	c6::found_city::PlotYieldObject::GetPlot	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	-
+0x23ee300	c6::found_city::PlotYieldObject::GetPlotIndex	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Returns -1 for an unbound map.
+0x23ee320	c6::found_city::PlotYieldObject::EditPlayer	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Current plot or improvement owner.
+0x23ee350	c6::found_city::PlotYieldObject::GetPlayerId	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
+0x23ee3b0	c6::found_city::PlotYieldObject::GetPlayer	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Current plot or improvement owner.
+0x23ee400	c6::found_city::PlotYieldObject::GetPlotLocation	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	-
+0x23ee460	c6::found_city::PlotYieldObject::IsFixedLocation	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
+0x23ee480	c6::found_city::PlotYieldObject::EditCity	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Live city roster keyed by current owner and generation.
+0x23ee4e0	c6::found_city::PlotYieldObject::GetCityComponentId	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
+0x23ee550	c6::found_city::PlotYieldObject::GetCity	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Live city roster keyed by current owner and generation.
+0x23ee5e0	c6::found_city::PlotYieldObject::GetTeam	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Initialized configuration.
+0x23ee610	c6::found_city::PlotYieldObject::GetTeamPlayers	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Borrowed team roster.
+0x23f1790	c6::found_city::PlotYieldBindings::PlotYieldBindings	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	World owns the zero counter and empty handle/object collection. The modifier system can be unbound.
+0x23f1840	c6::found_city::World::AddPlotYields	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	Temporary modifier objects. Supply active definitions and subscriber bindings.
+0x23f1970	c6::found_city::World::RemovePlotYields	tests/GameCore/City/Founding.cpp test_ownership, test_yield_collections	implemented	Destruction through the bound modifier system or the object signal.
+0x23f1c20	c6::found_city::World::GetPlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Ordered unsigned IDs.
+0x23faaf0	c6::found_city::CityPlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x23fc080	c6::found_city::PlayerPlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x23fc420	c6::found_city::SinglePlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x263d9b0	c6::found_city::World::PlacementParameters::PlacementParameters()	tests/GameCore/City/Founding.cpp test_opening, test_placement	implemented	Default PlotCoord before assigning settler location at 0x2d9e448.
+0x287ff20	c6::found_city::World::DoFoundCity	tests/GameCore/City/Founding.cpp test_territory	implemented	Alive major list from the initializer.
+0x287fff0	c6::found_city::World::GetNumStartingPlots	tests/GameCore/City/Founding.cpp test_rules	implemented	Civilization level and modifier values supplied.
+0x28800d0	c6::found_city::World::AcquirePlots	tests/GameCore/City/Founding.cpp test_territory	implemented	Uses supplied ordered buyable plot candidates.
+0x28801d0	c6::found_city::World::OnPlayerGaveInfluenceToken	tests/GameCore/City/Founding.cpp test_territory	implemented	Resolved influence totals and civilization capability.
+0x28805e0	c6::found_city::World::AnnexPlot	tests/GameCore/City/Founding.cpp test_territory, test_annex_transition, test_culture_acquisitions, tests/GameCore/Map/Improvement/Entry.cpp annex, tests/GameEffects/Effects/Societies.cpp improvements	implemented	Supply expulsion outcomes and subscribers. Bind improvement entry for builder effects. Emit plot_annexed after the recipient report and before adjusting the prior owner (0x2880884).
+0x2881db0	c6::found_city::World::AnnexPlot(Record&, Id)	tests/GameCore/City/Founding.cpp test_culture_acquisitions	implemented	Resolves the live plot location and delegates to coordinate annexation. Invalid indices throw locally.
+0x28826f0	c6::found_city::World::AcquireRingPlot	tests/GameCore/City/Founding.cpp test_territory	implemented	-
+0x2882a00	c6::found_city::World::AnnexFailure	tests/GameCore/City/Founding.cpp test_annex_transition	implemented	Air notification subscriber supplied.
+0x2894370	c6::found_city::Record::IsKindOf	tests/GameCore/City/Founding.cpp test_placement	implemented	Type zero.
+0x2894380	c6::found_city::Record::IsFinalKindOf	tests/GameCore/City/Founding.cpp test_placement	implemented	Type zero.
+0x2894390	c6::found_city::World::Initialize	tests/GameCore/City/Founding.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Optional city build component creation and initialization supplied.
+0x2894da0	c6::found_city::World::SetAsCapital	tests/GameCore/City/Founding.cpp test_placement, test_instance_events	implemented	Signal and report subscribers supplied.
+0x2898760	c6::found_city::World::HasDistrict	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
+0x28bcf00	c6::found_city::World::PlacementParameters::PlacementParameters(const PlotCoord&)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy both coordinates.
+0x28bcfb0	c6::found_city::Record::GetAutoArchive	tests/GameCore/City/Founding.cpp test_city_archive	implemented	Simulator stores the city archive on Record.
+0x28bd1c0	c6::found_city::World::Set(Record&, Id, Id, bool)	tests/GameCore/City/Founding.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Send city-added through reporting before population and appeal. Expulsion, AI and other reports supplied.
+0x28bd7a0	c6::found_city::World::IsValidLocation	tests/GameCore/City/Founding.cpp test_location	implemented	-
+0x28bda20	c6::found_city::World::IsValidFoundLocation(Id, Id, Id)	tests/GameCore/City/Founding.cpp test_location	implemented	-
+0x28bde20	c6::found_city::World::ReportMinimumDistance	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	Report delivery supplied.
+0x28bdec0	c6::found_city::Record::ChangeHousingFromStartingEraModifier	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x28bded0	c6::found_city::Record::ChangeAmenitiesFromStartingEra	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x28c9230	c6::found_city::CityHexspace::GetPlotFromCityIndex	tests/GameCore/City/Founding.cpp test_city_hexspace	implemented	Live city identity location.
+0x28c9260	c6::found_city::CityHexspace::GetPlotFromCenterLocation	tests/GameCore/City/Founding.cpp test_city_hexspace	implemented	City offsets computed from adjacent axial corners.
+0x28c94b0	c6::found_city::CityHexspace::FindClosestCityPlot	tests/GameCore/Rules/Appeal/Instance.cpp find_closest_city_plot	implemented	Live plot owner and map from yield rules. No in-module caller identified.
+0x28c9590	c6::found_city::CityHexspace::EditClosestCityPlot	tests/GameCore/Rules/Appeal/Instance.cpp edit_closest_city_plot	implemented	Borrowed map handle through appeal edits. No in-module caller identified.
+0x293c5c0	c6::found_city::World::RemoveUnit	tests/GameCore/City/Founding.cpp test_removal, test_split_reports	implemented	Bound formation reports and complete movement views for surviving members.
+0x2a41a10	c6::found_city::World::RestoreValidDomainData	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
+0x2a41a80	c6::found_city::World::SetValidDomains	tests/GameCore/City/Founding.cpp test_plot_domains	implemented	Base domain mask.
+0x2a41b40	c6::found_city::World::IsValidForDomain	tests/GameCore/City/Founding.cpp test_plot_domains	implemented	Resolved terrain, city and water flags.
+0x2a41ca0	c6::found_city::World::SetWorkingCity	tests/GameCore/City/Founding.cpp test_ownership	implemented	-
+0x2a41e70	c6::found_city::World::SetPurchasedByCity	tests/GameCore/City/Founding.cpp test_ownership, test_attributes	implemented	Grant roster supplies valid players. City lookup uses slot, preserving the requested owning ID.
+0x2a42610	c6::found_city::Plot::GetPlotYieldEffect	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
+0x2a42620	c6::found_city::Plot::SetPlotYieldEffect	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
+0x2a42630	c6::found_city::Plot::SetWorkingCity	tests/GameCore/City/Founding.cpp test_ownership	implemented	Working player follows current owner.
+0x2a58e10	c6::found_city::World::Create(Id, const Parameters&)	tests/GameCore/City/Founding.cpp test_rules, test_city_slots	implemented	Recycled slots. Optional city build component supplied.
+0x2a58ef0	c6::found_city::World::Create(Id, const Parameters&, const PlacementParameters&, bool)	tests/GameCore/City/Founding.cpp test_placement, test_yield_collections, test_second, test_founding_names	implemented	Optional NameManager binding, supplied signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state.
+0x2a59150	c6::found_city::World::AddPalace	tests/GameCore/City/Founding.cpp test_placement, test_placement_effects	implemented	Live building definitions and queue. Ordinary completion inputs when only capital flags are supplied.
+0x2a59720	c6::found_city::World::Create(Id, const Parameters&, Id, Id, const PlacementParameters*)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy optional placement before replacing coordinates and calling Create with transfer false.
+0x2a59a90	c6::found_city::World::GetOriginalCapitalCity	tests/GameCore/City/Founding.cpp test_rules	implemented	Supplied ever-alive player list.
+0x2a5c640	c6::found_city::Player::Add	tests/GameCore/City/Founding.cpp test_city_slots	implemented	City records constructed in stable map nodes. World maintains the slot-ordered city list.
+0x2a5c7a0	c6::found_city::World::Set(Record&, PlotCoord, bool)	tests/GameCore/City/Founding.cpp test_placement	implemented	-
+0x2a5cb90	c6::found_city::Player::Remove	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Calls ReleaseCity before erasing the slot. Callers maintain the initializer order.
+0x2a5d560	c6::found_city::Player::AddBlock	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Eight slots per logical block. Host memory exhaustion not simulated.
+0x2ae17a0	c6::found_city::World::RecomputeAllCosts	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	Initialized player district production.
+0x2b04ee0	c6::found_city::World::DestroyFormation	tests/GameCore/City/Founding.cpp test_removal	implemented	Removes both records and releases the slot.
+0x2b2bcd0	c6::found_city::World::GetStartingCapitalPopulation	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2b2bd10	c6::found_city::World::GetStartingOtherPopulation	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2b2bd50	c6::found_city::World::GetStartingCapitalHousing	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2b2bd90	c6::found_city::World::GetStartingOtherHousing	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2b2bdd0	c6::found_city::World::GetStartingCapitalAmenities	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2b2be00	c6::found_city::World::GetStartingOtherAmenities	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2b2be30	c6::found_city::World::GetNumTiles	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2b2c010	c6::found_city::World::StartingBuildings	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	Configured era chronology and starting rows. Bind building and district production for replacements and grants.
+0x2ba5310	c6::found_city::World::Destroy	tests/GameCore/Unit/Manager.cpp test_promotions, tests/GameCore/City/Founding.cpp test_second	implemented	Caller supplies destruction timing and promotion lookup.
+0x2ba54b0	c6::found_city::World::DelayedDestroy	tests/GameCore/City/Founding.cpp test_removal, tests/GameCore/Unit/Manager.cpp test_promotions	implemented	Retains the roster until disposal.
+0x2bc8390	c6::found_city::Plot::SetDomainValid	tests/GameCore/City/Founding.cpp test_plot_domains	implemented	-
+0x2bc8db0	c6::found_city::World::SetOwner	tests/GameCore/City/Founding.cpp test_ownership, test_attributes, tests/GameCore/Map/Improvement/Entry.cpp live_sight, tests/GameCore/Map/Terrain/Builder.cpp ownership_protection	implemented	Grant roster supplies player mapping. Live sight, sparse attributes and optional coastal protection listener. Other subscribers supplied.
+0x2bc9710	c6::found_city::World::IsCoastalLand	tests/GameCore/City/Founding.cpp test_plot_domains	implemented	Supplied landmass sizes. Stock ocean minimum ten.
+0x2bca790	c6::found_city::World::EditCityAttributes	tests/GameCore/City/Founding.cpp test_attributes	implemented	Logical sparse handles. Requires a representable 16-bit slot.
+0x2bca7b0	c6::found_city::Plot::HasCityAttributes	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
+0x2bca7c0	c6::found_city::World::ClearCityAttributes	tests/GameCore/City/Founding.cpp test_attributes	implemented	Data remains on the plot. Recycles the sparse handle and destroys its yield subject.
+0x2bcac40	c6::found_city::Plot::SetOwningCity	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
+0x2bd5680	c6::found_city::World::EnumerateCityMinimumDistancePlots	tests/GameCore/City/Founding.cpp test_location	implemented	Directly tested. Placement visitor produces reports only.
+0x2bd57d0	c6::found_city::World::FindCityWithinMinimumDistanceToCity	tests/GameCore/City/Founding.cpp test_location	implemented	-
+0x2bf1580	c6::found_city::World::CanSetOriginalCapital	tests/GameCore/City/Founding.cpp test_rules	implemented	-
+0x2c42bb0	c6::found_city::World::Remove	tests/GameCore/City/Founding.cpp test_removal, tests/GameCore/Map/Improvement/Entry.cpp live_sight	implemented	Subscriber receives event ID, unit and prior location. No wire serialization.
+0x2d9e140	c6::found_city::FoundCity::GetOperationType	tests/GameCore/City/Founding.cpp test_opening	implemented	Explicit live operation registry.
+0x2d9e170	c6::found_city::FoundCity::FoundCity	tests/GameCore/City/Founding.cpp test_preview	implemented	-
+0x2d9e1a0	c6::found_city::FoundCity::CanStart	tests/GameCore/City/Founding.cpp test_preview, test_opening	implemented	FoundCity and feature definition flags supplied. Optional preview result.
+0x2d9e2b0	c6::found_city::FoundCity::Start	tests/GameCore/City/Founding.cpp test_founding_reports, test_second, test_opening	implemented	Roster and operation must refer to the same placed unit. Optional terrain and sight.
+0x2d9e6f0	c6::found_city::FoundCity::MakeRequest	tests/GameCore/City/Founding.cpp test_opening	implemented	Unused UnitID omitted. Registered handler supplies type and parameter lifetime. Only these two request fields change.
+0x2d9e790	c6::found_city::FoundCity::GetOperationHash	tests/GameCore/City/Founding.cpp test_preview	implemented	-
+0x2d9e7a0	c6::initialization::GrantPlayer::IsSettlingDisabled	tests/GameCore/City/Founding.cpp test_preview	implemented	-
