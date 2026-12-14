@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x2a65a50	c6::congress::Player::Edit	tests/c6/congress/congress.cpp test_registered_congress	implemented	Mutable reference lookup returns the live ballot or null.
 0x2b061d0	c6::village::GoodyHut::GoodyHut	tests/c6/village/village.cpp lifecycle	implemented	Stores parent and creates an empty reward history. Starting grants are supplied.
 0x2b1ce00	c6::builder::Player::Player	tests/c6/builder/builder.cpp placement	implemented	The constructor ignores its player argument. Initialize binds the parent later.
-0x2b34300	c6::initialization::PlayerSignals::PlayerSignals	tests/c6/initialization/player_events.cpp lifecycle	implemented	30 empty local channels stored with the player's event manager. Non-void collector dispatch and external turn-control providers are separate.
+0x2b34300	c6::initialization::PlayerSignals::PlayerSignals	tests/c6/initialization/player_events.cpp lifecycle	implemented	30 empty local channels owned by the player. Non-void collector dispatch and external turn-control providers are separate.
 0x2b4d1d0	c6::initialization::PlayerSignals::~PlayerSignals	tests/GameCore/Message/Handle.cpp player_signal_lifetime	implemented	Reverse member teardown across all 30 local channels. Some channels still use requirement signals or callback vectors. Outstanding native handles must be released before their signal dies.
 0x2b549a0	c6::components::PlayerComponentEntry::PlayerComponentEntry	tests/c6/components/game_components.cpp registry_copies	implemented	Registration data only. No component created on copy.
 0x2b54e60	c6::components::AIPlayerComponentEntry::AIPlayerComponentEntry	tests/c6/components/game_components.cpp registry_copies	implemented	Copies externally supplied factory metadata. No decision logic.

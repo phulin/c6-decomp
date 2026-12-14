@@ -6,6 +6,13 @@ changes and project advances on the player. Registering again replaces the
 previous subscriptions. The manager releases each subscription at teardown
 when the game exists. Destruction also disconnects any surviving callbacks.
 
+Each player owns its signals from initialization until teardown. At
+`0x2b30a2f` XP2 clears the pointer, destroys the signal collection and
+deletes it before uninitializing the starting values. Release typed message
+handles before that boundary. Keeping an event manager alive for inspection
+does not retain the player's callbacks. A player allocated before initialization
+can subscribe only to game callbacks until its own signals exist.
+
 The pinned `GameCore::Game::Signals` debug type has 276 members. The
 constructor at `0x2662470` constructs them in declaration order with empty
 callbacks. [GameSignals](../include/c6/initialization/player_events.hpp) gives each an
@@ -52,7 +59,7 @@ uses the harvest world's resource builder.
 
 Bind [Great People points](great_people.md) in player upkeep. A grant emits
 after the timeline update. Project completion emits the project index and
-city ID on the owner's event manager when the queue can reach the city
+city ID on the owner's project signal when the queue can reach the city
 through building production or the completion buildings' parent and the
 city has its district world. The project and person callback hooks are
 fallbacks for unbound components. Avoid forwarding these signals twice.

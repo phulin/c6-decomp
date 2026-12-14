@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <stdexcept>
 #include <utility>
 
@@ -979,7 +980,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
     player.archive_id = player.IsParticipant() && !player.IsScratch()
         ? NotificationTarget{static_cast<std::int16_t>(id), 0x12, 0}.GetBits() : none;
     reset_discovery(player);
-    player.has_signals = true;
+    player.player_signals = std::make_unique<PlayerSignals>();
     auto initialize = [&](Kind kind) {
         switch (kind) {
         case Kind::stats:
@@ -1157,8 +1158,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     player.additional_pillage.clear();
     player.agendas.clear();
     player.agenda_visibility.clear();
-    if (player.events) player.events->local = {};
-    player.has_signals = false;
+    player.player_signals.reset();
     player.EditStartingValues().Uninitialize();
 }
 

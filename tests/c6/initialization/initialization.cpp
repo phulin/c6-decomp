@@ -708,7 +708,7 @@ void test_player_lifecycle() {
     lifecycle.definitions = {2, 3, 4, 5, 6, 1, 2, 2, 4};
     lifecycle.initialize = [&](K kind, const PlayerParameters& params) {
         auto& p = *g.GetPlayer(params.id);
-        expect(!p.IsInitialized() && p.has_signals && p.in_use && p.id == params.id &&
+        expect(!p.IsInitialized() && p.player_signals && p.in_use && p.id == params.id &&
                p.encountered_units == std::vector<bool>(2) &&
                p.revealed_features == std::vector<bool>(3) && p.found_continents == std::vector<bool>(4),
                "flags prepared before managers");
@@ -718,7 +718,7 @@ void test_player_lifecycle() {
     };
     lifecycle.uninitialize = [&](K kind, Id id) {
         auto& p = *g.GetPlayer(id);
-        expect(!p.initialized && !p.ever_alive && p.has_signals && p.archive_id == none &&
+        expect(!p.initialized && !p.ever_alive && p.player_signals && p.archive_id == none &&
                p.encountered_units.empty() && p.revealed_features.empty() && p.found_continents.empty(),
                "shared state and discovery clear before manager teardown");
         expect(kind != K::bonuses && kind != K::governors && kind != K::ai_governors,
@@ -727,7 +727,7 @@ void test_player_lifecycle() {
     };
     lifecycle.signal = [&](S signal, Id id, bool subscribe) {
         auto& p = *g.GetPlayer(id);
-        expect(!p.IsInitialized() && p.has_signals && p.agendas.size() == 3,
+        expect(!p.IsInitialized() && p.player_signals && p.agendas.size() == 3,
                "listeners use the live player around the initialized interval");
         (subscribe ? connected : disconnected).push_back(signal);
     };
@@ -775,7 +775,7 @@ void test_player_lifecycle() {
                K::goody_hut, K::trade, K::great_people_points, K::influence, K::quests, K::wmds,
                K::heroes, K::improvements, K::governors, K::cultural_identity, K::bonuses,
                K::espionage, K::events}, "teardown order and repeated event teardown");
-    expect(!p.has_signals && p.in_use && !p.IsInitialized() && p.location == invalid &&
+    expect(!p.player_signals && p.in_use && !p.IsInitialized() && p.location == invalid &&
            p.allowed_projects == Ids(2) && p.hut_replacements == Ids(4, -1) &&
            p.allowed_improvements.empty() && p.avoided_events.empty() && p.foreign_continent_units.empty() &&
            p.naval_districts.empty() && p.chop_behaviors.empty() && p.additional_pillage.empty() &&
@@ -811,7 +811,7 @@ void test_player_lifetime() {
     auto& lifecycle = game.player_lifecycle;
     lifecycle.construct = [&](K kind, Player& p) {
         expect(!game.GetPlayer(2) && !game.PlayerCount() && p.id == 2 && p.game == &game &&
-               !p.EditEvents() && !p.in_use && !p.has_signals && !p.initialized && turn.simultaneous &&
+               !p.EditEvents() && !p.in_use && !p.player_signals && !p.initialized && turn.simultaneous &&
                !turn.active && !turn.alive && !turn.blocking_state && !p.score &&
                p.difficulty == -1 && p.move_capital_district == -1 && p.move_capital_project == -1 &&
                p.location == invalid && p.properties.empty() && !p.modifier, "unpublished constructor state");
@@ -846,10 +846,14 @@ void test_player_lifetime() {
            !f.gameplay.calls && f.gameplay.seed == 31 && !f.map_random.calls && f.map_random.seed == 93,
            "clean slot reuse without draws");
     auto retained = p->events;
+    p->player_signals = std::make_unique<PlayerSignals>();
+    auto token = std::make_shared<int>();
+    std::weak_ptr<int> retained_signals = token;
+    p->player_signals->tech_added.Subscribe([keep = std::move(token)](Id) {});
     p->InitializeListeners(f);
     lifecycle.destroy = {};
     game.DeallocateInstance(2, p);
-    expect(retained->local.era_changed.Empty() && game.GetSignals().players_met.Empty(),
+    expect(retained_signals.expired() && game.GetSignals().players_met.Empty(),
            "retaining a diagnostic handle cannot keep subscriptions alive");
 
     // Exercise the two native lifetime operations without the allocation wrapper.
@@ -931,7 +935,7 @@ void test_player_reset() {
            p.era == -1 && p.difficulty == -1 && p.move_capital_district == -1 &&
            !p.circumnavigated && !p.military_combat_adjacency && turn.simultaneous && !turn.blocking_state,
            "definition sized arrays and shared clears");
-    expect(g.GetPlayer(5) == &p && p.IsInitialized() && p.in_use && p.has_signals && p.archive_id == 0x120005 &&
+    expect(g.GetPlayer(5) == &p && p.IsInitialized() && p.in_use && p.player_signals && p.archive_id == 0x120005 &&
            p.EditEvents() == events && !g.GetSignals().players_met.Empty() && p.location == PlotCoord{1, 2} &&
            p.game_era == 4 && p.move_capital_project == 6 && p.agendas == Ids{3} && p.agenda_visibility == Ids{3} &&
            p.random_event_no_unit_damage == Ids{3} && p.opposing_damage == Ids{7} && p.co2_reductions[1] == 7 &&

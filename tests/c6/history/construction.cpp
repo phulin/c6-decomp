@@ -305,7 +305,7 @@ void project_queue_history() {
     a.grants.statistics = &leader;
     b.grants.statistics = &rival;
     auto& player = f.game.players[0];
-    player.events = std::make_shared<init::EventManager>(&player);
+    player.player_signals = std::make_unique<init::PlayerSignals>();
     auto& rival_city = f.cities.players[1].cities.try_emplace(90, WorkerCityID{1, 90}, b.grants.religion).first->second;
     ProjectStats standalone{{0, 0}, {{group, 99}}};
     ProjectProduction work{rows, standalone};
@@ -319,7 +319,7 @@ void project_queue_history() {
     check(f.queue.GetProjectProductionCost(0) == 2, "nonpositive group count preserves base cost");
     player.EditDynamicProperties()[group].Set(2);
     std::string order;
-    const auto release_player = player.EditEvents()->local.project_advanced.Subscribe([&](Id project, Hash city) {
+    const auto release_player = player.player_signals->project_advanced.Subscribe([&](Id project, Hash city) {
         check(project == 0 && city == 42 && leader.projects.GetNumProjectsAdvanced(0) == 1 &&
               player.GetDynamicProperties().at(group).AsInt() == 3 && f.queue.IsEmpty() &&
               f.queue.previous_type_hash == satellite && f.list.empty(),

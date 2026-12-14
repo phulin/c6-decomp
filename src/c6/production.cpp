@@ -2283,9 +2283,8 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
         }
     }
     if (def.create_building != -1 && work.create_building) work.create_building(def.create_building);
-    if (owner) {
-        if (auto* events = owner->EditEvents()) events->local.project_advanced.Emit(index, city->GetID());
-    }
+    if (owner && owner->player_signals)
+        owner->player_signals->project_advanced.Emit(index, city->GetID());
     if (work.player_signal) work.player_signal(index);
     if (city && city->districts.world)
         city->districts.world->grants.game.GetSignals().project_completed.Emit(city, index);

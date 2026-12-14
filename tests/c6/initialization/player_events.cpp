@@ -185,10 +185,12 @@ void lifecycle() {
     auto& manager = f.events();
     check(manager.owner == &f.owner && &manager == f.owner.EditEvents(), "player owns event manager");
     {
-        EventManager bound(&f.owner);
-        check(bound.owner == &f.owner && bound.local.era_changed.Empty(), "constructed before subscriptions");
+        Player other;
+        other.player_signals = std::make_unique<PlayerSignals>();
+        EventManager bound(&other);
+        check(bound.owner == &other && other.player_signals->era_changed.Empty(), "constructed before subscriptions");
         bound.InitializeListeners(&f.game);
-        check(!bound.local.era_changed.Empty(), "temporary event manager bound");
+        check(!other.player_signals->era_changed.Empty(), "temporary event manager bound");
     }
     EventManager standalone;
     standalone.Initialize(&f.owner);
@@ -208,19 +210,31 @@ void lifecycle() {
     manager.InitializeListeners(&f.game);
     manager.InitializeListeners(nullptr);
     manager.Uninitialize(false);
-    manager.local.project_advanced.Emit(5, UINT32_MAX);
+    f.owner.player_signals->project_advanced.Emit(5, UINT32_MAX);
     f.signals.great_person_created.Emit(nullptr, 7, 4, -3);
     check(order == std::vector{1,2,1,2}, "single subscriptions survive missing game");
     manager.Uninitialize(true);
-    check(manager.local.project_advanced.Empty() && manager.local.era_changed.Empty() &&
+    check(f.owner.player_signals->project_advanced.Empty() && f.owner.player_signals->era_changed.Empty() &&
           f.signals.players_met.Empty() && f.signals.great_person_created.Empty(), "unsubscribed");
     f.owner.InitializeListeners(f);
     check(!f.signals.players_met.Empty(), "listener restart");
-    auto stop = manager.local.tech_added.Subscribe([](Id) {});
+    auto stop = f.owner.player_signals->tech_added.Subscribe([](Id) {});
+    f.owner.player_signals->do_turn.emplace_back([](Id) { return true; });
+    {
+        auto handle = f.owner.player_signals->start_new_turn.Subscribe([](auto) { return true; });
+        check(f.owner.player_signals->start_new_turn.GetSubscriptionCount() == 1, "typed player subscription");
+    }
+    auto token = std::make_shared<int>();
+    std::weak_ptr<int> old = token;
+    f.owner.player_signals->tech_added.Subscribe([keep = std::move(token)](Id) {});
     f.game.UninitializePlayerInstance(0);
-    check(f.signals.players_met.Empty() && manager.local.project_advanced.Empty() &&
-          manager.local.tech_added.Empty(), "player teardown releases external and manager signals");
+    check(f.signals.players_met.Empty() && !f.owner.player_signals && old.expired(),
+          "player teardown releases external and player signals");
     stop();
+    f.game.InitializePlayerInstance(0, -1);
+    check(f.owner.player_signals && f.owner.player_signals->do_turn.empty() &&
+          f.owner.player_signals->tech_added.Empty() && !f.owner.player_signals->start_new_turn.GetSubscriptionCount(),
+          "new player signals retain no listeners from the previous lifetime");
 }
 
 void player_reset() {
@@ -335,7 +349,7 @@ void project_points() {
     check(f.queue.PostCreateProject(0) && deltas == std::vector{13, -4, 18, -4} &&
           stats.GetNumProjectsAdvanced(0) == 1, "project completion uses leading civic progress");
     state.pillaged = true;
-    f.events().local.project_advanced.Emit(0, 42);
+    f.owner.player_signals->project_advanced.Emit(0, 42);
     state.pillaged = false;
     state.complete = false;
     points.OnProjectAdvanced(0, 42, f.owner);

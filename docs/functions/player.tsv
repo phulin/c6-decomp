@@ -38,7 +38,7 @@ rva	implementation	test	status	limits
 0x2b2c8e0	c6::initialization::StartingValues::Initialize	tests/c6/initialization/initialization.cpp test_player_lifecycle	implemented	-
 0x2b2c8f0	c6::initialization::StartingValues::Uninitialize	tests/c6/initialization/initialization.cpp test_player_lifecycle	implemented	-
 0x2b30480	c6::initialization::Player::IsInitialized	tests/c6/initialization/initialization.cpp test_player_lifecycle	implemented	-
-0x2b305f0	c6::initialization::Initializer::UninitializePlayerInstance	tests/c6/initialization/initialization.cpp test_player_lifecycle	implemented	External strategy provider owns AI state. Subscriptions and unregistered manager bodies supplied.
+0x2b305f0	c6::initialization::Initializer::UninitializePlayerInstance	tests/c6/initialization/initialization.cpp test_player_lifecycle, tests/c6/initialization/player_events.cpp lifecycle	implemented	Releases player signals after manager shutdown. External strategy provider owns AI state. Lifecycle hooks and unregistered manager bodies supplied.
 0x2b30a70	c6::initialization::Player::SharedClears	tests/c6/initialization/initialization.cpp test_player_parameters	implemented	-
 0x2b30eb0	c6::initialization::Player::InitializeCivilization	tests/c6/initialization/initialization.cpp test_player_startup	implemented	Empty in XP2.
 0x2b30ec0	c6::initialization::Player::InitializeListeners	tests/c6/initialization/initialization.cpp test_player_startup, test_players, tests/c6/initialization/player_events.cpp lifecycle	implemented	Registers player events before the host listeners step.

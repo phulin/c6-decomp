@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 #include "c6/initialization/configuration_map.hpp"
+#include "c6/player_signals.hpp"
+#include <memory>
 #include "c6/geometry.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/turn.hpp"
@@ -570,7 +572,7 @@ struct Player : StartingValues {
     std::vector<bool> encountered_units{}, revealed_features{}, found_continents{};
     bool circumnavigated = false;
 
-    bool scratch = false, observer = false, in_use = false, has_signals = false;
+    bool scratch = false, observer = false, in_use = false;
     Id id = -1, score = 0, move_capital_district = -1, move_capital_project = -1;
     bool military_combat_adjacency = false;
     std::uint64_t archive_id = none;
@@ -595,6 +597,7 @@ struct Player : StartingValues {
 
     // When no activation roster exists yet, the host may attach upkeep directly.
     PlayerUpkeep* upkeep = nullptr;
+    std::unique_ptr<GameCore::Player::Signals> player_signals{};
     [[nodiscard]] PlayerUpkeep* active_upkeep() const;
     Initializer* game = nullptr;
     std::shared_ptr<EventManager> events{};

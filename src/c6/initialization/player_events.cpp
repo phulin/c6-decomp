@@ -156,7 +156,10 @@ void EventManager::InitializeListeners(Initializer* instance) {
     };
     listen(s.government_enacted, &EventManager::OnGovernmentEnacted);
     listen(s.government_retracted, &EventManager::OnGovernmentRetracted);
-    listen(local.era_changed, &EventManager::OnPlayerEraChanged);
+    // A raw allocated player may not have initialized its local signals yet.
+    if (owner && owner->player_signals)
+        listen(owner->player_signals->era_changed, &EventManager::OnPlayerEraChanged);
+    else ++index;
     listen(s.tech_researched, &EventManager::OnPlayerTechResearched);
     listen(s.civic_culturevated, &EventManager::OnPlayerCivicCulturevated);
     listen(s.player_destroyed, &EventManager::OnPlayerDestroyed);
@@ -167,7 +170,9 @@ void EventManager::InitializeListeners(Initializer* instance) {
     listen(s.district_destroyed, &EventManager::OnDistrictDestroyed);
     listen(s.building_constructed, &EventManager::OnBuildingConstructed);
     listen(s.building_destroyed, &EventManager::OnBuildingDestroyed);
-    listen(local.project_advanced, &EventManager::OnProjectAdvanced);
+    if (owner && owner->player_signals)
+        listen(owner->player_signals->project_advanced, &EventManager::OnProjectAdvanced);
+    else ++index;
     listen(s.city_built, &EventManager::OnCityBuilt);
     listen(s.resources_changed, &EventManager::OnPlayerResourcesChanged);
     listen(s.improvement_constructed, &EventManager::OnImprovementConstructed);
