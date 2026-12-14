@@ -1,5 +1,7 @@
 #pragma once
 
+#include "XML/Document.hpp"
+
 #include <list>
 #include <string>
 
@@ -11,9 +13,8 @@ class IDatabaseConnection1;
 class XMLSerializer {
     using PackageTagTableList = std::list<std::string>;
 
-    // XP2 DWARF only forward declares XML::Document (DIE 0xb342edd).
-    // Omitted by-value field at 0x0: XML::Document m_kXmlDocument.
-    // Offsets describe XP2 only. Host strings and lists also use the host ABI.
+    // Native offsets. The host list and string ABI can differ from XP2.
+    XML::Document m_kXmlDocument;              // 0x0
     char m_szErrorMessage[512];                // 0x50
     IDatabaseConnection1& m_db;                // 0x250
     const char* m_szDebugIdentifier;           // 0x258
