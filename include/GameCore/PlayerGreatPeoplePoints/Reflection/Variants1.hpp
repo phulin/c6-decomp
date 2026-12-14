@@ -12,8 +12,8 @@ public:
     ~Variants1();
     GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 & operator=(const GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 &);
 
-    Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>> m_axPointsTotal;  // 0x0
-    Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>> m_axPointsPerTurn;  // 0x18
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>> m_axPointsTotal;  // 0x0
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>> m_axPointsPerTurn;  // 0x18
 };
 
 } // namespace GameCore::PlayerGreatPeoplePoints::Reflection
