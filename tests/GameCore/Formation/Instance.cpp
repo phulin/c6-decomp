@@ -2922,6 +2922,9 @@ void TacticalScenario::tacticalWander() {
     planner.Reinitialize(targets, 1);
     offer(first);
     offer(second);
+    // Keep the adjacent unit as an occupancy blocker until the city-state unlocks corps.
+    f.costs.SetCorpsArmyUnlockCivic(true, true, 55);
+    f.training.has_civic = [](Int civic) { return civic != 55; };
     auto blocker = f.add(0, 0);
     view.SetGroupVisibilityCount(Visibility::combined, f.neighbor(1)->index, 1);
     run(0);
