@@ -4782,13 +4782,11 @@ int main(int argc, char** argv) {
 // XP2 test 0x20f42d0 GlobalAi::Read
 // XP2 test 0x20f59a0 GlobalAi::GlobalAi
 // XP2 test 0x20f6760 GlobalAi::~GlobalAi
-// XP2 test 0x20f6b10 GlobalAi::Initialize
 // XP2 test 0x20f8560 GlobalAi::OnPlayerIntroduced
 // XP2 test 0x20f99d0 GlobalAi::InitArchive
 // XP2 test 0x20f9a10 GlobalAi::InitializeAiSystems
 // XP2 test 0x20f9a30 GlobalAi::InitializeAnalyzers
 // XP2 test 0x20f9a40 GlobalAi::InitializeModifierAnalyzers
-// XP2 test 0x20fa820 GlobalAi::Uninitialize
 // XP2 test 0x20faa70 GlobalAi::InitializeFromStartPositions
 // XP2 test 0x20fafb0 GlobalAi::InitializePostLoad
 // XP2 test 0x20fafc0 GlobalAi::GetAverageYield
@@ -4796,11 +4794,9 @@ int main(int argc, char** argv) {
 // XP2 test 0x20fb0d0 GlobalAi::HasAiPersonality
 // XP2 test 0x20fb0f0 GlobalAi::GetLeaderType
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda
-// XP2 test 0x20fb200 GlobalAi::Get
 // XP2 test 0x20fb210 GlobalAi::Get
 // XP2 test 0x20fb220 GlobalAi::Edit
 // XP2 test 0x20fb230 GlobalAi::Edit
-// XP2 test 0x20fb240 GlobalAi::IsInstanced
 // XP2 test 0x20fb260 GlobalAi::IsInstanced
 // XP2 test 0x2118e40 GlobalAi::GetGovernorModifierAnalyzers
 // XP2 test 0x2118f90 GlobalAi::GetGovernorPromotionModifierAnalyzers
@@ -4826,8 +4822,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x21664a0 GlobalAi::GetOperationsSupport
 // XP2 test 0x2183450 GlobalAi::GetReligiousManager
 // XP2 test 0x218a100 GlobalAi::GetTechsHandler
-// XP2 test 0x21c1230 GlobalAi::GetUnitEfficiencyManager
-// XP2 test 0x21c14b0 GlobalAi::IsInitialized
 // XP2 test 0x21d6210 GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers
 // XP2 test 0x21d6220 GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers
 // XP2 test 0x21d6310 GlobalAi::GetPolicyModifierAnalyzers

@@ -2810,7 +2810,11 @@ void cityDefense() {
     using Priority = GameCore::AI::Control::ControlPriority;
     struct RestoreContext {
         decltype(GameCore::Context::Globals::ms_pkCurrentContext) saved = GameCore::Context::Globals::ms_pkCurrentContext;
-        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = saved; }
+        GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
+        ~RestoreContext() {
+            GameCore::Context::Globals::ms_pkCurrentContext = saved;
+            GameCore::Context::Globals::ms_pkCurrentGame = game;
+        }
     } restore;
     Test::DefinitionContext definitions;
     definitions.context.m_pkDefinitions = std::make_unique<Repository>();
@@ -2824,8 +2828,10 @@ void cityDefense() {
     auto& types = const_cast<UnitCollection&>(repository.GetUnitDefinitions());
     UnitAiType role;
     role.SetCollectionIndex(3);
-    UnitAiInfo info;
-    info.SetUnitAiTypeReference(&role);
+    auto& infos = const_cast<UnitAiInfoCollection&>(repository.GetUnitAiInfoDefinitions());
+    auto info = std::make_unique<UnitAiInfo>();
+    info->SetUnitAiTypeReference(&role);
+    infos.push_back(std::move(info));
     Fixture f;
     for (int combat : {25, 5}) {
         auto row = std::make_unique<GameCore::Definition::Unit>();
@@ -2836,12 +2842,16 @@ void cityDefense() {
         row->SetBombard(0);
         if (combat == 25) {
             UnitAiInfoReferenceCollection roles;
-            roles.push_back(&info);
+            roles.push_back(infos.At(0));
             row->SetAiInfoCollection(std::move(roles));
         }
         types.push_back(std::move(row));
         f.grants.types.push_back({.combat = combat});
     }
+    GameCore::Game::Instance active;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    active.global_ai = &definitions.global_ai;
+    definitions.global_ai.Initialize();
     auto& player = f.game.players[0];
     player.id = 0;
     player.game = &f.game;

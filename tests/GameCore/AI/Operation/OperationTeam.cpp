@@ -1,4 +1,5 @@
 #include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 // XP2 test 0x215cd50 OperationTeam::toString
 // XP2 test 0x215ef50 OperationTeam::ChooseForRecruiting
@@ -86,6 +87,87 @@ struct Definitions {
         unit("UNIT_PARTIALLY_RESOLVED", {99, 3, 1});
     }
 };
+
+void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
+    using GameCore::UnitAITypes;
+    using GameCore::Context::Globals;
+    using namespace GameCore::Definition;
+    using Bits = Types::DynamicBitField<int>;
+    static_assert(sizeof(Bits) == 16);
+    check(Bits::GetMemSizeNeeded(0) == 0 && Bits::GetMemSizeNeeded(32) == 4 &&
+          Bits::GetMemSizeNeeded(33) == 8);
+    int words[2]{};
+    Bits bits;
+    check(!bits.GetBit(0));
+    bits.Init(words, 33);
+    bits.SetBit(31);
+    bits.SetBit(32);
+    check(bits.GetBit(31) == INT32_MIN && words[1] == 1 && !bits.GetBit(64));
+
+    auto& global = defs.context.global_ai;
+    auto& repo = *defs.context.context.m_pkDefinitions;
+    auto& infos = const_cast<UnitAiInfoCollection&>(repo.GetUnitAiInfoDefinitions());
+    auto& units = const_cast<UnitCollection&>(repo.GetUnitDefinitions());
+    UnitAiType high;
+    high.SetCollectionIndex(32);
+    while (infos.size() <= 32) infos.push_back(std::make_unique<UnitAiInfo>());
+    infos.m_Definitions[32]->SetUnitAiTypeReference(&high);
+    UnitAiInfoReferenceCollection roles;
+    roles.push_back(infos.At(32));
+    roles.push_back(infos.At(0));
+    roles.push_back(infos.At(2));
+    roles.push_back(infos.At(2));
+    units.m_Definitions[0]->SetAiInfoCollection(std::move(roles));
+    const UnitTypes warrior{0};
+    auto has = [&](int role) { return UnitProduction::HasUnitAiType(warrior, UnitAITypes(role)); };
+    auto best = [&] { return int(UnitProduction::DefaultUnitAi(warrior)); };
+    Globals::ms_pkCurrentGame = nullptr;
+    check(!GlobalAi::IsInstanced() && !has(0) && best() == -1);
+    global.m_unitEfficiencies.Initialize();
+    check(!global.GetUnitEfficiencyManager().HasAiType(warrior, UnitAITypes{0}));
+    Globals::ms_pkCurrentGame = &game;
+    check(!game.HasGlobalAi() && !GlobalAi::IsInstanced() && !has(0));
+    auto probe = std::make_unique<UnitEfficiencyManager>();
+    Globals::ms_pkCurrentContext = nullptr;
+    probe->Initialize();
+    check(!probe->HasAiType(warrior, UnitAITypes{0}));
+    Globals::ms_pkCurrentContext = &defs.context.context;
+    probe->Initialize();
+    check(probe->HasAiType(warrior, UnitAITypes{32}));
+    game.global_ai = &global;
+    check(GlobalAi::IsInstanced() && &GlobalAi::Get() == &global && !global.IsInitialized());
+    check(!has(0) && best() == -1);
+    global.Initialize();
+    const auto& cache = global.GetUnitEfficiencyManager();
+    check(global.IsInitialized() && &cache == &global.m_unitEfficiencies);
+    check(has(0) && has(32) && !has(1) && best() == 2);
+    check(!cache.HasAiType(UnitTypes{1}, UnitAITypes{32}) && !has(64));
+    check(UnitProduction::DefaultUnitAi(UnitTypes{-1}) == UnitAITypes{-1});
+
+    UnitAiInfoReferenceCollection original;
+    original.push_back(infos.At(0));
+    units.m_Definitions[0]->SetAiInfoCollection(std::move(original));
+    infos.m_Definitions[32]->SetUnitAiTypeReference(nullptr);
+    probe->Execute(7);
+    check(probe->HasAiType(warrior, UnitAITypes{32})); // The second pass ORs into existing words.
+    probe.reset();
+    global.m_unitEfficiencies.Initialize();
+    check(has(32) && best() == 2);
+    GameCore::Game::Instance other;
+    GlobalAi second;
+    other.global_ai = &second;
+    Globals::ms_pkCurrentGame = &other;
+    second.Initialize();
+    check(best() == 0 && !has(32) && &GlobalAi::Get() == &second);
+    second.Uninitialize();
+    Globals::ms_pkCurrentGame = &game;
+    check(has(32) && best() == 2);
+    global.Uninitialize();
+    check(!global.IsInitialized() && !has(0) && best() == -1 &&
+          !cache.HasAiType(warrior, UnitAITypes{32}));
+    global.Initialize();
+    check(best() == 0 && !has(32));
+}
 
 void Selection(UnitProduction& production, const Definitions& defs) {
     using GameCore::UnitAITypes;
@@ -1022,7 +1104,13 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
 } // namespace
 
 int main() {
+    struct RestoreGame {
+        GameCore::Game::Instance* saved = GameCore::Context::Globals::GetGame();
+        ~RestoreGame() { GameCore::Context::Globals::ms_pkCurrentGame = saved; }
+    } restore;
     Definitions defs;
+    GameCore::Game::Instance game;
+    RoleCache(defs, game);
     Simulation::Test::ConstructionFixture world;
     world.game.grants = &world.grants;
     world.cities.BindPlotYields(world.yields);

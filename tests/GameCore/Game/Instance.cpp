@@ -584,9 +584,7 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x21043d0 Instance::GetGlobalAi
 // XP2 test 0x21043e0 Instance::EditGlobalAi
-// XP2 test 0x21043f0 Instance::HasGlobalAi
 // XP2 test 0x2660bf0 Instance::~Instance
 // XP2 test 0x2661690 Instance::RestoreVisualState
 // XP2 test 0x26617c0 Instance::InitializeVisualState

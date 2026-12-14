@@ -1,6 +1,7 @@
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -1522,51 +1523,9 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(std::vector<unsigned int> de
 
 // Linux XP2 RVA 0x21bf4a0
 bool UnitProduction::HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) {
-    /* XP2 assembly
-    0x21bf4a0: push   rbp
-    0x21bf4a1: push   rbx
-    0x21bf4a2: push   rax
-    0x21bf4a3: mov    ebx,esi
-    0x21bf4a5: mov    ebp,edi
-    0x21bf4a7: cmp    ebp,0xffffffff
-    0x21bf4aa: je     21bf4f2
-    0x21bf4ac: cmp    ebx,0xffffffff
-    0x21bf4af: je     21bf4f2
-    0x21bf4b1: call   1f14190 <GameCore::AI::GlobalAi::IsInstanced()@plt>
-    0x21bf4b6: test   al,al
-    0x21bf4b8: je     21bf4f2
-    0x21bf4ba: call   1f5c540 <GameCore::AI::GlobalAi::Get()@plt>
-    0x21bf4bf: mov    rdi,rax
-    0x21bf4c2: call   1eb0d80 <GameCore::AI::GlobalAi::IsInitialized() const@plt>
-    0x21bf4c7: test   al,al
-    0x21bf4c9: je     21bf4f2
-    0x21bf4cb: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21bf4d0: mov    rdi,rax
-    0x21bf4d3: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21bf4d8: mov    rdi,rax
-    0x21bf4db: call   1ede3e0 <GameCore::AI::GlobalAi::GetUnitEfficiencyManager() const@plt>
-    0x21bf4e0: mov    rdi,rax
-    0x21bf4e3: mov    esi,ebp
-    0x21bf4e5: mov    edx,ebx
-    0x21bf4e7: add    rsp,0x8
-    0x21bf4eb: pop    rbx
-    0x21bf4ec: pop    rbp
-    0x21bf4ed: jmp    1f54ad0 <GameCore::AI::UnitEfficiencyManager::HasAiType(GameCore::UnitTypes, GameCore::UnitAITypes) const@plt>
-    0x21bf4f2: xor    eax,eax
-    0x21bf4f4: add    rsp,0x8
-    0x21bf4f8: pop    rbx
-    0x21bf4f9: pop    rbp
-    0x21bf4fa: ret
-    */
     if (unit == UnitTypes{-1} || aiType == UnitAITypes{-1}) return false;
-    // The native cache is populated from these references at 0x21bd1cf.
-    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return false;
-    const auto* definition = Definitions::GetUnitDefinitions().At(unsigned(unit));
-    if (!definition) return false;
-    return std::ranges::any_of(definition->GetAiInfoCollection(), [aiType](const auto* info) {
-        const auto* role = info ? info->GetUnitAiTypeReference() : nullptr;
-        return role && role->GetCollectionIndex() == unsigned(aiType);
-    });
+    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return false;
+    return Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager().HasAiType(unit, aiType);
 }
 
 // XP2 pending 0x21bf500
@@ -2128,51 +2087,10 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes unitTy
 
 // Linux XP2 RVA 0x21bfc80
 GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
-    /* XP2 assembly
-    0x21bfc80: push   rbp
-    0x21bfc81: push   r15
-    0x21bfc83: push   r14
-    0x21bfc85: push   rbx
-    0x21bfc86: push   rax
-    0x21bfc87: mov    r15d,edi
-    0x21bfc8a: mov    r14d,0xffffffff
-    0x21bfc90: call   1f14190 <GameCore::AI::GlobalAi::IsInstanced()@plt>
-    0x21bfc95: test   al,al
-    0x21bfc97: je     21bfcee
-    0x21bfc99: call   1f5c540 <GameCore::AI::GlobalAi::Get()@plt>
-    0x21bfc9e: mov    rdi,rax
-    0x21bfca1: call   1eb0d80 <GameCore::AI::GlobalAi::IsInitialized() const@plt>
-    0x21bfca6: test   al,al
-    0x21bfca8: je     21bfcee
-    0x21bfcaa: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21bfcaf: mov    rdi,rax
-    0x21bfcb2: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21bfcb7: mov    rdi,rax
-    0x21bfcba: call   1ede3e0 <GameCore::AI::GlobalAi::GetUnitEfficiencyManager() const@plt>
-    0x21bfcbf: mov    rbp,rax
-    0x21bfcc2: mov    ebx,0x3
-    0x21bfcc7: nop    WORD PTR [rax+rax*1+0x0]
-    0x21bfcd0: mov    rdi,rbp
-    0x21bfcd3: mov    esi,r15d
-    0x21bfcd6: mov    edx,ebx
-    0x21bfcd8: call   1f54ad0 <GameCore::AI::UnitEfficiencyManager::HasAiType(GameCore::UnitTypes, GameCore::UnitAITypes) const@plt>
-    0x21bfcdd: test   al,al
-    0x21bfcdf: jne    21bfceb
-    0x21bfce1: add    ebx,0xffffffff
-    0x21bfce4: cmp    ebx,0xffffffff
-    0x21bfce7: jne    21bfcd0
-    0x21bfce9: jmp    21bfcee
-    0x21bfceb: mov    r14d,ebx
-    0x21bfcee: mov    eax,r14d
-    0x21bfcf1: add    rsp,0x8
-    0x21bfcf5: pop    rbx
-    0x21bfcf6: pop    r14
-    0x21bfcf8: pop    r15
-    0x21bfcfa: pop    rbp
-    0x21bfcfb: ret
-    */
+    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return UnitAITypes{-1};
+    const auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager();
     for (int role = 3; role >= 0; --role)
-        if (HasUnitAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
+        if (manager.HasAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
     return UnitAITypes{-1};
 }
 

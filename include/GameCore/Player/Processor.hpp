@@ -4,6 +4,7 @@
 #include "FixedPointT.hpp"
 #include "Types/Vector.hpp"
 #include "Platform/JobSet.hpp"
+#include "GameCore/AI/UnitEfficiencyManager.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -594,7 +595,11 @@ namespace GameCore::AI {
 
 enum class ValueHorizon : int { SHORT, STANDARD, LONG, UNITS, NUM_HORIZONS };
 
+enum class InitializationState : int { UNINITIALIZED, INITIALIZING, INITIALIZED, UNINITIALIZING };
+
 struct GlobalAi {
+    UnitEfficiencyManager m_unitEfficiencies;
+    InitializationState m_eState = InitializationState::UNINITIALIZED;
     Simulation::AiJobList job_list;
     Platform::JobListHandle m_aiJobList = job_list.handle;
     bool m_bJobsRunning{};
@@ -670,7 +675,6 @@ public:
     static void Construct();
     // XP2 declaration 0x20f6760
     void Destruct();
-    // XP2 declaration 0x20f6b10
     void Initialize();
     // XP2 declaration 0x20f8560
     void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
@@ -682,7 +686,6 @@ public:
     void InitializeAnalyzers();
     // XP2 declaration 0x20f9a40
     void InitializeModifierAnalyzers();
-    // XP2 declaration 0x20fa820
     void Uninitialize();
     void WaitForJobs();
     // XP2 declaration 0x20faa70
@@ -702,7 +705,6 @@ public:
     static GameCore::LeaderTypes GetLeaderType(const GameCore::Player::Instance * player);
     // XP2 declaration 0x20fb190
     static GameCore::AgendaTypes GetHistoricalAgenda(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x20fb200
     static const GameCore::AI::GlobalAi & Get();
     // XP2 declaration 0x20fb210
     static const GameCore::AI::GlobalAi & Get(const GameCore::Game::IInstance * pkGame);
@@ -710,7 +712,6 @@ public:
     static GameCore::AI::GlobalAi & Edit();
     // XP2 declaration 0x20fb230
     static GameCore::AI::GlobalAi & Edit(GameCore::Game::IInstance * pkGame);
-    // XP2 declaration 0x20fb240
     static bool IsInstanced();
     // XP2 declaration 0x20fb260
     static bool IsInstanced(const GameCore::Game::IInstance * pkGame);
@@ -766,9 +767,7 @@ public:
     GameCore::AI::ReligiousManager & GetReligiousManager();
     // XP2 declaration 0x218a100
     ::GameCore::AI::Lists::Handler<bool>& GetTechsHandler();
-    // XP2 declaration 0x21c1230
     const GameCore::AI::UnitEfficiencyManager & GetUnitEfficiencyManager() const;
-    // XP2 declaration 0x21c14b0
     bool IsInitialized() const;
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetBuildingModifierAnalyzers() const;
     const BuildingModifiers& GetBuildingModifierAnalyzers() const;

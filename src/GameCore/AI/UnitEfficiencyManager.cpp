@@ -1,200 +1,51 @@
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x21bcda0
-UnitEfficiencyManager::UnitEfficiencyManager() {
-    /* XP2 assembly
-    0x21bcda0: push   rbx
-    0x21bcda1: mov    rbx,rdi
-    0x21bcda4: call   1f4b010 <Platform::Job::Job()@plt>
-    0x21bcda9: mov    rax,QWORD PTR [rip+0x1965100]        # 3b21eb0 <vtable for GameCore::AI::UnitEfficiencyManager+0xffca0>
-    0x21bcdb0: add    rax,0x10
-    0x21bcdb4: mov    QWORD PTR [rbx],rax
-    0x21bcdb7: mov    DWORD PTR [rbx+0x28],0x0
-    0x21bcdbe: xorps  xmm0,xmm0
-    0x21bcdc1: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x21bcdc5: mov    QWORD PTR [rbx+0x40],0x0
-    0x21bcdcd: pop    rbx
-    0x21bcdce: ret
-    */
-    xp2::unimplemented(0x21bcda0);
-}
+// Linux XP2 RVA 0x21bcda0
+UnitEfficiencyManager::UnitEfficiencyManager() : m_numUnitTypes(0) {}
 
-// XP2 pending 0x21bcdd0
-// XP2 pending 0x21bce40
+// Linux XP2 RVA 0x21bcdd0
+// Linux XP2 RVA 0x21bce40
 UnitEfficiencyManager::~UnitEfficiencyManager() {
-    /* XP2 assembly
-    0x21bcdd0: push   rbx
-    0x21bcdd1: mov    rbx,rdi
-    0x21bcdd4: mov    rax,QWORD PTR [rip+0x19650d5]        # 3b21eb0 <vtable for GameCore::AI::UnitEfficiencyManager+0xffca0>
-    0x21bcddb: add    rax,0x10
-    0x21bcddf: mov    QWORD PTR [rbx],rax
-    0x21bcde2: call   1eff370 <GameCore::AI::UnitEfficiencyManager::Uninitialize()@plt>
-    0x21bcde7: mov    rdi,rbx
-    0x21bcdea: pop    rbx
-    0x21bcdeb: jmp    1e147b0 <Platform::Job::~Job()@plt>
-    */
-    /* XP2 assembly
-    0x21bce40: push   rbx
-    0x21bce41: mov    rbx,rdi
-    0x21bce44: call   1f50b60 <GameCore::AI::UnitEfficiencyManager::~UnitEfficiencyManager()@plt>
-    0x21bce49: mov    rdi,rbx
-    0x21bce4c: pop    rbx
-    0x21bce4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x21bcdd0);
+    Uninitialize();
 }
 
-// XP2 pending 0x21bcdf0
+// Linux XP2 RVA 0x21bcdf0
 void UnitEfficiencyManager::Uninitialize() {
-    /* XP2 assembly
-    0x21bcdf0: push   rbx
-    0x21bcdf1: mov    rbx,rdi
-    0x21bcdf4: mov    rdi,QWORD PTR [rbx+0x30]
-    0x21bcdf8: test   rdi,rdi
-    0x21bcdfb: je     21bce02
-    0x21bcdfd: call   1ed8620 <operator delete[](void*)@plt>
-    0x21bce02: mov    QWORD PTR [rbx+0x30],0x0
-    0x21bce0a: mov    rdi,QWORD PTR [rbx+0x38]
-    0x21bce0e: test   rdi,rdi
-    0x21bce11: je     21bce18
-    0x21bce13: call   1ed8620 <operator delete[](void*)@plt>
-    0x21bce18: mov    QWORD PTR [rbx+0x38],0x0
-    0x21bce20: mov    rdi,QWORD PTR [rbx+0x40]
-    0x21bce24: test   rdi,rdi
-    0x21bce27: je     21bce2e
-    0x21bce29: call   1ed8620 <operator delete[](void*)@plt>
-    0x21bce2e: mov    QWORD PTR [rbx+0x40],0x0
-    0x21bce36: pop    rbx
-    0x21bce37: ret
-    */
-    xp2::unimplemented(0x21bcdf0);
+    m_efficiencies.reset();
+    m_aiTypes.reset();
+    m_aiTypesMem.reset();
 }
 
-// XP2 pending 0x21bce60
+// Linux XP2 RVA 0x21bce60
 void UnitEfficiencyManager::Initialize() {
-    /* XP2 assembly
-    0x21bce60: push   r15
-    0x21bce62: push   r14
-    0x21bce64: push   r13
-    0x21bce66: push   r12
-    0x21bce68: push   rbx
-    0x21bce69: mov    r14,rdi
-    0x21bce6c: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21bce71: test   rax,rax
-    0x21bce74: je     21bcf09
-    0x21bce7a: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x21bce7f: mov    rdi,rax
-    0x21bce82: call   1eb2df0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::GetCount() const@plt>
-    0x21bce87: mov    r12d,eax
-    0x21bce8a: mov    DWORD PTR [r14+0x28],r12d
-    0x21bce8e: cmp    QWORD PTR [r14+0x30],0x0
-    0x21bce93: jne    21bcf09
-    0x21bce95: imul   r12d,r12d
-    0x21bce99: lea    r13,[r12*4+0x0]
-    0x21bcea1: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x21bcea6: lea    rdx,[rip+0xc756d7]        # 2e32584 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Planning::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Planning::Manager*, void (GameCore::AI::Planning::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x94>
-    0x21bcead: mov    ecx,0xa2
-    0x21bceb2: mov    r8d,0x33
-    0x21bceb8: xor    r9d,r9d
-    0x21bcebb: mov    rdi,r13
-    0x21bcebe: mov    esi,eax
-    0x21bcec0: call   1e80930 <operator new[](unsigned long, int, char const*, int, int, int)@plt>
-    0x21bcec5: mov    r15,rax
-    0x21bcec8: test   r12d,r12d
-    0x21bcecb: je     21bcee2
-    0x21bcecd: mov    rbx,r15
-    0x21bced0: mov    rdi,rbx
-    0x21bced3: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x21bced8: add    rbx,0x4
-    0x21bcedc: add    r13,0xfffffffffffffffc
-    0x21bcee0: jne    21bced0
-    0x21bcee2: mov    QWORD PTR [r14+0x30],r15
-    0x21bcee6: mov    edx,DWORD PTR [r14+0x28]
-    0x21bceea: imul   edx,edx
-    0x21bceed: shl    rdx,0x2
-    0x21bcef1: xor    esi,esi
-    0x21bcef3: mov    rdi,r15
-    0x21bcef6: call   1f59c70 <memset@plt>
-    0x21bcefb: cmp    QWORD PTR [r14+0x38],0x0
-    0x21bcf00: jne    21bcf09
-    0x21bcf02: cmp    QWORD PTR [r14+0x40],0x0
-    0x21bcf07: je     21bcf13
-    0x21bcf09: pop    rbx
-    0x21bcf0a: pop    r12
-    0x21bcf0c: pop    r13
-    0x21bcf0e: pop    r14
-    0x21bcf10: pop    r15
-    0x21bcf12: ret
-    0x21bcf13: mov    ebx,DWORD PTR [r14+0x28]
-    0x21bcf17: mov    r12,rbx
-    0x21bcf1a: shl    r12,0x4
-    0x21bcf1e: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x21bcf23: lea    rdx,[rip+0xc7565a]        # 2e32584 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Planning::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Planning::Manager*, void (GameCore::AI::Planning::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x94>
-    0x21bcf2a: mov    ecx,0xa6
-    0x21bcf2f: mov    r8d,0x33
-    0x21bcf35: xor    r9d,r9d
-    0x21bcf38: mov    rdi,r12
-    0x21bcf3b: mov    esi,eax
-    0x21bcf3d: call   1e80930 <operator new[](unsigned long, int, char const*, int, int, int)@plt>
-    0x21bcf42: mov    r15,rax
-    0x21bcf45: test   rbx,rbx
-    0x21bcf48: je     21bcf62
-    0x21bcf4a: mov    rbx,r15
-    0x21bcf4d: nop    DWORD PTR [rax]
-    0x21bcf50: mov    rdi,rbx
-    0x21bcf53: call   1edcaf0 <Types::DynamicBitField<int>::DynamicBitField()@plt>
-    0x21bcf58: add    rbx,0x10
-    0x21bcf5c: add    r12,0xfffffffffffffff0
-    0x21bcf60: jne    21bcf50
-    0x21bcf62: mov    QWORD PTR [r14+0x38],r15
-    0x21bcf66: call   1ec9000 <GameCore::Definitions::GetUnitAiInfoDefinitions()@plt>
-    0x21bcf6b: mov    rdi,rax
-    0x21bcf6e: call   1f0dbb0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::UnitAiInfo>::GetCount() const@plt>
-    0x21bcf73: mov    edi,eax
-    0x21bcf75: call   1e53c10 <Types::DynamicBitField<int>::GetMemSizeNeeded(unsigned int)@plt>
-    0x21bcf7a: mov    r15d,eax
-    0x21bcf7d: mov    ebx,DWORD PTR [r14+0x28]
-    0x21bcf81: imul   ebx,r15d
-    0x21bcf85: shl    rbx,0x2
-    0x21bcf89: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x21bcf8e: lea    rdx,[rip+0xc755ef]        # 2e32584 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Planning::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Planning::Manager*, void (GameCore::AI::Planning::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x94>
-    0x21bcf95: mov    ecx,0xa9
-    0x21bcf9a: mov    r8d,0x33
-    0x21bcfa0: xor    r9d,r9d
-    0x21bcfa3: mov    rdi,rbx
-    0x21bcfa6: mov    esi,eax
-    0x21bcfa8: call   1e80930 <operator new[](unsigned long, int, char const*, int, int, int)@plt>
-    0x21bcfad: mov    QWORD PTR [r14+0x40],rax
-    0x21bcfb1: imul   r15d,DWORD PTR [r14+0x28]
-    0x21bcfb6: lea    rdx,[r15*4+0x0]
-    0x21bcfbe: xor    esi,esi
-    0x21bcfc0: mov    rdi,rax
-    0x21bcfc3: call   1f59c70 <memset@plt>
-    0x21bcfc8: mov    rax,QWORD PTR [r14]
-    0x21bcfcb: mov    rax,QWORD PTR [rax+0x10]
-    0x21bcfcf: xor    esi,esi
-    0x21bcfd1: mov    rdi,r14
-    0x21bcfd4: pop    rbx
-    0x21bcfd5: pop    r12
-    0x21bcfd7: pop    r13
-    0x21bcfd9: pop    r14
-    0x21bcfdb: pop    r15
-    0x21bcfdd: jmp    rax
-    */
-    xp2::unimplemented(0x21bce60);
+    if (!Context::Globals::GetGame() || !Context::Globals::GetContext() ||
+        !Context::Globals::GetDefinitions() || m_efficiencies) return;
+
+    m_numUnitTypes = Definitions::GetUnitDefinitions().GetCount();
+    m_efficiencies = std::make_unique<FixedPoint[]>(std::size_t(m_numUnitTypes) * m_numUnitTypes);
+    m_aiTypes = std::make_unique<UnitAiTypeTracker[]>(m_numUnitTypes);
+    aiInfoCount = Definitions::GetUnitAiInfoDefinitions().GetCount();
+    // XP2 uses the byte size as an int stride at 0x21bcf81 and 0x21bd10a.
+    const auto stride = UnitAiTypeTracker::GetMemSizeNeeded(aiInfoCount);
+    m_aiTypesMem = std::make_unique<int32_t[]>(std::size_t(m_numUnitTypes) * stride);
+    Execute(0);
 }
 
-// XP2 pending 0x21bcfe0
-void UnitEfficiencyManager::Execute(const uint32_t nThreadID) {
-    /* XP2 assembly
-    0x21bcfe0: jmp    1e49860 <GameCore::AI::UnitEfficiencyManager::CalculateEfficiencies()@plt>
-    */
-    xp2::unimplemented(0x21bcfe0);
+// Linux XP2 RVA 0x21bcfe0
+void UnitEfficiencyManager::Execute(uint32_t) {
+    CalculateEfficiencies();
 }
 
-// XP2 pending 0x21bcff0
+// Linux XP2 RVA 0x21bcff0
 void UnitEfficiencyManager::CalculateEfficiencies() {
     /* XP2 assembly
     0x21bcff0: push   rbp
@@ -1083,7 +934,27 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
     0x21bde48: mov    rdi,rbx
     0x21bde4b: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21bcff0);
+    if (!m_aiTypes || !m_aiTypesMem || !Context::Globals::GetContext() ||
+        !Context::Globals::GetDefinitions()) return;
+    const auto& units = Definitions::GetUnitDefinitions();
+    if (units.GetCount() != m_numUnitTypes ||
+        Definitions::GetUnitAiInfoDefinitions().GetCount() != aiInfoCount) return;
+    const auto stride = UnitAiTypeTracker::GetMemSizeNeeded(aiInfoCount);
+    // Only the role pass is independent of the pending scratch-unit combat work.
+    for (const auto& unit : units) {
+        if (!unit) continue;
+        const auto index = unit->GetCollectionIndex();
+        if (index < m_numUnitTypes)
+            m_aiTypes[index].Init(m_aiTypesMem.get() + std::size_t(index) * stride, aiInfoCount);
+    }
+    for (unsigned index = 0; index < m_numUnitTypes; ++index) {
+        const auto* unit = units.At(index);
+        if (!unit) continue;
+        for (const auto* info : unit->GetAiInfoCollection()) {
+            const auto* type = info ? info->GetUnitAiTypeReference() : nullptr;
+            if (type) m_aiTypes[index].SetBit(type->GetCollectionIndex());
+        }
+    }
 }
 
 // XP2 pending 0x21bde50
@@ -1103,22 +974,10 @@ GameCore::FixedPoint UnitEfficiencyManager::GetEfficiency(GameCore::UnitTypes ag
     xp2::unimplemented(0x21bde50);
 }
 
-// XP2 pending 0x21bde70
+// Linux XP2 RVA 0x21bde70
 bool UnitEfficiencyManager::HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const {
-    /* XP2 assembly
-    0x21bde70: push   rax
-    0x21bde71: movsxd rax,esi
-    0x21bde74: shl    rax,0x4
-    0x21bde78: add    rax,QWORD PTR [rdi+0x38]
-    0x21bde7c: mov    rdi,rax
-    0x21bde7f: mov    esi,edx
-    0x21bde81: call   1f18170 <Types::DynamicBitField<int>::GetBit(unsigned int) const@plt>
-    0x21bde86: test   eax,eax
-    0x21bde88: setne  al
-    0x21bde8b: pop    rcx
-    0x21bde8c: ret
-    */
-    xp2::unimplemented(0x21bde70);
+    return m_aiTypes && unsigned(unit) < m_numUnitTypes &&
+           m_aiTypes[unsigned(unit)].GetBit(unsigned(aiType)) != 0;
 }
 
 } // namespace GameCore::AI

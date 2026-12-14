@@ -290,13 +290,9 @@ GameCore::AI::GlobalAi& Instance::GetGlobalAi() {
     return *global_ai;
 }
 
-// XP2 pending 0x21043d0
+// Linux XP2 RVA 0x21043d0
 const GameCore::AI::GlobalAi & Instance::GetGlobalAi() const {
-    /* XP2 assembly
-    0x21043d0: mov    rax,QWORD PTR [rdi+0x258]
-    0x21043d7: ret
-    */
-    ::xp2::unimplemented(0x21043d0);
+    return *global_ai;
 }
 
 // XP2 pending 0x21043e0
@@ -308,14 +304,9 @@ GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
     ::xp2::unimplemented(0x21043e0);
 }
 
-// XP2 pending 0x21043f0
+// Linux XP2 RVA 0x21043f0
 bool Instance::HasGlobalAi() const {
-    /* XP2 assembly
-    0x21043f0: cmp    QWORD PTR [rdi+0x258],0x0
-    0x21043f8: setne  al
-    0x21043fb: ret
-    */
-    ::xp2::unimplemented(0x21043f0);
+    return global_ai != nullptr;
 }
 
 // XP2 pending 0x2660bf0

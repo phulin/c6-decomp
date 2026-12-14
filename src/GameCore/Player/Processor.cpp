@@ -1,6 +1,7 @@
 #include <exception>
 #include <utility>
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
@@ -4052,7 +4053,7 @@ void GlobalAi::Destruct() {
     ::xp2::unimplemented(0x20f6760);
 }
 
-// XP2 pending 0x20f6b10
+// Linux XP2 RVA 0x20f6b10
 void GlobalAi::Initialize() {
     /* XP2 assembly
     0x20f6b10: push   rbp
@@ -5073,7 +5074,9 @@ void GlobalAi::Initialize() {
     0x20f7e6a: mov    rdi,r14
     0x20f7e6d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x20f6b10);
+    m_eState = InitializationState::INITIALIZING;
+    m_unitEfficiencies.Initialize();
+    m_eState = InitializationState::INITIALIZED;
 }
 
 // XP2 pending 0x20f8560
@@ -6057,7 +6060,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     ::xp2::unimplemented(0x20f9a40);
 }
 
-// XP2 pending 0x20fa820
+// Linux XP2 RVA 0x20fa820
 void GlobalAi::Uninitialize() {
     /* XP2 assembly
     0x20fa820: push   r14
@@ -6156,7 +6159,10 @@ void GlobalAi::Uninitialize() {
     0x20faa29: pop    r14
     0x20faa2b: ret
     */
-    ::xp2::unimplemented(0x20fa820);
+    m_eState = InitializationState::UNINITIALIZING;
+    WaitForJobs();
+    m_unitEfficiencies.Uninitialize();
+    m_eState = InitializationState::UNINITIALIZED;
 }
 
 // Linux XP2 RVA 0x20faa30
@@ -6694,17 +6700,10 @@ GameCore::AgendaTypes GlobalAi::GetHistoricalAgenda(const GameCore::Player::Inst
     ::xp2::unimplemented(0x20fb190);
 }
 
-// XP2 pending 0x20fb200
+// Linux XP2 RVA 0x20fb200
 const GameCore::AI::GlobalAi & GlobalAi::Get() {
-    /* XP2 assembly
-    0x20fb200: push   rax
-    0x20fb201: call   1ee9d00 <GameCore::Game::Instance::Get()@plt>
-    0x20fb206: mov    rdi,rax
-    0x20fb209: call   1fb28e0 <GameCore::Game::Instance::GetGlobalAi() const@plt>
-    0x20fb20e: pop    rcx
-    0x20fb20f: ret
-    */
-    ::xp2::unimplemented(0x20fb200);
+    const auto* game = Context::Globals::GetGame();
+    return game->GetGlobalAi();
 }
 
 // XP2 pending 0x20fb210
@@ -6742,22 +6741,10 @@ GameCore::AI::GlobalAi & GlobalAi::Edit(GameCore::Game::IInstance * pkGame) {
     ::xp2::unimplemented(0x20fb230);
 }
 
-// XP2 pending 0x20fb240
+// Linux XP2 RVA 0x20fb240
 bool GlobalAi::IsInstanced() {
-    /* XP2 assembly
-    0x20fb240: push   rax
-    0x20fb241: call   1f76500 <GameCore::Game::Instance::IsInstanced()@plt>
-    0x20fb246: test   al,al
-    0x20fb248: je     20fb258
-    0x20fb24a: call   1ee9d00 <GameCore::Game::Instance::Get()@plt>
-    0x20fb24f: mov    rdi,rax
-    0x20fb252: pop    rax
-    0x20fb253: jmp    1ec82a0 <GameCore::Game::Instance::HasGlobalAi() const@plt>
-    0x20fb258: xor    eax,eax
-    0x20fb25a: pop    rcx
-    0x20fb25b: ret
-    */
-    ::xp2::unimplemented(0x20fb240);
+    const auto* game = Context::Globals::GetGame();
+    return game && game->HasGlobalAi();
 }
 
 // XP2 pending 0x20fb260
@@ -6993,23 +6980,14 @@ GameCore::AI::ReligiousManager & GlobalAi::GetReligiousManager() {
     ::xp2::unimplemented(0x218a100);
 }
 
-// XP2 pending 0x21c1230
+// Linux XP2 RVA 0x21c1230
 const GameCore::AI::UnitEfficiencyManager & GlobalAi::GetUnitEfficiencyManager() const {
-    /* XP2 assembly
-    0x21c1230: lea    rax,[rdi+0x188]
-    0x21c1237: ret
-    */
-    ::xp2::unimplemented(0x21c1230);
+    return m_unitEfficiencies;
 }
 
-// XP2 pending 0x21c14b0
+// Linux XP2 RVA 0x21c14b0
 bool GlobalAi::IsInitialized() const {
-    /* XP2 assembly
-    0x21c14b0: cmp    DWORD PTR [rdi+0x2e70],0x2
-    0x21c14b7: sete   al
-    0x21c14ba: ret
-    */
-    ::xp2::unimplemented(0x21c14b0);
+    return m_eState == InitializationState::INITIALIZED;
 }
 
 // Linux XP2 RVA 0x21d5230
