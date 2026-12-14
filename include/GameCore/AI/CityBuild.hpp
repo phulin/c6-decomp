@@ -292,10 +292,10 @@ struct CityBuild {
     PlotCoord m_bestPlotToBuy = PlotCoord::Default();
     Simulation::AICities::Int best_improvement = -1;
     int m_foodProjectionHorizon = 100;  // 0x1fd60df
-    FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossTurns{};  // 0x290
-    FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossAmounts{};  // 0x2b8
-    FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossPopulations{};  // 0x2e0
-    FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_unimprovedResources{};  // 0x380
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossTurns{};  // 0x290
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossAmounts{};  // 0x2b8
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossPopulations{};  // 0x2e0
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_unimprovedResources{};  // 0x380
     FAutoVariable<unsigned int, CityBuild> m_numImprovements{};  // 0x480
     std::vector<Simulation::AICities::PlotEvaluation> plots{};
     // Evaluators borrow contiguous rows for the lifetime of a city job.
