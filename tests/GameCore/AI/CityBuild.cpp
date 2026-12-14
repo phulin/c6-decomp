@@ -6,6 +6,8 @@
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
+#include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
@@ -4636,6 +4638,58 @@ struct JobLifetimeTest {
 namespace GameCore::AI {
 
 struct StrategicLifetimeTest {
+    static void foundingTree(UnitDefinitions& defs, Fixture& f, MinorCityCenter& center, CityBuild& build) {
+        namespace bt = BehaviorTree;
+        Simulation::Wonders::World land{center.builder};
+        Simulation::Harvest::World harvest{center.builder, center.visibility};
+        Map::Terrain::Builder terrain{harvest, land};
+        Map::Instance map{f.map, terrain};
+        defs.catalog.game.map_instance = f.game.map_instance = &map;
+        auto* region = map.EditRegions().Add();
+        map.regions.owners.at(f.local.center) = region;
+        region->ChangePlotCount(1);
+
+        Definition::BehaviorTreeCollection rows;
+        auto row = std::make_unique<Definition::BehaviorTree>();
+        row->SetTreeName("base");
+        row->SetCollectionIndex(0);
+        rows.push_back(std::move(row));
+        Simulation::Test::BehaviorTreeGame active(&defs.catalog.global_ai);
+        auto& factory = bt::Factory::Edit();
+        auto& prototype = factory.configure(rows)[0];
+        prototype.Initialize(1, factory.prototypeManager(), true);
+        prototype.m_definitions[0] = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_NOTIFY_OWNER, {bt::NotifyOwnerData{}}};
+        bt::BehaviorTree::InitializeUpdateFunctions();
+        bt::Manager trees;
+        auto& player = f.game.players[0];
+        player.player_signals = std::make_unique<Player::Signals>();
+        player.ai_control = &f.control;
+        f.control.initialized = true;
+        player.behavior_trees = &trees;
+        trees.grants = &f.grants;
+        trees.Initialize(&player);
+
+        f.record.name = "Geneva";
+        build.DoFoundCity();
+        const auto id = build.trees[0];
+        auto* tree = trees.FindById(id);
+        check(tree && !tree->m_isTemporary && tree->GetTreeName() == "base" && tree->m_ownerName == "City Geneva" &&
+              tree->GetRequestPriority() == Control::ControlPriority{2} && f.control.Find(tree->GetControlId()) &&
+              f.record.GetAiController() == tree->GetControlId() && center.strategy.GetPrimaryRegions() == IdList{region->GetID()},
+              "SQL founding event creates a persistent controller for the new city");
+        std::vector<unsigned> notices;
+        auto disconnect = player.GetSignals().behavior_tree_notification.Subscribe(
+            [&](unsigned treeId, int) { notices.push_back(treeId); });
+        f.control.DoTurnActivate(true, f.gameplay);
+        f.control.DoTurn(true, f.gameplay);
+        check(build.trees[0] == id && trees.FindById(id) == tree && tree->GetActionState() == bt::ACTION_STATE::BT_SUCCESS &&
+              notices == std::vector{id} && !f.gameplay.calls, "control keeps and runs the founding tree once without RNG");
+        disconnect();
+        trees.Uninitialize();
+        player.behavior_trees = nullptr;
+        defs.catalog.game.map_instance = nullptr;
+    }
+
     static void cityLists() {
         using namespace Definitions;
         sqlite3* raw{};
@@ -4684,6 +4738,13 @@ struct StrategicLifetimeTest {
 
         UnitDefinitions defs;
         defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+        auto& preferences = const_cast<Definition::SettlementPreferenceCollection&>(GetSettlementPreferenceDefinitions());
+        for (auto name : {"SETTLEMENT_ADDITIONAL_VALUE_PER_CITY", "SETTLEMENT_MIN_VALUE_NEEDED"}) {
+            auto row = std::make_unique<Definition::SettlementPreference>();
+            row->SetPreferenceType(name);
+            row->SetCollectionIndex(preferences.GetCount());
+            preferences.push_back(std::move(row));
+        }
         auto& leader = defs.append(GetLeaderDefinitions());
         leader.SetLeaderType("MINOR");
         defs.append(GetCivilizationDefinitions()).SetCivilizationType("CIV");
@@ -4764,6 +4825,7 @@ struct StrategicLifetimeTest {
         const auto& site = planner.GetSettlePreferences()[0];
         check(site.Condition == CitySiteConditions{0} && site.ThresholdValue == 7 && site.Value == -6 &&
               site.YieldValues.at(0) == 1 && site.TooltipString == "tip", "condition subtype and retained tooltip");
+        foundingTree(defs, f, center, build);
         slot.leader = UINT32_MAX;
         planner.Initialize(&player);
         check(!planner.GetSettlePreferences().size() && !planner.m_wonderPreferences[0] &&

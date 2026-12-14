@@ -618,7 +618,7 @@ void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first
         for (auto& tree : trees) {
             if (tree == Simulation::AICities::none) continue;
             const auto& player = game.players.at(city().key.owner);
-            if (&tree == &trees[1] && player.behavior_trees) {
+            if (player.behavior_trees) {
                 if (!player.GetBehaviorTreeManager().FindById(tree)) tree = Simulation::AICities::none;
             } else if (!manager.tree_exists(tree)) tree = Simulation::AICities::none;
         }
