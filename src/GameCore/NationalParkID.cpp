@@ -57,13 +57,4 @@ NationalParkID::NationalParkID() {
     xp2::unimplemented(0x2765280);
 }
 
-// XP2 pending 0x2a08fa0
-NationalParkID::NationalParkID(GameCore::PlayerTypes playerID, unsigned int objectID) {
-    /* XP2 assembly
-    0x2a08fa0: mov    ecx,0x48
-    0x2a08fa5: jmp    1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    */
-    xp2::unimplemented(0x2a08fa0);
-}
-
 } // namespace GameCore

@@ -80,14 +80,6 @@ bool ReportStart(GameCore::Unit::Operations::Manager& manager, GameCore::Unit::I
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a04a30
-ParkData::ParkData() : founder(-1), turn(-1) {}
-
-// Linux XP2 RVA 0x2a04b60
-GameCore::Player::ComponentID ParkData::GetID() const {
-    return {std::int16_t(founder), 0x48, plots.empty() ? 0u : Simulation::CultureOperations::Hash(plots.front())};
-}
-
 // Linux XP2 RVA 0x2a06730
 const ParkData* NationalParks::FindParkID(GameCore::Player::ComponentID id) const {
     if (!id.IsValid()) return nullptr;
@@ -110,7 +102,7 @@ const ParkData* NationalParks::GetAtLocation(Simulation::PlotCoord coord) const 
 // Linux XP2 RVA 0x2a06820
 std::string NationalParks::GetNationalParkName(Simulation::PlotCoord coord) const {
     const auto* park = FindPark(coord);
-    return park ? park->name : std::string{};
+    return park ? park->GetName().c_str() : std::string{};
 }
 
 // Linux XP2 RVA 0x2a06670
@@ -308,7 +300,7 @@ bool NationalParks::RestoreVisualState(const ParkData* park) const {
     const auto base = world.yields.map.GetPlotXY(park->plots.front());
     const auto* sight = world.game.grants.game.visibility;
     if (base.IsValid() && sight && !sight->AreVisibilityUpdateMessagesDisabled()) {
-        if (report) report({Simulation::CultureOperations::ParkEvent::created, base, park->GetID(), park->founder});
+        if (report) report({Simulation::CultureOperations::ParkEvent::created, base, park->GetID(), int(park->founder)});
         RestoreVisibility(park);
     }
     return true;
@@ -320,14 +312,15 @@ void NationalParks::DesignatePark(Simulation::CultureOperations::Id player, Simu
     const auto plots = Simulation::CultureOperations::diamond(map, map.GetPlot(base));
     if (std::ranges::find(plots, nullptr) != plots.end()) return;
     ParkData park;
-    park.founder = player;
+    park.founder = PlayerTypes{player};
     park.turn = world.game.grants.game.GetCurrentGameTurn();
+    int feature = -1;
     for (const auto* plot : plots) {
         const auto& tile = world.yields.plots.at(plot->index);
-        if (tile.IsNaturalWonder(world.yields.defs)) park.feature = tile.feature;
+        if (tile.IsNaturalWonder(world.yields.defs)) feature = tile.feature;
     }
-    const auto* city = park.feature == -1 ? Simulation::CultureOperations::city_at(world, world.yields.plots.at(plots[0]->index)) : nullptr;
-    if (park_name) park.name = park_name(park.feature, city);
+    const auto* city = feature == -1 ? Simulation::CultureOperations::city_at(world, world.yields.plots.at(plots[0]->index)) : nullptr;
+    if (park_name) park.name = park_name(feature, city).c_str();
     for (const auto* plot : plots) park.plots.push_back(plot->index);
     parks.push_back(park);
     for (Simulation::CultureOperations::Id index : park.plots) world.tiles.at(index).national_park = true;
@@ -425,8 +418,8 @@ Simulation::CultureOperations::Id NationalParks::GetTourismFromPark(const ParkDa
     Simulation::CultureOperations::Id total = 0;
     for (Simulation::CultureOperations::Id index : park.plots)
         if (const auto* p = world.yields.map.GetPlot(index)) total = Simulation::CultureOperations::add(total, world.yields.GetAppeal(*p));
-    if (total > 0 && park.founder != -1)
-        total = Simulation::CultureOperations::Id(Simulation::CultureOperations::Hash(total) * Simulation::CultureOperations::Hash(GetTourismNationalParksModifier(park.founder) >> 8));
+    if (total > 0 && park.founder != PlayerTypes{-1})
+        total = Simulation::CultureOperations::Id(Simulation::CultureOperations::Hash(total) * Simulation::CultureOperations::Hash(GetTourismNationalParksModifier(int(park.founder)) >> 8));
     return total;
 }
 
@@ -451,35 +444,20 @@ void NationalParks::RecordTourismFromParks(Simulation::CultureOperations::Id pla
     }
 }
 
-// Linux XP2 RVA 0x2a06cc0
-void NationalParks::ApplyNationalParkAmenityToNearbyCities(
-    Simulation::CultureOperations::Id player, const Simulation::CultureOperations::Plot& base, const GameCore::City::Instance& owner) {
-    auto& cities = world.game.players.at(player).cities;
-    std::vector<Simulation::WorkerCityID> candidates;
-    for (const auto& [id, city] : cities)
-        if (id != owner.key.id) candidates.push_back(city.key);
-    Simulation::Detail::SortTourismEntries(std::span(candidates),
-        [&](Simulation::WorkerCityID first, Simulation::WorkerCityID second) { return CloserCity(base, first, second); });
-    Simulation::CultureOperations::Id count = 0;
-    for (const auto& candidate : candidates) {
-        const auto city = cities.find(candidate.id);
-        if (city == cities.end()) continue;
-        city->second.growth.amenities.ChangeAmenitiesFromNationalParks(1);
-        if (++count >= nearby_cities) break;
-    }
-}
-
 // Linux XP2 RVA 0x2a06b10
 void NationalParks::ComputeParkAmenitiesForPlayer(Simulation::CultureOperations::Id player) {
-    for (auto& [id, city] : world.game.players.at(player).cities)
-        city.growth.amenities.national_parks = 0;
+    for (auto& [id, city] : world.game.players.at(player).cities) {
+        auto& amenities = city.EditGrowth().sources.amenities;
+        const auto previous = city.GetGrowth().sources.amenities.GetAmenitiesFromNationalParks();
+        amenities.ChangeAmenitiesFromNationalParks(int(0u - unsigned(previous)));
+    }
     for (const auto& park : parks) {
         const auto* base = world.yields.map.GetPlot(park.plots.front());
         if (!base) continue;
         const auto& plot = world.yields.plots.at(base->index);
         if (plot.owner != player) continue;
         if (auto* owner = Simulation::CultureOperations::city_at(world, plot)) {
-            owner->growth.amenities.ChangeAmenitiesFromNationalParks(owning_amenities);
+            owner->EditGrowth().sources.amenities.ChangeAmenitiesFromNationalParks(owning_amenities);
             ApplyNationalParkAmenityToNearbyCities(player, *base, *owner);
         }
     }
@@ -1348,298 +1326,6 @@ bool NationalParks::RestoreVisibility() {
     0x2a0708a: ret
     */
     ::xp2::unimplemented(0x2a07040);
-}
-
-// XP2 pending 0x2a07260
-void NationalParks::GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, std::vector<GameCore::City::Instance *> & cities) const {
-    /* XP2 assembly
-    0x2a07260: push   rbp
-    0x2a07261: push   r15
-    0x2a07263: push   r14
-    0x2a07265: push   r13
-    0x2a07267: push   r12
-    0x2a07269: push   rbx
-    0x2a0726a: sub    rsp,0x58
-    0x2a0726e: mov    r14,r8
-    0x2a07271: mov    r12,rcx
-    0x2a07274: mov    QWORD PTR [rsp+0x28],rdx
-    0x2a07279: mov    ebx,esi
-    0x2a0727b: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2a07280: mov    QWORD PTR [rsp+0x20],rax
-    0x2a07285: mov    edi,ebx
-    0x2a07287: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2a0728c: mov    rbx,rax
-    0x2a0728f: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x2a07294: mov    rdi,rax
-    0x2a07297: call   1e966a0 <GameCore::Game::GlobalParameters::NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES() const@plt>
-    0x2a0729c: mov    ebp,eax
-    0x2a0729e: mov    rdi,r14
-    0x2a072a1: call   1f661b0 <Types::Vector<GameCore::City::Instance*, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2a072a6: mov    DWORD PTR [rsp+0x14],ebp
-    0x2a072aa: movsxd rsi,ebp
-    0x2a072ad: mov    QWORD PTR [rsp+0x18],r14
-    0x2a072b2: mov    rdi,r14
-    0x2a072b5: call   1efa3a0 <Types::Vector<GameCore::City::Instance*, Types::LinearAlloc::Default<1u, 0u> >::reserve(unsigned long)@plt>
-    0x2a072ba: lea    rdi,[rsp+0x38]
-    0x2a072bf: call   1efdb80 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::vector()@plt>
-    0x2a072c4: mov    rdi,rbx
-    0x2a072c7: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2a072cc: mov    rdi,rax
-    0x2a072cf: call   1f08c80 <GameCore::Player::Cities::Begin() const@plt>
-    0x2a072d4: mov    QWORD PTR [rsp+0x8],rax
-    0x2a072d9: lea    r14,[rsp+0x8]
-    0x2a072de: lea    r15,[rsp+0x30]
-    0x2a072e3: lea    rbp,[rsp+0x38]
-    0x2a072e8: jmp    2a072f8
-    0x2a072ea: nop    WORD PTR [rax+rax*1+0x0]
-    0x2a072f0: mov    rdi,r14
-    0x2a072f3: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x2a072f8: mov    rdi,rbx
-    0x2a072fb: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2a07300: mov    rdi,rax
-    0x2a07303: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x2a07308: mov    QWORD PTR [rsp+0x30],rax
-    0x2a0730d: mov    rdi,r14
-    0x2a07310: mov    rsi,r15
-    0x2a07313: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2a07318: test   al,al
-    0x2a0731a: je     2a0735c
-    0x2a0731c: mov    rdi,r14
-    0x2a0731f: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x2a07324: mov    rdi,rax
-    0x2a07327: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x2a0732c: mov    r13d,eax
-    0x2a0732f: mov    rdi,r12
-    0x2a07332: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x2a07337: cmp    r13d,eax
-    0x2a0733a: je     2a072f0
-    0x2a0733c: mov    rdi,r14
-    0x2a0733f: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x2a07344: mov    rdi,r15
-    0x2a07347: mov    rsi,rax
-    0x2a0734a: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x2a0734f: mov    rdi,rbp
-    0x2a07352: mov    rsi,r15
-    0x2a07355: call   1e31f20 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::push_back(GameCore::Player::ComponentID&&)@plt>
-    0x2a0735a: jmp    2a072f0
-    0x2a0735c: lea    rbx,[rsp+0x38]
-    0x2a07361: mov    rdi,rbx
-    0x2a07364: call   1f5f910 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::begin()@plt>
-    0x2a07369: mov    rbp,rax
-    0x2a0736c: mov    rdi,rbx
-    0x2a0736f: call   1e60a00 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end()@plt>
-    0x2a07374: mov    rdi,rbp
-    0x2a07377: mov    rsi,rax
-    0x2a0737a: mov    rdx,QWORD PTR [rsp+0x20]
-    0x2a0737f: mov    rcx,QWORD PTR [rsp+0x28]
-    0x2a07384: call   2a07430 <void eastl::sort<GameCore::Player::ComponentID*, GameCore::Game::NationalParks::GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes, GameCore::Map::Plot::Instance const*, GameCore::City::Instance const*, Types::Vector<GameCore::City::Instance*, Types::LinearAlloc::Default<1u, 0u> >&) const::$_2>(GameCore::Player::ComponentID*, GameCore::Player::ComponentID*, GameCore::Game::NationalParks::GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes, GameCore::Map::Plot::Instance const*, GameCore::City::Instance const*, Types::Vector<GameCore::City::Instance*, Types::LinearAlloc::Default<1u, 0u> >&) const::$_2)>
-    0x2a07389: lea    rbp,[rsp+0x38]
-    0x2a0738e: mov    rdi,rbp
-    0x2a07391: call   1f5f910 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::begin()@plt>
-    0x2a07396: mov    rbx,rax
-    0x2a07399: mov    rdi,rbp
-    0x2a0739c: call   1e60a00 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end()@plt>
-    0x2a073a1: mov    r15,rax
-    0x2a073a4: cmp    rbx,r15
-    0x2a073a7: mov    r12,QWORD PTR [rsp+0x18]
-    0x2a073ac: je     2a073ef
-    0x2a073ae: xor    ebp,ebp
-    0x2a073b0: lea    r14,[rsp+0x8]
-    0x2a073b5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a073c0: mov    rdi,rbx
-    0x2a073c3: call   1f70cd0 <GameCore::City::CManager::EditCity(GameCore::Player::ComponentID const&)@plt>
-    0x2a073c8: mov    QWORD PTR [rsp+0x8],rax
-    0x2a073cd: test   rax,rax
-    0x2a073d0: je     2a073e6
-    0x2a073d2: mov    rdi,r12
-    0x2a073d5: mov    rsi,r14
-    0x2a073d8: call   1e45c80 <Types::Vector<GameCore::City::Instance*, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::City::Instance* const&)@plt>
-    0x2a073dd: add    ebp,0x1
-    0x2a073e0: cmp    ebp,DWORD PTR [rsp+0x14]
-    0x2a073e4: jge    2a073ef
-    0x2a073e6: add    rbx,0x8
-    0x2a073ea: cmp    r15,rbx
-    0x2a073ed: jne    2a073c0
-    0x2a073ef: lea    rdi,[rsp+0x38]
-    0x2a073f4: call   1fb9608 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::~vector()@plt>
-    0x2a073f9: add    rsp,0x58
-    0x2a073fd: pop    rbx
-    0x2a073fe: pop    r12
-    0x2a07400: pop    r13
-    0x2a07402: pop    r14
-    0x2a07404: pop    r15
-    0x2a07406: pop    rbp
-    0x2a07407: ret
-    0x2a07408: jmp    2a07410
-    0x2a0740a: jmp    2a07410
-    0x2a0740c: jmp    2a07410
-    0x2a0740e: jmp    2a07410
-    0x2a07410: mov    rbx,rax
-    0x2a07413: lea    rdi,[rsp+0x38]
-    0x2a07418: call   1fb9608 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::~vector()@plt>
-    0x2a0741d: mov    rdi,rbx
-    0x2a07420: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2a07260);
-}
-
-// XP2 pending 0x2a04a80
-void ParkData::Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile) {
-    /* XP2 assembly
-    0x2a04a80: push   r15
-    0x2a04a82: push   r14
-    0x2a04a84: push   rbx
-    0x2a04a85: mov    rbx,rdi
-    0x2a04a88: mov    DWORD PTR [rbx],esi
-    0x2a04a8a: lea    r14,[rbx+0x8]
-    0x2a04a8e: mov    rdi,r14
-    0x2a04a91: call   1f57a50 <eastl::vector<int, eastl::allocator>::vector()@plt>
-    0x2a04a96: lea    r15,[rbx+0x28]
-    0x2a04a9a: mov    rdi,r15
-    0x2a04a9d: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2a04aa2: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2a04aa7: mov    rdi,rax
-    0x2a04aaa: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2a04aaf: mov    DWORD PTR [rbx+0x4],eax
-    0x2a04ab2: pop    rbx
-    0x2a04ab3: pop    r14
-    0x2a04ab5: pop    r15
-    0x2a04ab7: ret
-    0x2a04ab8: mov    rbx,rax
-    0x2a04abb: mov    rdi,r15
-    0x2a04abe: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2a04ac3: jmp    2a04ac8
-    0x2a04ac5: mov    rbx,rax
-    0x2a04ac8: mov    rdi,r14
-    0x2a04acb: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2a04ad0: mov    rdi,rbx
-    0x2a04ad3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2a04a80);
-}
-
-// XP2 pending 0x2a04ae0
-AutoVariableString ParkData::toString() const {
-    /* XP2 assembly
-    0x2a04ae0: push   rbp
-    0x2a04ae1: push   r15
-    0x2a04ae3: push   r14
-    0x2a04ae5: push   rbx
-    0x2a04ae6: push   rax
-    0x2a04ae7: mov    rbp,rsi
-    0x2a04aea: mov    rbx,rdi
-    0x2a04aed: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2a04af2: mov    esi,0x200
-    0x2a04af7: mov    rdi,rbx
-    0x2a04afa: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2a04aff: mov    r14d,DWORD PTR [rbp+0x0]
-    0x2a04b03: mov    r15d,DWORD PTR [rbp+0x4]
-    0x2a04b07: add    rbp,0x28
-    0x2a04b0b: mov    rdi,rbp
-    0x2a04b0e: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2a04b13: mov    rbp,rax
-    0x2a04b16: lea    rsi,[rip+0x54d993]        # 2f524b0 <typeinfo name for GameCore::Game::NationalParks+0x20>
-    0x2a04b1d: xor    eax,eax
-    0x2a04b1f: mov    rdi,rbx
-    0x2a04b22: mov    edx,r14d
-    0x2a04b25: mov    ecx,r15d
-    0x2a04b28: mov    r8,rbp
-    0x2a04b2b: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2a04b30: mov    rax,rbx
-    0x2a04b33: add    rsp,0x8
-    0x2a04b37: pop    rbx
-    0x2a04b38: pop    r14
-    0x2a04b3a: pop    r15
-    0x2a04b3c: pop    rbp
-    0x2a04b3d: ret
-    0x2a04b3e: mov    rbp,rax
-    0x2a04b41: mov    rdi,rbx
-    0x2a04b44: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2a04b49: mov    rdi,rbp
-    0x2a04b4c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2a04ae0);
-}
-
-// XP2 pending 0x2a091d0
-void ParkData::Destruct() {
-    /* XP2 assembly
-    0x2a091d0: push   rbx
-    0x2a091d1: mov    rbx,rdi
-    0x2a091d4: lea    rdi,[rbx+0x28]
-    0x2a091d8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2a091dd: add    rbx,0x8
-    0x2a091e1: mov    rdi,rbx
-    0x2a091e4: pop    rbx
-    0x2a091e5: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2a091d0);
-}
-
-// XP2 pending 0x2a0a5e0
-GameCore::Game::ParkData & ParkData::Assign(GameCore::Game::ParkData &&) {
-    /* XP2 assembly
-    0x2a0a5e0: push   r14
-    0x2a0a5e2: push   rbx
-    0x2a0a5e3: push   rax
-    0x2a0a5e4: mov    rbx,rsi
-    0x2a0a5e7: mov    r14,rdi
-    0x2a0a5ea: mov    rax,QWORD PTR [rbx]
-    0x2a0a5ed: mov    QWORD PTR [r14],rax
-    0x2a0a5f0: lea    rdi,[r14+0x8]
-    0x2a0a5f4: lea    rsi,[rbx+0x8]
-    0x2a0a5f8: call   1e57ce0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator>&&)@plt>
-    0x2a0a5fd: lea    rdi,[r14+0x28]
-    0x2a0a601: add    rbx,0x28
-    0x2a0a605: mov    rsi,rbx
-    0x2a0a608: call   1f72b30 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2a0a60d: mov    rax,r14
-    0x2a0a610: add    rsp,0x8
-    0x2a0a614: pop    rbx
-    0x2a0a615: pop    r14
-    0x2a0a617: ret
-    */
-    ::xp2::unimplemented(0x2a0a5e0);
-}
-
-// XP2 pending 0x2a0ac30
-GameCore::Game::ParkData & ParkData::Assign(const GameCore::Game::ParkData &) {
-    /* XP2 assembly
-    0x2a0ac30: push   r14
-    0x2a0ac32: push   rbx
-    0x2a0ac33: push   rax
-    0x2a0ac34: mov    rbx,rsi
-    0x2a0ac37: mov    r14,rdi
-    0x2a0ac3a: mov    rax,QWORD PTR [rbx]
-    0x2a0ac3d: mov    QWORD PTR [r14],rax
-    0x2a0ac40: lea    rdi,[r14+0x8]
-    0x2a0ac44: lea    rsi,[rbx+0x8]
-    0x2a0ac48: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2a0ac4d: lea    rdi,[r14+0x28]
-    0x2a0ac51: add    rbx,0x28
-    0x2a0ac55: mov    rsi,rbx
-    0x2a0ac58: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2a0ac5d: mov    rax,r14
-    0x2a0ac60: add    rsp,0x8
-    0x2a0ac64: pop    rbx
-    0x2a0ac65: pop    r14
-    0x2a0ac67: ret
-    */
-    ::xp2::unimplemented(0x2a0ac30);
-}
-
-// XP2 pending 0x2a816a0
-String::Basic ParkData::GetName() const {
-    /* XP2 assembly
-    0x2a816a0: push   rbx
-    0x2a816a1: mov    rbx,rdi
-    0x2a816a4: add    rsi,0x28
-    0x2a816a8: call   1f8f2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2a816ad: mov    rax,rbx
-    0x2a816b0: pop    rbx
-    0x2a816b1: ret
-    */
-    ::xp2::unimplemented(0x2a816a0);
 }
 
 } // namespace GameCore::Game

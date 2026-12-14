@@ -9,6 +9,8 @@ rva	implementation	test	status	limits
 0x241ad60	GameEffects::Requirements::UnitPlotHasNationalPark::OnInitialize move callback	tests/GameCore/Game/NationalParks.cpp unit_movement	implemented	Caller forwards movement through PlotConditions.
 0x241ae60	GameEffects::Requirements::UnitPlotHasNationalPark::VisitParkPlot	tests/GameCore/Game/NationalParks.cpp distances	implemented	Uses live plot ownership.
 0x2634f00	GameEffects::Requirements::UnitPlotHasNationalPark::UnitPlotHasNationalPark	tests/GameCore/Game/NationalParks.cpp registration	implemented	-
+0x2a04a80	GameCore::Game::ParkData::ParkData	tests/GameCore/Game/NationalParks.cpp park_data	implemented	DWARF Game_NationalParks.h:41. Reads the active context game turn. GNU 0x2a04a88..0x2a04aaf ignores the coordinate and leaves indices and name empty. DesignatePark separately uses default construction.
+0x2a04ae0	GameCore::Game::ParkData::toString	tests/GameCore/Game/NationalParks.cpp park_data	implemented	Archive format at .rodata 0x2f524b0. Reserve 512, signed founder and turn, name without indices.
 0x2a04bb0	GameCore::Game::NationalParks::Get	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
 0x2a04bd0	GameCore::Game::NationalParks::Edit	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
 0x2a04c70	GameCore::Game::NationalParks::CreateComponent	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	C++ ownership replaces platform allocation.
@@ -17,5 +19,12 @@ rva	implementation	test	status	limits
 0x2a04e50	GameCore::Game::NationalParks::Uninitialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
 0x2a04e70	GameCore::Game::NationalParks::Reset	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
 0x2a04e90	GameCore::Game::NationalParks::DoTurn	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Empty in XP2.
+0x2a07260	GameCore::Game::NationalParks::GetCitiesToReceiveExtraAmeneties	tests/GameCore/Game/NationalParks.cpp ranking, park_tourism	implemented	Bound map, player roster and nonnegative manager limit. Clears and reserves output, excludes the owning ID, resolves ranked city IDs before counting. GNU 0x2a073dd..0x2a073e4 checks the cap after append, even for zero. The only identified valuation caller at 0x21c67e8 is in the park-charge unit branch. Stock production excludes the faith-only Naturalist and Canada-specific Mountie for NPCs.
 0x2a07c00	GameCore::Game::NationalParks::HigherAppeal	tests/GameCore/Game/NationalParks.cpp ranking	implemented	Strict descending appeal.
 0x2a08360	GameCore::Game::NationalParks::CloserCity	tests/GameCore/Game/NationalParks.cpp ranking	implemented	Requires live cities in the bound world.
+0x2a08bf0	GameCore::Game::NationalParks::CloserCity	tests/GameCore/Game/NationalParks.cpp ranking	implemented	Query comparator uses the same signed, strict map-distance comparison as 0x2a08360. Requires live city IDs.
+0x2a08fa0	GameCore::NationalParkID::NationalParkID	tests/GameCore/Game/NationalParks.cpp park_data	implemented	Founder and first plot index form a player component ID with type 0x48.
+0x2a091d0	GameCore::Game::ParkData::~ParkData	tests/GameCore/Game/NationalParks.cpp park_data	implemented	Default member destruction releases the name then the EASTL plot vector.
+0x2a0a5e0	GameCore::Game::ParkData::operator=	tests/GameCore/Game/NationalParks.cpp park_data	implemented	Default move assignment of founder, turn, plot vector and name.
+0x2a0ac30	GameCore::Game::ParkData::operator=	tests/GameCore/Game/NationalParks.cpp park_data	implemented	Default copy assignment of founder, turn, plot vector and name.
+0x2a816a0	GameCore::Game::ParkData::GetName	tests/GameCore/Game/NationalParks.cpp park_data	implemented	Owned String::Basic copy.

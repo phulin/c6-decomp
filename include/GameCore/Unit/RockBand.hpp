@@ -1,6 +1,7 @@
 #pragma once
 
-#include "AutoVariableString.hpp"
+#include "GameCore/Game/ParkData.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -28,44 +29,6 @@ using Plot = GameCore::Map::IInstance::Plot;
 // Shared observer and unit reports for the two culture operations.
 bool ReportStart(GameCore::Unit::Operations::Manager&, GameCore::Unit::Instance&, const Initialization::Initializer&,
                  const GameCore::Map::Player::Visibility::Manager*, Hash operation, Hash subtype);
-
-}
-
-namespace GameCore::Game {
-
-struct ParkData {
-    Simulation::CultureOperations::Id founder, turn;
-    std::vector<Simulation::CultureOperations::Id> plots; // Base, NW, NE, then the tile two rows north.
-    Simulation::CultureOperations::Id feature = -1; // Last natural wonder, if any, for naming.
-    std::string name{};
-    ParkData();
-    // Linux XP2 RVA 0x2a0a450
-    ParkData(ParkData&&) noexcept = default;
-    // Linux XP2 RVA 0x2a0aac0
-    ParkData(const ParkData&) = default;
-    ParkData& operator=(const ParkData&) = default;
-    ParkData& operator=(ParkData&&) noexcept = default;
-    [[nodiscard]] GameCore::Player::ComponentID GetID() const;
-
-public:
-    // XP2 declaration 0x2a04a80
-    static void Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile);
-    // XP2 declaration 0x2a04ae0
-    // DWARF: AutoVariableString toString() const;
-    AutoVariableString toString() const;
-    // XP2 declaration 0x2a091d0
-    void Destruct();
-    // XP2 declaration 0x2a0a5e0
-    GameCore::Game::ParkData & Assign(GameCore::Game::ParkData &&);
-    // XP2 declaration 0x2a0ac30
-    GameCore::Game::ParkData & Assign(const GameCore::Game::ParkData &);
-    // XP2 declaration 0x2a816a0
-    String::Basic GetName() const;
-};
-
-} // namespace GameCore::Game
-
-namespace Simulation::CultureOperations {
 
 enum class ParkEvent : Hash {
     created = 0xbe698d56, visibility = 0xd5243371, removing = 0x83aca6da, removed = 0x6359a82c
@@ -110,7 +73,7 @@ struct NationalParks final : Simulation::Components::Component {
     void Reset();
     void DoTurn() override;
     static bool HigherAppeal(const Simulation::CultureOperations::PotentialPark&, const Simulation::CultureOperations::PotentialPark&);
-    bool CloserCity(const Simulation::CultureOperations::Plot& base, Simulation::WorkerCityID first, Simulation::WorkerCityID second) const;
+    bool CloserCity(const Simulation::CultureOperations::Plot& base, const Player::ComponentID& first, const Player::ComponentID& second) const;
 
     [[nodiscard]] const ParkData* FindParkID(GameCore::Player::ComponentID) const;
     [[nodiscard]] Simulation::CultureOperations::Hash GetCount() const;
@@ -149,9 +112,8 @@ public:
     bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x2a07040
     bool RestoreVisibility();
-    // XP2 declaration 0x2a07260
-    // DWARF: void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> > & cities) const;
-    void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, std::vector<GameCore::City::Instance *> & cities) const;
+    void GetCitiesToReceiveExtraAmeneties(PlayerTypes player, const Map::Plot::Instance* parkPlot,
+        const City::Instance* parkCity, ::Types::Vector<City::Instance*, ::Types::LinearAlloc::Default<1, 0>>& cities) const;
 };
 
 } // namespace GameCore::Game

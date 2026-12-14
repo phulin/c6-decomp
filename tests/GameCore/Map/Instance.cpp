@@ -888,7 +888,7 @@ void propagation() {
     const auto loc = f.map.GetPlotXY(plot);
     fallout.SetFalloutTurnsRemaining(plot, 2);
     parks.parks.emplace_back();
-    parks.parks.front().founder = 1;
+    parks.parks.front().founder = GameCore::PlayerTypes{1};
     parks.parks.front().plots = {plot, 7, 11, 12};
     auto& tile = f.yields.plots[plot];
     tile.owner = 0;

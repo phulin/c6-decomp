@@ -5,4 +5,3 @@
 // XP2 test 0x2764c90 NationalParkID::NationalParkID
 // XP2 test 0x2765120 NationalParkID::NationalParkID
 // XP2 test 0x2765280 NationalParkID::NationalParkID
-// XP2 test 0x2a08fa0 NationalParkID::NationalParkID

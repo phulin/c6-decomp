@@ -291,14 +291,18 @@ void park_effects() {
     check(parks.parks.empty(), "missing top tile");
     f.yields.plots[24].feature = 0;
     f.yields.plots[44].feature = 1;
+    parks.park_name = [](Id feature, const GameCore::City::Instance* city) {
+        check(feature == 1 && !city, "last natural wonder supplies the name");
+        return "Wonder";
+    };
     bool signal = false;
     parks.constructed = [&](Id owner, PlotCoord coord) {
         signal = owner == 0 && coord == base && parks.IsNationalPark(location);
     };
     parks.DesignatePark(0, base);
     const auto* park = parks.FindPark(location);
-    check(signal && park && std::ranges::equal(park->plots, diamond) && park->turn == 17 && park->founder == 0
-          && park->feature == 1, "park inserted before construction signal");
+    check(signal && park && std::ranges::equal(park->plots, diamond) && park->turn == 17 && park->founder == GameCore::PlayerTypes{0}
+          && park->GetName() == "Wonder", "park inserted before construction signal");
     check(!parks.FindPark(init::invalid) && !parks.FindPark({1, 1}) && !parks.FindPark({0, -1}),
           "park lookup misses");
     for (Id i : diamond)
@@ -346,17 +350,17 @@ void park_reports() {
     Fixture f;
     auto& parks = f.parks;
     GameCore::Game::ParkData source;
-    source.founder = 3;
+    source.founder = GameCore::PlayerTypes{3};
     source.turn = 8;
     source.plots = {4, 7, 8, 9};
     source.name = "National Park";
     GameCore::Game::ParkData copied(source);
     copied.plots[0] = 1;
     GameCore::Game::ParkData moved(std::move(copied));
-    check(moved.founder == 3 && moved.turn == 8 && moved.name == source.name &&
+    check(moved.founder == GameCore::PlayerTypes{3} && moved.turn == 8 && moved.name == source.name &&
           moved.plots.front() == 1 && source.plots.front() == 4, "park copy and move");
     GameCore::Game::ParkData empty;
-    check(empty.founder == -1 && empty.turn == -1 && empty.plots.empty() && empty.name.empty() &&
+    check(empty.founder == GameCore::PlayerTypes{-1} && empty.turn == -1 && empty.plots.empty() && !empty.name.GetLength() &&
           empty.GetID() == GameCore::Player::ComponentID{-1, 0x48, 0}, "empty park identity");
     f.game.local_observer = 1;
     f.processor.local_player = 0;
@@ -1048,14 +1052,7 @@ int main() {
 // XP2 test 0x2a04e10 NationalParks::~NationalParks
 // XP2 test 0x2a06ff0 NationalParks::RestoreVisualState
 // XP2 test 0x2a07040 NationalParks::RestoreVisibility
-// XP2 test 0x2a07260 NationalParks::GetCitiesToReceiveExtraAmeneties
 
-// XP2 test 0x2a04a80 ParkData::ParkData
-// XP2 test 0x2a04ae0 ParkData::toString
-// XP2 test 0x2a091d0 ParkData::~ParkData
-// XP2 test 0x2a0a5e0 ParkData::operator=
-// XP2 test 0x2a0ac30 ParkData::operator=
-// XP2 test 0x2a816a0 ParkData::GetName
 
 // XP2 test 0x2c2d2e0 RockBand::operator=
 // XP2 test 0x2c3d4b0 RockBand::~RockBand

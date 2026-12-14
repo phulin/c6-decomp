@@ -17,8 +17,9 @@ public:
     NationalParkID(GameCore::NationalParkID &&);
     // XP2 declaration 0x2765280
     NationalParkID();
-    // XP2 declaration 0x2a08fa0
-    NationalParkID(GameCore::PlayerTypes playerID, unsigned int objectID);
+    // Linux XP2 RVA 0x2a08fa0
+    NationalParkID(GameCore::PlayerTypes playerID, unsigned int objectID)
+        : ComponentID{static_cast<std::int16_t>(playerID), 0x48, objectID} {}
 };
 
 } // namespace GameCore

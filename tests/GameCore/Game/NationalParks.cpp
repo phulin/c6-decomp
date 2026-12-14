@@ -5,6 +5,8 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -58,6 +60,38 @@ struct Fixture : Test::ConstructionFixture {
     }
 };
 
+void park_data() {
+    using GameCore::Game::ParkData;
+    using GameCore::PlayerTypes;
+    Fixture f;
+    auto* previous = GameCore::Context::Globals::GetContext();
+    Test::DefinitionContext context(f.game);
+    f.game.SetCurrentGameTurn(27);
+    ParkData first(PlayerTypes{1}, f.p->location);
+    f.game.SetCurrentGameTurn(28);
+    ParkData second(PlayerTypes{0}, {-1, -1});
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
+    check(first.founder == PlayerTypes{1} && first.turn == 27 && first.plots.empty() && first.GetName() == "" &&
+          first.GetID() == GameCore::Player::ComponentID{1, 0x48, 0} && second.turn == 28 && second.plots.empty(),
+          "capture the live turn without interpreting either base coordinate");
+    first.plots = {7, 22, 23, 39};
+    first.name = "Pine";
+    second.name = "Old";
+    second.plots = {5};
+    check(&(second = first) == &second, "copy assignment returns the destination");
+    auto name = second.GetName();
+    second.name = "Lake";
+    second.plots.front() = 8;
+    check(name == "Pine" && first.name == "Pine" && first.plots.front() == 7, "owned name and independent plot list");
+    check(second.toString() == "m_eFounder = 1, m_iTurnFounded = 27, m_szName = Lake",
+          "archive text has the founder, turn and name only");
+    ParkData moved;
+    check(moved.toString() == "m_eFounder = -1, m_iTurnFounded = -1, m_szName = ", "signed empty archive fields");
+    check(&(moved = std::move(second)) == &moved && moved.turn == 27 && moved.name == "Lake" &&
+          moved.plots.size() == 4 && moved.GetID() == GameCore::Player::ComponentID{1, 0x48, 8},
+          "move assignment transfers park identity, turn, plots and name");
+}
+
 void lifecycle() {
     Fixture f;
     GameCore::Game::NationalParks separate{f.builder};
@@ -107,16 +141,34 @@ void ranking() {
     auto& west = add_city(0x30001, {15, 6});
     auto& east = add_city(0x10002, {3, 6});
     const auto& base = *f.map.GetPlot(0, 6);
-    check(parks.CloserCity(base, west.key, east.key) && !parks.CloserCity(base, east.key, west.key),
+    check(parks.CloserCity(base, west.GetComponentID(), east.GetComponentID()) && !parks.CloserCity(base, east.GetComponentID(), west.GetComponentID()),
           "distance wraps horizontally");
+    const GameCore::Map::Plot::Instance plot{f.terrain, base};
+    ::Types::Vector<GameCore::City::Instance*, ::Types::LinearAlloc::Default<1, 0>> selected;
+    const auto query = [&] {
+        parks.GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes{0}, &plot, &f.city, selected);
+    };
+    selected.push_back(&f.city);
+    query();
+    check(selected.size() == 2 && selected.capacity() >= 4 && selected.front() == &west && selected.back() == &east &&
+          !west.growth.amenities.national_parks && !east.growth.amenities.national_parks,
+          "replace stale output with the other cities ranked by wrapped distance without granting amenities");
+    parks.nearby_cities = 0;
+    query();
+    check(selected.size() == 1 && selected.front() == &west, "XP2 checks the cap after the first successful append");
     east.identity.location = {1, 6};
-    check(!parks.CloserCity(base, west.key, east.key) && !parks.CloserCity(base, east.key, west.key),
+    check(!parks.CloserCity(base, west.GetComponentID(), east.GetComponentID()) && !parks.CloserCity(base, east.GetComponentID(), west.GetComponentID()),
           "live distance ties");
     parks.nearby_cities = 1;
+    query();
+    check(selected.size() == 1 && selected.front() == &west, "small ties use recycled slots before city serials");
     parks.ApplyNationalParkAmenityToNearbyCities(0, base, f.city);
     check(west.growth.amenities.national_parks == 1 && !east.growth.amenities.national_parks,
           "small equal-distance group retains recycled slot order");
     for (unsigned i = 3; i <= 29; ++i) add_city(i, {1, 6});
+    query();
+    check(selected.size() == 1 && selected.front() == &f.cities.players.at(0).cities.at(29),
+          "query partitions 29 tied cities just like the growth update");
     parks.DesignatePark(0, base.location);
     parks.ComputeParkAmenitiesForPlayer(0);
     check(!west.growth.amenities.national_parks && f.cities.players.at(0).cities.at(29).growth.amenities.national_parks == 1,
@@ -126,7 +178,24 @@ void ranking() {
 void park_tourism() {
     Fixture f;
     auto& parks = f.parks();
+    const GameCore::Map::Plot::Instance plot{f.terrain, *f.p};
+    ::Types::Vector<GameCore::City::Instance*, ::Types::LinearAlloc::Default<1, 0>> selected;
+    selected.push_back(&f.city);
+    auto& foreign = f.cities.players[1].cities.try_emplace(3, WorkerCityID{1, 3}, f.grants.State(1).religion).first->second;
+    foreign.identity.location = f.p->location;
+    parks.GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes{0}, &plot, &f.city, selected);
+    check(selected.empty(), "exclude both the park city and foreign cities");
+    auto& other = f.cities.players.at(0).cities.try_emplace(17, WorkerCityID{0, 17}, f.grants.State(0).religion).first->second;
+    other.identity.location = {8, 6};
+    const auto amenities = [](const GameCore::City::Instance& city) {
+        return GameCore::City::Growth::GetAmenities(city.GetGrowth().sources, Economic{100});
+    };
+    const int original = amenities(f.city);
+    const int nearby = amenities(other);
     parks.DesignatePark(0, f.p->location);
+    parks.ComputeParkAmenitiesForPlayer(0);
+    check(amenities(f.city) == original + 2 && amenities(other) == nearby + 1 &&
+          !foreign.growth.amenities.national_parks, "park changes the owning and nearby cities' total amenities");
     parks.ChangeTourismNationalParksModifier(0, 100);
     Simulation::Tourism::Rules rules{f.cities};
     PlotYield::DistrictState district_state{1, true};
@@ -147,6 +216,9 @@ void park_tourism() {
           "player records live city output before live parks");
     f.harvest.impassable_terrain.insert(0);
     f.harvest.OnTerrainOrFeatureChanged(*f.p);
+    parks.ComputeParkAmenitiesForPlayer(0);
+    check(amenities(f.city) == original && amenities(other) == nearby && !f.gameplay.calls,
+          "recomputation removes both park bonuses without a gameplay draw");
     check(!parks.GetCount() && !f.tile.national_park && city.GetNonreligiousTourism() == 7,
           "impassable terrain clears registered park and city tourism");
     culture.locations.clear();
@@ -269,6 +341,7 @@ void unit_movement() {
 
 int main() {
     try {
+        park_data();
         lifecycle();
         ranking();
         park_tourism();
