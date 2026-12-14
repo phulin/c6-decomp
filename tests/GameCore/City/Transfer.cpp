@@ -235,10 +235,6 @@ void influenceReligion(Fixture& f, Influence::EnvoyOrders& envoys) {
     auto& influence = sender.influence;
     auto& capital = f.only(5);
     auto& home = f.only(0);
-    envoys.religions = &f.religions;
-    sender.faith = owner.EditReligion();
-    target.faith = other.EditReligion();
-    target.capital = &capital.faith;
     envoys.relations.SetHasMet(0, 5, 1);
     check(sender.faith && target.faith && f.cities.GetOriginalCapitalCity(5) == &capital,
           "the envoy world uses the live player religions and original city-state capital");
@@ -880,6 +876,7 @@ void stockContact() {
     f.game.lists.alive = f.game.lists.ever_alive = {0, 1, 2};
     f.game.lists.majors = {1, 2};
     f.game.lists.minors = {0};
+    f.game.lists.free.clear();
     f.config.slots[0].level = Religion::minor_level;
     f.turns.players[0].major = false;
     for (int id : f.game.lists.alive) {
@@ -918,6 +915,8 @@ void stockContact() {
         owner.external_targets = targets.get();
         Roster roster{f.source};
         owner.InitializeAiSystems();
+        global.InitializeAiSystems();
+        check(owner.GetReligiousAI().GetOwner() == PlayerTypes{0}, "city-state owns its religious AI during contact");
         GameCore::AI::Military military;
         owner.military_ai = &military;
         auto& knowledge = targets->EditKnowledgeBase();
@@ -1018,6 +1017,7 @@ void influenceModifiers() {
     Fixture f;
     Test::DefinitionContext context(f.game);
     f.config.slots[5].level = Religion::minor_level;
+    f.game.lists.alive = f.game.lists.ever_alive = {0, 1, 5};
     f.game.lists.majors = {0, 1};
     f.game.lists.minors = {5};
     f.game.lists.free.clear();
@@ -1025,11 +1025,51 @@ void influenceModifiers() {
     auto& minorCapital = f.create(5, {20, 8}, true);
     check(capital.IsCapital() && minorCapital.IsCapital(), "both capitals founded");
     context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "influence catalog");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    context.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE Leaders(LeaderType, InheritFrom);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE TraitModifiers(TraitType, ModifierId);
+        CREATE TABLE AgendaTraits(AgendaType, TraitType);
+        CREATE TABLE Difficulties(DifficultyType);
+        CREATE TABLE AllowedMoves(AllowedMoveType);
+        CREATE TABLE Alliances(AllianceType);
+        CREATE TABLE DiplomaticActions(DiplomaticActionType);
+        CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
+        CREATE TABLE AiFavoredItems(ListType, Item, Favored BOOLEAN, Value, StringVal, TooltipString);
+        INSERT INTO DiplomaticActions(rowid,DiplomaticActionType) VALUES
+            (12,'DIPLOACTION_GRANT_INFLUENCE_TOKEN'),(16,'DIPLOACTION_DECLARE_SURPRISE_WAR');
+        INSERT INTO AiLists VALUES ('MinorCivDiplomacy','MINOR_CIV_DEFAULT_TRAIT','DiplomaticActions',NULL,NULL,NULL);
+        INSERT INTO AiFavoredItems VALUES ('MinorCivDiplomacy','DIPLOACTION_DECLARE_SURPRISE_WAR',0,0,NULL,NULL);
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_CULTURAL','LEADER_MINOR_CIV_DEFAULT');
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_MOHENJO_DARO','LEADER_MINOR_CIV_CULTURAL');
+        INSERT INTO LeaderTraits VALUES
+            ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT'),
+            ('LEADER_MINOR_CIV_MOHENJO_DARO','MINOR_CIV_MOHENJO_DARO_TRAIT'),
+            ('LEADER_MINOR_CIV_CULTURAL','MINOR_CIV_CULTURAL_TRAIT');
+        INSERT INTO TraitModifiers VALUES
+            ('MINOR_CIV_MOHENJO_DARO_TRAIT','MINOR_CIV_MOHENJO_DARO_UNIQUE_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_MEDIUM_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS_ARTIFACT');
+    )", nullptr, nullptr, nullptr), "influence trait inheritance");
+
+    auto& actions = const_cast<def::DiplomaticActionCollection&>(rows::GetDiplomaticActionDefinitions());
+    for (const auto& [id, name] : {std::pair{12, "DIPLOACTION_GRANT_INFLUENCE_TOKEN"},
+                                   {16, "DIPLOACTION_DECLARE_SURPRISE_WAR"}}) {
+        auto action = std::make_unique<def::DiplomaticAction>();
+        action->SetDatabaseRowId(id);
+        action->SetCollectionIndex(actions.size());
+        action->SetDiplomaticActionType(name);
+        actions.push_back(std::move(action));
+    }
     GlobalAi global;
     Test::BehaviorTreeGame active(&global);
-    global.Initialize();
-    global.m_valueHorizons = {10, 30, 50, 20};
-    global.m_defaultAiDiscount = 0;
 
     // Frozen gameplay.sqlite, Mohenjo-Daro and the inherited cultural envoy rows.
     auto leader = std::make_unique<def::Leader>();
@@ -1128,33 +1168,16 @@ void influenceModifiers() {
     modifier("MINOR_CIV_MOHENJO_DARO_UNIQUE_INFLUENCE_BONUS", attach, "PLAYER_IS_SUZERAIN", {{"ModifierId", freshWater}});
     modifier(freshWater, housing, "", {{"HasBonus", "1"}});
 
-    sqlite3* raw{};
-    check(!sqlite3_open(":memory:", &raw), "influence catalog");
-    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
-    context.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
-    check(!sqlite3_exec(raw, R"(
-        CREATE TABLE Leaders(LeaderType, InheritFrom);
-        CREATE TABLE LeaderTraits(LeaderType, TraitType);
-        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
-        CREATE TABLE TraitModifiers(TraitType, ModifierId);
-        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_MOHENJO_DARO','LEADER_MINOR_CIV_CULTURAL');
-        INSERT INTO LeaderTraits VALUES
-            ('LEADER_MINOR_CIV_MOHENJO_DARO','MINOR_CIV_MOHENJO_DARO_TRAIT'),
-            ('LEADER_MINOR_CIV_CULTURAL','MINOR_CIV_CULTURAL_TRAIT');
-        INSERT INTO TraitModifiers VALUES
-            ('MINOR_CIV_MOHENJO_DARO_TRAIT','MINOR_CIV_MOHENJO_DARO_UNIQUE_INFLUENCE_BONUS'),
-            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS'),
-            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_MEDIUM_INFLUENCE_BONUS'),
-            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS'),
-            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS_ARTIFACT');
-    )", nullptr, nullptr, nullptr), "influence trait inheritance");
-
+    global.Initialize();
+    global.m_valueHorizons = {10, 30, 50, 20};
+    global.m_defaultAiDiscount = 0;
     GameCore::Game::DiplomaticRelations relations{6};
     std::array<GameCore::Player::Diplomacy, 6> diplomacy;
     std::array<GameCore::Player::Influence, 6> influence;
     std::array<DismissalCommands::Player, 6> levy;
     Influence::EnvoyOrders envoys{relations};
-    envoys.alive = {0, 1, 5};
+    envoys.alive = f.game.lists.alive;
+    envoys.religions = &f.religions;
     for (int id : envoys.alive) {
         auto& player = f.game.players[id];
         player.id = id;
@@ -1163,9 +1186,11 @@ void influenceModifiers() {
         f.turns.players[id].valid = true;
         f.turns.players[id].major = id != 5;
         f.config.slots[id].level = id == 5 ? Religion::minor_level : init::major;
-        f.config.slots[id].SetAsAI();
+        if (id == 5) f.config.slots[id].SetAsAI();
+        else f.config.slots[id].SetAsHuman();
         diplomacy[id].player = id;
         relations.players[id] = &diplomacy[id];
+        levy[id].level = Influence::CivilizationLevel{id != 5, id == 5};
         envoys.players.emplace(id, Influence::EnvoyPlayer{influence[id], levy[id],
             id == 5 ? Influence::Kind::minor : Influence::Kind::major});
     }
@@ -1175,16 +1200,33 @@ void influenceModifiers() {
     Roster roster{f.source};
     CityTransfer::Player recipient{f.world, 5};
     Roster minor{recipient};
+    envoys.players.at(0).faith = owner.EditReligion();
+    envoys.players.at(5).faith = other.EditReligion();
+    envoys.players.at(5).capital = &minorCapital.faith;
+    owner.GetDiplomaticAI().Initialize(&owner);
     other.GetDiplomaticAI().Initialize(&other);
+    check(other.GetDiplomaticAI().GetActionDesirability(global.indices.DIPLOACTION_DECLARE_SURPRISE_WAR) ==
+              DiplomaticPreference::DISFAVORED &&
+          other.GetDiplomaticAI().GetActionDesirability(global.indices.DIPLOACTION_GRANT_INFLUENCE_TOKEN) ==
+              DiplomaticPreference::NEUTRAL, "inherited minor action preferences with loaded diplomatic handlers");
+    global.InitializeAiSystems();
+    check(owner.GetReligiousAI().GetOwner() == PlayerTypes{0} && other.GetReligiousAI().GetOwner() == PlayerTypes{5},
+          "religious and diplomatic managers share the active player roster");
     const auto& mods = other.GetDiplomaticAI().GetInfluenceModifiers();
     check(mods.size() == 5 && mods[3].ModifierId == "MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS" &&
           mods[4].SubjectRequirementHash == MakeHash("PLAYER_IS_SUZERAIN"), "ordered inherited and unique envoy rows");
+    ModifierAnalyzer housingAnalysis;
+    const auto housingDefinition = effects.GetModifierSystem().GetModifierDefinition(freshWater);
+    check(housingDefinition && !global.GetEffectAnalyzer().InitializeModifierAnalysis(
+              std::make_shared<Modifiers::DefinitionRef>(housingDefinition), housingAnalysis) &&
+          housingAnalysis.CollectionAnalyzer && !housingAnalysis.EffectAnalyzer,
+          "the native AI registry omits the unique freshwater effect");
     auto& received = envoys.players.at(5).received;
     const auto seed = f.gameplay.GetSeed();
     const auto draws = f.gameplay.GetCallCount();
     const auto value = [&](int count) { return ValueManager::InfluenceValue(count, 0, 0, 11, owner, other, &mods); };
     check(value(0) == FixedPoint{0} && value(1) == FixedPoint{20}, "first projected envoy gives capital culture");
-    received[0] = 1;
+    envoys.SetTokensReceived(5, 0, 1);
     check(value(1) == FixedPoint{20} && value(2) == FixedPoint{30}, "missing amphitheater gives half value at three");
     capital.buildings.SetBuildingLocation(0, 0);
     check(value(2) == FixedPoint{40} && value(4) == FixedPoint{40} && value(5) == FixedPoint{60},
@@ -1220,25 +1262,32 @@ void influenceModifiers() {
     std::unique_ptr<const GameRequirementAnalysis::AnalysisData> data(minimum.InitializeData({{"MinimumTokens", "3"}}, {}));
     std::unique_ptr<const GameRequirementAnalysis::AnalysisData> copy(minimum.clone(data.get()));
     PlayerGaveMostInfluenceRequirement most;
-    received[1] = 3;
+    envoys.SetTokensReceived(5, 1, 3);
     analysis.Count = 2;
     check(!most.InitializeData({}, {}) && minimum.MeetsRequirement(analysis, copy.get(), changes) &&
           !most.MeetsRequirement(analysis, nullptr, changes), "threshold accepts a tie, most tokens requires a lead");
     ++analysis.Count;
     check(most.MeetsRequirement(analysis, nullptr, changes), "projected strict lead");
-    levy[5].suzerain = 1;
+    check(envoys.GetSuzerain(5) == 1, "rival controls the city-state at three tokens");
     influence[0].tokens_to_give = 1;
     influence[0].tokens_per_threshold = 1;
     const auto grant = [&] { return GrantInfluenceEvaluator::Desirability(owner, other, &owner.GetDiplomaticAI()); };
-    check(grant() == FixedPoint{58}, "projected tie gains only the amphitheater stream");
+    check(grant() == FixedPoint{58} &&
+          global.GetDiplomaticActionEvaluators().Desirability(global.indices.DIPLOACTION_GRANT_INFLUENCE_TOKEN,
+              owner, other, &owner.GetDiplomaticAI()) == FixedPoint{58},
+          "registered grant values the amphitheater without a takeover on a tie");
     ++influence[0].tokens_to_give;
     check(grant() == FixedPoint{133} && received[0] == 1, "strict lead adds 75 without executing the grant");
     check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws, "influence analysis preserves gameplay RNG");
+    envoys.SetTokensReceived(5, 0, 0);
+    influenceReligion(f, envoys);
     other.GetDiplomaticAI().Uninitialize();
+    owner.GetDiplomaticAI().Uninitialize();
     f.game.GetSignals().envoys = nullptr;
-    context.context.m_pGameplayDatabase.reset();
-    active.game.effects = nullptr;
     global.Uninitialize();
+    active.game.effects = nullptr;
+    context.context.m_pGameplayDatabase.reset();
+    check(global.GetReligiousManager().empty(), "global teardown clears the player roster");
 }
 
 void warEvaluators() {

@@ -553,7 +553,8 @@ void test_hotseat_camps() {
         std::vector<int> placed;
         std::vector<Simulation::PlotCoord> origins;
         auto& owner = units.game.players.at(63);
-        check(owner.unit_planning && owner.external_targets && owner.influence_map &&
+        auto& religion = game.game.GetGlobalAi().GetReligiousManager().GetReligiousAi(GameCore::PlayerTypes{63});
+        check(religion.GetOwner() == GameCore::PlayerTypes{63} && owner.unit_planning && owner.external_targets && owner.influence_map &&
               manager.control->IsInitialized() && manager.control->owner == &owner &&
               manager.control->controllers.size() == 2 && owner.roster && owner.m_pkHomelandAI && owner.m_pkTacticalAI &&
               owner.GetHomelandAI().IsInitialized() && owner.GetTacticalAI().IsInitialized() &&
@@ -660,7 +661,8 @@ void test_hotseat_camps() {
                     check(&GameCore::AI::GlobalAi::Get() == &game.game.GetGlobalAi() &&
                           ids.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
                           ids.MOVE_WANDER_NEAR_CAMP == GameCore::AI::MoveType{11} &&
-                          owner.GetSignals().do_turn.size() == 3 && same_random(before, game.game.gameplay),
+                          &owner.GetReligiousAI() == &religion && owner.GetSignals().do_turn.size() == 3 &&
+                          same_random(before, game.game.gameplay),
                           "nested teardown preserves the spawning game's move bindings, signals and random stream");
                 }
                 check(GameCore::AI::GlobalAi::GetLeaderType(&owner) == GameCore::LeaderTypes{0},
