@@ -104,6 +104,8 @@ void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
     bits.SetBit(32);
     check(bits.GetBit(31) == INT32_MIN && words[1] == 1 && !bits.GetBit(64));
 
+    const auto seed = game.gameplay.GetSeed();
+    const auto calls = game.gameplay.GetCallCount();
     auto& global = defs.context.global_ai;
     auto& repo = *defs.context.context.m_pkDefinitions;
     auto& infos = const_cast<UnitAiInfoCollection&>(repo.GetUnitAiInfoDefinitions());
@@ -172,6 +174,7 @@ void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
           !cache.HasAiType(warrior, UnitAITypes{32}));
     global.Initialize();
     check(best() == 0 && !has(32));
+    check(game.gameplay.GetSeed() == seed && game.gameplay.GetCallCount() == calls);
 }
 
 void Selection(UnitProduction& production, const Definitions& defs) {

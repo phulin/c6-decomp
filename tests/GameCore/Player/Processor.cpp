@@ -4665,21 +4665,31 @@ void test_hotseat_contexts() {
             const auto& efficiencies = GlobalAi::Get().GetUnitEfficiencyManager();
             const GameCore::UnitTypes unit{0};
             check(!efficiencies.GetEfficiency(unit, unit).raw, "empty hotseat catalog published a unit matchup");
+            auto& support = first.game.GetGlobalAi().GetOperationsSupport();
             GameCore::AI::Lists::Handler<String::Basic>& events = first.game.GetGlobalAi().GetCityEventHandler();
+            const auto seed = first.game.gameplay.GetSeed();
+            const auto calls = first.game.gameplay.GetCallCount();
             {
                 Simulation::GameSession nested;
                 for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0", "hotseat-camps 9 6 1 3"})
                     command(nested, line);
                 auto& ai = nested.game.GetGlobalAi();
+                constexpr auto scratch = Simulation::Initialization::Initializer::scratch_id;
+                check(!nested.units().game.GetPlayer(scratch) && !nested.units().players.contains(scratch),
+                      "scratch player escaped into the nested hotseat roster");
                 check(ai.IsInitialized() && &ai.GetCityEventHandler() != &events &&
+                      &ai.GetOperationsSupport() != &support &&
                       Globals::GetContext() == bound && Globals::GetDefinitions() == definitions,
                       "nested setup must isolate city events and restore definitions");
             }
             check(Globals::GetGame() == &first.game && Globals::GetContext() == bound &&
                   Globals::GetDefinitions() == definitions && Globals::GetConfiguration() == &first.units().game.config &&
                   Globals::GetParameters() == &first.game.parameters &&
+                  &first.game.GetGlobalAi().GetOperationsSupport() == &support &&
                   &first.game.GetGlobalAi().GetCityEventHandler() == &events && first.processing(),
                   "nested teardown lost the active city event handler or rule bindings");
+            check(first.game.gameplay.GetSeed() == seed && first.game.gameplay.GetCallCount() == calls,
+                  "nested setup or teardown consumed the active gameplay stream");
             checkOwners(first);
             try {
                 command(second, "force 62");
