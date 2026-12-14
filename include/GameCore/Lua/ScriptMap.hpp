@@ -44,6 +44,12 @@ struct ScriptMapBindings {
     // Shared, read-only snapshot for non-gameplay Lua states.
     const c6::climate::Manager* cachedClimate = nullptr;
 
+    c6::plot_views::Instance* PlotView(const c6::Map::Plot* plot) {
+        if (!plot) return nullptr;
+        auto it = plots.try_emplace(plot->index, map.world.GetTerrainBuilder(), *plot, map.world.regions.owners);
+        return &it.first->second;
+    }
+
     void Bind(lua_State* L);
     static ScriptMapBindings& Get(lua_State* L);
     PlayerTypes PlayerID(PlayerReference* reference);

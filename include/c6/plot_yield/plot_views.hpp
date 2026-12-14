@@ -137,10 +137,11 @@ struct Instance {
     [[nodiscard]] bool IsRiverConnection(Id direction) const;
     void GetRiverInfo(RiverInfo*) const;
 
-private:
-    std::shared_ptr<PlotCopy> copy{};
     [[nodiscard]] const plot_yield::Plot& tile() const;
     [[nodiscard]] const terrain::Edges& edges() const;
+
+private:
+    std::shared_ptr<PlotCopy> copy{};
 
 public:
     // XP2 declaration 0x2a4a020
@@ -156,7 +157,6 @@ public:
     // XP2 declaration 0x2bcaa70
     GameCore::Map::Route::Instance EditRoute();
     [[nodiscard]] Id GetAdjacencyYield(Id player, Hash city, Id district, Id yield) const;
-    // XP2 declaration 0x2cc9890
     GameCore::Map::Plot::PlotID GetComponentID() const;
     // XP2 declaration 0x2d66fb0
     GameCore::EraTypes GetRouteEra() const;

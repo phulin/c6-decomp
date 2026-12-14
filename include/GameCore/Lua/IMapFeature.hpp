@@ -9,11 +9,8 @@ class IMapFeature : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeat
 public:
     static void PushMethods(lua_State * L, int t);
 protected:
-    // XP2 declaration 0x2cc5d10
     static int32_t lGetType(lua_State * L);
-    // XP2 declaration 0x2cc5d60
     static int32_t lGetDirection(lua_State * L);
-    // XP2 declaration 0x2cc5db0
     static int32_t lGetPlots(lua_State * L);
 public:
     // Linux XP2 RVA 0x2cc5ec0

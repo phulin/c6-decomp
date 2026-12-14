@@ -771,5 +771,4 @@ int main() {
 // XP2 test 0x2bc8d50 Instance::~Instance
 // XP2 test 0x2bcaa50 Instance::GetRoute
 // XP2 test 0x2bcaa70 Instance::EditRoute
-// XP2 test 0x2cc9890 Instance::GetComponentID
 // XP2 test 0x2d66fb0 Instance::GetRouteEra

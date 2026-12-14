@@ -47,10 +47,7 @@ int pushPlot(lua_State* L, const ScriptMap::Plot* plot) {
     if (!plot) {
         lua_pushnil(L);
     } else {
-        auto& host = bindings(L);
-        auto& world = host.map.world;
-        auto it = host.plots.try_emplace(plot->index, world.GetTerrainBuilder(), *plot, world.regions.owners);
-        IMapPlot::Push(L, &it.first->second);
+        IMapPlot::Push(L, bindings(L).PlotView(plot));
     }
     return 1;
 }

@@ -7,6 +7,8 @@
 #include "GameCore/Lua/IMapStartPositioner.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IMap.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "c6/appeal.hpp"
 #include "GameCore/Lua/IMapAreaBuilder.hpp"
 #include "GameCore/Lua/IMapResourceBuilder.hpp"
 #include "GameCore/Lua/IMapTerrainBuilder.hpp"
@@ -405,6 +407,9 @@ void builders() {
         assert(select('#',T.SetContinentType(p,'7')) == 0)
         assert(select('#',I.SetImprovementType(p,1,0,3,true)) == 0)
         assert(not pcall(I.SetImprovementType,p,2,{}))
+        assert(p:IsNWOfCliff() and not p:IsNEOfCliff() and not p:IsWOfCliff())
+        assert(p:GetContinentType() == 7 and p:GetImprovementType() == 1)
+        assert(p:GetImprovementOwner() == 0 and not p:IsImprovementPillaged())
         for _,fn in ipairs({T.AddIce,T.AddCoastalLowland}) do
             assert(not pcall(fn,p,1) and not pcall(fn,6,nil))
         end
@@ -475,6 +480,16 @@ void exercise() {
         assert(w == 5 and h == 4 and Map.GetPlotCount() == 20)
         p = Map.GetPlot(-4,1)
         q = Map.GetPlotByIndex(7)
+        assert(p:GetIndex() == 6 and p:GetX() == 1 and p:GetY() == 1)
+        assert(p:IsAt("1", 1) and not p:IsAt(1, 0) and not pcall(p.GetIndex, {}))
+        local id = p:GetComponentID()
+        assert(id.player == -1 and id.id == 6 and id.type == 78)
+        assert(p:GetArea() == nil and p:GetAreaID() == -1)
+        assert(not pcall(p.GetRouteType,p) and not pcall(p.HasFeatureBeenAdded,p) and not pcall(p.GetAppeal,p))
+        assert(not p:IsStartingPlot() and not p:IsUnit() and p:GetUnitCount() == 0)
+        assert(not p:IsCity() and p:GetWorkerCount() == 0 and p:GetDistrictID() == -1)
+        assert(p:GetDistrictType() == -1 and not p:IsInternalOnlyDistrict())
+        assert(p:GetWonderType() == -1 and not p:IsWonderComplete())
         assert(p == Map.GetPlotByIndex(6) and p == Map.GetAdjacentPlot(0,1,1))
         assert(Map.GetPlotXY(0,2) == Map.GetPlot(1,2))
         assert(Map.GetPlotXY(1,1,0,1) == Map.GetPlot(2,2))
@@ -491,8 +506,56 @@ void exercise() {
         AreaBuilder.Calculate()
     )");
     check(f.world.areas.GetCount() == 1 && f.cities.plots[6].landmass == -1, "area only");
+    const plot_views::Instance* read = nullptr;
+    plot_views::Instance* edit = nullptr;
+    int next = -1;
+    lua_pushinteger(L, 6);
+    check(lua::IMapPlot::GetPlotInstance(L, &read, 1, 0, &next) && next == 2 &&
+          read == &host.plots.at(6), "read by index returns the scoped plot");
+    check(!lua::IMapPlot::EditPlotInstance(L, &edit, 1, &next) && next == 2 && !edit,
+          "the edit overload rejects a lone index without advancing");
+    lua_settop(L, 0);
+    lua_pushinteger(L, -4);
+    lua_pushinteger(L, 1);
+    lua_pushinteger(L, 77);
+    check(lua::IMapPlot::EditPlotInstance(L, &edit, 1, &next) && next == 3 && edit == read &&
+          lua::IMapPlot::GetPlotInstance(L, &read, 1, 1, &next) && next == 3 && read == edit,
+          "coordinates wrap, reserve trailing arguments and reuse the live view");
+    check(!lua::IMapPlot::GetPlotInstance(L, &read, 1, 0, &next) && next == 1 && read == edit,
+          "bad read count resets cursor and preserves output");
+    lua_settop(L, 0);
+    lua_getfield(L, lua::detail::globals, "q");
+    check(lua::IMapPlot::GetPlotInstance(L, &read, 1, 0, nullptr) &&
+          lua::IMapPlot::EditPlotInstance(L, &edit, 1, &next) && next == 2 &&
+          read == edit && edit == &host.plots.at(7), "scoped plot overloads");
+    lua_settop(L, 0);
+    lua_pushinteger(L, 20);
+    check(lua::IMapPlot::GetPlotInstance(L, &read, 1, 0, &next) && next == 2 && !read,
+          "out of bounds remains a consumed index");
+    lua_settop(L, 0);
     run(L, R"(
         AreaBuilder.Recalculate()
+        local area = p:GetArea()
+        assert(area == q:GetArea() and area:GetID() == p:GetAreaID() and area:GetPlotCount() == 20)
+        assert(area == p:GetNearestLandArea() and p:GetNearestLandPlot() == p)
+        assert(p:IsAdjacentToArea(area) and q:SharesAdjacentArea(p))
+        assert(not pcall(p.IsAdjacentToArea, p, q) and not pcall(p.SharesAdjacentArea, p, area))
+        assert(not area:IsWater() and not area:IsMountains() and not area:IsCanyons())
+        assert(area:HasNoFlatCoast() and area:GetRiverEdgeCount() == 0)
+        assert(area:GetImprovementCount("1") == 0 and area:GetTotalImprovements() == 0)
+        assert(area:GetTotalResources() == 0 and area:GetTotalNaturalWonders() == 0)
+        assert(not pcall(area.GetResourceCount, area, -1) and not pcall(area.GetImprovementCount, area, 3))
+        local b = area:GetBoundaries()
+        assert(b.NorthEdge == 3 and b.SouthEdge == 0 and b.WestEdge == 0 and b.EastEdge == 4)
+        assert(p:GetTerrainType() == 0 and p:GetTerrainClassType() == 17)
+        assert(p:IsFlatlands() and p:IsOpenGround() and not p:IsRoughGround())
+        assert(q:IsHills() and q:IsRoughGround() and not q:IsFlatlands() and not q:IsOpenGround())
+        assert(not p:IsMountain() and not p:IsCanyon() and not p:IsImpassable())
+        assert(not p:IsWater() and not p:IsLake() and not p:IsCoastalLand(-1))
+        assert(not p:IsAdjacentOwned() and not p:IsAdjacentPlayer(2))
+        feature = p:GetFeature()
+        assert(feature:GetType() == -1 and feature:GetDirection() == -1)
+        assert(table.concat(feature:GetPlots(), ',') == '6')
         assert(T.CanHaveFeature(p,0) and not T.CanHaveFeature(p,0,false))
         assert(not T.CanHaveFeature(p,0,{}) and T.CanHaveFeature(p,0,
             {CheckMultiTiled=true, DontCheckMultiTiled=true}))
@@ -505,6 +568,9 @@ void exercise() {
         assert(not T.SetMultiPlotFeatureType(false))
         assert(T.SetMultiPlotFeatureType(list,0) and T.GetAdjacentFeatureCount(p,0) == 1)
         assert(Map.GetFeatureCount("71") == 1)
+        assert(p:GetFeatureType() == 0 and p:IsNaturalWonder())
+        assert(feature == p:GetFeature() and feature:GetType() == 0)
+        assert(table.concat(feature:GetPlots(), ',') == '7,6')
     )");
     check(f.cities.plots[6].landmass != -1 && f.world.GetNaturalWonderCount() == 1, "landmass and wonder");
     run(L, R"(
@@ -515,6 +581,9 @@ void exercise() {
         assert(not pcall(R.SetResourceType,r,1) and Map.GetResourceCount(1) == 0)
         assert(not pcall(R.SetResourceCount,{},2))
         R.SetResourceType(r,1,2)
+        assert(r:GetResourceType() == 1 and r:GetResourceCount() == 2)
+        assert(r:GetArea():GetResourceCount(1) == 1 and r:GetArea():GetTotalResources() == 1)
+        resourceHash = r:GetResourceTypeHash()
         assert(Map.GetResourceCount('RESOURCE_TEST') == 1 and Map.GetLandResourceCount(1) == 1)
         assert(Map.GetResourceCount('') == 0 and Map.GetResourceCount() == 0)
         R.SetResourceCount(r,-1)
@@ -523,10 +592,15 @@ void exercise() {
         assert(R.GetAdjacentResourceCount(p,8,9) == 5)
         assert(R.GetAdjacentResourceCount(6) == 5 and R.GetAdjacentResourceCount(1,1) == 5)
         assert(R.GetAdjacentResourceCount() == 0 and R.GetAdjacentResourceCount(1,2,3) == 0)
+        assert(r:GetResourceCount() == 5)
         R.SetResourceType(r,-1)
+        assert(r:GetResourceType() == -1 and r:GetResourceTypeHash() == -1)
         assert(Map.GetResourceCount(1) == 0)
         assert(not pcall(T.SetNEOfRiver,r,true,0,{}))
     )");
+    lua_getfield(L, lua::detail::globals, "resourceHash");
+    check(lua_tointeger(L, -1) == int(f.defs.resources[1].hash), "signed raw resource hash");
+    lua_settop(L, 0);
     check(f.yields.plots.at(11).river && !rivers.GetNumRivers(), "river flag precedes ID error");
     run(L, R"(
         local r = Map.GetPlotByIndex(11)
@@ -540,12 +614,67 @@ void exercise() {
           rivers.GetRiverIDAtEdge(11, D::east) == 7, "three river directions");
     run(L, R"(
         local r = Map.GetPlotByIndex(11)
+        assert(r:IsRiver() and r:IsRiverSide() and r:IsRiverAdjacent() and r:IsFreshWater())
+        assert(r:IsNEOfRiver() and r:IsNWOfRiver() and r:IsWOfRiver())
+        assert(r:GetRiverEFlowDirection() == 4 and r:GetRiverSEFlowDirection() == 3)
+        assert(r:GetRiverSWFlowDirection() == 0 and r:GetRiverCrossingCount() == 3)
+        assert(r:IsRiverConnection(0) and not r:IsRiverConnection(-1))
+        assert(r:IsRiverCrossing("1") and not r:IsRiverCrossing(-1))
+        assert(r:IsRiverCrossingToPlot(Map.GetPlotByIndex(12)))
+        assert(not r:IsRiverCrossingFlowClockwise(1) and not pcall(r.IsRiverCrossingToPlot, r, {}))
         T.SetWOfRiver(r,false,-1,{})
         T.SetNEOfRiver(r,false,-1)
         T.SetNWOfRiver(r,false,-1)
         assert(not pcall(T.GetRandomNumber,9) and not pcall(T.GetRandomNumber,{},'reason'))
     )");
     check(!f.yields.plots.at(11).river && rivers.GetRiverIDs(11).empty(), "removed river edges");
+    components::Context context;
+    components::Game components{context, {}};
+    f.game.components = &components;
+    auto& manager = components::RuleManager::Get(components);
+    manager.Register("YIELDS", {});
+    manager.CreateRules();
+    f.defs.districts.resize(2);
+    f.defs.adjacency = {{"Wonder", {1, 3}, 1}};
+    f.defs.adjacency[0].feature = 0;
+    f.defs.districts[1].adjacency = {0};
+    py::Player viewer;
+    viewer.unlocked.resize(2);
+    f.yields.players.slots[2] = {0, &viewer};
+    f.defs.resources[1].changes = {py::ResourceYield{1, 4}};
+    f.defs.conditions = {py::Condition{f.defs.resources[1].hash, true}};
+    py::PlotYieldData effects{{{1, 5}}};
+    auto& data = f.yields.plots[11];
+    data.effects = &effects;
+    data.resource = 1;
+    f.yields.plots[7].owner = 2;
+    f.yields.plots[7].appeal = -3;
+    f.grants.layer_zero_counts[7] = 2;
+    unit_pillage::World pillage{f.build, f};
+    ResourceClimate climate;
+    builder::Routes routes{pillage, climate};
+    f.harvest.routes = &routes;
+    pillage.routes[7].type = 2;
+    pillage.routes[7].movement.pillaged = true;
+    builder::Planting planting{f.terrain};
+    appeal::Instance appeal{planting};
+    f.cities.appeal = &appeal;
+    planting.SetFeatureHasBeenAdded(*f.map.GetPlot(6), true);
+    run(L, R"(
+        local r = Map.GetPlotByIndex(11)
+        assert(not r:IsRiver() and r:GetRiverCrossingCount() == 0)
+        assert(r:GetYield(1) == 4 and r:GetYield(1, false) == 9 and r:GetYield(1, 0) == 4)
+        assert(r:GetYield("1", true, 2) == 0 and r:GetResourceType() == 1)
+        assert(r:GetYield(1, true, -1) == 4 and r:GetYield(1, true, 68) == 4)
+        assert(p:GetAdjacencyYield(2, 7, 1) == 0 and p:GetAdjacencyYield(2, 7, 1, 1) == 3)
+        assert(q:IsUnit() and q:GetUnitCount() == 2 and q:GetAppeal() == -3)
+        assert(p:IsAdjacentOwned() and p:IsAdjacentPlayer('2', true))
+        assert(q:IsRoute() and q:IsRoutePillaged() and q:GetRouteType() == 2)
+        assert(not p:IsRoute() and p:GetRouteType() == -1 and not p:IsRoutePillaged())
+        assert(p:HasFeatureBeenAdded() and not q:HasFeatureBeenAdded())
+    )");
+    viewer.unlocked[1] = true;
+    run(L, "assert(Map.GetPlotByIndex(11):GetYield(1, true, 2) == 4)");
     check(!f.map_rng.calls && !f.gameplay.calls, "rejections and map edits consume no RNG");
     auto expected = f.map_rng;
     auto draw = expected.Get(13);

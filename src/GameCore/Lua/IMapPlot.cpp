@@ -5,8 +5,20 @@
 #include "c6/plot_yield/plot_views.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Scripting/Manager.hpp"
+#include "GameCore/Lua/IMapArea.hpp"
+#include "GameCore/Lua/IMapFeature.hpp"
+#include "c6/appeal.hpp"
+#include "c6/builder/builder_operations.hpp"
+#include "c6/clan_actions.hpp"
+#include "c6/stats/stats.hpp"
+#include "c6/teleport_operations/teleport_operations.hpp"
 
 namespace GameCore::Lua {
+namespace {
+c6::map::Area* scriptArea(lua_State* L, const c6::plot_views::Area* area) {
+    return area ? ScriptMapBindings::Get(L).map.world.areas.Get(area->first) : nullptr;
+}
+} // namespace
 
 // Linux XP2 RVA 0x2cc6bf0
 void IMapPlot::PushMethods(lua_State* L, int t) {
@@ -125,480 +137,134 @@ int32_t IMapPlot::lIsNone(lua_State * L) {
     xp2::unimplemented(0x2cc7bc0);
 }
 
-// XP2 pending 0x2cc7bf0
-int32_t IMapPlot::lGetComponentID(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7bf0: push   r14
-    0x2cc7bf2: push   rbx
-    0x2cc7bf3: push   rax
-    0x2cc7bf4: mov    rbx,rdi
-    0x2cc7bf7: mov    esi,0x1
-    0x2cc7bfc: mov    edx,0x1
-    0x2cc7c01: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7c06: mov    r14,rsp
-    0x2cc7c09: mov    rdi,r14
-    0x2cc7c0c: mov    rsi,rax
-    0x2cc7c0f: call   1f54e50 <GameCore::Map::Plot::Instance::GetComponentID() const@plt>
-    0x2cc7c14: mov    rdi,rbx
-    0x2cc7c17: mov    rsi,r14
-    0x2cc7c1a: call   1e220b0 <Lua::Details::Push(lua_State*, GameCore::Player::ComponentID const&)@plt>
-    0x2cc7c1f: mov    eax,0x1
-    0x2cc7c24: add    rsp,0x8
-    0x2cc7c28: pop    rbx
-    0x2cc7c29: pop    r14
-    0x2cc7c2b: ret
-    */
-    xp2::unimplemented(0x2cc7bf0);
+// Linux XP2 RVA 0x2cc7bf0
+int32_t IMapPlot::lGetComponentID(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    ::Lua::Details::Push(L, view->GetComponentID());
+    return 1;
 }
 
-// XP2 pending 0x2cc7c30
-int32_t IMapPlot::lGetArea(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7c30: push   rbx
-    0x2cc7c31: mov    rbx,rdi
-    0x2cc7c34: mov    esi,0x1
-    0x2cc7c39: mov    edx,0x1
-    0x2cc7c3e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7c43: mov    rdi,rax
-    0x2cc7c46: call   1f3a0b0 <GameCore::Map::Plot::Instance::GetArea() const@plt>
-    0x2cc7c4b: mov    rdi,rbx
-    0x2cc7c4e: mov    rsi,rax
-    0x2cc7c51: call   1f308c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::Push(lua_State*, GameCore::Map::Area::Instance*)@plt>
-    0x2cc7c56: mov    eax,0x1
-    0x2cc7c5b: pop    rbx
-    0x2cc7c5c: ret
-    */
-    xp2::unimplemented(0x2cc7c30);
+// Linux XP2 RVA 0x2cc7c30
+int32_t IMapPlot::lGetArea(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    IMapArea::Push(L, scriptArea(L, view->GetArea()));
+    return 1;
 }
 
-// XP2 pending 0x2cc7c60
-int32_t IMapPlot::lGetAreaID(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7c60: push   rbx
-    0x2cc7c61: mov    rbx,rdi
-    0x2cc7c64: mov    esi,0x1
-    0x2cc7c69: mov    edx,0x1
-    0x2cc7c6e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7c73: mov    rdi,rax
-    0x2cc7c76: call   1f3a0b0 <GameCore::Map::Plot::Instance::GetArea() const@plt>
-    0x2cc7c7b: test   rax,rax
-    0x2cc7c7e: je     2cc7c8f
-    0x2cc7c80: mov    rdi,rax
-    0x2cc7c83: call   1f7c790 <GameCore::Map::Area::Instance::GetID() const@plt>
-    0x2cc7c88: mov    rdi,rbx
-    0x2cc7c8b: mov    esi,eax
-    0x2cc7c8d: jmp    2cc7c97
-    0x2cc7c8f: mov    esi,0xffffffff
-    0x2cc7c94: mov    rdi,rbx
-    0x2cc7c97: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc7c9c: mov    eax,0x1
-    0x2cc7ca1: pop    rbx
-    0x2cc7ca2: ret
-    */
-    xp2::unimplemented(0x2cc7c60);
+// Linux XP2 RVA 0x2cc7c60
+int32_t IMapPlot::lGetAreaID(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const auto* area = scriptArea(L, view->GetArea());
+    lua_pushinteger(L, area ? area->GetID() : -1);
+    return 1;
 }
 
-// XP2 pending 0x2cc7cb0
-int32_t IMapPlot::lIsRiverCrossingToPlot(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7cb0: push   rbp
-    0x2cc7cb1: push   r15
-    0x2cc7cb3: push   r14
-    0x2cc7cb5: push   r13
-    0x2cc7cb7: push   r12
-    0x2cc7cb9: push   rbx
-    0x2cc7cba: sub    rsp,0x18
-    0x2cc7cbe: mov    rbx,rdi
-    0x2cc7cc1: mov    esi,0x1
-    0x2cc7cc6: mov    edx,0x1
-    0x2cc7ccb: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7cd0: mov    r14,rax
-    0x2cc7cd3: mov    esi,0x2
-    0x2cc7cd8: mov    edx,0x1
-    0x2cc7cdd: mov    rdi,rbx
-    0x2cc7ce0: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7ce5: mov    r15,rax
-    0x2cc7ce8: xor    esi,esi
-    0x2cc7cea: test   r14,r14
-    0x2cc7ced: je     2cc7d37
-    0x2cc7cef: test   r15,r15
-    0x2cc7cf2: je     2cc7d37
-    0x2cc7cf4: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc7cf9: mov    r12,rax
-    0x2cc7cfc: lea    r13,[rsp+0x10]
-    0x2cc7d01: mov    rdi,r13
-    0x2cc7d04: mov    rsi,r14
-    0x2cc7d07: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2cc7d0c: lea    rbp,[rsp+0x8]
-    0x2cc7d11: mov    rdi,rbp
-    0x2cc7d14: mov    rsi,r15
-    0x2cc7d17: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2cc7d1c: mov    rdi,r12
-    0x2cc7d1f: mov    rsi,r13
-    0x2cc7d22: mov    rdx,rbp
-    0x2cc7d25: call   1ebaae0 <GameCore::Map::IInstance::GetDirectionToPlot(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x2cc7d2a: mov    rdi,r14
-    0x2cc7d2d: mov    esi,eax
-    0x2cc7d2f: call   1fb9740 <GameCore::Map::Plot::Instance::IsRiverCrossing(GameCore::DirectionTypes) const@plt>
-    0x2cc7d34: movzx  esi,al
-    0x2cc7d37: mov    rdi,rbx
-    0x2cc7d3a: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc7d3f: mov    eax,0x1
-    0x2cc7d44: add    rsp,0x18
-    0x2cc7d48: pop    rbx
-    0x2cc7d49: pop    r12
-    0x2cc7d4b: pop    r13
-    0x2cc7d4d: pop    r14
-    0x2cc7d4f: pop    r15
-    0x2cc7d51: pop    rbp
-    0x2cc7d52: ret
-    */
-    xp2::unimplemented(0x2cc7cb0);
+// Linux XP2 RVA 0x2cc7cb0
+int32_t IMapPlot::lIsRiverCrossingToPlot(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    auto* other = GetInstance(L, 2);
+    bool crossing = false;
+    if (view && other) {
+        const int direction = view->GetMap().GetDirectionToPlot(view->plot.GetLocation(), other->plot.GetLocation());
+        crossing = view->edges().IsRiverCrossing(direction);
+    }
+    lua_pushboolean(L, crossing);
+    return 1;
 }
 
-// XP2 pending 0x2cc7d60
-int32_t IMapPlot::lIsRiverCrossingFlowClockwise(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7d60: push   r14
-    0x2cc7d62: push   rbx
-    0x2cc7d63: push   rax
-    0x2cc7d64: mov    rbx,rdi
-    0x2cc7d67: mov    esi,0x1
-    0x2cc7d6c: mov    edx,0x1
-    0x2cc7d71: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7d76: mov    r14,rax
-    0x2cc7d79: mov    esi,0x2
-    0x2cc7d7e: mov    rdi,rbx
-    0x2cc7d81: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc7d86: mov    rdi,r14
-    0x2cc7d89: mov    esi,eax
-    0x2cc7d8b: call   1f15860 <GameCore::Map::Plot::Instance::IsRiverCrossingFlowClockwise(GameCore::DirectionTypes) const@plt>
-    0x2cc7d90: movzx  esi,al
-    0x2cc7d93: mov    rdi,rbx
-    0x2cc7d96: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc7d9b: mov    eax,0x1
-    0x2cc7da0: add    rsp,0x8
-    0x2cc7da4: pop    rbx
-    0x2cc7da5: pop    r14
-    0x2cc7da7: ret
-    */
-    xp2::unimplemented(0x2cc7d60);
+// Linux XP2 RVA 0x2cc7d60
+int32_t IMapPlot::lIsRiverCrossingFlowClockwise(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const int direction = int(lua_tointeger(L, 2));
+    lua_pushboolean(L, view->IsRiverCrossingFlowClockwise(direction));
+    return 1;
 }
 
-// XP2 pending 0x2cc7db0
-int32_t IMapPlot::lGetResourceType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7db0: push   rbx
-    0x2cc7db1: mov    rbx,rdi
-    0x2cc7db4: mov    esi,0x1
-    0x2cc7db9: mov    edx,0x1
-    0x2cc7dbe: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7dc3: test   rax,rax
-    0x2cc7dc6: je     2cc7dd4
-    0x2cc7dc8: mov    rdi,rax
-    0x2cc7dcb: call   1e21ae0 <GameCore::Map::Plot::Instance::GetResourceType() const@plt>
-    0x2cc7dd0: mov    esi,eax
-    0x2cc7dd2: jmp    2cc7dd9
-    0x2cc7dd4: mov    esi,0xffffffff
-    0x2cc7dd9: mov    rdi,rbx
-    0x2cc7ddc: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc7de1: mov    eax,0x1
-    0x2cc7de6: pop    rbx
-    0x2cc7de7: ret
-    */
-    xp2::unimplemented(0x2cc7db0);
+// Linux XP2 RVA 0x2cc7db0
+int32_t IMapPlot::lGetResourceType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushinteger(L, view ? c6::GrowthPlots::GetResourceType(view->tile()) : -1);
+    return 1;
 }
 
-// XP2 pending 0x2cc7df0
-int32_t IMapPlot::lGetResourceTypeHash(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7df0: push   rbp
-    0x2cc7df1: push   r14
-    0x2cc7df3: push   rbx
-    0x2cc7df4: mov    r14,rdi
-    0x2cc7df7: mov    esi,0x1
-    0x2cc7dfc: mov    edx,0x1
-    0x2cc7e01: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7e06: mov    ebp,0xffffffff
-    0x2cc7e0b: test   rax,rax
-    0x2cc7e0e: je     2cc7e38
-    0x2cc7e10: mov    rdi,rax
-    0x2cc7e13: call   1e21ae0 <GameCore::Map::Plot::Instance::GetResourceType() const@plt>
-    0x2cc7e18: mov    ebx,eax
-    0x2cc7e1a: cmp    ebx,0xffffffff
-    0x2cc7e1d: je     2cc7e38
-    0x2cc7e1f: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x2cc7e24: mov    rdi,rax
-    0x2cc7e27: mov    esi,ebx
-    0x2cc7e29: call   1f88380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::Find(unsigned int) const@plt>
-    0x2cc7e2e: mov    rdi,rax
-    0x2cc7e31: call   1ecc690 <GameCore::Definition::Resource::GetTypeHash() const@plt>
-    0x2cc7e36: mov    ebp,eax
-    0x2cc7e38: mov    rdi,r14
-    0x2cc7e3b: mov    esi,ebp
-    0x2cc7e3d: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc7e42: mov    eax,0x1
-    0x2cc7e47: pop    rbx
-    0x2cc7e48: pop    r14
-    0x2cc7e4a: pop    rbp
-    0x2cc7e4b: ret
-    */
-    xp2::unimplemented(0x2cc7df0);
+// Linux XP2 RVA 0x2cc7df0
+int32_t IMapPlot::lGetResourceTypeHash(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    int hash = -1;
+    if (view) {
+        const auto resource = c6::GrowthPlots::GetResourceType(view->tile());
+        if (resource != -1)
+            hash = int(view->terrain.world.build.yields.defs.resources.at(resource).GetTypeHash());
+    }
+    lua_pushinteger(L, hash);
+    return 1;
 }
 
-// XP2 pending 0x2cc7e50
-int32_t IMapPlot::lGetFeatureType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7e50: push   rbx
-    0x2cc7e51: mov    rbx,rdi
-    0x2cc7e54: mov    esi,0x1
-    0x2cc7e59: mov    edx,0x1
-    0x2cc7e5e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7e63: test   rax,rax
-    0x2cc7e66: je     2cc7e74
-    0x2cc7e68: mov    rdi,rax
-    0x2cc7e6b: call   1f76400 <GameCore::Map::Plot::Instance::GetFeatureType() const@plt>
-    0x2cc7e70: mov    esi,eax
-    0x2cc7e72: jmp    2cc7e79
-    0x2cc7e74: mov    esi,0xffffffff
-    0x2cc7e79: mov    rdi,rbx
-    0x2cc7e7c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc7e81: mov    eax,0x1
-    0x2cc7e86: pop    rbx
-    0x2cc7e87: ret
-    */
-    xp2::unimplemented(0x2cc7e50);
+// Linux XP2 RVA 0x2cc7e50
+int32_t IMapPlot::lGetFeatureType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushinteger(L, view ? c6::teleport_operations::GetFeatureType(view->tile()) : -1);
+    return 1;
 }
 
-// XP2 pending 0x2cc7e90
-int32_t IMapPlot::lGetFeature(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7e90: push   rbp
-    0x2cc7e91: push   rbx
-    0x2cc7e92: push   rax
-    0x2cc7e93: mov    rbx,rdi
-    0x2cc7e96: mov    ebp,0x1
-    0x2cc7e9b: mov    esi,0x1
-    0x2cc7ea0: mov    edx,0x1
-    0x2cc7ea5: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7eaa: test   rax,rax
-    0x2cc7ead: je     2cc7ebc
-    0x2cc7eaf: mov    rdi,rbx
-    0x2cc7eb2: mov    rsi,rax
-    0x2cc7eb5: call   1f8b0f0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeature, GameCore::Map::Plot::Instance>::Push(lua_State*, GameCore::Map::Plot::Instance*)@plt>
-    0x2cc7eba: jmp    2cc7ebe
-    0x2cc7ebc: xor    ebp,ebp
-    0x2cc7ebe: mov    eax,ebp
-    0x2cc7ec0: add    rsp,0x8
-    0x2cc7ec4: pop    rbx
-    0x2cc7ec5: pop    rbp
-    0x2cc7ec6: ret
-    */
-    xp2::unimplemented(0x2cc7e90);
+// Linux XP2 RVA 0x2cc7e90
+int32_t IMapPlot::lGetFeature(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    if (!view) return 0;
+    IMapFeature::Push(L, view);
+    return 1;
 }
 
-// XP2 pending 0x2cc7ed0
-int32_t IMapPlot::lGetTerrainType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7ed0: push   rbx
-    0x2cc7ed1: mov    rbx,rdi
-    0x2cc7ed4: mov    esi,0x1
-    0x2cc7ed9: mov    edx,0x1
-    0x2cc7ede: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7ee3: test   rax,rax
-    0x2cc7ee6: je     2cc7ef4
-    0x2cc7ee8: mov    rdi,rax
-    0x2cc7eeb: call   1f21ed0 <GameCore::Map::Plot::Instance::GetTerrainType() const@plt>
-    0x2cc7ef0: mov    esi,eax
-    0x2cc7ef2: jmp    2cc7ef9
-    0x2cc7ef4: mov    esi,0xffffffff
-    0x2cc7ef9: mov    rdi,rbx
-    0x2cc7efc: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc7f01: mov    eax,0x1
-    0x2cc7f06: pop    rbx
-    0x2cc7f07: ret
-    */
-    xp2::unimplemented(0x2cc7ed0);
+// Linux XP2 RVA 0x2cc7ed0
+int32_t IMapPlot::lGetTerrainType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushinteger(L, view ? view->tile().GetTerrainType() : -1);
+    return 1;
 }
 
-// XP2 pending 0x2cc7f10
-int32_t IMapPlot::lGetTerrainClassType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7f10: push   rbx
-    0x2cc7f11: mov    rbx,rdi
-    0x2cc7f14: mov    esi,0x1
-    0x2cc7f19: mov    edx,0x1
-    0x2cc7f1e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7f23: test   rax,rax
-    0x2cc7f26: je     2cc7f34
-    0x2cc7f28: mov    rdi,rax
-    0x2cc7f2b: call   1e6d8f0 <GameCore::Map::Plot::Instance::GetTerrainClassType() const@plt>
-    0x2cc7f30: mov    esi,eax
-    0x2cc7f32: jmp    2cc7f39
-    0x2cc7f34: mov    esi,0xffffffff
-    0x2cc7f39: mov    rdi,rbx
-    0x2cc7f3c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc7f41: mov    eax,0x1
-    0x2cc7f46: pop    rbx
-    0x2cc7f47: ret
-    */
-    xp2::unimplemented(0x2cc7f10);
+// Linux XP2 RVA 0x2cc7f10
+int32_t IMapPlot::lGetTerrainClassType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushinteger(L, view ? view->GetTerrainClassType(ScriptMapBindings::Get(L).map.world.terrain_classes) : -1);
+    return 1;
 }
 
-// XP2 pending 0x2cc7f50
-int32_t IMapPlot::lGetDistrictType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7f50: push   rbx
-    0x2cc7f51: mov    rbx,rdi
-    0x2cc7f54: mov    esi,0x1
-    0x2cc7f59: mov    edx,0x1
-    0x2cc7f5e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7f63: test   rax,rax
-    0x2cc7f66: je     2cc7f7d
-    0x2cc7f68: mov    rcx,QWORD PTR [rax]
-    0x2cc7f6b: mov    rdi,rax
-    0x2cc7f6e: call   QWORD PTR [rcx+0x38]
-    0x2cc7f71: mov    rdi,rax
-    0x2cc7f74: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x2cc7f79: mov    esi,eax
-    0x2cc7f7b: jmp    2cc7f82
-    0x2cc7f7d: mov    esi,0xffffffff
-    0x2cc7f82: mov    rdi,rbx
-    0x2cc7f85: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc7f8a: mov    eax,0x1
-    0x2cc7f8f: pop    rbx
-    0x2cc7f90: ret
-    */
-    xp2::unimplemented(0x2cc7f50);
+// Linux XP2 RVA 0x2cc7f50
+int32_t IMapPlot::lGetDistrictType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushinteger(L, view ? view->tile().GetDistrictType() : -1);
+    return 1;
 }
 
-// XP2 pending 0x2cc7fa0
-int32_t IMapPlot::lGetDistrictID(lua_State * L) {
-    /* XP2 assembly
-    0x2cc7fa0: push   r14
-    0x2cc7fa2: push   rbx
-    0x2cc7fa3: sub    rsp,0x18
-    0x2cc7fa7: mov    rbx,rdi
-    0x2cc7faa: lea    rdi,[rsp+0x8]
-    0x2cc7faf: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x2cc7fb4: mov    esi,0x1
-    0x2cc7fb9: mov    edx,0x1
-    0x2cc7fbe: mov    rdi,rbx
-    0x2cc7fc1: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc7fc6: test   rax,rax
-    0x2cc7fc9: je     2cc7ff1
-    0x2cc7fcb: mov    rcx,QWORD PTR [rax]
-    0x2cc7fce: mov    rdi,rax
-    0x2cc7fd1: call   QWORD PTR [rcx+0x38]
-    0x2cc7fd4: lea    r14,[rsp+0x10]
-    0x2cc7fd9: mov    rdi,r14
-    0x2cc7fdc: mov    rsi,rax
-    0x2cc7fdf: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x2cc7fe4: lea    rdi,[rsp+0x8]
-    0x2cc7fe9: mov    rsi,r14
-    0x2cc7fec: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x2cc7ff1: lea    rdi,[rsp+0x8]
-    0x2cc7ff6: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2cc7ffb: mov    rdi,rbx
-    0x2cc7ffe: mov    esi,eax
-    0x2cc8000: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc8005: mov    eax,0x1
-    0x2cc800a: add    rsp,0x18
-    0x2cc800e: pop    rbx
-    0x2cc800f: pop    r14
-    0x2cc8011: ret
-    */
-    xp2::unimplemented(0x2cc7fa0);
+// Linux XP2 RVA 0x2cc7fa0
+int32_t IMapPlot::lGetDistrictID(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    GameCore::Player::ComponentID district;
+    if (view) district = view->terrain.world.build.game.GetCityAttributes(view->plot).GetDistrict();
+    lua_pushinteger(L, int(district.GetID()));
+    return 1;
 }
 
-// XP2 pending 0x2cc8020
-int32_t IMapPlot::lIsInternalOnlyDistrict(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8020: push   rbp
-    0x2cc8021: push   r14
-    0x2cc8023: push   rbx
-    0x2cc8024: mov    r14,rdi
-    0x2cc8027: mov    esi,0x1
-    0x2cc802c: mov    edx,0x1
-    0x2cc8031: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc8036: mov    rbx,rax
-    0x2cc8039: xor    ebp,ebp
-    0x2cc803b: test   rbx,rbx
-    0x2cc803e: je     2cc8061
-    0x2cc8040: mov    rdi,rbx
-    0x2cc8043: call   1e97590 <GameCore::Map::Plot::Instance::GetDistrictType() const@plt>
-    0x2cc8048: cmp    eax,0xffffffff
-    0x2cc804b: je     2cc8061
-    0x2cc804d: mov    rax,QWORD PTR [rbx]
-    0x2cc8050: mov    rdi,rbx
-    0x2cc8053: call   QWORD PTR [rax+0x38]
-    0x2cc8056: mov    rdi,rax
-    0x2cc8059: call   1f1fd80 <GameCore::Map::Plot::CityAttributes::IsInternalOnlyDistrict() const@plt>
-    0x2cc805e: movzx  ebp,al
-    0x2cc8061: mov    rdi,r14
-    0x2cc8064: mov    esi,ebp
-    0x2cc8066: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc806b: mov    eax,0x1
-    0x2cc8070: pop    rbx
-    0x2cc8071: pop    r14
-    0x2cc8073: pop    rbp
-    0x2cc8074: ret
-    */
-    xp2::unimplemented(0x2cc8020);
+// Linux XP2 RVA 0x2cc8020
+int32_t IMapPlot::lIsInternalOnlyDistrict(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushboolean(L, view && view->GetDistrictType() != -1 &&
+                       view->tile().IsInternalOnlyDistrict(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
-// XP2 pending 0x2cc8080
-int32_t IMapPlot::lGetWonderType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8080: push   rbx
-    0x2cc8081: mov    rbx,rdi
-    0x2cc8084: mov    esi,0x1
-    0x2cc8089: mov    edx,0x1
-    0x2cc808e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc8093: test   rax,rax
-    0x2cc8096: je     2cc80ad
-    0x2cc8098: mov    rcx,QWORD PTR [rax]
-    0x2cc809b: mov    rdi,rax
-    0x2cc809e: call   QWORD PTR [rcx+0x38]
-    0x2cc80a1: mov    rdi,rax
-    0x2cc80a4: call   1eb62d0 <GameCore::Map::Plot::CityAttributes::GetWonderType() const@plt>
-    0x2cc80a9: mov    esi,eax
-    0x2cc80ab: jmp    2cc80b2
-    0x2cc80ad: mov    esi,0xffffffff
-    0x2cc80b2: mov    rdi,rbx
-    0x2cc80b5: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc80ba: mov    eax,0x1
-    0x2cc80bf: pop    rbx
-    0x2cc80c0: ret
-    */
-    xp2::unimplemented(0x2cc8080);
+// Linux XP2 RVA 0x2cc8080
+int32_t IMapPlot::lGetWonderType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushinteger(L, view ? view->tile().GetWonderType() : -1);
+    return 1;
 }
 
-// XP2 pending 0x2cc80d0
-int32_t IMapPlot::lIsWonderComplete(lua_State * L) {
-    /* XP2 assembly
-    0x2cc80d0: push   rbx
-    0x2cc80d1: mov    rbx,rdi
-    0x2cc80d4: mov    esi,0x1
-    0x2cc80d9: mov    edx,0x1
-    0x2cc80de: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc80e3: test   rax,rax
-    0x2cc80e6: je     2cc80fe
-    0x2cc80e8: mov    rcx,QWORD PTR [rax]
-    0x2cc80eb: mov    rdi,rax
-    0x2cc80ee: call   QWORD PTR [rcx+0x38]
-    0x2cc80f1: mov    rdi,rax
-    0x2cc80f4: call   1f19bc0 <GameCore::Map::Plot::CityAttributes::IsWonderComplete() const@plt>
-    0x2cc80f9: movzx  esi,al
-    0x2cc80fc: jmp    2cc8100
-    0x2cc80fe: xor    esi,esi
-    0x2cc8100: mov    rdi,rbx
-    0x2cc8103: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc8108: mov    eax,0x1
-    0x2cc810d: pop    rbx
-    0x2cc810e: ret
-    */
-    xp2::unimplemented(0x2cc80d0);
+// Linux XP2 RVA 0x2cc80d0
+int32_t IMapPlot::lIsWonderComplete(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushboolean(L, view && view->terrain.world.build.yields.IsWonderComplete(view->tile()));
+    return 1;
 }
 
 // XP2 pending 0x2cc8110
@@ -746,213 +412,56 @@ int32_t IMapPlot::lGetAirUnits(lua_State * L) {
     xp2::unimplemented(0x2cc8110);
 }
 
-// XP2 pending 0x2cc8300
-int32_t IMapPlot::lIsAdjacentToArea(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8300: push   r14
-    0x2cc8302: push   rbx
-    0x2cc8303: push   rax
-    0x2cc8304: mov    rbx,rdi
-    0x2cc8307: mov    esi,0x1
-    0x2cc830c: mov    edx,0x1
-    0x2cc8311: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc8316: mov    r14,rax
-    0x2cc8319: mov    esi,0x2
-    0x2cc831e: mov    edx,0x1
-    0x2cc8323: mov    rdi,rbx
-    0x2cc8326: call   1e9b4a0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc832b: mov    rdi,rax
-    0x2cc832e: call   1f7c790 <GameCore::Map::Area::Instance::GetID() const@plt>
-    0x2cc8333: mov    rdi,r14
-    0x2cc8336: mov    esi,eax
-    0x2cc8338: call   1e160c0 <GameCore::Map::Plot::Instance::IsAdjacentToArea(int) const@plt>
-    0x2cc833d: movzx  esi,al
-    0x2cc8340: mov    rdi,rbx
-    0x2cc8343: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc8348: mov    eax,0x1
-    0x2cc834d: add    rsp,0x8
-    0x2cc8351: pop    rbx
-    0x2cc8352: pop    r14
-    0x2cc8354: ret
-    */
-    xp2::unimplemented(0x2cc8300);
+// Linux XP2 RVA 0x2cc8300
+int32_t IMapPlot::lIsAdjacentToArea(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const auto* area = IMapArea::GetInstance(L, 2);
+    lua_pushboolean(L, view->IsAdjacentToArea(area->GetID()));
+    return 1;
 }
 
-// XP2 pending 0x2cc8360
-int32_t IMapPlot::lSharesAdjacentArea(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8360: push   r14
-    0x2cc8362: push   rbx
-    0x2cc8363: push   rax
-    0x2cc8364: mov    rbx,rdi
-    0x2cc8367: mov    esi,0x1
-    0x2cc836c: mov    edx,0x1
-    0x2cc8371: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc8376: mov    r14,rax
-    0x2cc8379: mov    esi,0x2
-    0x2cc837e: mov    edx,0x1
-    0x2cc8383: mov    rdi,rbx
-    0x2cc8386: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc838b: mov    rdi,r14
-    0x2cc838e: mov    rsi,rax
-    0x2cc8391: call   1f15b60 <GameCore::Map::Plot::Instance::SharesAdjacentArea(GameCore::Map::Plot::Instance const*) const@plt>
-    0x2cc8396: movzx  esi,al
-    0x2cc8399: mov    rdi,rbx
-    0x2cc839c: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc83a1: mov    eax,0x1
-    0x2cc83a6: add    rsp,0x8
-    0x2cc83aa: pop    rbx
-    0x2cc83ab: pop    r14
-    0x2cc83ad: ret
-    */
-    xp2::unimplemented(0x2cc8360);
+// Linux XP2 RVA 0x2cc8360
+int32_t IMapPlot::lSharesAdjacentArea(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const auto* other = GetInstance(L, 2);
+    lua_pushboolean(L, view->SharesAdjacentArea(*other));
+    return 1;
 }
 
-// XP2 pending 0x2cc83b0
-int32_t IMapPlot::lGetNearestLandArea(lua_State * L) {
-    /* XP2 assembly
-    0x2cc83b0: push   rbx
-    0x2cc83b1: mov    rbx,rdi
-    0x2cc83b4: mov    esi,0x1
-    0x2cc83b9: mov    edx,0x1
-    0x2cc83be: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc83c3: mov    rdi,rax
-    0x2cc83c6: call   1eefef0 <GameCore::Map::Plot::Instance::GetNearestLandArea() const@plt>
-    0x2cc83cb: mov    rdi,rbx
-    0x2cc83ce: mov    rsi,rax
-    0x2cc83d1: call   1f308c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::Push(lua_State*, GameCore::Map::Area::Instance*)@plt>
-    0x2cc83d6: mov    eax,0x1
-    0x2cc83db: pop    rbx
-    0x2cc83dc: ret
-    */
-    xp2::unimplemented(0x2cc83b0);
+// Linux XP2 RVA 0x2cc83b0
+int32_t IMapPlot::lGetNearestLandArea(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    IMapArea::Push(L, scriptArea(L, view->GetNearestLandArea()));
+    return 1;
 }
 
-// XP2 pending 0x2cc83e0
-int32_t IMapPlot::lGetNearestLandPlot(lua_State * L) {
-    /* XP2 assembly
-    0x2cc83e0: push   rbx
-    0x2cc83e1: mov    rbx,rdi
-    0x2cc83e4: mov    esi,0x1
-    0x2cc83e9: mov    edx,0x1
-    0x2cc83ee: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc83f3: mov    rdi,rax
-    0x2cc83f6: call   1eaf060 <GameCore::Map::Plot::Instance::GetNearestLandPlot() const@plt>
-    0x2cc83fb: mov    rdi,rbx
-    0x2cc83fe: mov    rsi,rax
-    0x2cc8401: call   1f48b30 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::Push(lua_State*, GameCore::Map::Plot::Instance*)@plt>
-    0x2cc8406: mov    eax,0x1
-    0x2cc840b: pop    rbx
-    0x2cc840c: ret
-    */
-    xp2::unimplemented(0x2cc83e0);
+// Linux XP2 RVA 0x2cc83e0
+int32_t IMapPlot::lGetNearestLandPlot(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Push(L, ScriptMapBindings::Get(L).PlotView(view->GetNearestLandPlot()));
+    return 1;
 }
 
-// XP2 pending 0x2cc8410
-int32_t IMapPlot::lGetContinentType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8410: push   rbx
-    0x2cc8411: mov    rbx,rdi
-    0x2cc8414: mov    esi,0x1
-    0x2cc8419: mov    edx,0x1
-    0x2cc841e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc8423: test   rax,rax
-    0x2cc8426: je     2cc8437
-    0x2cc8428: mov    rdi,rax
-    0x2cc842b: call   1e22400 <GameCore::Map::Plot::Instance::GetContinentType() const@plt>
-    0x2cc8430: mov    rdi,rbx
-    0x2cc8433: mov    esi,eax
-    0x2cc8435: jmp    2cc843c
-    0x2cc8437: xor    esi,esi
-    0x2cc8439: mov    rdi,rbx
-    0x2cc843c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc8441: mov    eax,0x1
-    0x2cc8446: pop    rbx
-    0x2cc8447: ret
-    */
-    xp2::unimplemented(0x2cc8410);
+// Linux XP2 RVA 0x2cc8410
+int32_t IMapPlot::lGetContinentType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    lua_pushinteger(L, view ? view->tile().GetContinentType() : 0);
+    return 1;
 }
 
-// XP2 pending 0x2cc8450
-int32_t IMapPlot::lGetYield(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8450: push   rbp
-    0x2cc8451: push   r15
-    0x2cc8453: push   r14
-    0x2cc8455: push   r13
-    0x2cc8457: push   r12
-    0x2cc8459: push   rbx
-    0x2cc845a: push   rax
-    0x2cc845b: mov    rbx,rdi
-    0x2cc845e: mov    esi,0x1
-    0x2cc8463: mov    edx,0x1
-    0x2cc8468: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc846d: mov    r14,rax
-    0x2cc8470: mov    esi,0x2
-    0x2cc8475: mov    rdi,rbx
-    0x2cc8478: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc847d: mov    r15d,eax
-    0x2cc8480: mov    rax,QWORD PTR [r14]
-    0x2cc8483: mov    esi,0x49ec56a8
-    0x2cc8488: mov    rdi,r14
-    0x2cc848b: call   QWORD PTR [rax+0x10]
-    0x2cc848e: test   al,al
-    0x2cc8490: je     2cc849f
-    0x2cc8492: xor    r13d,r13d
-    0x2cc8495: call   1ed6520 <GameCore::Cache::Context::GetLocalObserver()@plt>
-    0x2cc849a: mov    r12d,eax
-    0x2cc849d: jmp    2cc84a8
-    0x2cc849f: mov    r13b,0x1
-    0x2cc84a2: mov    r12d,0xffffffff
-    0x2cc84a8: mov    rdi,rbx
-    0x2cc84ab: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc84b0: cmp    eax,0x3
-    0x2cc84b3: jl     2cc84c5
-    0x2cc84b5: mov    esi,0x3
-    0x2cc84ba: mov    rdi,rbx
-    0x2cc84bd: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cc84c2: mov    r13d,eax
-    0x2cc84c5: mov    rdi,rbx
-    0x2cc84c8: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc84cd: cmp    eax,0x4
-    0x2cc84d0: jl     2cc84fc
-    0x2cc84d2: mov    esi,0x4
-    0x2cc84d7: mov    rdi,rbx
-    0x2cc84da: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc84df: mov    ebp,eax
-    0x2cc84e1: cmp    ebp,0xffffffff
-    0x2cc84e4: je     2cc84f9
-    0x2cc84e6: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cc84eb: mov    rdi,rax
-    0x2cc84ee: mov    esi,ebp
-    0x2cc84f0: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2cc84f5: test   al,al
-    0x2cc84f7: je     2cc84fc
-    0x2cc84f9: mov    r12d,ebp
-    0x2cc84fc: test   r14,r14
-    0x2cc84ff: je     2cc851a
-    0x2cc8501: movzx  ecx,r13b
-    0x2cc8505: mov    rdi,r14
-    0x2cc8508: mov    esi,r15d
-    0x2cc850b: mov    edx,r12d
-    0x2cc850e: call   1e71110 <GameCore::Map::Plot::Instance::GetYield(GameCore::YieldTypes, GameCore::PlayerTypes, bool) const@plt>
-    0x2cc8513: mov    rdi,rbx
-    0x2cc8516: mov    esi,eax
-    0x2cc8518: jmp    2cc851f
-    0x2cc851a: xor    esi,esi
-    0x2cc851c: mov    rdi,rbx
-    0x2cc851f: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc8524: mov    eax,0x1
-    0x2cc8529: add    rsp,0x8
-    0x2cc852d: pop    rbx
-    0x2cc852e: pop    r12
-    0x2cc8530: pop    r13
-    0x2cc8532: pop    r14
-    0x2cc8534: pop    r15
-    0x2cc8536: pop    rbp
-    0x2cc8537: ret
-    */
-    xp2::unimplemented(0x2cc8450);
+// Linux XP2 RVA 0x2cc8450
+int32_t IMapPlot::lGetYield(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const int yield = int(lua_tointeger(L, 2));
+    auto& rules = view->terrain.world.build.yields;
+    const bool natural = lua_gettop(L) < 3 || lua_toboolean(L, 3);
+    int player = -1;
+    if (lua_gettop(L) >= 4) {
+        const int id = int(lua_tointeger(L, 4));
+        if (id == -1 || rules.players.IsValid(id)) player = id;
+    }
+    lua_pushinteger(L, rules.GetPlotYield(view->plot, yield, player, natural));
+    return 1;
 }
 
 // XP2 pending 0x2cc8540
@@ -1075,60 +584,19 @@ int32_t IMapPlot::lGetDefenseModifier(lua_State * L) {
     xp2::unimplemented(0x2cc8640);
 }
 
-// XP2 pending 0x2cc8680
-int32_t IMapPlot::lGetAdjacencyYield(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8680: push   rbp
-    0x2cc8681: push   r15
-    0x2cc8683: push   r14
-    0x2cc8685: push   r12
-    0x2cc8687: push   rbx
-    0x2cc8688: mov    rbx,rdi
-    0x2cc868b: mov    esi,0x1
-    0x2cc8690: mov    edx,0x1
-    0x2cc8695: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc869a: mov    r14,rax
-    0x2cc869d: xor    ebp,ebp
-    0x2cc869f: test   r14,r14
-    0x2cc86a2: je     2cc8702
-    0x2cc86a4: mov    rdi,rbx
-    0x2cc86a7: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc86ac: cmp    eax,0x5
-    0x2cc86af: jl     2cc8702
-    0x2cc86b1: mov    esi,0x2
-    0x2cc86b6: mov    rdi,rbx
-    0x2cc86b9: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc86be: mov    r15d,eax
-    0x2cc86c1: mov    esi,0x3
-    0x2cc86c6: mov    rdi,rbx
-    0x2cc86c9: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc86ce: mov    r12d,eax
-    0x2cc86d1: mov    esi,0x4
-    0x2cc86d6: mov    rdi,rbx
-    0x2cc86d9: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc86de: mov    ebp,eax
-    0x2cc86e0: mov    esi,0x5
-    0x2cc86e5: mov    rdi,rbx
-    0x2cc86e8: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc86ed: mov    rdi,r14
-    0x2cc86f0: mov    esi,r15d
-    0x2cc86f3: mov    edx,r12d
-    0x2cc86f6: mov    ecx,ebp
-    0x2cc86f8: mov    r8d,eax
-    0x2cc86fb: call   1e31370 <GameCore::Map::Plot::Instance::GetAdjacencyYield(GameCore::PlayerTypes, unsigned int, GameCore::DistrictTypes, GameCore::YieldTypes) const@plt>
-    0x2cc8700: mov    ebp,eax
-    0x2cc8702: mov    rdi,rbx
-    0x2cc8705: mov    esi,ebp
-    0x2cc8707: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc870c: mov    eax,0x1
-    0x2cc8711: pop    rbx
-    0x2cc8712: pop    r12
-    0x2cc8714: pop    r14
-    0x2cc8716: pop    r15
-    0x2cc8718: pop    rbp
-    0x2cc8719: ret
-    */
-    xp2::unimplemented(0x2cc8680);
+// Linux XP2 RVA 0x2cc8680
+int32_t IMapPlot::lGetAdjacencyYield(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    int result = 0;
+    if (view && lua_gettop(L) >= 5) {
+        const int player = int(lua_tointeger(L, 2));
+        const auto city = unsigned(lua_tointeger(L, 3));
+        const int district = int(lua_tointeger(L, 4));
+        const int yield = int(lua_tointeger(L, 5));
+        result = view->GetAdjacencyYield(player, city, district, yield);
+    }
+    lua_pushinteger(L, result);
+    return 1;
 }
 
 // XP2 pending 0x2cc8720
@@ -1803,198 +1271,67 @@ bool IMapPlot::GetPlotIndex(lua_State* L, int * piPlotIndex, int iParamIndex, in
     return true;
 }
 
-// XP2 pending 0x2cc92b0
-bool IMapPlot::GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
-    /* XP2 assembly
-    0x2cc92b0: push   rbp
-    0x2cc92b1: push   r15
-    0x2cc92b3: push   r14
-    0x2cc92b5: push   r12
-    0x2cc92b7: push   rbx
-    0x2cc92b8: mov    r14,r8
-    0x2cc92bb: mov    ebp,ecx
-    0x2cc92bd: mov    r12d,edx
-    0x2cc92c0: mov    r15,rsi
-    0x2cc92c3: mov    rbx,rdi
-    0x2cc92c6: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc92cb: mov    ecx,0x1
-    0x2cc92d0: sub    ecx,r12d
-    0x2cc92d3: sub    ecx,ebp
-    0x2cc92d5: add    ecx,eax
-    0x2cc92d7: cmp    ecx,0x1
-    0x2cc92da: je     2cc931f
-    0x2cc92dc: cmp    ecx,0x2
-    0x2cc92df: jne    2cc9347
-    0x2cc92e1: mov    rdi,rbx
-    0x2cc92e4: mov    esi,r12d
-    0x2cc92e7: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc92ec: mov    ebp,eax
-    0x2cc92ee: lea    esi,[r12+0x1]
-    0x2cc92f3: mov    rdi,rbx
-    0x2cc92f6: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc92fb: mov    ebx,eax
-    0x2cc92fd: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc9302: mov    rcx,QWORD PTR [rax]
-    0x2cc9305: mov    rdi,rax
-    0x2cc9308: mov    esi,ebp
-    0x2cc930a: mov    edx,ebx
-    0x2cc930c: call   QWORD PTR [rcx+0x68]
-    0x2cc930f: mov    QWORD PTR [r15],rax
-    0x2cc9312: mov    al,0x1
-    0x2cc9314: test   r14,r14
-    0x2cc9317: je     2cc9381
-    0x2cc9319: add    r12d,0x2
-    0x2cc931d: jmp    2cc937e
-    0x2cc931f: lea    rdx,[rip+0x23b3da]        # 2f04700 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x1c0>
-    0x2cc9326: mov    rdi,rbx
-    0x2cc9329: mov    esi,r12d
-    0x2cc932c: call   1eba530 <GameCore::Lua::CheckScopedInstanceType(lua_State*, int, char const*)@plt>
-    0x2cc9331: test   al,al
-    0x2cc9333: je     2cc9353
-    0x2cc9335: mov    edx,0x1
-    0x2cc933a: mov    rdi,rbx
-    0x2cc933d: mov    esi,r12d
-    0x2cc9340: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc9345: jmp    2cc9370
-    0x2cc9347: test   r14,r14
-    0x2cc934a: je     2cc934f
-    0x2cc934c: mov    DWORD PTR [r14],r12d
-    0x2cc934f: xor    eax,eax
-    0x2cc9351: jmp    2cc9381
-    0x2cc9353: mov    rdi,rbx
-    0x2cc9356: mov    esi,r12d
-    0x2cc9359: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc935e: mov    ebx,eax
-    0x2cc9360: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc9365: mov    rcx,QWORD PTR [rax]
-    0x2cc9368: mov    rdi,rax
-    0x2cc936b: mov    esi,ebx
-    0x2cc936d: call   QWORD PTR [rcx+0x48]
-    0x2cc9370: mov    QWORD PTR [r15],rax
-    0x2cc9373: mov    al,0x1
-    0x2cc9375: test   r14,r14
-    0x2cc9378: je     2cc9381
-    0x2cc937a: add    r12d,0x1
-    0x2cc937e: mov    DWORD PTR [r14],r12d
-    0x2cc9381: pop    rbx
-    0x2cc9382: pop    r12
-    0x2cc9384: pop    r14
-    0x2cc9386: pop    r15
-    0x2cc9388: pop    rbp
-    0x2cc9389: ret
-    */
-    xp2::unimplemented(0x2cc92b0);
+// Linux XP2 RVA 0x2cc92b0
+bool IMapPlot::GetPlotInstance(lua_State* L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+    const int count = lua_gettop(L) + 1 - iParamIndex - iExtraParameters;
+    if (count == 1 && CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
+        *ppkPlot = GetInstance(L, iParamIndex);
+    } else if (count == 1 || count == 2) {
+        const int first = int(lua_tointeger(L, iParamIndex));
+        auto& host = ScriptMapBindings::Get(L);
+        const auto& grid = host.map.world.grid;
+        *ppkPlot = host.PlotView(count == 1 ? grid.GetPlot(first)
+                                           : grid.GetPlot(first, int(lua_tointeger(L, iParamIndex + 1))));
+    } else {
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex;
+        return false;
+    }
+    if (piNextParamIndex) *piNextParamIndex = iParamIndex + count;
+    return true;
 }
 
-// XP2 pending 0x2cc9470
-bool IMapPlot::EditPlotInstance(lua_State * L, GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int * piNextParamIndex) {
-    /* XP2 assembly
-    0x2cc9470: push   rbp
-    0x2cc9471: push   r15
-    0x2cc9473: push   r14
-    0x2cc9475: push   r13
-    0x2cc9477: push   r12
-    0x2cc9479: push   rbx
-    0x2cc947a: push   rax
-    0x2cc947b: mov    r14,rcx
-    0x2cc947e: mov    r12d,edx
-    0x2cc9481: mov    r15,rsi
-    0x2cc9484: mov    rbx,rdi
-    0x2cc9487: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc948c: mov    ebp,eax
-    0x2cc948e: cmp    ebp,r12d
-    0x2cc9491: jge    2cc9497
-    0x2cc9493: xor    eax,eax
-    0x2cc9495: jmp    2cc9515
-    0x2cc9497: lea    rdx,[rip+0x23b262]        # 2f04700 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x1c0>
-    0x2cc949e: mov    rdi,rbx
-    0x2cc94a1: mov    esi,r12d
-    0x2cc94a4: call   1eba530 <GameCore::Lua::CheckScopedInstanceType(lua_State*, int, char const*)@plt>
-    0x2cc94a9: test   al,al
-    0x2cc94ab: je     2cc94cd
-    0x2cc94ad: mov    edx,0x1
-    0x2cc94b2: mov    rdi,rbx
-    0x2cc94b5: mov    esi,r12d
-    0x2cc94b8: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc94bd: mov    QWORD PTR [r15],rax
-    0x2cc94c0: mov    al,0x1
-    0x2cc94c2: test   r14,r14
-    0x2cc94c5: je     2cc9515
-    0x2cc94c7: add    r12d,0x1
-    0x2cc94cb: jmp    2cc9512
-    0x2cc94cd: cmp    ebp,r12d
-    0x2cc94d0: jle    2cc9493
-    0x2cc94d2: lea    ebp,[r12+0x1]
-    0x2cc94d7: mov    rdi,rbx
-    0x2cc94da: mov    esi,r12d
-    0x2cc94dd: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc94e2: mov    r13d,eax
-    0x2cc94e5: mov    rdi,rbx
-    0x2cc94e8: mov    esi,ebp
-    0x2cc94ea: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc94ef: mov    ebx,eax
-    0x2cc94f1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cc94f6: mov    rcx,QWORD PTR [rax]
-    0x2cc94f9: mov    rdi,rax
-    0x2cc94fc: mov    esi,r13d
-    0x2cc94ff: mov    edx,ebx
-    0x2cc9501: call   QWORD PTR [rcx+0x60]
-    0x2cc9504: mov    QWORD PTR [r15],rax
-    0x2cc9507: mov    al,0x1
-    0x2cc9509: test   r14,r14
-    0x2cc950c: je     2cc9515
-    0x2cc950e: add    r12d,0x2
-    0x2cc9512: mov    DWORD PTR [r14],r12d
-    0x2cc9515: add    rsp,0x8
-    0x2cc9519: pop    rbx
-    0x2cc951a: pop    r12
-    0x2cc951c: pop    r13
-    0x2cc951e: pop    r14
-    0x2cc9520: pop    r15
-    0x2cc9522: pop    rbp
-    0x2cc9523: ret
-    */
-    xp2::unimplemented(0x2cc9470);
+// Linux XP2 RVA 0x2cc9470
+bool IMapPlot::EditPlotInstance(lua_State* L, GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int * piNextParamIndex) {
+    const int top = lua_gettop(L);
+    if (top < iParamIndex) return false;
+    if (CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
+        *ppkPlot = GetInstance(L, iParamIndex);
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 1;
+    } else {
+        if (top == iParamIndex) return false;
+        const int x = int(lua_tointeger(L, iParamIndex));
+        const int y = int(lua_tointeger(L, iParamIndex + 1));
+        auto& host = ScriptMapBindings::Get(L);
+        *ppkPlot = host.PlotView(host.map.world.grid.GetPlot(x, y));
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 2;
+    }
+    return true;
 }
 
-// XP2 pending 0x2cc9540
-int32_t IMapPlot::lGetX(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9540: mov    rsi,QWORD PTR [rip+0xe40ef1]        # 3b0a438 <GameCore::Map::Plot::Instance::GetX() const+0x1a17288>
-    0x2cc9547: xor    edx,edx
-    0x2cc9549: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9540);
+// Linux XP2 RVA 0x2cc9540
+int32_t IMapPlot::lGetX(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->plot.GetX());
+    return 1;
 }
 
-// XP2 pending 0x2cc9550
-int32_t IMapPlot::lGetY(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9550: mov    rsi,QWORD PTR [rip+0xe3ec79]        # 3b081d0 <GameCore::Map::Plot::Instance::GetY() const+0x1a15010>
-    0x2cc9557: xor    edx,edx
-    0x2cc9559: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9550);
+// Linux XP2 RVA 0x2cc9550
+int32_t IMapPlot::lGetY(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->plot.GetY());
+    return 1;
 }
 
-// XP2 pending 0x2cc9560
-int32_t IMapPlot::lIsAt(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9560: mov    rsi,QWORD PTR [rip+0xe431a1]        # 3b0c708 <GameCore::Map::Plot::Instance::IsAt(int, int) const+0xe429d8>
-    0x2cc9567: xor    edx,edx
-    0x2cc9569: jmp    1e4d270 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool, int, int>(lua_State*, bool (GameCore::Map::Plot::Instance::*)(int, int) const)@plt>
-    */
-    xp2::unimplemented(0x2cc9560);
+// Linux XP2 RVA 0x2cc9560
+int32_t IMapPlot::lIsAt(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsAt);
 }
 
-// XP2 pending 0x2cc9570
-int32_t IMapPlot::lGetIndex(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9570: mov    rsi,QWORD PTR [rip+0xe46159]        # 3b0f6d0 <GameCore::Map::Plot::Instance::GetIndex() const+0xf46940>
-    0x2cc9577: xor    edx,edx
-    0x2cc9579: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9570);
+// Linux XP2 RVA 0x2cc9570
+int32_t IMapPlot::lGetIndex(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->plot.GetIndex(view->GetMap()));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cc9580
@@ -2011,84 +1348,58 @@ int32_t IMapPlot::lIsOwned(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2cc95a0
-int32_t IMapPlot::lIsFlatlands(lua_State * L) {
-    /* XP2 assembly
-    0x2cc95a0: mov    rsi,QWORD PTR [rip+0xe57119]        # 3b206c0 <GameCore::Map::Plot::Instance::IsFlatlands() const+0xe568c0>
-    0x2cc95a7: xor    edx,edx
-    0x2cc95a9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc95a0);
+// Linux XP2 RVA 0x2cc95a0
+int32_t IMapPlot::lIsFlatlands(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsFlatlands(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
-// XP2 pending 0x2cc95b0
-int32_t IMapPlot::lIsHills(lua_State * L) {
-    /* XP2 assembly
-    0x2cc95b0: mov    rsi,QWORD PTR [rip+0xe500b9]        # 3b19670 <GameCore::Map::Plot::Instance::IsHills() const+0xf4fc30>
-    0x2cc95b7: xor    edx,edx
-    0x2cc95b9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc95b0);
+// Linux XP2 RVA 0x2cc95b0
+int32_t IMapPlot::lIsHills(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsHills(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
-// XP2 pending 0x2cc95c0
-int32_t IMapPlot::lIsOpenGround(lua_State * L) {
-    /* XP2 assembly
-    0x2cc95c0: mov    rsi,QWORD PTR [rip+0xe4ec71]        # 3b18238 <GameCore::Map::Plot::Instance::IsOpenGround() const+0xe4e408>
-    0x2cc95c7: xor    edx,edx
-    0x2cc95c9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc95c0);
+// Linux XP2 RVA 0x2cc95c0
+int32_t IMapPlot::lIsOpenGround(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsOpenGround(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
-// XP2 pending 0x2cc95d0
-int32_t IMapPlot::lIsRoughGround(lua_State * L) {
-    /* XP2 assembly
-    0x2cc95d0: mov    rsi,QWORD PTR [rip+0xe54141]        # 3b1d718 <GameCore::Map::Plot::Instance::IsRoughGround() const+0xe538a8>
-    0x2cc95d7: xor    edx,edx
-    0x2cc95d9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc95d0);
+// Linux XP2 RVA 0x2cc95d0
+int32_t IMapPlot::lIsRoughGround(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsRoughGround(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
-// XP2 pending 0x2cc95e0
-int32_t IMapPlot::lIsMountain(lua_State * L) {
-    /* XP2 assembly
-    0x2cc95e0: mov    rsi,QWORD PTR [rip+0xe49f59]        # 3b13540 <GameCore::Map::Plot::Instance::IsMountain() const+0x1a2ffc0>
-    0x2cc95e7: xor    edx,edx
-    0x2cc95e9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc95e0);
+// Linux XP2 RVA 0x2cc95e0
+int32_t IMapPlot::lIsMountain(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, c6::stats::IsMountain(view->tile()));
+    return 1;
 }
 
-// XP2 pending 0x2cc95f0
-int32_t IMapPlot::lIsCanyon(lua_State * L) {
-    /* XP2 assembly
-    0x2cc95f0: mov    rsi,QWORD PTR [rip+0xe49009]        # 3b12600 <GameCore::Map::Plot::Instance::IsCanyon() const+0xf48a00>
-    0x2cc95f7: xor    edx,edx
-    0x2cc95f9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc95f0);
+// Linux XP2 RVA 0x2cc95f0
+int32_t IMapPlot::lIsCanyon(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsCanyon());
+    return 1;
 }
 
-// XP2 pending 0x2cc9600
-int32_t IMapPlot::lIsRiver(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9600: mov    rsi,QWORD PTR [rip+0xe47961]        # 3b10f68 <GameCore::Map::Plot::Instance::IsRiver() const+0x1a321d8>
-    0x2cc9607: xor    edx,edx
-    0x2cc9609: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9600);
+// Linux XP2 RVA 0x2cc9600
+int32_t IMapPlot::lIsRiver(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsRiver);
 }
 
-// XP2 pending 0x2cc9610
-int32_t IMapPlot::lIsWater(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9610: mov    rsi,QWORD PTR [rip+0xe56111]        # 3b1f728 <GameCore::Map::Plot::Instance::IsWater() const+0xf55f58>
-    0x2cc9617: xor    edx,edx
-    0x2cc9619: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9610);
+// Linux XP2 RVA 0x2cc9610
+int32_t IMapPlot::lIsWater(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsWater(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
 // XP2 pending 0x2cc9620
@@ -2101,324 +1412,212 @@ int32_t IMapPlot::lIsShallowWater(lua_State * L) {
     xp2::unimplemented(0x2cc9620);
 }
 
-// XP2 pending 0x2cc9630
-int32_t IMapPlot::lIsLake(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9630: mov    rsi,QWORD PTR [rip+0xe3dd71]        # 3b073a8 <GameCore::Map::Plot::Instance::IsLake() const+0xf3d8c8>
-    0x2cc9637: xor    edx,edx
-    0x2cc9639: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9630);
+// Linux XP2 RVA 0x2cc9630
+int32_t IMapPlot::lIsLake(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.land.IsLake(view->plot));
+    return 1;
 }
 
-// XP2 pending 0x2cc9640
-int32_t IMapPlot::lIsFreshWater(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9640: mov    rsi,QWORD PTR [rip+0xe4f331]        # 3b18978 <GameCore::Map::Plot::Instance::IsFreshWater() const+0xf4ee78>
-    0x2cc9647: xor    edx,edx
-    0x2cc9649: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9640);
+// Linux XP2 RVA 0x2cc9640
+int32_t IMapPlot::lIsFreshWater(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsFreshWater);
 }
 
-// XP2 pending 0x2cc9650
-int32_t IMapPlot::lIsImpassable(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9650: mov    rsi,QWORD PTR [rip+0xe4d0e1]        # 3b16738 <GameCore::Map::Plot::Instance::IsImpassable() const+0x1b34278>
-    0x2cc9657: xor    edx,edx
-    0x2cc9659: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9650);
+// Linux XP2 RVA 0x2cc9650
+int32_t IMapPlot::lIsImpassable(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, c6::teleport_operations::IsImpassable(view->tile()));
+    return 1;
 }
 
-// XP2 pending 0x2cc9660
-int32_t IMapPlot::lIsNaturalWonder(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9660: mov    rsi,QWORD PTR [rip+0xe4e291]        # 3b178f8 <GameCore::Map::Plot::Instance::IsNaturalWonder() const+0xf4d2b8>
-    0x2cc9667: xor    edx,edx
-    0x2cc9669: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9660);
+// Linux XP2 RVA 0x2cc9660
+int32_t IMapPlot::lIsNaturalWonder(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsNaturalWonder(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
-// XP2 pending 0x2cc9670
-int32_t IMapPlot::lIsStartingPlot(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9670: mov    rsi,QWORD PTR [rip+0xe55fd9]        # 3b1f650 <GameCore::Map::Plot::Instance::IsStartingPlot() const+0xe557a0>
-    0x2cc9677: xor    edx,edx
-    0x2cc9679: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9670);
+// Linux XP2 RVA 0x2cc9670
+int32_t IMapPlot::lIsStartingPlot(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.world.reveal.IsStartingPlot(view->plot));
+    return 1;
 }
 
-// XP2 pending 0x2cc9680
-int32_t IMapPlot::lGetWorkerCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9680: mov    rsi,QWORD PTR [rip+0xe3c9d9]        # 3b06060 <GameCore::Map::Plot::Instance::GetWorkerCount() const+0xf3b970>
-    0x2cc9687: xor    edx,edx
-    0x2cc9689: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9680);
+// Linux XP2 RVA 0x2cc9680
+int32_t IMapPlot::lGetWorkerCount(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.world.build.game.GetWorkerCount(view->plot));
+    return 1;
 }
 
-// XP2 pending 0x2cc9690
-int32_t IMapPlot::lIsCity(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9690: mov    rsi,QWORD PTR [rip+0xe41471]        # 3b0ab08 <GameCore::Map::Plot::Instance::IsCity() const+0x1b28558>
-    0x2cc9697: xor    edx,edx
-    0x2cc9699: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9690);
+// Linux XP2 RVA 0x2cc9690
+int32_t IMapPlot::lIsCity(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsCity(view->terrain.world.build.yields.defs));
+    return 1;
 }
 
-// XP2 pending 0x2cc96a0
-int32_t IMapPlot::lIsUnit(lua_State * L) {
-    /* XP2 assembly
-    0x2cc96a0: mov    rsi,QWORD PTR [rip+0xe56789]        # 3b1fe30 <GameCore::Map::Plot::Instance::IsUnit() const+0x11d4ef0>
-    0x2cc96a7: xor    edx,edx
-    0x2cc96a9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc96a0);
+// Linux XP2 RVA 0x2cc96a0
+int32_t IMapPlot::lIsUnit(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsUnit);
 }
 
-// XP2 pending 0x2cc96b0
-int32_t IMapPlot::lGetUnitCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cc96b0: mov    rsi,QWORD PTR [rip+0xe548d9]        # 3b1df90 <GameCore::Map::Plot::Instance::GetUnitCount() const+0x19e0d70>
-    0x2cc96b7: xor    edx,edx
-    0x2cc96b9: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc96b0);
+// Linux XP2 RVA 0x2cc96b0
+int32_t IMapPlot::lGetUnitCount(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, c6::initialization::GetUnitCount(view->terrain.world.build.game.grants, view->plot));
+    return 1;
 }
 
-// XP2 pending 0x2cc96c0
-int32_t IMapPlot::lIsRiverAdjacent(lua_State * L) {
-    /* XP2 assembly
-    0x2cc96c0: mov    rsi,QWORD PTR [rip+0xe51459]        # 3b1ab20 <GameCore::Map::Plot::Instance::IsRiverAdjacent() const+0xf50c10>
-    0x2cc96c7: xor    edx,edx
-    0x2cc96c9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc96c0);
+// Linux XP2 RVA 0x2cc96c0
+int32_t IMapPlot::lIsRiverAdjacent(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.IsRiverAdjacent(view->plot));
+    return 1;
 }
 
-// XP2 pending 0x2cc96d0
-int32_t IMapPlot::lIsRiverSide(lua_State * L) {
-    /* XP2 assembly
-    0x2cc96d0: mov    rsi,QWORD PTR [rip+0xe50ed9]        # 3b1a5b0 <GameCore::Map::Plot::Instance::IsRiverSide() const+0xf50730>
-    0x2cc96d7: xor    edx,edx
-    0x2cc96d9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc96d0);
+// Linux XP2 RVA 0x2cc96d0
+int32_t IMapPlot::lIsRiverSide(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.IsRiverSide(view->plot));
+    return 1;
 }
 
-// XP2 pending 0x2cc96e0
-int32_t IMapPlot::lIsRiverConnection(lua_State * L) {
-    /* XP2 assembly
-    0x2cc96e0: mov    rsi,QWORD PTR [rip+0xe44b79]        # 3b0e260 <GameCore::Map::Plot::Instance::IsRiverConnection(GameCore::DirectionTypes) const+0xf442e0>
-    0x2cc96e7: xor    edx,edx
-    0x2cc96e9: jmp    1e102d0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool, GameCore::DirectionTypes>(lua_State*, bool (GameCore::Map::Plot::Instance::*)(GameCore::DirectionTypes) const)@plt>
-    */
-    xp2::unimplemented(0x2cc96e0);
+// Linux XP2 RVA 0x2cc96e0
+int32_t IMapPlot::lIsRiverConnection(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsRiverConnection);
 }
 
-// XP2 pending 0x2cc96f0
-int32_t IMapPlot::lIsNEOfRiver(lua_State * L) {
-    /* XP2 assembly
-    0x2cc96f0: mov    rsi,QWORD PTR [rip+0xe48279]        # 3b11970 <GameCore::Map::Plot::Instance::IsNEOfRiver() const+0xf46b80>
-    0x2cc96f7: xor    edx,edx
-    0x2cc96f9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc96f0);
+// Linux XP2 RVA 0x2cc96f0
+int32_t IMapPlot::lIsNEOfRiver(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNEOfRiver);
 }
 
-// XP2 pending 0x2cc9700
-int32_t IMapPlot::lIsWOfRiver(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9700: mov    rsi,QWORD PTR [rip+0xe4d419]        # 3b16b20 <GameCore::Map::Plot::Instance::IsWOfRiver() const+0xf4bd20>
-    0x2cc9707: xor    edx,edx
-    0x2cc9709: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9700);
+// Linux XP2 RVA 0x2cc9700
+int32_t IMapPlot::lIsWOfRiver(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsWOfRiver);
 }
 
-// XP2 pending 0x2cc9710
-int32_t IMapPlot::lIsNWOfRiver(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9710: mov    rsi,QWORD PTR [rip+0xe4a651]        # 3b13d68 <GameCore::Map::Plot::Instance::IsNWOfRiver() const+0xf48f58>
-    0x2cc9717: xor    edx,edx
-    0x2cc9719: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9710);
+// Linux XP2 RVA 0x2cc9710
+int32_t IMapPlot::lIsNWOfRiver(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNWOfRiver);
 }
 
-// XP2 pending 0x2cc9720
-int32_t IMapPlot::lGetRiverEFlowDirection(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9720: mov    rsi,QWORD PTR [rip+0xe4e639]        # 3b17d60 <GameCore::Map::Plot::Instance::GetRiverEFlowDirection() const+0xf4df00>
-    0x2cc9727: xor    edx,edx
-    0x2cc9729: jmp    1e16c50 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::FlowDirectionTypes>(lua_State*, GameCore::FlowDirectionTypes (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9720);
+// Linux XP2 RVA 0x2cc9720
+int32_t IMapPlot::lGetRiverEFlowDirection(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverEFlowDirection);
 }
 
-// XP2 pending 0x2cc9730
-int32_t IMapPlot::lGetRiverSEFlowDirection(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9730: mov    rsi,QWORD PTR [rip+0xe4b569]        # 3b14ca0 <GameCore::Map::Plot::Instance::GetRiverSEFlowDirection() const+0xf4ae30>
-    0x2cc9737: xor    edx,edx
-    0x2cc9739: jmp    1e16c50 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::FlowDirectionTypes>(lua_State*, GameCore::FlowDirectionTypes (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9730);
+// Linux XP2 RVA 0x2cc9730
+int32_t IMapPlot::lGetRiverSEFlowDirection(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverSEFlowDirection);
 }
 
-// XP2 pending 0x2cc9740
-int32_t IMapPlot::lGetRiverSWFlowDirection(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9740: mov    rsi,QWORD PTR [rip+0xe4f731]        # 3b18e78 <GameCore::Map::Plot::Instance::GetRiverSWFlowDirection() const+0xf4f028>
-    0x2cc9747: xor    edx,edx
-    0x2cc9749: jmp    1e16c50 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::FlowDirectionTypes>(lua_State*, GameCore::FlowDirectionTypes (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9740);
+// Linux XP2 RVA 0x2cc9740
+int32_t IMapPlot::lGetRiverSWFlowDirection(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverSWFlowDirection);
 }
 
-// XP2 pending 0x2cc9750
-int32_t IMapPlot::lGetRiverCrossingCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9750: mov    rsi,QWORD PTR [rip+0xe3f119]        # 3b08870 <GameCore::Map::Plot::Instance::GetRiverCrossingCount() const+0xe75e90>
-    0x2cc9757: xor    edx,edx
-    0x2cc9759: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9750);
+// Linux XP2 RVA 0x2cc9750
+int32_t IMapPlot::lGetRiverCrossingCount(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverCrossingCount);
 }
 
-// XP2 pending 0x2cc9760
-int32_t IMapPlot::lIsRiverCrossing(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9760: mov    rsi,QWORD PTR [rip+0xe57759]        # 3b20ec0 <GameCore::Map::Plot::Instance::IsRiverCrossing(GameCore::DirectionTypes) const+0x146ff40>
-    0x2cc9767: xor    edx,edx
-    0x2cc9769: jmp    1e102d0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool, GameCore::DirectionTypes>(lua_State*, bool (GameCore::Map::Plot::Instance::*)(GameCore::DirectionTypes) const)@plt>
-    */
-    xp2::unimplemented(0x2cc9760);
+// Linux XP2 RVA 0x2cc9760
+int32_t IMapPlot::lIsRiverCrossing(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const auto direction = Args::toValue<DirectionTypes>(L, 2);
+    Args::pushValue(L, view->edges().IsRiverCrossing(int(direction)));
+    return 1;
 }
 
-// XP2 pending 0x2cc9770
-int32_t IMapPlot::lIsNEOfCliff(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9770: mov    rsi,QWORD PTR [rip+0xe46001]        # 3b0f778 <GameCore::Map::Plot::Instance::IsNEOfCliff() const+0xf44958>
-    0x2cc9777: xor    edx,edx
-    0x2cc9779: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9770);
+// Linux XP2 RVA 0x2cc9770
+int32_t IMapPlot::lIsNEOfCliff(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNEOfCliff);
 }
 
-// XP2 pending 0x2cc9780
-int32_t IMapPlot::lIsWOfCliff(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9780: mov    rsi,QWORD PTR [rip+0xe48da1]        # 3b12528 <GameCore::Map::Plot::Instance::IsWOfCliff() const+0xf476f8>
-    0x2cc9787: xor    edx,edx
-    0x2cc9789: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9780);
+// Linux XP2 RVA 0x2cc9780
+int32_t IMapPlot::lIsWOfCliff(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsWOfCliff);
 }
 
-// XP2 pending 0x2cc9790
-int32_t IMapPlot::lIsNWOfCliff(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9790: mov    rsi,QWORD PTR [rip+0xe45fa1]        # 3b0f738 <GameCore::Map::Plot::Instance::IsNWOfCliff() const+0xf448f8>
-    0x2cc9797: xor    edx,edx
-    0x2cc9799: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9790);
+// Linux XP2 RVA 0x2cc9790
+int32_t IMapPlot::lIsNWOfCliff(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNWOfCliff);
 }
 
-// XP2 pending 0x2cc97a0
-int32_t IMapPlot::lIsCoastalLand(lua_State * L) {
-    /* XP2 assembly
-    0x2cc97a0: mov    rsi,QWORD PTR [rip+0xe48d41]        # 3b124e8 <GameCore::Map::Plot::Instance::IsCoastalLand(int) const+0xf48dd8>
-    0x2cc97a7: xor    edx,edx
-    0x2cc97a9: jmp    1f0f440 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool, int>(lua_State*, bool (GameCore::Map::Plot::Instance::*)(int) const)@plt>
-    */
-    xp2::unimplemented(0x2cc97a0);
+// Linux XP2 RVA 0x2cc97a0
+int32_t IMapPlot::lIsCoastalLand(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const int minimum = Args::toValue<int>(L, 2);
+    Args::pushValue(L, view->terrain.world.build.game.IsCoastalLand(view->plot, minimum));
+    return 1;
 }
 
-// XP2 pending 0x2cc97b0
-int32_t IMapPlot::lGetResourceCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cc97b0: mov    rsi,QWORD PTR [rip+0xe4c221]        # 3b159d8 <GameCore::Map::Plot::Instance::GetResourceCount() const+0x19eb818>
-    0x2cc97b7: xor    edx,edx
-    0x2cc97b9: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc97b0);
+// Linux XP2 RVA 0x2cc97b0
+int32_t IMapPlot::lGetResourceCount(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.world.build.tiles.at(view->plot.index).GetResourceCount());
+    return 1;
 }
 
-// XP2 pending 0x2cc97c0
-int32_t IMapPlot::lGetRouteType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc97c0: mov    rsi,QWORD PTR [rip+0xe52911]        # 3b1c0d8 <GameCore::Map::Plot::Instance::GetRouteType() const+0x16eea38>
-    0x2cc97c7: xor    edx,edx
-    0x2cc97c9: jmp    1ee4dc0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::RouteTypes>(lua_State*, GameCore::RouteTypes (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc97c0);
+// Linux XP2 RVA 0x2cc97c0
+int32_t IMapPlot::lGetRouteType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    auto* routes = view->terrain.world.routes;
+    if (!routes) return luaL_error(L, "Missing route builder.");
+    Args::pushValue(L, routes->map.routes.at(view->plot.index).GetRouteType());
+    return 1;
 }
 
-// XP2 pending 0x2cc97d0
-int32_t IMapPlot::lIsRoute(lua_State * L) {
-    /* XP2 assembly
-    0x2cc97d0: mov    rsi,QWORD PTR [rip+0xe57581]        # 3b20d58 <GameCore::Map::Plot::Instance::IsRoute() const+0x1a3d7e8>
-    0x2cc97d7: xor    edx,edx
-    0x2cc97d9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc97d0);
+// Linux XP2 RVA 0x2cc97d0
+int32_t IMapPlot::lIsRoute(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    auto* routes = view->terrain.world.routes;
+    if (!routes) return luaL_error(L, "Missing route builder.");
+    Args::pushValue(L, routes->map.routes.at(view->plot.index).IsRoute());
+    return 1;
 }
 
-// XP2 pending 0x2cc97e0
-int32_t IMapPlot::lIsRoutePillaged(lua_State * L) {
-    /* XP2 assembly
-    0x2cc97e0: mov    rsi,QWORD PTR [rip+0xe3e411]        # 3b07bf8 <GameCore::Map::Plot::Instance::IsRoutePillaged() const+0xf391e8>
-    0x2cc97e7: xor    edx,edx
-    0x2cc97e9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc97e0);
+// Linux XP2 RVA 0x2cc97e0
+int32_t IMapPlot::lIsRoutePillaged(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    auto* routes = view->terrain.world.routes;
+    if (!routes) return luaL_error(L, "Missing route builder.");
+    Args::pushValue(L, routes->map.routes.at(view->plot.index).IsRoutePillaged());
+    return 1;
 }
 
-// XP2 pending 0x2cc97f0
-int32_t IMapPlot::lHasFeatureBeenAdded(lua_State * L) {
-    /* XP2 assembly
-    0x2cc97f0: mov    rsi,QWORD PTR [rip+0xe3dde1]        # 3b075d8 <GameCore::Map::Plot::Instance::HasFeatureBeenAdded() const+0xf338c8>
-    0x2cc97f7: xor    edx,edx
-    0x2cc97f9: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc97f0);
+// Linux XP2 RVA 0x2cc97f0
+int32_t IMapPlot::lHasFeatureBeenAdded(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const auto* appeal = c6::appeal::Instance::Get(view->terrain.world.build.game);
+    if (!appeal) return luaL_error(L, "Missing feature planting context.");
+    Args::pushValue(L, appeal->HasFeatureBeenAdded(view->plot));
+    return 1;
 }
 
-// XP2 pending 0x2cc9800
-int32_t IMapPlot::lGetImprovementType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9800: mov    rsi,QWORD PTR [rip+0xe4ad39]        # 3b14540 <GameCore::Map::Plot::Instance::GetImprovementType() const+0x1b32110>
-    0x2cc9807: xor    edx,edx
-    0x2cc9809: jmp    1f2c520 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::ImprovementTypes>(lua_State*, GameCore::ImprovementTypes (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9800);
+// Linux XP2 RVA 0x2cc9800
+int32_t IMapPlot::lGetImprovementType(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().GetImprovementType());
+    return 1;
 }
 
-// XP2 pending 0x2cc9810
-int32_t IMapPlot::lIsImprovementPillaged(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9810: mov    rsi,QWORD PTR [rip+0xe440e9]        # 3b0d900 <GameCore::Map::Plot::Instance::IsImprovementPillaged() const+0x1b2b4c0>
-    0x2cc9817: xor    edx,edx
-    0x2cc9819: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9810);
+// Linux XP2 RVA 0x2cc9810
+int32_t IMapPlot::lIsImprovementPillaged(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->tile().IsImprovementPillaged());
+    return 1;
 }
 
-// XP2 pending 0x2cc9820
-int32_t IMapPlot::lGetImprovementOwner(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9820: mov    rsi,QWORD PTR [rip+0xe50529]        # 3b19d50 <GameCore::Map::Plot::Instance::GetImprovementOwner() const+0x16eb680>
-    0x2cc9827: xor    edx,edx
-    0x2cc9829: jmp    1f332d0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::PlayerTypes>(lua_State*, GameCore::PlayerTypes (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9820);
+// Linux XP2 RVA 0x2cc9820
+int32_t IMapPlot::lGetImprovementOwner(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.world.build.game.plots.at(view->plot.index).GetImprovementOwner());
+    return 1;
 }
 
 // XP2 pending 0x2cc9830
@@ -2441,34 +1640,24 @@ int32_t IMapPlot::lIsAdjacentToShallowWater(lua_State * L) {
     xp2::unimplemented(0x2cc9840);
 }
 
-// XP2 pending 0x2cc9850
-int32_t IMapPlot::lIsAdjacentOwned(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9850: mov    rsi,QWORD PTR [rip+0xe42789]        # 3b0bfe0 <GameCore::Map::Plot::Instance::IsAdjacentOwned() const+0xf41c90>
-    0x2cc9857: xor    edx,edx
-    0x2cc9859: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9850);
+// Linux XP2 RVA 0x2cc9850
+int32_t IMapPlot::lIsAdjacentOwned(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsAdjacentOwned);
 }
 
-// XP2 pending 0x2cc9860
-int32_t IMapPlot::lIsAdjacentPlayer(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9860: mov    rsi,QWORD PTR [rip+0xe52d71]        # 3b1c5d8 <GameCore::Map::Plot::Instance::IsAdjacentPlayer(GameCore::PlayerTypes, bool) const+0xf52228>
-    0x2cc9867: xor    edx,edx
-    0x2cc9869: jmp    1e79730 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool, GameCore::PlayerTypes, bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)(GameCore::PlayerTypes, bool) const)@plt>
-    */
-    xp2::unimplemented(0x2cc9860);
+// Linux XP2 RVA 0x2cc9860
+int32_t IMapPlot::lIsAdjacentPlayer(lua_State* L) {
+    return BasicLuaMethod(L, &c6::plot_views::Instance::IsAdjacentPlayer);
 }
 
-// XP2 pending 0x2cc9870
-int32_t IMapPlot::lGetAppeal(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9870: mov    esi,0x31
-    0x2cc9875: xor    edx,edx
-    0x2cc9877: jmp    1f63e30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9870);
+// Linux XP2 RVA 0x2cc9870
+int32_t IMapPlot::lGetAppeal(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    auto& rules = view->terrain.world.build.yields;
+    if (!view->tile().IsOwned() && !rules.unowned_appeal)
+        return luaL_error(L, "Missing unowned appeal calculation.");
+    Args::pushValue(L, rules.GetAppeal(view->plot));
+    return 1;
 }
 
 } // namespace GameCore::Lua

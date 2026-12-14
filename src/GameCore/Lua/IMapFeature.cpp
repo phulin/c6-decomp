@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IMapFeature.hpp"
+#include "c6/plot_yield/plot_views.hpp"
 
 namespace GameCore::Lua {
 
@@ -9,135 +10,34 @@ void IMapFeature::PushMethods(lua_State* L, int t) {
     GameCore::Lua::detail::setMethod(L, t, "GetPlots", lGetPlots);
 }
 
-// XP2 pending 0x2cc5d10
-int32_t IMapFeature::lGetType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5d10: push   rbx
-    0x2cc5d11: sub    rsp,0x10
-    0x2cc5d15: mov    rbx,rdi
-    0x2cc5d18: mov    esi,0x1
-    0x2cc5d1d: mov    edx,0x1
-    0x2cc5d22: call   1f03780 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeature, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc5d27: mov    rdi,rax
-    0x2cc5d2a: call   1e802f0 <GameCore::Map::Plot::Instance::GetFeature() const@plt>
-    0x2cc5d2f: mov    QWORD PTR [rsp+0x8],rax
-    0x2cc5d34: lea    rdi,[rsp+0x8]
-    0x2cc5d39: call   1e375d0 <GameCore::Map::Feature::Instance::GetType() const@plt>
-    0x2cc5d3e: mov    rdi,rbx
-    0x2cc5d41: mov    esi,eax
-    0x2cc5d43: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc5d48: mov    eax,0x1
-    0x2cc5d4d: add    rsp,0x10
-    0x2cc5d51: pop    rbx
-    0x2cc5d52: ret
-    */
-    xp2::unimplemented(0x2cc5d10);
+// Linux XP2 RVA 0x2cc5d10
+int32_t IMapFeature::lGetType(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetFeature().GetType());
+    return 1;
 }
 
-// XP2 pending 0x2cc5d60
-int32_t IMapFeature::lGetDirection(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5d60: push   rbx
-    0x2cc5d61: sub    rsp,0x10
-    0x2cc5d65: mov    rbx,rdi
-    0x2cc5d68: mov    esi,0x1
-    0x2cc5d6d: mov    edx,0x1
-    0x2cc5d72: call   1f03780 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeature, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc5d77: mov    rdi,rax
-    0x2cc5d7a: call   1e802f0 <GameCore::Map::Plot::Instance::GetFeature() const@plt>
-    0x2cc5d7f: mov    QWORD PTR [rsp+0x8],rax
-    0x2cc5d84: lea    rdi,[rsp+0x8]
-    0x2cc5d89: call   1e4f5b0 <GameCore::Map::Feature::Instance::GetDirection() const@plt>
-    0x2cc5d8e: mov    rdi,rbx
-    0x2cc5d91: mov    esi,eax
-    0x2cc5d93: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc5d98: mov    eax,0x1
-    0x2cc5d9d: add    rsp,0x10
-    0x2cc5da1: pop    rbx
-    0x2cc5da2: ret
-    */
-    xp2::unimplemented(0x2cc5d60);
+// Linux XP2 RVA 0x2cc5d60
+int32_t IMapFeature::lGetDirection(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetFeature().GetDirection());
+    return 1;
 }
 
-// XP2 pending 0x2cc5db0
-int32_t IMapFeature::lGetPlots(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5db0: push   rbp
-    0x2cc5db1: push   r15
-    0x2cc5db3: push   r14
-    0x2cc5db5: push   r12
-    0x2cc5db7: push   rbx
-    0x2cc5db8: sub    rsp,0x10
-    0x2cc5dbc: mov    r14,rdi
-    0x2cc5dbf: mov    esi,0x1
-    0x2cc5dc4: mov    edx,0x1
-    0x2cc5dc9: call   1f03780 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapFeature, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc5dce: mov    r15,rax
-    0x2cc5dd1: mov    rdi,r15
-    0x2cc5dd4: call   1e802f0 <GameCore::Map::Plot::Instance::GetFeature() const@plt>
-    0x2cc5dd9: mov    QWORD PTR [rsp+0x8],rax
-    0x2cc5dde: lea    rdi,[rsp+0x8]
-    0x2cc5de3: call   1f8dde0 <GameCore::Map::Feature::Instance::GetLayout() const@plt>
-    0x2cc5de8: mov    rbx,rax
-    0x2cc5deb: test   rbx,rbx
-    0x2cc5dee: je     2cc5e6e
-    0x2cc5df0: mov    rdi,rbx
-    0x2cc5df3: call   1f9d2b0 <GameCore::Map::FeatureLayout::GetPlots() const@plt>
-    0x2cc5df8: mov    rdi,rax
-    0x2cc5dfb: call   1e67300 <eastl::vector<unsigned short, eastl::allocator>::size() const@plt>
-    0x2cc5e00: xor    edx,edx
-    0x2cc5e02: mov    rdi,r14
-    0x2cc5e05: mov    esi,eax
-    0x2cc5e07: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cc5e0c: mov    rdi,rbx
-    0x2cc5e0f: call   1f9d2b0 <GameCore::Map::FeatureLayout::GetPlots() const@plt>
-    0x2cc5e14: mov    r15,rax
-    0x2cc5e17: mov    rdi,r15
-    0x2cc5e1a: call   1e92cb0 <eastl::vector<unsigned short, eastl::allocator>::begin() const@plt>
-    0x2cc5e1f: mov    rbx,rax
-    0x2cc5e22: mov    rdi,r15
-    0x2cc5e25: call   1ef1630 <eastl::vector<unsigned short, eastl::allocator>::end() const@plt>
-    0x2cc5e2a: mov    r15,rax
-    0x2cc5e2d: cmp    rbx,r15
-    0x2cc5e30: je     2cc5ea1
-    0x2cc5e32: mov    r12d,0x1
-    0x2cc5e38: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cc5e40: movzx  esi,WORD PTR [rbx]
-    0x2cc5e43: mov    rdi,r14
-    0x2cc5e46: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc5e4b: lea    ebp,[r12+0x1]
-    0x2cc5e50: mov    esi,0xfffffffe
-    0x2cc5e55: mov    rdi,r14
-    0x2cc5e58: mov    edx,r12d
-    0x2cc5e5b: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cc5e60: add    rbx,0x2
-    0x2cc5e64: mov    r12d,ebp
-    0x2cc5e67: cmp    r15,rbx
-    0x2cc5e6a: jne    2cc5e40
-    0x2cc5e6c: jmp    2cc5ea1
-    0x2cc5e6e: mov    esi,0x1
-    0x2cc5e73: xor    edx,edx
-    0x2cc5e75: mov    rdi,r14
-    0x2cc5e78: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cc5e7d: mov    rdi,r15
-    0x2cc5e80: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2cc5e85: mov    rdi,r14
-    0x2cc5e88: mov    esi,eax
-    0x2cc5e8a: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc5e8f: mov    esi,0xfffffffe
-    0x2cc5e94: mov    edx,0x1
-    0x2cc5e99: mov    rdi,r14
-    0x2cc5e9c: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cc5ea1: mov    eax,0x1
-    0x2cc5ea6: add    rsp,0x10
-    0x2cc5eaa: pop    rbx
-    0x2cc5eab: pop    r12
-    0x2cc5ead: pop    r14
-    0x2cc5eaf: pop    r15
-    0x2cc5eb1: pop    rbp
-    0x2cc5eb2: ret
-    */
-    xp2::unimplemented(0x2cc5db0);
+// Linux XP2 RVA 0x2cc5db0
+int32_t IMapFeature::lGetPlots(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    if (const auto* layout = view->GetFeature().GetLayout()) {
+        lua_createtable(L, int(layout->size()), 0);
+        int index = 1;
+        for (auto plot : *layout) {
+            lua_pushinteger(L, plot);
+            lua_rawseti(L, -2, index++);
+        }
+    } else {
+        lua_createtable(L, 1, 0);
+        lua_pushinteger(L, view->plot.GetIndex(view->GetMap()));
+        lua_rawseti(L, -2, 1);
+    }
+    return 1;
 }
 
 } // namespace GameCore::Lua

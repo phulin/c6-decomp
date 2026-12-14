@@ -817,23 +817,9 @@ Id Instance::GetAdjacencyYield(Id player, Hash city, Id district, Id yield) cons
         player, city, district, yield);
 }
 
-// XP2 pending 0x2cc9890
+// Linux XP2 RVA 0x2cc9890
 GameCore::Map::Plot::PlotID Instance::GetComponentID() const {
-    /* XP2 assembly
-    0x2cc9890: push   rbx
-    0x2cc9891: mov    rbx,rdi
-    0x2cc9894: mov    rdi,rsi
-    0x2cc9897: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2cc989c: mov    esi,0xffffffff
-    0x2cc98a1: mov    ecx,0x4e
-    0x2cc98a6: mov    rdi,rbx
-    0x2cc98a9: mov    edx,eax
-    0x2cc98ab: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2cc98b0: mov    rax,rbx
-    0x2cc98b3: pop    rbx
-    0x2cc98b4: ret
-    */
-    ::xp2::unimplemented(0x2cc9890);
+    return {-1, 0x4e, Hash(plot.GetIndex(GetMap()))};
 }
 
 // XP2 pending 0x2d66fb0
