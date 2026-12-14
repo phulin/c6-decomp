@@ -1178,7 +1178,13 @@ void initialization_order() {
     auto* finder = w.area_builder.GetPathfinder();
     f.sight.EditVisibility(7).SetGroupRevealed(Visibility::own, 4, true);
     f.cities.EditCityAttributes(*first).SetPlayer(7);
-    f.harvest.layouts[1].Add(3);
+    f.terrain.features.resize(2);
+    f.terrain.features[0].tiles = 2;
+    for (int i : {3, 4}) f.terrain.ApplyTerrainType(f.map.GetPlot(i), 0);
+    check(f.terrain.SetMultiTiledFeatureType(std::vector<Id>{4, 3}, {0, 2}) &&
+          w.View(3).GetFeatureLayout() && w.View(3).GetFeatureLayout() == w.View(4).GetFeatureLayout() &&
+          w.View(3).GetFeatureLayout() == w.features.GetLayoutIndex(1),
+          "terrain placement links both plots to the first available layout");
     check(w.cities.Initialize() && w.features.Initialize() && w.features.GetLayoutIndex(1)->GetLowestPlotIndex() == 3 &&
           f.cities.plots.front().HasCityAttributes(), "idempotent plot manager setup");
     w.regions.container.Add();
@@ -1198,6 +1204,8 @@ void initialization_order() {
           !w.GetUnits().GetUnitCount(first->location, 0) && !w.GetUnits().GetUnitCount(first->location, 8) &&
           w.View(0).IsUnit() && w.View(0).GetImprovement().GetDirections() == 4,
           "reset clears unit grids before per-plot counts and properties");
+    check(!w.View(3).GetFeatureLayout() && !w.View(4).GetFeatureLayout(),
+          "reset releases the layout before reinitializing the plots");
     check(!w.cities.initialized && !w.features.m_bInitialized && f.harvest.layouts.empty() &&
           !f.cities.plots[0].HasCityAttributes() && !w.GetRegions().GetCount() &&
           w.terrain.continents.empty() && w.GetOwnedPlotCount() == 0 && !w.GetResourceCount(0) &&
@@ -1211,6 +1219,13 @@ void initialization_order() {
           "plot initialization clears counts and typed properties without reallocating the surface");
     check(w.cities.initialized && w.features.m_bInitialized && f.map.GetPlot(0) == first &&
           f.sight.GetVisibility(7).IsRevealedToGroup(Visibility::own, 4), "retained visibility");
+    for (int i : {6, 7}) f.terrain.ApplyTerrainType(f.map.GetPlot(i), 0);
+    check(f.terrain.SetMultiTiledFeatureType(std::vector<Id>{6, 7}, {0, 3}) &&
+          w.View(6).GetFeatureLayout() && w.View(6).GetFeatureLayout() == w.View(7).GetFeatureLayout() &&
+          w.View(6).GetFeatureLayout() == w.features.GetLayoutIndex(1) &&
+          !w.View(3).GetFeatureLayout() && !w.View(4).GetFeatureLayout() &&
+          w.GetFeatureCount(71) == 1 && w.GetNaturalWonderCount() == 1,
+          "reusing the layout slot after same-size reset leaves old plots detached");
     w.cities.Uninitialize();
     w.features.Uninitialize();
     w.cities.Uninitialize();
