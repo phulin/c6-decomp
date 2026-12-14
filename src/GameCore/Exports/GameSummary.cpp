@@ -1,97 +1,38 @@
 #include "GameCore/Exports/GameSummary.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c88e40
+// Linux XP2 RVA 0x2c88e40
 void GameSummary::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c88e40: push   rax
-    0x2c88e41: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c88e46: pop    rax
-    0x2c88e47: ret
-    0x2c88e48: mov    rdi,rax
-    0x2c88e4b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c88e40);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c88e50
+// Linux XP2 RVA 0x2c88e50
 void* GameSummary::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c88e50: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c88e50);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c88e60
-GameSummary::GameSummary(GameCore::GameSummary::Instance * pkGameSummary) {
-    /* XP2 assembly
-    0x2c88e60: push   r14
-    0x2c88e62: push   rbx
-    0x2c88e63: push   rax
-    0x2c88e64: mov    r14,rsi
-    0x2c88e67: mov    rbx,rdi
-    0x2c88e6a: call   1ecc840 <GameCore::Interfaces::IGameSummary1::IGameSummary1()@plt>
-    0x2c88e6f: mov    rax,QWORD PTR [rip+0xe82c72]        # 3b0bae8 <vtable for GameCore::Exports::GameSummary+0x1de58>
-    0x2c88e76: add    rax,0x10
-    0x2c88e7a: mov    QWORD PTR [rbx],rax
-    0x2c88e7d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c88e81: mov    DWORD PTR [rbx+0x10],0x1
-    0x2c88e88: add    rsp,0x8
-    0x2c88e8c: pop    rbx
-    0x2c88e8d: pop    r14
-    0x2c88e8f: ret
-    */
-    xp2::unimplemented(0x2c88e60);
-}
+// Linux XP2 RVA 0x2c88e60
+GameSummary::GameSummary(GameCore::GameSummary::Instance * pkGameSummary)
+    : m_pkGameSummary(pkGameSummary), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c88e90
 GameSummary::~GameSummary() = default;
 
-// XP2 pending 0x2c88ea0
+// Linux XP2 RVA 0x2c88ea0
 void * GameSummary::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c88ea0: push   r15
-    0x2c88ea2: push   r14
-    0x2c88ea4: push   rbx
-    0x2c88ea5: mov    r15,rdx
-    0x2c88ea8: mov    rbx,rsi
-    0x2c88eab: mov    r14,rdi
-    0x2c88eae: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c88eb3: mov    rcx,rdx
-    0x2c88eb6: mov    rdi,rbx
-    0x2c88eb9: mov    rsi,r15
-    0x2c88ebc: mov    rdx,rax
-    0x2c88ebf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c88ec4: test   al,al
-    0x2c88ec6: jne    2c88ee2
-    0x2c88ec8: call   1e89af0 <GameCore::Interfaces::IGameSummary1::GetInterfaceId()@plt>
-    0x2c88ecd: mov    rcx,rdx
-    0x2c88ed0: mov    rdi,rbx
-    0x2c88ed3: mov    rsi,r15
-    0x2c88ed6: mov    rdx,rax
-    0x2c88ed9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c88ede: test   al,al
-    0x2c88ee0: je     2c88eec
-    0x2c88ee2: mov    rdi,r14
-    0x2c88ee5: call   1e59760 <GameCore::Exports::GameSummary::IncrementReference()@plt>
-    0x2c88eea: jmp    2c88eef
-    0x2c88eec: xor    r14d,r14d
-    0x2c88eef: mov    rax,r14
-    0x2c88ef2: pop    rbx
-    0x2c88ef3: pop    r14
-    0x2c88ef5: pop    r15
-    0x2c88ef7: ret
-    */
-    xp2::unimplemented(0x2c88ea0);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IGameSummary1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IGameSummary1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c88f00
+// Linux XP2 RVA 0x2c88f00
 void GameSummary::Destroy() {
-    /* XP2 assembly
-    0x2c88f00: jmp    1e40ff0 <GameCore::Exports::GameSummary::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c88f00);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c88f10
@@ -349,33 +290,16 @@ GameCore::GameSummary::DataSetType GameSummary::GetDataSetGreatPeopleEarned() co
     xp2::unimplemented(0x2c89160);
 }
 
-// XP2 pending 0x2c891c0
+// Linux XP2 RVA 0x2c891c0
 unsigned int GameSummary::IncrementReference() {
-    /* XP2 assembly
-    0x2c891c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2c891c3: add    eax,0x1
-    0x2c891c6: mov    DWORD PTR [rdi+0x10],eax
-    0x2c891c9: ret
-    */
-    xp2::unimplemented(0x2c891c0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c891d0
+// Linux XP2 RVA 0x2c891d0
 unsigned int GameSummary::DecrementReference() {
-    /* XP2 assembly
-    0x2c891d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2c891d3: cmp    eax,0x1
-    0x2c891d6: jne    2c891e5
-    0x2c891d8: push   rax
-    0x2c891d9: call   1e4bd90 <GameCore::Exports::GameSummary::operator delete(void*)@plt>
-    0x2c891de: xor    eax,eax
-    0x2c891e0: add    rsp,0x8
-    0x2c891e4: ret
-    0x2c891e5: add    eax,0xffffffff
-    0x2c891e8: mov    DWORD PTR [rdi+0x10],eax
-    0x2c891eb: ret
-    */
-    xp2::unimplemented(0x2c891d0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

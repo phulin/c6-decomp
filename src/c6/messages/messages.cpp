@@ -11,6 +11,11 @@
 #include "c6/unit_operations/unit_operations.hpp"
 #include "c6/victory/victory.hpp"
 
+#include "GameCore/Exports/Calendar.hpp"
+#include "GameCore/Exports/Definitions.hpp"
+#include "GameCore/Exports/DiplomacyManager.hpp"
+#include "Platform/Allocator.hpp"
+
 #include <algorithm>
 #include <array>
 #include <stdexcept>
@@ -840,12 +845,9 @@ void Context::Delete(void * p) {
     ::xp2::unimplemented(0x2c7c680);
 }
 
-// XP2 pending 0x2c7c690
+// Linux XP2 RVA 0x2c7c690
 void Context::Free(void * p) {
-    /* XP2 assembly
-    0x2c7c690: jmp    1ecaec0 <Platform::Free(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c7c690);
+    Platform::Free(p);
 }
 
 // XP2 pending 0x2c7c6a0
@@ -856,16 +858,11 @@ void* Context::New(size_t bytes) {
     ::xp2::unimplemented(0x2c7c6a0);
 }
 
-// XP2 pending 0x2c7c6b0
+// Linux XP2 RVA 0x2c7c6b0
 void * Context::Allocate(size_t bytes) {
-    /* XP2 assembly
-    0x2c7c6b0: lea    rsi,[rip+0x2f9bc1]        # 2f76278 <typeinfo name for GameCore::Interfaces::ICityReligion1+0x28>
-    0x2c7c6b7: mov    edx,0xfb
-    0x2c7c6bc: mov    ecx,0x33
-    0x2c7c6c1: xor    r8d,r8d
-    0x2c7c6c4: jmp    1e125d0 <Platform::Malloc(unsigned long, char const*, int, int, int)@plt>
-    */
-    ::xp2::unimplemented(0x2c7c6b0);
+    return Platform::Malloc(bytes,
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.cpp",
+        251, 51, 0);
 }
 
 // XP2 pending 0x2c7c6d0
@@ -1691,79 +1688,19 @@ GameCore::Interfaces::ICityOperations1 * Context::GetCityOperations() {
     ::xp2::unimplemented(0x2c7ced0);
 }
 
-// XP2 pending 0x2c7cf10
+// Linux XP2 RVA 0x2c7cf10
 GameCore::Interfaces::ICalendar1 * Context::GetCalendar() {
-    /* XP2 assembly
-    0x2c7cf10: push   r14
-    0x2c7cf12: push   rbx
-    0x2c7cf13: push   rax
-    0x2c7cf14: mov    edi,0x10
-    0x2c7cf19: call   1eac590 <GameCore::Exports::Calendar::operator new(unsigned long)@plt>
-    0x2c7cf1e: mov    rbx,rax
-    0x2c7cf21: mov    rdi,rbx
-    0x2c7cf24: call   1e1b880 <GameCore::Exports::Calendar::Calendar()@plt>
-    0x2c7cf29: mov    rax,rbx
-    0x2c7cf2c: add    rsp,0x8
-    0x2c7cf30: pop    rbx
-    0x2c7cf31: pop    r14
-    0x2c7cf33: ret
-    0x2c7cf34: mov    r14,rax
-    0x2c7cf37: mov    rdi,rbx
-    0x2c7cf3a: call   1e20bb0 <GameCore::Exports::Calendar::operator delete(void*)@plt>
-    0x2c7cf3f: mov    rdi,r14
-    0x2c7cf42: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c7cf10);
+    return new GameCore::Exports::Calendar;
 }
 
-// XP2 pending 0x2c7cf50
+// Linux XP2 RVA 0x2c7cf50
 GameCore::Interfaces::IDefinitions1 * Context::GetDefinitions() {
-    /* XP2 assembly
-    0x2c7cf50: push   r14
-    0x2c7cf52: push   rbx
-    0x2c7cf53: push   rax
-    0x2c7cf54: mov    edi,0x10
-    0x2c7cf59: call   1f47ff0 <GameCore::Exports::Definitions::operator new(unsigned long)@plt>
-    0x2c7cf5e: mov    rbx,rax
-    0x2c7cf61: mov    rdi,rbx
-    0x2c7cf64: call   1e12ea0 <GameCore::Exports::Definitions::Definitions()@plt>
-    0x2c7cf69: mov    rax,rbx
-    0x2c7cf6c: add    rsp,0x8
-    0x2c7cf70: pop    rbx
-    0x2c7cf71: pop    r14
-    0x2c7cf73: ret
-    0x2c7cf74: mov    r14,rax
-    0x2c7cf77: mov    rdi,rbx
-    0x2c7cf7a: call   1ed28b0 <GameCore::Exports::Definitions::operator delete(void*)@plt>
-    0x2c7cf7f: mov    rdi,r14
-    0x2c7cf82: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c7cf50);
+    return new GameCore::Exports::Definitions;
 }
 
-// XP2 pending 0x2c7cf90
+// Linux XP2 RVA 0x2c7cf90
 GameCore::Interfaces::IDiplomacyManager1 * Context::GetDiplomacyManager() {
-    /* XP2 assembly
-    0x2c7cf90: push   r14
-    0x2c7cf92: push   rbx
-    0x2c7cf93: push   rax
-    0x2c7cf94: mov    edi,0x10
-    0x2c7cf99: call   1e65200 <GameCore::Exports::DiplomacyManager::operator new(unsigned long)@plt>
-    0x2c7cf9e: mov    rbx,rax
-    0x2c7cfa1: mov    rdi,rbx
-    0x2c7cfa4: call   1e06490 <GameCore::Exports::DiplomacyManager::DiplomacyManager()@plt>
-    0x2c7cfa9: mov    rax,rbx
-    0x2c7cfac: add    rsp,0x8
-    0x2c7cfb0: pop    rbx
-    0x2c7cfb1: pop    r14
-    0x2c7cfb3: ret
-    0x2c7cfb4: mov    r14,rax
-    0x2c7cfb7: mov    rdi,rbx
-    0x2c7cfba: call   1f1f5c0 <GameCore::Exports::DiplomacyManager::operator delete(void*)@plt>
-    0x2c7cfbf: mov    rdi,r14
-    0x2c7cfc2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c7cf90);
+    return new GameCore::Exports::DiplomacyManager;
 }
 
 // XP2 pending 0x2c7cfd0

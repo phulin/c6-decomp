@@ -7,35 +7,27 @@ namespace GameCore::Exports {
 
 class PlayerGreatPeoplePoints : public GameCore::Interfaces::IPlayerGreatPeoplePoints1 {
 public:
-    // XP2 declaration 0x2c8fa10
     static void operator delete(void * p);
-    // XP2 declaration 0x2c8fa20
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c8fa30
     PlayerGreatPeoplePoints(GameCore::Player::GreatPeoplePoints * pkGreatPeoplePoints);
-    // XP2 declaration 0x2c8fa70
     PlayerGreatPeoplePoints(const GameCore::Cache::Player::GreatPeoplePoints * pkGreatPeoplePoints);
     ~PlayerGreatPeoplePoints();
-    // XP2 declaration 0x2c8fac0
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c8fb20
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c8fb30
-    virtual GameCore::FixedPoint GetPointsTotal(unsigned int uiGreatPersonClass);
+    GameCore::FixedPoint GetPointsTotal(unsigned int uiGreatPersonClass) override;
     // XP2 declaration 0x2c8fb60
-    virtual void SetPointsTotal(unsigned int uiGreatPersonClass, GameCore::FixedPoint xValue);
+    void SetPointsTotal(unsigned int uiGreatPersonClass, GameCore::FixedPoint xValue) override;
     // XP2 declaration 0x2c8fb70
-    virtual void ChangePointsTotal(unsigned int uiGreatPersonClass, GameCore::FixedPoint xChange);
+    void ChangePointsTotal(unsigned int uiGreatPersonClass, GameCore::FixedPoint xChange) override;
     // XP2 declaration 0x2c8fb80
-    virtual GameCore::FixedPoint CalculatePointsPerTurn(unsigned int uiGreatPersonClass);
+    GameCore::FixedPoint CalculatePointsPerTurn(unsigned int uiGreatPersonClass) override;
     // XP2 declaration 0x2c8fbb0
-    virtual void FillCache(GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 * pkBuffer);
+    void FillCache(GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 * pkBuffer) override;
 protected:
-    // XP2 declaration 0x2c8fc00
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c8fc10
     unsigned int DecrementReference();
 private:
     GameCore::Player::GreatPeoplePoints * m_pkPlayerGreatPeoplePoints;  // 0x8

@@ -9,49 +9,41 @@ namespace GameCore::Exports {
 
 class MapRiverManager : public GameCore::Interfaces::IMapRiverManager1 {
 public:
-    // XP2 declaration 0x2c8b7e0
     static void operator delete(void * p);
-    // XP2 declaration 0x2c8b7f0
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c8b800
     MapRiverManager(const GameCore::Map::River::Manager * pkMapRiverManager);
-    // XP2 declaration 0x2c8b840
     MapRiverManager(const GameCore::Cache::Map::River::Manager * pkMapRiverManager);
     ~MapRiverManager();
-    // XP2 declaration 0x2c8b890
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c8b8f0
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c8b900
-    virtual unsigned int GetNumRivers() const;
+    unsigned int GetNumRivers() const override;
     // XP2 declaration 0x2c8b940
-    virtual GameCore::NamedRiverTypes GetRiverTypeAtIndex(unsigned int uiIndex) const;
+    GameCore::NamedRiverTypes GetRiverTypeAtIndex(unsigned int uiIndex) const override;
     // XP2 declaration 0x2c8b990
-    virtual GameCore::Interfaces::NamedRiverTypesVector GetRiverTypes(int iPlotIndex) const;
+    GameCore::Interfaces::NamedRiverTypesVector GetRiverTypes(int iPlotIndex) const override;
     // XP2 declaration 0x2c8b9f0
     // DWARF: virtual Localization::String GetRiverNameString(int iPlotIndex) const;
-    virtual Localization::String GetRiverNameString(int iPlotIndex) const;
+    Localization::String GetRiverNameString(int iPlotIndex) const override;
     // XP2 declaration 0x2c8ba50
     // DWARF: virtual Localization::String GetRiverName(GameCore::NamedRiverTypes eRiver) const;
-    virtual Localization::String GetRiverName(GameCore::NamedRiverTypes eRiver) const;
+    Localization::String GetRiverName(GameCore::NamedRiverTypes eRiver) const override;
     // XP2 declaration 0x2c8bab0
-    virtual GameCore::PlotCoord GetFloodplainLocation(GameCore::NamedRiverTypes eRiver) const;
+    GameCore::PlotCoord GetFloodplainLocation(GameCore::NamedRiverTypes eRiver) const override;
     // XP2 declaration 0x2c8bb10
-    virtual int GetNumFloodableRivers() const;
+    int GetNumFloodableRivers() const override;
     // XP2 declaration 0x2c8bb50
-    virtual int GetNumFloods() const;
+    int GetNumFloods() const override;
     // XP2 declaration 0x2c8bb90
-    virtual GameCore::NamedRiverTypes GetRiverForFloodplain(int iPlotIndex) const;
+    GameCore::NamedRiverTypes GetRiverForFloodplain(int iPlotIndex) const override;
     // XP2 declaration 0x2c8bbe0
-    virtual bool CanBeFlooded(int iPlotIndex) const;
+    bool CanBeFlooded(int iPlotIndex) const override;
     // XP2 declaration 0x2c8bc30
-    virtual bool IsFlooded(int iPlotIndex, GameCore::Map::Reflection::RiverFlood1 * pkFloodInfo) const;
+    bool IsFlooded(int iPlotIndex, GameCore::Map::Reflection::RiverFlood1 * pkFloodInfo) const override;
 protected:
-    // XP2 declaration 0x2c8bcb0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c8bcc0
     unsigned int DecrementReference();
 private:
     const GameCore::Map::River::Manager * m_pkMapRiverManager;  // 0x8

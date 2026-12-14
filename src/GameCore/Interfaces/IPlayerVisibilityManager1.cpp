@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c91e30
-IPlayerVisibilityManager1::IPlayerVisibilityManager1() {
-    /* XP2 assembly
-    0x2c91e30: push   rbx
-    0x2c91e31: mov    rbx,rdi
-    0x2c91e34: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c91e39: mov    rax,QWORD PTR [rip+0xe88e10]        # 3b1ac50 <vtable for GameCore::Interfaces::IPlayerVisibilityManager1+0x2ac88>
-    0x2c91e40: add    rax,0x10
-    0x2c91e44: mov    QWORD PTR [rbx],rax
-    0x2c91e47: pop    rbx
-    0x2c91e48: ret
-    */
-    xp2::unimplemented(0x2c91e30);
-}
+// Linux XP2 RVA 0x2c91e30
+IPlayerVisibilityManager1::IPlayerVisibilityManager1() = default;
 
-// XP2 pending 0x2c91e50
+// Linux XP2 RVA 0x2c91e50
 ::Types::GUID IPlayerVisibilityManager1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c91e50: movabs rax,0x4c4c80ea1585d10b
-    0x2c91e5a: movabs rdx,0xcf039dc0ef214691
-    0x2c91e64: ret
-    */
-    xp2::unimplemented(0x2c91e50);
+    return {0x1585d10b, 0x80ea, 0x4c4c,
+            {0x91, 0x46, 0x21, 0xef, 0xc0, 0x9d, 0x03, 0xcf}};
 }
 
 } // namespace GameCore::Interfaces

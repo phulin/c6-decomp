@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c8fec0
-IPlayerInfluence1::IPlayerInfluence1() {
-    /* XP2 assembly
-    0x2c8fec0: push   rbx
-    0x2c8fec1: mov    rbx,rdi
-    0x2c8fec4: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c8fec9: mov    rax,QWORD PTR [rip+0xe8bab8]        # 3b1b988 <vtable for GameCore::Interfaces::IPlayerInfluence1+0x2c300>
-    0x2c8fed0: add    rax,0x10
-    0x2c8fed4: mov    QWORD PTR [rbx],rax
-    0x2c8fed7: pop    rbx
-    0x2c8fed8: ret
-    */
-    xp2::unimplemented(0x2c8fec0);
-}
+// Linux XP2 RVA 0x2c8fec0
+IPlayerInfluence1::IPlayerInfluence1() = default;
 
-// XP2 pending 0x2c8fee0
+// Linux XP2 RVA 0x2c8fee0
 ::Types::GUID IPlayerInfluence1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c8fee0: movabs rax,0x4c74c6b7b12f69f8
-    0x2c8feea: movabs rdx,0xd61f83fa5ea0d798
-    0x2c8fef4: ret
-    */
-    xp2::unimplemented(0x2c8fee0);
+    return {0xb12f69f8, 0xc6b7, 0x4c74,
+            {0x98, 0xd7, 0xa0, 0x5e, 0xfa, 0x83, 0x1f, 0xd6}};
 }
 
 } // namespace GameCore::Interfaces

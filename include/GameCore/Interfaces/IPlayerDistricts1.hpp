@@ -7,10 +7,15 @@ namespace GameCore::Interfaces {
 
 class IPlayerDistricts1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c8f520
     IPlayerDistricts1();
-    // XP2 declaration 0x2c8f540
     static ::Types::GUID GetInterfaceId();
+
+    virtual GameCore::Interfaces::IDistrict1 * Find(GameCore::IDType id) const = 0;
+    virtual unsigned int GetSize() const = 0;
+    virtual xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> Begin() const = 0;
+    virtual xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> Next(xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> kIter) const = 0;
+    virtual xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> End() const = 0;
+    virtual GameCore::Interfaces::IDistrict1 * Get(xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> kIter) const = 0;
 };
 
 } // namespace GameCore::Interfaces

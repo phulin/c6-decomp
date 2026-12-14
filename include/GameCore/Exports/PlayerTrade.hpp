@@ -7,31 +7,23 @@ namespace GameCore::Exports {
 
 class PlayerTrade : public GameCore::Interfaces::IPlayerTrade1 {
 public:
-    // XP2 declaration 0x2c90bd0
     static void operator delete(void * p);
-    // XP2 declaration 0x2c90be0
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c90bf0
     PlayerTrade(GameCore::Player::Trade * pkTrade);
-    // XP2 declaration 0x2c90c30
     PlayerTrade(const GameCore::Cache::Player::Trade * pkTrade);
     ~PlayerTrade();
-    // XP2 declaration 0x2c90c80
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c90ce0
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c90cf0
-    virtual int GetNumOutgoingRoutes();
+    int GetNumOutgoingRoutes() override;
     // XP2 declaration 0x2c90d10
-    virtual int GetOutgoingRouteCapacity();
+    int GetOutgoingRouteCapacity() override;
     // XP2 declaration 0x2c90d30
-    virtual void FillCache(GameCore::PlayerTrade::Reflection::Variants1 * pkBuffer);
+    void FillCache(GameCore::PlayerTrade::Reflection::Variants1 * pkBuffer) override;
 protected:
-    // XP2 declaration 0x2c90d80
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c90d90
     unsigned int DecrementReference();
 private:
     GameCore::Player::Trade * m_pkPlayerTrade;  // 0x8

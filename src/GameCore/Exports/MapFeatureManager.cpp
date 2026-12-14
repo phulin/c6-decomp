@@ -1,121 +1,42 @@
 #include "GameCore/Exports/MapFeatureManager.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c8af90
+// Linux XP2 RVA 0x2c8af90
 void MapFeatureManager::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c8af90: push   rax
-    0x2c8af91: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c8af96: pop    rax
-    0x2c8af97: ret
-    0x2c8af98: mov    rdi,rax
-    0x2c8af9b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c8af90);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c8afa0
+// Linux XP2 RVA 0x2c8afa0
 void* MapFeatureManager::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c8afa0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c8afa0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c8afb0
-MapFeatureManager::MapFeatureManager(const GameCore::Map::Feature::Manager * pkMapFeatureManager) {
-    /* XP2 assembly
-    0x2c8afb0: push   r14
-    0x2c8afb2: push   rbx
-    0x2c8afb3: push   rax
-    0x2c8afb4: mov    r14,rsi
-    0x2c8afb7: mov    rbx,rdi
-    0x2c8afba: call   1e7c6b0 <GameCore::Interfaces::IMapFeatureManager1::IMapFeatureManager1()@plt>
-    0x2c8afbf: mov    rax,QWORD PTR [rip+0xe82f82]        # 3b0df48 <vtable for GameCore::Exports::MapFeatureManager+0x1fb28>
-    0x2c8afc6: add    rax,0x10
-    0x2c8afca: mov    QWORD PTR [rbx],rax
-    0x2c8afcd: mov    QWORD PTR [rbx+0x8],r14
-    0x2c8afd1: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c8afd9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8afe0: add    rsp,0x8
-    0x2c8afe4: pop    rbx
-    0x2c8afe5: pop    r14
-    0x2c8afe7: ret
-    */
-    xp2::unimplemented(0x2c8afb0);
-}
+// Linux XP2 RVA 0x2c8afb0
+MapFeatureManager::MapFeatureManager(const GameCore::Map::Feature::Manager * pkMapFeatureManager)
+    : m_pkMapFeatureManager(pkMapFeatureManager), m_pkCacheMapFeatureManager(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8aff0
-MapFeatureManager::MapFeatureManager(const GameCore::Cache::Map::Feature::Manager * pkMapFeatureManager) {
-    /* XP2 assembly
-    0x2c8aff0: push   r14
-    0x2c8aff2: push   rbx
-    0x2c8aff3: push   rax
-    0x2c8aff4: mov    r14,rsi
-    0x2c8aff7: mov    rbx,rdi
-    0x2c8affa: call   1e7c6b0 <GameCore::Interfaces::IMapFeatureManager1::IMapFeatureManager1()@plt>
-    0x2c8afff: mov    rax,QWORD PTR [rip+0xe82f42]        # 3b0df48 <vtable for GameCore::Exports::MapFeatureManager+0x1fb28>
-    0x2c8b006: add    rax,0x10
-    0x2c8b00a: mov    QWORD PTR [rbx],rax
-    0x2c8b00d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c8b015: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8b019: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8b020: add    rsp,0x8
-    0x2c8b024: pop    rbx
-    0x2c8b025: pop    r14
-    0x2c8b027: ret
-    */
-    xp2::unimplemented(0x2c8aff0);
-}
+// Linux XP2 RVA 0x2c8aff0
+MapFeatureManager::MapFeatureManager(const GameCore::Cache::Map::Feature::Manager * pkMapFeatureManager)
+    : m_pkMapFeatureManager(nullptr), m_pkCacheMapFeatureManager(pkMapFeatureManager), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c8b030
 MapFeatureManager::~MapFeatureManager() = default;
 
-// XP2 pending 0x2c8b040
+// Linux XP2 RVA 0x2c8b040
 void * MapFeatureManager::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c8b040: push   r15
-    0x2c8b042: push   r14
-    0x2c8b044: push   rbx
-    0x2c8b045: mov    r15,rdx
-    0x2c8b048: mov    rbx,rsi
-    0x2c8b04b: mov    r14,rdi
-    0x2c8b04e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c8b053: mov    rcx,rdx
-    0x2c8b056: mov    rdi,rbx
-    0x2c8b059: mov    rsi,r15
-    0x2c8b05c: mov    rdx,rax
-    0x2c8b05f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8b064: test   al,al
-    0x2c8b066: jne    2c8b082
-    0x2c8b068: call   1f23b40 <GameCore::Interfaces::IMapFeatureManager1::GetInterfaceId()@plt>
-    0x2c8b06d: mov    rcx,rdx
-    0x2c8b070: mov    rdi,rbx
-    0x2c8b073: mov    rsi,r15
-    0x2c8b076: mov    rdx,rax
-    0x2c8b079: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8b07e: test   al,al
-    0x2c8b080: je     2c8b08c
-    0x2c8b082: mov    rdi,r14
-    0x2c8b085: call   1e269a0 <GameCore::Exports::MapFeatureManager::IncrementReference()@plt>
-    0x2c8b08a: jmp    2c8b08f
-    0x2c8b08c: xor    r14d,r14d
-    0x2c8b08f: mov    rax,r14
-    0x2c8b092: pop    rbx
-    0x2c8b093: pop    r14
-    0x2c8b095: pop    r15
-    0x2c8b097: ret
-    */
-    xp2::unimplemented(0x2c8b040);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapFeatureManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapFeatureManager1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c8b0a0
+// Linux XP2 RVA 0x2c8b0a0
 void MapFeatureManager::Destroy() {
-    /* XP2 assembly
-    0x2c8b0a0: jmp    1eae980 <GameCore::Exports::MapFeatureManager::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c8b0a0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c8b0b0
@@ -542,33 +463,16 @@ GameCore::FixedPoint MapFeatureManager::GetVolcanicPeriod(int iPlotIndex, int mi
     xp2::unimplemented(0x2c8b460);
 }
 
-// XP2 pending 0x2c8b4d0
+// Linux XP2 RVA 0x2c8b4d0
 unsigned int MapFeatureManager::IncrementReference() {
-    /* XP2 assembly
-    0x2c8b4d0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8b4d3: add    eax,0x1
-    0x2c8b4d6: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8b4d9: ret
-    */
-    xp2::unimplemented(0x2c8b4d0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c8b4e0
+// Linux XP2 RVA 0x2c8b4e0
 unsigned int MapFeatureManager::DecrementReference() {
-    /* XP2 assembly
-    0x2c8b4e0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8b4e3: cmp    eax,0x1
-    0x2c8b4e6: jne    2c8b4f5
-    0x2c8b4e8: push   rax
-    0x2c8b4e9: call   1ee2ba0 <GameCore::Exports::MapFeatureManager::operator delete(void*)@plt>
-    0x2c8b4ee: xor    eax,eax
-    0x2c8b4f0: add    rsp,0x8
-    0x2c8b4f4: ret
-    0x2c8b4f5: add    eax,0xffffffff
-    0x2c8b4f8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8b4fb: ret
-    */
-    xp2::unimplemented(0x2c8b4e0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

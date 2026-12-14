@@ -1,11 +1,5 @@
 #include "GameCore/Exports/Map.hpp"
 
-// XP2 test 0x2c89900 Map::operator delete
-// XP2 test 0x2c89910 Map::operator new
-// XP2 test 0x2c89920 Map::Map
-// XP2 test 0x2c89960 Map::Map
-// XP2 test 0x2c899b0 Map::QueryInterface
-// XP2 test 0x2c89a10 Map::Destroy
 // XP2 test 0x2c89a20 Map::EditComponent
 // XP2 test 0x2c89ae0 Map::GetComponent
 // XP2 test 0x2c89d60 Map::EditPlot
@@ -34,5 +28,3 @@
 // XP2 test 0x2c8a720 Map::FillCache
 // XP2 test 0x2c8a740 Map::FillCache
 // XP2 test 0x2c8a760 Map::FillCache
-// XP2 test 0x2c8a7c0 Map::IncrementReference
-// XP2 test 0x2c8a7d0 Map::DecrementReference

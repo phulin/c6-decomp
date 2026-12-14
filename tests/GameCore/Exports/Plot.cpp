@@ -1,11 +1,5 @@
 #include "GameCore/Exports/Plot.hpp"
 
-// XP2 test 0x2c91f60 Plot::operator delete
-// XP2 test 0x2c91f70 Plot::operator new
-// XP2 test 0x2c91f80 Plot::Plot
-// XP2 test 0x2c91fc0 Plot::Plot
-// XP2 test 0x2c92010 Plot::QueryInterface
-// XP2 test 0x2c92070 Plot::Destroy
 // XP2 test 0x2c92080 Plot::GetYield
 // XP2 test 0x2c920c0 Plot::GetLocation
 // XP2 test 0x2c92110 Plot::GetIndex
@@ -62,5 +56,3 @@
 // XP2 test 0x2c92930 Plot::GetCachedProperties
 // XP2 test 0x2c92950 Plot::SetCachedProperties
 // XP2 test 0x2c92960 Plot::ClearCachedProperties
-// XP2 test 0x2c929b0 Plot::IncrementReference
-// XP2 test 0x2c929c0 Plot::DecrementReference

@@ -10,81 +10,71 @@ namespace GameCore::Exports {
 
 class Unit : public GameCore::Interfaces::IUnit1, public GameCore::Interfaces::IUnit2 {
 public:
-    // XP2 declaration 0x2c93670
     static void operator delete(void * p);
-    // XP2 declaration 0x2c93680
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c93690
     Unit(GameCore::Unit::Instance * pkUnit);
-    // XP2 declaration 0x2c936e0
     Unit(const GameCore::Cache::Unit::Instance * pkUnit);
-    // XP2 declaration 0x2c93730
-    // XP2 declaration 0x2c93760
-    virtual ~Unit();
-    // XP2 declaration 0x2c93790
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    ~Unit() override;
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c93820
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c93840
-    virtual unsigned int GetID() const;
+    unsigned int GetID() const override;
     // XP2 declaration 0x2c93860
-    virtual GameCore::Player::UnitID GetComponentID() const;
+    GameCore::Player::UnitID GetComponentID() const override;
     // XP2 declaration 0x2c93890
-    virtual GameCore::UnitTypes GetType() const;
+    GameCore::UnitTypes GetType() const override;
     // XP2 declaration 0x2c938b0
-    virtual GameCore::PlayerTypes GetOwner() const;
+    GameCore::PlayerTypes GetOwner() const override;
     // XP2 declaration 0x2c938d0
-    virtual GameCore::PlotCoord GetLocation() const;
+    GameCore::PlotCoord GetLocation() const override;
     // XP2 declaration 0x2c93900
-    virtual GameCore::GenderTypes GetGender() const;
+    GameCore::GenderTypes GetGender() const override;
     // XP2 declaration 0x2c93910
-    virtual GameCore::CultureTypes GetCulture() const;
+    GameCore::CultureTypes GetCulture() const override;
     // XP2 declaration 0x2c93920
-    virtual GameCore::GreatPersonIndividualTypes GetGreatPersonIndividualType() const;
+    GameCore::GreatPersonIndividualTypes GetGreatPersonIndividualType() const override;
     // XP2 declaration 0x2c93950
-    virtual int GetDamage() const;
+    int GetDamage() const override;
     // XP2 declaration 0x2c93970
-    virtual int GetCombat() const;
+    int GetCombat() const override;
     // XP2 declaration 0x2c93990
-    virtual bool IsCombat() const;
+    bool IsCombat() const override;
     // XP2 declaration 0x2c939b0
-    virtual bool IsDead() const;
+    bool IsDead() const override;
     // XP2 declaration 0x2c939d0
-    virtual bool IsDelayedDeath() const;
+    bool IsDelayedDeath() const override;
     // XP2 declaration 0x2c939f0
-    virtual bool IsReadyToSelect() const;
+    bool IsReadyToSelect() const override;
     // XP2 declaration 0x2c93a10
-    virtual bool IsEmbarked() const;
+    bool IsEmbarked() const override;
     // XP2 declaration 0x2c93a30
-    virtual GameCore::Interfaces::IUnitExperience1 * GetExperience();
-    // XP2 declaration 0x2c93a90
-    // DWARF: virtual void GetPromotions(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0> > & aPromotions) const;
-    virtual void GetPromotions(std::vector<GameCore::UnitPromotionTypes> & aPromotions) const;
+    GameCore::Interfaces::IUnitExperience1 * GetExperience() override;
     // XP2 declaration 0x2c93b20
-    virtual int GetFormationUnitCount() const;
+    int GetFormationUnitCount() const override;
     // XP2 declaration 0x2c93b40
     // DWARF: virtual void GetAbilities(Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> > & aAbilities) const;
-    virtual void GetAbilities(std::vector<GameCore::UnitAbilityTypes> & aAbilities) const;
+    void GetAbilities(std::vector<GameCore::UnitAbilityTypes> & aAbilities) const override;
+    // XP2 declaration 0x2c93a90
+    // DWARF: virtual void GetPromotions(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0> > & aPromotions) const;
+    void GetPromotions(std::vector<GameCore::UnitPromotionTypes> & aPromotions) const override;
     // XP2 declaration 0x2c93bc0
-    virtual int GetFuelStrengthReductionModifier() const;
+    int GetFuelStrengthReductionModifier() const override;
     // XP2 declaration 0x2c93be0
-    virtual GameCore::Unit::Operations::Types::TypeHash GetOperationType() const;
+    GameCore::Unit::Operations::Types::TypeHash GetOperationType() const override;
     // XP2 declaration 0x2c93c40
     // DWARF: virtual void GetOperationParams(Data::TypedVariantMap & kParams) const;
-    virtual void GetOperationParams(::Data::TypedVariantMap & kParams) const;
+    void GetOperationParams(::Data::TypedVariantMap & kParams) const override;
     // XP2 declaration 0x2c93c90
-    virtual void FillCache(GameCore::Unit::Reflection::Constants1 * pkData) const;
+    void FillCache(GameCore::Unit::Reflection::Constants1 * pkData) const override;
     // XP2 declaration 0x2c93ca0
-    virtual void FillCache(GameCore::Unit::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
+    void FillCache(GameCore::Unit::Reflection::Variants1 * pkData, bool bOnlyChanged) const override;
     // XP2 declaration 0x2c93cb0
     // DWARF: virtual void Push(lua_State * L) const;
-    virtual void Push(lua_State * L) const;
+    void Push(lua_State * L) const override;
 protected:
-    // XP2 declaration 0x2c93d20
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c93d50
     unsigned int DecrementReference();
 private:
     GameCore::Unit::Instance * m_pkUnit;  // 0x10

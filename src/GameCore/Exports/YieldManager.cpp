@@ -1,97 +1,38 @@
 #include "GameCore/Exports/YieldManager.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c947c0
+// Linux XP2 RVA 0x2c947c0
 void YieldManager::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c947c0: push   rax
-    0x2c947c1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c947c6: pop    rax
-    0x2c947c7: ret
-    0x2c947c8: mov    rdi,rax
-    0x2c947cb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c947c0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c947d0
+// Linux XP2 RVA 0x2c947d0
 void* YieldManager::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c947d0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c947d0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c947e0
-YieldManager::YieldManager(GameCore::Map::Improvement::Yields * pkYieldManager) {
-    /* XP2 assembly
-    0x2c947e0: push   r14
-    0x2c947e2: push   rbx
-    0x2c947e3: push   rax
-    0x2c947e4: mov    r14,rsi
-    0x2c947e7: mov    rbx,rdi
-    0x2c947ea: call   1f775d0 <GameCore::Interfaces::IYieldManager1::IYieldManager1()@plt>
-    0x2c947ef: mov    rax,QWORD PTR [rip+0xe8adaa]        # 3b1f5a0 <vtable for GameCore::Exports::YieldManager+0x2e6c0>
-    0x2c947f6: add    rax,0x10
-    0x2c947fa: mov    QWORD PTR [rbx],rax
-    0x2c947fd: mov    QWORD PTR [rbx+0x8],r14
-    0x2c94801: mov    DWORD PTR [rbx+0x10],0x1
-    0x2c94808: add    rsp,0x8
-    0x2c9480c: pop    rbx
-    0x2c9480d: pop    r14
-    0x2c9480f: ret
-    */
-    xp2::unimplemented(0x2c947e0);
-}
+// Linux XP2 RVA 0x2c947e0
+YieldManager::YieldManager(GameCore::Map::Improvement::Yields * pkYieldManager)
+    : m_pkYieldManager(pkYieldManager), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c94810
 YieldManager::~YieldManager() = default;
 
-// XP2 pending 0x2c94820
+// Linux XP2 RVA 0x2c94820
 void * YieldManager::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c94820: push   r15
-    0x2c94822: push   r14
-    0x2c94824: push   rbx
-    0x2c94825: mov    r15,rdx
-    0x2c94828: mov    rbx,rsi
-    0x2c9482b: mov    r14,rdi
-    0x2c9482e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c94833: mov    rcx,rdx
-    0x2c94836: mov    rdi,rbx
-    0x2c94839: mov    rsi,r15
-    0x2c9483c: mov    rdx,rax
-    0x2c9483f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c94844: test   al,al
-    0x2c94846: jne    2c94862
-    0x2c94848: call   1e00f90 <GameCore::Interfaces::IYieldManager1::GetInterfaceId()@plt>
-    0x2c9484d: mov    rcx,rdx
-    0x2c94850: mov    rdi,rbx
-    0x2c94853: mov    rsi,r15
-    0x2c94856: mov    rdx,rax
-    0x2c94859: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c9485e: test   al,al
-    0x2c94860: je     2c9486c
-    0x2c94862: mov    rdi,r14
-    0x2c94865: call   1f505e0 <GameCore::Exports::YieldManager::IncrementReference()@plt>
-    0x2c9486a: jmp    2c9486f
-    0x2c9486c: xor    r14d,r14d
-    0x2c9486f: mov    rax,r14
-    0x2c94872: pop    rbx
-    0x2c94873: pop    r14
-    0x2c94875: pop    r15
-    0x2c94877: ret
-    */
-    xp2::unimplemented(0x2c94820);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IYieldManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IYieldManager1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c94880
+// Linux XP2 RVA 0x2c94880
 void YieldManager::Destroy() {
-    /* XP2 assembly
-    0x2c94880: jmp    1e3d230 <GameCore::Exports::YieldManager::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c94880);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c94890
@@ -238,33 +179,16 @@ int YieldManager::GetPlayerYieldFrom(GameCore::PlayerTypes ePlayer, GameCore::Im
     xp2::unimplemented(0x2c94950);
 }
 
-// XP2 pending 0x2c94b80
+// Linux XP2 RVA 0x2c94b80
 unsigned int YieldManager::IncrementReference() {
-    /* XP2 assembly
-    0x2c94b80: mov    eax,DWORD PTR [rdi+0x10]
-    0x2c94b83: add    eax,0x1
-    0x2c94b86: mov    DWORD PTR [rdi+0x10],eax
-    0x2c94b89: ret
-    */
-    xp2::unimplemented(0x2c94b80);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c94b90
+// Linux XP2 RVA 0x2c94b90
 unsigned int YieldManager::DecrementReference() {
-    /* XP2 assembly
-    0x2c94b90: mov    eax,DWORD PTR [rdi+0x10]
-    0x2c94b93: cmp    eax,0x1
-    0x2c94b96: jne    2c94ba5
-    0x2c94b98: push   rax
-    0x2c94b99: call   1ee2ab0 <GameCore::Exports::YieldManager::operator delete(void*)@plt>
-    0x2c94b9e: xor    eax,eax
-    0x2c94ba0: add    rsp,0x8
-    0x2c94ba4: ret
-    0x2c94ba5: add    eax,0xffffffff
-    0x2c94ba8: mov    DWORD PTR [rdi+0x10],eax
-    0x2c94bab: ret
-    */
-    xp2::unimplemented(0x2c94b90);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

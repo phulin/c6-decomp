@@ -1,121 +1,42 @@
 #include "GameCore/Exports/PlayerVisibilityManager.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c91950
+// Linux XP2 RVA 0x2c91950
 void PlayerVisibilityManager::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c91950: push   rax
-    0x2c91951: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c91956: pop    rax
-    0x2c91957: ret
-    0x2c91958: mov    rdi,rax
-    0x2c9195b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c91950);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c91960
+// Linux XP2 RVA 0x2c91960
 void* PlayerVisibilityManager::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c91960: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c91960);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c91970
-PlayerVisibilityManager::PlayerVisibilityManager(GameCore::Map::Player::Visibility::Manager * pkPlayerVisibilityManager) {
-    /* XP2 assembly
-    0x2c91970: push   r14
-    0x2c91972: push   rbx
-    0x2c91973: push   rax
-    0x2c91974: mov    r14,rsi
-    0x2c91977: mov    rbx,rdi
-    0x2c9197a: call   1f006e0 <GameCore::Interfaces::IPlayerVisibilityManager1::IPlayerVisibilityManager1()@plt>
-    0x2c9197f: mov    rax,QWORD PTR [rip+0xe8dd12]        # 3b1f698 <vtable for GameCore::Exports::PlayerVisibilityManager+0x2f798>
-    0x2c91986: add    rax,0x10
-    0x2c9198a: mov    QWORD PTR [rbx],rax
-    0x2c9198d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c91991: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c91999: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c919a0: add    rsp,0x8
-    0x2c919a4: pop    rbx
-    0x2c919a5: pop    r14
-    0x2c919a7: ret
-    */
-    xp2::unimplemented(0x2c91970);
-}
+// Linux XP2 RVA 0x2c91970
+PlayerVisibilityManager::PlayerVisibilityManager(GameCore::Map::Player::Visibility::Manager * pkPlayerVisibilityManager)
+    : m_pkPlayerVisibilityManager(pkPlayerVisibilityManager), m_pkCachePlayerVisibilityManager(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c919b0
-PlayerVisibilityManager::PlayerVisibilityManager(const GameCore::Cache::Map::Player::Visibility::Manager * pkPlayerVisibilityManager) {
-    /* XP2 assembly
-    0x2c919b0: push   r14
-    0x2c919b2: push   rbx
-    0x2c919b3: push   rax
-    0x2c919b4: mov    r14,rsi
-    0x2c919b7: mov    rbx,rdi
-    0x2c919ba: call   1f006e0 <GameCore::Interfaces::IPlayerVisibilityManager1::IPlayerVisibilityManager1()@plt>
-    0x2c919bf: mov    rax,QWORD PTR [rip+0xe8dcd2]        # 3b1f698 <vtable for GameCore::Exports::PlayerVisibilityManager+0x2f798>
-    0x2c919c6: add    rax,0x10
-    0x2c919ca: mov    QWORD PTR [rbx],rax
-    0x2c919cd: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c919d5: mov    QWORD PTR [rbx+0x10],r14
-    0x2c919d9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c919e0: add    rsp,0x8
-    0x2c919e4: pop    rbx
-    0x2c919e5: pop    r14
-    0x2c919e7: ret
-    */
-    xp2::unimplemented(0x2c919b0);
-}
+// Linux XP2 RVA 0x2c919b0
+PlayerVisibilityManager::PlayerVisibilityManager(const GameCore::Cache::Map::Player::Visibility::Manager * pkPlayerVisibilityManager)
+    : m_pkPlayerVisibilityManager(nullptr), m_pkCachePlayerVisibilityManager(pkPlayerVisibilityManager), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c919f0
 PlayerVisibilityManager::~PlayerVisibilityManager() = default;
 
-// XP2 pending 0x2c91a00
+// Linux XP2 RVA 0x2c91a00
 void * PlayerVisibilityManager::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c91a00: push   r15
-    0x2c91a02: push   r14
-    0x2c91a04: push   rbx
-    0x2c91a05: mov    r15,rdx
-    0x2c91a08: mov    rbx,rsi
-    0x2c91a0b: mov    r14,rdi
-    0x2c91a0e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c91a13: mov    rcx,rdx
-    0x2c91a16: mov    rdi,rbx
-    0x2c91a19: mov    rsi,r15
-    0x2c91a1c: mov    rdx,rax
-    0x2c91a1f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c91a24: test   al,al
-    0x2c91a26: jne    2c91a42
-    0x2c91a28: call   1e76d60 <GameCore::Interfaces::IPlayerVisibilityManager1::GetInterfaceId()@plt>
-    0x2c91a2d: mov    rcx,rdx
-    0x2c91a30: mov    rdi,rbx
-    0x2c91a33: mov    rsi,r15
-    0x2c91a36: mov    rdx,rax
-    0x2c91a39: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c91a3e: test   al,al
-    0x2c91a40: je     2c91a4c
-    0x2c91a42: mov    rdi,r14
-    0x2c91a45: call   1eb7790 <GameCore::Exports::PlayerVisibilityManager::IncrementReference()@plt>
-    0x2c91a4a: jmp    2c91a4f
-    0x2c91a4c: xor    r14d,r14d
-    0x2c91a4f: mov    rax,r14
-    0x2c91a52: pop    rbx
-    0x2c91a53: pop    r14
-    0x2c91a55: pop    r15
-    0x2c91a57: ret
-    */
-    xp2::unimplemented(0x2c91a00);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerVisibilityManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerVisibilityManager1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c91a60
+// Linux XP2 RVA 0x2c91a60
 void PlayerVisibilityManager::Destroy() {
-    /* XP2 assembly
-    0x2c91a60: jmp    1faca50 <GameCore::Exports::PlayerVisibilityManager::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c91a60);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c91a70
@@ -503,33 +424,16 @@ int PlayerVisibilityManager::ChangeVisibilityCount(GameCore::PlayerTypes ePlayer
     xp2::unimplemented(0x2c91dc0);
 }
 
-// XP2 pending 0x2c91e70
+// Linux XP2 RVA 0x2c91e70
 unsigned int PlayerVisibilityManager::IncrementReference() {
-    /* XP2 assembly
-    0x2c91e70: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c91e73: add    eax,0x1
-    0x2c91e76: mov    DWORD PTR [rdi+0x18],eax
-    0x2c91e79: ret
-    */
-    xp2::unimplemented(0x2c91e70);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c91e80
+// Linux XP2 RVA 0x2c91e80
 unsigned int PlayerVisibilityManager::DecrementReference() {
-    /* XP2 assembly
-    0x2c91e80: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c91e83: cmp    eax,0x1
-    0x2c91e86: jne    2c91e95
-    0x2c91e88: push   rax
-    0x2c91e89: call   1ee7a90 <GameCore::Exports::PlayerVisibilityManager::operator delete(void*)@plt>
-    0x2c91e8e: xor    eax,eax
-    0x2c91e90: add    rsp,0x8
-    0x2c91e94: ret
-    0x2c91e95: add    eax,0xffffffff
-    0x2c91e98: mov    DWORD PTR [rdi+0x18],eax
-    0x2c91e9b: ret
-    */
-    xp2::unimplemented(0x2c91e80);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

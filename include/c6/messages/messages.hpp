@@ -384,11 +384,9 @@ struct Context {
 public:
     // XP2 declaration 0x2c7c680
     static void Delete(void * p);
-    // XP2 declaration 0x2c7c690
     static void Free(void * p);
     // XP2 declaration 0x2c7c6a0
     static void* New(size_t bytes);
-    // XP2 declaration 0x2c7c6b0
     static void * Allocate(size_t bytes);
     // XP2 declaration 0x2c7c6d0
     static void Construct();
@@ -456,11 +454,8 @@ public:
     GameCore::Interfaces::ICityCommands1 * GetCityCommands();
     // XP2 declaration 0x2c7ced0
     GameCore::Interfaces::ICityOperations1 * GetCityOperations();
-    // XP2 declaration 0x2c7cf10
     GameCore::Interfaces::ICalendar1 * GetCalendar();
-    // XP2 declaration 0x2c7cf50
     GameCore::Interfaces::IDefinitions1 * GetDefinitions();
-    // XP2 declaration 0x2c7cf90
     GameCore::Interfaces::IDiplomacyManager1 * GetDiplomacyManager();
     // XP2 declaration 0x2c7cfd0
     GameCore::Interfaces::IYieldManager1 * GetYieldManager();

@@ -37,28 +37,18 @@
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/policies/policies.hpp"
 #include "c6/research/research.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c7ea40
+// Linux XP2 RVA 0x2c7ea40
 void Definitions::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c7ea40: push   rax
-    0x2c7ea41: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c7ea46: pop    rax
-    0x2c7ea47: ret
-    0x2c7ea48: mov    rdi,rax
-    0x2c7ea4b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c7ea40);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c7ea50
+// Linux XP2 RVA 0x2c7ea50
 void* Definitions::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c7ea50: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c7ea50);
+    return Context::Allocate(bytes);
 }
 
 // Linux XP2 RVA 0x2c7ea60
@@ -67,60 +57,21 @@ Definitions::Definitions() = default;
 // Linux XP2 RVA 0x2c7ea90
 Definitions::~Definitions() = default;
 
-// XP2 pending 0x2c7eaa0
+// Linux XP2 RVA 0x2c7eaa0
 void * Definitions::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c7eaa0: push   r15
-    0x2c7eaa2: push   r14
-    0x2c7eaa4: push   rbx
-    0x2c7eaa5: mov    r15,rdx
-    0x2c7eaa8: mov    rbx,rsi
-    0x2c7eaab: mov    r14,rdi
-    0x2c7eaae: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c7eab3: mov    rcx,rdx
-    0x2c7eab6: mov    rdi,rbx
-    0x2c7eab9: mov    rsi,r15
-    0x2c7eabc: mov    rdx,rax
-    0x2c7eabf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c7eac4: test   al,al
-    0x2c7eac6: jne    2c7eb05
-    0x2c7eac8: call   1e58070 <GameCore::Interfaces::IDefinitions1::GetInterfaceId()@plt>
-    0x2c7eacd: mov    rcx,rdx
-    0x2c7ead0: mov    rdi,rbx
-    0x2c7ead3: mov    rsi,r15
-    0x2c7ead6: mov    rdx,rax
-    0x2c7ead9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c7eade: test   al,al
-    0x2c7eae0: jne    2c7eb05
-    0x2c7eae2: call   1e0edb0 <GameCore::Interfaces::IDefinitions2::GetInterfaceId()@plt>
-    0x2c7eae7: mov    rcx,rdx
-    0x2c7eaea: mov    rdi,rbx
-    0x2c7eaed: mov    rsi,r15
-    0x2c7eaf0: mov    rdx,rax
-    0x2c7eaf3: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c7eaf8: test   al,al
-    0x2c7eafa: je     2c7eb02
-    0x2c7eafc: add    r14,0x8
-    0x2c7eb00: jmp    2c7eb05
-    0x2c7eb02: xor    r14d,r14d
-    0x2c7eb05: mov    rax,r14
-    0x2c7eb08: pop    rbx
-    0x2c7eb09: pop    r14
-    0x2c7eb0b: pop    r15
-    0x2c7eb0d: ret
-    */
-    xp2::unimplemented(0x2c7eaa0);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IDefinitions1::GetInterfaceId()) {
+        return static_cast<Interfaces::IDefinitions1*>(this);
+    }
+    if (guidInterface == Interfaces::IDefinitions2::GetInterfaceId()) {
+        return static_cast<Interfaces::IDefinitions2*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c7eb20
+// Linux XP2 RVA 0x2c7eb20
 void Definitions::Destroy() {
-    /* XP2 assembly
-    0x2c7eb20: test   rdi,rdi
-    0x2c7eb23: je     2c7eb2a
-    0x2c7eb25: jmp    1ed28b0 <GameCore::Exports::Definitions::operator delete(void*)@plt>
-    0x2c7eb2a: ret
-    */
-    xp2::unimplemented(0x2c7eb20);
+    delete this;
 }
 
 // Linux XP2 RVA 0x2c7eb40

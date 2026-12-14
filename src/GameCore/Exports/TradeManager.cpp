@@ -1,97 +1,38 @@
 #include "GameCore/Exports/TradeManager.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c92e50
+// Linux XP2 RVA 0x2c92e50
 void TradeManager::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c92e50: push   rax
-    0x2c92e51: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c92e56: pop    rax
-    0x2c92e57: ret
-    0x2c92e58: mov    rdi,rax
-    0x2c92e5b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c92e50);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c92e60
+// Linux XP2 RVA 0x2c92e60
 void* TradeManager::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c92e60: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c92e60);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c92e70
-TradeManager::TradeManager(GameCore::Trade::Manager * pkTradeManager) {
-    /* XP2 assembly
-    0x2c92e70: push   r14
-    0x2c92e72: push   rbx
-    0x2c92e73: push   rax
-    0x2c92e74: mov    r14,rsi
-    0x2c92e77: mov    rbx,rdi
-    0x2c92e7a: call   1f8b870 <GameCore::Interfaces::ITradeManager1::ITradeManager1()@plt>
-    0x2c92e7f: mov    rax,QWORD PTR [rip+0xe7a242]        # 3b0d0c8 <vtable for GameCore::Exports::TradeManager+0x1cac8>
-    0x2c92e86: add    rax,0x10
-    0x2c92e8a: mov    QWORD PTR [rbx],rax
-    0x2c92e8d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c92e91: mov    DWORD PTR [rbx+0x10],0x1
-    0x2c92e98: add    rsp,0x8
-    0x2c92e9c: pop    rbx
-    0x2c92e9d: pop    r14
-    0x2c92e9f: ret
-    */
-    xp2::unimplemented(0x2c92e70);
-}
+// Linux XP2 RVA 0x2c92e70
+TradeManager::TradeManager(GameCore::Trade::Manager * pkTradeManager)
+    : m_pkTradeManager(pkTradeManager), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c92ea0
 TradeManager::~TradeManager() = default;
 
-// XP2 pending 0x2c92eb0
+// Linux XP2 RVA 0x2c92eb0
 void * TradeManager::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c92eb0: push   r15
-    0x2c92eb2: push   r14
-    0x2c92eb4: push   rbx
-    0x2c92eb5: mov    r15,rdx
-    0x2c92eb8: mov    rbx,rsi
-    0x2c92ebb: mov    r14,rdi
-    0x2c92ebe: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c92ec3: mov    rcx,rdx
-    0x2c92ec6: mov    rdi,rbx
-    0x2c92ec9: mov    rsi,r15
-    0x2c92ecc: mov    rdx,rax
-    0x2c92ecf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c92ed4: test   al,al
-    0x2c92ed6: jne    2c92ef2
-    0x2c92ed8: call   1f09c40 <GameCore::Interfaces::ITradeManager1::GetInterfaceId()@plt>
-    0x2c92edd: mov    rcx,rdx
-    0x2c92ee0: mov    rdi,rbx
-    0x2c92ee3: mov    rsi,r15
-    0x2c92ee6: mov    rdx,rax
-    0x2c92ee9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c92eee: test   al,al
-    0x2c92ef0: je     2c92efc
-    0x2c92ef2: mov    rdi,r14
-    0x2c92ef5: call   1e9c840 <GameCore::Exports::TradeManager::IncrementReference()@plt>
-    0x2c92efa: jmp    2c92eff
-    0x2c92efc: xor    r14d,r14d
-    0x2c92eff: mov    rax,r14
-    0x2c92f02: pop    rbx
-    0x2c92f03: pop    r14
-    0x2c92f05: pop    r15
-    0x2c92f07: ret
-    */
-    xp2::unimplemented(0x2c92eb0);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ITradeManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ITradeManager1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c92f10
+// Linux XP2 RVA 0x2c92f10
 void TradeManager::Destroy() {
-    /* XP2 assembly
-    0x2c92f10: jmp    1ebd4e0 <GameCore::Exports::TradeManager::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c92f10);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c92f20
@@ -745,33 +686,16 @@ void TradeManager::FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Vari
     xp2::unimplemented(0x2c935f0);
 }
 
-// XP2 pending 0x2c93640
+// Linux XP2 RVA 0x2c93640
 unsigned int TradeManager::IncrementReference() {
-    /* XP2 assembly
-    0x2c93640: mov    eax,DWORD PTR [rdi+0x10]
-    0x2c93643: add    eax,0x1
-    0x2c93646: mov    DWORD PTR [rdi+0x10],eax
-    0x2c93649: ret
-    */
-    xp2::unimplemented(0x2c93640);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c93650
+// Linux XP2 RVA 0x2c93650
 unsigned int TradeManager::DecrementReference() {
-    /* XP2 assembly
-    0x2c93650: mov    eax,DWORD PTR [rdi+0x10]
-    0x2c93653: cmp    eax,0x1
-    0x2c93656: jne    2c93665
-    0x2c93658: push   rax
-    0x2c93659: call   1e4a710 <GameCore::Exports::TradeManager::operator delete(void*)@plt>
-    0x2c9365e: xor    eax,eax
-    0x2c93660: add    rsp,0x8
-    0x2c93664: ret
-    0x2c93665: add    eax,0xffffffff
-    0x2c93668: mov    DWORD PTR [rdi+0x10],eax
-    0x2c9366b: ret
-    */
-    xp2::unimplemented(0x2c93650);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

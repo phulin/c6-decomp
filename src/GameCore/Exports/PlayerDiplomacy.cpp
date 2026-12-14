@@ -1,138 +1,43 @@
 #include "GameCore/Exports/PlayerDiplomacy.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c8ec80
+// Linux XP2 RVA 0x2c8ec80
 void PlayerDiplomacy::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c8ec80: push   rax
-    0x2c8ec81: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c8ec86: pop    rax
-    0x2c8ec87: ret
-    0x2c8ec88: mov    rdi,rax
-    0x2c8ec8b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c8ec80);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c8ec90
+// Linux XP2 RVA 0x2c8ec90
 void* PlayerDiplomacy::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c8ec90: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c8ec90);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c8eca0
-PlayerDiplomacy::PlayerDiplomacy(GameCore::Player::Diplomacy * pkDiplomacy) {
-    /* XP2 assembly
-    0x2c8eca0: push   r14
-    0x2c8eca2: push   rbx
-    0x2c8eca3: push   rax
-    0x2c8eca4: mov    r14,rsi
-    0x2c8eca7: mov    rbx,rdi
-    0x2c8ecaa: call   1e20820 <GameCore::Interfaces::IPlayerDiplomacy1::IPlayerDiplomacy1()@plt>
-    0x2c8ecaf: lea    rdi,[rbx+0x8]
-    0x2c8ecb3: call   1e754e0 <GameCore::Interfaces::IPlayerDiplomacy2::IPlayerDiplomacy2()@plt>
-    0x2c8ecb8: mov    rax,QWORD PTR [rip+0xe8b8c1]        # 3b1a580 <vtable for GameCore::Exports::PlayerDiplomacy+0x2b390>
-    0x2c8ecbf: lea    rcx,[rax+0x10]
-    0x2c8ecc3: mov    QWORD PTR [rbx],rcx
-    0x2c8ecc6: add    rax,0x60
-    0x2c8ecca: mov    QWORD PTR [rbx+0x8],rax
-    0x2c8ecce: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8ecd2: mov    QWORD PTR [rbx+0x18],0x0
-    0x2c8ecda: mov    DWORD PTR [rbx+0x20],0x1
-    0x2c8ece1: add    rsp,0x8
-    0x2c8ece5: pop    rbx
-    0x2c8ece6: pop    r14
-    0x2c8ece8: ret
-    */
-    xp2::unimplemented(0x2c8eca0);
-}
+// Linux XP2 RVA 0x2c8eca0
+PlayerDiplomacy::PlayerDiplomacy(GameCore::Player::Diplomacy * pkDiplomacy)
+    : m_pkPlayerDiplomacy(pkDiplomacy), m_pkCachePlayerDiplomacy(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8ecf0
-PlayerDiplomacy::PlayerDiplomacy(const GameCore::Cache::Player::Diplomacy * pkDiplomacy) {
-    /* XP2 assembly
-    0x2c8ecf0: push   r14
-    0x2c8ecf2: push   rbx
-    0x2c8ecf3: push   rax
-    0x2c8ecf4: mov    r14,rsi
-    0x2c8ecf7: mov    rbx,rdi
-    0x2c8ecfa: call   1e20820 <GameCore::Interfaces::IPlayerDiplomacy1::IPlayerDiplomacy1()@plt>
-    0x2c8ecff: lea    rdi,[rbx+0x8]
-    0x2c8ed03: call   1e754e0 <GameCore::Interfaces::IPlayerDiplomacy2::IPlayerDiplomacy2()@plt>
-    0x2c8ed08: mov    rax,QWORD PTR [rip+0xe8b871]        # 3b1a580 <vtable for GameCore::Exports::PlayerDiplomacy+0x2b390>
-    0x2c8ed0f: lea    rcx,[rax+0x10]
-    0x2c8ed13: mov    QWORD PTR [rbx],rcx
-    0x2c8ed16: add    rax,0x60
-    0x2c8ed1a: mov    QWORD PTR [rbx+0x8],rax
-    0x2c8ed1e: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c8ed26: mov    QWORD PTR [rbx+0x18],r14
-    0x2c8ed2a: mov    DWORD PTR [rbx+0x20],0x1
-    0x2c8ed31: add    rsp,0x8
-    0x2c8ed35: pop    rbx
-    0x2c8ed36: pop    r14
-    0x2c8ed38: ret
-    */
-    xp2::unimplemented(0x2c8ecf0);
-}
+// Linux XP2 RVA 0x2c8ecf0
+PlayerDiplomacy::PlayerDiplomacy(const GameCore::Cache::Player::Diplomacy * pkDiplomacy)
+    : m_pkPlayerDiplomacy(nullptr), m_pkCachePlayerDiplomacy(pkDiplomacy), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8ed40
+// Linux XP2 RVA 0x2c8ed40
 void * PlayerDiplomacy::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c8ed40: push   r15
-    0x2c8ed42: push   r14
-    0x2c8ed44: push   rbx
-    0x2c8ed45: mov    r15,rdx
-    0x2c8ed48: mov    rbx,rsi
-    0x2c8ed4b: mov    r14,rdi
-    0x2c8ed4e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c8ed53: mov    rcx,rdx
-    0x2c8ed56: mov    rdi,rbx
-    0x2c8ed59: mov    rsi,r15
-    0x2c8ed5c: mov    rdx,rax
-    0x2c8ed5f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8ed64: test   al,al
-    0x2c8ed66: jne    2c8ed82
-    0x2c8ed68: call   1e604f0 <GameCore::Interfaces::IPlayerDiplomacy1::GetInterfaceId()@plt>
-    0x2c8ed6d: mov    rcx,rdx
-    0x2c8ed70: mov    rdi,rbx
-    0x2c8ed73: mov    rsi,r15
-    0x2c8ed76: mov    rdx,rax
-    0x2c8ed79: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8ed7e: test   al,al
-    0x2c8ed80: je     2c8ed93
-    0x2c8ed82: mov    rdi,r14
-    0x2c8ed85: call   1e155d0 <GameCore::Exports::PlayerDiplomacy::IncrementReference()@plt>
-    0x2c8ed8a: mov    rax,r14
-    0x2c8ed8d: pop    rbx
-    0x2c8ed8e: pop    r14
-    0x2c8ed90: pop    r15
-    0x2c8ed92: ret
-    0x2c8ed93: call   1edc2e0 <GameCore::Interfaces::IPlayerDiplomacy2::GetInterfaceId()@plt>
-    0x2c8ed98: mov    rcx,rdx
-    0x2c8ed9b: mov    rdi,rbx
-    0x2c8ed9e: mov    rsi,r15
-    0x2c8eda1: mov    rdx,rax
-    0x2c8eda4: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8eda9: test   al,al
-    0x2c8edab: je     2c8edbb
-    0x2c8edad: mov    rdi,r14
-    0x2c8edb0: call   1e155d0 <GameCore::Exports::PlayerDiplomacy::IncrementReference()@plt>
-    0x2c8edb5: add    r14,0x8
-    0x2c8edb9: jmp    2c8ed8a
-    0x2c8edbb: xor    r14d,r14d
-    0x2c8edbe: jmp    2c8ed8a
-    */
-    xp2::unimplemented(0x2c8ed40);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerDiplomacy1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerDiplomacy1*>(this);
+    }
+    if (guidInterface == Interfaces::IPlayerDiplomacy2::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerDiplomacy2*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c8edd0
+// Linux XP2 RVA 0x2c8edd0
 void PlayerDiplomacy::Destroy() {
-    /* XP2 assembly
-    0x2c8edd0: jmp    1ef2d80 <GameCore::Exports::PlayerDiplomacy::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c8edd0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c8edf0
@@ -399,33 +304,16 @@ float PlayerDiplomacy::GetAverageAllianceLevel() const {
     xp2::unimplemented(0x2c8f020);
 }
 
-// XP2 pending 0x2c8f190
+// Linux XP2 RVA 0x2c8f190
 unsigned int PlayerDiplomacy::IncrementReference() {
-    /* XP2 assembly
-    0x2c8f190: mov    eax,DWORD PTR [rdi+0x20]
-    0x2c8f193: add    eax,0x1
-    0x2c8f196: mov    DWORD PTR [rdi+0x20],eax
-    0x2c8f199: ret
-    */
-    xp2::unimplemented(0x2c8f190);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c8f1c0
+// Linux XP2 RVA 0x2c8f1c0
 unsigned int PlayerDiplomacy::DecrementReference() {
-    /* XP2 assembly
-    0x2c8f1c0: mov    eax,DWORD PTR [rdi+0x20]
-    0x2c8f1c3: cmp    eax,0x1
-    0x2c8f1c6: jne    2c8f1d5
-    0x2c8f1c8: push   rax
-    0x2c8f1c9: call   1f7a5b0 <GameCore::Exports::PlayerDiplomacy::operator delete(void*)@plt>
-    0x2c8f1ce: xor    eax,eax
-    0x2c8f1d0: add    rsp,0x8
-    0x2c8f1d4: ret
-    0x2c8f1d5: add    eax,0xffffffff
-    0x2c8f1d8: mov    DWORD PTR [rdi+0x20],eax
-    0x2c8f1db: ret
-    */
-    xp2::unimplemented(0x2c8f1c0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

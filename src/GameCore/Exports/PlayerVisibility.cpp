@@ -1,121 +1,42 @@
 #include "GameCore/Exports/PlayerVisibility.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c914c0
+// Linux XP2 RVA 0x2c914c0
 void PlayerVisibility::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c914c0: push   rax
-    0x2c914c1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c914c6: pop    rax
-    0x2c914c7: ret
-    0x2c914c8: mov    rdi,rax
-    0x2c914cb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c914c0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c914d0
+// Linux XP2 RVA 0x2c914d0
 void* PlayerVisibility::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c914d0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c914d0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c914e0
-PlayerVisibility::PlayerVisibility(GameCore::Map::Player::Visibility::Instance * pkPlayerVisibility) {
-    /* XP2 assembly
-    0x2c914e0: push   r14
-    0x2c914e2: push   rbx
-    0x2c914e3: push   rax
-    0x2c914e4: mov    r14,rsi
-    0x2c914e7: mov    rbx,rdi
-    0x2c914ea: call   1e4e410 <GameCore::Interfaces::IPlayerVisibility1::IPlayerVisibility1()@plt>
-    0x2c914ef: mov    rax,QWORD PTR [rip+0xe76db2]        # 3b082a8 <vtable for GameCore::Exports::PlayerVisibility+0x18508>
-    0x2c914f6: add    rax,0x10
-    0x2c914fa: mov    QWORD PTR [rbx],rax
-    0x2c914fd: mov    QWORD PTR [rbx+0x8],r14
-    0x2c91501: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c91509: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c91510: add    rsp,0x8
-    0x2c91514: pop    rbx
-    0x2c91515: pop    r14
-    0x2c91517: ret
-    */
-    xp2::unimplemented(0x2c914e0);
-}
+// Linux XP2 RVA 0x2c914e0
+PlayerVisibility::PlayerVisibility(GameCore::Map::Player::Visibility::Instance * pkPlayerVisibility)
+    : m_pkPlayerVisibility(pkPlayerVisibility), m_pkCachePlayerVisibility(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c91520
-PlayerVisibility::PlayerVisibility(const GameCore::Cache::Map::Player::Visibility::Instance * pkPlayerVisibility) {
-    /* XP2 assembly
-    0x2c91520: push   r14
-    0x2c91522: push   rbx
-    0x2c91523: push   rax
-    0x2c91524: mov    r14,rsi
-    0x2c91527: mov    rbx,rdi
-    0x2c9152a: call   1e4e410 <GameCore::Interfaces::IPlayerVisibility1::IPlayerVisibility1()@plt>
-    0x2c9152f: mov    rax,QWORD PTR [rip+0xe76d72]        # 3b082a8 <vtable for GameCore::Exports::PlayerVisibility+0x18508>
-    0x2c91536: add    rax,0x10
-    0x2c9153a: mov    QWORD PTR [rbx],rax
-    0x2c9153d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c91545: mov    QWORD PTR [rbx+0x10],r14
-    0x2c91549: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c91550: add    rsp,0x8
-    0x2c91554: pop    rbx
-    0x2c91555: pop    r14
-    0x2c91557: ret
-    */
-    xp2::unimplemented(0x2c91520);
-}
+// Linux XP2 RVA 0x2c91520
+PlayerVisibility::PlayerVisibility(const GameCore::Cache::Map::Player::Visibility::Instance * pkPlayerVisibility)
+    : m_pkPlayerVisibility(nullptr), m_pkCachePlayerVisibility(pkPlayerVisibility), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c91560
 PlayerVisibility::~PlayerVisibility() = default;
 
-// XP2 pending 0x2c91570
+// Linux XP2 RVA 0x2c91570
 void * PlayerVisibility::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c91570: push   r15
-    0x2c91572: push   r14
-    0x2c91574: push   rbx
-    0x2c91575: mov    r15,rdx
-    0x2c91578: mov    rbx,rsi
-    0x2c9157b: mov    r14,rdi
-    0x2c9157e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c91583: mov    rcx,rdx
-    0x2c91586: mov    rdi,rbx
-    0x2c91589: mov    rsi,r15
-    0x2c9158c: mov    rdx,rax
-    0x2c9158f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c91594: test   al,al
-    0x2c91596: jne    2c915b2
-    0x2c91598: call   1e0b4a0 <GameCore::Interfaces::IPlayerVisibility1::GetInterfaceId()@plt>
-    0x2c9159d: mov    rcx,rdx
-    0x2c915a0: mov    rdi,rbx
-    0x2c915a3: mov    rsi,r15
-    0x2c915a6: mov    rdx,rax
-    0x2c915a9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c915ae: test   al,al
-    0x2c915b0: je     2c915bc
-    0x2c915b2: mov    rdi,r14
-    0x2c915b5: call   1eee8d0 <GameCore::Exports::PlayerVisibility::IncrementReference()@plt>
-    0x2c915ba: jmp    2c915bf
-    0x2c915bc: xor    r14d,r14d
-    0x2c915bf: mov    rax,r14
-    0x2c915c2: pop    rbx
-    0x2c915c3: pop    r14
-    0x2c915c5: pop    r15
-    0x2c915c7: ret
-    */
-    xp2::unimplemented(0x2c91570);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerVisibility1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerVisibility1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c915d0
+// Linux XP2 RVA 0x2c915d0
 void PlayerVisibility::Destroy() {
-    /* XP2 assembly
-    0x2c915d0: jmp    1eba770 <GameCore::Exports::PlayerVisibility::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c915d0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c915e0
@@ -360,33 +281,16 @@ int PlayerVisibility::GetLayerValue(unsigned int uiPlotIndex, GameCore::Visibili
     xp2::unimplemented(0x2c917e0);
 }
 
-// XP2 pending 0x2c91840
+// Linux XP2 RVA 0x2c91840
 unsigned int PlayerVisibility::IncrementReference() {
-    /* XP2 assembly
-    0x2c91840: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c91843: add    eax,0x1
-    0x2c91846: mov    DWORD PTR [rdi+0x18],eax
-    0x2c91849: ret
-    */
-    xp2::unimplemented(0x2c91840);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c91850
+// Linux XP2 RVA 0x2c91850
 unsigned int PlayerVisibility::DecrementReference() {
-    /* XP2 assembly
-    0x2c91850: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c91853: cmp    eax,0x1
-    0x2c91856: jne    2c91865
-    0x2c91858: push   rax
-    0x2c91859: call   1ec61c0 <GameCore::Exports::PlayerVisibility::operator delete(void*)@plt>
-    0x2c9185e: xor    eax,eax
-    0x2c91860: add    rsp,0x8
-    0x2c91864: ret
-    0x2c91865: add    eax,0xffffffff
-    0x2c91868: mov    DWORD PTR [rdi+0x18],eax
-    0x2c9186b: ret
-    */
-    xp2::unimplemented(0x2c91850);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

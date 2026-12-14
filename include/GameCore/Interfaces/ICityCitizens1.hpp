@@ -7,10 +7,12 @@ namespace GameCore::Interfaces {
 
 class ICityCitizens1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c7b1e0
     ICityCitizens1();
-    // XP2 declaration 0x2c7b200
     static ::Types::GUID GetInterfaceId();
+
+    virtual bool IsPlotWorked(const GameCore::PlotCoord & kLocation) const = 0;
+    virtual void FillCache(xp2::Type<"GameCore::CityCitizens::Reflection::Constants1"> * pkData) = 0;
+    virtual void FillCache(xp2::Type<"GameCore::CityCitizens::Reflection::Variants1"> * pkData, bool bOnlyChanged) = 0;
 };
 
 } // namespace GameCore::Interfaces

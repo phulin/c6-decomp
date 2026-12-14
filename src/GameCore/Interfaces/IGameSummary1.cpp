@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c89180
-IGameSummary1::IGameSummary1() {
-    /* XP2 assembly
-    0x2c89180: push   rbx
-    0x2c89181: mov    rbx,rdi
-    0x2c89184: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c89189: mov    rax,QWORD PTR [rip+0xe7cbf8]        # 3b05d88 <vtable for GameCore::Interfaces::IGameSummary1+0x18000>
-    0x2c89190: add    rax,0x10
-    0x2c89194: mov    QWORD PTR [rbx],rax
-    0x2c89197: pop    rbx
-    0x2c89198: ret
-    */
-    xp2::unimplemented(0x2c89180);
-}
+// Linux XP2 RVA 0x2c89180
+IGameSummary1::IGameSummary1() = default;
 
-// XP2 pending 0x2c891a0
+// Linux XP2 RVA 0x2c891a0
 ::Types::GUID IGameSummary1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c891a0: movabs rax,0x42524805751fa60f
-    0x2c891aa: movabs rdx,0x4cded62daa629d9f
-    0x2c891b4: ret
-    */
-    xp2::unimplemented(0x2c891a0);
+    return {0x751fa60f, 0x4805, 0x4252,
+            {0x9f, 0x9d, 0x62, 0xaa, 0x2d, 0xd6, 0xde, 0x4c}};
 }
 
 } // namespace GameCore::Interfaces

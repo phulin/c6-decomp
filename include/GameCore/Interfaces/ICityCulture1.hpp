@@ -7,10 +7,11 @@ namespace GameCore::Interfaces {
 
 class ICityCulture1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c7b700
     ICityCulture1();
-    // XP2 declaration 0x2c7b720
     static ::Types::GUID GetInterfaceId();
+
+    virtual void FillCache(GameCore::CityCulture::Reflection::Constants1 * pkData) = 0;
+    virtual void FillCache(GameCore::CityCulture::Reflection::Variants1 * pkData, bool bOnlyChanged) = 0;
 };
 
 } // namespace GameCore::Interfaces

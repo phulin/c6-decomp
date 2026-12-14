@@ -1,11 +1,5 @@
 #include "GameCore/Exports/PlayerCulture.hpp"
 
-// XP2 test 0x2c8e1e0 PlayerCulture::operator delete
-// XP2 test 0x2c8e1f0 PlayerCulture::operator new
-// XP2 test 0x2c8e200 PlayerCulture::PlayerCulture
-// XP2 test 0x2c8e240 PlayerCulture::PlayerCulture
-// XP2 test 0x2c8e290 PlayerCulture::QueryInterface
-// XP2 test 0x2c8e2f0 PlayerCulture::Destroy
 // XP2 test 0x2c8e300 PlayerCulture::GetCultureYield
 // XP2 test 0x2c8e330 PlayerCulture::GetLifetimeCulture
 // XP2 test 0x2c8e360 PlayerCulture::GetStaycationers
@@ -43,5 +37,3 @@
 // XP2 test 0x2c8ebb0 PlayerCulture::PolicyChangeMade
 // XP2 test 0x2c8ebd0 PlayerCulture::GovernmentChangeMade
 // XP2 test 0x2c8ebf0 PlayerCulture::GetCostToUnlockPolicies
-// XP2 test 0x2c8ec50 PlayerCulture::IncrementReference
-// XP2 test 0x2c8ec60 PlayerCulture::DecrementReference

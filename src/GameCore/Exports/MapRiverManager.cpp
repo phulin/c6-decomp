@@ -1,121 +1,42 @@
 #include "GameCore/Exports/MapRiverManager.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c8b7e0
+// Linux XP2 RVA 0x2c8b7e0
 void MapRiverManager::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c8b7e0: push   rax
-    0x2c8b7e1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c8b7e6: pop    rax
-    0x2c8b7e7: ret
-    0x2c8b7e8: mov    rdi,rax
-    0x2c8b7eb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c8b7e0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c8b7f0
+// Linux XP2 RVA 0x2c8b7f0
 void* MapRiverManager::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c8b7f0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c8b7f0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c8b800
-MapRiverManager::MapRiverManager(const GameCore::Map::River::Manager * pkMapRiverManager) {
-    /* XP2 assembly
-    0x2c8b800: push   r14
-    0x2c8b802: push   rbx
-    0x2c8b803: push   rax
-    0x2c8b804: mov    r14,rsi
-    0x2c8b807: mov    rbx,rdi
-    0x2c8b80a: call   1fabfc0 <GameCore::Interfaces::IMapRiverManager1::IMapRiverManager1()@plt>
-    0x2c8b80f: mov    rax,QWORD PTR [rip+0xe858ea]        # 3b11100 <vtable for GameCore::Exports::MapRiverManager+0x22a50>
-    0x2c8b816: add    rax,0x10
-    0x2c8b81a: mov    QWORD PTR [rbx],rax
-    0x2c8b81d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c8b821: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c8b829: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8b830: add    rsp,0x8
-    0x2c8b834: pop    rbx
-    0x2c8b835: pop    r14
-    0x2c8b837: ret
-    */
-    xp2::unimplemented(0x2c8b800);
-}
+// Linux XP2 RVA 0x2c8b800
+MapRiverManager::MapRiverManager(const GameCore::Map::River::Manager * pkMapRiverManager)
+    : m_pkMapRiverManager(pkMapRiverManager), m_pkCacheMapRiverManager(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8b840
-MapRiverManager::MapRiverManager(const GameCore::Cache::Map::River::Manager * pkMapRiverManager) {
-    /* XP2 assembly
-    0x2c8b840: push   r14
-    0x2c8b842: push   rbx
-    0x2c8b843: push   rax
-    0x2c8b844: mov    r14,rsi
-    0x2c8b847: mov    rbx,rdi
-    0x2c8b84a: call   1fabfc0 <GameCore::Interfaces::IMapRiverManager1::IMapRiverManager1()@plt>
-    0x2c8b84f: mov    rax,QWORD PTR [rip+0xe858aa]        # 3b11100 <vtable for GameCore::Exports::MapRiverManager+0x22a50>
-    0x2c8b856: add    rax,0x10
-    0x2c8b85a: mov    QWORD PTR [rbx],rax
-    0x2c8b85d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c8b865: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8b869: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8b870: add    rsp,0x8
-    0x2c8b874: pop    rbx
-    0x2c8b875: pop    r14
-    0x2c8b877: ret
-    */
-    xp2::unimplemented(0x2c8b840);
-}
+// Linux XP2 RVA 0x2c8b840
+MapRiverManager::MapRiverManager(const GameCore::Cache::Map::River::Manager * pkMapRiverManager)
+    : m_pkMapRiverManager(nullptr), m_pkCacheMapRiverManager(pkMapRiverManager), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c8b880
 MapRiverManager::~MapRiverManager() = default;
 
-// XP2 pending 0x2c8b890
+// Linux XP2 RVA 0x2c8b890
 void * MapRiverManager::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c8b890: push   r15
-    0x2c8b892: push   r14
-    0x2c8b894: push   rbx
-    0x2c8b895: mov    r15,rdx
-    0x2c8b898: mov    rbx,rsi
-    0x2c8b89b: mov    r14,rdi
-    0x2c8b89e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c8b8a3: mov    rcx,rdx
-    0x2c8b8a6: mov    rdi,rbx
-    0x2c8b8a9: mov    rsi,r15
-    0x2c8b8ac: mov    rdx,rax
-    0x2c8b8af: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8b8b4: test   al,al
-    0x2c8b8b6: jne    2c8b8d2
-    0x2c8b8b8: call   1fa34b0 <GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()@plt>
-    0x2c8b8bd: mov    rcx,rdx
-    0x2c8b8c0: mov    rdi,rbx
-    0x2c8b8c3: mov    rsi,r15
-    0x2c8b8c6: mov    rdx,rax
-    0x2c8b8c9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8b8ce: test   al,al
-    0x2c8b8d0: je     2c8b8dc
-    0x2c8b8d2: mov    rdi,r14
-    0x2c8b8d5: call   1e86840 <GameCore::Exports::MapRiverManager::IncrementReference()@plt>
-    0x2c8b8da: jmp    2c8b8df
-    0x2c8b8dc: xor    r14d,r14d
-    0x2c8b8df: mov    rax,r14
-    0x2c8b8e2: pop    rbx
-    0x2c8b8e3: pop    r14
-    0x2c8b8e5: pop    r15
-    0x2c8b8e7: ret
-    */
-    xp2::unimplemented(0x2c8b890);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapRiverManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapRiverManager1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c8b8f0
+// Linux XP2 RVA 0x2c8b8f0
 void MapRiverManager::Destroy() {
-    /* XP2 assembly
-    0x2c8b8f0: jmp    1e4f650 <GameCore::Exports::MapRiverManager::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c8b8f0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c8b900
@@ -484,33 +405,16 @@ bool MapRiverManager::IsFlooded(int iPlotIndex, GameCore::Map::Reflection::River
     xp2::unimplemented(0x2c8bc30);
 }
 
-// XP2 pending 0x2c8bcb0
+// Linux XP2 RVA 0x2c8bcb0
 unsigned int MapRiverManager::IncrementReference() {
-    /* XP2 assembly
-    0x2c8bcb0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8bcb3: add    eax,0x1
-    0x2c8bcb6: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8bcb9: ret
-    */
-    xp2::unimplemented(0x2c8bcb0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c8bcc0
+// Linux XP2 RVA 0x2c8bcc0
 unsigned int MapRiverManager::DecrementReference() {
-    /* XP2 assembly
-    0x2c8bcc0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8bcc3: cmp    eax,0x1
-    0x2c8bcc6: jne    2c8bcd5
-    0x2c8bcc8: push   rax
-    0x2c8bcc9: call   1ec05f0 <GameCore::Exports::MapRiverManager::operator delete(void*)@plt>
-    0x2c8bcce: xor    eax,eax
-    0x2c8bcd0: add    rsp,0x8
-    0x2c8bcd4: ret
-    0x2c8bcd5: add    eax,0xffffffff
-    0x2c8bcd8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8bcdb: ret
-    */
-    xp2::unimplemented(0x2c8bcc0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

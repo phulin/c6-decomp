@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c88a40
-IGameNationalParks1::IGameNationalParks1() {
-    /* XP2 assembly
-    0x2c88a40: push   rbx
-    0x2c88a41: mov    rbx,rdi
-    0x2c88a44: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c88a49: mov    rax,QWORD PTR [rip+0xe7dc50]        # 3b066a0 <vtable for GameCore::Interfaces::IGameNationalParks1+0x18c38>
-    0x2c88a50: add    rax,0x10
-    0x2c88a54: mov    QWORD PTR [rbx],rax
-    0x2c88a57: pop    rbx
-    0x2c88a58: ret
-    */
-    xp2::unimplemented(0x2c88a40);
-}
+// Linux XP2 RVA 0x2c88a40
+IGameNationalParks1::IGameNationalParks1() = default;
 
-// XP2 pending 0x2c88a60
+// Linux XP2 RVA 0x2c88a60
 ::Types::GUID IGameNationalParks1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c88a60: movabs rax,0x483c1925a8d6bda7
-    0x2c88a6a: movabs rdx,0x97758bbd9d321683
-    0x2c88a74: ret
-    */
-    xp2::unimplemented(0x2c88a60);
+    return {0xa8d6bda7, 0x1925, 0x483c,
+            {0x83, 0x16, 0x32, 0x9d, 0xbd, 0x8b, 0x75, 0x97}};
 }
 
 } // namespace GameCore::Interfaces

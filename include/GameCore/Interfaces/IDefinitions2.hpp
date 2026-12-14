@@ -8,7 +8,6 @@ namespace GameCore::Interfaces {
 class IDefinitions2 : public GameCore::Interfaces::ICvUnknown {
 public:
     IDefinitions2();
-    // XP2 declaration 0x2c80c70
     static ::Types::GUID GetInterfaceId();
 
     virtual unsigned int GetTypeHash(GameCore::UnitAbilityTypes) = 0;

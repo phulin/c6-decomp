@@ -7,53 +7,45 @@ namespace GameCore::Exports {
 
 class GameAsynch : public GameCore::Interfaces::IGameAsynch1 {
 public:
-    // XP2 declaration 0x2c86bb0
     static void operator delete(void * p);
-    // XP2 declaration 0x2c86bc0
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c86bd0
     GameAsynch(GameCore::Game::Instance * pkGame);
-    // XP2 declaration 0x2c86c10
     GameAsynch(const GameCore::Cache::Game::Instance * pkGame);
     ~GameAsynch();
-    // XP2 declaration 0x2c86c60
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c86cc0
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c86cd0
-    virtual GameCore::PlayerTypes GetLocalPlayer() const;
+    GameCore::PlayerTypes GetLocalPlayer() const override;
     // XP2 declaration 0x2c86cf0
-    virtual bool IsAiProcessing() const;
+    bool IsAiProcessing() const override;
     // XP2 declaration 0x2c86d10
-    virtual bool IsTurnProcessing() const;
+    bool IsTurnProcessing() const override;
     // XP2 declaration 0x2c86d30
-    virtual bool NeedsTurnAdvance() const;
+    bool NeedsTurnAdvance() const override;
     // XP2 declaration 0x2c86d40
-    virtual bool IsHumanFirstActivated() const;
+    bool IsHumanFirstActivated() const override;
     // XP2 declaration 0x2c86d60
-    virtual int GetCurrentPhase() const;
+    int GetCurrentPhase() const override;
     // XP2 declaration 0x2c86d80
-    virtual bool IsAllowStrategicCommands(GameCore::PlayerTypes ePlayer) const;
+    bool IsAllowStrategicCommands(GameCore::PlayerTypes ePlayer) const override;
     // XP2 declaration 0x2c86da0
-    virtual bool IsAllowTacticalCommands(GameCore::PlayerTypes ePlayer) const;
+    bool IsAllowTacticalCommands(GameCore::PlayerTypes ePlayer) const override;
     // XP2 declaration 0x2c86dc0
-    virtual GameCore::PlayerTypes GetFirstTurnActiveHuman() const;
+    GameCore::PlayerTypes GetFirstTurnActiveHuman() const override;
     // XP2 declaration 0x2c86de0
-    virtual GameCore::PlayerTypes GetPlayerProcessingAutomation() const;
+    GameCore::PlayerTypes GetPlayerProcessingAutomation() const override;
     // XP2 declaration 0x2c86df0
-    virtual int GetCurrentTurn() const;
+    int GetCurrentTurn() const override;
     // XP2 declaration 0x2c86e10
-    virtual uint32_t GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) const;
+    uint32_t GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) const override;
     // XP2 declaration 0x2c86e30
-    virtual uint32_t CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) const;
+    uint32_t CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) const override;
     // XP2 declaration 0x2c86e50
-    virtual uint32_t GetBasePhaseTimeLimit() const;
+    uint32_t GetBasePhaseTimeLimit() const override;
 protected:
-    // XP2 declaration 0x2c86eb0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c86ec0
     unsigned int DecrementReference();
 private:
     GameCore::Game::Instance * m_pkGame;  // 0x8

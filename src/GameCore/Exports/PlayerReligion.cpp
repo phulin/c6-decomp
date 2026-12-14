@@ -1,121 +1,42 @@
 #include "GameCore/Exports/PlayerReligion.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c8ff30
+// Linux XP2 RVA 0x2c8ff30
 void PlayerReligion::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c8ff30: push   rax
-    0x2c8ff31: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c8ff36: pop    rax
-    0x2c8ff37: ret
-    0x2c8ff38: mov    rdi,rax
-    0x2c8ff3b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c8ff30);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c8ff40
+// Linux XP2 RVA 0x2c8ff40
 void* PlayerReligion::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c8ff40: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c8ff40);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c8ff50
-PlayerReligion::PlayerReligion(GameCore::Player::Religion * pkReligion) {
-    /* XP2 assembly
-    0x2c8ff50: push   r14
-    0x2c8ff52: push   rbx
-    0x2c8ff53: push   rax
-    0x2c8ff54: mov    r14,rsi
-    0x2c8ff57: mov    rbx,rdi
-    0x2c8ff5a: call   1f3ee70 <GameCore::Interfaces::IPlayerReligion1::IPlayerReligion1()@plt>
-    0x2c8ff5f: mov    rax,QWORD PTR [rip+0xe813aa]        # 3b11310 <vtable for GameCore::Exports::PlayerReligion+0x21c10>
-    0x2c8ff66: add    rax,0x10
-    0x2c8ff6a: mov    QWORD PTR [rbx],rax
-    0x2c8ff6d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c8ff71: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c8ff79: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8ff80: add    rsp,0x8
-    0x2c8ff84: pop    rbx
-    0x2c8ff85: pop    r14
-    0x2c8ff87: ret
-    */
-    xp2::unimplemented(0x2c8ff50);
-}
+// Linux XP2 RVA 0x2c8ff50
+PlayerReligion::PlayerReligion(GameCore::Player::Religion * pkReligion)
+    : m_pkPlayerReligion(pkReligion), m_pkCachePlayerReligion(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8ff90
-PlayerReligion::PlayerReligion(const GameCore::Cache::Player::Religion * pkReligion) {
-    /* XP2 assembly
-    0x2c8ff90: push   r14
-    0x2c8ff92: push   rbx
-    0x2c8ff93: push   rax
-    0x2c8ff94: mov    r14,rsi
-    0x2c8ff97: mov    rbx,rdi
-    0x2c8ff9a: call   1f3ee70 <GameCore::Interfaces::IPlayerReligion1::IPlayerReligion1()@plt>
-    0x2c8ff9f: mov    rax,QWORD PTR [rip+0xe8136a]        # 3b11310 <vtable for GameCore::Exports::PlayerReligion+0x21c10>
-    0x2c8ffa6: add    rax,0x10
-    0x2c8ffaa: mov    QWORD PTR [rbx],rax
-    0x2c8ffad: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c8ffb5: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8ffb9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8ffc0: add    rsp,0x8
-    0x2c8ffc4: pop    rbx
-    0x2c8ffc5: pop    r14
-    0x2c8ffc7: ret
-    */
-    xp2::unimplemented(0x2c8ff90);
-}
+// Linux XP2 RVA 0x2c8ff90
+PlayerReligion::PlayerReligion(const GameCore::Cache::Player::Religion * pkReligion)
+    : m_pkPlayerReligion(nullptr), m_pkCachePlayerReligion(pkReligion), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c8ffd0
 PlayerReligion::~PlayerReligion() = default;
 
-// XP2 pending 0x2c8ffe0
+// Linux XP2 RVA 0x2c8ffe0
 void * PlayerReligion::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c8ffe0: push   r15
-    0x2c8ffe2: push   r14
-    0x2c8ffe4: push   rbx
-    0x2c8ffe5: mov    r15,rdx
-    0x2c8ffe8: mov    rbx,rsi
-    0x2c8ffeb: mov    r14,rdi
-    0x2c8ffee: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c8fff3: mov    rcx,rdx
-    0x2c8fff6: mov    rdi,rbx
-    0x2c8fff9: mov    rsi,r15
-    0x2c8fffc: mov    rdx,rax
-    0x2c8ffff: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c90004: test   al,al
-    0x2c90006: jne    2c90022
-    0x2c90008: call   1f18b40 <GameCore::Interfaces::IPlayerReligion1::GetInterfaceId()@plt>
-    0x2c9000d: mov    rcx,rdx
-    0x2c90010: mov    rdi,rbx
-    0x2c90013: mov    rsi,r15
-    0x2c90016: mov    rdx,rax
-    0x2c90019: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c9001e: test   al,al
-    0x2c90020: je     2c9002c
-    0x2c90022: mov    rdi,r14
-    0x2c90025: call   1f32c30 <GameCore::Exports::PlayerReligion::IncrementReference()@plt>
-    0x2c9002a: jmp    2c9002f
-    0x2c9002c: xor    r14d,r14d
-    0x2c9002f: mov    rax,r14
-    0x2c90032: pop    rbx
-    0x2c90033: pop    r14
-    0x2c90035: pop    r15
-    0x2c90037: ret
-    */
-    xp2::unimplemented(0x2c8ffe0);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerReligion1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerReligion1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c90040
+// Linux XP2 RVA 0x2c90040
 void PlayerReligion::Destroy() {
-    /* XP2 assembly
-    0x2c90040: jmp    1f350f0 <GameCore::Exports::PlayerReligion::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c90040);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c90050
@@ -322,33 +243,16 @@ void PlayerReligion::FillCache(GameCore::PlayerReligion::Reflection::Variants1 *
     xp2::unimplemented(0x2c90200);
 }
 
-// XP2 pending 0x2c90330
+// Linux XP2 RVA 0x2c90330
 unsigned int PlayerReligion::IncrementReference() {
-    /* XP2 assembly
-    0x2c90330: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c90333: add    eax,0x1
-    0x2c90336: mov    DWORD PTR [rdi+0x18],eax
-    0x2c90339: ret
-    */
-    xp2::unimplemented(0x2c90330);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c90340
+// Linux XP2 RVA 0x2c90340
 unsigned int PlayerReligion::DecrementReference() {
-    /* XP2 assembly
-    0x2c90340: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c90343: cmp    eax,0x1
-    0x2c90346: jne    2c90355
-    0x2c90348: push   rax
-    0x2c90349: call   1f5d630 <GameCore::Exports::PlayerReligion::operator delete(void*)@plt>
-    0x2c9034e: xor    eax,eax
-    0x2c90350: add    rsp,0x8
-    0x2c90354: ret
-    0x2c90355: add    eax,0xffffffff
-    0x2c90358: mov    DWORD PTR [rdi+0x18],eax
-    0x2c9035b: ret
-    */
-    xp2::unimplemented(0x2c90340);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

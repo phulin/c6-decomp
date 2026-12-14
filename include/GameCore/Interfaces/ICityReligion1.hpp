@@ -7,10 +7,16 @@ namespace GameCore::Interfaces {
 
 class ICityReligion1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c7c610
     ICityReligion1();
-    // XP2 declaration 0x2c7c630
     static ::Types::GUID GetInterfaceId();
+
+    virtual GameCore::ReligionTypes GetMajorityReligion() const = 0;
+    virtual GameCore::BeliefTypes GetActivePantheon() const = 0;
+    virtual GameCore::FixedPoint GetPressureFromCity() const = 0;
+    virtual GameCore::FixedPoint GetTotalPressureOnCity(GameCore::ReligionTypes eReligion) const = 0;
+    virtual GameCore::FixedPoint GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const = 0;
+    virtual GameCore::ReligionTypes GetNextReligion() const = 0;
+    virtual int GetTurnsToNextReligion() const = 0;
 };
 
 } // namespace GameCore::Interfaces

@@ -1,10 +1,5 @@
 #include "GameCore/Exports/GameSummary.hpp"
 
-// XP2 test 0x2c88e40 GameSummary::operator delete
-// XP2 test 0x2c88e50 GameSummary::operator new
-// XP2 test 0x2c88e60 GameSummary::GameSummary
-// XP2 test 0x2c88ea0 GameSummary::QueryInterface
-// XP2 test 0x2c88f00 GameSummary::Destroy
 // XP2 test 0x2c88f10 GameSummary::SumTurnDataForPlayer
 // XP2 test 0x2c88f40 GameSummary::GetDataSetCulture
 // XP2 test 0x2c88f60 GameSummary::GetDataSetTotalGold
@@ -24,5 +19,3 @@
 // XP2 test 0x2c89120 GameSummary::GetDataSetTotalReligionsFounded
 // XP2 test 0x2c89140 GameSummary::GetDataSetTotalPantheonsFounded
 // XP2 test 0x2c89160 GameSummary::GetDataSetGreatPeopleEarned
-// XP2 test 0x2c891c0 GameSummary::IncrementReference
-// XP2 test 0x2c891d0 GameSummary::DecrementReference

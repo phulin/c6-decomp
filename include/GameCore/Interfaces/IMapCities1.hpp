@@ -7,10 +7,11 @@ namespace GameCore::Interfaces {
 
 class IMapCities1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c8aa70
     IMapCities1();
-    // XP2 declaration 0x2c8aa90
     static ::Types::GUID GetInterfaceId();
+
+    virtual const GameCore::Player::ComponentID GetCity(int iX, int iY) const = 0;
+    virtual const GameCore::Player::ComponentID GetDistrict(int iX, int iY) const = 0;
 };
 
 } // namespace GameCore::Interfaces

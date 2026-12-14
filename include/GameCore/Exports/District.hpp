@@ -8,56 +8,48 @@ namespace GameCore::Exports {
 
 class District : public GameCore::Interfaces::IDistrict1 {
 public:
-    // XP2 declaration 0x2c85750
     static void operator delete(void * p);
-    // XP2 declaration 0x2c85760
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c85770
     District(GameCore::District::Instance * pkDistrict);
-    // XP2 declaration 0x2c857b0
     District(const GameCore::Cache::District::Instance * pkDistrict);
     ~District();
-    // XP2 declaration 0x2c85800
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c85860
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c85870
-    virtual unsigned int GetID() const;
+    unsigned int GetID() const override;
     // XP2 declaration 0x2c85890
-    virtual GameCore::Player::DistrictID GetComponentID() const;
+    GameCore::Player::DistrictID GetComponentID() const override;
     // XP2 declaration 0x2c858c0
-    virtual GameCore::PlayerTypes GetOwner() const;
+    GameCore::PlayerTypes GetOwner() const override;
     // XP2 declaration 0x2c858e0
-    virtual GameCore::Player::CityID GetCityID() const;
+    GameCore::Player::CityID GetCityID() const override;
     // XP2 declaration 0x2c85930
-    virtual GameCore::DistrictTypes GetType() const;
+    GameCore::DistrictTypes GetType() const override;
     // XP2 declaration 0x2c85950
-    virtual GameCore::PlotCoord GetLocation() const;
+    GameCore::PlotCoord GetLocation() const override;
     // XP2 declaration 0x2c85980
-    virtual bool IsCityCenter() const;
+    bool IsCityCenter() const override;
     // XP2 declaration 0x2c859a0
-    virtual bool IsComplete() const;
+    bool IsComplete() const override;
     // XP2 declaration 0x2c859c0
-    virtual bool IsPillaged() const;
+    bool IsPillaged() const override;
     // XP2 declaration 0x2c859e0
-    virtual int GetMaxDamage(GameCore::DefenseTypes eDefenseType) const;
+    int GetMaxDamage(GameCore::DefenseTypes eDefenseType) const override;
     // XP2 declaration 0x2c85a00
-    virtual GameCore::FixedPoint GetDefenseStrength() const;
+    GameCore::FixedPoint GetDefenseStrength() const override;
     // XP2 declaration 0x2c85a30
-    virtual GameCore::FixedPoint GetYield(GameCore::YieldTypes eYieldType) const;
+    GameCore::FixedPoint GetYield(GameCore::YieldTypes eYieldType) const override;
     // XP2 declaration 0x2c85a70
-    virtual void FillCache(GameCore::District::Reflection::Constants1 * pkData) const;
+    void FillCache(GameCore::District::Reflection::Constants1 * pkData) const override;
     // XP2 declaration 0x2c85a80
-    virtual void FillCache(GameCore::District::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
+    void FillCache(GameCore::District::Reflection::Variants1 * pkData, bool bOnlyChanged) const override;
     // XP2 declaration 0x2c85a90
     // DWARF: virtual void Push(lua_State * L) const;
-    virtual void Push(lua_State * L) const;
+    void Push(lua_State * L) const override;
 protected:
-    // XP2 declaration 0x2c85ae0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c85af0
     unsigned int DecrementReference();
 private:
     GameCore::District::Instance * m_pkDistrict;  // 0x8

@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c7ac80
-ICityBuildQueue1::ICityBuildQueue1() {
-    /* XP2 assembly
-    0x2c7ac80: push   rbx
-    0x2c7ac81: mov    rbx,rdi
-    0x2c7ac84: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c7ac89: mov    rax,QWORD PTR [rip+0xe99df8]        # 3b14a88 <vtable for GameCore::Interfaces::ICityBuildQueue1+0x299f0>
-    0x2c7ac90: add    rax,0x10
-    0x2c7ac94: mov    QWORD PTR [rbx],rax
-    0x2c7ac97: pop    rbx
-    0x2c7ac98: ret
-    */
-    xp2::unimplemented(0x2c7ac80);
-}
+// Linux XP2 RVA 0x2c7ac80
+ICityBuildQueue1::ICityBuildQueue1() = default;
 
-// XP2 pending 0x2c7aca0
+// Linux XP2 RVA 0x2c7aca0
 ::Types::GUID ICityBuildQueue1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c7aca0: movabs rax,0x4d8bab5cbc215aaa
-    0x2c7acaa: movabs rdx,0xe52e55ab1d9a23b6
-    0x2c7acb4: ret
-    */
-    xp2::unimplemented(0x2c7aca0);
+    return {0xbc215aaa, 0xab5c, 0x4d8b,
+            {0xb6, 0x23, 0x9a, 0x1d, 0xab, 0x55, 0x2e, 0xe5}};
 }
 
 } // namespace GameCore::Interfaces

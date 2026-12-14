@@ -7,10 +7,12 @@ namespace GameCore::Interfaces {
 
 class IPlayerTrade1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c90d40
     IPlayerTrade1();
-    // XP2 declaration 0x2c90d60
     static ::Types::GUID GetInterfaceId();
+
+    virtual int GetNumOutgoingRoutes() = 0;
+    virtual int GetOutgoingRouteCapacity() = 0;
+    virtual void FillCache(GameCore::PlayerTrade::Reflection::Variants1 * pkBuffer) = 0;
 };
 
 } // namespace GameCore::Interfaces

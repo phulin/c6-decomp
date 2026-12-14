@@ -1,11 +1,5 @@
 #include "GameCore/Exports/PlayerVisibilityManager.hpp"
 
-// XP2 test 0x2c91950 PlayerVisibilityManager::operator delete
-// XP2 test 0x2c91960 PlayerVisibilityManager::operator new
-// XP2 test 0x2c91970 PlayerVisibilityManager::PlayerVisibilityManager
-// XP2 test 0x2c919b0 PlayerVisibilityManager::PlayerVisibilityManager
-// XP2 test 0x2c91a00 PlayerVisibilityManager::QueryInterface
-// XP2 test 0x2c91a60 PlayerVisibilityManager::Destroy
 // XP2 test 0x2c91a70 PlayerVisibilityManager::IsValid
 // XP2 test 0x2c91a90 PlayerVisibilityManager::IsValid
 // XP2 test 0x2c91ae0 PlayerVisibilityManager::IsValid
@@ -20,5 +14,3 @@
 // XP2 test 0x2c91d50 PlayerVisibilityManager::GetLayerIndexID
 // XP2 test 0x2c91d70 PlayerVisibilityManager::GetLayerValue
 // XP2 test 0x2c91dc0 PlayerVisibilityManager::ChangeVisibilityCount
-// XP2 test 0x2c91e70 PlayerVisibilityManager::IncrementReference
-// XP2 test 0x2c91e80 PlayerVisibilityManager::DecrementReference

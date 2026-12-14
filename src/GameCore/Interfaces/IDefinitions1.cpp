@@ -5,14 +5,10 @@ namespace GameCore::Interfaces {
 // Linux XP2 RVA 0x2c80c10
 IDefinitions1::IDefinitions1() = default;
 
-// XP2 pending 0x2c80c50
+// Linux XP2 RVA 0x2c80c50
 ::Types::GUID IDefinitions1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c80c50: movabs rax,0x413726889157dce6
-    0x2c80c5a: movabs rdx,0xddffacf524c58488
-    0x2c80c64: ret
-    */
-    xp2::unimplemented(0x2c80c50);
+    return {0x9157dce6, 0x2688, 0x4137,
+            {0x88, 0x84, 0xc5, 0x24, 0xf5, 0xac, 0xff, 0xdd}};
 }
 
 } // namespace GameCore::Interfaces

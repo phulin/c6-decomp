@@ -1,122 +1,43 @@
 #include "GameCore/Exports/GameNationalParks.hpp"
 #include "GameCore/NationalParkID.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c88720
+// Linux XP2 RVA 0x2c88720
 void GameNationalParks::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c88720: push   rax
-    0x2c88721: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c88726: pop    rax
-    0x2c88727: ret
-    0x2c88728: mov    rdi,rax
-    0x2c8872b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c88720);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c88730
+// Linux XP2 RVA 0x2c88730
 void* GameNationalParks::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c88730: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c88730);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c88740
-GameNationalParks::GameNationalParks(GameCore::Game::NationalParks * pkGameNationalParks) {
-    /* XP2 assembly
-    0x2c88740: push   r14
-    0x2c88742: push   rbx
-    0x2c88743: push   rax
-    0x2c88744: mov    r14,rsi
-    0x2c88747: mov    rbx,rdi
-    0x2c8874a: call   1ee4a40 <GameCore::Interfaces::IGameNationalParks1::IGameNationalParks1()@plt>
-    0x2c8874f: mov    rax,QWORD PTR [rip+0xe9102a]        # 3b19780 <vtable for GameCore::Exports::GameNationalParks+0x2bda0>
-    0x2c88756: add    rax,0x10
-    0x2c8875a: mov    QWORD PTR [rbx],rax
-    0x2c8875d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c88761: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c88769: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c88770: add    rsp,0x8
-    0x2c88774: pop    rbx
-    0x2c88775: pop    r14
-    0x2c88777: ret
-    */
-    xp2::unimplemented(0x2c88740);
-}
+// Linux XP2 RVA 0x2c88740
+GameNationalParks::GameNationalParks(GameCore::Game::NationalParks * pkGameNationalParks)
+    : m_pkGameNationalParks(pkGameNationalParks), m_pkCacheGameNationalParks(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c88780
-GameNationalParks::GameNationalParks(GameCore::Cache::Game::NationalParks * pkGameNationalParks) {
-    /* XP2 assembly
-    0x2c88780: push   r14
-    0x2c88782: push   rbx
-    0x2c88783: push   rax
-    0x2c88784: mov    r14,rsi
-    0x2c88787: mov    rbx,rdi
-    0x2c8878a: call   1ee4a40 <GameCore::Interfaces::IGameNationalParks1::IGameNationalParks1()@plt>
-    0x2c8878f: mov    rax,QWORD PTR [rip+0xe90fea]        # 3b19780 <vtable for GameCore::Exports::GameNationalParks+0x2bda0>
-    0x2c88796: add    rax,0x10
-    0x2c8879a: mov    QWORD PTR [rbx],rax
-    0x2c8879d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c887a5: mov    QWORD PTR [rbx+0x10],r14
-    0x2c887a9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c887b0: add    rsp,0x8
-    0x2c887b4: pop    rbx
-    0x2c887b5: pop    r14
-    0x2c887b7: ret
-    */
-    xp2::unimplemented(0x2c88780);
-}
+// Linux XP2 RVA 0x2c88780
+GameNationalParks::GameNationalParks(GameCore::Cache::Game::NationalParks * pkGameNationalParks)
+    : m_pkGameNationalParks(nullptr), m_pkCacheGameNationalParks(pkGameNationalParks), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c887c0
 GameNationalParks::~GameNationalParks() = default;
 
-// XP2 pending 0x2c887d0
+// Linux XP2 RVA 0x2c887d0
 void * GameNationalParks::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c887d0: push   r15
-    0x2c887d2: push   r14
-    0x2c887d4: push   rbx
-    0x2c887d5: mov    r15,rdx
-    0x2c887d8: mov    rbx,rsi
-    0x2c887db: mov    r14,rdi
-    0x2c887de: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c887e3: mov    rcx,rdx
-    0x2c887e6: mov    rdi,rbx
-    0x2c887e9: mov    rsi,r15
-    0x2c887ec: mov    rdx,rax
-    0x2c887ef: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c887f4: test   al,al
-    0x2c887f6: jne    2c88812
-    0x2c887f8: call   1e6c180 <GameCore::Interfaces::IGameNationalParks1::GetInterfaceId()@plt>
-    0x2c887fd: mov    rcx,rdx
-    0x2c88800: mov    rdi,rbx
-    0x2c88803: mov    rsi,r15
-    0x2c88806: mov    rdx,rax
-    0x2c88809: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8880e: test   al,al
-    0x2c88810: je     2c8881c
-    0x2c88812: mov    rdi,r14
-    0x2c88815: call   1f831a0 <GameCore::Exports::GameNationalParks::IncrementReference()@plt>
-    0x2c8881a: jmp    2c8881f
-    0x2c8881c: xor    r14d,r14d
-    0x2c8881f: mov    rax,r14
-    0x2c88822: pop    rbx
-    0x2c88823: pop    r14
-    0x2c88825: pop    r15
-    0x2c88827: ret
-    */
-    xp2::unimplemented(0x2c887d0);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IGameNationalParks1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IGameNationalParks1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c88830
+// Linux XP2 RVA 0x2c88830
 void GameNationalParks::Destroy() {
-    /* XP2 assembly
-    0x2c88830: jmp    1f530b0 <GameCore::Exports::GameNationalParks::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c88830);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c88840
@@ -312,33 +233,16 @@ bool GameNationalParks::HasParkAtLocation(const GameCore::PlotCoord & kLocation)
     xp2::unimplemented(0x2c889e0);
 }
 
-// XP2 pending 0x2c88a80
+// Linux XP2 RVA 0x2c88a80
 unsigned int GameNationalParks::IncrementReference() {
-    /* XP2 assembly
-    0x2c88a80: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c88a83: add    eax,0x1
-    0x2c88a86: mov    DWORD PTR [rdi+0x18],eax
-    0x2c88a89: ret
-    */
-    xp2::unimplemented(0x2c88a80);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c88a90
+// Linux XP2 RVA 0x2c88a90
 unsigned int GameNationalParks::DecrementReference() {
-    /* XP2 assembly
-    0x2c88a90: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c88a93: cmp    eax,0x1
-    0x2c88a96: jne    2c88aa5
-    0x2c88a98: push   rax
-    0x2c88a99: call   1e56560 <GameCore::Exports::GameNationalParks::operator delete(void*)@plt>
-    0x2c88a9e: xor    eax,eax
-    0x2c88aa0: add    rsp,0x8
-    0x2c88aa4: ret
-    0x2c88aa5: add    eax,0xffffffff
-    0x2c88aa8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c88aab: ret
-    */
-    xp2::unimplemented(0x2c88a90);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

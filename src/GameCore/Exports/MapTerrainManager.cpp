@@ -1,121 +1,42 @@
 #include "GameCore/Exports/MapTerrainManager.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c8bd20
+// Linux XP2 RVA 0x2c8bd20
 void MapTerrainManager::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c8bd20: push   rax
-    0x2c8bd21: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c8bd26: pop    rax
-    0x2c8bd27: ret
-    0x2c8bd28: mov    rdi,rax
-    0x2c8bd2b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c8bd20);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c8bd30
+// Linux XP2 RVA 0x2c8bd30
 void* MapTerrainManager::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c8bd30: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c8bd30);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c8bd40
-MapTerrainManager::MapTerrainManager(const GameCore::Map::Terrain::Manager * pkMapTerrainManager) {
-    /* XP2 assembly
-    0x2c8bd40: push   r14
-    0x2c8bd42: push   rbx
-    0x2c8bd43: push   rax
-    0x2c8bd44: mov    r14,rsi
-    0x2c8bd47: mov    rbx,rdi
-    0x2c8bd4a: call   1f70630 <GameCore::Interfaces::IMapTerrainManager1::IMapTerrainManager1()@plt>
-    0x2c8bd4f: mov    rax,QWORD PTR [rip+0xe885e2]        # 3b14338 <vtable for GameCore::Exports::MapTerrainManager+0x25b58>
-    0x2c8bd56: add    rax,0x10
-    0x2c8bd5a: mov    QWORD PTR [rbx],rax
-    0x2c8bd5d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c8bd61: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c8bd69: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8bd70: add    rsp,0x8
-    0x2c8bd74: pop    rbx
-    0x2c8bd75: pop    r14
-    0x2c8bd77: ret
-    */
-    xp2::unimplemented(0x2c8bd40);
-}
+// Linux XP2 RVA 0x2c8bd40
+MapTerrainManager::MapTerrainManager(const GameCore::Map::Terrain::Manager * pkMapTerrainManager)
+    : m_pkMapTerrainManager(pkMapTerrainManager), m_pkCacheMapTerrainManager(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8bd80
-MapTerrainManager::MapTerrainManager(const GameCore::Cache::Map::Terrain::Manager * pkMapTerrainManager) {
-    /* XP2 assembly
-    0x2c8bd80: push   r14
-    0x2c8bd82: push   rbx
-    0x2c8bd83: push   rax
-    0x2c8bd84: mov    r14,rsi
-    0x2c8bd87: mov    rbx,rdi
-    0x2c8bd8a: call   1f70630 <GameCore::Interfaces::IMapTerrainManager1::IMapTerrainManager1()@plt>
-    0x2c8bd8f: mov    rax,QWORD PTR [rip+0xe885a2]        # 3b14338 <vtable for GameCore::Exports::MapTerrainManager+0x25b58>
-    0x2c8bd96: add    rax,0x10
-    0x2c8bd9a: mov    QWORD PTR [rbx],rax
-    0x2c8bd9d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c8bda5: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8bda9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8bdb0: add    rsp,0x8
-    0x2c8bdb4: pop    rbx
-    0x2c8bdb5: pop    r14
-    0x2c8bdb7: ret
-    */
-    xp2::unimplemented(0x2c8bd80);
-}
+// Linux XP2 RVA 0x2c8bd80
+MapTerrainManager::MapTerrainManager(const GameCore::Cache::Map::Terrain::Manager * pkMapTerrainManager)
+    : m_pkMapTerrainManager(nullptr), m_pkCacheMapTerrainManager(pkMapTerrainManager), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c8bdc0
 MapTerrainManager::~MapTerrainManager() = default;
 
-// XP2 pending 0x2c8bdd0
+// Linux XP2 RVA 0x2c8bdd0
 void * MapTerrainManager::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c8bdd0: push   r15
-    0x2c8bdd2: push   r14
-    0x2c8bdd4: push   rbx
-    0x2c8bdd5: mov    r15,rdx
-    0x2c8bdd8: mov    rbx,rsi
-    0x2c8bddb: mov    r14,rdi
-    0x2c8bdde: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c8bde3: mov    rcx,rdx
-    0x2c8bde6: mov    rdi,rbx
-    0x2c8bde9: mov    rsi,r15
-    0x2c8bdec: mov    rdx,rax
-    0x2c8bdef: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8bdf4: test   al,al
-    0x2c8bdf6: jne    2c8be12
-    0x2c8bdf8: call   1f361a0 <GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()@plt>
-    0x2c8bdfd: mov    rcx,rdx
-    0x2c8be00: mov    rdi,rbx
-    0x2c8be03: mov    rsi,r15
-    0x2c8be06: mov    rdx,rax
-    0x2c8be09: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8be0e: test   al,al
-    0x2c8be10: je     2c8be1c
-    0x2c8be12: mov    rdi,r14
-    0x2c8be15: call   1e12bf0 <GameCore::Exports::MapTerrainManager::IncrementReference()@plt>
-    0x2c8be1a: jmp    2c8be1f
-    0x2c8be1c: xor    r14d,r14d
-    0x2c8be1f: mov    rax,r14
-    0x2c8be22: pop    rbx
-    0x2c8be23: pop    r14
-    0x2c8be25: pop    r15
-    0x2c8be27: ret
-    */
-    xp2::unimplemented(0x2c8bdd0);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapTerrainManager1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapTerrainManager1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c8be30
+// Linux XP2 RVA 0x2c8be30
 void MapTerrainManager::Destroy() {
-    /* XP2 assembly
-    0x2c8be30: jmp    1e31cb0 <GameCore::Exports::MapTerrainManager::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c8be30);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c8be40
@@ -256,33 +177,16 @@ void MapTerrainManager::GetProtectedPlots(xp2::Type<"GameCore::Interfaces::IMapT
     xp2::unimplemented(0x2c8bf30);
 }
 
-// XP2 pending 0x2c8bfc0
+// Linux XP2 RVA 0x2c8bfc0
 unsigned int MapTerrainManager::IncrementReference() {
-    /* XP2 assembly
-    0x2c8bfc0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8bfc3: add    eax,0x1
-    0x2c8bfc6: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8bfc9: ret
-    */
-    xp2::unimplemented(0x2c8bfc0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c8bfd0
+// Linux XP2 RVA 0x2c8bfd0
 unsigned int MapTerrainManager::DecrementReference() {
-    /* XP2 assembly
-    0x2c8bfd0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8bfd3: cmp    eax,0x1
-    0x2c8bfd6: jne    2c8bfe5
-    0x2c8bfd8: push   rax
-    0x2c8bfd9: call   1e72e50 <GameCore::Exports::MapTerrainManager::operator delete(void*)@plt>
-    0x2c8bfde: xor    eax,eax
-    0x2c8bfe0: add    rsp,0x8
-    0x2c8bfe4: ret
-    0x2c8bfe5: add    eax,0xffffffff
-    0x2c8bfe8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8bfeb: ret
-    */
-    xp2::unimplemented(0x2c8bfd0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

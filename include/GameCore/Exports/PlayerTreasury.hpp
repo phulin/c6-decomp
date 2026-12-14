@@ -7,43 +7,35 @@ namespace GameCore::Exports {
 
 class PlayerTreasury : public GameCore::Interfaces::IPlayerTreasury1 {
 public:
-    // XP2 declaration 0x2c90db0
     static void operator delete(void * p);
-    // XP2 declaration 0x2c90dc0
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c90dd0
     PlayerTreasury(GameCore::Player::Treasury * pkTreasury);
-    // XP2 declaration 0x2c90e10
     PlayerTreasury(const GameCore::Cache::Player::Treasury * pkTreasury);
     ~PlayerTreasury();
-    // XP2 declaration 0x2c90e60
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c90ec0
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c90ed0
-    virtual GameCore::FixedPoint GetGoldYield() const;
+    GameCore::FixedPoint GetGoldYield() const override;
     // XP2 declaration 0x2c90f00
-    virtual GameCore::FixedPoint GetGoldBalance() const;
+    GameCore::FixedPoint GetGoldBalance() const override;
     // XP2 declaration 0x2c90f30
-    virtual int GetTotalMaintenance() const;
+    int GetTotalMaintenance() const override;
     // XP2 declaration 0x2c90f70
-    virtual int GetBuildingMaintenance() const;
+    int GetBuildingMaintenance() const override;
     // XP2 declaration 0x2c90f90
-    virtual int GetDistrictMaintenance() const;
+    int GetDistrictMaintenance() const override;
     // XP2 declaration 0x2c90fb0
-    virtual int GetUnitMaintenance() const;
+    int GetUnitMaintenance() const override;
     // XP2 declaration 0x2c90fd0
-    virtual int GetWMDMaintenance() const;
+    int GetWMDMaintenance() const override;
     // XP2 declaration 0x2c90ff0
-    virtual bool CanAfford(unsigned int uiCityID, unsigned int eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
+    bool CanAfford(unsigned int uiCityID, unsigned int eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const override;
     // XP2 declaration 0x2c91070
-    virtual void FillCache(GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) const;
+    void FillCache(GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) const override;
 protected:
-    // XP2 declaration 0x2c910c0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c910d0
     unsigned int DecrementReference();
 private:
     GameCore::Player::Treasury * m_pkPlayerTreasury;  // 0x8

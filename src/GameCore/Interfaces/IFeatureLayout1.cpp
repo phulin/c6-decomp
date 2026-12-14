@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c85c40
-IFeatureLayout1::IFeatureLayout1() {
-    /* XP2 assembly
-    0x2c85c40: push   rbx
-    0x2c85c41: mov    rbx,rdi
-    0x2c85c44: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c85c49: mov    rax,QWORD PTR [rip+0xe98fe0]        # 3b1ec30 <vtable for GameCore::Interfaces::IFeatureLayout1+0x31d18>
-    0x2c85c50: add    rax,0x10
-    0x2c85c54: mov    QWORD PTR [rbx],rax
-    0x2c85c57: pop    rbx
-    0x2c85c58: ret
-    */
-    xp2::unimplemented(0x2c85c40);
-}
+// Linux XP2 RVA 0x2c85c40
+IFeatureLayout1::IFeatureLayout1() = default;
 
-// XP2 pending 0x2c85c60
+// Linux XP2 RVA 0x2c85c60
 ::Types::GUID IFeatureLayout1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c85c60: movabs rax,0x43e38261373cbe74
-    0x2c85c6a: movabs rdx,0x609d6938450ca8a3
-    0x2c85c74: ret
-    */
-    xp2::unimplemented(0x2c85c60);
+    return {0x373cbe74, 0x8261, 0x43e3,
+            {0xa3, 0xa8, 0x0c, 0x45, 0x38, 0x69, 0x9d, 0x60}};
 }
 
 } // namespace GameCore::Interfaces

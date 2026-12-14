@@ -7,10 +7,23 @@ namespace GameCore::Interfaces {
 
 class IGameAsynch1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c86e70
     IGameAsynch1();
-    // XP2 declaration 0x2c86e90
     static ::Types::GUID GetInterfaceId();
+
+    virtual bool IsAiProcessing() const = 0;
+    virtual bool IsTurnProcessing() const = 0;
+    virtual bool NeedsTurnAdvance() const = 0;
+    virtual bool IsHumanFirstActivated() const = 0;
+    virtual GameCore::PlayerTypes GetFirstTurnActiveHuman() const = 0;
+    virtual GameCore::PlayerTypes GetPlayerProcessingAutomation() const = 0;
+    virtual int GetCurrentPhase() const = 0;
+    virtual bool IsAllowStrategicCommands(GameCore::PlayerTypes ePlayer) const = 0;
+    virtual bool IsAllowTacticalCommands(GameCore::PlayerTypes ePlayer) const = 0;
+    virtual int GetCurrentTurn() const = 0;
+    virtual uint32_t GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) const = 0;
+    virtual uint32_t CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) const = 0;
+    virtual uint32_t GetBasePhaseTimeLimit() const = 0;
+    virtual GameCore::PlayerTypes GetLocalPlayer() const = 0;
 };
 
 } // namespace GameCore::Interfaces

@@ -1,123 +1,44 @@
 #include "GameCore/Exports/Plot.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c91f60
+// Linux XP2 RVA 0x2c91f60
 void Plot::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c91f60: push   rax
-    0x2c91f61: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c91f66: pop    rax
-    0x2c91f67: ret
-    0x2c91f68: mov    rdi,rax
-    0x2c91f6b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c91f60);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c91f70
+// Linux XP2 RVA 0x2c91f70
 void* Plot::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c91f70: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c91f70);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c91f80
-Plot::Plot(GameCore::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x2c91f80: push   r14
-    0x2c91f82: push   rbx
-    0x2c91f83: push   rax
-    0x2c91f84: mov    r14,rsi
-    0x2c91f87: mov    rbx,rdi
-    0x2c91f8a: call   1e0cb80 <GameCore::Interfaces::IPlot1::IPlot1()@plt>
-    0x2c91f8f: mov    rax,QWORD PTR [rip+0xe8a1aa]        # 3b1c140 <vtable for GameCore::Exports::Plot+0x2c0e0>
-    0x2c91f96: add    rax,0x10
-    0x2c91f9a: mov    QWORD PTR [rbx],rax
-    0x2c91f9d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c91fa1: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c91fa9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c91fb0: add    rsp,0x8
-    0x2c91fb4: pop    rbx
-    0x2c91fb5: pop    r14
-    0x2c91fb7: ret
-    */
-    xp2::unimplemented(0x2c91f80);
-}
+// Linux XP2 RVA 0x2c91f80
+Plot::Plot(GameCore::Map::Plot::Instance * pkPlot)
+    : m_pkPlot(pkPlot), m_pkCachePlot(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c91fc0
-Plot::Plot(const GameCore::Cache::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x2c91fc0: push   r14
-    0x2c91fc2: push   rbx
-    0x2c91fc3: push   rax
-    0x2c91fc4: mov    r14,rsi
-    0x2c91fc7: mov    rbx,rdi
-    0x2c91fca: call   1e0cb80 <GameCore::Interfaces::IPlot1::IPlot1()@plt>
-    0x2c91fcf: mov    rax,QWORD PTR [rip+0xe8a16a]        # 3b1c140 <vtable for GameCore::Exports::Plot+0x2c0e0>
-    0x2c91fd6: add    rax,0x10
-    0x2c91fda: mov    QWORD PTR [rbx],rax
-    0x2c91fdd: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c91fe5: mov    QWORD PTR [rbx+0x10],r14
-    0x2c91fe9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c91ff0: add    rsp,0x8
-    0x2c91ff4: pop    rbx
-    0x2c91ff5: pop    r14
-    0x2c91ff7: ret
-    */
-    xp2::unimplemented(0x2c91fc0);
-}
+// Linux XP2 RVA 0x2c91fc0
+Plot::Plot(const GameCore::Cache::Map::Plot::Instance * pkPlot)
+    : m_pkPlot(nullptr), m_pkCachePlot(pkPlot), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c92000
 Plot::~Plot() = default;
 
-// XP2 pending 0x2c92010
+// Linux XP2 RVA 0x2c92010
 void * Plot::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c92010: push   r15
-    0x2c92012: push   r14
-    0x2c92014: push   rbx
-    0x2c92015: mov    r15,rdx
-    0x2c92018: mov    rbx,rsi
-    0x2c9201b: mov    r14,rdi
-    0x2c9201e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c92023: mov    rcx,rdx
-    0x2c92026: mov    rdi,rbx
-    0x2c92029: mov    rsi,r15
-    0x2c9202c: mov    rdx,rax
-    0x2c9202f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c92034: test   al,al
-    0x2c92036: jne    2c92052
-    0x2c92038: call   1f3b910 <GameCore::Interfaces::IPlot1::GetInterfaceId()@plt>
-    0x2c9203d: mov    rcx,rdx
-    0x2c92040: mov    rdi,rbx
-    0x2c92043: mov    rsi,r15
-    0x2c92046: mov    rdx,rax
-    0x2c92049: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c9204e: test   al,al
-    0x2c92050: je     2c9205c
-    0x2c92052: mov    rdi,r14
-    0x2c92055: call   1f986d0 <GameCore::Exports::Plot::IncrementReference()@plt>
-    0x2c9205a: jmp    2c9205f
-    0x2c9205c: xor    r14d,r14d
-    0x2c9205f: mov    rax,r14
-    0x2c92062: pop    rbx
-    0x2c92063: pop    r14
-    0x2c92065: pop    r15
-    0x2c92067: ret
-    */
-    xp2::unimplemented(0x2c92010);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlot1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlot1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c92070
+// Linux XP2 RVA 0x2c92070
 void Plot::Destroy() {
-    /* XP2 assembly
-    0x2c92070: jmp    1efa5b0 <GameCore::Exports::Plot::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c92070);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c92080
@@ -1083,33 +1004,16 @@ void Plot::ClearCachedProperties(unsigned int hKey) {
     xp2::unimplemented(0x2c92960);
 }
 
-// XP2 pending 0x2c929b0
+// Linux XP2 RVA 0x2c929b0
 unsigned int Plot::IncrementReference() {
-    /* XP2 assembly
-    0x2c929b0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c929b3: add    eax,0x1
-    0x2c929b6: mov    DWORD PTR [rdi+0x18],eax
-    0x2c929b9: ret
-    */
-    xp2::unimplemented(0x2c929b0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c929c0
+// Linux XP2 RVA 0x2c929c0
 unsigned int Plot::DecrementReference() {
-    /* XP2 assembly
-    0x2c929c0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c929c3: cmp    eax,0x1
-    0x2c929c6: jne    2c929d5
-    0x2c929c8: push   rax
-    0x2c929c9: call   1f25c40 <GameCore::Exports::Plot::operator delete(void*)@plt>
-    0x2c929ce: xor    eax,eax
-    0x2c929d0: add    rsp,0x8
-    0x2c929d4: ret
-    0x2c929d5: add    eax,0xffffffff
-    0x2c929d8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c929db: ret
-    */
-    xp2::unimplemented(0x2c929c0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

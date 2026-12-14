@@ -8,143 +8,135 @@ namespace GameCore::Exports {
 
 class Plot : public GameCore::Interfaces::IPlot1 {
 public:
-    // XP2 declaration 0x2c91f60
     static void operator delete(void * p);
-    // XP2 declaration 0x2c91f70
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c91f80
     Plot(GameCore::Map::Plot::Instance * pkPlot);
-    // XP2 declaration 0x2c91fc0
     Plot(const GameCore::Cache::Map::Plot::Instance * pkPlot);
     ~Plot();
-    // XP2 declaration 0x2c92010
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c92070
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c92080
-    virtual GameCore::FixedPoint GetYield(GameCore::YieldTypes eYieldType) const;
+    GameCore::FixedPoint GetYield(GameCore::YieldTypes eYieldType) const override;
     // XP2 declaration 0x2c920c0
-    virtual GameCore::PlotCoord GetLocation() const;
+    GameCore::PlotCoord GetLocation() const override;
     // XP2 declaration 0x2c92110
-    virtual int GetIndex() const;
+    int GetIndex() const override;
     // XP2 declaration 0x2c92130
-    virtual GameCore::PlayerTypes GetOwner() const;
+    GameCore::PlayerTypes GetOwner() const override;
     // XP2 declaration 0x2c92150
-    virtual int GetAppeal() const;
+    int GetAppeal() const override;
     // XP2 declaration 0x2c92170
-    virtual GameCore::ResourceTypes GetResourceType() const;
+    GameCore::ResourceTypes GetResourceType() const override;
     // XP2 declaration 0x2c92190
-    virtual GameCore::FeatureTypes GetFeatureType() const;
+    GameCore::FeatureTypes GetFeatureType() const override;
     // XP2 declaration 0x2c921b0
-    virtual GameCore::TerrainTypes GetTerrainType() const;
+    GameCore::TerrainTypes GetTerrainType() const override;
     // XP2 declaration 0x2c921d0
-    virtual const GameCore::Interfaces::IFeatureLayout1 * GetFeatureLayout() const;
+    const GameCore::Interfaces::IFeatureLayout1 * GetFeatureLayout() const override;
     // XP2 declaration 0x2c92260
-    virtual const GameCore::Interfaces::IMapFeature1 * GetFeature() const;
+    const GameCore::Interfaces::IMapFeature1 * GetFeature() const override;
     // XP2 declaration 0x2c922e0
-    virtual const GameCore::Interfaces::IMapImprovement1 * GetImprovement() const;
+    const GameCore::Interfaces::IMapImprovement1 * GetImprovement() const override;
     // XP2 declaration 0x2c92360
-    virtual GameCore::ImprovementTypes GetImprovementType() const;
+    GameCore::ImprovementTypes GetImprovementType() const override;
     // XP2 declaration 0x2c92380
-    virtual GameCore::PlayerTypes GetImprovementOwner() const;
+    GameCore::PlayerTypes GetImprovementOwner() const override;
     // XP2 declaration 0x2c923a0
-    virtual bool IsWater() const;
+    bool IsWater() const override;
     // XP2 declaration 0x2c923c0
-    virtual bool IsMountain() const;
+    bool IsMountain() const override;
     // XP2 declaration 0x2c923e0
-    virtual bool IsCanyon() const;
+    bool IsCanyon() const override;
     // XP2 declaration 0x2c92400
-    virtual bool IsImpassable() const;
+    bool IsImpassable() const override;
     // XP2 declaration 0x2c92420
-    virtual bool IsLake() const;
+    bool IsLake() const override;
     // XP2 declaration 0x2c92440
-    virtual bool IsRiver() const;
+    bool IsRiver() const override;
     // XP2 declaration 0x2c92460
-    virtual bool IsNWOfCliff() const;
+    bool IsNWOfCliff() const override;
     // XP2 declaration 0x2c92480
-    virtual bool IsWOfCliff() const;
+    bool IsWOfCliff() const override;
     // XP2 declaration 0x2c924a0
-    virtual bool IsNEOfCliff() const;
+    bool IsNEOfCliff() const override;
     // XP2 declaration 0x2c924c0
-    virtual int GetWorkerCount() const;
+    int GetWorkerCount() const override;
     // XP2 declaration 0x2c924e0
-    virtual bool IsImprovementPillaged() const;
+    bool IsImprovementPillaged() const override;
     // XP2 declaration 0x2c92500
-    virtual bool HasSpecialImprovement() const;
+    bool HasSpecialImprovement() const override;
     // XP2 declaration 0x2c92520
-    virtual bool HasValidImprovement() const;
+    bool HasValidImprovement() const override;
     // XP2 declaration 0x2c925c0
-    virtual bool IsForcedWorkedState() const;
+    bool IsForcedWorkedState() const override;
     // XP2 declaration 0x2c925e0
-    virtual bool IsRoute() const;
+    bool IsRoute() const override;
     // XP2 declaration 0x2c92600
-    virtual GameCore::RouteTypes GetRouteType() const;
+    GameCore::RouteTypes GetRouteType() const override;
     // XP2 declaration 0x2c92620
-    virtual bool IsRoutePillaged() const;
+    bool IsRoutePillaged() const override;
     // XP2 declaration 0x2c92640
-    virtual bool IsNEOfRiver() const;
+    bool IsNEOfRiver() const override;
     // XP2 declaration 0x2c92660
-    virtual bool IsWOfRiver() const;
+    bool IsWOfRiver() const override;
     // XP2 declaration 0x2c92680
-    virtual bool IsNWOfRiver() const;
+    bool IsNWOfRiver() const override;
     // XP2 declaration 0x2c926a0
-    virtual GameCore::FlowDirectionTypes GetRiverEFlowDirection() const;
+    GameCore::FlowDirectionTypes GetRiverEFlowDirection() const override;
     // XP2 declaration 0x2c926c0
-    virtual GameCore::FlowDirectionTypes GetRiverSEFlowDirection() const;
+    GameCore::FlowDirectionTypes GetRiverSEFlowDirection() const override;
     // XP2 declaration 0x2c926e0
-    virtual GameCore::FlowDirectionTypes GetRiverSWFlowDirection() const;
+    GameCore::FlowDirectionTypes GetRiverSWFlowDirection() const override;
     // XP2 declaration 0x2c92700
-    virtual bool IsRiverCrossing(GameCore::DirectionTypes eIndex) const;
+    bool IsRiverCrossing(GameCore::DirectionTypes eIndex) const override;
     // XP2 declaration 0x2c92720
-    virtual int GetRiverCrossingCount() const;
+    int GetRiverCrossingCount() const override;
     // XP2 declaration 0x2c92740
-    virtual GameCore::ContinentTypes GetContinentType() const;
+    GameCore::ContinentTypes GetContinentType() const override;
     // XP2 declaration 0x2c92760
-    virtual bool IsCity() const;
+    bool IsCity() const override;
     // XP2 declaration 0x2c92780
-    virtual bool IsDistrict() const;
+    bool IsDistrict() const override;
     // XP2 declaration 0x2c927a0
-    virtual GameCore::Player::CityID GetCityID() const;
+    GameCore::Player::CityID GetCityID() const override;
     // XP2 declaration 0x2c927d0
-    virtual GameCore::Player::DistrictID GetDistrictID() const;
+    GameCore::Player::DistrictID GetDistrictID() const override;
     // XP2 declaration 0x2c92800
-    virtual bool IsUnit() const;
+    bool IsUnit() const override;
     // XP2 declaration 0x2c92820
-    virtual int GetUnitCount() const;
+    int GetUnitCount() const override;
     // XP2 declaration 0x2c92840
-    virtual void FillCache(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const;
+    void FillCache(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const override;
     // XP2 declaration 0x2c92860
-    virtual void FillCache(GameCore::Map::Plot::Reflection::Constants1 * pkData) const;
+    void FillCache(GameCore::Map::Plot::Reflection::Constants1 * pkData) const override;
     // XP2 declaration 0x2c92880
-    virtual void FillCache(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
+    void FillCache(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) const override;
     // XP2 declaration 0x2c928a0
-    virtual void FillCache(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const;
+    void FillCache(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const override;
     // XP2 declaration 0x2c928c0
     // DWARF: virtual void Push(lua_State * L) const;
-    virtual void Push(lua_State * L) const;
+    void Push(lua_State * L) const override;
     // XP2 declaration 0x2c928d0
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetDynamicProperties() const;
-    virtual const ::Data::TypedVariantKeyedContainer & GetDynamicProperties() const;
+    const ::Data::TypedVariantKeyedContainer & GetDynamicProperties() const override;
     // XP2 declaration 0x2c928f0
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetDynamicProperties(GameCore::Map::Properties::Types eType) const;
-    virtual const ::Data::TypedVariantKeyedContainer & GetDynamicProperties(GameCore::Map::Properties::Types eType) const;
+    const ::Data::TypedVariantKeyedContainer & GetDynamicProperties(GameCore::Map::Properties::Types eType) const override;
     // XP2 declaration 0x2c92910
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetCachedProperties() const;
-    virtual const ::Data::TypedVariantKeyedContainer & GetCachedProperties() const;
+    const ::Data::TypedVariantKeyedContainer & GetCachedProperties() const override;
     // XP2 declaration 0x2c92930
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetCachedProperties(uint hKey) const;
-    virtual const ::Data::TypedVariantKeyedContainer & GetCachedProperties(unsigned int hKey) const;
+    const ::Data::TypedVariantKeyedContainer & GetCachedProperties(unsigned int hKey) const override;
     // XP2 declaration 0x2c92950
     // DWARF: virtual void SetCachedProperties(uint hKey, const GameCore::Interfaces::IPlot1::PropertyMap & kMap);
-    virtual void SetCachedProperties(unsigned int hKey, const ::Data::TypedVariantKeyedContainer & kMap);
+    void SetCachedProperties(unsigned int hKey, const ::Data::TypedVariantKeyedContainer & kMap) override;
     // XP2 declaration 0x2c92960
-    virtual void ClearCachedProperties(unsigned int hKey);
+    void ClearCachedProperties(unsigned int hKey) override;
 protected:
-    // XP2 declaration 0x2c929b0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c929c0
     unsigned int DecrementReference();
 private:
     GameCore::Map::Plot::Instance * m_pkPlot;  // 0x8

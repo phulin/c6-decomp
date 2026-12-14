@@ -1,4 +1,6 @@
 #include "GameCore/Exports/Definitions.hpp"
+#include "GameCore/Interfaces/ICalendar1.hpp"
+#include "GameCore/Interfaces/IDiplomacyManager1.hpp"
 #include "GameCore/Exports/functions.hpp"
 #include "GameCore/Definitions/functions.hpp"
 #include "Database/sqlite.hpp"
@@ -42,10 +44,6 @@
 #include <concepts>
 #include <stdexcept>
 
-// XP2 test 0x2c7ea40 Definitions::operator delete
-// XP2 test 0x2c7ea50 Definitions::operator new
-// XP2 test 0x2c7eaa0 Definitions::QueryInterface
-// XP2 test 0x2c7eb20 Definitions::Destroy
 
 extern "C" {
 int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
@@ -231,7 +229,29 @@ void duplicate_hashes(Interfaces::IDefinitions1& api) {
 
 int main(int argc, char** argv) {
     c6::test::DefinitionContext fixture;
-    Exports::Definitions api;
+    c6::messages::Manager manager;
+    Exports::Context context{manager, fixture.processor, fixture};
+    using namespace Interfaces;
+    auto* calendar = context.GetCalendar();
+    auto* diplomacy = context.GetDiplomacyManager();
+    check(calendar->QueryInterface(ICalendar1::GetInterfaceId()) == calendar &&
+          diplomacy->QueryInterface(IDiplomacyManager1::GetInterfaceId()) == diplomacy,
+          "context factories return the requested interfaces");
+    for (int i = 0; i < 2; ++i) {
+        ICvUnknown::operator delete(calendar);
+        ICvUnknown::operator delete(diplomacy);
+    }
+
+    auto* first = context.GetDefinitions();
+    auto* second = static_cast<IDefinitions2*>(first->QueryInterface(IDefinitions2::GetInterfaceId()));
+    check(second && second->QueryInterface(ICvUnknown::GetInterfaceId()) == first &&
+          second->QueryInterface(IDefinitions1::GetInterfaceId()) == first &&
+          second->QueryInterface(IDefinitions2::GetInterfaceId()) == second &&
+          !first->QueryInterface({}), "catalog interfaces alias the same allocation");
+    auto* other = context.GetDefinitions();
+    check(other != first, "each request allocates a separate catalog");
+    ICvUnknown::operator delete(other);
+    auto& api = *static_cast<Exports::Definitions*>(first);
     construction(api);
     catalogs(api, Mode::unbound);
     auto& repo = fixture.context.m_pkDefinitions;
@@ -250,5 +270,8 @@ int main(int argc, char** argv) {
         repo->Initialize(&connection);
         check(api.GetTypeCount_Units() > 0, "stock units");
         catalogs(api, Mode::stock);
+        check(second->GetTypeCount_UnitAbilityTypes() == Definitions::GetUnitAbilityDefinitions().GetCount(),
+              "secondary interface sees the stock catalog");
     }
+    ICvUnknown::operator delete(second);
 }

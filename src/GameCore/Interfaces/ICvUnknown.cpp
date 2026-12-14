@@ -2,30 +2,15 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x290bba0
+// Linux XP2 RVA 0x290bba0
 void ICvUnknown::operator delete(void * p) {
-    /* XP2 assembly
-    0x290bba0: push   rax
-    0x290bba1: test   rdi,rdi
-    0x290bba4: je     290bbac
-    0x290bba6: mov    rax,QWORD PTR [rdi]
-    0x290bba9: call   QWORD PTR [rax+0x8]
-    0x290bbac: pop    rax
-    0x290bbad: ret
-    0x290bbae: mov    rdi,rax
-    0x290bbb1: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x290bba0);
+    if (p) static_cast<ICvUnknown*>(p)->Destroy();
 }
 
-// XP2 pending 0x293b2f0
+// Linux XP2 RVA 0x293b2f0
 ::Types::GUID ICvUnknown::GetInterfaceId() {
-    /* XP2 assembly
-    0x293b2f0: movabs rax,0x4668d960d70014ae
-    0x293b2fa: movabs rdx,0x9a6bb3c5a98897bd
-    0x293b304: ret
-    */
-    xp2::unimplemented(0x293b2f0);
+    return {0xd70014ae, 0xd960, 0x4668,
+            {0xbd, 0x97, 0x88, 0xa9, 0xc5, 0xb3, 0x6b, 0x9a}};
 }
 
 // Linux XP2 RVA 0x293b360

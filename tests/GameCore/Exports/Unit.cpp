@@ -1,13 +1,5 @@
 #include "GameCore/Exports/Unit.hpp"
 
-// XP2 test 0x2c93670 Unit::operator delete
-// XP2 test 0x2c93680 Unit::operator new
-// XP2 test 0x2c93690 Unit::Unit
-// XP2 test 0x2c936e0 Unit::Unit
-// XP2 test 0x2c93730 Unit::~Unit
-// XP2 test 0x2c93760 Unit::~Unit
-// XP2 test 0x2c93790 Unit::QueryInterface
-// XP2 test 0x2c93820 Unit::Destroy
 // XP2 test 0x2c93840 Unit::GetID
 // XP2 test 0x2c93860 Unit::GetComponentID
 // XP2 test 0x2c93890 Unit::GetType
@@ -33,5 +25,3 @@
 // XP2 test 0x2c93c90 Unit::FillCache
 // XP2 test 0x2c93ca0 Unit::FillCache
 // XP2 test 0x2c93cb0 Unit::Push
-// XP2 test 0x2c93d20 Unit::IncrementReference
-// XP2 test 0x2c93d50 Unit::DecrementReference

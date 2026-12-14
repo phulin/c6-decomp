@@ -7,13 +7,12 @@ namespace GameCore::Interfaces {
 
 class IUnit2 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c93ce0
     IUnit2();
-    // XP2 declaration 0x2c93d30
     static ::Types::GUID GetInterfaceId();
-    // XP2 declaration 0x2c93dc0
-    // XP2 declaration 0x2c93dd0
     virtual ~IUnit2();
+
+    virtual void GetAbilities(std::vector<GameCore::UnitAbilityTypes> & aAbilities) const = 0;
+    virtual void GetPromotions(std::vector<GameCore::UnitPromotionTypes> & aPromotions) const = 0;
 };
 
 } // namespace GameCore::Interfaces

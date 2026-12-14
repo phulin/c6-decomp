@@ -1,91 +1,38 @@
 #include "GameCore/Exports/Calendar.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c78760
+// Linux XP2 RVA 0x2c78760
 void Calendar::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c78760: push   rax
-    0x2c78761: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c78766: pop    rax
-    0x2c78767: ret
-    0x2c78768: mov    rdi,rax
-    0x2c7876b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c78760);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c78770
+// Linux XP2 RVA 0x2c78770
 void* Calendar::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c78770: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c78770);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c78780
-Calendar::Calendar() {
-    /* XP2 assembly
-    0x2c78780: push   rbx
-    0x2c78781: mov    rbx,rdi
-    0x2c78784: call   1eb0860 <GameCore::Interfaces::ICalendar1::ICalendar1()@plt>
-    0x2c78789: mov    rax,QWORD PTR [rip+0xe92428]        # 3b0abb8 <vtable for GameCore::Exports::Calendar+0x20038>
-    0x2c78790: add    rax,0x10
-    0x2c78794: mov    QWORD PTR [rbx],rax
-    0x2c78797: mov    DWORD PTR [rbx+0x8],0x1
-    0x2c7879e: pop    rbx
-    0x2c7879f: ret
-    */
-    xp2::unimplemented(0x2c78780);
-}
+// Linux XP2 RVA 0x2c78780
+Calendar::Calendar()
+    : m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c787a0
 Calendar::~Calendar() = default;
 
-// XP2 pending 0x2c787b0
+// Linux XP2 RVA 0x2c787b0
 void * Calendar::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c787b0: push   r15
-    0x2c787b2: push   r14
-    0x2c787b4: push   rbx
-    0x2c787b5: mov    r15,rdx
-    0x2c787b8: mov    rbx,rsi
-    0x2c787bb: mov    r14,rdi
-    0x2c787be: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c787c3: mov    rcx,rdx
-    0x2c787c6: mov    rdi,rbx
-    0x2c787c9: mov    rsi,r15
-    0x2c787cc: mov    rdx,rax
-    0x2c787cf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c787d4: test   al,al
-    0x2c787d6: jne    2c787f2
-    0x2c787d8: call   1e21530 <GameCore::Interfaces::ICalendar1::GetInterfaceId()@plt>
-    0x2c787dd: mov    rcx,rdx
-    0x2c787e0: mov    rdi,rbx
-    0x2c787e3: mov    rsi,r15
-    0x2c787e6: mov    rdx,rax
-    0x2c787e9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c787ee: test   al,al
-    0x2c787f0: je     2c787fc
-    0x2c787f2: mov    rdi,r14
-    0x2c787f5: call   1ea4400 <GameCore::Exports::Calendar::IncrementReference()@plt>
-    0x2c787fa: jmp    2c787ff
-    0x2c787fc: xor    r14d,r14d
-    0x2c787ff: mov    rax,r14
-    0x2c78802: pop    rbx
-    0x2c78803: pop    r14
-    0x2c78805: pop    r15
-    0x2c78807: ret
-    */
-    xp2::unimplemented(0x2c787b0);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICalendar1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICalendar1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c78810
+// Linux XP2 RVA 0x2c78810
 void Calendar::Destroy() {
-    /* XP2 assembly
-    0x2c78810: jmp    1f8f180 <GameCore::Exports::Calendar::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c78810);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c78820
@@ -243,33 +190,16 @@ unsigned int Calendar::GetEraOrder(unsigned int * pkDest, unsigned int uiDestSiz
     xp2::unimplemented(0x2c78880);
 }
 
-// XP2 pending 0x2c79260
+// Linux XP2 RVA 0x2c79260
 unsigned int Calendar::IncrementReference() {
-    /* XP2 assembly
-    0x2c79260: mov    eax,DWORD PTR [rdi+0x8]
-    0x2c79263: add    eax,0x1
-    0x2c79266: mov    DWORD PTR [rdi+0x8],eax
-    0x2c79269: ret
-    */
-    xp2::unimplemented(0x2c79260);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c79270
+// Linux XP2 RVA 0x2c79270
 unsigned int Calendar::DecrementReference() {
-    /* XP2 assembly
-    0x2c79270: mov    eax,DWORD PTR [rdi+0x8]
-    0x2c79273: cmp    eax,0x1
-    0x2c79276: jne    2c79285
-    0x2c79278: push   rax
-    0x2c79279: call   1e20bb0 <GameCore::Exports::Calendar::operator delete(void*)@plt>
-    0x2c7927e: xor    eax,eax
-    0x2c79280: add    rsp,0x8
-    0x2c79284: ret
-    0x2c79285: add    eax,0xffffffff
-    0x2c79288: mov    DWORD PTR [rdi+0x8],eax
-    0x2c7928b: ret
-    */
-    xp2::unimplemented(0x2c79270);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

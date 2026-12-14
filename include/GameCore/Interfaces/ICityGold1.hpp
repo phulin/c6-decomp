@@ -7,10 +7,14 @@ namespace GameCore::Interfaces {
 
 class ICityGold1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c7bc40
     ICityGold1();
-    // XP2 declaration 0x2c7bc60
     static ::Types::GUID GetInterfaceId();
+
+    virtual int GetPurchaseCost(GameCore::YieldTypes ePurchaseYield, unsigned int itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) = 0;
+    virtual int GetPlotPurchaseCost(GameCore::PlotCoord kCoord) = 0;
+    virtual bool CanPlaceUnit(unsigned int unitHash) = 0;
+    virtual void FillCache(xp2::Type<"GameCore::CityGold::Reflection::Constants1"> * pkData) = 0;
+    virtual void FillCache(xp2::Type<"GameCore::CityGold::Reflection::Variants1"> * pkData, bool bOnlyChanged) = 0;
 };
 
 } // namespace GameCore::Interfaces

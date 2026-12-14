@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c7bc40
-ICityGold1::ICityGold1() {
-    /* XP2 assembly
-    0x2c7bc40: push   rbx
-    0x2c7bc41: mov    rbx,rdi
-    0x2c7bc44: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c7bc49: mov    rax,QWORD PTR [rip+0xea16d0]        # 3b1d320 <vtable for GameCore::Interfaces::ICityGold1+0x31ca8>
-    0x2c7bc50: add    rax,0x10
-    0x2c7bc54: mov    QWORD PTR [rbx],rax
-    0x2c7bc57: pop    rbx
-    0x2c7bc58: ret
-    */
-    xp2::unimplemented(0x2c7bc40);
-}
+// Linux XP2 RVA 0x2c7bc40
+ICityGold1::ICityGold1() = default;
 
-// XP2 pending 0x2c7bc60
+// Linux XP2 RVA 0x2c7bc60
 ::Types::GUID ICityGold1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c7bc60: movabs rax,0x4c5420873656e9f4
-    0x2c7bc6a: movabs rdx,0xd8a262ecc03fa098
-    0x2c7bc74: ret
-    */
-    xp2::unimplemented(0x2c7bc60);
+    return {0x3656e9f4, 0x2087, 0x4c54,
+            {0x98, 0xa0, 0x3f, 0xc0, 0xec, 0x62, 0xa2, 0xd8}};
 }
 
 } // namespace GameCore::Interfaces

@@ -1,11 +1,5 @@
 #include "GameCore/Exports/City.hpp"
 
-// XP2 test 0x2c799c0 City::operator delete
-// XP2 test 0x2c799d0 City::operator new
-// XP2 test 0x2c799e0 City::City
-// XP2 test 0x2c79a20 City::City
-// XP2 test 0x2c79a70 City::QueryInterface
-// XP2 test 0x2c79ad0 City::Destroy
 // XP2 test 0x2c79ae0 City::GetID
 // XP2 test 0x2c79b00 City::GetComponentID
 // XP2 test 0x2c79b30 City::GetOwner
@@ -38,5 +32,3 @@
 // XP2 test 0x2c7a450 City::FillCache
 // XP2 test 0x2c7a460 City::FillCache
 // XP2 test 0x2c7a470 City::Push
-// XP2 test 0x2c7a4c0 City::IncrementReference
-// XP2 test 0x2c7a4d0 City::DecrementReference

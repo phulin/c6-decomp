@@ -1,162 +1,48 @@
 #include "GameCore/Exports/Unit.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c93670
+// Linux XP2 RVA 0x2c93670
 void Unit::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c93670: push   rax
-    0x2c93671: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c93676: pop    rax
-    0x2c93677: ret
-    0x2c93678: mov    rdi,rax
-    0x2c9367b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c93670);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c93680
+// Linux XP2 RVA 0x2c93680
 void* Unit::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c93680: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c93680);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c93690
-Unit::Unit(GameCore::Unit::Instance * pkUnit) {
-    /* XP2 assembly
-    0x2c93690: push   r14
-    0x2c93692: push   rbx
-    0x2c93693: push   rax
-    0x2c93694: mov    r14,rsi
-    0x2c93697: mov    rbx,rdi
-    0x2c9369a: call   1ebbe90 <GameCore::Interfaces::IUnit1::IUnit1()@plt>
-    0x2c9369f: lea    rdi,[rbx+0x8]
-    0x2c936a3: call   1f236a0 <GameCore::Interfaces::IUnit2::IUnit2()@plt>
-    0x2c936a8: mov    rax,QWORD PTR [rip+0xe77739]        # 3b0ade8 <vtable for GameCore::Exports::Unit+0x1a668>
-    0x2c936af: lea    rcx,[rax+0x10]
-    0x2c936b3: mov    QWORD PTR [rbx],rcx
-    0x2c936b6: add    rax,0x108
-    0x2c936bc: mov    QWORD PTR [rbx+0x8],rax
-    0x2c936c0: mov    QWORD PTR [rbx+0x10],r14
-    0x2c936c4: mov    QWORD PTR [rbx+0x18],0x0
-    0x2c936cc: mov    DWORD PTR [rbx+0x20],0x1
-    0x2c936d3: add    rsp,0x8
-    0x2c936d7: pop    rbx
-    0x2c936d8: pop    r14
-    0x2c936da: ret
-    */
-    xp2::unimplemented(0x2c93690);
-}
+// Linux XP2 RVA 0x2c93690
+Unit::Unit(GameCore::Unit::Instance * pkUnit)
+    : m_pkUnit(pkUnit), m_pkCacheUnit(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c936e0
-Unit::Unit(const GameCore::Cache::Unit::Instance * pkUnit) {
-    /* XP2 assembly
-    0x2c936e0: push   r14
-    0x2c936e2: push   rbx
-    0x2c936e3: push   rax
-    0x2c936e4: mov    r14,rsi
-    0x2c936e7: mov    rbx,rdi
-    0x2c936ea: call   1ebbe90 <GameCore::Interfaces::IUnit1::IUnit1()@plt>
-    0x2c936ef: lea    rdi,[rbx+0x8]
-    0x2c936f3: call   1f236a0 <GameCore::Interfaces::IUnit2::IUnit2()@plt>
-    0x2c936f8: mov    rax,QWORD PTR [rip+0xe776e9]        # 3b0ade8 <vtable for GameCore::Exports::Unit+0x1a668>
-    0x2c936ff: lea    rcx,[rax+0x10]
-    0x2c93703: mov    QWORD PTR [rbx],rcx
-    0x2c93706: add    rax,0x108
-    0x2c9370c: mov    QWORD PTR [rbx+0x8],rax
-    0x2c93710: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c93718: mov    QWORD PTR [rbx+0x18],r14
-    0x2c9371c: mov    DWORD PTR [rbx+0x20],0x1
-    0x2c93723: add    rsp,0x8
-    0x2c93727: pop    rbx
-    0x2c93728: pop    r14
-    0x2c9372a: ret
-    */
-    xp2::unimplemented(0x2c936e0);
-}
+// Linux XP2 RVA 0x2c936e0
+Unit::Unit(const GameCore::Cache::Unit::Instance * pkUnit)
+    : m_pkUnit(nullptr), m_pkCacheUnit(pkUnit), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c93730
-// XP2 pending 0x2c93760
-Unit::~Unit() {
-    /* XP2 assembly
-    0x2c93730: push   rbx
-    0x2c93731: mov    rbx,rdi
-    0x2c93734: lea    rdi,[rbx+0x8]
-    0x2c93738: call   1e5bc00 <GameCore::Interfaces::IUnit2::~IUnit2()@plt>
-    0x2c9373d: mov    rdi,rbx
-    0x2c93740: pop    rbx
-    0x2c93741: jmp    1f43de0 <GameCore::Interfaces::IUnit1::~IUnit1()@plt>
-    */
-    /* XP2 assembly
-    0x2c93760: push   rbx
-    0x2c93761: mov    rbx,rdi
-    0x2c93764: call   1ea2e50 <GameCore::Exports::Unit::~Unit()@plt>
-    0x2c93769: mov    rdi,rbx
-    0x2c9376c: pop    rbx
-    0x2c9376d: jmp    1ec3980 <GameCore::Exports::Unit::operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2c93730);
-}
+// Linux XP2 RVA 0x2c93730
+// Linux XP2 RVA 0x2c93760
+Unit::~Unit() = default;
 
-// XP2 pending 0x2c93790
+// Linux XP2 RVA 0x2c93790
 void * Unit::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c93790: push   r15
-    0x2c93792: push   r14
-    0x2c93794: push   rbx
-    0x2c93795: mov    r15,rdx
-    0x2c93798: mov    rbx,rsi
-    0x2c9379b: mov    r14,rdi
-    0x2c9379e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c937a3: mov    rcx,rdx
-    0x2c937a6: mov    rdi,rbx
-    0x2c937a9: mov    rsi,r15
-    0x2c937ac: mov    rdx,rax
-    0x2c937af: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c937b4: test   al,al
-    0x2c937b6: jne    2c937d2
-    0x2c937b8: call   1ef3500 <GameCore::Interfaces::IUnit1::GetInterfaceId()@plt>
-    0x2c937bd: mov    rcx,rdx
-    0x2c937c0: mov    rdi,rbx
-    0x2c937c3: mov    rsi,r15
-    0x2c937c6: mov    rdx,rax
-    0x2c937c9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c937ce: test   al,al
-    0x2c937d0: je     2c937e3
-    0x2c937d2: mov    rdi,r14
-    0x2c937d5: call   1edf990 <GameCore::Exports::Unit::IncrementReference()@plt>
-    0x2c937da: mov    rax,r14
-    0x2c937dd: pop    rbx
-    0x2c937de: pop    r14
-    0x2c937e0: pop    r15
-    0x2c937e2: ret
-    0x2c937e3: call   1f4c230 <GameCore::Interfaces::IUnit2::GetInterfaceId()@plt>
-    0x2c937e8: mov    rcx,rdx
-    0x2c937eb: mov    rdi,rbx
-    0x2c937ee: mov    rsi,r15
-    0x2c937f1: mov    rdx,rax
-    0x2c937f4: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c937f9: test   al,al
-    0x2c937fb: je     2c9380b
-    0x2c937fd: mov    rdi,r14
-    0x2c93800: call   1edf990 <GameCore::Exports::Unit::IncrementReference()@plt>
-    0x2c93805: add    r14,0x8
-    0x2c93809: jmp    2c937da
-    0x2c9380b: xor    r14d,r14d
-    0x2c9380e: jmp    2c937da
-    */
-    xp2::unimplemented(0x2c93790);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IUnit1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IUnit1*>(this);
+    }
+    if (guidInterface == Interfaces::IUnit2::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IUnit2*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c93820
+// Linux XP2 RVA 0x2c93820
 void Unit::Destroy() {
-    /* XP2 assembly
-    0x2c93820: jmp    1f18ad0 <GameCore::Exports::Unit::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c93820);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c93840
@@ -636,34 +522,16 @@ void Unit::Push(lua_State * L) const {
     xp2::unimplemented(0x2c93cb0);
 }
 
-// XP2 pending 0x2c93d20
+// Linux XP2 RVA 0x2c93d20
 unsigned int Unit::IncrementReference() {
-    /* XP2 assembly
-    0x2c93d20: mov    eax,DWORD PTR [rdi+0x20]
-    0x2c93d23: add    eax,0x1
-    0x2c93d26: mov    DWORD PTR [rdi+0x20],eax
-    0x2c93d29: ret
-    */
-    xp2::unimplemented(0x2c93d20);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c93d50
+// Linux XP2 RVA 0x2c93d50
 unsigned int Unit::DecrementReference() {
-    /* XP2 assembly
-    0x2c93d50: mov    eax,DWORD PTR [rdi+0x20]
-    0x2c93d53: cmp    eax,0x1
-    0x2c93d56: jne    2c93d66
-    0x2c93d58: push   rax
-    0x2c93d59: mov    rax,QWORD PTR [rdi]
-    0x2c93d5c: call   QWORD PTR [rax+0x18]
-    0x2c93d5f: xor    eax,eax
-    0x2c93d61: add    rsp,0x8
-    0x2c93d65: ret
-    0x2c93d66: add    eax,0xffffffff
-    0x2c93d69: mov    DWORD PTR [rdi+0x20],eax
-    0x2c93d6c: ret
-    */
-    xp2::unimplemented(0x2c93d50);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

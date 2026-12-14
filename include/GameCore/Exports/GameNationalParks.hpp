@@ -7,35 +7,27 @@ namespace GameCore::Exports {
 
 class GameNationalParks : public GameCore::Interfaces::IGameNationalParks1 {
 public:
-    // XP2 declaration 0x2c88720
     static void operator delete(void * p);
-    // XP2 declaration 0x2c88730
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c88740
     GameNationalParks(GameCore::Game::NationalParks * pkGameNationalParks);
-    // XP2 declaration 0x2c88780
     GameNationalParks(GameCore::Cache::Game::NationalParks * pkGameNationalParks);
     ~GameNationalParks();
-    // XP2 declaration 0x2c887d0
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c88830
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c88840
-    virtual unsigned int GetCount() const;
+    unsigned int GetCount() const override;
     // XP2 declaration 0x2c88870
-    virtual void GetAtIndex(unsigned int uiIndex, GameCore::GameNationalParks::Reflection::ParkData1 * pkBuffer) const;
+    void GetAtIndex(unsigned int uiIndex, GameCore::GameNationalParks::Reflection::ParkData1 * pkBuffer) const override;
     // XP2 declaration 0x2c888c0
-    virtual bool GetAtLocation(const GameCore::PlotCoord & kLocation, GameCore::GameNationalParks::Reflection::ParkData1 * pkBuffer) const;
+    bool GetAtLocation(const GameCore::PlotCoord & kLocation, GameCore::GameNationalParks::Reflection::ParkData1 * pkBuffer) const override;
     // XP2 declaration 0x2c88950
-    virtual bool FindParkID(GameCore::NationalParkID kID, GameCore::GameNationalParks::Reflection::ParkData1 * pkBuffer) const;
+    bool FindParkID(GameCore::NationalParkID kID, GameCore::GameNationalParks::Reflection::ParkData1 * pkBuffer) const override;
     // XP2 declaration 0x2c889e0
-    virtual bool HasParkAtLocation(const GameCore::PlotCoord & kLocation) const;
+    bool HasParkAtLocation(const GameCore::PlotCoord & kLocation) const override;
 protected:
-    // XP2 declaration 0x2c88a80
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c88a90
     unsigned int DecrementReference();
 private:
     GameCore::Game::NationalParks * m_pkGameNationalParks;  // 0x8

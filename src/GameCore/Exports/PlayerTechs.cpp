@@ -1,121 +1,42 @@
 #include "GameCore/Exports/PlayerTechs.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c905d0
+// Linux XP2 RVA 0x2c905d0
 void PlayerTechs::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c905d0: push   rax
-    0x2c905d1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c905d6: pop    rax
-    0x2c905d7: ret
-    0x2c905d8: mov    rdi,rax
-    0x2c905db: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c905d0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c905e0
+// Linux XP2 RVA 0x2c905e0
 void* PlayerTechs::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c905e0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c905e0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c905f0
-PlayerTechs::PlayerTechs(GameCore::Player::Techs * pkTechs) {
-    /* XP2 assembly
-    0x2c905f0: push   r14
-    0x2c905f2: push   rbx
-    0x2c905f3: push   rax
-    0x2c905f4: mov    r14,rsi
-    0x2c905f7: mov    rbx,rdi
-    0x2c905fa: call   1f92200 <GameCore::Interfaces::IPlayerTechs1::IPlayerTechs1()@plt>
-    0x2c905ff: mov    rax,QWORD PTR [rip+0xe7804a]        # 3b08650 <vtable for GameCore::Exports::PlayerTechs+0x18cb0>
-    0x2c90606: add    rax,0x10
-    0x2c9060a: mov    QWORD PTR [rbx],rax
-    0x2c9060d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c90611: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c90619: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c90620: add    rsp,0x8
-    0x2c90624: pop    rbx
-    0x2c90625: pop    r14
-    0x2c90627: ret
-    */
-    xp2::unimplemented(0x2c905f0);
-}
+// Linux XP2 RVA 0x2c905f0
+PlayerTechs::PlayerTechs(GameCore::Player::Techs * pkTechs)
+    : m_pkPlayerTechs(pkTechs), m_pkCachePlayerTechs(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c90630
-PlayerTechs::PlayerTechs(const GameCore::Cache::Player::Techs * pkTechs) {
-    /* XP2 assembly
-    0x2c90630: push   r14
-    0x2c90632: push   rbx
-    0x2c90633: push   rax
-    0x2c90634: mov    r14,rsi
-    0x2c90637: mov    rbx,rdi
-    0x2c9063a: call   1f92200 <GameCore::Interfaces::IPlayerTechs1::IPlayerTechs1()@plt>
-    0x2c9063f: mov    rax,QWORD PTR [rip+0xe7800a]        # 3b08650 <vtable for GameCore::Exports::PlayerTechs+0x18cb0>
-    0x2c90646: add    rax,0x10
-    0x2c9064a: mov    QWORD PTR [rbx],rax
-    0x2c9064d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c90655: mov    QWORD PTR [rbx+0x10],r14
-    0x2c90659: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c90660: add    rsp,0x8
-    0x2c90664: pop    rbx
-    0x2c90665: pop    r14
-    0x2c90667: ret
-    */
-    xp2::unimplemented(0x2c90630);
-}
+// Linux XP2 RVA 0x2c90630
+PlayerTechs::PlayerTechs(const GameCore::Cache::Player::Techs * pkTechs)
+    : m_pkPlayerTechs(nullptr), m_pkCachePlayerTechs(pkTechs), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c90670
 PlayerTechs::~PlayerTechs() = default;
 
-// XP2 pending 0x2c90680
+// Linux XP2 RVA 0x2c90680
 void * PlayerTechs::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c90680: push   r15
-    0x2c90682: push   r14
-    0x2c90684: push   rbx
-    0x2c90685: mov    r15,rdx
-    0x2c90688: mov    rbx,rsi
-    0x2c9068b: mov    r14,rdi
-    0x2c9068e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c90693: mov    rcx,rdx
-    0x2c90696: mov    rdi,rbx
-    0x2c90699: mov    rsi,r15
-    0x2c9069c: mov    rdx,rax
-    0x2c9069f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c906a4: test   al,al
-    0x2c906a6: jne    2c906c2
-    0x2c906a8: call   1e91ab0 <GameCore::Interfaces::IPlayerTechs1::GetInterfaceId()@plt>
-    0x2c906ad: mov    rcx,rdx
-    0x2c906b0: mov    rdi,rbx
-    0x2c906b3: mov    rsi,r15
-    0x2c906b6: mov    rdx,rax
-    0x2c906b9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c906be: test   al,al
-    0x2c906c0: je     2c906cc
-    0x2c906c2: mov    rdi,r14
-    0x2c906c5: call   1f845e0 <GameCore::Exports::PlayerTechs::IncrementReference()@plt>
-    0x2c906ca: jmp    2c906cf
-    0x2c906cc: xor    r14d,r14d
-    0x2c906cf: mov    rax,r14
-    0x2c906d2: pop    rbx
-    0x2c906d3: pop    r14
-    0x2c906d5: pop    r15
-    0x2c906d7: ret
-    */
-    xp2::unimplemented(0x2c90680);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerTechs1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerTechs1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c906e0
+// Linux XP2 RVA 0x2c906e0
 void PlayerTechs::Destroy() {
-    /* XP2 assembly
-    0x2c906e0: jmp    1ed7130 <GameCore::Exports::PlayerTechs::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c906e0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c906f0
@@ -541,33 +462,16 @@ void PlayerTechs::FillCache(GameCore::PlayerTechs::Reflection::Variants1 * pkBuf
     xp2::unimplemented(0x2c90b40);
 }
 
-// XP2 pending 0x2c90b90
+// Linux XP2 RVA 0x2c90b90
 unsigned int PlayerTechs::IncrementReference() {
-    /* XP2 assembly
-    0x2c90b90: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c90b93: add    eax,0x1
-    0x2c90b96: mov    DWORD PTR [rdi+0x18],eax
-    0x2c90b99: ret
-    */
-    xp2::unimplemented(0x2c90b90);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c90ba0
+// Linux XP2 RVA 0x2c90ba0
 unsigned int PlayerTechs::DecrementReference() {
-    /* XP2 assembly
-    0x2c90ba0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c90ba3: cmp    eax,0x1
-    0x2c90ba6: jne    2c90bb5
-    0x2c90ba8: push   rax
-    0x2c90ba9: call   1f7a0e0 <GameCore::Exports::PlayerTechs::operator delete(void*)@plt>
-    0x2c90bae: xor    eax,eax
-    0x2c90bb0: add    rsp,0x8
-    0x2c90bb4: ret
-    0x2c90bb5: add    eax,0xffffffff
-    0x2c90bb8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c90bbb: ret
-    */
-    xp2::unimplemented(0x2c90ba0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

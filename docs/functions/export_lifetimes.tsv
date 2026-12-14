@@ -1,0 +1,491 @@
+rva	implementation	test	status	limits
+0x290bba0	GameCore::Interfaces::ICvUnknown::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b1c0	GameCore::Exports::GameCapabilities::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b1d0	GameCore::Exports::GameCapabilities::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b1e0	GameCore::Exports::GameCapabilities::GameCapabilities	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b220	GameCore::Exports::GameCapabilities::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b280	GameCore::Exports::GameCapabilities::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b2d0	GameCore::Interfaces::IGameCapabilities1::IGameCapabilities1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b2f0	GameCore::Interfaces::ICvUnknown::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b310	GameCore::Interfaces::IGameCapabilities1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b330	GameCore::Exports::GameCapabilities::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x293b340	GameCore::Exports::GameCapabilities::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c78760	GameCore::Exports::Calendar::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c78770	GameCore::Exports::Calendar::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c78780	GameCore::Exports::Calendar::Calendar	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c787b0	GameCore::Exports::Calendar::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c78810	GameCore::Exports::Calendar::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c79220	GameCore::Interfaces::ICalendar1::ICalendar1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c79240	GameCore::Interfaces::ICalendar1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c79260	GameCore::Exports::Calendar::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c79270	GameCore::Exports::Calendar::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c799c0	GameCore::Exports::City::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c799d0	GameCore::Exports::City::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c799e0	GameCore::Exports::City::City	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c79a20	GameCore::Exports::City::City	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c79a70	GameCore::Exports::City::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c79ad0	GameCore::Exports::City::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a480	GameCore::Interfaces::ICity1::ICity1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a4a0	GameCore::Interfaces::ICity1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a4c0	GameCore::Exports::City::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a4d0	GameCore::Exports::City::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a550	GameCore::Exports::CityBuildQueue::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a560	GameCore::Exports::CityBuildQueue::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a570	GameCore::Exports::CityBuildQueue::CityBuildQueue	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a5b0	GameCore::Exports::CityBuildQueue::CityBuildQueue	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a600	GameCore::Exports::CityBuildQueue::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7a660	GameCore::Exports::CityBuildQueue::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ac80	GameCore::Interfaces::ICityBuildQueue1::ICityBuildQueue1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7aca0	GameCore::Interfaces::ICityBuildQueue1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7acc0	GameCore::Exports::CityBuildQueue::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7acd0	GameCore::Exports::CityBuildQueue::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7acf0	GameCore::Exports::CityBuildings::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ad00	GameCore::Exports::CityBuildings::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ad10	GameCore::Exports::CityBuildings::CityBuildings	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ad50	GameCore::Exports::CityBuildings::CityBuildings	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ada0	GameCore::Exports::CityBuildings::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ae00	GameCore::Exports::CityBuildings::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b010	GameCore::Interfaces::ICityBuildings1::ICityBuildings1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b030	GameCore::Interfaces::ICityBuildings1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b050	GameCore::Exports::CityBuildings::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b060	GameCore::Exports::CityBuildings::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b080	GameCore::Exports::CityCitizens::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b090	GameCore::Exports::CityCitizens::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b0a0	GameCore::Exports::CityCitizens::CityCitizens	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b0e0	GameCore::Exports::CityCitizens::CityCitizens	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b130	GameCore::Exports::CityCitizens::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b190	GameCore::Exports::CityCitizens::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b1e0	GameCore::Interfaces::ICityCitizens1::ICityCitizens1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b200	GameCore::Interfaces::ICityCitizens1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b220	GameCore::Exports::CityCitizens::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b230	GameCore::Exports::CityCitizens::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b5c0	GameCore::Exports::CityCulture::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b5d0	GameCore::Exports::CityCulture::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b5e0	GameCore::Exports::CityCulture::CityCulture	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b620	GameCore::Exports::CityCulture::CityCulture	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b670	GameCore::Exports::CityCulture::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b6d0	GameCore::Exports::CityCulture::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b700	GameCore::Interfaces::ICityCulture1::ICityCulture1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b720	GameCore::Interfaces::ICityCulture1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b740	GameCore::Exports::CityCulture::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b750	GameCore::Exports::CityCulture::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b770	GameCore::Exports::CityDistricts::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b780	GameCore::Exports::CityDistricts::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b790	GameCore::Exports::CityDistricts::CityDistricts	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b7d0	GameCore::Exports::CityDistricts::CityDistricts	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b820	GameCore::Exports::CityDistricts::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b880	GameCore::Exports::CityDistricts::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b9a0	GameCore::Interfaces::ICityDistricts1::ICityDistricts1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b9c0	GameCore::Interfaces::ICityDistricts1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b9e0	GameCore::Exports::CityDistricts::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7b9f0	GameCore::Exports::CityDistricts::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ba10	GameCore::Exports::CityGold::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ba20	GameCore::Exports::CityGold::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ba30	GameCore::Exports::CityGold::CityGold	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7ba70	GameCore::Exports::CityGold::CityGold	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bac0	GameCore::Exports::CityGold::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bb20	GameCore::Exports::CityGold::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bc40	GameCore::Interfaces::ICityGold1::ICityGold1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bc60	GameCore::Interfaces::ICityGold1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bc80	GameCore::Exports::CityGold::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bc90	GameCore::Exports::CityGold::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bcb0	GameCore::Exports::CityGrowth::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bcc0	GameCore::Exports::CityGrowth::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bcd0	GameCore::Exports::CityGrowth::CityGrowth	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bd10	GameCore::Exports::CityGrowth::CityGrowth	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bd60	GameCore::Exports::CityGrowth::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bdc0	GameCore::Exports::CityGrowth::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7bdf0	GameCore::Interfaces::ICityGrowth1::ICityGrowth1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7be10	GameCore::Interfaces::ICityGrowth1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7be30	GameCore::Exports::CityGrowth::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7be40	GameCore::Exports::CityGrowth::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c170	GameCore::Exports::CityPower::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c180	GameCore::Exports::CityPower::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c190	GameCore::Exports::CityPower::CityPower	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c1d0	GameCore::Exports::CityPower::CityPower	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c220	GameCore::Exports::CityPower::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c280	GameCore::Exports::CityPower::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c370	GameCore::Interfaces::ICityPower1::ICityPower1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c390	GameCore::Interfaces::ICityPower1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c3b0	GameCore::Exports::CityPower::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c3c0	GameCore::Exports::CityPower::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c3e0	GameCore::Exports::CityReligion::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c3f0	GameCore::Exports::CityReligion::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c400	GameCore::Exports::CityReligion::CityReligion	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c440	GameCore::Exports::CityReligion::CityReligion	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c490	GameCore::Exports::CityReligion::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c4f0	GameCore::Exports::CityReligion::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c610	GameCore::Interfaces::ICityReligion1::ICityReligion1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c630	GameCore::Interfaces::ICityReligion1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c650	GameCore::Exports::CityReligion::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c660	GameCore::Exports::CityReligion::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c7c690	c6::messages::Context::Free	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7c6b0	c6::messages::Context::Allocate	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7cf10	c6::messages::Context::GetCalendar	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7cf50	c6::messages::Context::GetDefinitions	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7cf90	c6::messages::Context::GetDiplomacyManager	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7ea40	GameCore::Exports::Definitions::operator delete	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7ea50	GameCore::Exports::Definitions::operator new	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7eaa0	GameCore::Exports::Definitions::QueryInterface	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7eb20	GameCore::Exports::Definitions::Destroy	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c80c50	GameCore::Interfaces::IDefinitions1::GetInterfaceId	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c80c70	GameCore::Interfaces::IDefinitions2::GetInterfaceId	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c85540	GameCore::Exports::DiplomacyManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85550	GameCore::Exports::DiplomacyManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85560	GameCore::Exports::DiplomacyManager::DiplomacyManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85590	GameCore::Exports::DiplomacyManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c855f0	GameCore::Exports::DiplomacyManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c856e0	GameCore::Interfaces::IDiplomacyManager1::IDiplomacyManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85700	GameCore::Interfaces::IDiplomacyManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85720	GameCore::Exports::DiplomacyManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85730	GameCore::Exports::DiplomacyManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85750	GameCore::Exports::District::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85760	GameCore::Exports::District::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85770	GameCore::Exports::District::District	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c857b0	GameCore::Exports::District::District	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85800	GameCore::Exports::District::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85860	GameCore::Exports::District::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85aa0	GameCore::Interfaces::IDistrict1::IDistrict1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85ac0	GameCore::Interfaces::IDistrict1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85ae0	GameCore::Exports::District::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85af0	GameCore::Exports::District::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85b10	GameCore::Exports::FeatureLayout::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85b20	GameCore::Exports::FeatureLayout::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85b30	GameCore::Exports::FeatureLayout::FeatureLayout	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85b70	GameCore::Exports::FeatureLayout::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85bd0	GameCore::Exports::FeatureLayout::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85c40	GameCore::Interfaces::IFeatureLayout1::IFeatureLayout1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85c60	GameCore::Interfaces::IFeatureLayout1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85c80	GameCore::Exports::FeatureLayout::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c85c90	GameCore::Exports::FeatureLayout::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86bb0	GameCore::Exports::GameAsynch::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86bc0	GameCore::Exports::GameAsynch::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86bd0	GameCore::Exports::GameAsynch::GameAsynch	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86c10	GameCore::Exports::GameAsynch::GameAsynch	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86c60	GameCore::Exports::GameAsynch::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86cc0	GameCore::Exports::GameAsynch::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86e70	GameCore::Interfaces::IGameAsynch1::IGameAsynch1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86e90	GameCore::Interfaces::IGameAsynch1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86eb0	GameCore::Exports::GameAsynch::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c86ec0	GameCore::Exports::GameAsynch::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88300	GameCore::Exports::GameGreatPeople::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88310	GameCore::Exports::GameGreatPeople::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88320	GameCore::Exports::GameGreatPeople::GameGreatPeople	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88360	GameCore::Exports::GameGreatPeople::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c883c0	GameCore::Exports::GameGreatPeople::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88450	GameCore::Interfaces::IGameGreatPeople1::IGameGreatPeople1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88470	GameCore::Interfaces::IGameGreatPeople1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88490	GameCore::Exports::GameGreatPeople::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c884a0	GameCore::Exports::GameGreatPeople::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88720	GameCore::Exports::GameNationalParks::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88730	GameCore::Exports::GameNationalParks::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88740	GameCore::Exports::GameNationalParks::GameNationalParks	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88780	GameCore::Exports::GameNationalParks::GameNationalParks	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c887d0	GameCore::Exports::GameNationalParks::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88830	GameCore::Exports::GameNationalParks::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88a40	GameCore::Interfaces::IGameNationalParks1::IGameNationalParks1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88a60	GameCore::Interfaces::IGameNationalParks1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88a80	GameCore::Exports::GameNationalParks::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88a90	GameCore::Exports::GameNationalParks::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88ab0	GameCore::Exports::GameReligion::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88ac0	GameCore::Exports::GameReligion::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88ad0	GameCore::Exports::GameReligion::GameReligion	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88b10	GameCore::Exports::GameReligion::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88b70	GameCore::Exports::GameReligion::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88c00	GameCore::Interfaces::IGameReligion1::IGameReligion1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88c20	GameCore::Interfaces::IGameReligion1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88c40	GameCore::Exports::GameReligion::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88c50	GameCore::Exports::GameReligion::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88e40	GameCore::Exports::GameSummary::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88e50	GameCore::Exports::GameSummary::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88e60	GameCore::Exports::GameSummary::GameSummary	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88ea0	GameCore::Exports::GameSummary::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c88f00	GameCore::Exports::GameSummary::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c89180	GameCore::Interfaces::IGameSummary1::IGameSummary1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c891a0	GameCore::Interfaces::IGameSummary1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c891c0	GameCore::Exports::GameSummary::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c891d0	GameCore::Exports::GameSummary::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c89900	GameCore::Exports::Map::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c89910	GameCore::Exports::Map::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c89920	GameCore::Exports::Map::Map	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c89960	GameCore::Exports::Map::Map	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c899b0	GameCore::Exports::Map::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c89a10	GameCore::Exports::Map::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a780	GameCore::Interfaces::IMap1::IMap1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a7a0	GameCore::Interfaces::IMap1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a7c0	GameCore::Exports::Map::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a7d0	GameCore::Exports::Map::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a7f0	GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a810	GameCore::Interfaces::IMapRiverManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a830	GameCore::Interfaces::IMapCityPlots1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a850	GameCore::Interfaces::IMapFeatureManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a8f0	GameCore::Exports::MapCities::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a900	GameCore::Exports::MapCities::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a910	GameCore::Exports::MapCities::MapCities	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a950	GameCore::Exports::MapCities::MapCities	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8a9a0	GameCore::Exports::MapCities::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aa00	GameCore::Exports::MapCities::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aa70	GameCore::Interfaces::IMapCities1::IMapCities1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aa90	GameCore::Interfaces::IMapCities1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aab0	GameCore::Exports::MapCities::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aac0	GameCore::Exports::MapCities::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aae0	GameCore::Exports::MapCityPlots::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aaf0	GameCore::Exports::MapCityPlots::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ab00	GameCore::Exports::MapCityPlots::MapCityPlots	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ab40	GameCore::Exports::MapCityPlots::MapCityPlots	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ab90	GameCore::Exports::MapCityPlots::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8abf0	GameCore::Exports::MapCityPlots::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8acf0	GameCore::Interfaces::IMapCityPlots1::IMapCityPlots1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ad10	GameCore::Exports::MapCityPlots::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ad20	GameCore::Exports::MapCityPlots::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8af90	GameCore::Exports::MapFeatureManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8afa0	GameCore::Exports::MapFeatureManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8afb0	GameCore::Exports::MapFeatureManager::MapFeatureManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8aff0	GameCore::Exports::MapFeatureManager::MapFeatureManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b040	GameCore::Exports::MapFeatureManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b0a0	GameCore::Exports::MapFeatureManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b4b0	GameCore::Interfaces::IMapFeatureManager1::IMapFeatureManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b4d0	GameCore::Exports::MapFeatureManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b4e0	GameCore::Exports::MapFeatureManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b7e0	GameCore::Exports::MapRiverManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b7f0	GameCore::Exports::MapRiverManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b800	GameCore::Exports::MapRiverManager::MapRiverManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b840	GameCore::Exports::MapRiverManager::MapRiverManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b890	GameCore::Exports::MapRiverManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8b8f0	GameCore::Exports::MapRiverManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bc90	GameCore::Interfaces::IMapRiverManager1::IMapRiverManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bcb0	GameCore::Exports::MapRiverManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bcc0	GameCore::Exports::MapRiverManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bd20	GameCore::Exports::MapTerrainManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bd30	GameCore::Exports::MapTerrainManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bd40	GameCore::Exports::MapTerrainManager::MapTerrainManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bd80	GameCore::Exports::MapTerrainManager::MapTerrainManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bdd0	GameCore::Exports::MapTerrainManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8be30	GameCore::Exports::MapTerrainManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bfa0	GameCore::Interfaces::IMapTerrainManager1::IMapTerrainManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bfc0	GameCore::Exports::MapTerrainManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8bfd0	GameCore::Exports::MapTerrainManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c030	GameCore::Exports::MapUnits::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c040	GameCore::Exports::MapUnits::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c050	GameCore::Exports::MapUnits::MapUnits	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c090	GameCore::Exports::MapUnits::MapUnits	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c0e0	GameCore::Exports::MapUnits::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c140	GameCore::Exports::MapUnits::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c250	GameCore::Interfaces::IMapUnits1::IMapUnits1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c270	GameCore::Interfaces::IMapUnits1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c290	GameCore::Exports::MapUnits::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8c2a0	GameCore::Exports::MapUnits::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d260	GameCore::Exports::PlayerCities::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d270	GameCore::Exports::PlayerCities::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d280	GameCore::Exports::PlayerCities::PlayerCities	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d2c0	GameCore::Exports::PlayerCities::PlayerCities	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d310	GameCore::Exports::PlayerCities::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d370	GameCore::Exports::PlayerCities::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d710	GameCore::Interfaces::IPlayerCities1::IPlayerCities1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d730	GameCore::Interfaces::IPlayerCities1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d750	GameCore::Exports::PlayerCities::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8d760	GameCore::Exports::PlayerCities::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8e1e0	GameCore::Exports::PlayerCulture::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8e1f0	GameCore::Exports::PlayerCulture::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8e200	GameCore::Exports::PlayerCulture::PlayerCulture	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8e240	GameCore::Exports::PlayerCulture::PlayerCulture	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8e290	GameCore::Exports::PlayerCulture::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8e2f0	GameCore::Exports::PlayerCulture::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ec10	GameCore::Interfaces::IPlayerCulture1::IPlayerCulture1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ec30	GameCore::Interfaces::IPlayerCulture1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ec50	GameCore::Exports::PlayerCulture::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ec60	GameCore::Exports::PlayerCulture::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ec80	GameCore::Exports::PlayerDiplomacy::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ec90	GameCore::Exports::PlayerDiplomacy::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8eca0	GameCore::Exports::PlayerDiplomacy::PlayerDiplomacy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ecf0	GameCore::Exports::PlayerDiplomacy::PlayerDiplomacy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ed40	GameCore::Exports::PlayerDiplomacy::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8edd0	GameCore::Exports::PlayerDiplomacy::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f130	GameCore::Interfaces::IPlayerDiplomacy1::IPlayerDiplomacy1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f150	GameCore::Interfaces::IPlayerDiplomacy2::IPlayerDiplomacy2	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f170	GameCore::Interfaces::IPlayerDiplomacy1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f190	GameCore::Exports::PlayerDiplomacy::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f1a0	GameCore::Interfaces::IPlayerDiplomacy2::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f1c0	GameCore::Exports::PlayerDiplomacy::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f1e0	GameCore::Exports::PlayerDistricts::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f1f0	GameCore::Exports::PlayerDistricts::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f200	GameCore::Exports::PlayerDistricts::PlayerDistricts	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f240	GameCore::Exports::PlayerDistricts::PlayerDistricts	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f290	GameCore::Exports::PlayerDistricts::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f2f0	GameCore::Exports::PlayerDistricts::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f520	GameCore::Interfaces::IPlayerDistricts1::IPlayerDistricts1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f540	GameCore::Interfaces::IPlayerDistricts1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f560	GameCore::Exports::PlayerDistricts::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8f570	GameCore::Exports::PlayerDistricts::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fa10	GameCore::Exports::PlayerGreatPeoplePoints::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fa20	GameCore::Exports::PlayerGreatPeoplePoints::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fa30	GameCore::Exports::PlayerGreatPeoplePoints::PlayerGreatPeoplePoints	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fa70	GameCore::Exports::PlayerGreatPeoplePoints::PlayerGreatPeoplePoints	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fac0	GameCore::Exports::PlayerGreatPeoplePoints::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fb20	GameCore::Exports::PlayerGreatPeoplePoints::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fbc0	GameCore::Interfaces::IPlayerGreatPeoplePoints1::IPlayerGreatPeoplePoints1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fbe0	GameCore::Interfaces::IPlayerGreatPeoplePoints1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fc00	GameCore::Exports::PlayerGreatPeoplePoints::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fc10	GameCore::Exports::PlayerGreatPeoplePoints::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fc30	GameCore::Exports::PlayerInfluence::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fc40	GameCore::Exports::PlayerInfluence::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fc50	GameCore::Exports::PlayerInfluence::PlayerInfluence	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fc90	GameCore::Exports::PlayerInfluence::PlayerInfluence	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fce0	GameCore::Exports::PlayerInfluence::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fd40	GameCore::Exports::PlayerInfluence::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fec0	GameCore::Interfaces::IPlayerInfluence1::IPlayerInfluence1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8fee0	GameCore::Interfaces::IPlayerInfluence1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ff00	GameCore::Exports::PlayerInfluence::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ff10	GameCore::Exports::PlayerInfluence::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ff30	GameCore::Exports::PlayerReligion::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ff40	GameCore::Exports::PlayerReligion::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ff50	GameCore::Exports::PlayerReligion::PlayerReligion	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ff90	GameCore::Exports::PlayerReligion::PlayerReligion	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c8ffe0	GameCore::Exports::PlayerReligion::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90040	GameCore::Exports::PlayerReligion::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c902f0	GameCore::Interfaces::IPlayerReligion1::IPlayerReligion1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90310	GameCore::Interfaces::IPlayerReligion1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90330	GameCore::Exports::PlayerReligion::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90340	GameCore::Exports::PlayerReligion::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c905d0	GameCore::Exports::PlayerTechs::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c905e0	GameCore::Exports::PlayerTechs::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c905f0	GameCore::Exports::PlayerTechs::PlayerTechs	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90630	GameCore::Exports::PlayerTechs::PlayerTechs	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90680	GameCore::Exports::PlayerTechs::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c906e0	GameCore::Exports::PlayerTechs::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90b50	GameCore::Interfaces::IPlayerTechs1::IPlayerTechs1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90b70	GameCore::Interfaces::IPlayerTechs1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90b90	GameCore::Exports::PlayerTechs::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90ba0	GameCore::Exports::PlayerTechs::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90bd0	GameCore::Exports::PlayerTrade::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90be0	GameCore::Exports::PlayerTrade::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90bf0	GameCore::Exports::PlayerTrade::PlayerTrade	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90c30	GameCore::Exports::PlayerTrade::PlayerTrade	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90c80	GameCore::Exports::PlayerTrade::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90ce0	GameCore::Exports::PlayerTrade::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90d40	GameCore::Interfaces::IPlayerTrade1::IPlayerTrade1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90d60	GameCore::Interfaces::IPlayerTrade1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90d80	GameCore::Exports::PlayerTrade::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90d90	GameCore::Exports::PlayerTrade::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90db0	GameCore::Exports::PlayerTreasury::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90dc0	GameCore::Exports::PlayerTreasury::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90dd0	GameCore::Exports::PlayerTreasury::PlayerTreasury	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90e10	GameCore::Exports::PlayerTreasury::PlayerTreasury	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90e60	GameCore::Exports::PlayerTreasury::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c90ec0	GameCore::Exports::PlayerTreasury::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91080	GameCore::Interfaces::IPlayerTreasury1::IPlayerTreasury1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c910a0	GameCore::Interfaces::IPlayerTreasury1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c910c0	GameCore::Exports::PlayerTreasury::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c910d0	GameCore::Exports::PlayerTreasury::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c910f0	GameCore::Exports::PlayerUnits::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91100	GameCore::Exports::PlayerUnits::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91110	GameCore::Exports::PlayerUnits::PlayerUnits	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91150	GameCore::Exports::PlayerUnits::PlayerUnits	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c911a0	GameCore::Exports::PlayerUnits::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91200	GameCore::Exports::PlayerUnits::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91430	GameCore::Interfaces::IPlayerUnits1::IPlayerUnits1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91450	GameCore::Interfaces::IPlayerUnits1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91470	GameCore::Exports::PlayerUnits::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91480	GameCore::Exports::PlayerUnits::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c914c0	GameCore::Exports::PlayerVisibility::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c914d0	GameCore::Exports::PlayerVisibility::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c914e0	GameCore::Exports::PlayerVisibility::PlayerVisibility	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91520	GameCore::Exports::PlayerVisibility::PlayerVisibility	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91570	GameCore::Exports::PlayerVisibility::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c915d0	GameCore::Exports::PlayerVisibility::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91800	GameCore::Interfaces::IPlayerVisibility1::IPlayerVisibility1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91820	GameCore::Interfaces::IPlayerVisibility1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91840	GameCore::Exports::PlayerVisibility::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91850	GameCore::Exports::PlayerVisibility::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91950	GameCore::Exports::PlayerVisibilityManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91960	GameCore::Exports::PlayerVisibilityManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91970	GameCore::Exports::PlayerVisibilityManager::PlayerVisibilityManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c919b0	GameCore::Exports::PlayerVisibilityManager::PlayerVisibilityManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91a00	GameCore::Exports::PlayerVisibilityManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91a60	GameCore::Exports::PlayerVisibilityManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91e30	GameCore::Interfaces::IPlayerVisibilityManager1::IPlayerVisibilityManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91e50	GameCore::Interfaces::IPlayerVisibilityManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91e70	GameCore::Exports::PlayerVisibilityManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91e80	GameCore::Exports::PlayerVisibilityManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91f60	GameCore::Exports::Plot::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91f70	GameCore::Exports::Plot::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91f80	GameCore::Exports::Plot::Plot	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c91fc0	GameCore::Exports::Plot::Plot	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92010	GameCore::Exports::Plot::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92070	GameCore::Exports::Plot::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92970	GameCore::Interfaces::IPlot1::IPlot1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92990	GameCore::Interfaces::IPlot1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c929b0	GameCore::Exports::Plot::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c929c0	GameCore::Exports::Plot::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c929f0	GameCore::Exports::QuestsManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92a00	GameCore::Exports::QuestsManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92a10	GameCore::Exports::QuestsManager::QuestsManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92a50	GameCore::Exports::QuestsManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92ab0	GameCore::Exports::QuestsManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92af0	GameCore::Interfaces::IQuestsManager1::IQuestsManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92b10	GameCore::Interfaces::IQuestsManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92b30	GameCore::Exports::QuestsManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92b40	GameCore::Exports::QuestsManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92e50	GameCore::Exports::TradeManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92e60	GameCore::Exports::TradeManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92e70	GameCore::Exports::TradeManager::TradeManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92eb0	GameCore::Exports::TradeManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c92f10	GameCore::Exports::TradeManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93600	GameCore::Interfaces::ITradeManager1::ITradeManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93620	GameCore::Interfaces::ITradeManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93640	GameCore::Exports::TradeManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93650	GameCore::Exports::TradeManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93670	GameCore::Exports::Unit::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93680	GameCore::Exports::Unit::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93690	GameCore::Exports::Unit::Unit	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c936e0	GameCore::Exports::Unit::Unit	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93730	GameCore::Exports::Unit::~Unit	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93760	GameCore::Exports::Unit::~Unit	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93790	GameCore::Exports::Unit::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93820	GameCore::Exports::Unit::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93cc0	GameCore::Interfaces::IUnit1::IUnit1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93ce0	GameCore::Interfaces::IUnit2::IUnit2	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93d00	GameCore::Interfaces::IUnit1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93d20	GameCore::Exports::Unit::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93d30	GameCore::Interfaces::IUnit2::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93d50	GameCore::Exports::Unit::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93da0	GameCore::Interfaces::IUnit1::~IUnit1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93db0	GameCore::Interfaces::IUnit1::~IUnit1	tests/GameCore/Exports/lifetimes.cpp and tools/export_lifetimes.py	implemented	Abstract deleting entry verified as ud2 with Clang 18. GCC differs.
+0x2c93dc0	GameCore::Interfaces::IUnit2::~IUnit2	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93dd0	GameCore::Interfaces::IUnit2::~IUnit2	tests/GameCore/Exports/lifetimes.cpp and tools/export_lifetimes.py	implemented	Abstract deleting entry verified as ud2 with Clang 18. GCC differs.
+0x2c93f40	GameCore::Exports::UnitExperience::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93f50	GameCore::Exports::UnitExperience::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93f60	GameCore::Exports::UnitExperience::UnitExperience	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c93fa0	GameCore::Exports::UnitExperience::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94000	GameCore::Exports::UnitExperience::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94090	GameCore::Interfaces::IUnitExperience1::IUnitExperience1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c940b0	GameCore::Interfaces::IUnitExperience1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c940d0	GameCore::Exports::UnitExperience::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c940e0	GameCore::Exports::UnitExperience::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94100	GameCore::Exports::UnitGreatPerson::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94110	GameCore::Exports::UnitGreatPerson::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94120	GameCore::Exports::UnitGreatPerson::UnitGreatPerson	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94160	GameCore::Exports::UnitGreatPerson::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c941c0	GameCore::Exports::UnitGreatPerson::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94210	GameCore::Interfaces::IUnitGreatPerson1::IUnitGreatPerson1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94230	GameCore::Interfaces::IUnitGreatPerson1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94250	GameCore::Exports::UnitGreatPerson::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94260	GameCore::Exports::UnitGreatPerson::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c943d0	GameCore::Exports::UnitRockBand::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c943e0	GameCore::Exports::UnitRockBand::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c943f0	GameCore::Exports::UnitRockBand::UnitRockBand	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94430	GameCore::Exports::UnitRockBand::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94490	GameCore::Exports::UnitRockBand::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c944f0	GameCore::Interfaces::IUnitRockBand1::IUnitRockBand1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94510	GameCore::Interfaces::IUnitRockBand1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94530	GameCore::Exports::UnitRockBand::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94540	GameCore::Exports::UnitRockBand::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c947c0	GameCore::Exports::YieldManager::operator delete	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c947d0	GameCore::Exports::YieldManager::operator new	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c947e0	GameCore::Exports::YieldManager::YieldManager	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94820	GameCore::Exports::YieldManager::QueryInterface	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94880	GameCore::Exports::YieldManager::Destroy	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94b40	GameCore::Interfaces::IYieldManager1::IYieldManager1	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94b60	GameCore::Interfaces::IYieldManager1::GetInterfaceId	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94b80	GameCore::Exports::YieldManager::IncrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-
+0x2c94b90	GameCore::Exports::YieldManager::DecrementReference	tests/GameCore/Exports/lifetimes.cpp	implemented	-

@@ -1,11 +1,5 @@
 #include "GameCore/Exports/District.hpp"
 
-// XP2 test 0x2c85750 District::operator delete
-// XP2 test 0x2c85760 District::operator new
-// XP2 test 0x2c85770 District::District
-// XP2 test 0x2c857b0 District::District
-// XP2 test 0x2c85800 District::QueryInterface
-// XP2 test 0x2c85860 District::Destroy
 // XP2 test 0x2c85870 District::GetID
 // XP2 test 0x2c85890 District::GetComponentID
 // XP2 test 0x2c858c0 District::GetOwner
@@ -21,5 +15,3 @@
 // XP2 test 0x2c85a70 District::FillCache
 // XP2 test 0x2c85a80 District::FillCache
 // XP2 test 0x2c85a90 District::Push
-// XP2 test 0x2c85ae0 District::IncrementReference
-// XP2 test 0x2c85af0 District::DecrementReference

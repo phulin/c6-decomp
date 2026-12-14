@@ -1,121 +1,42 @@
 #include "GameCore/Exports/CityReligion.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c7c3e0
+// Linux XP2 RVA 0x2c7c3e0
 void CityReligion::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c7c3e0: push   rax
-    0x2c7c3e1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c7c3e6: pop    rax
-    0x2c7c3e7: ret
-    0x2c7c3e8: mov    rdi,rax
-    0x2c7c3eb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c7c3e0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c7c3f0
+// Linux XP2 RVA 0x2c7c3f0
 void* CityReligion::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c7c3f0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c7c3f0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c7c400
-CityReligion::CityReligion(GameCore::City::Religion * pkInstance) {
-    /* XP2 assembly
-    0x2c7c400: push   r14
-    0x2c7c402: push   rbx
-    0x2c7c403: push   rax
-    0x2c7c404: mov    r14,rsi
-    0x2c7c407: mov    rbx,rdi
-    0x2c7c40a: call   1e2a370 <GameCore::Interfaces::ICityReligion1::ICityReligion1()@plt>
-    0x2c7c40f: mov    rax,QWORD PTR [rip+0xe90d42]        # 3b0d158 <vtable for GameCore::Exports::CityReligion+0x21888>
-    0x2c7c416: add    rax,0x10
-    0x2c7c41a: mov    QWORD PTR [rbx],rax
-    0x2c7c41d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c7c421: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c7c429: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c7c430: add    rsp,0x8
-    0x2c7c434: pop    rbx
-    0x2c7c435: pop    r14
-    0x2c7c437: ret
-    */
-    xp2::unimplemented(0x2c7c400);
-}
+// Linux XP2 RVA 0x2c7c400
+CityReligion::CityReligion(GameCore::City::Religion * pkInstance)
+    : m_pkInstance(pkInstance), m_pkCacheInstance(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c7c440
-CityReligion::CityReligion(const GameCore::Cache::City::Religion * pkInstance) {
-    /* XP2 assembly
-    0x2c7c440: push   r14
-    0x2c7c442: push   rbx
-    0x2c7c443: push   rax
-    0x2c7c444: mov    r14,rsi
-    0x2c7c447: mov    rbx,rdi
-    0x2c7c44a: call   1e2a370 <GameCore::Interfaces::ICityReligion1::ICityReligion1()@plt>
-    0x2c7c44f: mov    rax,QWORD PTR [rip+0xe90d02]        # 3b0d158 <vtable for GameCore::Exports::CityReligion+0x21888>
-    0x2c7c456: add    rax,0x10
-    0x2c7c45a: mov    QWORD PTR [rbx],rax
-    0x2c7c45d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c7c465: mov    QWORD PTR [rbx+0x10],r14
-    0x2c7c469: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c7c470: add    rsp,0x8
-    0x2c7c474: pop    rbx
-    0x2c7c475: pop    r14
-    0x2c7c477: ret
-    */
-    xp2::unimplemented(0x2c7c440);
-}
+// Linux XP2 RVA 0x2c7c440
+CityReligion::CityReligion(const GameCore::Cache::City::Religion * pkInstance)
+    : m_pkInstance(nullptr), m_pkCacheInstance(pkInstance), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c7c480
 CityReligion::~CityReligion() = default;
 
-// XP2 pending 0x2c7c490
+// Linux XP2 RVA 0x2c7c490
 void * CityReligion::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c7c490: push   r15
-    0x2c7c492: push   r14
-    0x2c7c494: push   rbx
-    0x2c7c495: mov    r15,rdx
-    0x2c7c498: mov    rbx,rsi
-    0x2c7c49b: mov    r14,rdi
-    0x2c7c49e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c7c4a3: mov    rcx,rdx
-    0x2c7c4a6: mov    rdi,rbx
-    0x2c7c4a9: mov    rsi,r15
-    0x2c7c4ac: mov    rdx,rax
-    0x2c7c4af: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c7c4b4: test   al,al
-    0x2c7c4b6: jne    2c7c4d2
-    0x2c7c4b8: call   1e40150 <GameCore::Interfaces::ICityReligion1::GetInterfaceId()@plt>
-    0x2c7c4bd: mov    rcx,rdx
-    0x2c7c4c0: mov    rdi,rbx
-    0x2c7c4c3: mov    rsi,r15
-    0x2c7c4c6: mov    rdx,rax
-    0x2c7c4c9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c7c4ce: test   al,al
-    0x2c7c4d0: je     2c7c4dc
-    0x2c7c4d2: mov    rdi,r14
-    0x2c7c4d5: call   1ea8cd0 <GameCore::Exports::CityReligion::IncrementReference()@plt>
-    0x2c7c4da: jmp    2c7c4df
-    0x2c7c4dc: xor    r14d,r14d
-    0x2c7c4df: mov    rax,r14
-    0x2c7c4e2: pop    rbx
-    0x2c7c4e3: pop    r14
-    0x2c7c4e5: pop    r15
-    0x2c7c4e7: ret
-    */
-    xp2::unimplemented(0x2c7c490);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICityReligion1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICityReligion1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c7c4f0
+// Linux XP2 RVA 0x2c7c4f0
 void CityReligion::Destroy() {
-    /* XP2 assembly
-    0x2c7c4f0: jmp    1ead7a0 <GameCore::Exports::CityReligion::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c7c4f0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c7c500
@@ -240,33 +161,16 @@ int CityReligion::GetTurnsToNextReligion() const {
     xp2::unimplemented(0x2c7c5f0);
 }
 
-// XP2 pending 0x2c7c650
+// Linux XP2 RVA 0x2c7c650
 unsigned int CityReligion::IncrementReference() {
-    /* XP2 assembly
-    0x2c7c650: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c7c653: add    eax,0x1
-    0x2c7c656: mov    DWORD PTR [rdi+0x18],eax
-    0x2c7c659: ret
-    */
-    xp2::unimplemented(0x2c7c650);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c7c660
+// Linux XP2 RVA 0x2c7c660
 unsigned int CityReligion::DecrementReference() {
-    /* XP2 assembly
-    0x2c7c660: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c7c663: cmp    eax,0x1
-    0x2c7c666: jne    2c7c675
-    0x2c7c668: push   rax
-    0x2c7c669: call   1f38d60 <GameCore::Exports::CityReligion::operator delete(void*)@plt>
-    0x2c7c66e: xor    eax,eax
-    0x2c7c670: add    rsp,0x8
-    0x2c7c674: ret
-    0x2c7c675: add    eax,0xffffffff
-    0x2c7c678: mov    DWORD PTR [rdi+0x18],eax
-    0x2c7c67b: ret
-    */
-    xp2::unimplemented(0x2c7c660);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

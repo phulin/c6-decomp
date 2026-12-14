@@ -8984,7 +8984,14 @@ struct BasicU8 {};
 }
 
 namespace Types {
-struct GUID {};
+struct guid_t {
+    std::uint32_t data1;
+    std::uint16_t data2, data3;
+    std::uint8_t data4[8];
+    bool operator==(const guid_t&) const = default;
+};
+using GUID = guid_t;
+static_assert(sizeof(GUID) == 16 && offsetof(GUID, data4) == 8);
 struct IOPath {};
 }
 

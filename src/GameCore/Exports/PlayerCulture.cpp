@@ -1,121 +1,42 @@
 #include "GameCore/Exports/PlayerCulture.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c8e1e0
+// Linux XP2 RVA 0x2c8e1e0
 void PlayerCulture::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c8e1e0: push   rax
-    0x2c8e1e1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c8e1e6: pop    rax
-    0x2c8e1e7: ret
-    0x2c8e1e8: mov    rdi,rax
-    0x2c8e1eb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c8e1e0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c8e1f0
+// Linux XP2 RVA 0x2c8e1f0
 void* PlayerCulture::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c8e1f0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c8e1f0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c8e200
-PlayerCulture::PlayerCulture(GameCore::Player::Culture * pkCulture) {
-    /* XP2 assembly
-    0x2c8e200: push   r14
-    0x2c8e202: push   rbx
-    0x2c8e203: push   rax
-    0x2c8e204: mov    r14,rsi
-    0x2c8e207: mov    rbx,rdi
-    0x2c8e20a: call   1f76c40 <GameCore::Interfaces::IPlayerCulture1::IPlayerCulture1()@plt>
-    0x2c8e20f: mov    rax,QWORD PTR [rip+0xe7d9da]        # 3b0bbf0 <vtable for GameCore::Exports::PlayerCulture+0x1ccd0>
-    0x2c8e216: add    rax,0x10
-    0x2c8e21a: mov    QWORD PTR [rbx],rax
-    0x2c8e21d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c8e221: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c8e229: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8e230: add    rsp,0x8
-    0x2c8e234: pop    rbx
-    0x2c8e235: pop    r14
-    0x2c8e237: ret
-    */
-    xp2::unimplemented(0x2c8e200);
-}
+// Linux XP2 RVA 0x2c8e200
+PlayerCulture::PlayerCulture(GameCore::Player::Culture * pkCulture)
+    : m_pkPlayerCulture(pkCulture), m_pkCachePlayerCulture(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8e240
-PlayerCulture::PlayerCulture(const GameCore::Cache::Player::Culture * pkCulture) {
-    /* XP2 assembly
-    0x2c8e240: push   r14
-    0x2c8e242: push   rbx
-    0x2c8e243: push   rax
-    0x2c8e244: mov    r14,rsi
-    0x2c8e247: mov    rbx,rdi
-    0x2c8e24a: call   1f76c40 <GameCore::Interfaces::IPlayerCulture1::IPlayerCulture1()@plt>
-    0x2c8e24f: mov    rax,QWORD PTR [rip+0xe7d99a]        # 3b0bbf0 <vtable for GameCore::Exports::PlayerCulture+0x1ccd0>
-    0x2c8e256: add    rax,0x10
-    0x2c8e25a: mov    QWORD PTR [rbx],rax
-    0x2c8e25d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c8e265: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8e269: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8e270: add    rsp,0x8
-    0x2c8e274: pop    rbx
-    0x2c8e275: pop    r14
-    0x2c8e277: ret
-    */
-    xp2::unimplemented(0x2c8e240);
-}
+// Linux XP2 RVA 0x2c8e240
+PlayerCulture::PlayerCulture(const GameCore::Cache::Player::Culture * pkCulture)
+    : m_pkPlayerCulture(nullptr), m_pkCachePlayerCulture(pkCulture), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c8e280
 PlayerCulture::~PlayerCulture() = default;
 
-// XP2 pending 0x2c8e290
+// Linux XP2 RVA 0x2c8e290
 void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c8e290: push   r15
-    0x2c8e292: push   r14
-    0x2c8e294: push   rbx
-    0x2c8e295: mov    r15,rdx
-    0x2c8e298: mov    rbx,rsi
-    0x2c8e29b: mov    r14,rdi
-    0x2c8e29e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c8e2a3: mov    rcx,rdx
-    0x2c8e2a6: mov    rdi,rbx
-    0x2c8e2a9: mov    rsi,r15
-    0x2c8e2ac: mov    rdx,rax
-    0x2c8e2af: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8e2b4: test   al,al
-    0x2c8e2b6: jne    2c8e2d2
-    0x2c8e2b8: call   1f3c780 <GameCore::Interfaces::IPlayerCulture1::GetInterfaceId()@plt>
-    0x2c8e2bd: mov    rcx,rdx
-    0x2c8e2c0: mov    rdi,rbx
-    0x2c8e2c3: mov    rsi,r15
-    0x2c8e2c6: mov    rdx,rax
-    0x2c8e2c9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8e2ce: test   al,al
-    0x2c8e2d0: je     2c8e2dc
-    0x2c8e2d2: mov    rdi,r14
-    0x2c8e2d5: call   1ea1010 <GameCore::Exports::PlayerCulture::IncrementReference()@plt>
-    0x2c8e2da: jmp    2c8e2df
-    0x2c8e2dc: xor    r14d,r14d
-    0x2c8e2df: mov    rax,r14
-    0x2c8e2e2: pop    rbx
-    0x2c8e2e3: pop    r14
-    0x2c8e2e5: pop    r15
-    0x2c8e2e7: ret
-    */
-    xp2::unimplemented(0x2c8e290);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IPlayerCulture1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IPlayerCulture1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c8e2f0
+// Linux XP2 RVA 0x2c8e2f0
 void PlayerCulture::Destroy() {
-    /* XP2 assembly
-    0x2c8e2f0: jmp    1eb6a20 <GameCore::Exports::PlayerCulture::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c8e2f0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c8e300
@@ -1040,33 +961,16 @@ int PlayerCulture::GetCostToUnlockPolicies() const {
     xp2::unimplemented(0x2c8ebf0);
 }
 
-// XP2 pending 0x2c8ec50
+// Linux XP2 RVA 0x2c8ec50
 unsigned int PlayerCulture::IncrementReference() {
-    /* XP2 assembly
-    0x2c8ec50: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8ec53: add    eax,0x1
-    0x2c8ec56: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8ec59: ret
-    */
-    xp2::unimplemented(0x2c8ec50);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c8ec60
+// Linux XP2 RVA 0x2c8ec60
 unsigned int PlayerCulture::DecrementReference() {
-    /* XP2 assembly
-    0x2c8ec60: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8ec63: cmp    eax,0x1
-    0x2c8ec66: jne    2c8ec75
-    0x2c8ec68: push   rax
-    0x2c8ec69: call   1e3a1a0 <GameCore::Exports::PlayerCulture::operator delete(void*)@plt>
-    0x2c8ec6e: xor    eax,eax
-    0x2c8ec70: add    rsp,0x8
-    0x2c8ec74: ret
-    0x2c8ec75: add    eax,0xffffffff
-    0x2c8ec78: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8ec7b: ret
-    */
-    xp2::unimplemented(0x2c8ec60);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

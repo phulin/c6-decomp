@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c8a830
+// Linux XP2 RVA 0x2c8a830
 ::Types::GUID IMapCityPlots1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c8a830: movabs rax,0x4496aa65075ccd12
-    0x2c8a83a: movabs rdx,0xfd64cf127fca5da6
-    0x2c8a844: ret
-    */
-    xp2::unimplemented(0x2c8a830);
+    return {0x075ccd12, 0xaa65, 0x4496,
+            {0xa6, 0x5d, 0xca, 0x7f, 0x12, 0xcf, 0x64, 0xfd}};
 }
 
-// XP2 pending 0x2c8acf0
-IMapCityPlots1::IMapCityPlots1() {
-    /* XP2 assembly
-    0x2c8acf0: push   rbx
-    0x2c8acf1: mov    rbx,rdi
-    0x2c8acf4: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c8acf9: mov    rax,QWORD PTR [rip+0xe7cf48]        # 3b07c48 <vtable for GameCore::Interfaces::IMapCityPlots1+0x19920>
-    0x2c8ad00: add    rax,0x10
-    0x2c8ad04: mov    QWORD PTR [rbx],rax
-    0x2c8ad07: pop    rbx
-    0x2c8ad08: ret
-    */
-    xp2::unimplemented(0x2c8acf0);
-}
+// Linux XP2 RVA 0x2c8acf0
+IMapCityPlots1::IMapCityPlots1() = default;
 
 } // namespace GameCore::Interfaces

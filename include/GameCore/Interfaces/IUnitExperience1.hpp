@@ -7,10 +7,12 @@ namespace GameCore::Interfaces {
 
 class IUnitExperience1 : public GameCore::Interfaces::ICvUnknown {
 public:
-    // XP2 declaration 0x2c94090
     IUnitExperience1();
-    // XP2 declaration 0x2c940b0
     static ::Types::GUID GetInterfaceId();
+
+    virtual void FillCache(GameCore::UnitExperience::Reflection::Variants1 * pkBuffer) = 0;
+    virtual unsigned int GetPromotionListSize() = 0;
+    virtual void GetPromotionList(bool * pkBuffer, unsigned int uiBufferSize) = 0;
 };
 
 } // namespace GameCore::Interfaces

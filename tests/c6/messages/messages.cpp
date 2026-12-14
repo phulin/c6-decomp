@@ -391,9 +391,7 @@ int main() {
 }
 
 // XP2 test 0x2c7c680 Context::operator delete
-// XP2 test 0x2c7c690 Context::Free
 // XP2 test 0x2c7c6a0 Context::operator new
-// XP2 test 0x2c7c6b0 Context::Allocate
 // XP2 test 0x2c7c6d0 Context::Context
 // XP2 test 0x2c7c760 Context::~Context
 // XP2 test 0x2c7c7a0 Context::Uninitialize
@@ -427,9 +425,6 @@ int main() {
 // XP2 test 0x2c7ce50 Context::GetUnitCommands
 // XP2 test 0x2c7ce90 Context::GetCityCommands
 // XP2 test 0x2c7ced0 Context::GetCityOperations
-// XP2 test 0x2c7cf10 Context::GetCalendar
-// XP2 test 0x2c7cf50 Context::GetDefinitions
-// XP2 test 0x2c7cf90 Context::GetDiplomacyManager
 // XP2 test 0x2c7cfd0 Context::GetYieldManager
 // XP2 test 0x2c7d030 Context::GetGameCapabilities
 // XP2 test 0x2c7d080 Context::SetConfiguration

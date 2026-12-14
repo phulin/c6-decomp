@@ -8,91 +8,83 @@ namespace GameCore::Exports {
 
 class City : public GameCore::Interfaces::ICity1 {
 public:
-    // XP2 declaration 0x2c799c0
     static void operator delete(void * p);
-    // XP2 declaration 0x2c799d0
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c799e0
     City(GameCore::City::Instance * pkCity);
-    // XP2 declaration 0x2c79a20
     City(const GameCore::Cache::City::Instance * pkCity);
     ~City();
-    // XP2 declaration 0x2c79a70
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c79ad0
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c79ae0
-    virtual unsigned int GetID() const;
+    unsigned int GetID() const override;
     // XP2 declaration 0x2c79b00
-    virtual GameCore::Player::CityID GetComponentID() const;
+    GameCore::Player::CityID GetComponentID() const override;
     // XP2 declaration 0x2c79b30
-    virtual GameCore::PlayerTypes GetOwner() const;
+    GameCore::PlayerTypes GetOwner() const override;
     // XP2 declaration 0x2c79b50
-    virtual GameCore::PlayerTypes GetOriginalOwner() const;
+    GameCore::PlayerTypes GetOriginalOwner() const override;
     // XP2 declaration 0x2c79b70
-    virtual GameCore::PlotCoord GetLocation() const;
+    GameCore::PlotCoord GetLocation() const override;
     // XP2 declaration 0x2c79ba0
-    virtual bool IsOccupied() const;
+    bool IsOccupied() const override;
     // XP2 declaration 0x2c79bc0
-    virtual bool IsCapital() const;
+    bool IsCapital() const override;
     // XP2 declaration 0x2c79be0
-    virtual int GetPopulation() const;
+    int GetPopulation() const override;
     // XP2 declaration 0x2c79c00
-    virtual GameCore::FixedPoint GetYield(GameCore::YieldTypes eYield) const;
+    GameCore::FixedPoint GetYield(GameCore::YieldTypes eYield) const override;
     // XP2 declaration 0x2c79c30
-    virtual const char * GetName() const;
+    const char * GetName() const override;
     // XP2 declaration 0x2c79c50
-    virtual const GameCore::Interfaces::ICityCitizens1 * GetCitizens() const;
+    const GameCore::Interfaces::ICityCitizens1 * GetCitizens() const override;
     // XP2 declaration 0x2c79cc0
-    virtual GameCore::Interfaces::ICityCitizens1 * EditCitizens();
+    GameCore::Interfaces::ICityCitizens1 * EditCitizens() override;
     // XP2 declaration 0x2c79d30
-    virtual const GameCore::Interfaces::ICityDistricts1 * GetDistricts() const;
+    const GameCore::Interfaces::ICityDistricts1 * GetDistricts() const override;
     // XP2 declaration 0x2c79da0
-    virtual GameCore::Interfaces::ICityDistricts1 * EditDistricts();
+    GameCore::Interfaces::ICityDistricts1 * EditDistricts() override;
     // XP2 declaration 0x2c79e10
-    virtual const GameCore::Interfaces::ICityBuildings1 * GetBuildings() const;
+    const GameCore::Interfaces::ICityBuildings1 * GetBuildings() const override;
     // XP2 declaration 0x2c79e80
-    virtual GameCore::Interfaces::ICityBuildings1 * EditBuildings();
+    GameCore::Interfaces::ICityBuildings1 * EditBuildings() override;
     // XP2 declaration 0x2c79ef0
-    virtual const GameCore::Interfaces::ICityBuildQueue1 * GetBuildQueue() const;
+    const GameCore::Interfaces::ICityBuildQueue1 * GetBuildQueue() const override;
     // XP2 declaration 0x2c79f60
-    virtual GameCore::Interfaces::ICityBuildQueue1 * EditBuildQueue();
+    GameCore::Interfaces::ICityBuildQueue1 * EditBuildQueue() override;
     // XP2 declaration 0x2c79fd0
-    virtual const GameCore::Interfaces::ICityGrowth1 * GetGrowth() const;
+    const GameCore::Interfaces::ICityGrowth1 * GetGrowth() const override;
     // XP2 declaration 0x2c7a040
-    virtual GameCore::Interfaces::ICityGrowth1 * EditGrowth();
+    GameCore::Interfaces::ICityGrowth1 * EditGrowth() override;
     // XP2 declaration 0x2c7a0b0
-    virtual const GameCore::Interfaces::ICityCulture1 * GetCulture() const;
+    const GameCore::Interfaces::ICityCulture1 * GetCulture() const override;
     // XP2 declaration 0x2c7a120
-    virtual GameCore::Interfaces::ICityCulture1 * EditCulture();
+    GameCore::Interfaces::ICityCulture1 * EditCulture() override;
     // XP2 declaration 0x2c7a190
-    virtual const GameCore::Interfaces::ICityGold1 * GetGold() const;
+    const GameCore::Interfaces::ICityGold1 * GetGold() const override;
     // XP2 declaration 0x2c7a200
-    virtual GameCore::Interfaces::ICityGold1 * EditGold();
+    GameCore::Interfaces::ICityGold1 * EditGold() override;
     // XP2 declaration 0x2c7a270
-    virtual const GameCore::Interfaces::ICityReligion1 * GetReligion() const;
+    const GameCore::Interfaces::ICityReligion1 * GetReligion() const override;
     // XP2 declaration 0x2c7a2e0
-    virtual GameCore::Interfaces::ICityReligion1 * EditReligion();
+    GameCore::Interfaces::ICityReligion1 * EditReligion() override;
     // XP2 declaration 0x2c7a350
-    virtual const GameCore::Interfaces::ICityPower1 * GetPower() const;
+    const GameCore::Interfaces::ICityPower1 * GetPower() const override;
     // XP2 declaration 0x2c7a3c0
-    virtual GameCore::Interfaces::ICityPower1 * EditPower();
+    GameCore::Interfaces::ICityPower1 * EditPower() override;
     // XP2 declaration 0x2c7a430
     // DWARF: virtual const Data::TypedVariantMap & GetProperties() const;
-    virtual const ::Data::TypedVariantMap & GetProperties() const;
+    const ::Data::TypedVariantMap & GetProperties() const override;
     // XP2 declaration 0x2c7a450
-    virtual void FillCache(GameCore::City::Reflection::Constants1 * pkData);
+    void FillCache(GameCore::City::Reflection::Constants1 * pkData) override;
     // XP2 declaration 0x2c7a460
-    virtual void FillCache(GameCore::City::Reflection::Variants1 * pkData, bool bOnlyChanged);
+    void FillCache(GameCore::City::Reflection::Variants1 * pkData, bool bOnlyChanged) override;
     // XP2 declaration 0x2c7a470
     // DWARF: virtual void Push(lua_State * L) const;
-    virtual void Push(lua_State * L) const;
+    void Push(lua_State * L) const override;
 protected:
-    // XP2 declaration 0x2c7a4c0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c7a4d0
     unsigned int DecrementReference();
 private:
     GameCore::City::Instance * m_pkCity;  // 0x8

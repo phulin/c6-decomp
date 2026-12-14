@@ -6,9 +6,7 @@ namespace GameCore::Interfaces {
 
 class ICvUnknown {
 public:
-    // XP2 declaration 0x290bba0
     static void operator delete(void * p);
-    // XP2 declaration 0x293b2f0
     static ::Types::GUID GetInterfaceId();
     ICvUnknown();
 

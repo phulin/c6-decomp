@@ -7,29 +7,21 @@ namespace GameCore::Exports {
 
 class CityCulture : public GameCore::Interfaces::ICityCulture1 {
 public:
-    // XP2 declaration 0x2c7b5c0
     static void operator delete(void * p);
-    // XP2 declaration 0x2c7b5d0
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c7b5e0
     CityCulture(GameCore::City::Culture * pkCulture);
-    // XP2 declaration 0x2c7b620
     CityCulture(const GameCore::Cache::City::Culture * pkCulture);
     ~CityCulture();
-    // XP2 declaration 0x2c7b670
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c7b6d0
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c7b6e0
-    virtual void FillCache(GameCore::CityCulture::Reflection::Constants1 * pkData);
+    void FillCache(GameCore::CityCulture::Reflection::Constants1 * pkData) override;
     // XP2 declaration 0x2c7b6f0
-    virtual void FillCache(GameCore::CityCulture::Reflection::Variants1 * pkData, bool bOnlyChanged);
+    void FillCache(GameCore::CityCulture::Reflection::Variants1 * pkData, bool bOnlyChanged) override;
 protected:
-    // XP2 declaration 0x2c7b740
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c7b750
     unsigned int DecrementReference();
 private:
     GameCore::City::Culture * m_pkCulture;  // 0x8

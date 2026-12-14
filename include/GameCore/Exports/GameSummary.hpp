@@ -7,61 +7,54 @@ namespace GameCore::Exports {
 
 class GameSummary : public GameCore::Interfaces::IGameSummary1 {
 public:
-    // XP2 declaration 0x2c88e40
     static void operator delete(void * p);
-    // XP2 declaration 0x2c88e50
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c88e60
     GameSummary(GameCore::GameSummary::Instance * pkGameSummary);
     ~GameSummary();
-    // XP2 declaration 0x2c88ea0
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c88f00
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c88f10
-    virtual GameCore::FixedPoint SumTurnDataForPlayer(GameCore::PlayerTypes player, unsigned int turn, GameCore::GameSummary::DataSetType dataSet) const;
+    GameCore::FixedPoint SumTurnDataForPlayer(GameCore::PlayerTypes player, unsigned int turn, GameCore::GameSummary::DataSetType dataSet) const override;
     // XP2 declaration 0x2c88f40
-    virtual GameCore::GameSummary::DataSetType GetDataSetCulture() const;
+    GameCore::GameSummary::DataSetType GetDataSetCulture() const override;
     // XP2 declaration 0x2c88f60
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalGold() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalGold() const override;
     // XP2 declaration 0x2c88f80
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalCitiesBuilt() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalCitiesBuilt() const override;
     // XP2 declaration 0x2c88fa0
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalDistrictsBuilt() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalDistrictsBuilt() const override;
     // XP2 declaration 0x2c88fc0
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalWondersBuilt() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalWondersBuilt() const override;
     // XP2 declaration 0x2c88fe0
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalBuildingsBuilt() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalBuildingsBuilt() const override;
     // XP2 declaration 0x2c89000
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalCitiesCaptured() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalCitiesCaptured() const override;
     // XP2 declaration 0x2c89020
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalCitiesLost() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalCitiesLost() const override;
     // XP2 declaration 0x2c89040
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalCitiesDestroyed() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalCitiesDestroyed() const override;
     // XP2 declaration 0x2c89060
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalWarsDeclared() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalWarsDeclared() const override;
     // XP2 declaration 0x2c89080
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalWarsAgainstPlayer() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalWarsAgainstPlayer() const override;
     // XP2 declaration 0x2c890a0
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalWarsWon() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalWarsWon() const override;
     // XP2 declaration 0x2c890c0
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalCombats() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalCombats() const override;
     // XP2 declaration 0x2c890e0
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalUnitsDestroyed() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalUnitsDestroyed() const override;
     // XP2 declaration 0x2c89100
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalPlayerUnitsDestroyed() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalPlayerUnitsDestroyed() const override;
     // XP2 declaration 0x2c89120
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalReligionsFounded() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalReligionsFounded() const override;
     // XP2 declaration 0x2c89140
-    virtual GameCore::GameSummary::DataSetType GetDataSetTotalPantheonsFounded() const;
+    GameCore::GameSummary::DataSetType GetDataSetTotalPantheonsFounded() const override;
     // XP2 declaration 0x2c89160
-    virtual GameCore::GameSummary::DataSetType GetDataSetGreatPeopleEarned() const;
+    GameCore::GameSummary::DataSetType GetDataSetGreatPeopleEarned() const override;
 protected:
-    // XP2 declaration 0x2c891c0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c891d0
     unsigned int DecrementReference();
 private:
     GameCore::GameSummary::Instance * m_pkGameSummary;  // 0x8

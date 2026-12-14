@@ -8,16 +8,12 @@ namespace GameCore::Exports {
 
 class Definitions : public GameCore::Interfaces::IDefinitions1, public GameCore::Interfaces::IDefinitions2 {
 public:
-    // XP2 declaration 0x2c7ea40
     static void operator delete(void * p);
-    // XP2 declaration 0x2c7ea50
     static void* operator new(size_t bytes);
     Definitions();
     ~Definitions();
-    // XP2 declaration 0x2c7eaa0
     void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c7eb20
     void Destroy() override;
 public:
     unsigned int GetTypeHash(GameCore::UnitTypes eType) override;

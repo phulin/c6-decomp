@@ -7,37 +7,29 @@ namespace GameCore::Exports {
 
 class CityDistricts : public GameCore::Interfaces::ICityDistricts1 {
 public:
-    // XP2 declaration 0x2c7b770
     static void operator delete(void * p);
-    // XP2 declaration 0x2c7b780
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c7b790
     CityDistricts(GameCore::City::Districts * pkCityDistricts);
-    // XP2 declaration 0x2c7b7d0
     CityDistricts(const GameCore::Cache::City::Districts * pkCityDistricts);
     ~CityDistricts();
-    // XP2 declaration 0x2c7b820
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void * QueryInterface(::Types::GUID guidInterface) override;
 protected:
-    // XP2 declaration 0x2c7b880
-    virtual void Destroy();
+    void Destroy() override;
 public:
     // XP2 declaration 0x2c7b890
-    virtual bool HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const;
+    bool HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const override;
     // XP2 declaration 0x2c7b8c0
-    virtual int GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, bool bMustHavePopulationRequirement, bool bMustBeSpecialty) const;
+    int GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, bool bMustHavePopulationRequirement, bool bMustBeSpecialty) const override;
     // XP2 declaration 0x2c7b900
-    virtual GameCore::DistrictTypes GetDistrictAt(int plotid, bool bMustBeComplete) const;
+    GameCore::DistrictTypes GetDistrictAt(int plotid, bool bMustBeComplete) const override;
     // XP2 declaration 0x2c7b980
     // DWARF: virtual void FillCache(GameCore::CityDistricts::Reflection::Constants1 * pkData);
-    virtual void FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Constants1"> * pkData);
+    void FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Constants1"> * pkData) override;
     // XP2 declaration 0x2c7b990
     // DWARF: virtual void FillCache(GameCore::CityDistricts::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    virtual void FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Variants1"> * pkData, bool bOnlyChanged);
+    void FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Variants1"> * pkData, bool bOnlyChanged) override;
 protected:
-    // XP2 declaration 0x2c7b9e0
     unsigned int IncrementReference();
-    // XP2 declaration 0x2c7b9f0
     unsigned int DecrementReference();
 private:
     GameCore::City::Districts * m_pkCityDistricts;  // 0x8

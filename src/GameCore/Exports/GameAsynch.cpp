@@ -1,121 +1,42 @@
 #include "GameCore/Exports/GameAsynch.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c86bb0
+// Linux XP2 RVA 0x2c86bb0
 void GameAsynch::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c86bb0: push   rax
-    0x2c86bb1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c86bb6: pop    rax
-    0x2c86bb7: ret
-    0x2c86bb8: mov    rdi,rax
-    0x2c86bbb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c86bb0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c86bc0
+// Linux XP2 RVA 0x2c86bc0
 void* GameAsynch::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c86bc0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c86bc0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c86bd0
-GameAsynch::GameAsynch(GameCore::Game::Instance * pkGame) {
-    /* XP2 assembly
-    0x2c86bd0: push   r14
-    0x2c86bd2: push   rbx
-    0x2c86bd3: push   rax
-    0x2c86bd4: mov    r14,rsi
-    0x2c86bd7: mov    rbx,rdi
-    0x2c86bda: call   1e55dd0 <GameCore::Interfaces::IGameAsynch1::IGameAsynch1()@plt>
-    0x2c86bdf: mov    rax,QWORD PTR [rip+0xe8484a]        # 3b0b430 <vtable for GameCore::Exports::GameAsynch+0x1e1f0>
-    0x2c86be6: add    rax,0x10
-    0x2c86bea: mov    QWORD PTR [rbx],rax
-    0x2c86bed: mov    QWORD PTR [rbx+0x8],r14
-    0x2c86bf1: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c86bf9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c86c00: add    rsp,0x8
-    0x2c86c04: pop    rbx
-    0x2c86c05: pop    r14
-    0x2c86c07: ret
-    */
-    xp2::unimplemented(0x2c86bd0);
-}
+// Linux XP2 RVA 0x2c86bd0
+GameAsynch::GameAsynch(GameCore::Game::Instance * pkGame)
+    : m_pkGame(pkGame), m_pkCacheGame(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c86c10
-GameAsynch::GameAsynch(const GameCore::Cache::Game::Instance * pkGame) {
-    /* XP2 assembly
-    0x2c86c10: push   r14
-    0x2c86c12: push   rbx
-    0x2c86c13: push   rax
-    0x2c86c14: mov    r14,rsi
-    0x2c86c17: mov    rbx,rdi
-    0x2c86c1a: call   1e55dd0 <GameCore::Interfaces::IGameAsynch1::IGameAsynch1()@plt>
-    0x2c86c1f: mov    rax,QWORD PTR [rip+0xe8480a]        # 3b0b430 <vtable for GameCore::Exports::GameAsynch+0x1e1f0>
-    0x2c86c26: add    rax,0x10
-    0x2c86c2a: mov    QWORD PTR [rbx],rax
-    0x2c86c2d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c86c35: mov    QWORD PTR [rbx+0x10],r14
-    0x2c86c39: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c86c40: add    rsp,0x8
-    0x2c86c44: pop    rbx
-    0x2c86c45: pop    r14
-    0x2c86c47: ret
-    */
-    xp2::unimplemented(0x2c86c10);
-}
+// Linux XP2 RVA 0x2c86c10
+GameAsynch::GameAsynch(const GameCore::Cache::Game::Instance * pkGame)
+    : m_pkGame(nullptr), m_pkCacheGame(pkGame), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c86c50
 GameAsynch::~GameAsynch() = default;
 
-// XP2 pending 0x2c86c60
+// Linux XP2 RVA 0x2c86c60
 void * GameAsynch::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c86c60: push   r15
-    0x2c86c62: push   r14
-    0x2c86c64: push   rbx
-    0x2c86c65: mov    r15,rdx
-    0x2c86c68: mov    rbx,rsi
-    0x2c86c6b: mov    r14,rdi
-    0x2c86c6e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c86c73: mov    rcx,rdx
-    0x2c86c76: mov    rdi,rbx
-    0x2c86c79: mov    rsi,r15
-    0x2c86c7c: mov    rdx,rax
-    0x2c86c7f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c86c84: test   al,al
-    0x2c86c86: jne    2c86ca2
-    0x2c86c88: call   1f379d0 <GameCore::Interfaces::IGameAsynch1::GetInterfaceId()@plt>
-    0x2c86c8d: mov    rcx,rdx
-    0x2c86c90: mov    rdi,rbx
-    0x2c86c93: mov    rsi,r15
-    0x2c86c96: mov    rdx,rax
-    0x2c86c99: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c86c9e: test   al,al
-    0x2c86ca0: je     2c86cac
-    0x2c86ca2: mov    rdi,r14
-    0x2c86ca5: call   1e469c0 <GameCore::Exports::GameAsynch::IncrementReference()@plt>
-    0x2c86caa: jmp    2c86caf
-    0x2c86cac: xor    r14d,r14d
-    0x2c86caf: mov    rax,r14
-    0x2c86cb2: pop    rbx
-    0x2c86cb3: pop    r14
-    0x2c86cb5: pop    r15
-    0x2c86cb7: ret
-    */
-    xp2::unimplemented(0x2c86c60);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IGameAsynch1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IGameAsynch1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c86cc0
+// Linux XP2 RVA 0x2c86cc0
 void GameAsynch::Destroy() {
-    /* XP2 assembly
-    0x2c86cc0: jmp    1f76ce0 <GameCore::Exports::GameAsynch::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c86cc0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c86cd0
@@ -299,33 +220,16 @@ uint32_t GameAsynch::GetBasePhaseTimeLimit() const {
     xp2::unimplemented(0x2c86e50);
 }
 
-// XP2 pending 0x2c86eb0
+// Linux XP2 RVA 0x2c86eb0
 unsigned int GameAsynch::IncrementReference() {
-    /* XP2 assembly
-    0x2c86eb0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c86eb3: add    eax,0x1
-    0x2c86eb6: mov    DWORD PTR [rdi+0x18],eax
-    0x2c86eb9: ret
-    */
-    xp2::unimplemented(0x2c86eb0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c86ec0
+// Linux XP2 RVA 0x2c86ec0
 unsigned int GameAsynch::DecrementReference() {
-    /* XP2 assembly
-    0x2c86ec0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c86ec3: cmp    eax,0x1
-    0x2c86ec6: jne    2c86ed5
-    0x2c86ec8: push   rax
-    0x2c86ec9: call   1e4ca00 <GameCore::Exports::GameAsynch::operator delete(void*)@plt>
-    0x2c86ece: xor    eax,eax
-    0x2c86ed0: add    rsp,0x8
-    0x2c86ed4: ret
-    0x2c86ed5: add    eax,0xffffffff
-    0x2c86ed8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c86edb: ret
-    */
-    xp2::unimplemented(0x2c86ec0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

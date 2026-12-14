@@ -2,29 +2,13 @@
 
 namespace GameCore::Interfaces {
 
-// XP2 pending 0x2c902f0
-IPlayerReligion1::IPlayerReligion1() {
-    /* XP2 assembly
-    0x2c902f0: push   rbx
-    0x2c902f1: mov    rbx,rdi
-    0x2c902f4: call   1ed6a50 <GameCore::Interfaces::ICvUnknown::ICvUnknown()@plt>
-    0x2c902f9: mov    rax,QWORD PTR [rip+0xe91500]        # 3b21800 <vtable for GameCore::Interfaces::IPlayerReligion1+0x32088>
-    0x2c90300: add    rax,0x10
-    0x2c90304: mov    QWORD PTR [rbx],rax
-    0x2c90307: pop    rbx
-    0x2c90308: ret
-    */
-    xp2::unimplemented(0x2c902f0);
-}
+// Linux XP2 RVA 0x2c902f0
+IPlayerReligion1::IPlayerReligion1() = default;
 
-// XP2 pending 0x2c90310
+// Linux XP2 RVA 0x2c90310
 ::Types::GUID IPlayerReligion1::GetInterfaceId() {
-    /* XP2 assembly
-    0x2c90310: movabs rax,0x46701f1a286f6972
-    0x2c9031a: movabs rdx,0x268956502d3e9ea3
-    0x2c90324: ret
-    */
-    xp2::unimplemented(0x2c90310);
+    return {0x286f6972, 0x1f1a, 0x4670,
+            {0xa3, 0x9e, 0x3e, 0x2d, 0x50, 0x56, 0x89, 0x26}};
 }
 
 } // namespace GameCore::Interfaces

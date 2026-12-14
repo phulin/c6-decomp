@@ -1,122 +1,43 @@
 #include "GameCore/Exports/MapCityPlots.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c8aae0
+// Linux XP2 RVA 0x2c8aae0
 void MapCityPlots::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c8aae0: push   rax
-    0x2c8aae1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c8aae6: pop    rax
-    0x2c8aae7: ret
-    0x2c8aae8: mov    rdi,rax
-    0x2c8aaeb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c8aae0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c8aaf0
+// Linux XP2 RVA 0x2c8aaf0
 void* MapCityPlots::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c8aaf0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c8aaf0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c8ab00
-MapCityPlots::MapCityPlots(const GameCore::Map::CityPlots * pkMapCityPlots) {
-    /* XP2 assembly
-    0x2c8ab00: push   r14
-    0x2c8ab02: push   rbx
-    0x2c8ab03: push   rax
-    0x2c8ab04: mov    r14,rsi
-    0x2c8ab07: mov    rbx,rdi
-    0x2c8ab0a: call   1e71dc0 <GameCore::Interfaces::IMapCityPlots1::IMapCityPlots1()@plt>
-    0x2c8ab0f: mov    rax,QWORD PTR [rip+0xe7c982]        # 3b07498 <vtable for GameCore::Exports::MapCityPlots+0x191e8>
-    0x2c8ab16: add    rax,0x10
-    0x2c8ab1a: mov    QWORD PTR [rbx],rax
-    0x2c8ab1d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c8ab21: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c8ab29: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8ab30: add    rsp,0x8
-    0x2c8ab34: pop    rbx
-    0x2c8ab35: pop    r14
-    0x2c8ab37: ret
-    */
-    xp2::unimplemented(0x2c8ab00);
-}
+// Linux XP2 RVA 0x2c8ab00
+MapCityPlots::MapCityPlots(const GameCore::Map::CityPlots * pkMapCityPlots)
+    : m_pkMapCityPlots(pkMapCityPlots), m_pkCacheMapCityPlots(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c8ab40
-MapCityPlots::MapCityPlots(const GameCore::Cache::Map::CityPlots * pkMapCityPlots) {
-    /* XP2 assembly
-    0x2c8ab40: push   r14
-    0x2c8ab42: push   rbx
-    0x2c8ab43: push   rax
-    0x2c8ab44: mov    r14,rsi
-    0x2c8ab47: mov    rbx,rdi
-    0x2c8ab4a: call   1e71dc0 <GameCore::Interfaces::IMapCityPlots1::IMapCityPlots1()@plt>
-    0x2c8ab4f: mov    rax,QWORD PTR [rip+0xe7c942]        # 3b07498 <vtable for GameCore::Exports::MapCityPlots+0x191e8>
-    0x2c8ab56: add    rax,0x10
-    0x2c8ab5a: mov    QWORD PTR [rbx],rax
-    0x2c8ab5d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c8ab65: mov    QWORD PTR [rbx+0x10],r14
-    0x2c8ab69: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c8ab70: add    rsp,0x8
-    0x2c8ab74: pop    rbx
-    0x2c8ab75: pop    r14
-    0x2c8ab77: ret
-    */
-    xp2::unimplemented(0x2c8ab40);
-}
+// Linux XP2 RVA 0x2c8ab40
+MapCityPlots::MapCityPlots(const GameCore::Cache::Map::CityPlots * pkMapCityPlots)
+    : m_pkMapCityPlots(nullptr), m_pkCacheMapCityPlots(pkMapCityPlots), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c8ab80
 MapCityPlots::~MapCityPlots() = default;
 
-// XP2 pending 0x2c8ab90
+// Linux XP2 RVA 0x2c8ab90
 void * MapCityPlots::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c8ab90: push   r15
-    0x2c8ab92: push   r14
-    0x2c8ab94: push   rbx
-    0x2c8ab95: mov    r15,rdx
-    0x2c8ab98: mov    rbx,rsi
-    0x2c8ab9b: mov    r14,rdi
-    0x2c8ab9e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c8aba3: mov    rcx,rdx
-    0x2c8aba6: mov    rdi,rbx
-    0x2c8aba9: mov    rsi,r15
-    0x2c8abac: mov    rdx,rax
-    0x2c8abaf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8abb4: test   al,al
-    0x2c8abb6: jne    2c8abd2
-    0x2c8abb8: call   1f7eda0 <GameCore::Interfaces::IMapCityPlots1::GetInterfaceId()@plt>
-    0x2c8abbd: mov    rcx,rdx
-    0x2c8abc0: mov    rdi,rbx
-    0x2c8abc3: mov    rsi,r15
-    0x2c8abc6: mov    rdx,rax
-    0x2c8abc9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c8abce: test   al,al
-    0x2c8abd0: je     2c8abdc
-    0x2c8abd2: mov    rdi,r14
-    0x2c8abd5: call   1e71b80 <GameCore::Exports::MapCityPlots::IncrementReference()@plt>
-    0x2c8abda: jmp    2c8abdf
-    0x2c8abdc: xor    r14d,r14d
-    0x2c8abdf: mov    rax,r14
-    0x2c8abe2: pop    rbx
-    0x2c8abe3: pop    r14
-    0x2c8abe5: pop    r15
-    0x2c8abe7: ret
-    */
-    xp2::unimplemented(0x2c8ab90);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::IMapCityPlots1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::IMapCityPlots1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c8abf0
+// Linux XP2 RVA 0x2c8abf0
 void MapCityPlots::Destroy() {
-    /* XP2 assembly
-    0x2c8abf0: jmp    1f59ae0 <GameCore::Exports::MapCityPlots::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c8abf0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c8ac00
@@ -211,33 +132,16 @@ unsigned int MapCityPlots::GetPurchasedPlots(const GameCore::Player::CityID & kI
     xp2::unimplemented(0x2c8acc0);
 }
 
-// XP2 pending 0x2c8ad10
+// Linux XP2 RVA 0x2c8ad10
 unsigned int MapCityPlots::IncrementReference() {
-    /* XP2 assembly
-    0x2c8ad10: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8ad13: add    eax,0x1
-    0x2c8ad16: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8ad19: ret
-    */
-    xp2::unimplemented(0x2c8ad10);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c8ad20
+// Linux XP2 RVA 0x2c8ad20
 unsigned int MapCityPlots::DecrementReference() {
-    /* XP2 assembly
-    0x2c8ad20: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c8ad23: cmp    eax,0x1
-    0x2c8ad26: jne    2c8ad35
-    0x2c8ad28: push   rax
-    0x2c8ad29: call   1e22d90 <GameCore::Exports::MapCityPlots::operator delete(void*)@plt>
-    0x2c8ad2e: xor    eax,eax
-    0x2c8ad30: add    rsp,0x8
-    0x2c8ad34: ret
-    0x2c8ad35: add    eax,0xffffffff
-    0x2c8ad38: mov    DWORD PTR [rdi+0x18],eax
-    0x2c8ad3b: ret
-    */
-    xp2::unimplemented(0x2c8ad20);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

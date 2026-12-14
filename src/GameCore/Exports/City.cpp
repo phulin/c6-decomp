@@ -1,122 +1,43 @@
 #include "GameCore/Exports/City.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c799c0
+// Linux XP2 RVA 0x2c799c0
 void City::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c799c0: push   rax
-    0x2c799c1: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c799c6: pop    rax
-    0x2c799c7: ret
-    0x2c799c8: mov    rdi,rax
-    0x2c799cb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c799c0);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c799d0
+// Linux XP2 RVA 0x2c799d0
 void* City::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c799d0: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c799d0);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c799e0
-City::City(GameCore::City::Instance * pkCity) {
-    /* XP2 assembly
-    0x2c799e0: push   r14
-    0x2c799e2: push   rbx
-    0x2c799e3: push   rax
-    0x2c799e4: mov    r14,rsi
-    0x2c799e7: mov    rbx,rdi
-    0x2c799ea: call   1ea2710 <GameCore::Interfaces::ICity1::ICity1()@plt>
-    0x2c799ef: mov    rax,QWORD PTR [rip+0xea34c2]        # 3b1ceb8 <vtable for GameCore::Exports::City+0x32268>
-    0x2c799f6: add    rax,0x10
-    0x2c799fa: mov    QWORD PTR [rbx],rax
-    0x2c799fd: mov    QWORD PTR [rbx+0x8],r14
-    0x2c79a01: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c79a09: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c79a10: add    rsp,0x8
-    0x2c79a14: pop    rbx
-    0x2c79a15: pop    r14
-    0x2c79a17: ret
-    */
-    xp2::unimplemented(0x2c799e0);
-}
+// Linux XP2 RVA 0x2c799e0
+City::City(GameCore::City::Instance * pkCity)
+    : m_pkCity(pkCity), m_pkCacheCity(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c79a20
-City::City(const GameCore::Cache::City::Instance * pkCity) {
-    /* XP2 assembly
-    0x2c79a20: push   r14
-    0x2c79a22: push   rbx
-    0x2c79a23: push   rax
-    0x2c79a24: mov    r14,rsi
-    0x2c79a27: mov    rbx,rdi
-    0x2c79a2a: call   1ea2710 <GameCore::Interfaces::ICity1::ICity1()@plt>
-    0x2c79a2f: mov    rax,QWORD PTR [rip+0xea3482]        # 3b1ceb8 <vtable for GameCore::Exports::City+0x32268>
-    0x2c79a36: add    rax,0x10
-    0x2c79a3a: mov    QWORD PTR [rbx],rax
-    0x2c79a3d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c79a45: mov    QWORD PTR [rbx+0x10],r14
-    0x2c79a49: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c79a50: add    rsp,0x8
-    0x2c79a54: pop    rbx
-    0x2c79a55: pop    r14
-    0x2c79a57: ret
-    */
-    xp2::unimplemented(0x2c79a20);
-}
+// Linux XP2 RVA 0x2c79a20
+City::City(const GameCore::Cache::City::Instance * pkCity)
+    : m_pkCity(nullptr), m_pkCacheCity(pkCity), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c79a60
 City::~City() = default;
 
-// XP2 pending 0x2c79a70
+// Linux XP2 RVA 0x2c79a70
 void * City::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c79a70: push   r15
-    0x2c79a72: push   r14
-    0x2c79a74: push   rbx
-    0x2c79a75: mov    r15,rdx
-    0x2c79a78: mov    rbx,rsi
-    0x2c79a7b: mov    r14,rdi
-    0x2c79a7e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c79a83: mov    rcx,rdx
-    0x2c79a86: mov    rdi,rbx
-    0x2c79a89: mov    rsi,r15
-    0x2c79a8c: mov    rdx,rax
-    0x2c79a8f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c79a94: test   al,al
-    0x2c79a96: jne    2c79ab2
-    0x2c79a98: call   1e355c0 <GameCore::Interfaces::ICity1::GetInterfaceId()@plt>
-    0x2c79a9d: mov    rcx,rdx
-    0x2c79aa0: mov    rdi,rbx
-    0x2c79aa3: mov    rsi,r15
-    0x2c79aa6: mov    rdx,rax
-    0x2c79aa9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c79aae: test   al,al
-    0x2c79ab0: je     2c79abc
-    0x2c79ab2: mov    rdi,r14
-    0x2c79ab5: call   1e05230 <GameCore::Exports::City::IncrementReference()@plt>
-    0x2c79aba: jmp    2c79abf
-    0x2c79abc: xor    r14d,r14d
-    0x2c79abf: mov    rax,r14
-    0x2c79ac2: pop    rbx
-    0x2c79ac3: pop    r14
-    0x2c79ac5: pop    r15
-    0x2c79ac7: ret
-    */
-    xp2::unimplemented(0x2c79a70);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICity1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICity1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c79ad0
+// Linux XP2 RVA 0x2c79ad0
 void City::Destroy() {
-    /* XP2 assembly
-    0x2c79ad0: jmp    1e529c0 <GameCore::Exports::City::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c79ad0);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c79ae0
@@ -1030,33 +951,16 @@ void City::Push(lua_State * L) const {
     xp2::unimplemented(0x2c7a470);
 }
 
-// XP2 pending 0x2c7a4c0
+// Linux XP2 RVA 0x2c7a4c0
 unsigned int City::IncrementReference() {
-    /* XP2 assembly
-    0x2c7a4c0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c7a4c3: add    eax,0x1
-    0x2c7a4c6: mov    DWORD PTR [rdi+0x18],eax
-    0x2c7a4c9: ret
-    */
-    xp2::unimplemented(0x2c7a4c0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c7a4d0
+// Linux XP2 RVA 0x2c7a4d0
 unsigned int City::DecrementReference() {
-    /* XP2 assembly
-    0x2c7a4d0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c7a4d3: cmp    eax,0x1
-    0x2c7a4d6: jne    2c7a4e5
-    0x2c7a4d8: push   rax
-    0x2c7a4d9: call   1e340d0 <GameCore::Exports::City::operator delete(void*)@plt>
-    0x2c7a4de: xor    eax,eax
-    0x2c7a4e0: add    rsp,0x8
-    0x2c7a4e4: ret
-    0x2c7a4e5: add    eax,0xffffffff
-    0x2c7a4e8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c7a4eb: ret
-    */
-    xp2::unimplemented(0x2c7a4d0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports

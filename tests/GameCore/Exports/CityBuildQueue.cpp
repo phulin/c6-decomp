@@ -1,11 +1,5 @@
 #include "GameCore/Exports/CityBuildQueue.hpp"
 
-// XP2 test 0x2c7a550 CityBuildQueue::operator delete
-// XP2 test 0x2c7a560 CityBuildQueue::operator new
-// XP2 test 0x2c7a570 CityBuildQueue::CityBuildQueue
-// XP2 test 0x2c7a5b0 CityBuildQueue::CityBuildQueue
-// XP2 test 0x2c7a600 CityBuildQueue::QueryInterface
-// XP2 test 0x2c7a660 CityBuildQueue::Destroy
 // XP2 test 0x2c7a670 CityBuildQueue::CanProduce
 // XP2 test 0x2c7a6e0 CityBuildQueue::GetProductionYield
 // XP2 test 0x2c7a720 CityBuildQueue::GetTurnsLeft
@@ -52,5 +46,3 @@
 // XP2 test 0x2c7ac20 CityBuildQueue::GetProjectListSize
 // XP2 test 0x2c7ac40 CityBuildQueue::GetProjectsProgress
 // XP2 test 0x2c7ac60 CityBuildQueue::GetProjectsCost
-// XP2 test 0x2c7acc0 CityBuildQueue::IncrementReference
-// XP2 test 0x2c7acd0 CityBuildQueue::DecrementReference

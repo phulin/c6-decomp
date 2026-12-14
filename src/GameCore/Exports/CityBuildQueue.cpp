@@ -1,121 +1,42 @@
 #include "GameCore/Exports/CityBuildQueue.hpp"
+#include "c6/messages/messages.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c7a550
+// Linux XP2 RVA 0x2c7a550
 void CityBuildQueue::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c7a550: push   rax
-    0x2c7a551: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c7a556: pop    rax
-    0x2c7a557: ret
-    0x2c7a558: mov    rdi,rax
-    0x2c7a55b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c7a550);
+    Context::Free(p);
 }
 
-// XP2 pending 0x2c7a560
+// Linux XP2 RVA 0x2c7a560
 void* CityBuildQueue::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c7a560: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c7a560);
+    return Context::Allocate(bytes);
 }
 
-// XP2 pending 0x2c7a570
-CityBuildQueue::CityBuildQueue(GameCore::City::BuildQueue * pkBuildQueue) {
-    /* XP2 assembly
-    0x2c7a570: push   r14
-    0x2c7a572: push   rbx
-    0x2c7a573: push   rax
-    0x2c7a574: mov    r14,rsi
-    0x2c7a577: mov    rbx,rdi
-    0x2c7a57a: call   1e9fdf0 <GameCore::Interfaces::ICityBuildQueue1::ICityBuildQueue1()@plt>
-    0x2c7a57f: mov    rax,QWORD PTR [rip+0xe9c2b2]        # 3b16838 <vtable for GameCore::Exports::CityBuildQueue+0x2b968>
-    0x2c7a586: add    rax,0x10
-    0x2c7a58a: mov    QWORD PTR [rbx],rax
-    0x2c7a58d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c7a591: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c7a599: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c7a5a0: add    rsp,0x8
-    0x2c7a5a4: pop    rbx
-    0x2c7a5a5: pop    r14
-    0x2c7a5a7: ret
-    */
-    xp2::unimplemented(0x2c7a570);
-}
+// Linux XP2 RVA 0x2c7a570
+CityBuildQueue::CityBuildQueue(GameCore::City::BuildQueue * pkBuildQueue)
+    : m_pkBuildQueue(pkBuildQueue), m_pkCacheBuildQueue(nullptr), m_uiRefCount(1) {}
 
-// XP2 pending 0x2c7a5b0
-CityBuildQueue::CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuildQueue) {
-    /* XP2 assembly
-    0x2c7a5b0: push   r14
-    0x2c7a5b2: push   rbx
-    0x2c7a5b3: push   rax
-    0x2c7a5b4: mov    r14,rsi
-    0x2c7a5b7: mov    rbx,rdi
-    0x2c7a5ba: call   1e9fdf0 <GameCore::Interfaces::ICityBuildQueue1::ICityBuildQueue1()@plt>
-    0x2c7a5bf: mov    rax,QWORD PTR [rip+0xe9c272]        # 3b16838 <vtable for GameCore::Exports::CityBuildQueue+0x2b968>
-    0x2c7a5c6: add    rax,0x10
-    0x2c7a5ca: mov    QWORD PTR [rbx],rax
-    0x2c7a5cd: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c7a5d5: mov    QWORD PTR [rbx+0x10],r14
-    0x2c7a5d9: mov    DWORD PTR [rbx+0x18],0x1
-    0x2c7a5e0: add    rsp,0x8
-    0x2c7a5e4: pop    rbx
-    0x2c7a5e5: pop    r14
-    0x2c7a5e7: ret
-    */
-    xp2::unimplemented(0x2c7a5b0);
-}
+// Linux XP2 RVA 0x2c7a5b0
+CityBuildQueue::CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuildQueue)
+    : m_pkBuildQueue(nullptr), m_pkCacheBuildQueue(pkBuildQueue), m_uiRefCount(1) {}
 
 // Linux XP2 RVA 0x2c7a5f0
 CityBuildQueue::~CityBuildQueue() = default;
 
-// XP2 pending 0x2c7a600
+// Linux XP2 RVA 0x2c7a600
 void * CityBuildQueue::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c7a600: push   r15
-    0x2c7a602: push   r14
-    0x2c7a604: push   rbx
-    0x2c7a605: mov    r15,rdx
-    0x2c7a608: mov    rbx,rsi
-    0x2c7a60b: mov    r14,rdi
-    0x2c7a60e: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c7a613: mov    rcx,rdx
-    0x2c7a616: mov    rdi,rbx
-    0x2c7a619: mov    rsi,r15
-    0x2c7a61c: mov    rdx,rax
-    0x2c7a61f: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c7a624: test   al,al
-    0x2c7a626: jne    2c7a642
-    0x2c7a628: call   1e5a280 <GameCore::Interfaces::ICityBuildQueue1::GetInterfaceId()@plt>
-    0x2c7a62d: mov    rcx,rdx
-    0x2c7a630: mov    rdi,rbx
-    0x2c7a633: mov    rsi,r15
-    0x2c7a636: mov    rdx,rax
-    0x2c7a639: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c7a63e: test   al,al
-    0x2c7a640: je     2c7a64c
-    0x2c7a642: mov    rdi,r14
-    0x2c7a645: call   1e20220 <GameCore::Exports::CityBuildQueue::IncrementReference()@plt>
-    0x2c7a64a: jmp    2c7a64f
-    0x2c7a64c: xor    r14d,r14d
-    0x2c7a64f: mov    rax,r14
-    0x2c7a652: pop    rbx
-    0x2c7a653: pop    r14
-    0x2c7a655: pop    r15
-    0x2c7a657: ret
-    */
-    xp2::unimplemented(0x2c7a600);
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICityBuildQueue1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICityBuildQueue1*>(this);
+    }
+    return nullptr;
 }
 
-// XP2 pending 0x2c7a660
+// Linux XP2 RVA 0x2c7a660
 void CityBuildQueue::Destroy() {
-    /* XP2 assembly
-    0x2c7a660: jmp    1f88060 <GameCore::Exports::CityBuildQueue::DecrementReference()@plt>
-    */
-    xp2::unimplemented(0x2c7a660);
+    DecrementReference();
 }
 
 // XP2 pending 0x2c7a670
@@ -791,33 +712,16 @@ void CityBuildQueue::GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) 
     xp2::unimplemented(0x2c7ac60);
 }
 
-// XP2 pending 0x2c7acc0
+// Linux XP2 RVA 0x2c7acc0
 unsigned int CityBuildQueue::IncrementReference() {
-    /* XP2 assembly
-    0x2c7acc0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c7acc3: add    eax,0x1
-    0x2c7acc6: mov    DWORD PTR [rdi+0x18],eax
-    0x2c7acc9: ret
-    */
-    xp2::unimplemented(0x2c7acc0);
+    return ++m_uiRefCount;
 }
 
-// XP2 pending 0x2c7acd0
+// Linux XP2 RVA 0x2c7acd0
 unsigned int CityBuildQueue::DecrementReference() {
-    /* XP2 assembly
-    0x2c7acd0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c7acd3: cmp    eax,0x1
-    0x2c7acd6: jne    2c7ace5
-    0x2c7acd8: push   rax
-    0x2c7acd9: call   1e7aca0 <GameCore::Exports::CityBuildQueue::operator delete(void*)@plt>
-    0x2c7acde: xor    eax,eax
-    0x2c7ace0: add    rsp,0x8
-    0x2c7ace4: ret
-    0x2c7ace5: add    eax,0xffffffff
-    0x2c7ace8: mov    DWORD PTR [rdi+0x18],eax
-    0x2c7aceb: ret
-    */
-    xp2::unimplemented(0x2c7acd0);
+    if (m_uiRefCount != 1) return --m_uiRefCount;
+    delete this;
+    return 0;
 }
 
 } // namespace GameCore::Exports
