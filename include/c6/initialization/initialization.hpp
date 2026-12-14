@@ -573,6 +573,7 @@ struct Player : StartingValues {
     GameCore::AI::Control::Manager* ai_control = nullptr;
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     GameCore::AI::Military* military_ai = nullptr;
+    GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
     [[nodiscard]] PlayerUpkeep* active_upkeep() const;
     Initializer* game = nullptr;
     std::shared_ptr<EventManager> events{};
