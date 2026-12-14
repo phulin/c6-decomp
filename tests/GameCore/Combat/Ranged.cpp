@@ -1,6 +1,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
+#include "GameCore/AI/BehaviorTree/OperationSiegeCityNode.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -923,6 +924,158 @@ void operation_units(bool nearby) {
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
     owner.tactical_ai = nullptr;
+    owner.external_targets = nullptr;
+}
+
+void operation_siege() {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    Fixture f;
+    auto& game = f.game;
+    auto& owner = game.players[0];
+    owner.id = 0;
+    owner.game = &game;
+    game.players[barbarian].id = barbarian;
+    game.grants = &f.grants;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    AI::Military military;
+    AI::Control::Manager control;
+    AI::Targets targets;
+    GameCore::Definition::TargetTypeCollection types;
+    auto row = std::make_unique<GameCore::Definition::TargetType>();
+    row->SetTargetType("TARGET_ENEMY_COMBAT_DISTRICT");
+    row->SetCollectionIndex(0);
+    types.push_back(std::move(row));
+    targets.targetTypes = &types;
+    owner.external_targets = &targets;
+    owner.military_ai = &military;
+    owner.ai_control = &control;
+    owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    BT::Manager manager;
+    manager.Initialize(&owner);
+    owner.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_SIEGE_CITY, {}};
+    const auto update = [&] { return BT::OperationSiegeCityNode::Update(node.Data, owner, tree); };
+    const auto execute = [&] { BT::OperationSiegeCityNode::Execute(node.Data, tree, manager, owner); };
+    auto& op = military.install(0x10003, owner);
+    tree.AssignOperation(&op);
+    op.m_target.TargetType = AI::AiTargetType{0};
+    op.m_target.Location = to;
+    op.m_target.Enemy = GameCore::PlayerTypes{-1};
+    auto& config = f.config.slots[0];
+    config.level = Religion::minor_level;
+    config.status = 1;
+    check(update() == BT_SUCCESS, "finished siege precedes enemy and control checks");
+    targets.EditKnowledgeBase().m_knownCities.emplace_back().m_location = to;
+    check(update() == BT_ERROR, "active siege without enemy");
+    op.m_target.Enemy = GameCore::PlayerTypes{barbarian};
+    check(update() == BT_FAILURE, "siege requires tree control");
+    NpcUnit controlled{.controller = tree.GetControlId(), .record = &f.a.unit};
+    control.units.push_back(&controlled);
+    f.a.unit.operations.delayed_death = true;
+    check(update() == BT_FAILURE, "dying siege unit ignored");
+    f.a.unit.operations.delayed_death = false;
+    check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_SUCCESS, "siege leaf dispatch");
+
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& unit) -> auto& {
+        check(&unit == &f.a.unit, "siege orders use controlled unit");
+        return f.a.manager;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    game.commands = &commands;
+    Orders rows{{{ops::move_to_hash}, {GameCore::Unit::Operations::RangeAttack::GetOperationHash()}}};
+    Registry registry{rows};
+    registry.Initialize();
+    registry.RegisterAvailable({.ranged = &f.combat_world});
+    registry.Bind(f.a.context);
+    game.operations = &registry;
+    auto& a = f.a;
+    a.context.player_human = a.context.unit_human = false;
+    const PlotCoord origin{to.x - 2, to.y}, approach{to.x - 1, to.y};
+    a.unit.operations.location = a.group.location = origin;
+    f.grants.occupants.AddUnit({0, archer}, origin, 0, f.grid);
+    std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    const auto index = f.grid.GetPlotIndex(to);
+    plots[index].district = f.site;
+    plots[index].owner = barbarian;
+    AI::Planning::Instance planner;
+    planner.bindPlacement(a.unit, f.grants, f.placement, plots);
+    planner.Initialize(&a.unit, targets, 2);
+    planner.Execute();
+    planner.AddReachablePosition(approach, origin, 1, FixedPointT<8>{1}, false);
+    a.unit.SetAiPlanner(&planner);
+    f.cities.plots.resize(f.grid.GetPlotCount());
+    auto& city = f.cities.players[barbarian].cities.try_emplace(
+        7, WorkerCityID{barbarian, 7}, f.grants.State(barbarian).religion).first->second;
+    city.identity.location = to;
+    lifetime.districts.emplace(index, UnitLifetime::District{city.key, f.damage});
+    lifetime.best_defender = [&](Id id, PlotCoord p) { return f.placement.GetBestDefender(p, -1, id, nullptr, 1); };
+    lifetime.enemy_or_zoc = [&](Id id, PlotCoord p) {
+        return GameCore::Combat::Manager::IsEnemyOrZOC(id, p, f.placement);
+    };
+
+    auto& queue = a.unit.operations.queue;
+    a.unit.operations.timer = 1;
+    config.level = Initialization::major;
+    check(update() == BT_FAILURE, "major siege remains external");
+    execute();
+    config.level = Initialization::barbarian;
+    config.status = 3;
+    execute();
+    config.status = 1;
+    a.move.bombard_combat = 30;
+    a.actor.bypass_walls = true;
+    city.prevent_melee = 1;
+    execute();
+    check(queue.empty() && !a.unit.HasProcessedTurn(), "protected walls and bombard exclusion");
+    city.prevent_melee = 0;
+    execute();
+    check(a.unit.HasProcessedTurn() && queue.size() == 1 && !queue.front().flags &&
+          queue.front().parameters->target == approach, "wall bypass moves first without coverage flags");
+    a.manager.Clear();
+    roster.manager.SetProcessedTurn(archer, false);
+    a.unit.operations.timer = 1;
+    a.actor.bypass_walls = false;
+    a.move.bombard_combat = 0;
+    a.unit.zoc = true;
+    planner.Reinitialize(targets, 2);
+    const auto isolated = f.grid.GetAdjacentPlot(to, 0)->location;
+    const auto connected = f.grid.GetAdjacentPlot(to, 3)->location;
+    plots[f.grid.GetPlotIndex(isolated)].river_crossings = (1 << 2) | (1 << 4);
+    planner.AddReachablePosition(isolated, origin, 1, FixedPointT<8>{1}, false);
+    planner.AddReachablePosition(connected, origin, 1, FixedPointT<8>{1}, false);
+    execute();
+    check(a.unit.HasProcessedTurn() && queue.size() == 1 && queue.front().flags == 0x10 &&
+          queue.front().parameters->target == connected && f.gameplay.calls == 601,
+          "three covered directions beat an earlier isolated river plot without combat RNG");
+    a.manager.Clear();
+    a.unit.operations.timer = 0;
+    roster.manager.SetProcessedTurn(archer, false);
+    // The archer remains two tiles away. All adjacent plots now block passage.
+    for (int d = 0; d < 6; ++d)
+        f.cities.plots.at(f.grid.GetAdjacentPlot(to, d)->index).impassable = true;
+    a.move.attacks_remaining = 0;
+    execute();
+    check(!a.unit.HasProcessedTurn() && queue.empty() && !f.hp && !f.wall && f.gameplay.calls == 601,
+          "ranged admission failure leaves siege unit unprocessed");
+    a.move.attacks_remaining = 1;
+    config.level = Religion::minor_level;
+    tree.m_actionStates[0] = update();
+    tree.DoGameCoreActions(tree.m_requestPriority);
+    check(a.unit.HasProcessedTurn() && !a.move.attacks_remaining && f.hp > 0 && f.wall > 0 &&
+          f.gameplay.calls == 603 && f.gameplay.seed == 0x327884b0,
+          "city-state siege dispatch resolves a legal ranged attack with two draws");
+    a.unit.SetAiPlanner(nullptr);
+    game.commands = nullptr;
     owner.external_targets = nullptr;
 }
 
@@ -2437,6 +2590,7 @@ int main() {
             operation_units(true);
             operation_units(false);
             operation_district();
+            operation_siege();
             GameCore::Context::Globals::ms_pkCurrentContext = previous;
         }
         update();
