@@ -124,8 +124,7 @@ struct GovernorEffect : BaseEffect {
     virtual bool Remove(governors::Instance&) = 0;
 
 public:
-    // XP2 declaration 0x23adf00
-    bool Initialize(const GameEffects::EffectParameters & parameters);
+    bool Initialize(const Definition&) override;
     // XP2 declaration 0x2436d00
     void Destruct();
     // XP2 declaration 0x25834f0
@@ -139,8 +138,7 @@ struct TradeRouteEffect : BaseEffect {
     virtual bool Remove(trade::Route&) = 0;
 
 public:
-    // XP2 declaration 0x23af6b0
-    bool Initialize(const GameEffects::EffectParameters & parameters);
+    bool Initialize(const Definition&) override;
     // XP2 declaration 0x2436f10
     void Destruct();
     // XP2 declaration 0x2592790

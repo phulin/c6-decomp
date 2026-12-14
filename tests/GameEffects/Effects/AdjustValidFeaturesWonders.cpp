@@ -1,7 +1,21 @@
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 
-// XP2 test 0x235c390 AdjustValidFeaturesWonders::Initialize
-// XP2 test 0x235c400 AdjustValidFeaturesWonders::Apply
-// XP2 test 0x235c420 AdjustValidFeaturesWonders::Remove
-// XP2 test 0x2433860 AdjustValidFeaturesWonders::~AdjustValidFeaturesWonders
-// XP2 test 0x24cc640 AdjustValidFeaturesWonders::AdjustValidFeaturesWonders
+#include "effect_owner_fixture.hpp"
+
+void CheckAdjustValidFeaturesWonders() {
+    OwnerFixture f;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    ResourceClimate fuel;
+    climate::Manager climate{fuel, &f.yields};
+    modifiers::WorldBindings bindings{f.b, climate};
+    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    GameEffects::Effects::AdjustValidFeaturesWonders effect(bindings);
+    f.defs.features[0].name = "FEATURE_FOREST";
+    f.defs.features[0].collection_index = 2;
+    def->arguments = {{"FeatureType", "FEATURE_FOREST"}};
+    auto& queue = f.city.queue;
+    queue.valid_wonder_features.resize(3);
+    check(effect.Initialize(def) && effect.Apply(f.city) && effect.Apply(f.city) &&
+          queue.GetValidFeatureForWonder(2) && !queue.GetValidFeatureForWonder(0), "feature index");
+    check(effect.Remove(f.city) && !queue.GetValidFeatureForWonder(2), "flag does not stack");
+}

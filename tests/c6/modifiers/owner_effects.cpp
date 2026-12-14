@@ -80,6 +80,14 @@ void property_effects() {
     ResourceClimate fuel;
     climate::Manager climate{fuel, &f.yields};
     WorldBindings world{f.b, climate};
+    for (auto name : {"EFFECT_ADJUST_ACCUMULATING_BONUS", "EFFECT_ADJUST_BONUS_RATE",
+                      "EFFECT_ADJUST_ACTIVE_BUILDING_PRODUCTION", "EFFECT_ADJUST_DISTRICT_PROPERTY",
+                      "EFFECT_ADJUST_VALID_FEATURES_WONDERS", "EFFECT_CITY_REMOVE_OTHER_RELIGIONS"}) {
+        auto factory = world.Factory(3, name);
+        check(factory.has_value(), "economic effect registration");
+        auto effect = factory->create(arguments({}), {});
+        check(effect && !effect->apply({}, 0) && !effect->remove({}, 0), "economic effect subject guard");
+    }
     auto& player = f.game.players[0];
     std::set<const py::PropertyMap*> dirty;
     player.dirty_properties = &dirty;
@@ -148,7 +156,21 @@ void missing(BaseEffect& effect, const modifiers::Object& owner) {
 }
 }
 
+void CheckAdjustAccumulatingBonus();
+void CheckAdjustActiveBuildingProduction();
+void CheckAdjustBonusRate();
+void CheckAdjustDistrictProperty();
+void CheckAdjustValidFeaturesWonders();
+void CheckCityRemoveOtherReligions();
+
 int main() {
+    CheckAdjustAccumulatingBonus();
+    CheckAdjustActiveBuildingProduction();
+    CheckAdjustBonusRate();
+    CheckAdjustDistrictProperty();
+    CheckAdjustValidFeaturesWonders();
+    CheckCityRemoveOtherReligions();
+
     property_effects();
     OwnerFixture f;
     Belief belief;
@@ -169,6 +191,7 @@ int main() {
     missing(alliance, pair);
 
     Route route;
+    check(route.Initialize({}), "route base accepts empty parameters");
     trade::Manager routes(f.map);
     const trade::CityID start{0, 7}, end{1, 9};
     trade::Route entry;
@@ -183,6 +206,7 @@ int main() {
     missing(route, link);
 
     Governor governor;
+    check(governor.Initialize({}), "governor base accepts empty parameters");
     identity::Player player{.id = 0};
     identity::Context world{.map = &f.map};
     governors::Rules rules;

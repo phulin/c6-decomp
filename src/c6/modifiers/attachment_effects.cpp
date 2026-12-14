@@ -1008,14 +1008,8 @@ void DoNothing::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23adf00
-bool GovernorEffect::Initialize(const GameEffects::EffectParameters & parameters) {
-    /* XP2 assembly
-    0x23adf00: mov    al,0x1
-    0x23adf02: ret
-    */
-    ::xp2::unimplemented(0x23adf00);
-}
+// Linux XP2 RVA 0x23adf00
+bool GovernorEffect::Initialize(const Definition&) { return true; }
 
 // XP2 pending 0x2436d00
 void GovernorEffect::Destruct() {
@@ -1064,14 +1058,8 @@ void RestoreUnitMovement::Destruct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x23af6b0
-bool TradeRouteEffect::Initialize(const GameEffects::EffectParameters & parameters) {
-    /* XP2 assembly
-    0x23af6b0: mov    al,0x1
-    0x23af6b2: ret
-    */
-    ::xp2::unimplemented(0x23af6b0);
-}
+// Linux XP2 RVA 0x23af6b0
+bool TradeRouteEffect::Initialize(const Definition&) { return true; }
 
 // XP2 pending 0x2436f10
 void TradeRouteEffect::Destruct() {

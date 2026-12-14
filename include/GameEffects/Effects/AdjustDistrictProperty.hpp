@@ -1,7 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "c6/modifiers/attachment_effects.hpp"
+#include "c6/modifiers/world_effects.hpp"
 
 namespace GameEffects::Effects {
 
@@ -9,17 +9,15 @@ class AdjustDistrictProperty : public GameEffects::Effects::DistrictEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x234aa40
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x234ab30
-    virtual bool Apply(GameEffects::DistrictReference object);
-    // XP2 declaration 0x234ab80
-    virtual bool Remove(GameEffects::DistrictReference object);
-    // XP2 declaration 0x2431980
-    virtual ~AdjustDistrictProperty();
-    // XP2 declaration 0x2483eb0
-    AdjustDistrictProperty();
+    explicit AdjustDistrictProperty(c6::modifiers::WorldBindings& bindings);
+    ~AdjustDistrictProperty() override;
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(c6::DistrictWork& district) override;
+    bool Remove(c6::DistrictWork& district) override;
 private:
+    c6::modifiers::WorldBindings& data_;
     uint32_t m_Key;  // 0x8
     int32_t m_Amount;  // 0xc
 };

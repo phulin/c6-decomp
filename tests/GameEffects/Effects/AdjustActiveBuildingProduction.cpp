@@ -1,7 +1,28 @@
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
 
-// XP2 test 0x2344710 AdjustActiveBuildingProduction::Initialize
-// XP2 test 0x23447d0 AdjustActiveBuildingProduction::Apply
-// XP2 test 0x2344810 AdjustActiveBuildingProduction::Remove
-// XP2 test 0x2430f70 AdjustActiveBuildingProduction::~AdjustActiveBuildingProduction
-// XP2 test 0x246c050 AdjustActiveBuildingProduction::AdjustActiveBuildingProduction
+#include "effect_owner_fixture.hpp"
+
+void CheckAdjustActiveBuildingProduction() {
+    OwnerFixture f;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    ResourceClimate fuel;
+    climate::Manager climate{fuel, &f.yields};
+    modifiers::WorldBindings bindings{f.b, climate};
+    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    GameEffects::Effects::AdjustActiveBuildingProduction effect(bindings);
+    GrowthBuilding monument;
+    monument.SetBuildingType("BUILDING_MONUMENT");
+    monument.SetCollectionIndex(1);
+    bindings.buildings = {&monument, 1};
+    def->arguments = {{"Amount", "25.5"}, {"BuildingType", "BUILDING_MONUMENT"}};
+    auto& queue = f.city.queue;
+    queue.building_multipliers_q8 = {256, 256};
+    queue.entries = {{ProductionItem{ProductionKind::building, 0}}};
+    check(effect.Initialize(def) && effect.Apply(f.city) && queue.building_multipliers_q8[1] == 256,
+          "inactive building does not gain production");
+    queue.entries = {{ProductionItem{ProductionKind::building, 1}}};
+    check(effect.Apply(f.city) && queue.building_multipliers_q8[1] == 320, "active building percent");
+    queue.entries.clear();
+    check(effect.Remove(f.city) && queue.building_multipliers_q8[1] == 256 &&
+          effect.Remove(f.city) && queue.building_multipliers_q8[1] == 192, "unconditional removal");
+}

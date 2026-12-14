@@ -1,7 +1,22 @@
 #include "GameEffects/Effects/AdjustDistrictProperty.hpp"
 
-// XP2 test 0x234aa40 AdjustDistrictProperty::Initialize
-// XP2 test 0x234ab30 AdjustDistrictProperty::Apply
-// XP2 test 0x234ab80 AdjustDistrictProperty::Remove
-// XP2 test 0x2431980 AdjustDistrictProperty::~AdjustDistrictProperty
-// XP2 test 0x2483eb0 AdjustDistrictProperty::AdjustDistrictProperty
+#include "effect_owner_fixture.hpp"
+
+void CheckAdjustDistrictProperty() {
+    OwnerFixture f;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    ResourceClimate fuel;
+    climate::Manager climate{fuel, &f.yields};
+    modifiers::WorldBindings bindings{f.b, climate};
+    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    GameEffects::Effects::AdjustDistrictProperty effect(bindings);
+    def->arguments = {{"Amount", "1"}, {"Key", "counter"}};
+    auto& value = f.district.EditDynamicProperties()[init::MakeHash("counter")];
+    value.Set(INT32_MAX);
+    const auto subject = f.objects.MakeObject(&f.district);
+    check(effect.Initialize(def) && effect.Apply(subject) && value.AsInt() == INT32_MIN,
+          "district property wraps at int32 maximum");
+    value.Set(9);
+    check(effect.Remove(subject) && value.AsInt() == 8, "remove from live value");
+    check(!effect.Apply(f.objects.MakeObject(&f.city)), "city is not a district");
+}

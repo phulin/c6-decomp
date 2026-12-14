@@ -9,17 +9,13 @@ class AdjustBonusRate : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a1f00
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a1ff0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23a2000
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2435910
-    virtual ~AdjustBonusRate();
-    // XP2 declaration 0x2575710
-    static void Construct();
-private:
+    explicit AdjustBonusRate(c6::modifiers::WorldBindings& bindings);
+    ~AdjustBonusRate() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
     int m_iBonusRate;  // 0x8
     GameCore::GovernmentBonusTypes m_eBonus;  // 0xc
 };

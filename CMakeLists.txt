@@ -246,6 +246,14 @@ if(C6_CHECKS)
     c6_check(movement_operations c6/movement_operations/movement_operations)
     c6_check(npc c6/npc)
     c6_check(owner_effects c6/modifiers/owner_effects)
+    target_sources(check_owner_effects PRIVATE
+        tests/GameEffects/Effects/AdjustAccumulatingBonus.cpp
+        tests/GameEffects/Effects/AdjustActiveBuildingProduction.cpp
+        tests/GameEffects/Effects/AdjustBonusRate.cpp
+        tests/GameEffects/Effects/AdjustDistrictProperty.cpp
+        tests/GameEffects/Effects/AdjustValidFeaturesWonders.cpp
+        tests/GameEffects/Effects/CityRemoveOtherReligions.cpp
+    )
     c6_check(parameter_views c6/modifiers/parameter_views)
     c6_check(parks c6/culture_operations/parks)
     c6_check(pillage c6/pillage)

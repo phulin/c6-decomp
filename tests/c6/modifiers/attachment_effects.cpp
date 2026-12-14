@@ -466,13 +466,11 @@ int main() {
 // XP2 test 0x2430a40 DoNothing::~DoNothing
 // XP2 test 0x243fdf0 DoNothing::DoNothing
 
-// XP2 test 0x23adf00 GovernorEffect::Initialize
 // XP2 test 0x2436d00 GovernorEffect::~GovernorEffect
 // XP2 test 0x25834f0 GovernorEffect::GovernorEffect
 
 // XP2 test 0x2434d50 RestoreUnitMovement::~RestoreUnitMovement
 
-// XP2 test 0x23af6b0 TradeRouteEffect::Initialize
 // XP2 test 0x2436f10 TradeRouteEffect::~TradeRouteEffect
 // XP2 test 0x2592790 TradeRouteEffect::TradeRouteEffect
 
