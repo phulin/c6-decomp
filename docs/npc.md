@@ -341,6 +341,18 @@ use a synthetic city-state and exercise recruitment, replacement, treasury,
 budget, rejection, deletion and gameplay RNG.
 No live or archived comparison was made for this decision.
 
+### First-turn city-state settlement
+
+With First Turn Settler enabled, a cityless minor receives an extra Homeland
+pass at priority three. [The computed check](../tests/GameCore/Formation/Instance.cpp)
+calls Homeland with synthetic movement and cached settlement inputs.
+The live move and founding orders place the capital, attach a city AI and
+promote the destination region through `CityBuild::DoFoundCity`. The
+founder enters delayed death. The check then passes control to priority
+two with no production candidates and verifies the queue stays empty.
+It separately exercises the seven-site fallback draw with bound 350.
+See the [settlement records](functions/settler.tsv) for coverage and limits.
+
 ### Archived city-state opening production
 
 Run `target/cpp/check_ai_cities` after building the Release target

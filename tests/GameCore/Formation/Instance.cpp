@@ -268,10 +268,13 @@ struct MovementOrders {
     }
 };
 
-void firstTurnSettler() {
+void firstTurnSettler(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using Priority = AI::Control::ControlPriority;
-    Fixture f;
+    struct Opening : Fixture {
+        bool AIActive() const override { return true; }
+    } f;
+    f.game.allocation = {0};
     f.game.grants = &f.grants;
     f.game.commands = &f.commands;
     f.processor.players[0].valid = true;
@@ -311,6 +314,14 @@ void firstTurnSettler() {
     player.ai_control = &control;
     AI::Targets targets;
     player.external_targets = &targets;
+    auto& preferences = const_cast<GameCore::Definition::SettlementPreferenceCollection&>(
+        GameCore::Definitions::GetSettlementPreferenceDefinitions());
+    for (auto name : {"SETTLEMENT_ADDITIONAL_VALUE_PER_CITY", "SETTLEMENT_MIN_VALUE_NEEDED"}) {
+        auto entry = std::make_unique<GameCore::Definition::SettlementPreference>();
+        entry->SetPreferenceType(name);
+        entry->SetCollectionIndex(preferences.GetCount());
+        preferences.push_back(std::move(entry));
+    }
     AI::GrandStrategic strategy;
     strategy.bind(player);
     AI::InfluenceMap influence;
@@ -423,6 +434,20 @@ void firstTurnSettler() {
     roster.manager.SetProcessedTurn(id, false);
     f.events.clear();
     f.cities.plots.at(f.p->index).owner = -1;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    auto* previousMap = std::exchange(definitions.game.map_instance, &map);
+    f.game.map_instance = &map;
+    auto* region = map.EditRegions().Add();
+    map.regions.owners.at(f.map.GetPlotIndex(destination)) = region;
+    region->ChangePlotCount(1);
+    AI::CityManager cityManager{roster};
+    cityManager.Initialize(control);
     auto& cache = AI::GrandStrategicTest::evaluators(strategy);
     cache.resize(1);
     cache[0].sites = {AI::GrandStrategicTest::site(distant, 1024),
@@ -437,9 +462,22 @@ void firstTurnSettler() {
           group.location == destination && !f.grants.occupants.GetUnitCount(destination, 0) &&
           homeland.remainingUnits().empty() && f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
           "movement and founding update the live capital, territory and roster without another draw");
+    check(city.HasCityBuildAI() && cityManager.Find(city.city_build_ai_id) == &city.GetCityBuildAI() &&
+          city.GetCityBuildAI().priority() == 2 && city.queue.IsEmpty() &&
+          strategy.GetPrimaryRegions() == GameCore::IdList{region->GetID()},
+          "active placement attaches the city AI and promotes the capital region before production");
     homeland.DoTurnEnd(Priority{3});
     check(unit.GetAiController() == 27 && control.findUnit(id)->controller == 27,
           "delayed death excludes the consumed founder from normal live release");
+    // The minor has no production candidates in this fixture. The separate
+    // archived opening checks resume here with actual candidate inputs.
+    control.priority = 2;
+    control.DoTurn(true, f.gameplay);
+    check(control.IsDoneTurn() && city.queue.IsEmpty() && cityManager.builds.size() == 1 &&
+          f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
+          "priority two reuses the new city AI without a fallback order or a gameplay draw");
+    definitions.game.map_instance = previousMap;
+    preferences.clear();
     unit.SetAiPlanner(nullptr);
     units.clear();
     moves.clear();
@@ -4422,7 +4460,7 @@ int main() {
         GameCore::Game::Instance active;
         active.global_ai = &definitions.global_ai;
         auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
-        firstTurnSettler();
+        firstTurnSettler(definitions);
         homelandMoves();
         planningTurns();
         explorerMoves(definitions);
