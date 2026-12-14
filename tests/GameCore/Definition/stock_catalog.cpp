@@ -1,4 +1,5 @@
 #include "stock_catalog.hpp"
+#include "definition_context.hpp"
 #include "Database/sqlite.hpp"
 #include "GameCore/Definition/PropertyManagerAccessor.hpp"
 #include "GameCore/Definition/boost_name.hpp"
@@ -220,12 +221,23 @@ std::unique_ptr<Repository> stock_catalog(const char* path, research::GameTechs&
     const auto rc = sqlite3_open_v2(path, &raw, read_only, nullptr);
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     check(rc == 0, "open stock gameplay database");
-    Database::SQLiteConnection connection(db.get());
-    auto repo = std::make_unique<Repository>();
-    repo->Initialize(&connection);
-    check_tables(connection, *repo);
-    check_properties(connection, *repo);
-    check_boosts(connection, *repo);
+    DefinitionContext fixture;
+    auto& context = fixture.context;
+    auto connection = std::make_unique<Database::SQLiteConnection>(db.get());
+    auto& gameplay = *connection;
+    context.Initialize(nullptr, std::move(connection));
+    context.StartupGame();
+    check(context.indices.yield_count == 6 && context.indices.yield_types.food == 0 &&
+          context.indices.yield_types.faith == 5, "stock yield indices");
+    check(context.GetCapabilities()->HasCapability("CAPABILITY_CIVICS") &&
+          context.GetTags()->HasTag("REQUIREMENT_PLAYER_IS_SUZERAIN", "INFLUENCE_REQUIREMENT"),
+          "stock capability and tag catalogs");
+    check_tables(gameplay, *context.GetDefinitions());
+    check_properties(gameplay, *context.GetDefinitions());
+    check_boosts(gameplay, *context.GetDefinitions());
+    auto repo = std::move(context.m_pkDefinitions);
+    context.ShutdownGame();
+    context.Uninitialize();
     check(sqlite3_close(db.release()) == 0, "repository retained SQLite statements");
     check_rules(*repo);
     research_inputs(*repo, techs, culture);

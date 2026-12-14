@@ -2,6 +2,7 @@
 #include "c6/game.hpp"
 #include "definition_context.hpp"
 #include "GameCore/Definition/agenda.hpp"
+#include "GameCore/Interfaces/functions.hpp"
 #include "GameCore/Definitions/functions.hpp"
 
 #include <stdexcept>
@@ -89,6 +90,22 @@ struct RepositoryTest {
         }
     };
 
+    struct Logging : Interfaces::ILoggingManager1, Context::Globals {
+        Interfaces::ILogFile1 file;
+        unsigned int calls = 0;
+        Logging() { ms_pkLoggingManager = this; }
+        ~Logging() { ms_pkLoggingManager = nullptr; }
+        void SetLogFileName(unsigned int id, const wchar_t* name, unsigned int options, const char* header) override {
+            check(!GetContext() && id == 0x2a318542 && std::wstring_view(name) == L"GameCore.log" &&
+                  options == 5 && !header, "configure logging before publishing the context");
+            ++calls;
+        }
+        Interfaces::ILogFile1* GetLogFile(unsigned int id) override {
+            check(id == 0x2a318542, "game log identifier");
+            return &file;
+        }
+    };
+
     static void lifecycle() {
         using Context::Globals;
         using c6::capabilities::Manager;
@@ -112,6 +129,8 @@ struct RepositoryTest {
         check(!Manager::HasInstance() && &Manager::GetInstance() == &Manager::Get(nullptr), "no context");
         c6::test::DefinitionContext fixture;
         Globals::ms_pkCurrentContext = nullptr;
+        check(!Globals::GetLogging() && !Globals::GetLogFile(), "no logging manager");
+        Logging logging;
         Manager previous;
         fixture.game.capability_manager = &previous;
         std::vector<int> released;
@@ -126,6 +145,8 @@ struct RepositoryTest {
                   !context.GetGameplayDatabase() && !context.GetCapabilities() && !context.GetTags(), "empty owner");
             check(context.Initialize(std::move(config), std::move(gameplay)) && context.IsInitialized() &&
                   context.Initialize({}, {}) && Globals::GetContext() == &context, "idempotent initialization");
+            check(Globals::GetLogging() == &logging && Globals::GetLogFile() == &logging.file && logging.calls == 1,
+                  "configure the game log once");
             check(&context.GetConfiguration() == &fixture.config && &context.EditConfiguration() == &fixture.config &&
                   Globals::GetConfiguration() == &fixture.config && Globals::EditConfiguration() == &fixture.config,
                   "shared configuration");
@@ -142,6 +163,8 @@ struct RepositoryTest {
             check(Globals::GetTags() == context.GetTags() && context.GetTags()->HasTag(44u, "Z") &&
                   context.GetTags()->HasTag("UNIT", "A") && !context.GetTags()->HasTag("UNIT", "UNKNOWN"),
                   "tag lookup and missing vocabulary");
+            context.indices.SetNoVersion();
+            context.indices.Initialize();
             check(context.indices.GetVersion() == 1 && context.indices.yield_count == 2 &&
                   context.indices.yield_types.gold == 0 && context.indices.yield_types.food == 1 &&
                   context.indices.yield_types.faith == -1 && Definitions::GetYieldDefinitions().At(1)->GetDefaultValue() == 2,

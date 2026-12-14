@@ -6168,7 +6168,7 @@ class IEngineUtility1;
 struct IErrorResults1 {};
 struct IFeatureDefinition1 {};
 struct ILogFile1 {};
-struct ILoggingManager1 {};
+struct ILoggingManager1;
 struct IScriptSystem1;
 struct IScriptSystemArgs1;
 struct NamedRiverTypesVector {};

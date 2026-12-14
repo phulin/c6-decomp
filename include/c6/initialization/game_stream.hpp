@@ -80,7 +80,7 @@ struct IndexSerializer {
     Id yield_count = 0;
     plot_yield::YieldTypes yield_types{};
     void Initialize(plot_yield::Definitions&);
-    void Initialize(const GameCore::Definition::YieldCollection&);
+    void Initialize();
     void InitializePostLoad();
     void SaveVersion(std::ostream&) const;
     void LoadVersion(std::istream&);

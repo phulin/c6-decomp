@@ -16,7 +16,12 @@ distinguish the completed accessors from four partial lifecycle methods.
   `Initialize`. With `Database::SQLiteConnection`, the host keeps both SQLite
   handles alive and closes them after the wrappers are released. The configuration
   object belongs to the attached initializer. The host supplies ready connections
-  in place of engine paths, loggers and connection creation.
+  in place of engine paths, database loggers and connection creation. When the
+  logging service is present the context configures `GameCore.log` before
+  publishing itself. The Linux host logging vtable at `0x53a5fe0` points to
+  `SetLogFileName` and `GetLogFile(unsigned int)` at address-point offsets
+  `0x40` and `0x48`. The simulator exposes only those two operations.
+  Acquiring engine interfaces via `SetEngineUtility` remains pending.
 * Call `StartupGame` with the gameplay database available, including
   `TypeProperties` for named rows. It replaces definitions, capabilities and
   tags in that order, then loads definitions and initializes yield indices.

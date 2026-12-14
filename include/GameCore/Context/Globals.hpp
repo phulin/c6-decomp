@@ -7,14 +7,11 @@ namespace GameCore::Context {
 class Globals {
 public:
     static GameCore::Game::Instance * GetGame();
-    // XP2 declaration 0x1fe31d0
     static GameCore::Interfaces::ILoggingManager1 * GetLogging();
     static const GameCore::Game::GlobalParameters * GetParameters();
     static const GameCore::Configuration::Game::Instance * GetConfiguration();
     static GameCore::Context::Instance * GetContext();
-    // XP2 declaration 0x2103fb0
     static GameCore::Interfaces::IEngineUtility1 * GetEngineUtility();
-    // XP2 declaration 0x2171660
     static GameCore::Interfaces::IScriptSystem1 * GetScriptSystem();
     static GameCore::Game::Instance * EditGame();
     static GameCore::Configuration::Game::Instance * EditConfiguration();
@@ -23,7 +20,6 @@ public:
     static const GameCore::Map::Instance * GetMap();
     // XP2 declaration 0x290b8b0
     static GameCore::Map::Instance * EditMap();
-    // XP2 declaration 0x290b8c0
     static GameCore::Interfaces::ILogFile1 * GetLogFile();
     static Database::IDatabaseConnection1 * GetConfigurationDatabase();
     static Database::IDatabaseConnection1 * GetGameplayDatabase();

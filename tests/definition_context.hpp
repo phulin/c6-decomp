@@ -54,7 +54,6 @@ struct DefinitionContext : initialization::Effects, TurnEffects {
     initialization::ContextStream context{stream};
 
     DefinitionContext() { GameCore::Context::Globals::ms_pkCurrentContext = &context; }
-    ~DefinitionContext() override { GameCore::Context::Globals::ms_pkCurrentContext = nullptr; }
 };
 
 } // namespace c6::test

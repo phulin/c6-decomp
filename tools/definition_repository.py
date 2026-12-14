@@ -105,6 +105,12 @@ ret""", method)
 
 def ownership(cache):
     startup = code(cache, '0x290cda0')
+    indices = code(cache, '0x2d341d0')
+    require(indices.count('call <GameCore::Types::GetIndex(GameCore::YieldTypes)@plt>') == 6
+            and re.findall(r'<GameCore::YIELD_([A-Z]+)-', indices)
+            == ['FAITH', 'CULTURE', 'FOOD', 'GOLD', 'PRODUCTION', 'SCIENCE']
+            and indices.rindex('GameCore::Types::GetIndex') < indices.index('GameCore::Definitions::GetYieldDefinitions'),
+            'yield index dispatch')
     init = code(cache, '0x290c320')
     require(re.findall(r'mov    QWORD PTR \[rbx\+(0x\w+)\],rax', init)[:2] == ['0x18', '0x20']
             and init.index('ms_pkCurrentContext') < init.index('Database::CreateConnection')

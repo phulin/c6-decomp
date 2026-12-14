@@ -17,6 +17,9 @@
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/yield.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Interfaces/functions.hpp"
+#include "GameCore/Types/functions.hpp"
 
 #include <algorithm>
 #include <deque>
@@ -369,13 +372,16 @@ plot_yield::YieldTypes ResolveYields(auto index) {
 }
 } // namespace
 
-void IndexSerializer::Initialize(const GameCore::Definition::YieldCollection& rows) {
+// Linux XP2 RVA 0x2d341d0
+void IndexSerializer::Initialize() {
     version = 1;
-    yield_types = ResolveYields([&](Hash type) { return rows.FindIndex(type); });
-    yield_count = rows.GetCount();
+    yield_types = ResolveYields([](Hash type) {
+        return static_cast<Id>(GameCore::Types::GetIndex(static_cast<GameCore::YieldTypes>(type)));
+    });
+    yield_count = GameCore::Definitions::GetYieldDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2d341d0
+// Standalone plot simulations can also supply their own ordered yield rows.
 void IndexSerializer::Initialize(plot_yield::Definitions& defs) {
     version = 1;
     auto index = [&](Hash type) -> Id {
@@ -973,6 +979,8 @@ bool ContextStream::Initialize(Connection configuration, Connection gameplay) {
     0x290c451: call   1f76d40 <_Unwind_Resume@plt>
     */
     if (!m_Initialized) {
+        if (auto* logging = Globals::GetLogging())
+            logging->SetLogFileName(0x2a318542, L"GameCore.log", 5, nullptr);
         Globals::ms_pkCurrentContext = this;
         m_pConfigurationDatabase = std::move(configuration);
         m_pGameplayDatabase = std::move(gameplay);
@@ -1680,7 +1688,7 @@ void ContextStream::StartupGame() {
     m_pkCapabilities = std::move(manager);
     m_pkTags = std::make_unique<TagRepository>(ReadTags(*db));
     m_pkDefinitions->Initialize(db);
-    indices.Initialize(m_pkDefinitions->GetYieldDefinitions());
+    indices.Initialize();
 }
 
 // XP2 pending 0x290cfc0

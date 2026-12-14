@@ -65,7 +65,9 @@ the rules consumes no draws. Boosts, object unlock tables and the current
 era still come from the host.
 
 The ignored `captured_research_init` check also feeds the same verified batch
-8258 export through [Repository::Initialize](../tests/GameCore/Definition/stock_catalog.cpp).
+8258 export through [context startup](../tests/GameCore/Definition/stock_catalog.cpp).
+It checks yield indices, a capability and a requirement tag before transferring
+repository ownership to the graph test.
 It compares all 324 collection counts with SQLite (19,956 rows), all 30
 city-state category properties and all 12 references on each of 126 boosts.
 The builder clears the native technology pointer at offset `0x160` as part of

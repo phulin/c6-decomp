@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/functions.hpp"
 #include "c6/initialization/game_stream.hpp"
 
 namespace GameCore::Context {
@@ -8,14 +9,9 @@ GameCore::Game::Instance * Globals::GetGame() {
     return ms_pkCurrentGame;
 }
 
-// XP2 pending 0x1fe31d0
+// Linux XP2 RVA 0x1fe31d0
 GameCore::Interfaces::ILoggingManager1 * Globals::GetLogging() {
-    /* XP2 assembly
-    0x1fe31d0: mov    rax,QWORD PTR [rip+0x1b30e61]        # 3b14038 <GameCore::Context::Globals::ms_pkLoggingManager-0xf1190>
-    0x1fe31d7: mov    rax,QWORD PTR [rax]
-    0x1fe31da: ret
-    */
-    xp2::unimplemented(0x1fe31d0);
+    return ms_pkLoggingManager;
 }
 
 // Linux XP2 RVA 0x1fe4cb0
@@ -33,24 +29,14 @@ GameCore::Context::Instance * Globals::GetContext() {
     return ms_pkCurrentContext;
 }
 
-// XP2 pending 0x2103fb0
+// Linux XP2 RVA 0x2103fb0
 GameCore::Interfaces::IEngineUtility1 * Globals::GetEngineUtility() {
-    /* XP2 assembly
-    0x2103fb0: mov    rax,QWORD PTR [rip+0x1a0f891]        # 3b13848 <GameCore::Context::Globals::ms_pkEngineUtility-0xf1970>
-    0x2103fb7: mov    rax,QWORD PTR [rax]
-    0x2103fba: ret
-    */
-    xp2::unimplemented(0x2103fb0);
+    return ms_pkEngineUtility;
 }
 
-// XP2 pending 0x2171660
+// Linux XP2 RVA 0x2171660
 GameCore::Interfaces::IScriptSystem1 * Globals::GetScriptSystem() {
-    /* XP2 assembly
-    0x2171660: mov    rax,QWORD PTR [rip+0x19a1789]        # 3b12df0 <GameCore::Context::Globals::ms_pkScriptSystem-0xf23d0>
-    0x2171667: mov    rax,QWORD PTR [rax]
-    0x217166a: ret
-    */
-    xp2::unimplemented(0x2171660);
+    return ms_pkScriptSystem;
 }
 
 // Linux XP2 RVA 0x21e3ef0
@@ -94,21 +80,9 @@ GameCore::Map::Instance * Globals::EditMap() {
     xp2::unimplemented(0x290b8b0);
 }
 
-// XP2 pending 0x290b8c0
+// Linux XP2 RVA 0x290b8c0
 GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
-    /* XP2 assembly
-    0x290b8c0: mov    rax,QWORD PTR [rip+0x1208771]        # 3b14038 <GameCore::Context::Globals::ms_pkLoggingManager-0xf1190>
-    0x290b8c7: mov    rdi,QWORD PTR [rax]
-    0x290b8ca: test   rdi,rdi
-    0x290b8cd: je     290b8dd
-    0x290b8cf: mov    rax,QWORD PTR [rdi]
-    0x290b8d2: mov    rax,QWORD PTR [rax+0x48]
-    0x290b8d6: mov    esi,0x2a318542
-    0x290b8db: jmp    rax
-    0x290b8dd: xor    eax,eax
-    0x290b8df: ret
-    */
-    xp2::unimplemented(0x290b8c0);
+    return ms_pkLoggingManager ? ms_pkLoggingManager->GetLogFile(0x2a318542) : nullptr;
 }
 
 // Linux XP2 RVA 0x290b8e0

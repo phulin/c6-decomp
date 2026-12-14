@@ -6,6 +6,7 @@
 // XP2 test 0x2d9d160 ClassParameters::Write
 // XP2 test 0x2d9d1b0 ClassParameters::Read
 
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Player/Operations/ExecuteScript.hpp"
 #include "GameCore/Unit/Commands/ExecuteScript.hpp"
@@ -82,6 +83,17 @@ struct Host : lua::Host, api::IEngineUtility1, api::IScriptSystem1, api::IScript
 
 void utility() {
     Host host;
+    struct Services : GameCore::Context::Globals {
+        using Globals::ms_pkEngineUtility;
+        using Globals::ms_pkScriptSystem;
+    };
+    check(!Services::GetEngineUtility() && !Services::GetScriptSystem(), "no host services");
+    Services::ms_pkEngineUtility = &host;
+    Services::ms_pkScriptSystem = &host;
+    check(Services::GetEngineUtility() == &host && Services::GetScriptSystem() == &host,
+          "borrow engine and script services");
+    Services::ms_pkScriptSystem = nullptr;
+    Services::ms_pkEngineUtility = nullptr;
     bool value = false;
     host.called = false;
     host.returned = true;
