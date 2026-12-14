@@ -33,7 +33,11 @@ ticks of food. Quantities marked `q8` have 256 ticks per whole unit.
 
 The library and executable have no game or Rust dependency. Run
 `cargo nextest run --locked` after rebuilding to launch the C++ unit tests.
-The ignored tests require the local research materials described in the handoff.
+If CMake found Lua 5.1 or LuaJIT at configuration time, also run
+`ctest --test-dir target/cpp --output-on-failure -R '^lua_' --no-tests=error`
+to exercise the Lua bindings. Cargo groups these checks under the ignored
+`lua_templates` test. Other ignored tests require the local research
+materials described in the [handoff](HANDOFF.md).
 
 CMake fetches pinned EASTL and EABase sources. For an offline build, pass
 `-DFETCHCONTENT_SOURCE_DIR_EASTL=/path/to/EASTL` and
