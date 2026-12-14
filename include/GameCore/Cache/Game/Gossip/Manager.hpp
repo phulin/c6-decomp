@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include <EASTL/list.h>
 #include "GameCore/Cache/Game/Gossip/OccurrenceStringList.hpp"
 
 namespace GameCore::Cache::Game::Gossip {

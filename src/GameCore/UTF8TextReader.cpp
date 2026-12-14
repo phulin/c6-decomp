@@ -3,7 +3,7 @@
 namespace GameCore {
 
 // XP2 pending 0x2d32630
-UTF8TextReader::UTF8TextReader(Platform::Allocator & kAllocator) {
+UTF8TextReader::UTF8TextReader(Platform::Allocator & kAllocator) : m_kMemoryBuffer(&kAllocator, 0), m_nFileSize(0), m_bIsOpen(false) {
     /* XP2 assembly
     0x2d32630: push   r14
     0x2d32632: push   rbx

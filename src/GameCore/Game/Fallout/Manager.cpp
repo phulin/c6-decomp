@@ -13,16 +13,8 @@ namespace GameCore::Game::Fallout {
 // Linux XP2 RVA 0x2752880
 Instance::Instance() : turns(0), prevents_work(true) {}
 
-} // namespace GameCore::Game::Fallout
-
-namespace Simulation::World {
-
 // Linux XP2 RVA 0x29aaae0
-Reactor::Reactor() : plot(-1), owner(-1), age(0), last_accident(-1) {}
-
-}
-
-namespace GameCore::Game::Fallout {
+NuclearReactors::NuclearReactors() : plot(-1), owner(GameCore::PlayerTypes{-1}), age(0), last_accident(-1) {}
 
 // Linux XP2 RVA 0x29a8210
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
@@ -188,7 +180,7 @@ void Manager::AddNuclearReactor(Int plot, Int owner) {
     if (plot < 0 || owner == -1) return;
     auto& entry = reactors.emplace_back();
     entry.plot = plot;
-    entry.owner = owner;
+    entry.owner = GameCore::PlayerTypes{owner};
 }
 
 // Linux XP2 RVA 0x29a8e70

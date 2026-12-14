@@ -3,7 +3,7 @@
 namespace GameCore::Serializer {
 
 // XP2 pending 0x2d32300
-DatabaseLoader::DatabaseLoader(Database::IDatabaseConnection1 & connection, Platform::Allocator & textAllocator) : m_Connection(connection), m_TextReader(textAllocator) {
+DatabaseLoader::DatabaseLoader(Database::IDatabaseConnection1 & connection, Platform::Allocator & textAllocator) : m_Connection(connection), m_QueryCache(connection), m_XMLSerializer(connection, true), m_TextReader(textAllocator) {
     /* XP2 assembly
     0x2d32300: push   r15
     0x2d32302: push   r14

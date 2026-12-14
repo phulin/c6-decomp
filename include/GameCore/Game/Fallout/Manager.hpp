@@ -33,14 +33,19 @@ public:
     AutoVariableString toString() const;
 };
 
+struct NuclearReactors {
+    int plot;
+    GameCore::PlayerTypes owner;
+    int age, last_accident;
+    NuclearReactors();
+};
+static_assert(sizeof(NuclearReactors) == 16);
+
 } // namespace GameCore::Game::Fallout
 
 namespace Simulation::World {
 
-struct Reactor {
-    std::int32_t plot, owner, age, last_accident;
-    Reactor();
-};
+using Reactor = GameCore::Game::Fallout::NuclearReactors;
 
 }
 

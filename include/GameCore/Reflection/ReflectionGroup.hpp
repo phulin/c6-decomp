@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Reflection/ReflectionEntry.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Reflection {
 

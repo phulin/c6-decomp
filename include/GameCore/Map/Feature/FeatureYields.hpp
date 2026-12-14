@@ -2,8 +2,15 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include <EASTL/vector.h>
 
 namespace GameCore::Map::Feature {
+
+struct ExtraYield {
+    GameCore::YieldTypes m_eYield;
+    int m_iAmount;
+};
+static_assert(sizeof(ExtraYield) == 8);
 
 class FeatureYields {
 public:

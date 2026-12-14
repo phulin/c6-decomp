@@ -24,7 +24,7 @@ void* MapFeature::operator new(size_t bytes) {
 }
 
 // XP2 pending 0x2c8ad60
-MapFeature::MapFeature(GameCore::Map::Feature::Instance kFeature) {
+MapFeature::MapFeature(GameCore::Map::Feature::Instance kFeature) : m_kFeature(kFeature), m_uiRefCount(1) {
     /* XP2 assembly
     0x2c8ad60: push   r14
     0x2c8ad62: push   rbx

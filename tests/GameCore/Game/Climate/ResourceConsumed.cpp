@@ -12,6 +12,10 @@ void check(bool ok, const char* message) {
 }
 
 void resource_records() {
+    GameCore::Game::Climate::ResourceConsumed blank;
+    check(blank.weighted_q8 == 0 && blank.turn_weighted_q8 == 0 &&
+          blank.amount_q8 == 0 && blank.turn_amount_q8 == 0, "default resource zeroes all four Q8 counters");
+
     const GameCore::Game::Climate::ResourceConsumed row{2, 3, -1, 512, 401, -259};
     GameCore::Game::Climate::ResourceConsumed copy{row};
     check(copy == row, "resource copy retains both identifiers and all four Q8 counters");
@@ -35,6 +39,5 @@ int main() {
 }
 
 // XP2 test 0x2730940 ResourceConsumed::operator=
-// XP2 test 0x273a1a0 ResourceConsumed::ResourceConsumed
 // XP2 test 0x273a300 ResourceConsumed::operator=
 // XP2 test 0x2974fe0 ResourceConsumed::toString

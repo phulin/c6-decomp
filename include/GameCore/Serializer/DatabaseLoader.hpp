@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Database/QueryCache.hpp"
+#include "Database/XMLSerializer.hpp"
 #include "GameCore/UTF8TextReader.hpp"
 #include "XP2/Types.hpp"
 

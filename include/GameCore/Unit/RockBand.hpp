@@ -8,6 +8,7 @@
 #include "GameCore/Game/Components.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include <vector>
@@ -275,12 +276,7 @@ struct ConcertResult {
 
 enum class Requirement { eligible, hidden, unnamed, territory, played, venue };
 
-struct ActivationPlot {
-    Id index;
-    explicit ActivationPlot(Id plot);
-    bool operator==(const ActivationPlot&) const = default;
-
-};
+using ActivationPlot = GameCore::Unit::Movement::PlotEntry;
 
 struct Tourism {
     GameCore::Game::NationalParks& parks;

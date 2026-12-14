@@ -11,6 +11,8 @@ namespace Simulation::Initialization { struct StartingGrants; }
 #include "Database/Interfaces.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/AI/TriggeredTreeInfo.hpp"
+#include "Types/Vector.hpp"
 
 #include <memory>
 

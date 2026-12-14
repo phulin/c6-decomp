@@ -753,6 +753,9 @@ bool RockBand::GetRockBandPlayedAtPlot(Simulation::CultureOperations::Id plot) c
 
 } // namespace GameCore::Unit
 
+// Linux XP2 RVA 0x26b1000
+GameCore::Unit::Movement::PlotEntry::PlotEntry(int plot) : index(plot) {}
+
 namespace Simulation::CultureOperations {
 
 // Linux XP2 RVA 0x203efc0
@@ -764,9 +767,6 @@ const GameCore::Unit::RockBand& Tourism::GetRockBand(const GameCore::Unit::Insta
 GameCore::Unit::RockBand& Tourism::EditRockBand(const GameCore::Unit::Instance& unit) {
     return bands.at({unit.owner, unit.id});
 }
-
-// Linux XP2 RVA 0x26b1000
-ActivationPlot::ActivationPlot(Id plot) : index(plot) {}
 
 // Linux XP2 RVA 0x2c45410
 void Tourism::VisitActivationPlot(const GameCore::Unit::Instance& unit, const GameCore::Map::Player::Visibility::Instance& sight,

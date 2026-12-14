@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include <EASTL/fixed_vector.h>
+#include <EASTL/hash_map.h>
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include <memory>

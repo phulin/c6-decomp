@@ -3,6 +3,7 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
 
 #include <map>
 #include <unordered_set>

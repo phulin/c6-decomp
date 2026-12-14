@@ -6,6 +6,7 @@
 #include "GameCore/Map/Plot/Reflection/Plot.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "String/Basic.hpp"
+#include "fastdelegate/FastDelegate.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -19,12 +20,21 @@ namespace eastl {
 class allocator;
 template<class, class> class vector;
 template<class, class> class list;
+template<class, std::size_t, bool, class> class fixed_vector;
+template<class, class, class, class> class map;
+template<class, class, class, class, class, bool> class hash_map;
+template<class> struct less;
+template<class> struct hash;
+template<class> struct equal_to;
 }
 
 namespace Types {
 struct guid_t;
 template<class T, class LINEAR_ALLOCATOR> class Vector;
-namespace LinearAlloc { template<unsigned int, unsigned int> struct Default; }
+namespace LinearAlloc {
+template<unsigned int, unsigned int> struct Default;
+template<class, unsigned int, unsigned int, unsigned int> struct DefaultInline;
+}
 }
 namespace Localization { class String; }
 
@@ -44,20 +54,32 @@ namespace xp2 {
 
 namespace GameCore::City { struct BuildQueueNode; }
 namespace GameCore::Game { struct GrievanceLogItem; }
-namespace GameCore::Game::Climate { struct AtmosphereModel; struct ClimateDataModel; struct DroughtModel; struct ResourceModel; struct SeaLevelModel; struct StormModel; }
+namespace GameCore::Game::Climate { struct AtmosphereModel; struct ClimateDataModel; struct DroughtModel; struct OneOff; struct ResourceConsumed; struct ResourceModel; struct SeaLevelModel; struct StormModel; }
+namespace GameCore::Game::Fallout {
+struct NuclearReactors;
+using ReactorList = eastl::vector<NuclearReactors, eastl::allocator>;
+}
+namespace GameCore::Game::Gossip {
+class Occurrence;
+class TurnVisibility;
+using OccurrenceRef = std::shared_ptr<Occurrence>;
+using OccurrenceList = eastl::list<OccurrenceRef, eastl::allocator>;
+}
 namespace GameCore::Map::Plot { struct CityAttributes; }
+namespace GameCore::Unit::Movement {
+struct PlotEntry;
+using PlotList = ::Types::Vector<PlotEntry, ::Types::LinearAlloc::DefaultInline<PlotEntry, 256, 51, 0>>;
+}
 namespace GameCore::Diplomacy::Deal::Item { struct Instance; }
 
 // Native records used only through pointers or references stay incomplete.
-// Empty stand-ins remain where a field or pending definition needs a complete
-// type and the native representation has not been implemented.
 namespace Database {
 class IDatabaseConnection1;
 class IDatabaseFunctionContext1;
 class IDatabaseQuery1;
 enum LogTypes : int;
-struct QueryCache {};
-struct XMLSerializer {};
+class QueryCache;
+class XMLSerializer;
 }
 
 namespace GameCore {
@@ -231,7 +253,7 @@ using IDType = unsigned int;
 static_assert(sizeof(IDType) == 4);
 using IdList = std::vector<unsigned int>;
 using IntRange = unsigned short;
-struct LocalizationString {};
+using LocalizationString = ::String::Basic;
 template<class, class> class AutoRegister;
 template<class> class CachedValue;
 template<class> class InitializeOnUse;
@@ -700,17 +722,17 @@ enum class MoveType : int;
 enum class OffTurnProcessingStatus : int;
 enum class TradeItemDesirability : int;
 enum class ValueHorizon : int;
-struct ActionList {};
+using ActionList = eastl::vector<DiplomaticActions, eastl::allocator>;
 using AiMapChanges = ::Types::Vector<AiMapChange, ::Types::LinearAlloc::Default<1, 0>>;
-struct AiTargetList {};
+using AiTargetList = ::Types::Vector<AiTarget, ::Types::LinearAlloc::Default<1, 0>>;
 struct AvailableUnitsVector;
 struct BoostFunction;
 struct CombatOrderVector;
-struct EfficiencyInfoList {};
+using EfficiencyInfoList = ::Types::Vector<UnitEfficiencyInfo, ::Types::LinearAlloc::Default<1, 0>>;
 class GameCollectionAnalysis;
 struct InfluenceVector;
 using ShouldContinueFunction = std::function<OffTurnProcessingStatus()>;
-struct TriggeredTreeVector {};
+using TriggeredTreeVector = ::Types::Vector<TriggeredTreeInfo, ::Types::LinearAlloc::Default<1, 0>>;
 struct UnitVector;
 }
 
@@ -915,7 +937,7 @@ class OperationsListReader;
 class TeamDefinition;
 class TeamRequirement;
 enum class OPERATION_POINTS : int;
-struct OperationDefList {};
+using OperationDefList = ::Types::Vector<OperationDef, ::Types::LinearAlloc::Default<1, 0>>;
 }
 
 namespace GameCore::AI::Planning {
@@ -1104,7 +1126,7 @@ class VictoryManager;
 using CivicList = eastl::vector<GameCore::CivicTypes, eastl::allocator>;
 using GameID = GameCore::Player::ComponentID;
 using GrievanceLogItem = GameCore::Game::GrievanceLogItem;
-struct TeamVictoryProgress {};
+using TeamVictoryProgress = std::vector<std::tuple<GameCore::TeamTypes, GameCore::VictoryTypes, int, int>>;
 using TechList = eastl::vector<GameCore::TechTypes, eastl::allocator>;
 }
 
@@ -1118,8 +1140,8 @@ struct CarbonSequesteredUpdateData;
 using ClimateDataModel = GameCore::Game::Climate::ClimateDataModel;
 struct ClimateEventUpdateData;
 using DroughtModel = GameCore::Game::Climate::DroughtModel;
-struct OneOffUpdateData {};
-struct ResourceConsumedUpdateData {};
+using OneOffUpdateData = GameCore::Game::Climate::OneOff;
+using ResourceConsumedUpdateData = GameCore::Game::Climate::ResourceConsumed;
 using ResourceModel = GameCore::Game::Climate::ResourceModel;
 using SeaLevelModel = GameCore::Game::Climate::SeaLevelModel;
 using StormModel = GameCore::Game::Climate::StormModel;
@@ -1171,8 +1193,8 @@ struct GamePauseEntry {
 
 namespace GameCore::Cache::Game::Fallout {
 class Manager;
-struct NuclearReactors;
-struct ReactorList {};
+using NuclearReactors = GameCore::Game::Fallout::NuclearReactors;
+using ReactorList = GameCore::Game::Fallout::ReactorList;
 }
 
 namespace GameCore::Cache::Game::Fallout::EventStream {
@@ -1193,10 +1215,10 @@ class Manager;
 class OccurenceString;
 class OccurrenceStringList;
 class VisibleOccurrencEntry;
-struct OccurrenceList {};
-struct OccurrenceRef {};
-struct TurnVisibilityList {};
-struct TurnVisibilityRef {};
+using OccurrenceRef = GameCore::Game::Gossip::OccurrenceRef;
+using OccurrenceList = GameCore::Game::Gossip::OccurrenceList;
+using TurnVisibilityRef = std::shared_ptr<GameCore::Game::Gossip::TurnVisibility>;
+using TurnVisibilityList = eastl::list<TurnVisibilityRef, eastl::allocator>;
 struct VisibleOccurrencList;
 }
 
@@ -1448,9 +1470,11 @@ struct CoastalLowLandEntry {
 
 namespace GameCore::Cache::ObjectPairing {
 class Manager;
-struct ChildVectorMap {};
 using IDArray = eastl::vector<GameCore::Player::ComponentID, eastl::allocator>;
-struct ParentMap {};
+using ChildVectorMap = eastl::map<GameCore::Player::ComponentID, IDArray,
+                                  eastl::less<GameCore::Player::ComponentID>, eastl::allocator>;
+using ParentMap = eastl::map<GameCore::Player::ComponentID, GameCore::Player::ComponentID,
+                             eastl::less<GameCore::Player::ComponentID>, eastl::allocator>;
 }
 
 namespace GameCore::Cache::ObjectPairing::EventStream {
@@ -1617,7 +1641,7 @@ class MovementObstacles;
 class RockBand;
 class Trade;
 struct CombatTypesArray;
-struct PlotList {};
+using PlotList = GameCore::Unit::Movement::PlotList;
 struct PlotListWithTurns;
 }
 
@@ -1913,7 +1937,7 @@ namespace GameCore::Context {
 class Achievements;
 class Globals;
 struct Instance;
-struct PlayerIntArray {};
+using PlayerIntArray = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
 }
 
 namespace GameCore::Context::Component {
@@ -3540,7 +3564,7 @@ using UnitPromotionCollection = DefinitionCollectionWithTypeIndex<UnitPromotion>
 using UnitPromotionPrereqCollection = DefinitionCollection<UnitPromotionPrereq>;
 using UnitPromotionPrereqReferenceCollection = DefinitionReferenceCollection<UnitPromotionPrereq>;
 using UnitPromotionReferenceCollection = DefinitionReferenceCollection<UnitPromotion>;
-struct UnitReference {};
+using UnitReference = const Unit*;
 using UnitReferenceCollection = DefinitionReferenceCollection<Unit>;
 using UnitReplaceCollection = DefinitionCollectionWithTypeIndex<UnitReplace>;
 using UnitReplaceReferenceCollection = DefinitionReferenceCollection<UnitReplace>;
@@ -3743,7 +3767,7 @@ class Instance;
 namespace GameCore::District::Reflection {
 class Constants1;
 class Variants1;
-struct ComponentIDArray {};
+using ComponentIDArray = ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>>;
 }
 
 namespace GameCore::Emergency {
@@ -3916,6 +3940,12 @@ struct Instance;
 struct Manager;
 }
 
+namespace GameCore::Game::Component {
+class IInstance;
+enum class InstanceTypes : int;
+enum class VisualStateSequence : int;
+}
+
 namespace GameCore::Game {
 struct ArchaeologicalRecord;
 struct Archaeology;
@@ -3952,7 +3982,7 @@ enum class ArtifactType : int;
 enum class RelicCreatedtNotificationTypes : int;
 using BeliefList = eastl::vector<GameCore::BeliefTypes, eastl::allocator>;
 using CivicList = eastl::vector<GameCore::CivicTypes, eastl::allocator>;
-struct CreateComponentFunc {};
+using CreateComponentFunc = std::function<Component::IInstance*()>;
 using GameID = GameCore::Player::ComponentID;
 struct HistoricalEventList;
 struct PossibleEventList;
@@ -3999,12 +4029,6 @@ using PlotIndexVector = eastl::vector<int, eastl::allocator>;
 struct StormIDList;
 }
 
-namespace GameCore::Game::Component {
-class IInstance;
-enum class InstanceTypes : int;
-enum class VisualStateSequence : int;
-}
-
 namespace GameCore::Game::Economic {
 struct Manager;
 struct PlayerCorporation;
@@ -4015,7 +4039,6 @@ struct ResourceMonopolySummary;
 namespace GameCore::Game::Fallout {
 struct Instance;
 struct Manager;
-struct ReactorList;
 }
 
 namespace GameCore::Game::Gossip {
@@ -4026,8 +4049,6 @@ class RegistrationEntry;
 class RockConcertData;
 class TurnVisibility;
 using CreateFunc = Occurrence*();
-struct OccurrenceList;
-using OccurrenceRef = std::shared_ptr<Occurrence>;
 struct RegistrationMap;
 using SubscribeToSignalsFunc = void();
 using UnsubscribeFromSignalsFunc = void();
@@ -4105,7 +4126,7 @@ class ParkData1;
 }
 
 namespace GameCore::GameReligion {
-struct BeliefList {};
+using BeliefList = eastl::vector<GameCore::BeliefTypes, eastl::allocator>;
 }
 
 namespace GameCore::GameReligion::Reflection {
@@ -4126,7 +4147,7 @@ class RulesetType;
 class TurnDataProvider;
 class XP1PlayerDataProvider;
 class XP2PlayerDataProvider;
-struct DataSetType {};
+using DataSetType = unsigned int;
 template<class, class> class AutoRegister;
 template<class> class Registry;
 }
@@ -4398,6 +4419,11 @@ class IPlayerStats;
 class IPlayerTrade;
 }
 
+namespace GameCore::Map::Component {
+struct IInstance;
+enum class VisualStateSequence : int;
+}
+
 namespace GameCore::Map {
 class CityContainer;
 struct CityPlots;
@@ -4420,7 +4446,7 @@ enum class StartPosType : int;
 enum class UnitLayers : int;
 using CityPlotArray = eastl::vector<int, eastl::allocator>;
 struct ComponentIDFixedVectorAllocator;
-struct CreateComponentFunc {};
+using CreateComponentFunc = std::function<Component::IInstance*(IInstance*)>;
 using FeaturePlotArray = eastl::vector<unsigned short, eastl::allocator>;
 struct FloatCoord;
 using PlotList = eastl::vector<GameCore::PlotCoord, eastl::allocator>;
@@ -4435,11 +4461,6 @@ struct Container;
 struct Instance;
 struct AreaArray;
 struct Boundaries;
-}
-
-namespace GameCore::Map::Component {
-struct IInstance;
-enum class VisualStateSequence : int;
 }
 
 namespace GameCore::Map::Continent {
@@ -4457,8 +4478,9 @@ struct Manager;
 struct NaturalWonderVolcano;
 struct Volcano;
 struct EruptionList;
-struct ExtraYieldList {};
-struct Instance {};
+struct ExtraYield;
+using ExtraYieldList = eastl::vector<ExtraYield, eastl::allocator>;
+class Instance;
 using PlotIndexVector = eastl::vector<int, eastl::allocator>;
 }
 
@@ -4498,10 +4520,10 @@ struct CityAttributes;
 class ICityAttributes;
 class IInstance;
 struct Instance;
-struct PackedBuildingType {};
+using PackedBuildingType = short;
 using PackedPlayerType = char;
 using PlotID = GameCore::Player::ComponentID;
-struct ValidDomainsType {};
+using ValidDomainsType = short;
 }
 
 namespace GameCore::Map::Plot::Reflection {
@@ -4584,8 +4606,8 @@ class Desert;
 struct Manager;
 class MountainRange;
 class NamedTerritory;
-struct PlotIndexArray {};
-struct TerrainTypesArray {};
+using PlotIndexArray = eastl::vector<int, eastl::allocator>;
+using TerrainTypesArray = eastl::vector<GameCore::TerrainTypes, eastl::allocator>;
 }
 
 namespace GameCore::Map::Territory {
@@ -4675,16 +4697,16 @@ struct ResultNodeArray;
 struct TwoLayer;
 struct WorkingNode;
 enum class ListType : int;
-struct ABeginDelegate {};
-struct ACostDelegate {};
-struct AEndDelegate {};
-struct AGetExtraChildDelegate {};
-struct AHeuristicDelegate {};
-struct ANotifyChildDelegate {};
-struct ANotifyListDelegate {};
-struct ANumExtraChildrenDelegate {};
-struct APointDelegate {};
-struct AValidDelegate {};
+using ABeginDelegate = fastdelegate::FastDelegate2<const void*, Instance*, void>;
+using ACostDelegate = fastdelegate::FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Instance*, FixedPoint>;
+using AEndDelegate = fastdelegate::FastDelegate2<const void*, Instance*, void>;
+using AGetExtraChildDelegate = fastdelegate::FastDelegate5<WorkingNode*, int, int&, int&, Instance*, int>;
+using AHeuristicDelegate = fastdelegate::FastDelegate5<int, int, int, int, FixedPoint, int>;
+using ANotifyChildDelegate = fastdelegate::FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Instance*, int>;
+using ANotifyListDelegate = fastdelegate::FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Instance*, int>;
+using ANumExtraChildrenDelegate = fastdelegate::FastDelegate2<WorkingNode*, Instance*, int>;
+using APointDelegate = fastdelegate::FastDelegate4<int, int, const void*, Instance*, int>;
+using AValidDelegate = fastdelegate::FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Instance*, int>;
 struct PackedCoord;
 struct WorkingNodeCacheData;
 template<class, unsigned, class> class NodeVector;
@@ -4692,6 +4714,10 @@ template<class, unsigned, class> class NodeVector;
 
 namespace GameCore::Phase {
 class Processor;
+}
+
+namespace GameCore::Player::Component {
+struct IInstance;
 }
 
 namespace GameCore::Player {
@@ -4787,25 +4813,22 @@ class WMDs;
 class YieldChangePerEarnedGreatPersonClassOnResourceType;
 enum class CivicBoostNotificationTypes : int;
 enum class TechBoostNotificationTypes : int;
-struct CreateAIComponentFunc {};
-struct CreateComponentFunc {};
+using CreateAIComponentFunc = std::function<GameCore::AI::PlayerComponent*()>;
+using CreateComponentFunc = std::function<Component::IInstance*()>;
 class EventManager;
 struct GovernorList;
 using HeroDiscoveryWeightArray = eastl::vector<HeroDiscoveryWeightData, eastl::allocator>;
-struct IDList {};
-struct IndexList {};
-struct List {};
+using IDList = eastl::fixed_vector<GameCore::PlayerTypes, 65, true, eastl::allocator>;
+using IndexList = eastl::fixed_vector<int, 65, true, eastl::allocator>;
+using List = eastl::fixed_vector<Instance*, 64, true, eastl::allocator>;
 using PlayerID = GameCore::Player::ComponentID;
 using PropertyKey = ::Data::VariantKey;
 using PropertyValue = ::Data::TypedVariant;
 struct ResourceSourceArray;
 struct ResourceSourceSummaryArray;
 class StartingValues;
-struct TeamMap {};
-}
-
-namespace GameCore::Player::Component {
-struct IInstance;
+using TeamMap = eastl::hash_map<GameCore::TeamTypes, List, eastl::hash<GameCore::TeamTypes>,
+                                eastl::equal_to<GameCore::TeamTypes>, eastl::allocator, false>;
 }
 
 namespace GameCore::Player::Operations {
@@ -4820,7 +4843,7 @@ struct RansomClan;
 struct Request;
 struct StartObserverMode;
 enum class InciteClanDirectives : int;
-struct CreateHandlerFunc {};
+using CreateHandlerFunc = std::function<BaseHandler*()>;
 using ParameterMap = ::Data::TypedVariantVectorMap;
 using ResultsType = ::Data::TypedVariantMap;
 }
@@ -4918,7 +4941,7 @@ class ReflectionEntry;
 class ReflectionGroup;
 class ReflectionWriterManager;
 enum class GroupTypes : int;
-struct ReflectionEntryList {};
+using ReflectionEntryList = eastl::vector<ReflectionEntry, eastl::allocator>;
 struct ReflectionGroupList;
 class ReflectionWriterType;
 }
@@ -5002,7 +5025,7 @@ class IInstance;
 struct Manager;
 enum class EspionageCityDisplacementReasonTypes : int;
 enum class EspionageResultTypes : int;
-struct CreateRuleFunc {};
+using CreateRuleFunc = std::function<IInstance*()>;
 }
 
 namespace GameCore::Rules::Appeal {
@@ -5169,7 +5192,7 @@ class Location1;
 struct SingleLocation;
 struct SingleUnit;
 enum class ParameterTypes : int;
-struct InstanceRef {};
+using InstanceRef = std::shared_ptr<Instance>;
 }
 
 namespace GameCore::Tag {
@@ -5302,7 +5325,6 @@ struct Upgrade;
 
 namespace GameCore::Unit::Movement {
 class PlotEntryWithTurns;
-struct PlotList {};
 }
 
 namespace GameCore::Unit::Operations {
@@ -5455,7 +5477,7 @@ class Variants1;
 namespace GameCore::UnitExperience::Reflection {
 class Variants1;
 struct Constants1;
-struct NameString {};
+using NameString = ::String::BasicU8;
 }
 
 namespace GameCore::UnitGreatPerson::Reflection {
@@ -5738,7 +5760,7 @@ enum class ValidateDefinitionResult : int {
 };
 using AllianceReference = std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes>;
 using ArgumentList = std::vector<ArgumentDefinition, Memory::Allocator<ArgumentDefinition>>;
-struct ArgumentNumeric {};
+using ArgumentNumeric = ::FixedPointT<8>;
 using ArgumentString = std::string;
 struct Arguments;
 using BeliefReference = std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>>;
@@ -5762,9 +5784,9 @@ using ModifierObjectTypeId = Types::guid_t;
 using ModifierReference = std::shared_ptr<IModifier>;
 using ModifierReferenceList = std::vector<ModifierReference, Memory::Allocator<ModifierReference>>;
 using ModifierTypeId = std::uint32_t;
-struct PlayerReference {};
+using PlayerReference = GameCore::Player::Instance*;
 using PlotIndex = int;
-struct PlotReference {};
+using PlotReference = GameCore::Map::Plot::Instance*;
 using RequirementDefinitionReference = std::shared_ptr<IRequirementDefinition>;
 using RequirementId = std::string;
 using RequirementReference = std::shared_ptr<IRequirement>;
@@ -5778,7 +5800,7 @@ struct Signal;
 struct SignalWithObject;
 struct TypeInfo;
 struct TypeInfoArgument;
-struct UnitReference {};
+using UnitReference = GameCore::Unit::Instance*;
 template<class, class> class AutoRegister;
 template<class> class Registry;
 }
@@ -6653,6 +6675,7 @@ enum class LogPriority : int;
 namespace GameEffects::Modifiers {
 class DynamicModifier;
 struct DynamicModifierComparator;
+// Native one-byte class in GameEffects_Modifiers_DynamicModifier.h:57.
 struct DynamicModifierDummy_t {};
 class TrackedSubject;
 }
@@ -7018,8 +7041,8 @@ struct UnitPromotionClassMatches;
 struct UnitTagMatches;
 struct UnitTypeMatches;
 enum class EraAgeTypes : int;
-struct GetCompStompScoreFunction {};
-struct GetHordeScoreFunction {};
+using GetCompStompScoreFunction = fastdelegate::FastDelegate1<const GameCore::Player::Instance*, int>;
+using GetHordeScoreFunction = fastdelegate::FastDelegate1<const GameCore::Player::Instance*, int>;
 using PlayerInstancePtrVec = eastl::vector<const GameCore::Player::Instance*, eastl::allocator>;
 using PlayerScoreVec = std::vector<std::tuple<GameCore::Player::Instance*, int>>;
 struct TeamListPtrVec;
@@ -7034,11 +7057,11 @@ template<class, class> class HexGridData;
 
 namespace Platform {
 class Allocator;
-struct CriticalSection {};
+class CriticalSection;
 class Job;
 using JobListHandle = std::uintptr_t;
 class JobSet;
-struct MemoryBuffer {};
+class MemoryBuffer;
 }
 
 namespace Serialization {

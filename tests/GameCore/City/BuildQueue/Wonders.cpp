@@ -1105,7 +1105,7 @@ void coastal_completion() {
     f.production.culture_bomb_trigger = [](int) { return std::optional{true}; };
     f.production.culture_bomb = [&](int at, bool flag) {
         check(at == plot && flag && fallout.HasNuclearReactor(center) &&
-              fallout.GetReactorByIndex(0)->owner == 0, "reactor uses stored site before culture bomb");
+              fallout.GetReactorByIndex(0)->owner == GameCore::PlayerTypes{0}, "reactor uses stored site before culture bomb");
         log.push_back(3);
     };
     f.production.OnConstructionComplete(f.queue, 0, plot, true);

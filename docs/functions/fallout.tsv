@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x2752880	GameCore::Game::Fallout::Instance::Instance	tests/GameCore/Game/Fallout/Manager.cpp test_plots	implemented	-
-0x29aaae0	Simulation::World::Reactor::Reactor	tests/GameCore/Game/Fallout/Manager.cpp test_reactors	implemented	-
+0x29aaae0	GameCore::Game::Fallout::NuclearReactors::NuclearReactors	tests/GameCore/Game/Fallout/Manager.cpp test_reactors	implemented	-
 0x29a85d0	GameCore::Game::Fallout::Manager::OnMapInitialized	tests/GameCore/Game/Fallout/Manager.cpp test_plots	implemented	-
 0x29a8650	GameCore::Game::Fallout::Manager::Reset	tests/GameCore/Game/Fallout/Manager.cpp test_reactors	implemented	-
 0x29a8690	GameCore::Game::Fallout::Manager::UpdateFallout	tests/GameCore/Game/Fallout/Manager.cpp test_plots	implemented	Observer and event consumers supplied

@@ -29,7 +29,7 @@ int32_t IGameFalloutManager::lGetReactorByIndex(lua_State* L) {
         lua_setfield(L, -2, key);
     };
     field("PlotIndex", reactor->plot);
-    field("Owner", reactor->owner);
+    field("Owner", static_cast<int>(reactor->owner));
     int city = -1;
     if (world.grid.GetPlot(reactor->plot)) {
         const auto& plot = world.build.yields.plots.at(reactor->plot);

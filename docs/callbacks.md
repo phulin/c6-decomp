@@ -49,3 +49,34 @@ choose the implementation.
 
 A completed replacement eliminates the supplied dependency at the call site.
 Counting removed occurrences of `std::function` alone cannot verify this.
+
+## XP2 callback types
+
+GNU readelf and GDB resolve these typedefs in the pinned Linux XP2 image.
+The offsets below refer to DWARF entries in `.debug_info`. The generated
+`target/classes/types.jsonl` records identify the fields and parameters
+that use the aliases in [Types.hpp](../include/XP2/Types.hpp).
+
+- Game, map and player component creators (`0x363e95f`, `0x5ffae73`,
+  `0x1d9af`) use `std::function` returning the respective
+  `Component::IInstance*`. Only the map creator takes an argument,
+  `GameCore::Map::IInstance*`. Player AI (`0x1d9c5`), player operations
+  (`0x8d135b5`) and rules (`0x95ce47e`) use nullary functions returning
+  `AI::PlayerComponent*`, `Player::Operations::BaseHandler*` and
+  `Rules::IInstance*` respectively. XP2 uses 48-byte libc++ function
+  objects. The simulator uses its host standard library and assumes no
+  binary layout compatibility for these fields.
+- Pathfinder initialization and instance fields use ten delegate typedefs
+  at `0x755b3e9` through `0x755b420` and `0x755b528` through `0x755b549`.
+  The final template argument is the result type. Cost returns
+  `FixedPointT<8>`, heuristic takes it by value as the fifth argument,
+  and extra-child lookup takes two consecutive `int&` outputs.
+- Comp Stomp and Golden Horde pass the same
+  `FastDelegate1<const GameCore::Player::Instance*, int>` by value to
+  `AddStatusIcon` (`0x23694ee` and `0x2369a52`).
+
+The [delegate declarations](../include/fastdelegate/FastDelegate.hpp)
+model the 24-byte closure. For example, cost delegate `0x7597cdd` has
+`m_Closure` at offset zero, with `ClosureType` resolving to the
+`ClosurePtr` specialization at `0x75968a6`. Binding and invocation
+remain unimplemented.

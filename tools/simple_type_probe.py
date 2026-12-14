@@ -18,6 +18,20 @@ CPP_SUFFIXES = {
 }
 
 
+def check_empty_records(text):
+    # This header uses C++17 namespace blocks. Only the native one-byte
+    # DynamicModifierDummy_t in GameEffects_Modifiers_DynamicModifier.h:57 is empty.
+    text = re.sub(r"//[^\n]*|/\*.*?\*/", lambda m: "\n" * m[0].count("\n") + " ", text, flags=re.S)
+    for match in re.finditer(r"\b(?:struct|class)\s+(\w+)\s*(?:final\s*)?\{\s*\}\s*;", text):
+        scope = text[:match.start()]
+        if match[1] == "DynamicModifierDummy_t" and re.search(
+            r"\bnamespace\s+GameEffects::Modifiers\s*\{[^{}]*\Z", scope
+        ):
+            continue
+        line = scope.count("\n") + 1
+        raise RuntimeError(f"empty XP2 record {match[1]} in include/XP2/Types.hpp:{line}")
+
+
 def changed_paths(base):
     text = subprocess.check_output(
         ["git", "diff", "--name-only", "--diff-filter=ACMRT", base],
@@ -34,6 +48,7 @@ def main():
     parser.add_argument("--eastl-flags", type=Path)
     args = parser.parse_args()
 
+    check_empty_records((ROOT / "include/XP2/Types.hpp").read_text())
     for root in (ROOT / "include", ROOT / "src", ROOT / "tests"):
         for path in root.rglob("*"):
             if not path.is_file() or path.suffix not in CPP_SUFFIXES:
@@ -88,7 +103,7 @@ def main():
         )
         print(f"header ok: {header.relative_to(ROOT)}")
 
-    print(f"verified no XP2 tag helpers, {len(sources)} paired sources, and {len(headers)} standalone headers")
+    print(f"verified no XP2 tag helpers or placeholder records, {len(sources)} paired sources, and {len(headers)} standalone headers")
     return 0
 
 

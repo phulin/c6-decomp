@@ -34,25 +34,6 @@ GameCore::Game::Climate::ResourceConsumed & ResourceConsumed::Assign(const GameC
     ::xp2::unimplemented(0x2730940);
 }
 
-// XP2 pending 0x273a1a0
-void ResourceConsumed::Construct() {
-    /* XP2 assembly
-    0x273a1a0: push   rbx
-    0x273a1a1: mov    rbx,rdi
-    0x273a1a4: lea    rdi,[rbx+0x8]
-    0x273a1a8: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x273a1ad: lea    rdi,[rbx+0xc]
-    0x273a1b1: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x273a1b6: lea    rdi,[rbx+0x10]
-    0x273a1ba: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x273a1bf: add    rbx,0x14
-    0x273a1c3: mov    rdi,rbx
-    0x273a1c6: pop    rbx
-    0x273a1c7: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x273a1a0);
-}
-
 // XP2 pending 0x273a300
 GameCore::Game::Climate::ResourceConsumed & ResourceConsumed::Assign(GameCore::Game::Climate::ResourceConsumed &&) {
     /* XP2 assembly

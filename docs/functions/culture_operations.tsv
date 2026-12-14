@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x242cda0	GameCore::Unit::RockBand::ChangeModifiedTourismBombValueImprovement	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
 0x242cfc0	GameCore::Unit::RockBand::ChangePostTourismBombForeignLoyalty	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
 0x242d080	GameCore::Unit::RockBand::ChangeModifiedYieldPerTourismBomb	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
-0x26b1000	Simulation::CultureOperations::ActivationPlot::ActivationPlot	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Movement plot entry containing the signed plot index.
+0x26b1000	GameCore::Unit::Movement::PlotEntry::PlotEntry	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Movement plot entry containing the signed plot index.
 0x290b9f0	Simulation::CultureOperations::GetLocalPlayerVisibility	tests/GameCore/Unit/RockBand.cpp concert_reports	implemented	Requires initialized visibility for local player or observer.
 0x2a04a30	GameCore::Game::ParkData::ParkData	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-
 0x2a04b60	GameCore::Game::ParkData::GetID	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	-

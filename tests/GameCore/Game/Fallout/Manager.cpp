@@ -122,8 +122,8 @@ void test_snapshots() {
     f.AddNuclearReactor(1, 3);
     f.GetReactorData(data);
     f.Reset();
-    check(data.size() == 2 && data[0].owner == 2 && data[0].last_accident == 11 && data[0].age == 1 &&
-          data[1].plot == 1 && data[1].owner == 3 && data[1].age == 0, "ordered independent reactor copy");
+    check(data.size() == 2 && data[0].owner == GameCore::PlayerTypes{2} && data[0].last_accident == 11 && data[0].age == 1 &&
+          data[1].plot == 1 && data[1].owner == GameCore::PlayerTypes{3} && data[1].age == 0, "ordered independent reactor copy");
     f.GetReactorData(data);
     check(data.empty(), "empty snapshot replaces all entries");
 }
@@ -244,7 +244,7 @@ void test_reactors() {
     GameCore::Game::Fallout::Manager f{map};
     f.OnMapInitialized();
     Reactor blank;
-    check(blank.plot == -1 && blank.owner == -1 && !blank.age && blank.last_accident == -1,
+    check(blank.plot == -1 && blank.owner == GameCore::PlayerTypes{-1} && !blank.age && blank.last_accident == -1,
           "reactor defaults");
     f.AddNuclearReactor(-1, 1);
     f.AddNuclearReactor(1, -1);
@@ -276,7 +276,7 @@ void test_reactors() {
     check(log == std::vector<int>{9, 2, 7, 2} && f.GetReactorByIndex(0)->last_accident == 13,
           "repair eligibility and reset reports");
     f.RemoveNuclearReactor(2);
-    check(f.GetReactorCount() == 2 && f.GetReactorByIndex(0)->owner == 0 &&
+    check(f.GetReactorCount() == 2 && f.GetReactorByIndex(0)->owner == GameCore::PlayerTypes{0} &&
           f.GetReactorAge(2) == 1, "erase first duplicate only");
     f.AddFallout(2, 1);
     f.Reset();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.hpp"
 
 namespace GameCore::Cache::Unit {
 

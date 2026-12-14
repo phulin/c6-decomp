@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/Interfaces/IMapFeature1.hpp"
+#include "GameCore/Map/Feature/Instance.hpp"
 
 namespace GameCore::Exports {
 

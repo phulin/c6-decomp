@@ -44,7 +44,7 @@ namespace GameCore::Player { struct Culture; }
 namespace Simulation::Civics { enum class Report : std::uint32_t; }
 namespace GameCore::Player { struct Governors; }
 namespace GameCore::Game { struct Archaeology; }
-namespace Simulation::CultureOperations { struct ActivationPlot; }
+namespace Simulation::CultureOperations { using ActivationPlot = GameCore::Unit::Movement::PlotEntry; }
 namespace GameCore::City { struct Instance; }
 
 namespace GameCore::Unit {

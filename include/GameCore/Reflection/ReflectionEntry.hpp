@@ -1,7 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "fastdelegate/FastDelegate4.hpp"
+#include "fastdelegate/FastDelegate.hpp"
 
 #include <EASTL/vector.h>
 

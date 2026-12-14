@@ -1,6 +1,9 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include <EASTL/map.h>
+#include <EASTL/vector.h>
 
 namespace GameCore::Cache::ObjectPairing {
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Climate/ResourceConsumed.hpp"
 
 namespace GameCore::Cache::Game::Climate::EventStream {
 

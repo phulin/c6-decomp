@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Platform/Allocator.hpp"
+#include "Platform/MemoryBuffer.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore {
