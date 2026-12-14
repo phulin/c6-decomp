@@ -2,6 +2,7 @@
 
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/references.hpp"
 
 namespace GameCore::Definition {
 

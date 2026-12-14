@@ -114,7 +114,7 @@ void ownership() {
 }
 
 void subscriptions() {
-    c6::initialization::ProtoSignal<> signal;
+    c6::initialization::ProtoSignal<void()> signal;
     bool called = false;
     auto sub = signal.Subscribe([&] { called = true; });
     Allocator<MessageHandle> a;
