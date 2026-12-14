@@ -1,35 +1,34 @@
 #pragma once
 
-#include "xp2/types.hpp"
-
 namespace GameCore {
 
-template<> class CachedValue<xp2::Type<"FixedPointT<8>">> {
+// Implicit move, copy assignment and copy construction copy both members.
+// Linux XP2 RVA 0x28b7db0 0x28b7dd0 0x28b7e00
+template<class T>
+class CachedValue {
 public:
-    // XP2 declaration 0x289bdf0
-    void Reset();
-    // XP2 declaration 0x289be60
-    CachedValue();
-    // XP2 declaration 0x289c3e0
-    bool IsCached() const;
-    // XP2 declaration 0x289c3f0
-    // DWARF: const FixedPointT<8> & Get() const;
-    const xp2::Type<"FixedPointT<8>"> & Get() const;
-    // XP2 declaration 0x289c400
-    // DWARF: const FixedPointT<8> & Set(const FixedPointT<8> & kValue) const;
-    const xp2::Type<"FixedPointT<8>"> & Set(const xp2::Type<"FixedPointT<8>"> & kValue) const;
-    // XP2 declaration 0x28b7db0
-    // DWARF: CachedValue(GameCore::CachedValue<FixedPointT<8> > &&);
-    CachedValue(CachedValue<xp2::Type<"FixedPointT<8>">> &&);
-    // XP2 declaration 0x28b7dd0
-    // DWARF: GameCore::CachedValue<FixedPointT<8> > & operator=(const GameCore::CachedValue<FixedPointT<8> > &);
-    CachedValue<xp2::Type<"FixedPointT<8>">> & operator=(const CachedValue<xp2::Type<"FixedPointT<8>">> &);
-    // XP2 declaration 0x28b7e00
-    // DWARF: CachedValue(const GameCore::CachedValue<FixedPointT<8> > &);
-    CachedValue(const CachedValue<xp2::Type<"FixedPointT<8>">> &);
+    // Linux XP2 RVA 0x289be60
+    CachedValue() : m_bIsCached(false) {}
+
+    // Linux XP2 RVA 0x289bdf0
+    void Reset() { m_bIsCached = false; }
+
+    // Linux XP2 RVA 0x289c3e0
+    bool IsCached() const { return m_bIsCached; }
+
+    // Linux XP2 RVA 0x289c3f0
+    const T& Get() const { return m_Value; }
+
+    // Linux XP2 RVA 0x289c400
+    const T& Set(const T& value) const {
+        m_Value = value;
+        m_bIsCached = true;
+        return m_Value;
+    }
+
 private:
-    xp2::Type<"FixedPointT<8>"> m_Value;  // 0x0
-    bool m_bIsCached;  // 0x4
+    mutable T m_Value;
+    mutable bool m_bIsCached;
 };
 
 } // namespace GameCore

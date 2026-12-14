@@ -2,27 +2,6 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x2103770
-CitySiteEvaluation::~CitySiteEvaluation() {
-    /* XP2 assembly
-    0x2103770: push   rbx
-    0x2103771: mov    rbx,rdi
-    0x2103774: lea    rdi,[rbx+0x70]
-    0x2103778: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x210377d: lea    rdi,[rbx+0x58]
-    0x2103781: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2103786: lea    rdi,[rbx+0x40]
-    0x210378a: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x210378f: lea    rdi,[rbx+0x28]
-    0x2103793: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2103798: add    rbx,0x10
-    0x210379c: mov    rdi,rbx
-    0x210379f: pop    rbx
-    0x21037a0: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2103770);
-}
-
 // XP2 pending 0x2112ee0
 GameCore::AI::CitySiteEvaluation & CitySiteEvaluation::operator=(const GameCore::AI::CitySiteEvaluation &) {
     /* XP2 assembly
@@ -254,99 +233,6 @@ AutoVariableString CitySiteEvaluation::toString() const {
     0x2192051: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2191fa0);
-}
-
-// XP2 pending 0x2192520
-CitySiteEvaluation::CitySiteEvaluation() {
-    /* XP2 assembly
-    0x2192520: push   rbp
-    0x2192521: push   r15
-    0x2192523: push   r14
-    0x2192525: push   r13
-    0x2192527: push   r12
-    0x2192529: push   rbx
-    0x219252a: push   rax
-    0x219252b: mov    rbx,rdi
-    0x219252e: mov    QWORD PTR [rbx+0x4],0x0
-    0x2192536: lea    r14,[rbx+0x10]
-    0x219253a: mov    rdi,r14
-    0x219253d: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2192542: lea    r15,[rbx+0x28]
-    0x2192546: mov    rdi,r15
-    0x2192549: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x219254e: lea    r12,[rbx+0x40]
-    0x2192552: mov    rdi,r12
-    0x2192555: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x219255a: lea    r13,[rbx+0x58]
-    0x219255e: mov    rdi,r13
-    0x2192561: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2192566: add    rbx,0x70
-    0x219256a: mov    rdi,rbx
-    0x219256d: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2192572: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x2192577: mov    rdi,rax
-    0x219257a: call   1f86790 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::GetCount() const@plt>
-    0x219257f: mov    DWORD PTR [rsp+0x4],0x0
-    0x2192587: lea    rdx,[rsp+0x4]
-    0x219258c: mov    rdi,r15
-    0x219258f: mov    esi,eax
-    0x2192591: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x2192596: call   1e9cba0 <GameCore::Definitions::GetFeatureDefinitions()@plt>
-    0x219259b: mov    rdi,rax
-    0x219259e: call   1ea1ad0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::GetCount() const@plt>
-    0x21925a3: mov    DWORD PTR [rsp+0x4],0x0
-    0x21925ab: lea    rdx,[rsp+0x4]
-    0x21925b0: mov    rdi,r12
-    0x21925b3: mov    esi,eax
-    0x21925b5: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21925ba: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x21925bf: mov    rdi,rax
-    0x21925c2: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
-    0x21925c7: mov    DWORD PTR [rsp+0x4],0x0
-    0x21925cf: lea    rdx,[rsp+0x4]
-    0x21925d4: mov    rdi,r14
-    0x21925d7: mov    esi,eax
-    0x21925d9: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21925de: mov    DWORD PTR [rsp+0x4],0x0
-    0x21925e6: lea    rdx,[rsp+0x4]
-    0x21925eb: mov    esi,0x3
-    0x21925f0: mov    rdi,r13
-    0x21925f3: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21925f8: add    rsp,0x8
-    0x21925fc: pop    rbx
-    0x21925fd: pop    r12
-    0x21925ff: pop    r13
-    0x2192601: pop    r14
-    0x2192603: pop    r15
-    0x2192605: pop    rbp
-    0x2192606: ret
-    0x2192607: jmp    2192623
-    0x2192609: jmp    2192623
-    0x219260b: jmp    2192623
-    0x219260d: jmp    2192623
-    0x219260f: mov    rbp,rax
-    0x2192612: jmp    219262e
-    0x2192614: mov    rbp,rax
-    0x2192617: jmp    2192636
-    0x2192619: mov    rbp,rax
-    0x219261c: jmp    219263e
-    0x219261e: mov    rbp,rax
-    0x2192621: jmp    2192646
-    0x2192623: mov    rbp,rax
-    0x2192626: mov    rdi,rbx
-    0x2192629: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x219262e: mov    rdi,r13
-    0x2192631: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2192636: mov    rdi,r12
-    0x2192639: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x219263e: mov    rdi,r15
-    0x2192641: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2192646: mov    rdi,r14
-    0x2192649: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x219264e: mov    rdi,rbp
-    0x2192651: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2192520);
 }
 
 // XP2 pending 0x2192660

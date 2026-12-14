@@ -2,26 +2,27 @@
 
 #include "xp2/types.hpp"
 
+#include <functional>
+#include <string>
+
 namespace GameCore::AI {
 
+namespace Lists { struct HandlerTest; }
+
+// Implicit copy, move, destruction and copy assignment.
+// Linux XP2 RVA 0x1fce3d0 0x1fce4a0 0x1fce580 0x21135b0
 class BoostSupport {
 public:
-    // XP2 declaration 0x1fce3d0
-    BoostSupport(const GameCore::AI::BoostSupport &);
-    // XP2 declaration 0x1fce4a0
-    BoostSupport(GameCore::AI::BoostSupport &&);
-    // XP2 declaration 0x1fce580
-    ~BoostSupport();
-    // XP2 declaration 0x21037b0
-    BoostSupport();
-    // XP2 declaration 0x21135b0
-    GameCore::AI::BoostSupport & operator=(const GameCore::AI::BoostSupport &);
+    // Linux XP2 RVA 0x21037b0
+    BoostSupport() = default;
+
 private:
-    String::Basic BehaviorTreeName;  // 0x0
-    uint32_t OperationNameHash;  // 0x8
-    uint32_t UniquenessHash;  // 0xc
-    uint32_t TestFunctionHash;  // 0x10
-    GameCore::AI::BoostFunction BoostTestFunction;  // 0x20
+    friend struct Lists::HandlerTest;
+    std::string BehaviorTreeName;
+    uint32_t OperationNameHash = UINT32_MAX;
+    uint32_t UniquenessHash = 0;
+    uint32_t TestFunctionHash = 0;
+    std::function<bool(const Definition::Boost&, const Player::Instance&)> BoostTestFunction;
 };
 
 } // namespace GameCore::AI

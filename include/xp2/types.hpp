@@ -920,6 +920,7 @@ struct ResourceMonopolySummary;
 }
 
 namespace c6::movement {
+struct PackedCoord;
 struct AddMountainPortal;
 struct AdjustEmbarkedUnitMovement;
 struct AdjustUnitAttackAndMove;
@@ -5181,7 +5182,6 @@ struct ExcludedGreatPersonClassCollection {};
 using ExcludedGreatPersonClassReferenceCollection = DefinitionReferenceCollection<ExcludedGreatPersonClass>;
 struct ExclusiveAgendaCollection {};
 struct FavoredReligionCollection {};
-struct FeatureCollection {};
 using FeatureReferenceCollection = DefinitionReferenceCollection<Feature>;
 struct Feature_AdjacentYieldCollection {};
 using Feature_AdjacentYieldReferenceCollection = DefinitionReferenceCollection<Feature_AdjacentYield>;
@@ -5370,7 +5370,6 @@ using ReligionReferenceCollection = DefinitionReferenceCollection<Religion>;
 struct ResolutionCollection {};
 struct ResolutionEffectCollection {};
 using ResolutionEffectReferenceCollection = DefinitionReferenceCollection<ResolutionEffect>;
-struct ResourceCollection {};
 struct ResourceCorporationCollection {};
 struct ResourceIndustryCollection {};
 using ResourceReferenceCollection = DefinitionReferenceCollection<Resource>;
@@ -5488,6 +5487,8 @@ struct WMDCollection {};
 struct WarCollection {};
 template<class> struct DefinitionCollection;
 template<class> struct DefinitionCollectionWithTypeIndex;
+using FeatureCollection = DefinitionCollectionWithTypeIndex<Feature>;
+using ResourceCollection = DefinitionCollectionWithTypeIndex<Resource>;
 using YieldCollection = DefinitionCollectionWithTypeIndex<Yield>;
 }
 
@@ -6612,9 +6613,9 @@ struct ANotifyListDelegate {};
 struct ANumExtraChildrenDelegate {};
 struct APointDelegate {};
 struct AValidDelegate {};
-struct PackedCoord {};
+using PackedCoord = c6::movement::PackedCoord;
 struct WorkingNodeCacheData {};
-template<class> class NodeVector;
+template<class, unsigned, class> class NodeVector;
 }
 
 namespace GameCore::Phase {

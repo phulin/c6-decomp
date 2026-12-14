@@ -2608,7 +2608,7 @@ void Processor::ExecutePlayerTurnComplete(std::int32_t id, std::uint32_t reason,
 namespace c6 {
 
 // XP2 pending 0x1fcc340
-::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>"> & GlobalAi::GetTechBoostHandler() {
+::GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>& GlobalAi::GetTechBoostHandler() {
     /* XP2 assembly
     0x1fcc340: lea    rax,[rdi+0x12c0]
     0x1fcc347: ret
@@ -2649,7 +2649,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetPr
 }
 
 // XP2 pending 0x1fe4270
-::xp2::Type<"GameCore::AI::Lists::Handler<String::BasicT<String::BasicStringAlloc, ASCII> >"> & GlobalAi::GetCityEventHandler() {
+::GameCore::AI::Lists::Handler<std::string>& GlobalAi::GetCityEventHandler() {
     /* XP2 assembly
     0x1fe4270: lea    rax,[rdi+0x2b10]
     0x1fe4277: ret
@@ -2731,7 +2731,7 @@ const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
 }
 
 // XP2 pending 0x203a900
-::xp2::Type<"GameCore::AI::Lists::Handler<bool>"> & GlobalAi::GetCivicsHandler() {
+::GameCore::AI::Lists::Handler<bool>& GlobalAi::GetCivicsHandler() {
     /* XP2 assembly
     0x203a900: lea    rax,[rdi+0x590]
     0x203a907: ret
@@ -2740,7 +2740,7 @@ const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
 }
 
 // XP2 pending 0x203a910
-::xp2::Type<"GameCore::AI::Lists::Handler<bool>"> & GlobalAi::GetPoliciesHandler() {
+::GameCore::AI::Lists::Handler<bool>& GlobalAi::GetPoliciesHandler() {
     /* XP2 assembly
     0x203a910: lea    rax,[rdi+0x6e0]
     0x203a917: ret
@@ -2749,7 +2749,7 @@ const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
 }
 
 // XP2 pending 0x203a920
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetResolutionHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetResolutionHandler() {
     /* XP2 assembly
     0x203a920: lea    rax,[rdi+0x980]
     0x203a927: ret
@@ -2758,7 +2758,7 @@ const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
 }
 
 // XP2 pending 0x203a930
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetDiscussionHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetDiscussionHandler() {
     /* XP2 assembly
     0x203a930: lea    rax,[rdi+0xad0]
     0x203a937: ret
@@ -2776,7 +2776,7 @@ GameCore::AI::GameEffectAnalyzer & GlobalAi::GetEffectAnalyzer() {
 }
 
 // XP2 pending 0x206e310
-::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>"> & GlobalAi::GetAllianceHandler() {
+::GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>& GlobalAi::GetAllianceHandler() {
     /* XP2 assembly
     0x206e310: lea    rax,[rdi+0x1450]
     0x206e317: ret
@@ -2785,7 +2785,7 @@ GameCore::AI::GameEffectAnalyzer & GlobalAi::GetEffectAnalyzer() {
 }
 
 // XP2 pending 0x206e320
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetDiploActionHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetDiploActionHandler() {
     /* XP2 assembly
     0x206e320: lea    rax,[rdi+0x15a0]
     0x206e327: ret
@@ -2824,7 +2824,7 @@ const GameCore::AI::DiplomaticSupport & GlobalAi::GetDiplomaticSupport() const {
 }
 
 // XP2 pending 0x20a8a90
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetSavingsHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetSavingsHandler() {
     /* XP2 assembly
     0x20a8a90: lea    rax,[rdi+0x2330]
     0x20a8a97: ret
@@ -6709,7 +6709,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2126540
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetWondersHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetWondersHandler() {
     /* XP2 assembly
     0x2126540: lea    rax,[rdi+0xed0]
     0x2126547: ret
@@ -6718,7 +6718,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2126550
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetDistrictsHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetDistrictsHandler() {
     /* XP2 assembly
     0x2126550: lea    rax,[rdi+0x1020]
     0x2126557: ret
@@ -6727,7 +6727,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2126560
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetCitySpecializationHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetCitySpecializationHandler() {
     /* XP2 assembly
     0x2126560: lea    rax,[rdi+0x2090]
     0x2126567: ret
@@ -6736,7 +6736,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2126570
-::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>"> & GlobalAi::GetCitySiteHandler() {
+::GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>& GlobalAi::GetCitySiteHandler() {
     /* XP2 assembly
     0x2126570: lea    rax,[rdi+0x16f0]
     0x2126577: ret
@@ -6745,7 +6745,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x21272d0
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetAgendaHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetAgendaHandler() {
     /* XP2 assembly
     0x21272d0: lea    rax,[rdi+0x440]
     0x21272d7: ret
@@ -6754,7 +6754,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x21272e0
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetCommemorationsHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetCommemorationsHandler() {
     /* XP2 assembly
     0x21272e0: lea    rax,[rdi+0x1170]
     0x21272e7: ret
@@ -6763,7 +6763,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x21272f0
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetCitySettlementHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetCitySettlementHandler() {
     /* XP2 assembly
     0x21272f0: lea    rax,[rdi+0x1f40]
     0x21272f7: ret
@@ -6772,7 +6772,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127300
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetUnitPriorityHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetUnitPriorityHandler() {
     /* XP2 assembly
     0x2127300: lea    rax,[rdi+0x2870]
     0x2127307: ret
@@ -6781,7 +6781,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127310
-::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GlobalAi::GetYieldBonusHandler() {
+::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetYieldBonusHandler() {
     /* XP2 assembly
     0x2127310: lea    rax,[rdi+0x1b50]
     0x2127317: ret
@@ -6790,7 +6790,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127320
-::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GlobalAi::GetYieldSensitivityHandler() {
+::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetYieldSensitivityHandler() {
     /* XP2 assembly
     0x2127320: lea    rax,[rdi+0x1ca0]
     0x2127327: ret
@@ -6799,7 +6799,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127330
-::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GlobalAi::GetPseudoYieldBonusHandler() {
+::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetPseudoYieldBonusHandler() {
     /* XP2 assembly
     0x2127330: lea    rax,[rdi+0x18b0]
     0x2127337: ret
@@ -6808,7 +6808,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127340
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetProjectsHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetProjectsHandler() {
     /* XP2 assembly
     0x2127340: lea    rax,[rdi+0x830]
     0x2127347: ret
@@ -6840,7 +6840,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x214f620
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetOperationsHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetOperationsHandler() {
     /* XP2 assembly
     0x214f620: lea    rax,[rdi+0x25d0]
     0x214f627: ret
@@ -6849,7 +6849,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x214f630
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetPerWarOperationsHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetPerWarOperationsHandler() {
     /* XP2 assembly
     0x214f630: lea    rax,[rdi+0x2720]
     0x214f637: ret
@@ -6858,7 +6858,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x214f640
-::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GlobalAi::GetUnitPreferenceHandler() {
+::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetUnitPreferenceHandler() {
     /* XP2 assembly
     0x214f640: lea    rax,[rdi+0x1df0]
     0x214f647: ret
@@ -6867,7 +6867,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x214f650
-::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GlobalAi::GetScoutUseHandler() {
+::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetScoutUseHandler() {
     /* XP2 assembly
     0x214f650: lea    rax,[rdi+0x1a00]
     0x214f657: ret
@@ -6876,7 +6876,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x215a9f0
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetTacticsMoveHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetTacticsMoveHandler() {
     /* XP2 assembly
     0x215a9f0: lea    rax,[rdi+0x2480]
     0x215a9f7: ret
@@ -6885,7 +6885,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x215aa00
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetHomelandMoveHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetHomelandMoveHandler() {
     /* XP2 assembly
     0x215aa00: lea    rax,[rdi+0x21e0]
     0x215aa07: ret
@@ -6912,7 +6912,7 @@ GameCore::AI::ReligiousManager & GlobalAi::GetReligiousManager() {
 }
 
 // XP2 pending 0x218a100
-::xp2::Type<"GameCore::AI::Lists::Handler<bool>"> & GlobalAi::GetTechsHandler() {
+::GameCore::AI::Lists::Handler<bool>& GlobalAi::GetTechsHandler() {
     /* XP2 assembly
     0x218a100: lea    rax,[rdi+0xc20]
     0x218a107: ret
@@ -7012,7 +7012,7 @@ GameCore::AI::VictorySupportFunctions & GlobalAi::GetVictorySupport() {
 }
 
 // XP2 pending 0x21dd530
-::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GlobalAi::GetVictoryStrategyHandler() {
+::GameCore::AI::Lists::Handler<int>& GlobalAi::GetVictoryStrategyHandler() {
     /* XP2 assembly
     0x21dd530: lea    rax,[rdi+0x29c0]
     0x21dd537: ret
@@ -7021,7 +7021,7 @@ GameCore::AI::VictorySupportFunctions & GlobalAi::GetVictorySupport() {
 }
 
 // XP2 pending 0x21ddad0
-::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>"> & GlobalAi::GetTriggeredTreesHandler() {
+::GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>& GlobalAi::GetTriggeredTreesHandler() {
     /* XP2 assembly
     0x21ddad0: lea    rax,[rdi+0xd70]
     0x21ddad7: ret

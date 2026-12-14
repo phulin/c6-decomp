@@ -1,4 +1,5 @@
 #include "GameCore/Definition/Repository.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 

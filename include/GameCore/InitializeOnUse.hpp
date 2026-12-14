@@ -1,22 +1,32 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include <functional>
 
 namespace GameCore {
 
-template<> class InitializeOnUse<xp2::Type<"int">> {
+// The implicit destructor releases m_Func.
+// Linux XP2 RVA 0x2c0d7a0
+template<class T>
+class InitializeOnUse {
 public:
-    // XP2 declaration 0x2c0d730
-    // DWARF: InitializeOnUse(GameCore::InitializeOnUse<int>::IntitializerFunction func);
-    InitializeOnUse(xp2::Type<"GameCore::InitializeOnUse<int>::IntitializerFunction"> func);
-    // XP2 declaration 0x2c0d740
-    const int & Get() const;
-    // XP2 declaration 0x2c0d7a0
-    ~InitializeOnUse();
+    using IntitializerFunction = std::function<T()>;
+
+    // Linux XP2 RVA 0x2c0d730
+    InitializeOnUse(IntitializerFunction func) : m_Func(func), m_bInitialized(false) {}
+
+    // Linux XP2 RVA 0x2c0d740
+    const T& Get() const {
+        if (!m_bInitialized && m_Func) {
+            m_bInitialized = true;
+            m_Value = m_Func();
+        }
+        return m_Value;
+    }
+
 private:
-    xp2::Type<"GameCore::InitializeOnUse<int>::IntitializerFunction"> m_Func;  // 0x0
-    int m_Value;  // 0x30
-    bool m_bInitialized;  // 0x34
+    IntitializerFunction m_Func;
+    mutable T m_Value;
+    mutable bool m_bInitialized;
 };
 
 } // namespace GameCore

@@ -40,7 +40,7 @@ cpp_checks!(definition_builder_sql);
 cpp_checks!(definition_property_builders);
 cpp_checks!(rules_catalog, rule_services);
 cpp_checks!(utilities_weighted_vector);
-cpp_checks!(signal_handles, templates);
+cpp_checks!(signal_handles, templates, utility_templates);
 cpp_checks!(type_lookups);
 
 #[test]

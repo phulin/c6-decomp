@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
 
 #include "c6/blocking.hpp"
 #include "c6/combat.hpp"
@@ -559,8 +560,7 @@ struct GlobalAi {
 
 public:
     // XP2 declaration 0x1fcc340
-    // DWARF: GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport> & GetTechBoostHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>"> & GetTechBoostHandler();
+    ::GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>& GetTechBoostHandler();
     // XP2 declaration 0x1fcc610
     GameCore::AI::BoostSupportFunctions & GetBoostSupport();
     // XP2 declaration 0x1fcc8e0
@@ -569,8 +569,7 @@ public:
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetProjectModifierAnalyzers() const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetProjectModifierAnalyzers() const;
     // XP2 declaration 0x1fe4270
-    // DWARF: GameCore::AI::Lists::Handler<String::BasicT<String::BasicStringAlloc, ASCII> > & GetCityEventHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<String::BasicT<String::BasicStringAlloc, ASCII> >"> & GetCityEventHandler();
+    ::GameCore::AI::Lists::Handler<std::string>& GetCityEventHandler();
     // XP2 declaration 0x1fe5720
     unsigned int GetNumStartingCities() const;
     // XP2 declaration 0x201cd20
@@ -582,25 +581,19 @@ public:
     // XP2 declaration 0x2037ae0
     const GameCore::AI::CongressSupport & GetCongressSupport() const;
     // XP2 declaration 0x203a900
-    // DWARF: GameCore::AI::Lists::Handler<bool> & GetCivicsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<bool>"> & GetCivicsHandler();
+    ::GameCore::AI::Lists::Handler<bool>& GetCivicsHandler();
     // XP2 declaration 0x203a910
-    // DWARF: GameCore::AI::Lists::Handler<bool> & GetPoliciesHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<bool>"> & GetPoliciesHandler();
+    ::GameCore::AI::Lists::Handler<bool>& GetPoliciesHandler();
     // XP2 declaration 0x203a920
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetResolutionHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetResolutionHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetResolutionHandler();
     // XP2 declaration 0x203a930
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetDiscussionHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetDiscussionHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetDiscussionHandler();
     // XP2 declaration 0x203af60
     GameCore::AI::GameEffectAnalyzer & GetEffectAnalyzer();
     // XP2 declaration 0x206e310
-    // DWARF: GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference> & GetAllianceHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>"> & GetAllianceHandler();
+    ::GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>& GetAllianceHandler();
     // XP2 declaration 0x206e320
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetDiploActionHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetDiploActionHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetDiploActionHandler();
     // XP2 declaration 0x208e540
     GameCore::AI::DiplomaticActionEvaluators & GetDiplomaticActionEvaluators();
     // XP2 declaration 0x208ebb0
@@ -609,8 +602,7 @@ public:
     // XP2 declaration 0x2096830
     const GameCore::AI::DiplomaticSupport & GetDiplomaticSupport() const;
     // XP2 declaration 0x20a8a90
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetSavingsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetSavingsHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetSavingsHandler();
     // XP2 declaration 0x20b9ee0
     GameCore::AI::EspionageManager & GetEspionageManager();
     // XP2 declaration 0x20f41d0
@@ -676,71 +668,52 @@ public:
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorPromotionModifierAnalyzers() const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetGovernorPromotionModifierAnalyzers() const;
     // XP2 declaration 0x2126540
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetWondersHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetWondersHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetWondersHandler();
     // XP2 declaration 0x2126550
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetDistrictsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetDistrictsHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetDistrictsHandler();
     // XP2 declaration 0x2126560
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetCitySpecializationHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetCitySpecializationHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetCitySpecializationHandler();
     // XP2 declaration 0x2126570
-    // DWARF: GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation> & GetCitySiteHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>"> & GetCitySiteHandler();
+    ::GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>& GetCitySiteHandler();
     // XP2 declaration 0x21272d0
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetAgendaHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetAgendaHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetAgendaHandler();
     // XP2 declaration 0x21272e0
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetCommemorationsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetCommemorationsHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetCommemorationsHandler();
     // XP2 declaration 0x21272f0
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetCitySettlementHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetCitySettlementHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetCitySettlementHandler();
     // XP2 declaration 0x2127300
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetUnitPriorityHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetUnitPriorityHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetUnitPriorityHandler();
     // XP2 declaration 0x2127310
-    // DWARF: GameCore::AI::Lists::Handler<FixedPointT<8> > & GetYieldBonusHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GetYieldBonusHandler();
+    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetYieldBonusHandler();
     // XP2 declaration 0x2127320
-    // DWARF: GameCore::AI::Lists::Handler<FixedPointT<8> > & GetYieldSensitivityHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GetYieldSensitivityHandler();
+    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetYieldSensitivityHandler();
     // XP2 declaration 0x2127330
-    // DWARF: GameCore::AI::Lists::Handler<FixedPointT<8> > & GetPseudoYieldBonusHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GetPseudoYieldBonusHandler();
+    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetPseudoYieldBonusHandler();
     // XP2 declaration 0x2127340
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetProjectsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetProjectsHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetProjectsHandler();
     // XP2 declaration 0x2127d20
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCommemorationModifierAnalyzers() const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCommemorationModifierAnalyzers() const;
     // XP2 declaration 0x2127fd0
     GameCore::FixedPoint GetDefaultAiDiscount() const;
     // XP2 declaration 0x214f620
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetOperationsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetOperationsHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetOperationsHandler();
     // XP2 declaration 0x214f630
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetPerWarOperationsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetPerWarOperationsHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetPerWarOperationsHandler();
     // XP2 declaration 0x214f640
-    // DWARF: GameCore::AI::Lists::Handler<FixedPointT<8> > & GetUnitPreferenceHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GetUnitPreferenceHandler();
+    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetUnitPreferenceHandler();
     // XP2 declaration 0x214f650
-    // DWARF: GameCore::AI::Lists::Handler<FixedPointT<8> > & GetScoutUseHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<FixedPointT<8> >"> & GetScoutUseHandler();
+    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetScoutUseHandler();
     // XP2 declaration 0x215a9f0
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetTacticsMoveHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetTacticsMoveHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetTacticsMoveHandler();
     // XP2 declaration 0x215aa00
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetHomelandMoveHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetHomelandMoveHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetHomelandMoveHandler();
     // XP2 declaration 0x21664a0
     GameCore::AI::Operation::OperationConditionFunctions & GetOperationsSupport();
     // XP2 declaration 0x2183450
     GameCore::AI::ReligiousManager & GetReligiousManager();
     // XP2 declaration 0x218a100
-    // DWARF: GameCore::AI::Lists::Handler<bool> & GetTechsHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<bool>"> & GetTechsHandler();
+    ::GameCore::AI::Lists::Handler<bool>& GetTechsHandler();
     // XP2 declaration 0x21c1230
     const GameCore::AI::UnitEfficiencyManager & GetUnitEfficiencyManager() const;
     // XP2 declaration 0x21c14b0
@@ -769,11 +742,9 @@ public:
     // XP2 declaration 0x21dd450
     GameCore::AI::VictorySupportFunctions & GetVictorySupport();
     // XP2 declaration 0x21dd530
-    // DWARF: GameCore::AI::Lists::Handler<int> & GetVictoryStrategyHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetVictoryStrategyHandler();
+    ::GameCore::AI::Lists::Handler<int>& GetVictoryStrategyHandler();
     // XP2 declaration 0x21ddad0
-    // DWARF: GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo> & GetTriggeredTreesHandler();
-    ::xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>"> & GetTriggeredTreesHandler();
+    ::GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>& GetTriggeredTreesHandler();
     // XP2 declaration 0x28e1440
     GameCore::AI::MayhemTracker & GetMayhemTracker();
 };
