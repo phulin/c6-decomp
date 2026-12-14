@@ -1,4 +1,5 @@
 #include "GameCore/Definition/TechnologyPrereqTechCollectionPropertyBuilder.hpp"
+#include "c6/research/research.hpp"
 
 namespace GameCore::Definition {
 
@@ -9,12 +10,9 @@ const char* TechnologyPrereqTechCollectionPropertyBuilder::GetPropertySql() {
            "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2322430
+// Linux XP2 RVA 0x2322430
 void TechnologyPrereqTechCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Technology * technology, GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection) {
-    /* XP2 assembly
-    0x2322430: jmp    1f42560 <GameCore::Definition::Technology::SetPrereqTechCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>&&)@plt>
-    */
-    xp2::unimplemented(0x2322430);
+    technology->SetPrereqTechCollection(std::move(prereqTechCollection));
 }
 
 } // namespace GameCore::Definition

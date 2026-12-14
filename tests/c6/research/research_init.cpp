@@ -68,7 +68,8 @@ void graph_stream() {
     }
     std::stringstream nodes;
     WriteNodes(nodes, graph);
-    auto loaded = graph;
+    GameTechs loaded;
+    loaded.definitions = graph.definitions;
     std::swap(loaded.definitions[0], loaded.definitions[1]);
     loaded.definitions.resize(2);
     ReadNodes(nodes, loaded);
@@ -322,9 +323,21 @@ void fixed_graphs() {
     t.definitions = {{40}, {25}, {25}, {20}};
     c.definitions = {{40}, {25}, {25}, {20}};
     t.definitions[1].present = c.definitions[1].present = false;
-    t.definitions[0].prerequisites = c.definitions[0].prerequisites = {3, 1, -1, 2, 3};
+    GameCore::Definition::TechnologyPrereq tech[5];
+    GameCore::Definition::CivicPrereq civic[5];
+    for (unsigned i = 0; i < 4; ++i) {
+        t.definitions[i].SetCollectionIndex(i);
+        c.definitions[i].SetCollectionIndex(i);
+        tech[i].SetPrereqTechReference(&t.definitions[i]);
+        civic[i].SetPrereqCivicReference(&c.definitions[i]);
+    }
+    for (int i : {3, 1, 4, 2, 3}) {
+        t.definitions[0].prerequisites.push_back(&tech[i]);
+        c.definitions[0].prerequisites.push_back(&civic[i]);
+    }
     t.definitions[3].random_prereqs = c.definitions[3].random_prereqs = true;
-    t.definitions[3].prerequisites = c.definitions[3].prerequisites = {0};
+    t.definitions[3].prerequisites.push_back(&tech[0]);
+    c.definitions[3].prerequisites.push_back(&civic[0]);
     t.nodes = {{23}};
     c.nodes = {{45}};
     t.InitializeNewGame(random);
@@ -619,7 +632,7 @@ struct BoostFixture {
     }
 
     void add_unit(std::int32_t owner, std::int32_t type, std::int32_t id) {
-        unit_roster.units.emplace(id, initialization::StartingUnit{owner, type, id});
+        unit_roster.units.emplace(id, initialization::StartingUnit{owner, type, static_cast<movement::Id>(id)});
     }
 
     void bind(std::vector<BoostRule> rows) {
@@ -1392,8 +1405,13 @@ void archived(Game& game, Random& random) {
     for (const auto& row : game.definitions) {
         std::cout << row.hash << ' ' << row.era << ' ' << row.cost << ' ' << row.repeatable
                   << ' ' << row.hidden_until_prereq_complete << ' ' << row.random_prereqs
-                  << ' ' << row.prerequisites.size() << ' ' << row.random_costs.size();
-        for (auto id : row.prerequisites) std::cout << ' ' << id;
+                  << ' ' << row.prerequisites.GetCount() << ' ' << row.random_costs.size();
+        for (const auto* link : row.prerequisites) {
+            if constexpr (std::is_same_v<Game, GameTechs>)
+                std::cout << ' ' << link->GetPrereqTechReference()->GetCollectionIndex();
+            else
+                std::cout << ' ' << link->GetPrereqCivicReference()->GetCollectionIndex();
+        }
         for (auto cost : row.random_costs) std::cout << ' ' << cost;
         std::cout << ' ' << row.GetDatabaseRowId() << ' ' << row.GetCollectionIndex()
                   << ' ' << row.IsBarbarianFree() << ' ' << row.IsEmbarkAll()

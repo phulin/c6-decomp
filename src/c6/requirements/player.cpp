@@ -122,8 +122,12 @@ bool PlayerHasCivic::GetProgress(Int& current, Int& total) const {
         total = Add(total, p->culture->GetCultureCost(game, id));
         current = Add(current, p->culture->GetCulturalProgress(game, id) >> 8);
         if (static_cast<std::size_t>(id) >= game.definitions.size() || !game.definitions[id].present) return;
-        for (Int prereq : game.definitions[id].prerequisites)
+        for (const auto* link : game.definitions[id].GetPrereqCivicCollection()) {
+            const auto* target = link ? link->GetPrereqCivicReference() : nullptr;
+            if (!target || !target->present) continue;
+            const auto prereq = static_cast<Int>(target->GetCollectionIndex());
             if (!seen.contains(prereq)) self(self, prereq);
+        }
     };
     visit(visit, target_);
     return true;
@@ -169,8 +173,12 @@ bool PlayerHasTechnology::GetProgress(Int& current, Int& total) const {
         total = Add(total, p->techs->GetResearchCost(game, id));
         current = Add(current, p->techs->GetResearchProgress(game, id) >> 8);
         if (static_cast<std::size_t>(id) >= game.definitions.size() || !game.definitions[id].present) return;
-        for (Int prereq : game.definitions[id].prerequisites)
+        for (const auto* link : game.definitions[id].GetPrereqTechCollection()) {
+            const auto* target = link ? link->GetPrereqTechReference() : nullptr;
+            if (!target || !target->present) continue;
+            const auto prereq = static_cast<Int>(target->GetCollectionIndex());
             if (!seen.contains(prereq)) self(self, prereq);
+        }
     };
     visit(visit, target_);
     return true;

@@ -389,7 +389,7 @@ const std::vector<Index>& Feature::GetAdjacentTerrains() const { return adjacent
 const std::vector<AdjacentYield>& Feature::GetAdjacentYields() const { return adjacent; }
 
 // Linux XP2 RVA 0x21d6780
-const std::vector<Change>& Feature::GetFeatureRemoveCollection() const { return removal_yields; }
+const GameCore::Definition::Feature_RemoveReferenceCollection& Feature::GetFeatureRemoveCollection() const { return removal_yields; }
 
 // Linux XP2 RVA 0x2d19c80
 const std::vector<Index>& Feature::GetNotAdjacentTerrains() const {
@@ -19694,13 +19694,9 @@ void Feature::SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldRefer
     for (auto* row : adjacentYields) adjacent.emplace_back(*row);
 }
 
-// XP2 pending 0x22930a0
-void Feature::SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection && featureRemoveCollection) {
-    /* XP2 assembly
-    0x22930a0: add    rdi,0x118
-    0x22930a7: jmp    1e34060 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_Remove>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_Remove>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22930a0);
+// Linux XP2 RVA 0x22930a0
+void Feature::SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection&& value) {
+    removal_yields = std::move(value);
 }
 
 // Linux XP2 RVA 0x2293160

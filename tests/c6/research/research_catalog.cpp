@@ -170,10 +170,15 @@ void load(const Fixture& file) {
            culture.before_era_percent_change == -5, "ordered era memberships and percentages");
     expect(techs.definitions.size() == 3 && techs.definitions[0].type_name == "TECH_Z" &&
            techs.FindTechnology(468224264u) == &techs.definitions[2] &&
-           techs.definitions[2].prerequisites == IDs{1,0} && techs.definitions[2].random_costs == IDs{70,60} &&
+           techs.definitions[2].prerequisites.GetCount() == 2 &&
+           techs.definitions[2].prerequisites.At(0)->GetPrereqTechReference() == &techs.definitions[1] &&
+           techs.definitions[2].prerequisites.At(1)->GetPrereqTechReference() == &techs.definitions[0] &&
+           techs.definitions[2].random_costs == IDs{70,60} &&
            !techs.definitions[0].hidden_until_prereq_complete, "sparse database IDs and ordered tech references");
     expect(culture.definitions.size() == 2 && culture.FindCivic(3108334499u) == &culture.definitions[1] &&
-           culture.definitions[1].prerequisites == IDs{0} && culture.definitions[1].random_prereqs &&
+           culture.definitions[1].prerequisites.GetCount() == 1 &&
+           culture.definitions[1].prerequisites.At(0)->GetPrereqCivicReference() == &culture.definitions[0] &&
+           culture.definitions[1].random_prereqs &&
            culture.definitions[1].random_costs == IDs{65,70}, "ordered civic references");
 
     techs.boosts = {{2, 40}};

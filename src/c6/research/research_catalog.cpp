@@ -58,17 +58,18 @@ void read_rows(const rules::Catalog& db, Fn consume) {
     while (query.Next()) {
         using Row = std::remove_pointer_t<decltype(Builder::BuildDefinition(&query))>;
         std::unique_ptr<Row> row(Builder::BuildDefinition(&query));
-        consume(*row);
+        consume(std::move(row));
     }
 }
 
 template<class Base, class Extension, class Prerequisite, class Cost, class Definition, class Era>
 void load(const rules::Catalog& db, const Index& eras, std::vector<Definition>& rows,
-          std::vector<Era>& groups, std::vector<std::int32_t> Era::* members,
+          auto& links, std::vector<Era>& groups, std::vector<std::int32_t> Era::* members,
           auto type, auto prerequisite, auto required, auto cost_type) {
     Index by_name;
     std::set<std::uint32_t> hashes;
-    read_rows<Base>(db, [&](auto& definition) {
+    read_rows<Base>(db, [&](auto row) {
+        auto& definition = *row;
         const auto id = static_cast<std::int32_t>(rows.size());
         if (definition.type_name.empty() || !by_name.emplace(definition.type_name, id).second ||
             !hashes.insert(definition.hash).second)
@@ -83,17 +84,30 @@ void load(const rules::Catalog& db, const Index& eras, std::vector<Definition>& 
     if (rows.empty()) throw std::runtime_error("empty research definition table");
 
     std::set<std::uint32_t> extended;
-    read_rows<Extension>(db, [&](const auto& entry) {
+    read_rows<Extension>(db, [&](const auto& row) {
+        const auto& entry = *row;
         auto& definition = rows[resolve(by_name, entry.*type)];
         if (!extended.insert(entry.GetTypeHash()).second)
             throw std::runtime_error("duplicate research extension " + (entry.*type));
         definition.hidden_until_prereq_complete = entry.IsHiddenUntilPrereqComplete();
         definition.random_prereqs = entry.IsRandomPrereqs();
     });
-    read_rows<Prerequisite>(db, [&](const auto& entry) {
-        rows[resolve(by_name, entry.*prerequisite)].prerequisites.push_back(resolve(by_name, entry.*required));
+    read_rows<Prerequisite>(db, [&](auto link) {
+        auto& owner = rows[resolve(by_name, (*link).*prerequisite)];
+        const auto& target = rows[resolve(by_name, (*link).*required)];
+        link->SetCollectionIndex(static_cast<std::uint32_t>(links.size()));
+        if constexpr (std::is_same_v<Definition, Technology>) {
+            link->SetTechnologyReference(&owner);
+            link->SetPrereqTechReference(&target);
+        } else {
+            link->SetCivicReference(&owner);
+            link->SetPrereqCivicReference(&target);
+        }
+        owner.prerequisites.push_back(link.get());
+        links.push_back(std::move(link));
     });
-    read_rows<Cost>(db, [&](const auto& entry) {
+    read_rows<Cost>(db, [&](const auto& row) {
+        const auto& entry = *row;
         rows[resolve(by_name, entry.*cost_type)].random_costs.push_back(entry.GetCost());
     });
 }
@@ -137,14 +151,16 @@ void LoadResearchCatalog(const std::filesystem::path& file, GameTechs& techs, ci
 
     using namespace GameCore::Definition;
     std::vector<Technology> technologies;
+    decltype(techs.prerequisite_rows) tech_links;
     load<TechnologyCollectionBuilder, Technology_XP2CollectionBuilder,
          TechnologyPrereqCollectionBuilder, TechnologyRandomCostCollectionBuilder>(
-        db, eras, technologies, tech_eras, &c6::research::Era::technologies, &Technology_XP2::m_TechnologyType,
+        db, eras, technologies, tech_links, tech_eras, &c6::research::Era::technologies, &Technology_XP2::m_TechnologyType,
         &TechnologyPrereq::m_Technology, &TechnologyPrereq::m_PrereqTech, &TechnologyRandomCost::m_TechnologyType);
 
     std::vector<civics::Civic> civic_rows;
+    decltype(culture.prerequisite_rows) civic_links;
     load<CivicCollectionBuilder, Civic_XP2CollectionBuilder, CivicPrereqCollectionBuilder, CivicRandomCostCollectionBuilder>(
-        db, eras, civic_rows, civic_eras, &civics::Era::civics, &Civic_XP2::m_CivicType,
+        db, eras, civic_rows, civic_links, civic_eras, &civics::Era::civics, &Civic_XP2::m_CivicType,
         &CivicPrereq::m_Civic, &CivicPrereq::m_PrereqCivic, &CivicRandomCost::m_CivicType);
 
     const auto costs = parameters(db);
@@ -158,8 +174,10 @@ void LoadResearchCatalog(const std::filesystem::path& file, GameTechs& techs, ci
     culture.before_era_percent_change = civic_before;
     culture.after_era_percent_change = civic_after;
     techs.definitions = std::move(technologies);
+    techs.prerequisite_rows = std::move(tech_links);
     techs.eras = std::move(tech_eras);
     culture.definitions = std::move(civic_rows);
+    culture.prerequisite_rows = std::move(civic_links);
     culture.eras = std::move(civic_eras);
 }
 

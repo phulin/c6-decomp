@@ -1,3 +1,4 @@
+#include "c6/plot_yield/plot_yield.hpp"
 #include "c6/luxury.hpp"
 #include "c6/stockpile.hpp"
 
@@ -12,9 +13,19 @@
 namespace {
 
 using namespace c6;
-using enum ResourceClass;
 using enum ResourceOwnership;
 constexpr Economic standard{100};
+
+plot_yield::Resource resource(const char* type, int happiness, std::optional<int> peak = {}) {
+    plot_yield::Resource row{};
+    row.SetResourceClassType(type);
+    row.SetHappiness(happiness);
+    row.peak_chronology = peak;
+    return row;
+}
+
+constexpr auto luxury_class = "RESOURCECLASS_LUXURY";
+constexpr auto bonus_class = "RESOURCECLASS_BONUS";
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -25,13 +36,13 @@ void CheckOrder(const PlayerResources& player, std::initializer_list<CityResourc
 }
 
 void CheckQueries() {
-    constexpr ResourceDefinition definitions[]{{Luxury, 6, 4}, {Luxury, 4}, {Bonus, 0}};
+    plot_yield::Resource definitions[]{resource(luxury_class, 6, 4), resource(luxury_class, 4), resource(bonus_class, 0)};
     const auto& peak = definitions[0];
     Check(peak.GetHappinessInEra(4) == 6 && peak.GetHappinessInEra(3) == 4 &&
         peak.GetHappinessInEra(5) == 4 && peak.GetHappinessInEra(0) == 2, "era distance and floor");
     Check(peak.GetHappinessInEra(std::nullopt) == 6 && definitions[1].GetHappinessInEra(8) == 4,
         "unknown era or peak");
-    Check(ResourceDefinition{Bonus, -1, 4}.GetHappinessInEra(4) == 0, "no minimum for nonpositive base");
+    Check(resource(bonus_class, -1, 4).GetHappinessInEra(4) == 0, "no minimum for nonpositive base");
 
     PlayerResources player{definitions};
     auto stock = player.Stock();
@@ -51,6 +62,8 @@ void CheckQueries() {
         !player.IsBannedResource(0) && player.IsNoCapResource(0) && !player.IsNoCapResource(1),
         "positive ban and cap counters");
     Check(player.GetNumOwnedLuxuries() == 1, "banned owned type counts once, imports and bonuses excluded");
+    definitions[1].SetResourceClassType(bonus_class);
+    Check(!player.GetNumOwnedLuxuries(), "stockpile observes resource class changes");
     Check(!player.CanAccessResourceForAmenities(-1) && !player.IsBannedResource(3) &&
         !player.IsNoCapResource(-1) && player.GetReservedResourceAmount(3) == 0 &&
         player.GetResourceAmount(0, static_cast<ResourceOwnership>(3)) == 0 &&
@@ -58,8 +71,8 @@ void CheckQueries() {
 }
 
 void CheckCaptures() {
-    std::array<ResourceDefinition, 52> definitions{};
-    for (int type : {13, 30, 50}) definitions[type] = {Luxury, 4};
+    std::array<plot_yield::Resource, 52> definitions{};
+    for (int type : {13, 30, 50}) definitions[type] = resource(luxury_class, 4);
     PlayerResources player{definitions};
     const GrowthBuilding palace[]{{.entertainment = 2, .present = true}};
     LuxuryCity cities[]{{65536, 1, {palace}}, {131073, 1}};
@@ -93,7 +106,7 @@ void CheckRanking() {
     Check(luxury::MorePoints({2, 4, false}, {1, 1, true}) &&
         !luxury::MorePoints({1, 1, true}, {2, 4, false}) &&
         !luxury::MorePoints({1, 4, true}, {2, 4, false}), "descending points, no type or repeat tiebreak");
-    constexpr ResourceDefinition definitions[]{{Luxury, 1}, {Luxury, 2}, {Luxury, 1}};
+    const plot_yield::Resource definitions[]{resource(luxury_class, 1), resource(luxury_class, 2), resource(luxury_class, 1)};
     PlayerResources player{definitions};
     for (auto& stock : player.Stock()) stock.amounts[0] = 3;
     LuxuryCity cities[]{{90, 1}, {80, 3}, {10, 2}, {1, 1}};
@@ -112,8 +125,8 @@ void CheckRanking() {
 }
 
 void CheckSharedStock() {
-    constexpr ResourceDefinition definitions[]{{}, {Luxury, 4}};
-    static constexpr ResourceConsumption iron{true, 0, 2, 50};
+    const plot_yield::Resource definitions[]{{}, resource(luxury_class, 4)};
+    static const ResourceConsumption iron{true, 0, 2, 50};
     PlayerResources player{standard, {iron, std::nullopt}, definitions};
     const LuxuryCity cities[]{{90, 1}};
     ResourceEffects effects{};
@@ -136,7 +149,7 @@ void CheckSharedStock() {
 }
 
 void CheckModifiers() {
-    constexpr ResourceDefinition definitions[]{{Luxury, 4, 1}, {Bonus, 0}, {Luxury, 1}};
+    const plot_yield::Resource definitions[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), resource(luxury_class, 1)};
     PlayerResources player{definitions};
     player.extra_per_owned_luxury = 1;
     player.extra_per_owned_bonus = 2;
@@ -159,7 +172,7 @@ void CheckModifiers() {
 }
 
 void CheckEvents() {
-    constexpr ResourceDefinition defs[]{{Luxury, 4, 1}, {Bonus, 0}, {Luxury, 99, {}, false}};
+    const plot_yield::Resource defs[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), {.happiness = 99, .present = false}};
     PlayerResources player{defs};
     LuxuryCity cities[]{{5, 1}, {9, 1}, {3, 1}};
     for (auto& city : cities) {
@@ -217,7 +230,7 @@ void CheckEvents() {
 }
 
 void CheckLiveAssignments() {
-    constexpr ResourceDefinition defs[]{{Luxury, 1}};
+    const plot_yield::Resource defs[]{resource(luxury_class, 1)};
     PlayerResources player{defs};
     player.Stock()[0].amounts[0] = 1;
     LuxuryCity cities[]{{1, 1}, {2, 1}};
@@ -250,7 +263,7 @@ void CheckHeapFallback() {
 }
 
 void CheckLargeTies() {
-    constexpr ResourceDefinition definitions[]{{Luxury, 1}};
+    const plot_yield::Resource definitions[]{resource(luxury_class, 1)};
     PlayerResources player{definitions};
     player.Stock()[0].amounts[0] = 1;
     std::array<LuxuryCity, 42> cities{};

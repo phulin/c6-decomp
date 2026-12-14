@@ -41,7 +41,7 @@ void CheckTechnologyConstruction() {
     Check(row.GetDatabaseRowId() == 0 && row.GetCost() == 0 && row.GetCollectionIndex() == 0
         && row.name.empty() && row.type_name.empty() && row.era_type.empty() && !row.advisor_type
         && !row.description && !row.embark_unit_type && !row.ui_tree_row, "initial fields");
-    Check(row.boost_refs && row.boost_refs->empty() && row.prerequisites.empty()
+    Check(row.boost_refs && row.boost_refs->empty() && !row.prerequisites.GetCount()
         && row.buildings.empty() && row.districts.empty() && row.improvement_tourism.empty()
         && row.mandatory_obsolete_units.empty() && row.obsolete_units.empty() && row.policies.empty()
         && row.units.empty() && row.projects.empty() && row.improvements.empty(), "initial reference collections");
@@ -73,7 +73,7 @@ void CheckTechnologyDefinition() {
     tech.SetEmbarkUnitType(nullptr);
     Check(!tech.IsEmbarkAll() && !tech.IsBarbarianFree(), "clear remaining flags");
     Check(!tech.GetEmbarkUnitType() && !tech.GetBoostCollectionReference()
-        && tech.GetEraReference() == -1 && tech.GetPrereqTechCollection().empty(), "unset technology references");
+        && tech.GetEraReference() == -1 && !tech.GetPrereqTechCollection().GetCount(), "unset technology references");
     tech.SetDatabaseRowId(-131);
     tech.SetCollectionIndex(0xf1234567u);
     tech.SetCost(-307);
@@ -106,9 +106,13 @@ void CheckTechnologyDefinition() {
     tech.boost_refs.emplace();
     Check(boosts && boosts->empty(), "explicit empty boost collection");
     tech.boost_refs->assign({4, -1, 2});
-    tech.prerequisites = {3, 1, 3};
+    GameCore::Definition::TechnologyPrereq first, second;
+    GameCore::Definition::TechnologyPrereqReferenceCollection links;
+    links.m_Items = {&first, &second, &first};
+    tech.SetPrereqTechCollection(std::move(links));
     Check(&boosts == &tech.boost_refs && &prereqs == &tech.prerequisites
-        && *boosts == std::vector<std::int32_t>{4, -1, 2} && prereqs == std::vector<TechId>{3, 1, 3},
+        && *boosts == std::vector<std::int32_t>{4, -1, 2} && prereqs.GetCount() == 3
+        && prereqs.At(0) == &first && prereqs.At(1) == &second && prereqs.At(2) == &first,
         "borrowed collections retain null references, duplicates and order");
 }
 
@@ -876,7 +880,6 @@ int main() {
 // XP2 test 0x21e39f0 Technology::GetName
 // XP2 test 0x2280a80 Technology::~Technology
 // XP2 test 0x2280b60 Technology::~Technology
-// XP2 test 0x2322680 Technology::SetPrereqTechCollection
 
 // XP2 test 0x2a2c630 TechNode::toString
 // XP2 test 0x2a2e620 TechNode::~TechNode

@@ -23,8 +23,8 @@ rva	implementation	test	status	limits
 0x2288020	c6::civics::Civic::SetBoostCollectionRef	tests/c6/civics/civics.cpp CheckCivic	implemented	Ordered boost row indices. Disengaged optional requests local inference.
 0x20de400	c6::civics::Civic::GetEraReference	tests/c6/civics/civics.cpp CheckCivic	implemented	Resolved era index with -1 for null.
 0x2288430	c6::civics::Civic::SetEraReference	tests/c6/civics/civics.cpp CheckCivic	implemented	Resolved era index with -1 for null.
-0x25200d0	c6::civics::Civic::GetPrereqCivicCollection	tests/c6/civics/civics.cpp CheckCivic	implemented	Ordered resolved prerequisite civic IDs.
-0x22891a0	c6::civics::Civic::SetPrereqCivicCollection	tests/c6/civics/civics.cpp CheckCivic	implemented	Ordered resolved prerequisite civic IDs.
+0x25200d0	c6::civics::Civic::GetPrereqCivicCollection	tests/c6/civics/civics.cpp CheckCivic	implemented	Borrows ordered CivicPrereq rows.
+0x22891a0	c6::civics::Civic::SetPrereqCivicCollection	tests/c6/civics/civics.cpp CheckCivic	implemented	Borrows ordered CivicPrereq rows.
 0x1fcc9d0	c6::civics::CivicCollection::At	tests/c6/civics/civics.cpp CheckCivicCollection	implemented	Missing rows model null definition pointers.
 0x210bf40	c6::civics::CivicCollection::AtRow	tests/c6/civics/civics.cpp CheckCivicCollection	implemented	First matching row. Simulator skips missing slots, native expects populated rows.
 0x2017410	c6::civics::CivicCollection::size	tests/c6/civics/civics.cpp CheckCivicCollection	implemented	Includes missing slots.

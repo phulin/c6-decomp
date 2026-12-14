@@ -1,3 +1,4 @@
+#include "c6/plot_yield/plot_yield.hpp"
 #include "c6/weather/weather.hpp"
 #include "c6/player_effects/player_grants.hpp"
 #include "c6/builder/improvement_rules.hpp"
@@ -999,8 +1000,8 @@ void build_reports() {
 
 void plantation_capture() {
     Fixture f;
-    std::array<ResourceDefinition, 52> defs{};
-    defs[tobacco] = defs[50] = {ResourceClass::Luxury, 4};
+    std::array<plot_yield::Resource, 52> defs{};
+    defs[tobacco] = defs[50] = {.class_name = "RESOURCECLASS_LUXURY", .happiness = 4};
     PlayerResources stock{standard, f.w.consumption, defs};
     const GrowthBuilding palace[]{{.entertainment = 2, .present = true}};
     LuxuryCity cities[]{{capital, 1, {palace}}, {second, 1}};

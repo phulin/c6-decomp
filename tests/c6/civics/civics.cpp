@@ -43,7 +43,7 @@ void CheckCivicConstruction() {
     Check(row.GetDatabaseRowId() == 0 && row.GetCost() == 0 && row.GetCollectionIndex() == 0
         && row.name.empty() && row.type_name.empty() && row.era_type.empty() && !row.advisor_type
         && !row.description && !row.embark_unit_type && !row.ui_tree_row, "initial fields");
-    Check(row.boost_refs && row.boost_refs->empty() && row.prerequisites.empty()
+    Check(row.boost_refs && row.boost_refs->empty() && !row.prerequisites.GetCount()
         && row.buildings.empty() && row.districts.empty() && row.improvement_tourism.empty()
         && row.mandatory_obsolete_units.empty() && row.obsolete_units.empty() && row.policies.empty()
         && row.units.empty() && row.governments.empty() && row.starting_civics.empty(), "initial reference collections");
@@ -106,14 +106,18 @@ void CheckCivic() {
 
     const auto& boosts = row.GetBoostCollectionRef();
     const auto& prereqs = row.GetPrereqCivicCollection();
-    Check(!boosts && prereqs.empty(), "initial reference collections");
+    Check(!boosts && !prereqs.GetCount(), "initial reference collections");
     row.SetBoostCollectionRef({4, -1, 2});
-    row.SetPrereqCivicCollection({3, 0, 3});
+    GameCore::Definition::CivicPrereq first, second;
+    GameCore::Definition::CivicPrereqReferenceCollection links;
+    links.m_Items = {&first, &second, &first};
+    row.SetPrereqCivicCollection(std::move(links));
     Check(boosts && *boosts == std::vector<std::int32_t>{4, -1, 2}
-        && prereqs == std::vector<CivicId>{3, 0, 3}, "borrowed collections preserve row order");
+        && prereqs.GetCount() == 3 && prereqs.At(0) == &first && prereqs.At(1) == &second
+        && prereqs.At(2) == &first, "borrowed collections preserve row order");
     row.SetBoostCollectionRef({});
     row.SetPrereqCivicCollection({});
-    Check(boosts && boosts->empty() && prereqs.empty(), "explicit empty collection replaces rows");
+    Check(boosts && boosts->empty() && !prereqs.GetCount(), "explicit empty collection replaces rows");
 }
 
 void CheckCivicCollection() {

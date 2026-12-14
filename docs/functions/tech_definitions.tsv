@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x2309e70	c6::research::Technology::SetCollectionIndex	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
 0x231e890	c6::research::Technology::GetTypeName	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
 0x2321fb0	c6::research::Technology::SetEraReference	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
-0x252ad20	c6::research::Technology::GetPrereqTechCollection	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	Prerequisite rows projected to ordered technology indices.
+0x252ad20	c6::research::Technology::GetPrereqTechCollection	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	Borrows ordered TechnologyPrereq rows.
 0x263d620	c6::research::Technology::IsCritical	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
 0x2832d30	c6::research::Technology::IsBarbarianFree	tests/c6/research/research.cpp CheckTechnologyDefinition	implemented	-
 0x28499a0	c6::research::Boost::GetRequirementSetId	tests/c6/research/research.cpp CheckBoostDefinition	implemented	-

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Definition/technology_prereq.hpp"
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -34,7 +35,7 @@ struct Technology {
     bool repeatable = false;
     bool hidden_until_prereq_complete = false;
     // Definition references and matching random costs in collection order.
-    std::vector<TechId> prerequisites{};
+    GameCore::Definition::TechnologyPrereqReferenceCollection prerequisites{};
     bool random_prereqs = false;
     std::vector<std::int32_t> random_costs{};
     bool present = true;
@@ -81,7 +82,7 @@ struct Technology {
     [[nodiscard]] const std::optional<std::vector<std::int32_t>>& GetBoostCollectionReference() const;
     [[nodiscard]] std::int32_t GetEraReference() const;
     void SetEraReference(std::int32_t value);
-    [[nodiscard]] const std::vector<TechId>& GetPrereqTechCollection() const;
+    [[nodiscard]] const GameCore::Definition::TechnologyPrereqReferenceCollection& GetPrereqTechCollection() const;
     void SetTechnologyType(const char* name);
     [[nodiscard]] const char* GetTechnologyType() const;
     [[nodiscard]] std::uint32_t GetTypeHash() const;
@@ -121,7 +122,6 @@ public:
     void SetMandatoryObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteTechCollection);
     void SetObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && obsoleteTechCollection);
     void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
-    // XP2 declaration 0x2322680
     void SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection);
     void SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection);
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
@@ -281,6 +281,8 @@ struct GameTechs final : components::Component {
 
     std::uint64_t archive_id;
     std::vector<Technology> definitions;
+    // Stable storage for link rows supplied by the SQLite catalog adapter.
+    std::vector<std::unique_ptr<GameCore::Definition::TechnologyPrereq>> prerequisite_rows;
     // One nullable PrereqTech name per object, in collection order.
     std::vector<std::optional<std::string>> unit_techs, building_techs, improvement_techs, district_techs;
     std::vector<TechNode> nodes;

@@ -1,3 +1,4 @@
+#include "c6/plot_yield/plot_yield.hpp"
 #include "construction_fixture.hpp"
 #include "c6/deals/deals.hpp"
 #include "c6/harvest/harvest.hpp"
@@ -14,7 +15,7 @@ using namespace c6::resource_effects;
 namespace py = plot_yield;
 
 constexpr std::uint32_t bonus = 0xa3fcd07b, luxury = 0xa9f06a65, strategic = 0xc163880a;
-constexpr ResourceConsumption mine{true, 0, 2, 50};
+const ResourceConsumption mine{true, 0, 2, 50};
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -168,7 +169,7 @@ void extraction() {
           specific.Initialize({.amount_q8 = 768, .resource_type = 1}) && specific.Apply(c) &&
           terrain.Initialize({.amount_q8 = 50 * 256, .terrain_type = 2}) && terrain.Apply(c),
           "install general, diversity, specific and terrain amounts");
-    const ResourceDefinition defs[]{{}, {}, {}, {.present = false}, {}};
+    const plot_yield::Resource defs[]{{}, {}, {}, {.present = false}, {}};
     PlayerResources player{Economic{100}, {std::nullopt, mine, ResourceConsumption{false, 0, 2, 5}, mine, mine}, defs};
     AdjustPlayerResourceAccumulationModifier all, one;
     check(all.Initialize({.amount_q8 = 256}) && all.Apply(player) &&
@@ -195,7 +196,7 @@ void extraction() {
 }
 
 void caps() {
-    constexpr ResourceDefinition defs[]{{}, {}, {}, {.present = false}, {}};
+    const plot_yield::Resource defs[]{{}, {}, {}, {.present = false}, {}};
     PlayerResources player{Economic{67}, {mine, ResourceConsumption{false, 0, 0, 10},
         ResourceConsumption{true, 0, 0, 0}, mine, std::nullopt}, defs};
     ResourceEffects events{};
@@ -249,7 +250,7 @@ void imports() {
 }
 
 void amenities() {
-    constexpr ResourceDefinition defs[]{{ResourceClass::Luxury, 2}, {ResourceClass::Bonus}};
+    const plot_yield::Resource defs[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 2}, {.class_name = "RESOURCECLASS_BONUS"}};
     PlayerResources player{defs};
     player.ChangeResourceAmount(0, ResourceOwnership::Owned, 1);
     AdjustPlayerBanResource ban;

@@ -20,7 +20,7 @@ namespace {
 using namespace c6;
 using Kind = ResourceOwnership;
 using Int = std::int32_t;
-constexpr ResourceConsumption iron{true, 0, 2, 50};
+const ResourceConsumption iron{true, 0, 2, 50};
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -39,7 +39,7 @@ void ConsumptionDefinition() {
     row.SetResourceType(nullptr);
     Check(!*row.GetTypeName() && !row.GetResourceTypeHash(), "null resource clears name and hash");
 
-    ResourceDefinition resource{};
+    plot_yield::Resource resource{};
     row.SetResourceReference(&resource);
     row.SetTechnologyReference(0);
     row.SetObsoleteTech("");
@@ -79,8 +79,8 @@ void ResourceOwner() {
     owner.id = 5;
     plot_yield::Player viewer;
     viewer.unlocked = {true};
-    ResourceDefinition definitions[]{{ResourceClass::Luxury, 1}, {ResourceClass::Luxury, 1},
-                                     {ResourceClass::Bonus, 0}};
+    plot_yield::Resource definitions[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}, {.class_name = "RESOURCECLASS_LUXURY", .happiness = 1},
+                                     {.class_name = "RESOURCECLASS_BONUS", .happiness = 0}};
     PlayerResources account{definitions};
     account.Stock()[0].amounts[0] = 12;
     account.Initialize(owner, viewer);
@@ -121,7 +121,7 @@ void ResourceOwner() {
 
 void RateQueries() {
     using Values = std::vector<Int>;
-    ResourceDefinition defs[4]{};
+    plot_yield::Resource defs[4]{};
     defs[1].present = false;
     PlayerResources account{Economic{150}, {iron, iron, std::nullopt, iron}, defs};
     account.ChangeExportResourceExtracted(-1, 40);
@@ -314,7 +314,7 @@ void Accounts() {
 }
 
 void Lifecycle() {
-    constexpr ResourceDefinition definitions[]{{}, {.present = false}};
+    const plot_yield::Resource definitions[]{{}, {.present = false}};
     PlayerResources player{Economic{100}, {iron, std::nullopt}, definitions};
     std::string trace;
     ResourceEffects effects{};
@@ -352,7 +352,7 @@ void Lifecycle() {
 }
 
 void SparseAmounts() {
-    constexpr ResourceDefinition definitions[]{{}, {.present = false}, {}, {}};
+    const plot_yield::Resource definitions[]{{}, {.present = false}, {}, {}};
     PlayerResources player{Economic{100}, {iron, iron, std::nullopt, iron}, definitions};
     auto stock = player.Stock();
     stock[0] = {{52, 1}, 2};
@@ -434,9 +434,9 @@ void Extraction() {
 }
 
 void Obsolescence() {
-    static constexpr ResourceConsumption strategic{true, 0, 2, 50, 4};
-    static constexpr ResourceConsumption ordinary{false, 9, 0, 0, 6};
-    constexpr ResourceDefinition definitions[]{{}, {}, {}, {}, {.present = false}};
+    static const ResourceConsumption strategic{true, 0, 2, 50, 4};
+    static const ResourceConsumption ordinary{false, 9, 0, 0, 6};
+    const plot_yield::Resource definitions[]{{}, {}, {}, {}, {.present = false}};
     PlayerResources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
     Check(strategic.GetTechnologyReference() == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
     ResourceEffects effects{};
@@ -468,8 +468,8 @@ void Obsolescence() {
     live_fixture.techs.nodes = {{0}};
     auto& state = live_fixture.grants.State(0);
     state.techs.acquired = {true};
-    static constexpr ResourceConsumption known{true, 0, 2, 50, 0};
-    static constexpr ResourceDefinition live_definition{};
+    static const ResourceConsumption known{true, 0, 2, 50, 0};
+    static const plot_yield::Resource live_definition{};
     PlayerResources live{Economic{100}, {known}, std::span{&live_definition, 1}};
     live.Initialize(owner, live_fixture.viewer);
     Check(!live.IsObsolete(0), "live HasTech result is discarded for acquired owner");

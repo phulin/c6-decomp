@@ -1,3 +1,4 @@
+#include "c6/plot_yield/plot_yield.hpp"
 #include "c6/modifiers/grant_yield_per_excess_luxuries.hpp"
 #include "c6/modifiers/grant_tourism_per_excess_luxuries.hpp"
 #include "c6/modifiers/grant_yield_per_feature_type_in_city.hpp"
@@ -16,7 +17,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture : test::ConstructionFixture {
-    ResourceDefinition luxury[1]{{ResourceClass::Luxury, 1}};
+    plot_yield::Resource luxury[1]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}};
     PlayerResources resources{luxury};
     influence::PlayerInfluence influence;
     initialization::GrantPlayer& owner = grants.State(0);

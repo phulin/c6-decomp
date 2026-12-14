@@ -846,6 +846,49 @@ void multiple(void (*assign)(Row*, DefinitionReferenceCollection<Target>&&), Rea
 
 int main() {
     {
+        Civic owner{}, target{};
+        CivicPrereq link;
+        CivicPrereqReferenceCollection links;
+        links.push_back(&link);
+        CivicPrereqCivicCollectionPropertyBuilder::AssignProperty(&owner, std::move(links));
+        const auto* row = owner.GetPrereqCivicCollection().At(0);
+        check(row == &link && !row->GetPrereqCivicReference(), "unresolved civic prerequisite");
+        CivicPrereqPrereqCivicReferencePropertyBuilder::AssignProperty(&link, &target);
+        check(row->GetPrereqCivicReference() == &target, "late civic prerequisite");
+    }
+    {
+        Technology owner{}, target{};
+        TechnologyPrereq link;
+        TechnologyPrereqReferenceCollection links;
+        links.push_back(&link);
+        TechnologyPrereqTechCollectionPropertyBuilder::AssignProperty(&owner, std::move(links));
+        const auto* row = owner.GetPrereqTechCollection().At(0);
+        check(row == &link && !row->GetPrereqTechReference(), "unresolved tech prerequisite");
+        TechnologyPrereqPrereqTechReferencePropertyBuilder::AssignProperty(&link, &target);
+        check(row->GetPrereqTechReference() == &target, "late tech prerequisite");
+    }
+    {
+        Feature owner{};
+        Feature_Remove link;
+        Yield target{};
+        Feature_RemoveReferenceCollection links;
+        links.push_back(&link);
+        FeatureFeatureRemoveCollectionPropertyBuilder::AssignProperty(&owner, std::move(links));
+        const auto* row = owner.GetFeatureRemoveCollection().At(0);
+        check(row == &link && !row->GetYieldReference(), "unresolved feature removal");
+        Feature_RemoveYieldReferencePropertyBuilder::AssignProperty(&link, &target);
+        link.SetYield(-17);
+        check(row->GetYieldReference() == &target && row->GetYield() == -17, "late removal yield");
+    }
+    {
+        Resource_Consumption owner{};
+        Resource target{};
+        Resource_ConsumptionResourceReferencePropertyBuilder::AssignProperty(&owner, &target);
+        target.SetHappiness(9);
+        check(owner.GetResourceReference() == &target && owner.GetResourceReference()->GetHappiness() == 9,
+              "shared resource definition");
+    }
+    {
         Boost boost{};
         boost.SetCollectionIndex(13);
         check(boost.collection_index == 13, "boost index");
@@ -1439,6 +1482,8 @@ int main() {
     }
     query(CivicPrereqCivicCollectionPropertyBuilder::GetPropertySql(), false,
           {{"CivicPrereqs", "", "Civic"}, {"Civics", "CivicType", ""}});
+    multiple(&CivicPrereqCivicCollectionPropertyBuilder::AssignProperty,
+           [](const Civic& row) -> const auto& { return row.GetPrereqCivicCollection(); });
     query(CivicPrereqCivicReferencePropertyBuilder::GetPropertySql(), true,
           {{"Civics", "", "CivicType"}, {"CivicPrereqs", "Civic", ""}});
     scalar(&CivicPrereqCivicReferencePropertyBuilder::AssignProperty,
@@ -1928,6 +1973,8 @@ int main() {
     }
     query(FeatureFeatureRemoveCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Feature_Removes", "", "FeatureType"}, {"Features", "FeatureType", ""}});
+    multiple(&FeatureFeatureRemoveCollectionPropertyBuilder::AssignProperty,
+           [](const Feature& row) -> const auto& { return row.GetFeatureRemoveCollection(); }, &Feature::SetFeatureRemoveCollection);
     query(FeatureNotAdjacentTerrainsPropertyBuilder::GetPropertySql(), false,
           {{"Terrains", "", "TerrainType"}, {"Feature_NotAdjacentTerrains", "TerrainType", "FeatureType"}, {"Features", "FeatureType", ""}});
     {
@@ -2851,6 +2898,8 @@ int main() {
            [](const Resource_Condition& row) { return row.m_ResourceReference; });
     query(Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql(), true,
           {{"Resources", "", "ResourceType"}, {"Resource_Consumption", "ResourceType", ""}});
+    scalar(&Resource_ConsumptionResourceReferencePropertyBuilder::AssignProperty,
+           [](const Resource_Consumption& row) { return row.GetResourceReference(); });
     query(Resource_ConsumptionTechnologyReferencePropertyBuilder::GetPropertySql(), true,
           {{"Technologies", "", "TechnologyType"}, {"Resource_Consumption", "ObsoleteTech", ""}});
     {
@@ -3179,6 +3228,8 @@ int main() {
            [](const TechnologyPrereq& row) { return row.m_PrereqTechReference; });
     query(TechnologyPrereqTechCollectionPropertyBuilder::GetPropertySql(), false,
           {{"TechnologyPrereqs", "", "Technology"}, {"Technologies", "TechnologyType", ""}});
+    multiple(&TechnologyPrereqTechCollectionPropertyBuilder::AssignProperty,
+           [](const Technology& row) -> const auto& { return row.GetPrereqTechCollection(); }, &Technology::SetPrereqTechCollection);
     query(TechnologyPrereqTechnologyReferencePropertyBuilder::GetPropertySql(), true,
           {{"Technologies", "", "TechnologyType"}, {"TechnologyPrereqs", "Technology", ""}});
     scalar(&TechnologyPrereqTechnologyReferencePropertyBuilder::AssignProperty,

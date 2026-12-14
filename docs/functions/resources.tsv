@@ -45,4 +45,4 @@ rva	implementation	test	status	limits
 0x2b74d50	c6::ResourceCity::GetExtraAccumulationForStrategicDiversityModifier	tests/c6/stockpile.cpp:TerrainAndDiversity	implemented	-
 0x2b74d60	c6::ResourceConsumption::GetTechnologyReference	tests/c6/stockpile.cpp:Obsolescence	implemented	Optional resolved technology index.
 0x2bcc800	c6::PlayerResources::CanAccessResourceForAmenities	tests/c6/luxury.cpp:CheckQueries	implemented	-
-0x2be30c0	c6::ResourceDefinition::GetHappinessInEra	tests/c6/luxury.cpp:CheckQueries	implemented	Stock luxury parameters and resolved chronology indices.
+0x2be30c0	c6::plot_yield::Resource::GetHappinessInEra	tests/c6/luxury.cpp:CheckQueries	implemented	Stock luxury parameters and resolved chronology indices.

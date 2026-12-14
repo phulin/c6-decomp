@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Definition/civic_prereq.hpp"
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -43,7 +44,7 @@ struct Civic {
     bool repeatable = false;
     bool hidden_until_prereq_complete = false;
     // Definition references and matching random costs in collection order.
-    std::vector<CivicId> prerequisites{};
+    GameCore::Definition::CivicPrereqReferenceCollection prerequisites{};
     bool random_prereqs = false;
     std::vector<std::int32_t> random_costs{};
     bool present = true;
@@ -94,8 +95,8 @@ struct Civic {
     void SetBoostCollectionRef(std::vector<std::int32_t>&& value);
     [[nodiscard]] std::int32_t GetEraReference() const;
     void SetEraReference(std::int32_t value);
-    [[nodiscard]] const std::vector<CivicId>& GetPrereqCivicCollection() const;
-    void SetPrereqCivicCollection(std::vector<CivicId>&& value);
+    [[nodiscard]] const GameCore::Definition::CivicPrereqReferenceCollection& GetPrereqCivicCollection() const;
+    void SetPrereqCivicCollection(GameCore::Definition::CivicPrereqReferenceCollection&& value);
 
 public:
     // XP2 declaration 0x20363d0
@@ -192,6 +193,8 @@ struct GameCulture final : components::Component {
 
     std::uint64_t archive_id;
     std::vector<Civic> definitions;
+    // Stable storage for link rows supplied by the SQLite catalog adapter.
+    std::vector<std::unique_ptr<GameCore::Definition::CivicPrereq>> prerequisite_rows;
     // One nullable PrereqCivic name per unit or improvement in collection order.
     std::vector<std::optional<std::string>> unit_civics, improvement_civics;
     std::vector<std::int32_t> great_work_object_types;

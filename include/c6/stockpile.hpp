@@ -24,18 +24,6 @@ struct UnitActivation;
 
 enum class ResourceOwnership : std::int32_t { Owned, Imported, Exported };
 
-enum class ResourceClass { Other, Luxury, Bonus };
-
-struct ResourceDefinition {
-    ResourceClass resource_class = ResourceClass::Other;
-    std::int32_t happiness = 0;
-    std::optional<std::int32_t> peak_chronology{};
-    bool present = true;  // False represents a null collection slot.
-
-    [[nodiscard]] std::int32_t GetHappinessInEra(
-        std::optional<std::int32_t> chronology) const noexcept;
-};
-
 struct LuxuryCity;
 struct PowerCity;
 struct PowerNetwork;
@@ -80,7 +68,7 @@ struct ResourceConsumption {
     std::string type_name{};
     std::optional<std::string> obsolete_tech_name{};
     std::int32_t co2_per_kwh = 0, power_provided = 0;
-    const ResourceDefinition* resource = nullptr;
+    const plot_yield::Resource* resource = nullptr;
 
     [[nodiscard]] std::int32_t GetDatabaseRowId() const noexcept;
     void SetDatabaseRowId(std::int32_t value) noexcept;
@@ -97,8 +85,8 @@ struct ResourceConsumption {
     void SetPowerProvided(std::int32_t value) noexcept;
     [[nodiscard]] std::int32_t GetStockpileCap() const noexcept;
     void SetStockpileCap(std::int32_t value) noexcept;
-    [[nodiscard]] const ResourceDefinition* GetResourceReference() const noexcept;
-    void SetResourceReference(const ResourceDefinition* value) noexcept;
+    [[nodiscard]] const plot_yield::Resource* GetResourceReference() const noexcept;
+    void SetResourceReference(const plot_yield::Resource* value) noexcept;
     void SetTechnologyReference(std::optional<std::int32_t> value) noexcept;
     void SetObsoleteTech(const char* value);
     [[nodiscard]] const char* GetTypeName() const noexcept;
@@ -182,8 +170,8 @@ public:
     // Consumption and (when supplied) luxury definitions use the same resource indices.
     // A missing Resource_Consumption row is nullopt. Borrowed definitions must outlive the player.
     PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
-                    std::span<const ResourceDefinition> definitions = {});
-    explicit PlayerResources(std::span<const ResourceDefinition> definitions);
+                    std::span<const plot_yield::Resource> definitions = {});
+    explicit PlayerResources(std::span<const plot_yield::Resource> definitions);
 
     void Initialize(initialization::Player&, plot_yield::Player&);
     void Reset();
@@ -302,7 +290,7 @@ private:
     std::int32_t prevent_harvest_ = 0;
     Economic economic_;
     std::vector<std::optional<ResourceConsumption>> consumption_;
-    std::span<const ResourceDefinition> definitions_;
+    std::span<const plot_yield::Resource> definitions_;
     std::vector<ResourceStock> stock_;
     std::vector<CityResource> assignments_;
     std::vector<Account> accounts_;

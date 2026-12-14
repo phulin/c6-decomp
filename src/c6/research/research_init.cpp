@@ -39,7 +39,7 @@ Int WeightedDraw(std::span<const WeightedPrereq> pool, Random& gameplay) {
 }
 
 // The two builders use the same two passes, with different cost group limits.
-// Resolved rows omit null random cost references and use -1 for null prereqs.
+// Resolve static links only in the second pass, after both ends have been assigned.
 template<class Game, class Edit, class Draw>
 void BuildGraph(Game& game, Random& gameplay, std::size_t limit, Edit edit, Draw draw) {
     std::map<Int, std::vector<Int>> groups;
@@ -72,9 +72,16 @@ void BuildGraph(Game& game, Random& gameplay, std::size_t limit, Edit edit, Draw
             const auto& definition = game.definitions[id];
             if (!node || !definition.present) continue;
             if (!definition.random_prereqs) {
-                for (auto ref : definition.prerequisites) {
-                    if (ref >= 0 && static_cast<std::size_t>(ref) < game.definitions.size()
-                        && game.definitions[ref].present) node->AddPrereq(ref);
+                for (const auto* link : definition.prerequisites) {
+                    if (!link) continue;
+                    const auto* target = [&] {
+                        if constexpr (std::is_same_v<Game, research::GameTechs>)
+                            return link->GetPrereqTechReference();
+                        else
+                            return link->GetPrereqCivicReference();
+                    }();
+                    if (target && target->present)
+                        node->AddPrereq(static_cast<Int>(target->GetCollectionIndex()));
                 }
                 continue;
             }

@@ -1,4 +1,5 @@
 #include "GameCore/Definition/Resource_ConsumptionResourceReferencePropertyBuilder.hpp"
+#include "c6/stockpile.hpp"
 
 namespace GameCore::Definition {
 
@@ -9,12 +10,9 @@ const char* Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql
            "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x23204d0
+// Linux XP2 RVA 0x23204d0
 void Resource_ConsumptionResourceReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource_Consumption * resource_Consumption, const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x23204d0: jmp    1f2f6f0 <GameCore::Definition::Resource_Consumption::SetResourceReference(GameCore::Definition::Resource const*)@plt>
-    */
-    xp2::unimplemented(0x23204d0);
+    resource_Consumption->SetResourceReference(resourceReference);
 }
 
 } // namespace GameCore::Definition

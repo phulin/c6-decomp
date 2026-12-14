@@ -1,3 +1,4 @@
+#include "c6/plot_yield/plot_yield.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/stockpile.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -80,10 +81,10 @@ std::int32_t ResourceConsumption::GetStockpileCap() const noexcept { return stoc
 void ResourceConsumption::SetStockpileCap(std::int32_t value) noexcept { stockpile_cap = value; }
 
 // Linux XP2 RVA 0x21d6900
-const ResourceDefinition* ResourceConsumption::GetResourceReference() const noexcept { return resource; }
+const plot_yield::Resource* ResourceConsumption::GetResourceReference() const noexcept { return resource; }
 
 // Linux XP2 RVA 0x23204e0
-void ResourceConsumption::SetResourceReference(const ResourceDefinition* value) noexcept { resource = value; }
+void ResourceConsumption::SetResourceReference(const plot_yield::Resource* value) noexcept { resource = value; }
 
 // Linux XP2 RVA 0x2320510
 void ResourceConsumption::SetTechnologyReference(std::optional<std::int32_t> value) noexcept { obsolete_tech = value; }
@@ -113,7 +114,7 @@ void ResourceConsumption::SetResourceType(const char* value) {
 PlayerResources::PlayerResources(const initialization::Player*) : economic_(100) {}
 
 PlayerResources::PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
-                                 std::span<const ResourceDefinition> definitions)
+                                 std::span<const plot_yield::Resource> definitions)
     : PlayerResources(nullptr) {
     economic_ = economic;
     consumption_ = std::move(consumption);
@@ -168,7 +169,7 @@ std::span<const CityResource> PlayerResources::GetCityResourceAllocation() const
 Int PlayerResources::CalculateExcessLuxuries() const {
     Int total = 0;
     for (Int id = 0; std::cmp_less(id, definitions_.size()); ++id) {
-        if (!HasDefinition(id) || definitions_[id].resource_class != ResourceClass::Luxury ||
+        if (!HasDefinition(id) || definitions_[id].class_name != "RESOURCECLASS_LUXURY" ||
             !CanAccessResourceForAmenities(id)) continue;
         const Int available = GetAvailableResourceAmount(id);
         if (available >= 2) total = Add(total, available - 1);

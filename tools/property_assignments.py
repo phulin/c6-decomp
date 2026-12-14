@@ -77,8 +77,6 @@ def main():
         source = (ROOT / 'src/GameCore/Definition' / (builder + '.cpp')).read_text()
         require(f'// Linux XP2 RVA {sql}\n' in source and
                 ('return "' + query + '";') in source.replace('"\n           "', ''), sql)
-        if f'// XP2 pending {call}\n' in source:
-            continue
         require(f'// Linux XP2 RVA {call}\n' in source and '->' + setter + '(' in source, call)
         count += 1
     print(f'Checked {count} completed XP2 property assignments and their queries')

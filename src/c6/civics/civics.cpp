@@ -182,10 +182,10 @@ std::int32_t Civic::GetEraReference() const { return era; }
 void Civic::SetEraReference(std::int32_t value) { era = value; }
 
 // Linux XP2 RVA 0x25200d0
-const std::vector<CivicId>& Civic::GetPrereqCivicCollection() const { return prerequisites; }
+const GameCore::Definition::CivicPrereqReferenceCollection& Civic::GetPrereqCivicCollection() const { return prerequisites; }
 
 // Linux XP2 RVA 0x22891a0
-void Civic::SetPrereqCivicCollection(std::vector<CivicId>&& value) { prerequisites = std::move(value); }
+void Civic::SetPrereqCivicCollection(GameCore::Definition::CivicPrereqReferenceCollection&& value) { prerequisites = std::move(value); }
 
 // Linux XP2 RVA 0x1fcc9d0
 const Civic* CivicCollection::At(std::uint32_t index) const {

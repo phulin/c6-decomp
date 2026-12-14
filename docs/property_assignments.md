@@ -1,7 +1,7 @@
 # Definition property assignments
 
 The [property assignment records](functions/property_assignments.tsv) cover
-523 SQL getters, 519 assignment methods, 92 delegated setters and the boost
+523 SQL getters, 523 assignment methods, 94 delegated setters and the boost
 collection index setter. The other four query and assignment pairs already
 have records in [property builders](functions/property_builders.tsv) and
 [definition builder](functions/definition_builder.tsv).
@@ -28,13 +28,16 @@ Congress copies the option and modifier of each effect. These copies do not
 reflect subsequent edits to the linked rows. The resolver omits missing
 targets before supplying a collection.
 
-## Pending assignments
+## Late references
 
-* `0x2288f50` and `0x2322430` store civic and technology prerequisite links.
-  The gameplay vectors contain the final prerequisite IDs. Preserve late
-  resolution of the link rows before using those IDs.
-* `0x2292e50` stores feature removal links. A removal's yield reference may
-  be resolved later. The gameplay view currently holds yield IDs and amounts.
-* `0x23204d0` links resource consumption to a resource. The stockpile setter
-  takes a different resource view from the one in the definition collection.
-  Reconcile the two owners before assigning the pointer.
+Civic, Technology and Feature retain ordered references to CivicPrereq,
+TechnologyPrereq and Feature_Remove rows. The assignment tests bind each
+collection before assigning its target. Graph initialization reads the
+target collection indices when building the game nodes. Player requirement
+progress traverses the definition links directly. Feature removal yields
+and amounts remain on the linked rows.
+
+The SQLite research adapter owns its prerequisite rows alongside the
+definition vectors. Keep both stable for the lifetime of the links.
+Resource consumption borrows the same Resource row used by plot yields
+and stockpile amenities. The stockpile still takes a span of definitions.

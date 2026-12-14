@@ -3,7 +3,7 @@
 `PlayerResources` holds the stock used by [luxury allocation](luxury.md).
 For mixed resources, pass `PlayerResources{economic, consumption, definitions}`.
 Definitions and consumption use the same collection indices. Set
-`ResourceDefinition::present` to false for a null definition slot. Use
+`plot_yield::Resource::present` to false for a null definition slot. Use
 `std::nullopt` for a missing consumption row. The player borrows the definitions
 and owns the consumption rows. Omitting the definition table assumes every slot
 exists for stock accounting. Bind `ResourceEffects::luxury_cities` and
@@ -14,7 +14,9 @@ The [function ledger](functions/resources.tsv) covers both resource modules.
 the resource type name and its hash together. A null name clears the hash,
 while an empty name hashes to `UINT32_MAX`. The optional obsolete technology
 name is independent of its resolved index. Setting the name does not resolve
-the reference. The resource definition pointer is borrowed. The power and
+the reference. The resource definition pointer borrows the same row used by
+plot yields and amenities. The caller still supplies peak era chronology.
+The power and
 climate models still take their own supplied fuel tables.
 
 The research starting point was `c6-re/evidence/linux/iron-mine-source/` (annotations,

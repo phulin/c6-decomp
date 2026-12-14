@@ -1,4 +1,5 @@
 #include "GameCore/Definition/CivicPrereqCivicCollectionPropertyBuilder.hpp"
+#include "c6/civics/civics.hpp"
 
 namespace GameCore::Definition {
 
@@ -9,12 +10,9 @@ const char* CivicPrereqCivicCollectionPropertyBuilder::GetPropertySql() {
            "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2288f50
+// Linux XP2 RVA 0x2288f50
 void CivicPrereqCivicCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Civic * civic, GameCore::Definition::CivicPrereqReferenceCollection && prereqCivicCollection) {
-    /* XP2 assembly
-    0x2288f50: jmp    1f60020 <GameCore::Definition::Civic::SetPrereqCivicCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CivicPrereq>&&)@plt>
-    */
-    xp2::unimplemented(0x2288f50);
+    civic->SetPrereqCivicCollection(std::move(prereqCivicCollection));
 }
 
 } // namespace GameCore::Definition

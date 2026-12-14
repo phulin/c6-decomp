@@ -24,13 +24,27 @@ void check(bool ok, const char* message) {
 }
 
 template<class Game>
+void connect(Game& game, Int owner, Int target) {
+    auto& link = game.prerequisite_rows.emplace_back();
+    if constexpr (std::is_same_v<Game, research::GameTechs>) {
+        link = std::make_unique<GameCore::Definition::TechnologyPrereq>();
+        link->SetPrereqTechReference(&game.definitions[target]);
+    } else {
+        link = std::make_unique<GameCore::Definition::CivicPrereq>();
+        link->SetPrereqCivicReference(&game.definitions[target]);
+    }
+    game.definitions[owner].prerequisites.push_back(link.get());
+}
+
+template<class Game>
 Game tree() {
     Game game;
     game.definitions = {{10}, {20}, {30}, {40}, {50}};
     game.nodes = {{0}, {1}, {2}, {3}, {4}};
-    game.definitions[1].prerequisites = {0};
-    game.definitions[2].prerequisites = {0};
-    game.definitions[3].prerequisites = {1, 2, 1};
+    for (unsigned i = 0; i < game.definitions.size(); ++i) game.definitions[i].SetCollectionIndex(i);
+    connect(game, 1, 0);
+    connect(game, 2, 0);
+    for (auto id : {1, 2, 1}) connect(game, 3, id);
     game.nodes[3].prerequisites = {4}; // Randomized live tree differs from definitions.
     return game;
 }
@@ -150,8 +164,8 @@ void progress() {
           "tech diamond, per-node rounding, ignore shuffled edge");
     check(civic.GetProgress(current, total) && current == 7 && total == 110,
           "civic diamond, adjusted cost");
-    f.techs.definitions[0].prerequisites = {3};
-    f.culture.definitions[0].prerequisites = {3};
+    connect(f.techs, 0, 3);
+    connect(f.culture, 0, 3);
     check(tech.GetProgress(current, total) && current == 4 && total == 100 &&
           civic.GetProgress(current, total) && current == 7 && total == 110, "cycle");
     f.science_b.acquired[3] = f.civics_b.acquired[3] = true;

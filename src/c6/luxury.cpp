@@ -1,3 +1,4 @@
+#include "c6/plot_yield/plot_yield.hpp"
 #include "c6/luxury.hpp"
 
 #include <algorithm>
@@ -119,7 +120,7 @@ void luxury::SortSupply(std::span<Supply> rows, std::size_t budget) {
 }
 
 // Linux XP2 RVA 0x2be30c0
-i32 ResourceDefinition::GetHappinessInEra(std::optional<i32> chronology) const noexcept {
+i32 plot_yield::Resource::GetHappinessInEra(std::optional<i32> chronology) const noexcept {
     if (happiness <= 0) return 0;
     if (!chronology || !peak_chronology) return happiness;
     const i32 delta = static_cast<i32>(i64{*chronology} - *peak_chronology);
@@ -127,7 +128,7 @@ i32 ResourceDefinition::GetHappinessInEra(std::optional<i32> chronology) const n
     return std::max<i32>(2, static_cast<i32>(happiness - 2 * distance));
 }
 
-PlayerResources::PlayerResources(std::span<const ResourceDefinition> definitions)
+PlayerResources::PlayerResources(std::span<const plot_yield::Resource> definitions)
     : PlayerResources(Economic{100}, std::vector<std::optional<ResourceConsumption>>(definitions.size()), definitions) {}
 
 // Linux XP2 RVA 0x2b71100
@@ -189,7 +190,7 @@ bool PlayerResources::CanAccessResourceForAmenities(i32 type) const noexcept {
 i32 PlayerResources::GetNumOwnedLuxuries() const noexcept {
     i32 total = 0;
     for (i32 type = 0; std::cmp_less(type, definitions_.size()); ++type)
-        if (definitions_[type].present && definitions_[type].resource_class == ResourceClass::Luxury &&
+        if (definitions_[type].present && definitions_[type].class_name == "RESOURCECLASS_LUXURY" &&
             HasResource(type, ResourceOwnership::Owned)) ++total;
     return total;
 }
@@ -224,8 +225,8 @@ void PlayerResources::AllocateLuxuries(std::span<const LuxuryCity> cities,
         const auto happiness = definition.GetHappinessInEra(chronology);
         i64 points = i64{happiness} * copies;
         if (HasResource(type, ResourceOwnership::Owned)) {
-            if (definition.resource_class == ResourceClass::Luxury) points += GetExtraAmenitiesPerOwnedLuxuryResource();
-            if (definition.resource_class == ResourceClass::Bonus) points += GetExtraAmenitiesPerOwnedBonusResource();
+            if (definition.class_name == "RESOURCECLASS_LUXURY") points += GetExtraAmenitiesPerOwnedLuxuryResource();
+            if (definition.class_name == "RESOURCECLASS_BONUS") points += GetExtraAmenitiesPerOwnedBonusResource();
         }
         const auto amount = static_cast<i32>(points);
         if (amount > 0) supply.push_back({type, amount, copies > 1});

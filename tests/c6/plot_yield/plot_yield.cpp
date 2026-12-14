@@ -1,3 +1,4 @@
+#include "GameCore/Definition/feature_remove.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/player_effects/player_effects.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -310,7 +311,9 @@ void CheckFeatureDefinition() {
         && &feature.GetNotNearFeatures() == &feature.not_near_features
         && &feature.GetValidTerrains() == &feature.valid_terrains, "feature placement collections");
     feature.adjacent = {{-1, 0}, {3, -4}};
-    feature.removal_yields = {{2, 19}};
+    GameCore::Definition::Feature_Remove removal;
+    removal.SetYield(19);
+    feature.removal_yields.push_back(&removal);
     Check(&feature.GetAdjacentYields() == &feature.adjacent
         && &feature.GetFeatureRemoveCollection() == &feature.removal_yields,
           "feature yield collections");
@@ -1029,7 +1032,6 @@ int main() {
 // XP2 test 0x2233700 Feature::Feature
 // XP2 test 0x227bce0 Feature::~Feature
 // XP2 test 0x227bdd0 Feature::~Feature
-// XP2 test 0x22930a0 Feature::SetFeatureRemoveCollection
 
 // XP2 test 0x20dff10 Resource::GetStrategicUnitCollection
 // XP2 test 0x21d68a0 Resource::GetResourceProjectCollection

@@ -209,7 +209,7 @@ std::int32_t Technology::GetEraReference() const { return era; }
 void Technology::SetEraReference(std::int32_t value) { era = value; }
 
 // Linux XP2 RVA 0x252ad20
-const std::vector<TechId>& Technology::GetPrereqTechCollection() const { return prerequisites; }
+const GameCore::Definition::TechnologyPrereqReferenceCollection& Technology::GetPrereqTechCollection() const { return prerequisites; }
 
 // Linux XP2 RVA 0x2b8e830
 const char* Boost::GetTechnologyType() const {
@@ -1547,13 +1547,9 @@ void Technology::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollec
     policies = GameCore::Definition::reference_indices(policyCollection);
 }
 
-// XP2 pending 0x2322680
-void Technology::SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection) {
-    /* XP2 assembly
-    0x2322680: add    rdi,0x148
-    0x2322687: jmp    1f57710 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322680);
+// Linux XP2 RVA 0x2322680
+void Technology::SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection&& value) {
+    prerequisites = std::move(value);
 }
 
 // Linux XP2 RVA 0x2322740

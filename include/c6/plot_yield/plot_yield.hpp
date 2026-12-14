@@ -191,7 +191,7 @@ struct Feature {
     std::optional<std::string> custom_placement{};
     std::vector<Index> adjacent_features{}, adjacent_terrains{}, not_adjacent_terrains{};
     std::vector<Index> not_near_features{}, valid_terrains{};
-    std::vector<Change> removal_yields{};
+    GameCore::Definition::Feature_RemoveReferenceCollection removal_yields{};
     const research::Technology* remove_tech = nullptr;
 
     [[nodiscard]] std::uint32_t GetCollectionIndex() const;
@@ -222,7 +222,7 @@ struct Feature {
     [[nodiscard]] const std::vector<Index>& GetAdjacentFeatures() const;
     [[nodiscard]] const std::vector<Index>& GetAdjacentTerrains() const;
     [[nodiscard]] const std::vector<AdjacentYield>& GetAdjacentYields() const;
-    [[nodiscard]] const std::vector<Change>& GetFeatureRemoveCollection() const;
+    [[nodiscard]] const GameCore::Definition::Feature_RemoveReferenceCollection& GetFeatureRemoveCollection() const;
     [[nodiscard]] const std::vector<Index>& GetNotAdjacentTerrains() const;
     [[nodiscard]] const std::vector<Index>& GetNotNearFeatures() const;
     [[nodiscard]] const research::Technology* GetRemoveTechReference() const;
@@ -280,7 +280,6 @@ public:
     void SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures);
     void SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains);
     void SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields);
-    // XP2 declaration 0x22930a0
     void SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection && featureRemoveCollection);
     void SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains);
     void SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures);
@@ -328,6 +327,9 @@ struct Resource {
     [[nodiscard]] bool IsAdjacentToLand() const;
 
     Index frequency = 0, happiness = 0, sea_frequency = 0;
+    std::optional<Index> peak_chronology{};
+    bool present = true;  // False represents a null stockpile definition slot.
+    [[nodiscard]] Index GetHappinessInEra(std::optional<Index> chronology) const noexcept;
     std::string peak_era{};
     std::optional<std::string> prereq_tech{}, prereq_civic{};
     const research::Technology* tech_reference = nullptr;

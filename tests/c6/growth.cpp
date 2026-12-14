@@ -1216,7 +1216,7 @@ void CheckLiveAmenities() {
         "city weariness wraps before subtraction");
     weariness.entries.pop_back();
 
-    const ResourceDefinition definitions[]{{ResourceClass::Luxury, 4}};
+    const plot_yield::Resource definitions[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 4}};
     PlayerResources resources{definitions};
     Treasury treasury{0};
     religion::CityReligion faith;

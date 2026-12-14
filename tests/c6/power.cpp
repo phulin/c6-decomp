@@ -16,7 +16,7 @@ using Int = std::int32_t;
 constexpr auto owned = ResourceOwnership::Owned;
 constexpr WorkerCityID home{0, 8}, nearby{0, 9}, edge{0, 10}, outside{0, 11};
 constexpr PlotCoord site{0, 0}, other{1, 0}, invalid{-9999, 0};
-constexpr ResourceConsumption fuel{true, 0, 0, 50};
+const ResourceConsumption fuel{true, 0, 0, 50};
 constexpr Int unit = 256;
 
 void check(bool ok, const char* message) {

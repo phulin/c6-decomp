@@ -222,6 +222,7 @@ rva	implementation	test	status	limits
 0x2288e20	GameCore::Definition::Civic::SetPolicyCollection	tests/GameCore/Definition/property_assignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2288be0	GameCore::Definition::CivicPolicyCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2288ec0	GameCore::Definition::CivicPrereqCivicCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
+0x2288f50	GameCore::Definition::CivicPrereqCivicCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x22895f0	GameCore::Definition::CivicPrereqCivicReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2289620	GameCore::Definition::CivicPrereqCivicReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2289640	GameCore::Definition::CivicPrereqPrereqCivicReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
@@ -443,6 +444,7 @@ rva	implementation	test	status	limits
 0x2292d20	GameCore::Definition::Feature::SetAdjacentYields	tests/GameCore/Definition/property_assignments.cpp main	implemented	Resolver supplies non-null borrowed yield rows.
 0x2292ad0	GameCore::Definition::FeatureAdjacentYieldsPropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	Resolver supplies non-null borrowed yield rows.
 0x2292dc0	GameCore::Definition::FeatureFeatureRemoveCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
+0x2292e50	GameCore::Definition::FeatureFeatureRemoveCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2293140	GameCore::Definition::FeatureNotAdjacentTerrainsPropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2293160	GameCore::Definition::Feature::SetNotAdjacentTerrains	tests/GameCore/Definition/property_assignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2293150	GameCore::Definition::FeatureNotAdjacentTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	Gameplay view uses ordered collection indices.
@@ -870,6 +872,7 @@ rva	implementation	test	status	limits
 0x2320470	GameCore::Definition::Resource_ConditionResourceReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2320490	GameCore::Definition::Resource_ConditionResourceReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x23204b0	GameCore::Definition::Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
+0x23204d0	GameCore::Definition::Resource_ConsumptionResourceReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x23204f0	GameCore::Definition::Resource_ConsumptionTechnologyReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2320500	GameCore::Definition::Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2320520	GameCore::Definition::Resource_HarvestPrereqTechReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
@@ -996,6 +999,7 @@ rva	implementation	test	status	limits
 0x2322780	GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2322790	GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x23223a0	GameCore::Definition::TechnologyPrereqTechCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
+0x2322430	GameCore::Definition::TechnologyPrereqTechCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x23227b0	GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x23227c0	GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
 0x2322720	GameCore::Definition::TechnologyProjectCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
@@ -1134,3 +1138,5 @@ rva	implementation	test	status	limits
 0x231f7d0	GameCore::Definition::Resolution::SetEffects	tests/GameCore/Definition/property_assignments.cpp main	implemented	Copies the option and modifier of each resolved effect in collection order.
 0x2323800	GameCore::Definition::TurnPhaseActiveSegmentPropertyBuilder::AssignProperty	tests/GameCore/Definition/property_assignments.cpp main	implemented	Gameplay view stores the active segment by value.
 0x2323820	GameCore::Definition::TurnPhase::SetActiveSegment	tests/GameCore/Definition/property_assignments.cpp main	implemented	Gameplay view stores the active segment by value.
+0x2322680	c6::research::Technology::SetPrereqTechCollection	tests/GameCore/Definition/property_assignments.cpp main	implemented	-
+0x22930a0	c6::plot_yield::Feature::SetFeatureRemoveCollection	tests/GameCore/Definition/property_assignments.cpp main	implemented	-

@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x2194c70	c6::plot_yield::Resource::GetImprovementCollection	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed validity rows
 0x21d5560	c6::plot_yield::Resource::GetHarvests	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Borrowed harvest rows
 0x21d6720	c6::plot_yield::Feature::GetYieldChanges	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Borrowed feature-specific rows, separate from global base yield list
-0x21d6780	c6::plot_yield::Feature::GetFeatureRemoveCollection	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Resolved yield changes in collection order
+0x21d6780	c6::plot_yield::Feature::GetFeatureRemoveCollection	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Borrows ordered Feature_Remove rows
 0x21d6820	c6::plot_yield::Resource::GetYieldChangeCollection	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Ordered optional borrowed rows or resolved yield values
 0x21f8a80	c6::plot_yield::Feature::SetFeatureType	tests/c6/plot_yield/plot_yield.cpp CheckFeatureDefinition	implemented	Uses simulator MakeHash and string storage
 0x2215180	c6::plot_yield::Resource::SetPeakEra	tests/c6/plot_yield/plot_yield.cpp CheckResourceDefinition	implemented	Initialized definition
