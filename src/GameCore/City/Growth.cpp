@@ -2137,13 +2137,9 @@ std::int32_t Project::GetDatabaseRowId() const {
     return database_row_id;
 }
 
-// XP2 pending 0x21d5fd0
+// Linux XP2 RVA 0x21d5fd0
 const GameCore::Definition::ProjectPrereqReferenceCollection & Project::GetAntecedantProjectCollectionReference() const {
-    /* XP2 assembly
-    0x21d5fd0: lea    rax,[rdi+0xf0]
-    0x21d5fd7: ret
-    */
-    ::xp2::unimplemented(0x21d5fd0);
+    return antecedant_project_collection_reference;
 }
 
 // Linux XP2 RVA 0x2205d80

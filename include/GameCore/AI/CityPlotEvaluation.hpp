@@ -17,7 +17,6 @@ public:
     void Initialize(const GameCore::City::Instance * city, int plotIndex, int dataIndex, FixedPointT<8> * districtInfo, FixedPointT<8> * buildingInfo, FixedPointT<8> * improvementInfo, FixedPointT<8> * unitInfo, FixedPointT<8> * projectInfo, GameCore::AI::CityPlotReservationInfo * reservationInfo);
     // DWARF: void FindNeighbors(const Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> > & evaluators);
     void FindNeighbors(const std::vector<GameCore::AI::CityPlotEvaluation> & evaluators);
-    // XP2 declaration 0x1fd5b30
     FixedPointT<8> BestNetPresentValue(int horizon, GameCore::ImprovementTypes & bestImprovement, bool & needsClearing) const;
     const GameCore::AI::CityPlotInfo & GetEvaluation() const;
     GameCore::AI::CityPlotReservationInfo & GetReservation();

@@ -597,8 +597,7 @@ public:
     static GameCore::FixedPoint Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21ca260
     static GameCore::FixedPoint Value(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes);
-    // XP2 declaration 0x21cbfd0
-    static GameCore::FixedPoint Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ModList * mods);
+    static FixedPointT<8> Value(GameCore::ProjectTypes project, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ModList * mods);
     // XP2 declaration 0x21ccc80
     static GameCore::FixedPoint NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
     [[nodiscard]] static FixedPointT<8> DiscountFixedAmount(FixedPointT<8> initial, FixedPointT<8> discount, int time);

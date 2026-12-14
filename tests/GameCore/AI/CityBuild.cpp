@@ -10,6 +10,8 @@
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
@@ -255,6 +257,94 @@ void jobs() {
     check(m.IsDoneOffTurn() && m.DoOffTurn({}) == Status::idle, "all jobs finished");
 }
 
+void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI::GlobalAi& global) {
+    using namespace GameCore::AI;
+    struct Effects final : CityEndEffects {
+        void StartDestroy(Id, int) override { throw 1; }
+        std::span<const Id> DistrictOrder(Id) const override { throw 1; }
+        TurnDistrict* FindDistrict(int, Id) override { throw 1; }
+        void SignalBesieged(Id) override { throw 1; }
+        void NotifyBesieged(int, Id, Id) override { throw 1; }
+        int GarrisonHeal() const override { throw 1; }
+        bool IsMajor(int) const override { return false; }
+        bool CanRaze(Id, int) const override { throw 1; }
+        void ReportDamage(Id, Id, int, int) override { throw 1; }
+    } effects;
+    GameCore::Game::Instance active;
+    struct RestoreGame {
+        GameCore::Game::Instance* saved = GameCore::Context::Globals::GetGame();
+        ~RestoreGame() { GameCore::Context::Globals::ms_pkCurrentGame = saved; }
+    } restore;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    active.global_ai = &global;
+    global.m_defaultAiDiscount = 2;
+    global.m_valueHorizons = {50, 100, 200, 50};
+    GlobalAi::ProjectModifiers modifiers;
+    modifiers.push_back(GlobalAi::ModList{});
+    global.m_projectModifiers = &modifiers;
+    GrandStrategic strategy;
+    auto& owner = f.game.players[0];
+    owner.grand_strategic_ai = &strategy;
+    strategy.EditFavoredProjects() = {-1};
+    const auto type = GameCore::ProjectTypes{0};
+    check(strategy.GetPlayerDiscount().raw == 512 && global.GetHorizon(ValueHorizon::LONG) == 200 &&
+          &global.GetProjectModifierAnalyzers() == &modifiers && !strategy.IsProjectFavored(type),
+          "global timing, project analyzer list and negative preference");
+    auto& city = f.ai();
+    auto& evaluator = city.evaluators.front();
+    const auto& info = evaluator.GetEvaluation();
+    int garrison = 0, damage = 20;
+    TurnDistrict combat{1, garrison, damage};
+    centerDistrict.combat = &combat;
+    OuterDefenseRepair repair{f.zoning.districts, effects, 2, 100, 10, 3};
+    f.projects.repair = &repair;
+    f.project_defs[0].outer_repair = true;
+    f.queue.project_multipliers_q8 = {256, 256};
+    f.rates.locked = true;
+    f.rates.cache.at(1) = 5 * 256;
+    f.record.city.population = 3;
+    const auto& row = *GameCore::Definitions::GetProjectDefinitions().At(0);
+    check(&row.GetAntecedantProjectCollectionReference() == &row.antecedant_project_collection_reference &&
+          ValueManager::Value(type, {512}, 2, 100, owner, f.record, nullptr).raw == 600 * 248 &&
+          ValueManager::Value(type, {512}, 2, 2, owner, f.record, &modifiers[0]).raw == invalid_value,
+          "two-turn Q8 discount and exclusive horizon");
+    evaluator.Execute(0);
+    int score = 0;
+    check(info.ProjectPresentValue[0].raw == 600 * 248 && city.ProjectValue(0) == 600 * 248 &&
+          city.GetBestProject(score) == 0 && score == 600 * 248, "repair value reaches city decisions");
+
+    f.queue.entries.push_back({project});
+    f.queue.projects_q8[0] = 4 * 256;
+    f.queue.overflow_q8 = 256;
+    strategy.EditFavoredProjects()[0] = 1;
+    evaluator.Execute(3);
+    check(city.ProjectValue(0) == 900 * 252 && city.GetBestProject(score) == -1 &&
+          f.queue.projects_q8[0] == 4 * 256 && f.queue.overflow_q8 == 256 && damage == 20,
+          "front progress and overflow reduce repair to one turn before favored multiplier");
+    f.queue.entries.clear();
+    global.m_valueHorizons[1] = 1;
+    evaluator.Execute(3);
+    check(city.ProjectValue(0) == invalid_value, "shortened horizon replaces previous repair bid");
+    global.m_valueHorizons[1] = 100;
+    f.stats.counts[0] = 1;
+    evaluator.Execute(3);
+    check(city.ProjectValue(0) == invalid_value, "completed project cap");
+    f.stats.counts[0] = 0;
+    auto& other = f.add(first + 2, {15, 8});
+    other.queue.entries.push_back({project});
+    evaluator.Execute(3);
+    check(city.ProjectValue(0) == invalid_value, "other city front consumes the project cap");
+    other.queue.entries.clear();
+    damage = 0;
+    evaluator.Execute(3);
+    check(city.ProjectValue(0) == 0 && !f.gameplay.calls, "intact defenses produce a real zero without RNG");
+    global.m_projectModifiers = nullptr;
+    owner.grand_strategic_ai = nullptr;
+    centerDistrict.combat = nullptr;
+    f.projects.repair = nullptr;
+    f.rates.locked = false;
+}
+
 void plotEvaluations() {
     using namespace GameCore::Definitions;
     using Hex = FoundCity::CityHexspace;
@@ -296,15 +386,20 @@ void plotEvaluations() {
     append(GetDistrictDefinitions(), [](auto& row) { row.SetIsInternalOnly(true); });
     append(GetDistrictDefinitions(), [](auto&) {});
     append(GetImprovementDefinitions(), [](auto&) {});
+    append(GetImprovementDefinitions(), [](auto&) {});
+    append(GetProjectDefinitions(), [](auto& row) {
+        row.SetIsOuterDefenseRepair(true);
+        row.SetMaxPlayerInstances(1);
+    });
     append(GetBuildingDefinitions(), [](auto& row) { row.SetIsIsWonder(true); });
     append(GetBuildingDefinitions(), [](auto&) {});
     f.defs.districts = {{py::city_center}, {301}};
     f.defs.resources = {{400, 500, "strategic"}};
     f.defs.conditions.push_back(py::Condition{400, true});
     f.plot_player.unlocked = {false};
-    f.defs.improvements.resize(1);
+    f.defs.improvements.resize(2);
     f.grants.types.resize(1);
-    builder.definitions.resize(1);
+    builder.definitions.resize(2);
     builder.definitions[0].units = {{0}};
     builder.definitions[0].terrains = {{0}};
     builder.players[0].allowed.insert(0);
@@ -334,7 +429,7 @@ void plotEvaluations() {
               std::end(ai.evaluators.back().GetEvaluation().Neighbors), "center and outer-ring neighbor indices");
     check(!info.Revealed && !info.HasImprovement && info.Location == site->location &&
           info.DistrictPresentValue == origin.DistrictPresentValue + 2 &&
-          info.ImprovementPresentValue == origin.ImprovementPresentValue + 1 &&
+          info.ImprovementPresentValue == origin.ImprovementPresentValue + 2 &&
           info.BuildingAdjacencyBonuses == origin.BuildingAdjacencyBonuses + 2 &&
           !info.UnitPresentValue && !info.ProjectPresentValue &&
           &evaluator.GetReservation() == ai.reservations.data() + 1 &&
@@ -361,6 +456,19 @@ void plotEvaluations() {
               ai.DistrictValue(1, site) == invalid_value && !ai.GetBestLocationFor(0, -1, false),
               "eligible but unvalued plot discards stale bids including zero");
     }
+    auto best = GameCore::ImprovementTypes{7};
+    bool clear = true;
+    check(evaluator.BestNetPresentValue(100, best, clear).raw == invalid_value &&
+          best == GameCore::ImprovementTypes{-1} && !clear, "invalid candidates reset both improvement outputs");
+    info.ImprovementPresentValue[0].raw = 0;
+    info.ImprovementPresentValue[1].raw = 0;
+    check(evaluator.BestNetPresentValue(-1, best, clear).raw == 0 &&
+          best == GameCore::ImprovementTypes{0} && clear, "real zero tie uses first row and strict placement");
+    tile.improvement = -1;
+    info.ImprovementPresentValue[0].raw = 510;
+    info.ImprovementPresentValue[1].raw = -1;
+    check(evaluator.BestNetPresentValue(0, best, clear).raw == 510 &&
+          best == GameCore::ImprovementTypes{0} && !clear, "live owner can place without clearing");
     view.SetGroupRevealed(Visibility::combined, site->index, false);
     f.plot_player.unlocked[0] = true;
     tile.owner = 0;
@@ -387,6 +495,7 @@ void plotEvaluations() {
           ai.plots[1].buildings_q8[0] == invalid_value && origin.DistrictPresentValue[1].raw == invalid_value &&
           !f.gameplay.calls, "different city of same owner invalidates only the local rows without RNG");
 
+    repairProjectValues(f, city_center, catalog.global_ai);
     f.record.identity.location = {12, 0};
     ai.InitializePlotAnalyzers();
     check(ai.plots.size() < ai.evaluators.size() && !ai.evaluators.back().GetEvaluation().Location.IsValid(),

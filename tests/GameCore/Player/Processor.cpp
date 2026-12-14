@@ -4753,8 +4753,6 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x1fcc340 GlobalAi::GetTechBoostHandler
 // XP2 test 0x1fcc610 GlobalAi::GetBoostSupport
-// XP2 test 0x1fcc8e0 GlobalAi::GetHorizon
-// XP2 test 0x1fe2740 GlobalAi::GetProjectModifierAnalyzers
 // XP2 test 0x1fe4270 GlobalAi::GetCityEventHandler
 // XP2 test 0x1fe5720 GlobalAi::GetNumStartingCities
 // XP2 test 0x201cd20 GlobalAi::GetControlFactory
@@ -4812,7 +4810,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2127330 GlobalAi::GetPseudoYieldBonusHandler
 // XP2 test 0x2127340 GlobalAi::GetProjectsHandler
 // XP2 test 0x2127d20 GlobalAi::GetCommemorationModifierAnalyzers
-// XP2 test 0x2127fd0 GlobalAi::GetDefaultAiDiscount
 // XP2 test 0x214f620 GlobalAi::GetOperationsHandler
 // XP2 test 0x214f630 GlobalAi::GetPerWarOperationsHandler
 // XP2 test 0x214f640 GlobalAi::GetUnitPreferenceHandler

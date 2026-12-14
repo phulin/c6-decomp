@@ -1,3 +1,8 @@
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/Project_XP1.hpp"
+#include "GameCore/Definition/Project_XP2.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -10302,8 +10307,8 @@ GameCore::FixedPoint ValueManager::Value(GameCore::DistrictTypes district, GameC
     ::xp2::unimplemented(0x21ca260);
 }
 
-// XP2 pending 0x21cbfd0
-GameCore::FixedPoint ValueManager::Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ModList * mods) {
+// Linux XP2 RVA 0x21cbfd0
+FixedPointT<8> ValueManager::Value(GameCore::ProjectTypes project, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ModList * mods) {
     /* XP2 assembly
     0x21cbfd0: push   rbp
     0x21cbfd1: push   r15
@@ -11060,7 +11065,45 @@ GameCore::FixedPoint ValueManager::Value(GameCore::ProjectTypes project, GameCor
     0x21ccc6d: mov    rdi,rbx
     0x21ccc70: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21cbfd0);
+    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    if (startTurn >= endTurn) return invalid;
+    const auto index = static_cast<unsigned>(project);
+    const auto& row = *Definitions::GetProjectDefinitions().At(index);
+    const auto* work = city.queue.effects.projects;
+    if (const auto limit = row.GetMaxPlayerInstances()) {
+        const auto* stats = player.GetStats();
+        if (!stats && !work) return invalid;
+        if ((stats ? stats->projects : work->stats).GetNumProjectsAdvanced(index) >= *limit) return invalid;
+    }
+
+    // Restrict this partial to repair projects whose complete value is the
+    // discounted wall repair. Other contributions must not be silently lost.
+    if (!row.IsOuterDefenseRepair() || !work || !work->repair || !city.queue.effects.districts ||
+        !row.GetAntecedantProjectCollectionReference().m_Items.empty() || row.IsSpaceRace() ||
+        !row.GetGreatPersonPointsReference().m_Items.empty() || row.IsUnlocksFromEffect() ||
+        row.xp2_unlocks_from_effect || row.create_building != -1 || !row.consumed_buildings.empty())
+        return invalid;
+    const auto hash = row.GetProjectTypeHash();
+    if (const auto* xp2 = Definitions::GetProject_XP2Definitions().Find(hash);
+        xp2 && (xp2->IsUnlocksFromEffect() || xp2->GetCreateBuilding() ||
+                !xp2->GetBuildingCostCollectionReference().m_Items.empty())) return invalid;
+    if (const auto* xp1 = Definitions::GetProject_XP1Definitions().Find(hash);
+        xp1 && xp1->GetIdentityPerCitizenChange() != 0.0f) return invalid;
+    if (!mods) {
+        auto* game = Context::Globals::GetGame();
+        if (!game || !game->global_ai || !game->global_ai->m_projectModifiers) return invalid;
+        const auto& lists = game->GetGlobalAi().GetProjectModifierAnalyzers();
+        if (index >= lists.size()) return invalid;
+        mods = &lists[index];
+    }
+    if (mods->size()) return invalid;
+    FixedPointT<8> amount{};
+    const auto damage = work->repair->GetHighestOuterDefenseDamage();
+    if (damage > 0) {
+        const auto districts = city.queue.effects.districts->GetNumDistricts(false, true, false, false, false);
+        amount = multiply(multiply(damage, city.city.GetPopulation()), multiply(districts, 10));
+    }
+    return DiscountFixedAmount(amount, discountRate, startTurn);
 }
 
 // XP2 pending 0x21ccc80

@@ -1,3 +1,4 @@
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -16,19 +17,10 @@ void GrandStrategic::bind(Player::Instance& owner) {
     owner.grand_strategic_ai = this;
 }
 
-// XP2 pending 0x1fe2950
+// Linux XP2 RVA 0x1fe2950
 bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
-    /* XP2 assembly
-    0x1fe2950: push   rax
-    0x1fe2951: add    rdi,0x3d0
-    0x1fe2958: movsxd rsi,esi
-    0x1fe295b: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fe2960: cmp    DWORD PTR [rax],0x0
-    0x1fe2963: setg   al
-    0x1fe2966: pop    rcx
-    0x1fe2967: ret
-    */
-    xp2::unimplemented(0x1fe2950);
+    const auto index = static_cast<unsigned>(project);
+    return index < m_favoredProjects.size() && m_favoredProjects[index] > 0;
 }
 
 // XP2 pending 0x1fe3fc0
@@ -73,13 +65,9 @@ std::vector<int> & GrandStrategic::EditFavoredAgendas() {
     xp2::unimplemented(0x210b410);
 }
 
-// XP2 pending 0x210e3c0
+// Linux XP2 RVA 0x210e3c0
 std::vector<int> & GrandStrategic::EditFavoredProjects() {
-    /* XP2 assembly
-    0x210e3c0: lea    rax,[rdi+0x3d0]
-    0x210e3c7: ret
-    */
-    xp2::unimplemented(0x210e3c0);
+    return m_favoredProjects;
 }
 
 // Linux XP2 RVA 0x210f2a0
@@ -4186,22 +4174,9 @@ FixedPointT<8> GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
     return {static_cast<std::int32_t>(total)};
 }
 
-// XP2 pending 0x2123af0
-GameCore::FixedPoint GrandStrategic::GetPlayerDiscount() const {
-    /* XP2 assembly
-    0x2123af0: push   rbx
-    0x2123af1: mov    rbx,rdi
-    0x2123af4: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2123af9: mov    rdi,rax
-    0x2123afc: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2123b01: mov    rdi,rbx
-    0x2123b04: mov    rsi,rax
-    0x2123b07: call   1f8f040 <GameCore::AI::GlobalAi::GetDefaultAiDiscount() const@plt>
-    0x2123b0c: mov    rax,rbx
-    0x2123b0f: pop    rbx
-    0x2123b10: ret
-    */
-    xp2::unimplemented(0x2123af0);
+// Linux XP2 RVA 0x2123af0
+FixedPointT<8> GrandStrategic::GetPlayerDiscount() const {
+    return Context::Globals::GetGame()->GetGlobalAi().GetDefaultAiDiscount();
 }
 
 // XP2 pending 0x2123b20

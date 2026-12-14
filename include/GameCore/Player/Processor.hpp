@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
+#include "Types/Vector.hpp"
 #include "Platform/Job.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -591,13 +592,21 @@ struct AutoplayEffects {
 
 namespace GameCore::AI {
 
-// The caller supplies the outstanding work count. No decision jobs run here.
+enum class ValueHorizon : int { SHORT, STANDARD, LONG, UNITS, NUM_HORIZONS };
+
 struct GlobalAi {
     // The sequential host borrows jobs until RunJobs dispatches the list.
     struct Submission { Platform::Job* job; Platform::JobID id; };
     std::vector<Submission> submissions;
     bool jobs_running{};
     std::int32_t work_count = 0;
+    // Values after speed adjustment at 0x20f6c40. An empty list means
+    // the host has not supplied initialization state for valuation yet.
+    FixedPointT<8> m_defaultAiDiscount{};
+    std::vector<int> m_valueHorizons{};
+    using ModList = ::Types::Vector<ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
+    using ProjectModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
+    const ProjectModifiers* m_projectModifiers{}; // Borrowed from the analyzer owner.
     [[nodiscard]] bool IsProcessingAi() const noexcept;
 
 public:
@@ -605,11 +614,9 @@ public:
     ::GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>& GetTechBoostHandler();
     // XP2 declaration 0x1fcc610
     GameCore::AI::BoostSupportFunctions & GetBoostSupport();
-    // XP2 declaration 0x1fcc8e0
     int GetHorizon(GameCore::AI::ValueHorizon horizon) const;
-    // XP2 declaration 0x1fe2740
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetProjectModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetProjectModifierAnalyzers() const;
+    const ProjectModifiers& GetProjectModifierAnalyzers() const;
     // XP2 declaration 0x1fe4270
     ::GameCore::AI::Lists::Handler<std::string>& GetCityEventHandler();
     // XP2 declaration 0x1fe5720
@@ -732,8 +739,7 @@ public:
     // XP2 declaration 0x2127d20
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCommemorationModifierAnalyzers() const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCommemorationModifierAnalyzers() const;
-    // XP2 declaration 0x2127fd0
-    GameCore::FixedPoint GetDefaultAiDiscount() const;
+    FixedPointT<8> GetDefaultAiDiscount() const;
     // XP2 declaration 0x214f620
     ::GameCore::AI::Lists::Handler<int>& GetOperationsHandler();
     // XP2 declaration 0x214f630

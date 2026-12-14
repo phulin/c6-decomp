@@ -1,6 +1,13 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/Project_XP2.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
@@ -79,6 +86,103 @@ void CityPlotEvaluation::Publish() const {
     copy(result.improvements_q8, info.ImprovementPresentValue, Definitions::GetImprovementDefinitions().GetCount());
     copy(result.buildings_q8, info.BuildingAdjacencyBonuses, Definitions::GetBuildingDefinitions().GetCount());
 }
+
+namespace {
+
+bool meetsProjectPrerequisites(const Definition::Project& row, const City::Instance& city,
+                               const Player::Instance& owner, const City::Placement& world) {
+    const auto& work = *city.queue.effects.projects;
+    const auto* stats = owner.GetStats();
+    const auto& completed = stats ? stats->projects : work.stats;
+    const int index = row.GetCollectionIndex();
+    const auto limit = row.GetMaxPlayerInstances();
+    if (limit && completed.GetNumProjectsAdvanced(index) >= *limit) return false;
+
+    const auto* extra = Definitions::GetProject_XP2Definitions().Find(row.GetTypeHash());
+    if ((row.IsUnlocksFromEffect() || row.xp2_unlocks_from_effect || (extra && extra->IsUnlocksFromEffect())) &&
+        (!work.allowed || !work.allowed(index))) return false;
+    if (limit) {
+        // The second cap counts only other cities' front orders, starting at zero.
+        int queued = 0;
+        for (const auto& [id, other] : world.players.at(city.GetOwner()).cities) {
+            if (&other != &city && other.queue.GetCurrentProduction(Simulation::ProductionKind::project) == index)
+                ++queued;
+        }
+        if (queued >= *limit) return false;
+    }
+
+    const auto& grants = world.grants;
+    const auto player = grants.players.find(city.GetOwner());
+    const auto reference = [](const auto* definition, int fallback) {
+        return definition ? static_cast<int>(definition->GetCollectionIndex()) : fallback;
+    };
+    const int civic = reference(row.GetPrereqCivicReference(), row.civic);
+    if (civic != -1) {
+        const bool known = player != grants.players.end() && grants.civics.GetCivicNode(civic)
+            ? player->second.culture.HasCivic(grants.civics, civic)
+            : work.has_civic && work.has_civic(civic);
+        if (!known) return false;
+    }
+    const int tech = reference(row.GetPrereqTechReference(), row.technology);
+    if (tech != -1) {
+        const bool known = player != grants.players.end() && grants.techs.GetTechNode(tech)
+            ? player->second.techs.HasTech(grants.techs, tech)
+            : work.has_tech && work.has_tech(tech);
+        if (!known) return false;
+    }
+    const int district = reference(row.GetPrereqDistrictReference(), row.prerequisite_district);
+    const auto* zoning = city.queue.effects.districts;
+    if (district != -1 && (!zoning || zoning->GetNumDistrictsOfType(district, true, true) <= 0)) return false;
+    const int building = reference(row.GetRequiredBuildingReference(), row.prerequisite_building);
+    if (building != -1 && !city.buildings.HasBuilding(building)) return false;
+
+    // Execute checks nonzero progress on each prerequisite, irrespective of
+    // the minimum required later by CanAdvance.
+    const auto& prerequisites = row.GetPrereqProjectCollectionReference().m_Items;
+    if (prerequisites.empty()) {
+        for (const auto& required : row.prerequisites)
+            if (required.project != -1 && !completed.GetNumProjectsAdvanced(required.project)) return false;
+    }
+    for (const auto* required : prerequisites) {
+        if (!required) continue;
+        const auto* project = required->GetPrereqProjectReference();
+        if (!project || !completed.GetNumProjectsAdvanced(project->GetCollectionIndex())) return false;
+    }
+    return true;
+}
+
+void evaluateProjects(CityPlotInfo& info, const City::Instance& city, const City::Placement& world,
+                      const Simulation::CityYields& yields) {
+    auto* game = Context::Globals::GetGame();
+    const auto& owner = world.grants.game.players.at(city.GetOwner());
+    if (!owner.grand_strategic_ai || !game || !game->global_ai) return;
+    const auto& global = game->GetGlobalAi();
+    if (!global.m_projectModifiers || global.m_valueHorizons.size() < 2) return;
+    const auto& strategy = owner.GetGrandStrategicAI();
+    const auto discount = strategy.GetPlayerDiscount();
+    const int horizon = global.GetHorizon(ValueHorizon::STANDARD);
+    const auto& modifiers = global.GetProjectModifierAnalyzers();
+    const auto& queue = city.queue;
+    const auto& work = *queue.effects.projects;
+    for (const auto& row : Definitions::GetProjectDefinitions()) {
+        const auto index = row->GetCollectionIndex();
+        if (index >= modifiers.size() || index >= work.definitions.size() ||
+            index >= queue.projects_q8.size() || index >= queue.project_multipliers_q8.size()) continue;
+        const auto& production = work.definitions[index];
+        if (!row->IsOuterDefenseRepair() || !work.repair || !production.IsOuterDefenseRepair() ||
+            production.GetProjectTypeHash() != row->GetProjectTypeHash() ||
+            !meetsProjectPrerequisites(*row, city, owner, world)) continue;
+        const auto type = static_cast<ProjectTypes>(index);
+        const auto turns = queue.GetTurnsLeft({Simulation::ProductionKind::project, static_cast<int>(index)},
+                                              {}, yields.GetProductionYield());
+        auto value = ValueManager::Value(type, discount, turns, horizon, owner, city, &modifiers[index]);
+        if (value.raw != Simulation::AICities::invalid_value && strategy.IsProjectFavored(type))
+            value.raw = static_cast<int>((std::int64_t{value.raw} * 384) >> 8);
+        info.ProjectPresentValue[index] = value;
+    }
+}
+
+} // namespace
 
 // Linux XP2 RVA 0x1fd3c40
 void CityPlotEvaluation::Execute(const uint32_t) {
@@ -2028,7 +2132,13 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         }
     }
 
-    // Unit and project scoring on the city tile are still pending.
+    // Unit scoring remains pending. Project timing uses the queue's stored
+    // production and overflow, with no ten-turn switch penalty for projects.
+    if (center && info.ProjectPresentValue && city->queue.effects.projects) {
+        const auto* rates = build ? build->yields : nullptr;
+        if (!rates && city->yields) rates = &*city->yields;
+        if (rates) evaluateProjects(info, *city, *world, *rates);
+    }
     info.CanPlaceBuilding = false;
     if ((center || !district) && tile.GetWonderType() == -1 && !tile.IsCanyon()) {
         for (const auto& row : buildings) {
@@ -2085,101 +2195,29 @@ void CityPlotEvaluation::FindNeighbors(const std::vector<CityPlotEvaluation>& ev
         });
 }
 
-// XP2 pending 0x1fd5b30
-FixedPointT<8> CityPlotEvaluation::BestNetPresentValue(int horizon, GameCore::ImprovementTypes & bestImprovement, bool & needsClearing) const {
-    /* XP2 assembly
-    0x1fd5b30: push   rbp
-    0x1fd5b31: push   r15
-    0x1fd5b33: push   r14
-    0x1fd5b35: push   r13
-    0x1fd5b37: push   r12
-    0x1fd5b39: push   rbx
-    0x1fd5b3a: sub    rsp,0x38
-    0x1fd5b3e: mov    rbx,rsi
-    0x1fd5b41: mov    QWORD PTR [rsp+0x10],rcx
-    0x1fd5b46: mov    DWORD PTR [rcx],0xffffffff
-    0x1fd5b4c: mov    QWORD PTR [rsp+0x18],r8
-    0x1fd5b51: mov    BYTE PTR [r8],0x0
-    0x1fd5b55: mov    rsi,QWORD PTR [rip+0x1b3682c]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x1fd5b5c: mov    QWORD PTR [rsp+0x8],rdi
-    0x1fd5b61: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x1fd5b66: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fd5b6b: mov    rcx,QWORD PTR [rax]
-    0x1fd5b6e: lea    rsi,[rbx+0x64]
-    0x1fd5b72: mov    rdi,rax
-    0x1fd5b75: call   QWORD PTR [rcx+0x78]
-    0x1fd5b78: mov    QWORD PTR [rsp+0x20],rax
-    0x1fd5b7d: cmp    BYTE PTR [rbx+0x54],0x0
-    0x1fd5b81: je     1fd5c0b
-    0x1fd5b87: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fd5b8c: mov    rdi,rax
-    0x1fd5b8f: call   1eb3c30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::GetCount() const@plt>
-    0x1fd5b94: test   eax,eax
-    0x1fd5b96: jle    1fd5c0b
-    0x1fd5b98: mov    r12d,eax
-    0x1fd5b9b: xor    r15d,r15d
-    0x1fd5b9e: lea    rbp,[rsp+0x30]
-    0x1fd5ba3: lea    r14,[rsp+0x28]
-    0x1fd5ba8: xor    r13d,r13d
-    0x1fd5bab: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fd5bb0: mov    rsi,QWORD PTR [rbx+0x30]
-    0x1fd5bb4: add    rsi,r15
-    0x1fd5bb7: mov    rdi,rbp
-    0x1fd5bba: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x1fd5bbf: xor    esi,esi
-    0x1fd5bc1: mov    rdi,r14
-    0x1fd5bc4: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd5bc9: mov    rdi,rbp
-    0x1fd5bcc: mov    rsi,r14
-    0x1fd5bcf: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x1fd5bd4: test   al,al
-    0x1fd5bd6: je     1fd5bfe
-    0x1fd5bd8: mov    rdi,rbp
-    0x1fd5bdb: mov    rsi,QWORD PTR [rsp+0x8]
-    0x1fd5be0: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fd5be5: test   al,al
-    0x1fd5be7: je     1fd5bfe
-    0x1fd5be9: mov    rax,QWORD PTR [rsp+0x10]
-    0x1fd5bee: mov    DWORD PTR [rax],r13d
-    0x1fd5bf1: mov    rdi,QWORD PTR [rsp+0x8]
-    0x1fd5bf6: mov    rsi,rbp
-    0x1fd5bf9: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fd5bfe: add    r13,0x1
-    0x1fd5c02: add    r15,0x4
-    0x1fd5c06: cmp    r12,r13
-    0x1fd5c09: jne    1fd5bb0
-    0x1fd5c0b: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fd5c10: mov    rdi,rax
-    0x1fd5c13: call   1e61bd0 <GameCore::Map::Instance::GetImprovementBuilder() const@plt>
-    0x1fd5c18: mov    r14,rax
-    0x1fd5c1b: mov    rax,QWORD PTR [rsp+0x10]
-    0x1fd5c20: mov    ebp,DWORD PTR [rax]
-    0x1fd5c22: cmp    ebp,0xffffffff
-    0x1fd5c25: je     1fd5c52
-    0x1fd5c27: mov    rbx,QWORD PTR [rsp+0x20]
-    0x1fd5c2c: mov    rdi,rbx
-    0x1fd5c2f: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x1fd5c34: xor    r8d,r8d
-    0x1fd5c37: mov    rdi,r14
-    0x1fd5c3a: mov    rsi,rbx
-    0x1fd5c3d: mov    edx,ebp
-    0x1fd5c3f: mov    ecx,eax
-    0x1fd5c41: call   1e3fb40 <GameCore::Map::Improvement::Builder::CanHaveImprovement(GameCore::Map::Plot::Instance const*, GameCore::ImprovementTypes, GameCore::PlayerTypes, bool) const@plt>
-    0x1fd5c46: test   al,al
-    0x1fd5c48: jne    1fd5c52
-    0x1fd5c4a: mov    rax,QWORD PTR [rsp+0x18]
-    0x1fd5c4f: mov    BYTE PTR [rax],0x1
-    0x1fd5c52: mov    rax,QWORD PTR [rsp+0x8]
-    0x1fd5c57: add    rsp,0x38
-    0x1fd5c5b: pop    rbx
-    0x1fd5c5c: pop    r12
-    0x1fd5c5e: pop    r13
-    0x1fd5c60: pop    r14
-    0x1fd5c62: pop    r15
-    0x1fd5c64: pop    rbp
-    0x1fd5c65: ret
-    */
-    xp2::unimplemented(0x1fd5b30);
+// Linux XP2 RVA 0x1fd5b30
+FixedPointT<8> CityPlotEvaluation::BestNetPresentValue(int, ImprovementTypes& bestImprovement, bool& needsClearing) const {
+    bestImprovement = ImprovementTypes{-1};
+    needsClearing = false;
+    FixedPointT<8> best{Simulation::AICities::invalid_value};
+    if (!m_evaluation.CanBuildImprovement) return best;
+
+    const auto count = Definitions::GetImprovementDefinitions().GetCount();
+    for (unsigned i = 0; i < count; ++i) {
+        const auto value = m_evaluation.ImprovementPresentValue[i];
+        if (value.raw < 0 || value.raw <= best.raw) continue;
+        bestImprovement = static_cast<ImprovementTypes>(i);
+        best = value;
+    }
+    if (bestImprovement != ImprovementTypes{-1}) {
+        auto& game = world->grants.game;
+        const auto* builder = game.map_instance ? &game.map_instance->build : game.GetSignals().build;
+        if (!builder) throw std::logic_error("missing city improvement builder");
+        const auto& site = *game.map->GetPlot(m_plot);
+        const auto owner = builder->yields.plots.at(site.index).GetOwner();
+        needsClearing = !builder->CanHaveImprovement(site, static_cast<int>(bestImprovement), owner, false);
+    }
+    return best;
 }
 
 // Linux XP2 RVA 0x1fe5020

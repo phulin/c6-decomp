@@ -22,7 +22,6 @@ namespace GameCore::AI {
 
 class GrandStrategic {
 public:
-    // XP2 declaration 0x1fe2950
     bool IsProjectFavored(GameCore::ProjectTypes project) const;
     // XP2 declaration 0x1fe3fc0
     GameCore::AI::CityPlanner & GetCityPlanner();
@@ -35,7 +34,6 @@ public:
     // XP2 declaration 0x210b410
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredAgendas();
     std::vector<int> & EditFavoredAgendas();
-    // XP2 declaration 0x210e3c0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredProjects();
     std::vector<int> & EditFavoredProjects();
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetPseudoyieldPriorityBoosts();
@@ -112,8 +110,7 @@ public:
     GameCore::FixedPoint GetSettleScoreFor(const GameCore::PlotCoord & location) const;
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x2123af0
-    GameCore::FixedPoint GetPlayerDiscount() const;
+    FixedPointT<8> GetPlayerDiscount() const;
     // XP2 declaration 0x2123b20
     // DWARF: void CreateTertiaryRegions(const std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> > & knownRegions);
     void CreateTertiaryRegions(const std::unordered_set<unsigned int> & knownRegions);

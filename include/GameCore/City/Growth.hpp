@@ -384,7 +384,6 @@ struct Project {
 public:
     bool IsWMD() const;
     std::int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x21d5fd0
     const GameCore::Definition::ProjectPrereqReferenceCollection & GetAntecedantProjectCollectionReference() const;
     void SetAdvisorType(const char* value);
     void SetCostProgressionModel(const char* value);

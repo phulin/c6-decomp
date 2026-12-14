@@ -2761,27 +2761,14 @@ GameCore::AI::BoostSupportFunctions & GlobalAi::GetBoostSupport() {
     ::xp2::unimplemented(0x1fcc610);
 }
 
-// XP2 pending 0x1fcc8e0
+// Linux XP2 RVA 0x1fcc8e0
 int GlobalAi::GetHorizon(GameCore::AI::ValueHorizon horizon) const {
-    /* XP2 assembly
-    0x1fcc8e0: push   rax
-    0x1fcc8e1: add    rdi,0x140
-    0x1fcc8e8: movsxd rsi,esi
-    0x1fcc8eb: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fcc8f0: mov    eax,DWORD PTR [rax]
-    0x1fcc8f2: pop    rcx
-    0x1fcc8f3: ret
-    */
-    ::xp2::unimplemented(0x1fcc8e0);
+    return m_valueHorizons.at(static_cast<unsigned>(horizon));
 }
 
-// XP2 pending 0x1fe2740
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetProjectModifierAnalyzers() const {
-    /* XP2 assembly
-    0x1fe2740: lea    rax,[rdi+0x2db0]
-    0x1fe2747: ret
-    */
-    ::xp2::unimplemented(0x1fe2740);
+// Linux XP2 RVA 0x1fe2740
+const GlobalAi::ProjectModifiers& GlobalAi::GetProjectModifierAnalyzers() const {
+    return *m_projectModifiers;
 }
 
 // XP2 pending 0x1fe4270
@@ -6960,18 +6947,9 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetCo
     ::xp2::unimplemented(0x2127d20);
 }
 
-// XP2 pending 0x2127fd0
-GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
-    /* XP2 assembly
-    0x2127fd0: push   rbx
-    0x2127fd1: mov    rbx,rdi
-    0x2127fd4: add    rsi,0x128
-    0x2127fdb: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2127fe0: mov    rax,rbx
-    0x2127fe3: pop    rbx
-    0x2127fe4: ret
-    */
-    ::xp2::unimplemented(0x2127fd0);
+// Linux XP2 RVA 0x2127fd0
+FixedPointT<8> GlobalAi::GetDefaultAiDiscount() const {
+    return m_defaultAiDiscount;
 }
 
 // XP2 pending 0x214f620
