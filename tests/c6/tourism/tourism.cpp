@@ -6,6 +6,9 @@
 #include "c6/congress/congress_effects.hpp"
 #include "c6/diplomacy/treaty_terms.hpp"
 #include "construction_fixture.hpp"
+#include "definition_context.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definitions/functions.hpp"
 
 #include <array>
 #include <iostream>
@@ -481,6 +484,78 @@ void plots() {
           "yield difference and nonpositive city modifier");
 }
 
+void plot_tourism() {
+    Fixture f;
+    auto& player = f.player.culture;
+    auto& c = f.tourism;
+    const auto at = [&] { return player.GetTourismAt(f.p->index, f.rules, {&c, 1}); };
+    player.ChangeTourismModifier(50);
+    c.ChangeTourismPerFeature(3);
+    f.plot.feature = 2;
+    check(at() == 3, "feature bypasses player modifier");
+    f.plot.improvement = 0;
+    f.plot.appeal = 5;
+    f.defs.improvements = {{71}};
+    check(at() == 0, "unlisted improvement suppresses feature");
+    f.rules.improvements[71] = {0xd73035a6, 0, 0};
+    f.techs.nodes = {{0}};
+    f.culture.nodes = {{0}};
+    f.player.techs.acquired = {false};
+    player.acquired = {false};
+    check(at() == 0, "civic prerequisite");
+    player.acquired[0] = true;
+    check(at() == 0, "tech prerequisite");
+    f.player.techs.acquired[0] = true;
+    c.ChangeImprovementTourismModifier(50);
+    check(at() == 10, "improvement and player truncate separately");
+
+    plot_yield::DistrictState state{1, true};
+    f.plot.district = &state;
+    check(at() == 0, "absent district instance suppresses improvement");
+    DistrictYields yields{f.yields, state, *f.p};
+    yields.ChangeBaseYieldChange(3, 3);
+    yields.ChangeBaseYieldChange(2, -5);
+    t::District district{yields, 3};
+    district.adjacency_percent[2] = district.adjacency_percent[3] = 100;
+    const t::District* districts[]{nullptr, &district};
+    c.districts = districts;
+    check(district.GetAllCalculatedTourismAdjacencyYieldModifier() == 3 && at() == 8,
+          "positive adjacency only and separate percentage truncation");
+    f.defs.districts[1].internal_only = true;
+    f.rules.advanced_era_wonder = false;
+    f.rules.buildings = {{true}, {}};
+    const auto site = std::int16_t(f.p->index);
+    f.city.buildings.entries = {{site}, {site}};
+    check(at() == 11, "first colocated building supplies internal district wonder");
+    district.allows_holy_city = true;
+    std::array roster{&f.city.faith};
+    f.religions.ever_alive_cities = roster;
+    f.player.religion.holy_city = f.city.view.location;
+    check(at() == 11, "holy city requires a founded religion");
+    f.religions.religions.Edit().emplace_back().founder = 0;
+    check(at() == 23, "holy city parameter is scaled independently");
+    auto& power = f.city.turn.power;
+    power.free_percent = 100;
+    power.free_sources.emplace_back(511, 0, 1, f.p->location);
+    f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(150);
+    check(at() == 29, "green power adds its modifier before player scaling");
+    culture_operations::NationalParks parks{f.builder};
+    f.rules.parks = &parks;
+    auto& park = parks.parks.emplace_back();
+    const auto* top = f.map.GetAdjacentPlot(f.neighbor(5)->location, 0);
+    park.plots = {site, f.neighbor(5)->index, f.neighbor(0)->index, top->index};
+    for (const auto i : park.plots) {
+        auto& data = f.yields.plots.at(i);
+        data.owner = 0;
+        data.city_id = 42;
+        data.appeal = 2;
+    }
+    check(at() == 41 && player.GetTourismAt(top->index, f.rules, {&c, 1}) == 0,
+          "park stacks at the base alone");
+    f.plot.owner = -1;
+    check(at() == 0 && player.locations.empty() && !f.gameplay.GetCallCount(), "unowned, no recording or RNG");
+}
+
 void wonder_output() {
     Fixture f;
     auto& c = f.tourism;
@@ -524,6 +599,15 @@ void great_works() {
           && !c.GetBuildingTourismFromGreatWorks(false, 3)
           && c.GetTourismFromGreatWorks(true) == 7 && c.GetTourismFromGreatWorks(false) == 7,
           "track creators before religion filter, skip anonymous art, allow music and relic");
+    plot_yield::DistrictState state{1, true};
+    f.plot.district = &state;
+    DistrictYields yields{f.yields, state, *f.p};
+    t::District district{yields};
+    const t::District* districts[]{&district};
+    c.districts = districts;
+    const auto site = std::int16_t(f.p->index);
+    f.city.buildings.entries = {{site}, {site}};
+    check(player.GetTourismAt(site, f.rules, {&c, 1}) == 14, "religious and secular output at both buildings");
     auto& object = player.great_work_tourism.emplace_back();
     object.type = 1;
     player.SetGreatWorkObjectTourismModifier(1, 55);
@@ -633,6 +717,43 @@ void work_roster() {
     check(player.HasSlotForGreatWork(0, &city, &building) && city == second.key && building == 7
           && player.HasSlotForGreatWork(1) && player.HasSlotForGreatWork(1, &city) && city == f.city.key,
           "first compatible slot and optional outputs");
+    auto& culture = f.player.culture;
+    Int slot = 10;
+    check(!culture.HasGreatWork(6, player, &city, &building, &slot)
+          && city == f.city.key && building == 7 && slot == 10, "missing work preserves all outputs");
+    check(culture.HasGreatWork(1, player, nullptr, &building, &slot) && building == 7 && slot == 10
+          && culture.HasGreatWork(1, player, &city, nullptr, &slot) && city == second.key && slot == 10,
+          "outputs require all earlier pointers");
+    check(culture.HasGreatWork(1, player, &city, &building, &slot) && building == 7 && slot == 3
+          && culture.HasGreatWork(0, player, &city, &building, &slot) && building == 7 && slot == 0
+          && culture.HasGreatWork(-1, player, &city, &building) && city == f.city.key && building == 8,
+          "first match including repeated work and empty slot sentinel");
+    check(b.CanTradeGreatWorks(1, 0, game) && !b.CanTradeGreatWorks(1, 1, game)
+          && !b.CanTradeGreatWorks(1, 2, game) && !a.CanTradeGreatWorks(1, 99, game),
+          "incoming game index resolves to type and object only on an existing work match");
+    b.works.back().slots.back().type = 5;
+    check(b.CanTradeGreatWorks(0, 1, game), "later compatible repeat after incompatible slot");
+
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto context = std::make_unique<test::DefinitionContext>();
+    context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto row = std::make_unique<GameCore::Definition::Building>();
+    auto* definition = row.get();
+    row->SetCollectionIndex(7);
+    row->m_BuildingTypeHash = 0x800;
+    const_cast<GameCore::Definition::BuildingCollection&>(GameCore::Definitions::GetBuildingDefinitions())
+        .push_back(std::move(row));
+    const auto type = GameCore::BuildingTypes(0x800);
+    culture.ChangeAutoThemedBuildingsWithXSlots(4);
+    culture.ChangeAutoThemedWondersWithXSlots(5);
+    check(!culture.IsEverAutoThemable(GameCore::BuildingTypes(-1), player)
+          && !culture.IsEverAutoThemable(type, t::Player{0})
+          && culture.IsEverAutoThemable(type, player), "building hash resolves to collection index and counts empties");
+    definition->SetIsIsWonder(true);
+    check(!culture.IsEverAutoThemable(type, player), "wonder threshold is separate");
+    b.works.front().slots.push_back({5});
+    check(culture.IsEverAutoThemable(type, player), "live slot change reaches wonder threshold");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
     std::vector<Int> out{77};
     player.GetGreatWorksInCity(100, out);
     check(out == std::vector<Int>{77}, "missing city leaves output alone");
@@ -835,6 +956,7 @@ int main() try {
     green_energy();
     power_and_districts();
     plots();
+    plot_tourism();
     wonder_output();
     great_works();
     work_modifiers();

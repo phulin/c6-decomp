@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x203f000	c6::culture_operations::RockBand::GetModifiedRockbandLevelImprovement	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
 0x203f030	c6::culture_operations::RockBand::GetModifiedRockbandLevelNationaPark	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
 0x203f040	c6::culture_operations::RockBand::GetModifiedRockbandLevelNaturalWonder	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	-
-0x2428da0	c6::culture_operations::NationalParks::ChangeTourismNationalParksModifier	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
+0x2428da0	c6::civics::PlayerCulture::ChangeTourismNationalParksModifier	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
 0x242cb80	c6::culture_operations::Tourism::EditRockBand	tests/c6/culture_operations/culture_operations.cpp activation_plots	implemented	Same record as GetRockBand. No save archive tracking.
 0x242cb90	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelDistrict	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
 0x242cbc0	c6::culture_operations::RockBand::ChangeModifiedRockbandLevelImprovement	tests/c6/culture_operations/culture_operations.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
@@ -48,6 +48,7 @@ rva	implementation	test	status	limits
 0x2a06b10	c6::culture_operations::NationalParks::ComputeParkAmenitiesForPlayer	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	Caller schedules amenities recomputation.
 0x2a06cc0	c6::culture_operations::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	Initialized city records in recycled slot order.
 0x2a06e60	c6::culture_operations::NationalParks::RestoreVisibility	tests/c6/culture_operations/culture_operations.cpp park_reports	implemented	Reports observer state through the supplied sink.
+0x2a07090	c6::culture_operations::NationalParks::GetTourismFromParkAt	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	Valid base plot and appeal inputs. Rebuilds diamond, applies city percent then current owner Q8 factor before truncation.
 0x2a074e0	c6::culture_operations::ParkCandidates::DoInsertValue	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	RAII storage. Interior insertion or growth, with alias handling.
 0x2a075d0	c6::culture_operations::ParkCandidates::MoveBackward	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Park-specific dispatch. XP2 caller consumes only the writes.
 0x2a075e0	c6::culture_operations::ParkCandidates::GetNewCapacity	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	-
@@ -57,7 +58,7 @@ rva	implementation	test	status	limits
 0x2a076d0	c6::culture_operations::ParkCandidates::MoveBackwardImpl	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Two-word entry assignment in reverse order.
 0x2a07700	c6::culture_operations::ParkCandidates::UninitializedMoveStart	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
 0x2a07730	c6::culture_operations::ParkCandidates::UninitializedMoveImpl	tests/c6/culture_operations/culture_operations.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
-0x2a79a80	c6::culture_operations::NationalParks::GetTourismNationalParksModifier	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
+0x2a79a80	c6::civics::PlayerCulture::GetTourismNationalParksModifier	tests/c6/culture_operations/culture_operations.cpp park_effects	implemented	-
 0x2bf2450	c6::culture_operations::Tourism::CanEverTourismBomb	tests/c6/culture_operations/culture_operations.cpp admission	implemented	Supply resolved XP2 unit extensions.
 0x2bf24c0	c6::culture_operations::Tourism::CanTourismBomb	tests/c6/culture_operations/culture_operations.cpp admission	implemented	Placement uses StartingGrants. Supply resolved veteran name or assigned name ID.
 0x2bf28a0	c6::culture_operations::Tourism::GetTourismBombValueBuilding	tests/c6/culture_operations/culture_operations.cpp venues	implemented	-

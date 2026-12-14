@@ -217,46 +217,6 @@ void Instance::SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass,
     xp2::unimplemented(0x291f2d0);
 }
 
-// XP2 pending 0x291f4e0
-int Instance::GetAllCalculatedTourismAdjacencyYieldModifier() const {
-    /* XP2 assembly
-    0x291f4e0: push   rbp
-    0x291f4e1: push   r15
-    0x291f4e3: push   r14
-    0x291f4e5: push   rbx
-    0x291f4e6: push   rax
-    0x291f4e7: mov    rbx,rdi
-    0x291f4ea: mov    r15,QWORD PTR [rip+0x11fc377]        # 3b1b868 <GameCore::NUM_YIELD_TYPES-0xec0a0>
-    0x291f4f1: cmp    DWORD PTR [r15],0x0
-    0x291f4f5: jle    291f525
-    0x291f4f7: xor    ebp,ebp
-    0x291f4f9: xor    r14d,r14d
-    0x291f4fc: nop    DWORD PTR [rax+0x0]
-    0x291f500: mov    rdi,rbx
-    0x291f503: mov    esi,ebp
-    0x291f505: call   1e26480 <GameCore::District::Instance::CalculateTourismAdjacencyYieldModifier(GameCore::YieldTypes) const@plt>
-    0x291f50a: test   eax,eax
-    0x291f50c: jle    291f51b
-    0x291f50e: mov    rdi,rbx
-    0x291f511: mov    esi,ebp
-    0x291f513: call   1e26480 <GameCore::District::Instance::CalculateTourismAdjacencyYieldModifier(GameCore::YieldTypes) const@plt>
-    0x291f518: add    r14d,eax
-    0x291f51b: add    ebp,0x1
-    0x291f51e: cmp    ebp,DWORD PTR [r15]
-    0x291f521: jl     291f500
-    0x291f523: jmp    291f528
-    0x291f525: xor    r14d,r14d
-    0x291f528: mov    eax,r14d
-    0x291f52b: add    rsp,0x8
-    0x291f52f: pop    rbx
-    0x291f530: pop    r14
-    0x291f532: pop    r15
-    0x291f534: pop    rbp
-    0x291f535: ret
-    */
-    xp2::unimplemented(0x291f4e0);
-}
-
 // XP2 pending 0x29207a0
 int Instance::GetAirUnitCount() const {
     /* XP2 assembly

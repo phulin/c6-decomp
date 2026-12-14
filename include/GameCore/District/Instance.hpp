@@ -22,8 +22,6 @@ public:
     bool IsBarbarian() const;
     // XP2 declaration 0x291f2d0
     void SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue);
-    // XP2 declaration 0x291f4e0
-    int GetAllCalculatedTourismAdjacencyYieldModifier() const;
     // XP2 declaration 0x29207a0
     int GetAirUnitCount() const;
     // XP2 declaration 0x2920880

@@ -1449,11 +1449,8 @@ int main() {
 // XP2 test 0x2a76420 Culture::GetTypeName
 // XP2 test 0x2a76450 Culture::GetTypeName
 // XP2 test 0x2a76480 Culture::GetTypeName
-// XP2 test 0x2a79b40 Culture::IsEverAutoThemable
 // XP2 test 0x2a79ed0 Culture::GetTourismTooltipAt
-// XP2 test 0x2a79f20 Culture::GetTourismAt
 // XP2 test 0x2a7b700 Culture::GetTouristsFromTooltip
-// XP2 test 0x2a7bee0 Culture::HasGreatWork
 
 // XP2 test 0x2a81ca0 GreatWorkObjectTourismModifier::toString
 

@@ -141,6 +141,8 @@ struct Buildings {
     [[nodiscard]] bool IsBuildingThemedCorrectly(Int building, const Culture&,
         const civics::PlayerCulture* player = nullptr) const;
     void CheckForThemedBuilding(Int building, const Culture&) const;
+    // DWARF: bool CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const;
+    [[nodiscard]] bool CanTradeGreatWorks(Int existing, Int traded, const Culture&) const;
     [[nodiscard]] bool CanAddGreatWork(Int work, const Culture&, Int* building = nullptr) const;
     void AddGreatWork(Int work, const Culture&);
     void AddGreatWorkToSlot(Int work, Int building, Int slot, const Culture&);

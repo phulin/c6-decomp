@@ -376,16 +376,28 @@ void NationalParks::RemovePark(Id plot) {
     });
 }
 
-// Linux XP2 RVA 0x2428da0
 void NationalParks::ChangeTourismNationalParksModifier(Id player, Id change) {
-    auto& value = modifier_q8[player];
-    value = add(value, q8(change));
+    world.game.grants.players.at(player).culture.ChangeTourismNationalParksModifier(change);
 }
 
-// Linux XP2 RVA 0x2a79a80
 Id NationalParks::GetTourismNationalParksModifier(Id player) const {
-    const Id percent = lookup(modifier_q8, player);
-    return percent > 0 ? add(q8(100), percent) / 100 : q8(1);
+    return world.game.grants.players.at(player).culture.GetTourismNationalParksModifier();
+}
+
+// Linux XP2 RVA 0x2a07090
+Id NationalParks::GetTourismFromParkAt(Id index) const {
+    const auto& yields = world.yields;
+    Id total = 0;
+    for (const auto* plot : diamond(yields.map, yields.map.GetPlot(index)))
+        if (plot) total = add(total, yields.GetAppeal(*plot));
+    const auto& base = yields.plots.at(index);
+    if (base.owner == -1) return total;
+    if (const auto* city = city_at(world, base)) {
+        const auto rate = city->GetCulture().park_percent;
+        if (rate > 0) total = Id(Hash(total) * Hash(add(100, rate))) / 100;
+    }
+    const auto factor = GetTourismNationalParksModifier(base.owner);
+    return Id(std::int64_t{q8(total)} * factor / 256) >> 8;
 }
 
 // Linux XP2 RVA 0x2a06990
@@ -1288,145 +1300,6 @@ bool NationalParks::RestoreVisibility() {
     0x2a0708a: ret
     */
     ::xp2::unimplemented(0x2a07040);
-}
-
-// XP2 pending 0x2a07090
-int NationalParks::GetTourismFromParkAt(int plotIndex) const {
-    /* XP2 assembly
-    0x2a07090: push   r15
-    0x2a07092: push   r14
-    0x2a07094: push   r13
-    0x2a07096: push   r12
-    0x2a07098: push   rbx
-    0x2a07099: sub    rsp,0x20
-    0x2a0709d: mov    ebx,esi
-    0x2a0709f: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2a070a4: mov    r12,rax
-    0x2a070a7: mov    rax,QWORD PTR [r12]
-    0x2a070ab: mov    rdi,r12
-    0x2a070ae: mov    esi,ebx
-    0x2a070b0: call   QWORD PTR [rax+0x48]
-    0x2a070b3: mov    r15,rax
-    0x2a070b6: mov    rax,QWORD PTR [r15]
-    0x2a070b9: mov    rdi,r15
-    0x2a070bc: call   QWORD PTR [rax+0x30]
-    0x2a070bf: mov    r14d,eax
-    0x2a070c2: lea    rbx,[rsp+0x8]
-    0x2a070c7: mov    rdi,rbx
-    0x2a070ca: mov    rsi,r15
-    0x2a070cd: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2a070d2: mov    edx,0x5
-    0x2a070d7: mov    rdi,r12
-    0x2a070da: mov    rsi,rbx
-    0x2a070dd: call   1e57500 <GameCore::Map::IInstance::GetAdjacentPlot(GameCore::PlotCoord const&, GameCore::DirectionTypes) const@plt>
-    0x2a070e2: mov    rbx,rax
-    0x2a070e5: test   rbx,rbx
-    0x2a070e8: je     2a070f6
-    0x2a070ea: mov    rax,QWORD PTR [rbx]
-    0x2a070ed: mov    rdi,rbx
-    0x2a070f0: call   QWORD PTR [rax+0x30]
-    0x2a070f3: add    r14d,eax
-    0x2a070f6: lea    r13,[rsp+0x8]
-    0x2a070fb: mov    rdi,r13
-    0x2a070fe: mov    rsi,r15
-    0x2a07101: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2a07106: xor    edx,edx
-    0x2a07108: mov    rdi,r12
-    0x2a0710b: mov    rsi,r13
-    0x2a0710e: call   1e57500 <GameCore::Map::IInstance::GetAdjacentPlot(GameCore::PlotCoord const&, GameCore::DirectionTypes) const@plt>
-    0x2a07113: test   rax,rax
-    0x2a07116: je     2a07124
-    0x2a07118: mov    rcx,QWORD PTR [rax]
-    0x2a0711b: mov    rdi,rax
-    0x2a0711e: call   QWORD PTR [rcx+0x30]
-    0x2a07121: add    r14d,eax
-    0x2a07124: test   rbx,rbx
-    0x2a07127: je     2a07157
-    0x2a07129: lea    r13,[rsp+0x8]
-    0x2a0712e: mov    rdi,r13
-    0x2a07131: mov    rsi,rbx
-    0x2a07134: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2a07139: xor    edx,edx
-    0x2a0713b: mov    rdi,r12
-    0x2a0713e: mov    rsi,r13
-    0x2a07141: call   1e57500 <GameCore::Map::IInstance::GetAdjacentPlot(GameCore::PlotCoord const&, GameCore::DirectionTypes) const@plt>
-    0x2a07146: test   rax,rax
-    0x2a07149: je     2a07157
-    0x2a0714b: mov    rcx,QWORD PTR [rax]
-    0x2a0714e: mov    rdi,rax
-    0x2a07151: call   QWORD PTR [rcx+0x30]
-    0x2a07154: add    r14d,eax
-    0x2a07157: mov    rdi,r15
-    0x2a0715a: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x2a0715f: cmp    eax,0xffffffff
-    0x2a07162: je     2a0723a
-    0x2a07168: mov    rdi,r15
-    0x2a0716b: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x2a07170: mov    edi,eax
-    0x2a07172: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2a07177: mov    rax,QWORD PTR [r15]
-    0x2a0717a: mov    rdi,r15
-    0x2a0717d: call   QWORD PTR [rax+0x38]
-    0x2a07180: lea    rbx,[rsp+0x8]
-    0x2a07185: mov    rdi,rbx
-    0x2a07188: mov    rsi,rax
-    0x2a0718b: call   1edf4d0 <GameCore::Map::Plot::CityAttributes::GetOwningCity() const@plt>
-    0x2a07190: mov    rdi,rbx
-    0x2a07193: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x2a07198: mov    rbx,rax
-    0x2a0719b: test   rbx,rbx
-    0x2a0719e: je     2a071e2
-    0x2a071a0: mov    rdi,rbx
-    0x2a071a3: call   1f3c170 <GameCore::City::Instance::GetCulture() const@plt>
-    0x2a071a8: mov    rdi,rax
-    0x2a071ab: call   1ecc420 <GameCore::City::Culture::GetNationalParkTourismModifier() const@plt>
-    0x2a071b0: test   eax,eax
-    0x2a071b2: jle    2a071e2
-    0x2a071b4: mov    rdi,rbx
-    0x2a071b7: call   1f3c170 <GameCore::City::Instance::GetCulture() const@plt>
-    0x2a071bc: mov    rdi,rax
-    0x2a071bf: call   1ecc420 <GameCore::City::Culture::GetNationalParkTourismModifier() const@plt>
-    0x2a071c4: add    eax,0x64
-    0x2a071c7: imul   eax,r14d
-    0x2a071cb: cdqe
-    0x2a071cd: imul   r14,rax,0x51eb851f
-    0x2a071d4: mov    rax,r14
-    0x2a071d7: shr    rax,0x3f
-    0x2a071db: sar    r14,0x25
-    0x2a071df: add    r14d,eax
-    0x2a071e2: mov    rdi,r15
-    0x2a071e5: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x2a071ea: mov    edi,eax
-    0x2a071ec: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2a071f1: mov    rdi,rax
-    0x2a071f4: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x2a071f9: mov    rbx,rax
-    0x2a071fc: lea    r15,[rsp+0x18]
-    0x2a07201: mov    rdi,r15
-    0x2a07204: mov    esi,r14d
-    0x2a07207: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2a0720c: lea    r14,[rsp+0x10]
-    0x2a07211: mov    rdi,r14
-    0x2a07214: mov    rsi,rbx
-    0x2a07217: call   1eff7d0 <GameCore::Player::Culture::GetTourismNationalParksModifier() const@plt>
-    0x2a0721c: lea    rbx,[rsp+0x8]
-    0x2a07221: mov    rdi,rbx
-    0x2a07224: mov    rsi,r15
-    0x2a07227: mov    rdx,r14
-    0x2a0722a: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x2a0722f: mov    rdi,rbx
-    0x2a07232: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x2a07237: mov    r14d,eax
-    0x2a0723a: mov    eax,r14d
-    0x2a0723d: add    rsp,0x20
-    0x2a07241: pop    rbx
-    0x2a07242: pop    r12
-    0x2a07244: pop    r13
-    0x2a07246: pop    r14
-    0x2a07248: pop    r15
-    0x2a0724a: ret
-    */
-    ::xp2::unimplemented(0x2a07090);
 }
 
 // XP2 pending 0x2a07260

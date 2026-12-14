@@ -307,6 +307,15 @@ void park_effects() {
     check(parks.GetTourismFromPark(*park) == 8 && parks.GetParkTourismForCity(f.city(1)) == 0,
           "tourism belongs to owning city");
     parks.ChangeTourismNationalParksModifier(0, 50);
+    auto& culture = f.grants.State(0).culture;
+    check(culture.national_park_tourism_modifier_q8 == 50 * 256 && parks.GetTourismFromParkAt(24) == 12,
+          "plot query preserves fractional park factor on live culture");
+    f.city(0).EditCulture().park_percent = 20;
+    check(parks.GetTourismFromParkAt(24) == 13, "city truncation before Q8 player factor");
+    f.city(0).EditCulture().park_percent = 0;
+    f.yields.plots[24].owner = 1;
+    check(parks.GetTourismFromParkAt(24) == 8, "park diamond uses current owner instead of founder");
+    f.yields.plots[24].owner = 0;
     check(parks.GetTourismNationalParksModifier(0) == 384 && parks.GetTourismFromPark(*park) == 8,
           "truncate factor before multiplying");
     parks.ChangeTourismNationalParksModifier(0, 50);
@@ -1039,7 +1048,6 @@ int main() {
 // XP2 test 0x2a04e10 NationalParks::~NationalParks
 // XP2 test 0x2a06ff0 NationalParks::RestoreVisualState
 // XP2 test 0x2a07040 NationalParks::RestoreVisibility
-// XP2 test 0x2a07090 NationalParks::GetTourismFromParkAt
 // XP2 test 0x2a07260 NationalParks::GetCitiesToReceiveExtraAmeneties
 
 // XP2 test 0x2a04a80 ParkData::ParkData

@@ -195,6 +195,19 @@ bool Culture::IsValidObjectForSlot(Int slot, Int object) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2865ee0
+bool Buildings::CanTradeGreatWorks(Int existing, Int traded, const Culture& game) const {
+    for (const auto& row : works) {
+        for (const auto& slot : row.slots) {
+            if (slot.work != existing) continue;
+            const auto type = game.works.at(traded).type;
+            if (type != -1 && game.IsValidObjectForSlot(slot.type, game.rules.definitions.at(type).object))
+                return true;
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2866480
 void Buildings::GetGreatWorks(const Culture& game, std::vector<Int>& output, Int object) const {
     for (const auto& row : works) {

@@ -78,7 +78,6 @@ struct PotentialPark {
 struct NationalParks final : components::Component {
     builder::World& world;
     std::vector<Park> parks{};
-    std::map<Id, Id> modifier_q8{};
     Id owning_amenities = 2, nearby_cities = 4;
     std::function<void(Id, PlotCoord)> constructed{};
     std::function<void(Id, PlotCoord)> removed{};
@@ -121,6 +120,7 @@ struct NationalParks final : components::Component {
     void ChangeTourismNationalParksModifier(Id player, Id change);
     [[nodiscard]] Id GetTourismNationalParksModifier(Id player) const;
     [[nodiscard]] Id GetTourismFromPark(const Park&) const;
+    [[nodiscard]] Id GetTourismFromParkAt(Id plot) const;
     [[nodiscard]] Id GetParkTourismForCity(const found_city::Record&) const;
     void RecordTourismFromParks(Id player);
     void ApplyNationalParkAmenityToNearbyCities(Id player, const Plot&, const found_city::Record&);
@@ -136,8 +136,6 @@ public:
     bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x2a07040
     bool RestoreVisibility();
-    // XP2 declaration 0x2a07090
-    int GetTourismFromParkAt(int plotIndex) const;
     // XP2 declaration 0x2a07260
     // DWARF: void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> > & cities) const;
     void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, std::vector<GameCore::City::Instance *> & cities) const;

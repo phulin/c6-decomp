@@ -21,10 +21,10 @@
 #include <utility>
 #include <vector>
 
-namespace c6 { struct PlayerDistrictProduction; struct ZoningDefinition; }
+namespace c6 { struct WorkerCityID; struct PlayerDistrictProduction; struct ZoningDefinition; }
 namespace c6::initialization { struct Player; }
 namespace c6::relics { struct Culture; }
-namespace c6::tourism { struct City; struct Player; }
+namespace c6::tourism { struct Rules; struct City; struct Player; }
 namespace c6::culture_operations { struct NationalParks; }
 namespace c6::policies {
 struct Rules;
@@ -581,6 +581,16 @@ struct PlayerCulture {
         const tourism::Player&, std::int32_t building_count) const;
 
     [[nodiscard]] std::int32_t GetTouristsAt(std::int32_t plot) const;
+    void ChangeTourismNationalParksModifier(std::int32_t change);
+    [[nodiscard]] std::int32_t GetTourismNationalParksModifier() const;
+    // DWARF: bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
+    [[nodiscard]] bool IsEverAutoThemable(GameCore::BuildingTypes building, const tourism::Player&) const;
+    // DWARF: bool HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::Player::CityID * pCityId, GameCore::BuildingTypes * pBuilding, int * pSlot) const;
+    [[nodiscard]] bool HasGreatWork(std::int32_t work, const tourism::Player&, WorkerCityID* city = nullptr,
+        std::int32_t* building = nullptr, std::int32_t* slot = nullptr) const;
+    // DWARF: int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
+    [[nodiscard]] std::int32_t GetTourismAt(std::int32_t plot, const tourism::Rules&,
+        std::span<const tourism::City> cities) const;
     void AddTourismAtPlot(std::int32_t plot, std::int32_t amount);
     void RecordTourism(const TourismWorld&);
     [[nodiscard]] std::int32_t ComputeTourismOn(const GameCulture&, const TourismWorld&,
@@ -705,19 +715,12 @@ public:
     bool HasCivicsFor(GameCore::BuildingTypes building) const;
     bool HasCivicsFor(GameCore::DistrictTypes district) const;
     GameCore::CivicTypes FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const;
-    // XP2 declaration 0x2a79b40
-    bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x2a79ed0
     // DWARF: Localization::String GetTourismTooltipAt(int iPlotIndex) const;
     Localization::String GetTourismTooltipAt(int iPlotIndex) const;
-    // XP2 declaration 0x2a79f20
-    // DWARF: int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
-    int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
     // XP2 declaration 0x2a7b700
     // DWARF: Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
     Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2a7bee0
-    bool HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::Player::CityID * pCityId, GameCore::BuildingTypes * pBuilding, int * pSlot) const;
 };
 
 }  // namespace c6::civics

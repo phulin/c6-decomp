@@ -418,8 +418,6 @@ public:
     void RestoreVisualState();
     // XP2 declaration 0x2865260
     void RestoreVisibility();
-    // XP2 declaration 0x2865ee0
-    bool CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const;
     // XP2 declaration 0x28682c0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

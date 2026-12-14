@@ -55,7 +55,11 @@ rva	implementation	test	status	limits
 0x28b09d0	c6::CityCulture::Reset	tests/c6/tourism/tourism.cpp culture_assignment	implemented	Culture archive reset assigns a fresh temporary, clearing the parent. Archive dispatch is external.
 0x28b0c50	c6::CityCulture::operator=	tests/c6/tourism/tourism.cpp culture_assignment, tests/c6/found_city/player_cities_stream.cpp archived	implemented	Member order copies the parent, signed counters, ordered tourism rows, era and rates, then Great Work rows.
 0x291f4b0	c6::tourism::District::GetTourismAdjacencyYieldModifier	tests/c6/tourism/tourism.cpp power_and_districts	implemented	-
+0x291f4e0	c6::tourism::District::GetAllCalculatedTourismAdjacencyYieldModifier	tests/c6/tourism/tourism.cpp plot_tourism	implemented	Yield count from the live district yield array. Recalculate positive contributions in order.
 0x291f540	c6::tourism::District::CalculateTourismAdjacencyYieldModifier	tests/c6/tourism/tourism.cpp power_and_districts	implemented	-
+0x2a79b40	c6::civics::PlayerCulture::IsEverAutoThemable	tests/c6/tourism/tourism.cpp work_roster	implemented	Valid building index or hash or -1. Ordered player city views supply live slots.
+0x2a79f20	c6::civics::PlayerCulture::GetTourismAt	tests/c6/tourism/tourism.cpp plot_tourism, great_works	implemented	Numeric query with null details. Requires bound plot yields, a valid plot and live city views for its owner. Excludes localization, enhanced era text and historical visitor tooltip.
+0x2a7bee0	c6::civics::PlayerCulture::HasGreatWork	tests/c6/tourism/tourism.cpp work_roster	implemented	Ordered player cities with live slot records. City ID represented by owner and recycled ID. Building and slot outputs depend on the preceding output pointers.
 0x2a7c070	c6::tourism::Player::HasSlotForGreatWork	tests/c6/tourism/tourism.cpp work_roster	implemented	Player city order and live slot views supplied. Valid game work index.
 0x2a7c5c0	c6::tourism::Player::GetGreatWorksInCity	tests/c6/tourism/tourism.cpp work_roster	implemented	Player city order and live slot views supplied.
 0x2a7cd20	c6::tourism::GetGreatWorkObjectTourismModifier	tests/c6/tourism/tourism.cpp great_works	implemented	-

@@ -133,6 +133,15 @@ Int District::GetTourismAdjacencyYieldModifier(Int yield) const {
     return std::size_t(yield) < adjacency_percent.size() ? adjacency_percent[yield] : 0;
 }
 
+// Linux XP2 RVA 0x291f4e0
+Int District::GetAllCalculatedTourismAdjacencyYieldModifier() const {
+    Int total = 0;
+    for (Int i = 0; i < Int(yields.changes.values.size()); ++i)
+        if (CalculateTourismAdjacencyYieldModifier(i) > 0)
+            total = add(total, CalculateTourismAdjacencyYieldModifier(i));
+    return total;
+}
+
 // Linux XP2 RVA 0x291f540
 Int District::CalculateTourismAdjacencyYieldModifier(Int yield) const {
     const auto rate = GetTourismAdjacencyYieldModifier(yield);
@@ -551,3 +560,88 @@ GameAttribute Player::CalculateTourism(bool /*track*/) const {
 Int Player::GetTourism() const { return CalculateTourism(false).Value(); }
 
 } // namespace c6::tourism
+
+namespace c6::civics {
+
+// Linux XP2 RVA 0x2a79f20
+int PlayerCulture::GetTourismAt(int index, const tourism::Rules& rules,
+                                std::span<const tourism::City> cities) const {
+    const auto& world = rules.world;
+    const auto& yields = *world.yield_rules;
+    const auto& plot = *yields.map.GetPlot(index);
+    const auto& data = yields.plots.at(index);
+    if (data.owner == -1) return 0;
+
+    const auto& player = world.grants.players.at(data.owner);
+    const auto rate = tourism::add(100, GetTourismModifier());
+    const auto city = std::ranges::find_if(cities, [&](const tourism::City& candidate) {
+        return candidate.record.key == WorkerCityID{data.owner, data.city_id};
+    });
+    int total = 0;
+    auto contribute = [&](int amount) {
+        total = tourism::add(total, tourism::percent(amount, rate));
+    };
+
+    const auto district_type = data.GetDistrictType();
+    const auto improvement = data.GetImprovementType();
+    if (district_type != -1) {
+        if (city != cities.end()) {
+            const auto found = std::ranges::find_if(city->districts, [&](const tourism::District* district) {
+                return district && district->yields.plot.location == plot.location;
+            });
+            if (found != city->districts.end()) {
+                const auto& district = **found;
+                std::vector<int> buildings;
+                city->record.buildings.GetBuildingsAtLocation(index, buildings);
+                if (district.allows_holy_city && tourism::is_holy_city(*city)
+                    && player.religion.GetReligionCreated(world.religions))
+                    contribute(rules.holy_city);
+                if (const auto change = district.GetTourismChange(); change > 0) contribute(change);
+                if (const auto bonus = district.GetAllCalculatedTourismAdjacencyYieldModifier(); bonus > 0)
+                    contribute(bonus);
+                if (yields.defs.districts.at(district_type).internal_only && !buildings.empty()) {
+                    const auto wonder = city->GetTourismFromOneWonder(buildings.front());
+                    if (wonder > 0) contribute(wonder);
+                }
+                for (const auto building : buildings) {
+                    const auto religious = city->GetBuildingTourismFromGreatWorks(true, building);
+                    const auto amount = tourism::add(religious, city->GetBuildingTourismFromGreatWorks(false, building));
+                    if (amount > 0) contribute(amount);
+                }
+            }
+        }
+    } else if (improvement != -1) {
+        const auto row = rules.improvements.find(yields.defs.improvements.at(improvement).hash);
+        if (row != rules.improvements.end()) {
+            const auto& def = row->second;
+            if ((def.civic == -1 || player.culture.HasCivic(world.grants.civics, def.civic))
+                && (def.tech == -1 || player.techs.HasTech(world.grants.techs, def.tech))
+                && city != cities.end()) {
+                contribute(tourism::City::GetTourismFromImprovementOnPlot(
+                    tourism::NameToTourismSourceType(def.source), yields, plot,
+                    city->GetImprovementTourismModifier(improvement), &*city));
+            }
+        }
+    } else if (data.feature != -1 && city != cities.end()) {
+        // Feature output bypasses the player's percentage in this query.
+        total = city->GetTourismPerFeature();
+    }
+
+    const auto* parks = rules.parks;
+    if (!parks && world.grants.game.components)
+        parks = culture_operations::NationalParks::Get(*world.grants.game.components);
+    if (parks) {
+        const auto* park = parks->GetAtLocation(plot.location);
+        if (park && park->plots.front() == index) contribute(parks->GetTourismFromParkAt(index));
+    }
+    if (city != cities.end()) {
+        const auto power = city->record.GetPower().GetFreePowerAtPlot(plot.location) >> 8;
+        if (power > 0) {
+            const auto modifier = city->record.GetCulture().GetTourismFromGreenEnergyModifier();
+            if (modifier > 0) contribute(tourism::add(int(unsigned(power) * 100u), modifier) / 100);
+        }
+    }
+    return total;
+}
+
+} // namespace c6::civics

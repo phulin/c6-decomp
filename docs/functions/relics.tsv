@@ -4,6 +4,7 @@ rva	implementation	test	status	limits
 0x2864470	c6::relics::Buildings::RemoveGreatWorkSlots	tests/c6/relics/relics.cpp construction	implemented	Caller-managed building lifecycle
 0x2864ab0	c6::relics::Buildings::ChangeExtraGreatWorkSlots	tests/c6/relics/relics.cpp construction	implemented	Resolved definitions
 0x2865de0	c6::relics::Buildings::CanAddGreatWork	tests/c6/relics/relics.cpp placement	implemented	Valid list index and resolved object references
+0x2865ee0	c6::relics::Buildings::CanTradeGreatWorks	tests/c6/tourism/tourism.cpp work_roster	implemented	Requires a valid incoming game list index on a match and resolved object references. Checks slot compatibility only.
 0x28661e0	c6::relics::Buildings::AddGreatWorkToSlot	tests/c6/relics/relics.cpp slots	implemented	-
 0x2866300	c6::relics::Buildings::CheckForThemedBuilding	tests/c6/relics/relics.cpp theming	implemented	Live city view and supplied signal subscriber
 0x2866360	c6::relics::Buildings::GetNumGreatWorks	tests/c6/relics/relics.cpp slots	implemented	Resolved object types
