@@ -3065,6 +3065,39 @@ void AIControl::InitializePostLoad() {
 
 // Linux XP2 RVA 0x201e410
 GameCore::AI::Control::Instance * AIControl::CreateController(GameCore::AI::Control::Callbacks * functionoid) {
+    /* XP2 assembly
+    0x201e410: push   rbp
+    0x201e411: push   r14
+    0x201e413: push   rbx
+    0x201e414: sub    rsp,0x10
+    0x201e418: mov    r14,rsi
+    0x201e41b: mov    rbx,rdi
+    0x201e41e: cmp    BYTE PTR [rbx+0xc8],0x0
+    0x201e425: je     201e46a
+    0x201e427: add    rbx,0x118
+    0x201e42e: lea    rsi,[rsp+0x8]
+    0x201e433: mov    rdi,rbx
+    0x201e436: call   1f4c130 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Add(GameCore::AI::Control::Instance**)@plt>
+    0x201e43b: mov    ebp,eax
+    0x201e43d: mov    rdi,QWORD PTR [rsp+0x8]
+    0x201e442: mov    esi,ebp
+    0x201e444: mov    rdx,r14
+    0x201e447: call   1e8be50 <GameCore::AI::Control::Instance::Initialize(unsigned int, GameCore::AI::Control::Callbacks*)@plt>
+    0x201e44c: test   al,al
+    0x201e44e: jne    201e463
+    0x201e450: mov    rdi,rbx
+    0x201e453: mov    esi,ebp
+    0x201e455: call   1f835b0 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Remove(unsigned int)@plt>
+    0x201e45a: mov    QWORD PTR [rsp+0x8],0x0
+    0x201e463: mov    rax,QWORD PTR [rsp+0x8]
+    0x201e468: jmp    201e46c
+    0x201e46a: xor    eax,eax
+    0x201e46c: add    rsp,0x10
+    0x201e470: pop    rbx
+    0x201e471: pop    r14
+    0x201e473: pop    rbp
+    0x201e474: ret
+    */
     if (!IsInitialized()) return nullptr;
     while (next_controller_id == UINT32_MAX || Find(next_controller_id)) ++next_controller_id;
     const auto id = next_controller_id++;

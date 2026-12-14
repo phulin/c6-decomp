@@ -144,6 +144,242 @@ void Manager::Initialize(GameCore::Player::Instance * player) {
 
 // Linux XP2 RVA 0x26e4490
 void Manager::InitializeLists() {
+    /* XP2 assembly
+    0x26e4490: push   rbp
+    0x26e4491: push   r15
+    0x26e4493: push   r14
+    0x26e4495: push   r12
+    0x26e4497: push   rbx
+    0x26e4498: sub    rsp,0x100
+    0x26e449f: mov    rbx,rdi
+    0x26e44a2: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e44a9: call   1f7cfc0 <GameCore::AI::GlobalAi::HasAiPersonality(GameCore::Player::Instance const*)@plt>
+    0x26e44ae: test   al,al
+    0x26e44b0: je     26e45c6
+    0x26e44b6: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
+    0x26e44bb: mov    rdi,rax
+    0x26e44be: call   1ef19a0 <GameCore::Context::Instance::GetGameplayDatabase()@plt>
+    0x26e44c3: mov    r14,rax
+    0x26e44c6: mov    rax,QWORD PTR [r14]
+    0x26e44c9: lea    rsi,[rip+0x820f78]        # 2f05448 <typeinfo name for GameCore::AI::BehaviorTree::Factory+0x78>
+    0x26e44d0: mov    edx,0xffffffff
+    0x26e44d5: mov    rdi,r14
+    0x26e44d8: call   QWORD PTR [rax+0x18]
+    0x26e44db: mov    rdi,QWORD PTR [rbx+0xf8]
+    0x26e44e2: mov    QWORD PTR [rbx+0xf8],rax
+    0x26e44e9: test   rdi,rdi
+    0x26e44ec: je     26e44f3
+    0x26e44ee: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26e44f3: mov    rax,QWORD PTR [r14]
+    0x26e44f6: lea    rsi,[rip+0x821261]        # 2f0575e <typeinfo name for GameCore::AI::BehaviorTree::Factory+0x38e>
+    0x26e44fd: mov    edx,0xffffffff
+    0x26e4502: mov    rdi,r14
+    0x26e4505: call   QWORD PTR [rax+0x18]
+    0x26e4508: mov    rdi,QWORD PTR [rbx+0x100]
+    0x26e450f: mov    QWORD PTR [rbx+0x100],rax
+    0x26e4516: test   rdi,rdi
+    0x26e4519: je     26e4520
+    0x26e451b: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26e4520: mov    rax,QWORD PTR [r14]
+    0x26e4523: lea    rsi,[rip+0x821071]        # 2f0559b <typeinfo name for GameCore::AI::BehaviorTree::Factory+0x1cb>
+    0x26e452a: mov    edx,0xffffffff
+    0x26e452f: mov    rdi,r14
+    0x26e4532: call   QWORD PTR [rax+0x18]
+    0x26e4535: mov    rdi,QWORD PTR [rbx+0x108]
+    0x26e453c: mov    QWORD PTR [rbx+0x108],rax
+    0x26e4543: test   rdi,rdi
+    0x26e4546: je     26e454d
+    0x26e4548: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26e454d: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x26e4552: mov    rdi,rax
+    0x26e4555: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
+    0x26e455a: mov    rdi,rax
+    0x26e455d: call   1e37810 <GameCore::AI::GlobalAi::GetTriggeredTreesHandler()@plt>
+    0x26e4562: mov    r14,rax
+    0x26e4565: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e456c: call   1f82820 <GameCore::AI::GlobalAi::GetLeaderType(GameCore::Player::Instance const*)@plt>
+    0x26e4571: mov    ebp,eax
+    0x26e4573: cmp    ebp,0xffffffff
+    0x26e4576: je     26e45c6
+    0x26e4578: call   1f50f90 <GameCore::Definitions::GetLeaderDefinitions()@plt>
+    0x26e457d: mov    rdi,rax
+    0x26e4580: mov    esi,ebp
+    0x26e4582: call   1f8e8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::At(unsigned int) const@plt>
+    0x26e4587: mov    rdi,rax
+    0x26e458a: call   1e61160 <GameCore::Definition::Leader::GetLeaderType() const@plt>
+    0x26e458f: mov    r15,rax
+    0x26e4592: lea    r12,[rbx+0x340]
+    0x26e4599: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e45a0: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
+    0x26e45a5: mov    ebp,eax
+    0x26e45a7: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e45ae: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
+    0x26e45b3: mov    rdi,r14
+    0x26e45b6: mov    rsi,r12
+    0x26e45b9: mov    rdx,r15
+    0x26e45bc: mov    ecx,ebp
+    0x26e45be: mov    r8d,eax
+    0x26e45c1: call   1f431c0 <GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::ExecuteLeaderQuery(Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
+    0x26e45c6: mov    rdi,rbx
+    0x26e45c9: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
+    0x26e45ce: mov    rdi,rax
+    0x26e45d1: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
+    0x26e45d6: lea    rbp,[rax+0x1f8]
+    0x26e45dd: mov    rdx,QWORD PTR [rip+0x1430b2c]        # 3b15110 <GameCore::AI::BehaviorTree::Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)+0x1430310>
+    0x26e45e4: lea    r14,[rsp+0xd0]
+    0x26e45ec: xor    ecx,ecx
+    0x26e45ee: mov    rdi,r14
+    0x26e45f1: mov    rsi,rbx
+    0x26e45f4: call   1e9cec0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)> GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority, bool>(GameCore::AI::BehaviorTree::Manager*, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority, bool))@plt>
+    0x26e45f9: mov    rdi,rsp
+    0x26e45fc: mov    rsi,rbp
+    0x26e45ff: mov    rdx,r14
+    0x26e4602: call   1e24950 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>)@plt>
+    0x26e4607: lea    rdi,[rbx+0x98]
+    0x26e460e: mov    rsi,rsp
+    0x26e4611: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
+    0x26e4616: mov    rdi,rsp
+    0x26e4619: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e461e: lea    rdi,[rsp+0xd0]
+    0x26e4626: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
+    0x26e462b: mov    rdi,rbx
+    0x26e462e: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
+    0x26e4633: mov    rdi,rax
+    0x26e4636: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
+    0x26e463b: lea    rbp,[rax+0x210]
+    0x26e4642: mov    rdx,QWORD PTR [rip+0x14279ef]        # 3b0c038 <GameCore::AI::BehaviorTree::Manager::DoTurn(GameCore::AI::Control::ControlPriority)+0x1427198>
+    0x26e4649: lea    r14,[rsp+0xa0]
+    0x26e4651: xor    ecx,ecx
+    0x26e4653: mov    rdi,r14
+    0x26e4656: mov    rsi,rbx
+    0x26e4659: call   1f465d0 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)> GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, bool, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager*, bool (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))@plt>
+    0x26e465e: mov    rdi,rsp
+    0x26e4661: mov    rsi,rbp
+    0x26e4664: mov    rdx,r14
+    0x26e4667: call   1e335a0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorAnd<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::ControlPriority)>)@plt>
+    0x26e466c: lea    rdi,[rbx+0xa8]
+    0x26e4673: mov    rsi,rsp
+    0x26e4676: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
+    0x26e467b: mov    rdi,rsp
+    0x26e467e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e4683: lea    rdi,[rsp+0xa0]
+    0x26e468b: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
+    0x26e4690: mov    rdi,rbx
+    0x26e4693: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
+    0x26e4698: mov    rdi,rax
+    0x26e469b: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
+    0x26e46a0: lea    rbp,[rax+0x2b8]
+    0x26e46a7: mov    rdx,QWORD PTR [rip+0x143c22a]        # 3b208d8 <GameCore::AI::BehaviorTree::Manager::OnAiEvent(GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*)+0x143b918>
+    0x26e46ae: lea    r14,[rsp+0x70]
+    0x26e46b3: xor    ecx,ecx
+    0x26e46b5: mov    rdi,r14
+    0x26e46b8: mov    rsi,rbx
+    0x26e46bb: call   1e4d2b0 <std::__1::function<void (GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*)> GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*>(GameCore::AI::BehaviorTree::Manager*, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*))@plt>
+    0x26e46c0: mov    rdi,rsp
+    0x26e46c3: mov    rsi,rbp
+    0x26e46c6: mov    rdx,r14
+    0x26e46c9: call   1fa0440 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*)>)@plt>
+    0x26e46ce: lea    rdi,[rbx+0xc8]
+    0x26e46d5: mov    rsi,rsp
+    0x26e46d8: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
+    0x26e46dd: mov    rdi,rsp
+    0x26e46e0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e46e5: lea    rdi,[rsp+0x70]
+    0x26e46ea: call   1ec6100 <std::__1::function<void (GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*)>::~function()@plt>
+    0x26e46ef: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x26e46f4: mov    rdi,rax
+    0x26e46f7: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
+    0x26e46fc: lea    rbp,[rax+0x1878]
+    0x26e4703: mov    rdx,QWORD PTR [rip+0x14293b6]        # 3b0dac0 <GameCore::AI::BehaviorTree::Manager::OnPlayerConnectionChange(GameCore::PlayerTypes)+0x14287c0>
+    0x26e470a: lea    r14,[rsp+0x40]
+    0x26e470f: xor    ecx,ecx
+    0x26e4711: mov    rdi,r14
+    0x26e4714: mov    rsi,rbx
+    0x26e4717: call   1e37180 <std::__1::function<void (GameCore::PlayerTypes)> GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, void, GameCore::PlayerTypes>(GameCore::AI::BehaviorTree::Manager*, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::PlayerTypes))@plt>
+    0x26e471c: mov    rdi,rsp
+    0x26e471f: mov    rsi,rbp
+    0x26e4722: mov    rdx,r14
+    0x26e4725: call   1e6d6e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes)>)@plt>
+    0x26e472a: lea    rdi,[rbx+0xd8]
+    0x26e4731: mov    rsi,rsp
+    0x26e4734: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
+    0x26e4739: mov    rdi,rsp
+    0x26e473c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e4741: lea    rdi,[rsp+0x40]
+    0x26e4746: call   1f141e0 <std::__1::function<void (GameCore::PlayerTypes)>::~function()@plt>
+    0x26e474b: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x26e4750: mov    rdi,rax
+    0x26e4753: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
+    0x26e4758: lea    rbp,[rax+0x1890]
+    0x26e475f: mov    rdx,QWORD PTR [rip+0x142935a]        # 3b0dac0 <GameCore::AI::BehaviorTree::Manager::OnPlayerConnectionChange(GameCore::PlayerTypes)+0x14287c0>
+    0x26e4766: lea    r14,[rsp+0x10]
+    0x26e476b: xor    ecx,ecx
+    0x26e476d: mov    rdi,r14
+    0x26e4770: mov    rsi,rbx
+    0x26e4773: call   1e37180 <std::__1::function<void (GameCore::PlayerTypes)> GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, void, GameCore::PlayerTypes>(GameCore::AI::BehaviorTree::Manager*, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::PlayerTypes))@plt>
+    0x26e4778: mov    rdi,rsp
+    0x26e477b: mov    rsi,rbp
+    0x26e477e: mov    rdx,r14
+    0x26e4781: call   1e6d6e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes)>)@plt>
+    0x26e4786: add    rbx,0xe8
+    0x26e478d: mov    rsi,rsp
+    0x26e4790: mov    rdi,rbx
+    0x26e4793: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
+    0x26e4798: mov    rdi,rsp
+    0x26e479b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e47a0: lea    rdi,[rsp+0x10]
+    0x26e47a5: call   1f141e0 <std::__1::function<void (GameCore::PlayerTypes)>::~function()@plt>
+    0x26e47aa: add    rsp,0x100
+    0x26e47b1: pop    rbx
+    0x26e47b2: pop    r12
+    0x26e47b4: pop    r14
+    0x26e47b6: pop    r15
+    0x26e47b8: pop    rbp
+    0x26e47b9: ret
+    0x26e47ba: mov    rbx,rax
+    0x26e47bd: mov    rdi,rsp
+    0x26e47c0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e47c5: jmp    26e47ca
+    0x26e47c7: mov    rbx,rax
+    0x26e47ca: lea    rdi,[rsp+0x10]
+    0x26e47cf: jmp    26e47e6
+    0x26e47d1: mov    rbx,rax
+    0x26e47d4: mov    rdi,rsp
+    0x26e47d7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e47dc: jmp    26e47e1
+    0x26e47de: mov    rbx,rax
+    0x26e47e1: lea    rdi,[rsp+0x40]
+    0x26e47e6: call   1f141e0 <std::__1::function<void (GameCore::PlayerTypes)>::~function()@plt>
+    0x26e47eb: mov    rdi,rbx
+    0x26e47ee: call   1f76d40 <_Unwind_Resume@plt>
+    0x26e47f3: mov    rbx,rax
+    0x26e47f6: mov    rdi,rsp
+    0x26e47f9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e47fe: jmp    26e4803
+    0x26e4800: mov    rbx,rax
+    0x26e4803: lea    rdi,[rsp+0x70]
+    0x26e4808: call   1ec6100 <std::__1::function<void (GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*)>::~function()@plt>
+    0x26e480d: mov    rdi,rbx
+    0x26e4810: call   1f76d40 <_Unwind_Resume@plt>
+    0x26e4815: mov    rbx,rax
+    0x26e4818: mov    rdi,rsp
+    0x26e481b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e4820: jmp    26e4825
+    0x26e4822: mov    rbx,rax
+    0x26e4825: lea    rdi,[rsp+0xa0]
+    0x26e482d: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
+    0x26e4832: mov    rdi,rbx
+    0x26e4835: call   1f76d40 <_Unwind_Resume@plt>
+    0x26e483a: mov    rbx,rax
+    0x26e483d: mov    rdi,rsp
+    0x26e4840: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x26e4845: jmp    26e484a
+    0x26e4847: mov    rbx,rax
+    0x26e484a: lea    rdi,[rsp+0xd0]
+    0x26e4852: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
+    0x26e4857: mov    rdi,rbx
+    0x26e485a: call   1f76d40 <_Unwind_Resume@plt>
+    */
     auto& control = m_player->GetAiControlManager();
     connection = std::make_shared<int>();
     const std::weak_ptr<int> live = connection;
@@ -212,6 +448,64 @@ void Manager::Uninitialize() {
 
 // Linux XP2 RVA 0x26e49b0
 void Manager::Reset() {
+    /* XP2 assembly
+    0x26e49b0: push   rbx
+    0x26e49b1: mov    rbx,rdi
+    0x26e49b4: lea    rdi,[rbx+0x110]
+    0x26e49bb: call   1f47ea0 <FAutoVariable<GameCore::AI::BehaviorTree::Blackboard, GameCore::AI::BehaviorTree::Manager>::edit()@plt>
+    0x26e49c0: mov    rdi,rax
+    0x26e49c3: call   1ed12d0 <GameCore::AI::BehaviorTree::Blackboard::Clear()@plt>
+    0x26e49c8: lea    rdi,[rbx+0x358]
+    0x26e49cf: call   1f22150 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::Destroy()@plt>
+    0x26e49d4: mov    rdi,QWORD PTR [rbx+0xf8]
+    0x26e49db: mov    QWORD PTR [rbx+0xf8],0x0
+    0x26e49e6: test   rdi,rdi
+    0x26e49e9: je     26e49f0
+    0x26e49eb: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26e49f0: mov    rdi,QWORD PTR [rbx+0x100]
+    0x26e49f7: mov    QWORD PTR [rbx+0x100],0x0
+    0x26e4a02: test   rdi,rdi
+    0x26e4a05: je     26e4a0c
+    0x26e4a07: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26e4a0c: mov    rdi,QWORD PTR [rbx+0x108]
+    0x26e4a13: mov    QWORD PTR [rbx+0x108],0x0
+    0x26e4a1e: test   rdi,rdi
+    0x26e4a21: je     26e4a28
+    0x26e4a23: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
+    0x26e4a28: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e4a2f: test   rdi,rdi
+    0x26e4a32: je     26e4ace
+    0x26e4a38: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
+    0x26e4a3d: lea    rdi,[rax+0x210]
+    0x26e4a44: lea    rsi,[rbx+0xa8]
+    0x26e4a4b: call   1f26440 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorAnd<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
+    0x26e4a50: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e4a57: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
+    0x26e4a5c: lea    rdi,[rax+0x1f8]
+    0x26e4a63: lea    rsi,[rbx+0x98]
+    0x26e4a6a: call   1e2fe60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
+    0x26e4a6f: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e4a76: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
+    0x26e4a7b: lea    rdi,[rax+0x2b8]
+    0x26e4a82: lea    rsi,[rbx+0xc8]
+    0x26e4a89: call   1f55500 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
+    0x26e4a8e: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x26e4a93: mov    rdi,rax
+    0x26e4a96: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
+    0x26e4a9b: lea    rdi,[rax+0x1878]
+    0x26e4aa2: lea    rsi,[rbx+0xd8]
+    0x26e4aa9: call   1ee52a0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
+    0x26e4aae: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x26e4ab3: mov    rdi,rax
+    0x26e4ab6: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
+    0x26e4abb: lea    rdi,[rax+0x1890]
+    0x26e4ac2: lea    rsi,[rbx+0xe8]
+    0x26e4ac9: call   1ee52a0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
+    0x26e4ace: add    rbx,0x340
+    0x26e4ad5: mov    rdi,rbx
+    0x26e4ad8: pop    rbx
+    0x26e4ad9: jmp    1fa8eb0 <Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
+    */
     EditBlackboard().Clear();
     m_behaviorTrees.clear();
     m_treeCountQuery.reset();
@@ -318,6 +612,29 @@ GameCore::AI::BehaviorTree::BehaviorTree * Manager::CreateOneUseBehaviorTree(con
 
 // Linux XP2 RVA 0x26e4c10
 void Manager::DestroyTree(unsigned id, unsigned operationId) {
+    /* XP2 assembly
+    0x26e4c10: push   rbp
+    0x26e4c11: push   rbx
+    0x26e4c12: push   rax
+    0x26e4c13: mov    ebp,edx
+    0x26e4c15: mov    rbx,rdi
+    0x26e4c18: lea    rdi,[rbx+0x358]
+    0x26e4c1f: call   1f4e2f0 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::Remove(unsigned int)@plt>
+    0x26e4c24: cmp    ebp,0xffffffff
+    0x26e4c27: je     26e4c45
+    0x26e4c29: mov    rdi,QWORD PTR [rbx+0x338]
+    0x26e4c30: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
+    0x26e4c35: mov    rdi,rax
+    0x26e4c38: mov    esi,ebp
+    0x26e4c3a: add    rsp,0x8
+    0x26e4c3e: pop    rbx
+    0x26e4c3f: pop    rbp
+    0x26e4c40: jmp    1f16a30 <GameCore::AI::Military::EndOperation(unsigned int)@plt>
+    0x26e4c45: add    rsp,0x8
+    0x26e4c49: pop    rbx
+    0x26e4c4a: pop    rbp
+    0x26e4c4b: ret
+    */
     if (id != UINT32_MAX) m_behaviorTrees.erase(c6::RecycledIDContainer<BehaviorTree>::Slot(id));
     if (operationId != UINT32_MAX) throw std::logic_error("military operation end is pending");
 }

@@ -4,6 +4,7 @@ import json
 import re
 
 from inventory import MODULE, ROOT, digest, require
+from class_assembly import read_tsv
 from xp2 import evidence
 
 BODY = re.compile(
@@ -13,6 +14,24 @@ BODY = re.compile(
 MARKER = re.compile(r"^// XP2 pending (0x[0-9a-f]+)$", re.M)
 
 
+# A partial reconstruction still has an executable body and an RVA tag.
+# Retain the original listing before its C++ statements without changing
+# the stricter marker and abort checks on pending stubs.
+PARTIAL = re.compile(
+    r'^(?P<head>// Linux XP2 RVA (?P<addr>0x[0-9a-f]+)\n[^\n]+ \{\n)'
+    r'(?:    /\* XP2 assembly\n(?:(?!^    \*/).)*^    \*/\n)?', re.M | re.S)
+
+
+def inline_partials():
+    addresses = set()
+    for path in (ROOT / "docs/functions").glob("*.tsv"):
+        for row in read_tsv(path):
+            if row.get("assembly") == "inline":
+                require(row["status"] == "partial", f"non-partial listing in {path}")
+                addresses.add(row["rva"])
+    return addresses
+
+
 class Listings:
     def __init__(self, folder):
         meta = json.loads((folder / "assembly.json").read_text())
@@ -20,7 +39,10 @@ class Listings:
         self.index = meta["index"]
         self.data = (folder / "assembly.txt").read_bytes()
 
-    def render(self, text, path):
+    def render(self, text, path, partials=(), seen=None):
+        if seen is None:
+            seen = set()
+
         def block(a):
             start, size = self.index[a]
             body = self.data[start:start + size].decode()
@@ -37,8 +59,22 @@ class Listings:
             count += len(addresses)
             return m["head"] + "".join(map(block, addresses)) + m["tail"]
 
+        retained = set()
+
+        def retain(m):
+            addr = m["addr"]
+            if addr not in partials:
+                return m[0]
+            require(addr not in retained and addr not in seen, f"duplicate partial listing {addr} in {path}")
+            retained.add(addr)
+            return m["head"] + block(addr)
+
         result = BODY.sub(insert, text)
-        require(count == text.count("// XP2 pending ") == result.count("/* XP2 assembly\n"),
+        if partials:
+            result = PARTIAL.sub(retain, result)
+            seen.update(retained)
+        require(count == text.count("// XP2 pending ") and
+                count + len(retained) == result.count("/* XP2 assembly\n"),
                 f"unmatched pending body or extra listing in {path}")
         return result
 
@@ -70,16 +106,19 @@ def main():
     import signal_assembly
     signals = signal_assembly.review(evidence(), listings)
     print(f"{sum(map(len, signals.values())):,} signal listings verified")
+    partials, seen = inline_partials(), set()
     total = files = changed = 0
     for path in sorted((ROOT / "src").rglob("*.cpp")):
         before = path.read_text()
-        after = listings.render(before, path)
+        after = listings.render(before, path, partials, seen)
         if after != before:
             require(args.write, f"missing or stale assembly in {path}")
             path.write_text(after)
             changed += 1
         files += int("// XP2 pending " in after)
         total += after.count("// XP2 pending ")
+    require(seen == partials, f"missing partial listings {sorted(partials - seen)}")
+    print(f"{len(seen):,} partial listings verified")
     print(f"{total:,} listings in {files:,} files, {changed:,} changed")
 
 

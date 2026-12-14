@@ -115,3 +115,33 @@ for city-states. The 334 additional listener candidates need evidence
 of use by one of these players. Verify player-type guards and the actual
 dispatch target before following a shared path. Sampled stacks can omit
 intermediate calls and cannot establish which branch ran.
+
+### Configured behavior trees
+
+[Tree execution](functions/tree_execution.tsv) covers the common
+manager and tree passes for already resolved nodes. The
+[fixture](../tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp) installs
+trees in recycled ID slots, registers AIControl listeners for activation
+and polling, and dispatches through native-shaped function tables. The
+manager updates every tree before sweeping marked or finished temporary
+trees. The image registers activation and polling in InitializeLists.
+DoTurnEnd has a separate direct test.
+
+The stored decision fields use the XP2 parent, jump, first child, last
+child and resume index. Next computes the node's own destination before
+propagating status. ParentUpdate at `0x26b740d` recurses to compare
+destinations and may visit the parent again. Only completed or running
+leaf actions execute. A deferred parent still invokes its child's update.
+The raid-score test changes the score from the live game signal before
+the threshold comparison, and owner notices pass through the player's
+signals. Tests use synthetic trees and check no gameplay draws.
+
+Nine partial entries retain verified inline assembly. The local registry
+uses dense indices for the three selectors, four decorators, raid-score
+decision and notification leaf. Other payloads and the SQL factory,
+leader triggers, event subscriptions, contract pruning and cancellation,
+military operation teardown, archive desync handling and native controller
+ID recycling remain open. The simulator must supply a live player,
+control, signals, game, and the grants, barbarian manager and difficulty
+rows used by its nodes. These tests do not establish full NPC policy or
+live engine parity.

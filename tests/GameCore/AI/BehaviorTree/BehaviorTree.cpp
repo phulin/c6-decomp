@@ -50,15 +50,14 @@ void check(bool ok, std::source_location location = std::source_location::curren
 
 struct World : c6::test::ConstructionFixture {
     c6::AIControl control;
-    std::shared_ptr<c6::initialization::PlayerSignals> owned = std::make_shared<c6::initialization::PlayerSignals>();
-    c6::initialization::PlayerSignals& signals = *owned;
+    c6::initialization::PlayerSignals& signals =
+        *(game.players[0].player_signals = std::make_unique<c6::initialization::PlayerSignals>());
     c6::BarbarianManager barbarians;
     c6::initialization::Player& player = game.players[0];
     Manager trees;
     World() {
         control.initialized = true;
         player.ai_control = &control;
-        player.player_signals = owned;
         player.behavior_trees = &trees;
         player.id = 0;
         player.game = &game;

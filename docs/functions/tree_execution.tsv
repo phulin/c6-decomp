@@ -1,99 +1,99 @@
-rva	implementation	test	status	limits
-0x1fcca90	c6::initialization::Player::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.
-0x1fe58f0	c6::initialization::Player::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.
-0x1fccde0	c6::initialization::Player::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.
-0x20f31f0	c6::initialization::Player::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.
-0x1fd02a0	c6::initialization::Player::GetSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.
-0x200dc90	c6::AIController::GetCallbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.
-0x201cf20	c6::AIController::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.
-0x2021440	c6::AIController::GetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.
-0x213c870	c6::AIController::SetRunPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.
-0x2018e10	c6::AIControl::IsInitialized	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.
-0x201e410	c6::AIControl::CreateController	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Sequential controller IDs until native recycled allocation lands.
-0x213c5d0	GameCore::AI::Control::Callbacks::Callbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Native vptr initialization.
-0x213d490	GameCore::AI::Control::Callbacks::GetName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Static empty default name.
-0x26b3d20	GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks::BehaviorTreeControlCallbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Base constructed before binding tree.
-0x26b3d50	GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks::GetName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Virtual call through Control::Callbacks.
-0x20e8bd0	GameCore::AI::CollectionIndexData::CollectionIndexData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Zero iteration cursors.
-0x1fccec0	GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.
-0x1fcd340	GameCore::AI::GameModifierAnalysis::operator=	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.
-0x20dd370	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.
-0x20e7cc0	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.
-0x26c0880	GameCore::AI::GameModifierAnalysis::operator=	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.
-0x26ed440	GameCore::AI::BehaviorTree::NodeData::UninitializeData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	partial	Only the supported selectors, decorators, notify and raid data.
-0x26d5150	GameCore::AI::BehaviorTree::ConcurrentNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26d5160	GameCore::AI::BehaviorTree::ConcurrentNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26dcc60	GameCore::AI::BehaviorTree::SequenceNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26dcc70	GameCore::AI::BehaviorTree::SequenceNode::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26dcc80	GameCore::AI::BehaviorTree::SequenceNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26db2d0	GameCore::AI::BehaviorTree::PriorityNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26db2e0	GameCore::AI::BehaviorTree::PriorityNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da320	GameCore::AI::BehaviorTree::DifficultyDecorator::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da330	GameCore::AI::BehaviorTree::DifficultyDecorator::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Hash lookup over supplied difficulty definitions.
-0x26da4c0	GameCore::AI::BehaviorTree::DifficultyDecorator::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da2f0	GameCore::AI::BehaviorTree::NotNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da300	GameCore::AI::BehaviorTree::NotNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da700	GameCore::AI::BehaviorTree::IntervalDecorator::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da710	GameCore::AI::BehaviorTree::IntervalDecorator::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da780	GameCore::AI::BehaviorTree::IntervalDecorator::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da800	GameCore::AI::BehaviorTree::TurnLimitDecorator::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26da840	GameCore::AI::BehaviorTree::TurnLimitDecorator::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Explicit manager supplies native turn and economic speed.
-0x26b23b0	GameCore::AI::BehaviorTree::NotifyOwnerNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26b23d0	GameCore::AI::BehaviorTree::NotifyOwnerNode::Execute	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.
-0x26b2e20	GameCore::AI::BehaviorTree::BarbarianRaidingScoreNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Live game signal before score query. Presentation report omitted.
-0x26b3d60	GameCore::AI::BehaviorTree::BehaviorTree::BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Logical archive registration without network desync delegate.
-0x26b5c90	GameCore::AI::BehaviorTree::BehaviorTree::~BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Members destroyed in reverse order.
-0x26b4600	GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Nine configured node classes, no diagnostics or unrelated nodes. Local dense NT indices.
-0x26b61d0	GameCore::AI::BehaviorTree::BehaviorTree::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Invalid type sentinel until a typed definition is installed.
-0x26b6300	GameCore::AI::BehaviorTree::BehaviorTree::InitializeSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b63f0	GameCore::AI::BehaviorTree::BehaviorTree::InitializeTreeId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b64b0	GameCore::AI::BehaviorTree::BehaviorTree::AddToAiControl	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b5ea0	GameCore::AI::BehaviorTree::BehaviorTree::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Managed contract cancellation pending. Supported nodes create none.
-0x26b6520	GameCore::AI::BehaviorTree::BehaviorTree::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Contract progress and pruning pending.
-0x26b66b0	GameCore::AI::BehaviorTree::BehaviorTree::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.
-0x26b6890	GameCore::AI::BehaviorTree::BehaviorTree::UpdateNode	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.
-0x26b6a20	GameCore::AI::BehaviorTree::BehaviorTree::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.
-0x26b72b0	GameCore::AI::BehaviorTree::BehaviorTree::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.
-0x26b6a90	GameCore::AI::BehaviorTree::BehaviorTree::DoGameCoreActions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.
-0x26b6f50	GameCore::AI::BehaviorTree::BehaviorTree::CheckForDestroy	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.
-0x26b6c40	GameCore::AI::BehaviorTree::BehaviorTree::ReleaseUnusedUnits	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Uses the controller roster and starting-unit records.
-0x26b6d70	GameCore::AI::BehaviorTree::BehaviorTree::ReleaseUnits	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Requires live grants for units. Missing formations excluded.
-0x1fcce50	GameCore::AI::BehaviorTree::BehaviorTree::AssignTrigger	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x1fcce60	GameCore::AI::BehaviorTree::BehaviorTree::GetControlId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x1fe4830	GameCore::AI::BehaviorTree::BehaviorTree::GetTreeId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x1fe4d20	GameCore::AI::BehaviorTree::BehaviorTree::ChangeOwnerName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x1fe4d30	GameCore::AI::BehaviorTree::BehaviorTree::SetPresentValue	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x1fe4d40	GameCore::AI::BehaviorTree::BehaviorTree::SetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x1fe5970	GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x1fe5980	GameCore::AI::BehaviorTree::BehaviorTree::MarkForDestroy	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x214eeb0	GameCore::AI::BehaviorTree::BehaviorTree::GetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x214f930	GameCore::AI::BehaviorTree::BehaviorTree::GetRequestPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x2167520	GameCore::AI::BehaviorTree::BehaviorTree::CanRecruit	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b6fe0	GameCore::AI::BehaviorTree::BehaviorTree::GetBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b6ff0	GameCore::AI::BehaviorTree::BehaviorTree::EditBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b7760	GameCore::AI::BehaviorTree::BehaviorTree::GetTreeName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b8400	GameCore::AI::BehaviorTree::BehaviorTree::GetActionState	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b8ba0	GameCore::AI::BehaviorTree::BehaviorTree::DefaultNextIndexFunction	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26d72c0	GameCore::AI::BehaviorTree::BehaviorTree::GetPresentValue	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26dc9a0	GameCore::AI::BehaviorTree::BehaviorTree::Activate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26ddac0	GameCore::AI::BehaviorTree::BehaviorTree::SetAllowRecruiting	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26e5860	GameCore::AI::BehaviorTree::BehaviorTree::IsInitialized	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26e5970	GameCore::AI::BehaviorTree::BehaviorTree::MakeTemporary	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26e5c20	GameCore::AI::BehaviorTree::BehaviorTree::GetAutoArchive	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.
-0x26b8170	GameCore::AI::BehaviorTree::Manager::GetOwner	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26b82a0	GameCore::AI::BehaviorTree::Manager::EditBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26b8430	GameCore::AI::BehaviorTree::Manager::GetBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e4150	GameCore::AI::BehaviorTree::Manager::Manager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e4390	GameCore::AI::BehaviorTree::Manager::~Manager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	RAII destruction of tree slots before blackboard and query owners.
-0x26e4460	GameCore::AI::BehaviorTree::Manager::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e4490	GameCore::AI::BehaviorTree::Manager::InitializeLists	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Only turn activation and polling through AIControl. SQL, AI event and connection-change listeners pending.
-0x26e4860	GameCore::AI::BehaviorTree::Manager::InitializeArchive	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	No diagnostic log.
-0x26e4990	GameCore::AI::BehaviorTree::Manager::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e49b0	GameCore::AI::BehaviorTree::Manager::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Weak AIControl subscriptions expire. Triggered tree list and other signal subscriptions pending.
-0x26e4c10	GameCore::AI::BehaviorTree::Manager::DestroyTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Military EndOperation pending for attached operations.
-0x26e4c50	GameCore::AI::BehaviorTree::Manager::RemoveTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e4c70	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e4cb0	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e4e00	GameCore::AI::BehaviorTree::Manager::DoTurnActivate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e4ea0	GameCore::AI::BehaviorTree::Manager::DoTurn	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
-0x26e53a0	GameCore::AI::BehaviorTree::Manager::DoTurnEnd	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.
+rva	implementation	test	status	limits	assembly
+0x1fcca90	c6::initialization::Player::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x1fe58f0	c6::initialization::Player::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x1fccde0	c6::initialization::Player::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x20f31f0	c6::initialization::Player::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x1fd02a0	c6::initialization::Player::GetSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x200dc90	c6::AIController::GetCallbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x201cf20	c6::AIController::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x2021440	c6::AIController::GetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x213c870	c6::AIController::SetRunPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x2018e10	c6::AIControl::IsInitialized	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x201e410	c6::AIControl::CreateController	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Sequential controller IDs until native recycled allocation lands.	inline
+0x213c5d0	GameCore::AI::Control::Callbacks::Callbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Native vptr initialization.	-
+0x213d490	GameCore::AI::Control::Callbacks::GetName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Static empty default name.	-
+0x26b3d20	GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks::BehaviorTreeControlCallbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Base constructed before binding tree.	-
+0x26b3d50	GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks::GetName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Virtual call through Control::Callbacks.	-
+0x20e8bd0	GameCore::AI::CollectionIndexData::CollectionIndexData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Zero iteration cursors.	-
+0x1fccec0	GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
+0x1fcd340	GameCore::AI::GameModifierAnalysis::operator=	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
+0x20dd370	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
+0x20e7cc0	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
+0x26c0880	GameCore::AI::GameModifierAnalysis::operator=	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
+0x26ed440	GameCore::AI::BehaviorTree::NodeData::UninitializeData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	partial	Only the supported selectors, decorators, notify and raid data.	inline
+0x26d5150	GameCore::AI::BehaviorTree::ConcurrentNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26d5160	GameCore::AI::BehaviorTree::ConcurrentNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26dcc60	GameCore::AI::BehaviorTree::SequenceNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26dcc70	GameCore::AI::BehaviorTree::SequenceNode::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26dcc80	GameCore::AI::BehaviorTree::SequenceNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26db2d0	GameCore::AI::BehaviorTree::PriorityNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26db2e0	GameCore::AI::BehaviorTree::PriorityNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da320	GameCore::AI::BehaviorTree::DifficultyDecorator::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da330	GameCore::AI::BehaviorTree::DifficultyDecorator::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Hash lookup over supplied difficulty definitions.	-
+0x26da4c0	GameCore::AI::BehaviorTree::DifficultyDecorator::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da2f0	GameCore::AI::BehaviorTree::NotNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da300	GameCore::AI::BehaviorTree::NotNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da700	GameCore::AI::BehaviorTree::IntervalDecorator::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da710	GameCore::AI::BehaviorTree::IntervalDecorator::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da780	GameCore::AI::BehaviorTree::IntervalDecorator::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da800	GameCore::AI::BehaviorTree::TurnLimitDecorator::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26da840	GameCore::AI::BehaviorTree::TurnLimitDecorator::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Explicit manager supplies native turn and economic speed.	-
+0x26b23b0	GameCore::AI::BehaviorTree::NotifyOwnerNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26b23d0	GameCore::AI::BehaviorTree::NotifyOwnerNode::Execute	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
+0x26b2e20	GameCore::AI::BehaviorTree::BarbarianRaidingScoreNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Live game signal before score query. Presentation report omitted.	-
+0x26b3d60	GameCore::AI::BehaviorTree::BehaviorTree::BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Logical archive registration without network desync delegate.	inline
+0x26b5c90	GameCore::AI::BehaviorTree::BehaviorTree::~BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Members destroyed in reverse order.	-
+0x26b4600	GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Nine configured node classes, no diagnostics or unrelated nodes. Local dense NT indices.	inline
+0x26b61d0	GameCore::AI::BehaviorTree::BehaviorTree::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Invalid type sentinel until a typed definition is installed.	-
+0x26b6300	GameCore::AI::BehaviorTree::BehaviorTree::InitializeSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b63f0	GameCore::AI::BehaviorTree::BehaviorTree::InitializeTreeId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b64b0	GameCore::AI::BehaviorTree::BehaviorTree::AddToAiControl	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b5ea0	GameCore::AI::BehaviorTree::BehaviorTree::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Managed contract cancellation pending. Supported nodes create none.	inline
+0x26b6520	GameCore::AI::BehaviorTree::BehaviorTree::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Contract progress and pruning pending.	inline
+0x26b66b0	GameCore::AI::BehaviorTree::BehaviorTree::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
+0x26b6890	GameCore::AI::BehaviorTree::BehaviorTree::UpdateNode	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
+0x26b6a20	GameCore::AI::BehaviorTree::BehaviorTree::Next	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
+0x26b72b0	GameCore::AI::BehaviorTree::BehaviorTree::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
+0x26b6a90	GameCore::AI::BehaviorTree::BehaviorTree::DoGameCoreActions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
+0x26b6f50	GameCore::AI::BehaviorTree::BehaviorTree::CheckForDestroy	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	implemented	Configured nodes, native status ordering.	-
+0x26b6c40	GameCore::AI::BehaviorTree::BehaviorTree::ReleaseUnusedUnits	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Uses the controller roster and starting-unit records.	-
+0x26b6d70	GameCore::AI::BehaviorTree::BehaviorTree::ReleaseUnits	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Requires live grants for units. Missing formations excluded.	-
+0x1fcce50	GameCore::AI::BehaviorTree::BehaviorTree::AssignTrigger	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x1fcce60	GameCore::AI::BehaviorTree::BehaviorTree::GetControlId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x1fe4830	GameCore::AI::BehaviorTree::BehaviorTree::GetTreeId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x1fe4d20	GameCore::AI::BehaviorTree::BehaviorTree::ChangeOwnerName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x1fe4d30	GameCore::AI::BehaviorTree::BehaviorTree::SetPresentValue	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x1fe4d40	GameCore::AI::BehaviorTree::BehaviorTree::SetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x1fe5970	GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x1fe5980	GameCore::AI::BehaviorTree::BehaviorTree::MarkForDestroy	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x214eeb0	GameCore::AI::BehaviorTree::BehaviorTree::GetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x214f930	GameCore::AI::BehaviorTree::BehaviorTree::GetRequestPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x2167520	GameCore::AI::BehaviorTree::BehaviorTree::CanRecruit	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b6fe0	GameCore::AI::BehaviorTree::BehaviorTree::GetBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b6ff0	GameCore::AI::BehaviorTree::BehaviorTree::EditBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b7760	GameCore::AI::BehaviorTree::BehaviorTree::GetTreeName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b8400	GameCore::AI::BehaviorTree::BehaviorTree::GetActionState	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b8ba0	GameCore::AI::BehaviorTree::BehaviorTree::DefaultNextIndexFunction	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26d72c0	GameCore::AI::BehaviorTree::BehaviorTree::GetPresentValue	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26dc9a0	GameCore::AI::BehaviorTree::BehaviorTree::Activate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26ddac0	GameCore::AI::BehaviorTree::BehaviorTree::SetAllowRecruiting	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26e5860	GameCore::AI::BehaviorTree::BehaviorTree::IsInitialized	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26e5970	GameCore::AI::BehaviorTree::BehaviorTree::MakeTemporary	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26e5c20	GameCore::AI::BehaviorTree::BehaviorTree::GetAutoArchive	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26b8170	GameCore::AI::BehaviorTree::Manager::GetOwner	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26b82a0	GameCore::AI::BehaviorTree::Manager::EditBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26b8430	GameCore::AI::BehaviorTree::Manager::GetBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e4150	GameCore::AI::BehaviorTree::Manager::Manager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e4390	GameCore::AI::BehaviorTree::Manager::~Manager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	RAII destruction of tree slots before blackboard and query owners.	-
+0x26e4460	GameCore::AI::BehaviorTree::Manager::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e4490	GameCore::AI::BehaviorTree::Manager::InitializeLists	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Only turn activation and polling through AIControl. SQL, AI event and connection-change listeners pending.	inline
+0x26e4860	GameCore::AI::BehaviorTree::Manager::InitializeArchive	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	No diagnostic log.	-
+0x26e4990	GameCore::AI::BehaviorTree::Manager::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e49b0	GameCore::AI::BehaviorTree::Manager::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Weak AIControl subscriptions expire. Triggered tree list and other signal subscriptions pending.	inline
+0x26e4c10	GameCore::AI::BehaviorTree::Manager::DestroyTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Military EndOperation pending for attached operations.	inline
+0x26e4c50	GameCore::AI::BehaviorTree::Manager::RemoveTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e4c70	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e4cb0	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e4e00	GameCore::AI::BehaviorTree::Manager::DoTurnActivate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e4ea0	GameCore::AI::BehaviorTree::Manager::DoTurn	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26e53a0	GameCore::AI::BehaviorTree::Manager::DoTurnEnd	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-

@@ -74,3 +74,10 @@ The raw types, enums and incomplete declarations are JSON Lines files in
 `target/classes`. The class and method indexes use original DWARF lines.
 `homes.tsv` records C++ sites and closure parents at the last successful audit.
 A linked checkout can read the primary checkout's assembly and DWARF evidence.
+
+For an incomplete executable body with a function record, use the
+existing RVA tag and mark the record `partial`. An optional `assembly`
+column set to `inline` retains the GNU listing at the start of the
+function. The inline audit checks these against the pinned cache and
+requires one matching definition per retained address. Partial
+reconstructions remain pending in the whole-image classification.
