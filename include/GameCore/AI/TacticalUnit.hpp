@@ -6,20 +6,17 @@ namespace GameCore::AI {
 
 class TacticalUnit {
 public:
-    // XP2 declaration 0x21a3520
     TacticalUnit();
     void SetID(int iID);
     void SetUnitType(GameCore::UnitTypes type);
     void SetAuxIntData(int iAuxData);
     void SetTarget(const GameCore::Map::Plot::Instance * pPlot);
     GameCore::UnitTypes GetUnitType() const;
-    // XP2 declaration 0x21a36a0
     int GetID() const;
     // XP2 declaration 0x21a36d0
     void SetIntermediateLocation(const GameCore::PlotCoord & loc);
     int GetExpectedSelfDamage() const;
     int GetExpectedTargetDamage() const;
-    // XP2 declaration 0x21a3990
     TacticalUnit(const GameCore::AI::TacticalUnit &);
     // XP2 declaration 0x21a3a10
     const GameCore::PlotCoord & GetIntermediateLocation() const;
@@ -30,9 +27,9 @@ public:
     void SetExpectedTargetDamage(int damage);
     // XP2 declaration 0x21a3c20
     void SetExpectedSelfDamage(int damage);
-    // XP2 declaration 0x21a68d0
     TacticalUnit(GameCore::AI::TacticalUnit &&);
-    // XP2 declaration 0x21a6d10
+    TacticalUnit& operator=(const TacticalUnit&) = default;
+    TacticalUnit& operator=(TacticalUnit&&) = default;
     bool operator<(const GameCore::AI::TacticalUnit & unit) const;
     int GetMovesToTarget() const;
 private:

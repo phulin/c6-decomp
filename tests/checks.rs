@@ -101,6 +101,7 @@ cpp_checks!(rest_repair, healing);
 cpp_checks!(npc);
 cpp_checks!(operation_teams);
 cpp_checks!(operation_team_tick);
+cpp_checks!(tactical_recruitment);
 cpp_checks!(tribe_lifecycle);
 cpp_checks!(tribe_conversion);
 cpp_checks!(clan_entry);

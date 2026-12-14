@@ -19,6 +19,7 @@ namespace Initialization { struct PlayerStorage; }
 namespace GameCore::AI {
 
 class Tactical {
+    friend struct TacticalRecruitmentTest;
 public:
     using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
     void bindTurn(Player::Instance& player, const IdList& units);
@@ -49,7 +50,6 @@ public:
     void Uninitialize();
 private:
     void EstablishPriorities();
-    // XP2 declaration 0x2196490
     void RecruitUnits();
     void AssignMoves();
     // XP2 declaration 0x2196920
@@ -98,7 +98,6 @@ private:
     void PlotBarbarianRampageMoves();
     // XP2 declaration 0x219bdc0
     void PlotZombieHordeMoves();
-    // XP2 declaration 0x219c2d0
     void GatherUnitMoveList();
     // XP2 declaration 0x219c3c0
     bool FindUnitsInStrikingDistance(const GameCore::Map::Plot::Instance * plot, int numTurns, bool allowRangeFire, bool ignoreMeleeInCombatDistrict, GameCore::UnitAITypes excludedUnits);
@@ -156,7 +155,7 @@ private:
     GameCore::Message::Handle m_turnDeactivatedSignal;  // 0x158
     GameCore::IdList m_CurrentTurnUnits;  // 0x168
     GameCore::IdList m_usedUnits;  // 0x180
-    std::vector<GameCore::AI::TacticalUnit> m_UnitsForMove;  // 0x198
+    ::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>> m_UnitsForMove;  // 0x198
     GameCore::UnitAITypes m_zombieType;  // 0x1b0
     static const unsigned int AI_TACTICAL_LOGGING = 2776734332U;
 };

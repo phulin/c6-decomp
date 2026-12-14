@@ -26,6 +26,8 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/AI/TacticalAiRecruiter.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 
 namespace GameCore::AI {
 
@@ -988,42 +990,15 @@ void Tactical::EstablishPriorities() {
     m_prioritizedMoves.m_value.Update();
 }
 
-// XP2 pending 0x2196490
+// Linux XP2 RVA 0x2196490
 void Tactical::RecruitUnits() {
-    /* XP2 assembly
-    0x2196490: push   r15
-    0x2196492: push   r14
-    0x2196494: push   rbx
-    0x2196495: sub    rsp,0x10
-    0x2196499: mov    rbx,rdi
-    0x219649c: lea    r14,[rbx+0x168]
-    0x21964a3: mov    rdi,r14
-    0x21964a6: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21964ab: lea    r15,[rsp+0x8]
-    0x21964b0: mov    rdi,r15
-    0x21964b3: call   1e423a0 <GameCore::AI::TacticalAiRecruiter::TacticalAiRecruiter()@plt>
-    0x21964b8: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21964bf: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x21964c4: mov    edx,DWORD PTR [rbx+0xf8]
-    0x21964ca: mov    esi,0x3
-    0x21964cf: xor    r8d,r8d
-    0x21964d2: xor    r9d,r9d
-    0x21964d5: mov    rdi,rax
-    0x21964d8: mov    rcx,r15
-    0x21964db: call   1e4f5a0 <GameCore::AI::Control::Manager::RecruitUnits(GameCore::AI::Control::ControlPriority, unsigned int, GameCore::AI::Control::UnitEvaluator*, int, bool) const@plt>
-    0x21964e0: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21964e7: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x21964ec: mov    esi,DWORD PTR [rbx+0xf8]
-    0x21964f2: mov    rdi,rax
-    0x21964f5: mov    rdx,r14
-    0x21964f8: call   1f27580 <GameCore::AI::Control::Manager::GetMyUnits(unsigned int, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&) const@plt>
-    0x21964fd: add    rsp,0x10
-    0x2196501: pop    rbx
-    0x2196502: pop    r14
-    0x2196504: pop    r15
-    0x2196506: ret
-    */
-    xp2::unimplemented(0x2196490);
+    m_CurrentTurnUnits.clear();
+    TacticalAiRecruiter recruiter;
+    auto& grants = *m_pPlayer->game->grants;
+    recruiter.grants = &grants;
+    m_pPlayer->GetAiControlManager().RecruitUnits(*m_pPlayer, grants, Control::ControlPriority{3},
+                                                 m_controlId.m_value, &recruiter, 0, false);
+    m_pPlayer->GetAiControlManager().GetMyUnits(m_controlId.m_value, m_CurrentTurnUnits);
 }
 
 // Linux XP2 RVA 0x2196510
@@ -6838,79 +6813,19 @@ void Tactical::PlotZombieHordeMoves() {
     xp2::unimplemented(0x219bdc0);
 }
 
-// XP2 pending 0x219c2d0
+// Linux XP2 RVA 0x219c2d0
 void Tactical::GatherUnitMoveList() {
-    /* XP2 assembly
-    0x219c2d0: push   rbp
-    0x219c2d1: push   r15
-    0x219c2d3: push   r14
-    0x219c2d5: push   r13
-    0x219c2d7: push   r12
-    0x219c2d9: push   rbx
-    0x219c2da: sub    rsp,0x38
-    0x219c2de: mov    r12,rdi
-    0x219c2e1: mov    rdi,QWORD PTR [r12+0xa0]
-    0x219c2e9: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
-    0x219c2ee: mov    r14,rax
-    0x219c2f1: lea    r15,[r12+0x198]
-    0x219c2f9: mov    rdi,r15
-    0x219c2fc: call   1edace0 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x219c301: add    r12,0x168
-    0x219c308: mov    rdi,r12
-    0x219c30b: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x219c310: mov    rbx,rax
-    0x219c313: mov    rdi,r12
-    0x219c316: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x219c31b: cmp    rbx,rax
-    0x219c31e: je     219c3aa
-    0x219c324: lea    r13,[rsp+0x8]
-    0x219c329: nop    DWORD PTR [rax+0x0]
-    0x219c330: mov    esi,DWORD PTR [rbx]
-    0x219c332: mov    rdi,r14
-    0x219c335: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x219c33a: mov    rbp,rax
-    0x219c33d: test   rbp,rbp
-    0x219c340: je     219c399
-    0x219c342: mov    rdi,rbp
-    0x219c345: call   1e07700 <GameCore::Unit::IInstance::HasProcessedTurn() const@plt>
-    0x219c34a: test   al,al
-    0x219c34c: jne    219c399
-    0x219c34e: mov    rdi,r13
-    0x219c351: call   1ef1d60 <GameCore::AI::TacticalUnit::TacticalUnit()@plt>
-    0x219c356: mov    rdi,rbp
-    0x219c359: call   1e42f80 <GameCore::Unit::IInstance::GetID() const@plt>
-    0x219c35e: mov    rdi,r13
-    0x219c361: mov    esi,eax
-    0x219c363: call   1f11390 <GameCore::AI::TacticalUnit::SetID(int)@plt>
-    0x219c368: mov    rdi,rbp
-    0x219c36b: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x219c370: mov    rdi,r13
-    0x219c373: mov    esi,eax
-    0x219c375: call   1e7b280 <GameCore::AI::TacticalUnit::SetUnitType(GameCore::UnitTypes)@plt>
-    0x219c37a: xor    esi,esi
-    0x219c37c: mov    rdi,rbp
-    0x219c37f: call   1f0cb90 <GameCore::Unit::Instance::GetCombat(bool) const@plt>
-    0x219c384: mov    rdi,r13
-    0x219c387: mov    esi,eax
-    0x219c389: call   1fb2bb0 <GameCore::AI::TacticalUnit::SetAuxIntData(int)@plt>
-    0x219c38e: mov    rdi,r15
-    0x219c391: mov    rsi,r13
-    0x219c394: call   1f4b590 <Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::TacticalUnit const&)@plt>
-    0x219c399: add    rbx,0x4
-    0x219c39d: mov    rdi,r12
-    0x219c3a0: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x219c3a5: cmp    rbx,rax
-    0x219c3a8: jne    219c330
-    0x219c3aa: add    rsp,0x38
-    0x219c3ae: pop    rbx
-    0x219c3af: pop    r12
-    0x219c3b1: pop    r13
-    0x219c3b3: pop    r14
-    0x219c3b5: pop    r15
-    0x219c3b7: pop    rbp
-    0x219c3b8: ret
-    */
-    xp2::unimplemented(0x219c2d0);
+    auto& roster = *m_pPlayer->EditUnits();
+    m_UnitsForMove.clear();
+    for (const auto id : m_CurrentTurnUnits) {
+        const auto* unit = roster.FindByID(id);
+        if (!unit || unit->HasProcessedTurn()) continue;
+        TacticalUnit move;
+        move.SetID(static_cast<int>(unit->GetID()));
+        move.SetUnitType(UnitTypes(unit->GetType()));
+        move.SetAuxIntData(unit->health.GetCombat(false));
+        m_UnitsForMove.push_back(move);
+    }
 }
 
 // XP2 pending 0x219c3c0
