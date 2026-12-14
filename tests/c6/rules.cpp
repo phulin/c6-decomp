@@ -2,6 +2,7 @@
 #include "c6/congress/congress.hpp"
 #include "c6/growth.hpp"
 #include "c6/production.hpp"
+#include "c6/purchase.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -15,6 +16,7 @@ int main(int argc, char** argv) {
     constexpr c6::Economic standard{100};
     const c6::congress::Rules rules;
     c6::congress::Resolution ballot;
+    const c6::ProductionCosts costs{.tech_percent = 0, .civic_percent = 0, .game_escalation = 1000};
     std::int32_t kind, a, b, c;
     while (std::cin >> kind >> a >> b >> c) {
         switch (kind) {
@@ -49,6 +51,13 @@ int main(int argc, char** argv) {
             for (int i = 0; i < 64; ++i)
                 std::cout << ' ' << ballot.GetPlayerVotes(i);
             std::cout << '\n';
+            break;
+        }
+        case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: {
+            const auto production = costs.ComputeCostEscalation(kind - 10, a, b, c);
+            const auto purchase = c6::CityPurchase::CalculatePurchaseCostFromProductionCost;
+            std::cout << production << ' ' << purchase(production, c6::PurchaseYield::gold)
+                      << ' ' << purchase(production, c6::PurchaseYield::faith) << '\n';
             break;
         }
         default:

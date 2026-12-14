@@ -38,6 +38,32 @@ def rows():
             for amount in (2**31 - 1, -2**31, 0, 3):
                 yield 6, slot, amount, 0
 
+    # Kind 10 + model carries base production, progression parameter and
+    # count (or completion percent). Model 7 needs a later era to change cost.
+    for base in (-1, 0, 1, 25, 54, 65, 80, 199, 400, 1000):
+        for model in (0, 6, 8):
+            for step in (4, 20, 30):
+                for count in (0, 1, 2, 10, 50):
+                    yield 10 + model, base, step, count
+        for multiplier in (50, 99, 101, 150, 500, 1000):
+            for percent in range(101):
+                yield 11, base, multiplier, percent
+        for model in (2, 3, 4):
+            for rate in (-10, 1, 10, 25, 100):
+                for count in (-1, 0, 1, 2, 5, 10, 20, 50, 99, 100):
+                    yield 10 + model, base, rate, count
+        for discount in (1, 25, 40, 99, 100):
+            for count in (0, 1, 2):
+                yield 15, base, discount, count
+
+    # Signed product boundaries for escalation and gold/faith conversion.
+    for shift in (29, 30, 31):
+        for delta in (-1, 0, 1):
+            base = 2**shift + delta
+            if base < 2**31:
+                yield 10, base - 1, 1, 1
+                yield 11, base, 1000, 50
+
 
 def prepare(run, research, assets, loader_env):
     # Use the supplied host's real startup and shutdown. Only instrument the

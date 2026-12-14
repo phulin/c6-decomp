@@ -37,6 +37,28 @@ int compare_rules(void *module)
         dlsym(module, UTILITIES "22ComputePercentCompleteEi11FixedPointTILj8EE");
     int (*cost)(const void *, int) = dlsym(module, ECONOMIC "19GetFavorCostOfVotesEi");
     int (*limit)(const void *, int) = dlsym(module, ECONOMIC "20GetMaxVoteswithFavorEi");
+    const void *(*get_player)(int) = dlsym(module, "_ZN8GameCore7Context7Globals9GetPlayerENS_11PlayerTypesE");
+    const void *(*techs)(const void *) = dlsym(module, "_ZNK8GameCore6Player8Instance8GetTechsEv");
+    const void *(*culture)(const void *) = dlsym(module, "_ZNK8GameCore6Player8Instance10GetCultureEv");
+    int (*tech_percent)(const void *) = dlsym(module, "_ZNK8GameCore6Player5Techs26GetPercentCompleteAllTechsEv");
+    int (*civic_percent)(const void *) = dlsym(module, "_ZNK8GameCore6Player7Culture27GetPercentCompleteAllCivicsEv");
+    const void *(*parameters)(void) = dlsym(module, "_ZN8GameCore7Context7Globals13GetParametersEv");
+    int (*game_escalation)(const void *) = dlsym(module, "_ZNK8GameCore4Game16GlobalParameters20GAME_COST_ESCALATIONEv");
+    int (*escalate)(const void *, int, int, int, int, const void *) =
+        dlsym(module, ECONOMIC "21ComputeCostEscalationENS_21CostProgressionModelsEiiiPKNS_6Player8InstanceE");
+    int (*purchase)(const void *, int, int) =
+        dlsym(module, ECONOMIC "39CalculatePurchaseCostFromProductionCostEiNS_10YieldTypesE");
+    const int *gold = dlsym(module, "_ZN8GameCore10YIELD_GOLDE");
+    const int *faith = dlsym(module, "_ZN8GameCore11YIELD_FAITHE");
+    if (!get_player || !techs || !culture || !tech_percent || !civic_percent || !parameters ||
+        !game_escalation || !escalate || !purchase || !gold || !faith)
+        return 210;
+    // Models 2–5 can re-enter model 1 with the player's research progress.
+    const void *player = get_player(0);
+    if (!player || !techs(player) || !culture(player) || !parameters() ||
+        tech_percent(techs(player)) != 0 || civic_percent(culture(player)) != 0 ||
+        game_escalation(parameters()) != 1000)
+        return 211;
     void (*construct)(void *) = dlsym(module, "_ZN" RESOLUTION "C1Ev");
     void (*destroy)(void *) = dlsym(module, "_ZN" RESOLUTION "D2Ev");
     void (*reset)(void *, bool) = dlsym(module, "_ZN" RESOLUTION "5ResetEb");
@@ -103,6 +125,12 @@ int compare_rules(void *module)
             for (int i = 0; i < 64; ++i)
                 fprintf(out, " %d", votes(ballot, i));
             fputc('\n', out);
+            break;
+        }
+        case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: {
+            const int production = escalate(rules, kind - 10, a, b, c, player);
+            fprintf(out, "%d %d %d\n", production, purchase(rules, production, *gold),
+                    purchase(rules, production, *faith));
             break;
         }
         default:
