@@ -7,7 +7,5 @@
 // XP2 test 0x2141c10 InfluenceMap::ShouldIgnoreUnit
 // XP2 test 0x2141c80 InfluenceMap::ShouldIgnoreDistrict
 // XP2 test 0x2141d50 InfluenceMap::NumCells
-// XP2 test 0x2141de0 InfluenceMap::GetReligiousInfluence
-// XP2 test 0x2141e30 InfluenceMap::GetSafestMovePlotFor
 // XP2 test 0x2142490 InfluenceMap::ShouldIgnoreCity
 // XP2 test 0x2708950 InfluenceMap::front

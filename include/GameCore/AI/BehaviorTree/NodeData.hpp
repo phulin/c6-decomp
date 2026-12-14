@@ -18,7 +18,7 @@ enum class NODE_TYPE : int {
     NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_UPGRADE_UNITS, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
     NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, NT_FINDUNIT,
     NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT,
-    NT_DECODE_TRIGGER, Count
+    NT_DECODE_TRIGGER, NT_PROTECT_UNIT, Count
 };
 
 struct DecisionState {
@@ -40,6 +40,11 @@ struct ConcurrentNodeData {
     SharedData<const bool> ExitOnSuccess;
     int CurrentFailures{};
     unsigned LastChildIndex{};
+};
+struct ProtectUnitData {
+    SharedData<const PriorityList<unsigned>> UnitList;
+    SharedData<const FixedPointT<8>> DamagePercentage;
+    int NumUnitsToProtect{};
 };
 struct MoveUnitData {
     SharedData<const PriorityList<unsigned>> UnitList;
@@ -139,7 +144,7 @@ public:
                  TurnLimitData, IntervalData, UpgradeUnitsData, NotifyOwnerData, BarbarianRaidingScoreData,
                  BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData,
                  FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
-                 DecodeTriggerData> value;
+                 DecodeTriggerData, ProtectUnitData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

@@ -4,6 +4,11 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Unit/Operations/Movement.hpp"
@@ -113,6 +118,55 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
     bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
     void ClearOperations(Combat::MeleeUnit&) override {}
     void UnitHealed(const Combat::MeleeUnit&, Int, Int) override {}
+};
+
+struct MovementOrders {
+    GameCore::Pathfinder::TwoLayer finder{{16, 12, true, false}, {false, true}};
+    GameCore::Pathfinder::ResultNodeArray cache;
+    ops::MoveServices movement;
+    MovementOperations::World world;
+    TurnUnit turn;
+    UnitStart start;
+    RestRepair::Rules rest{start, {}};
+    UnitOperations::Definitions rows{{{0x7fa205d1}, {ops::move_to_hash}, {Fortify::fortify_hash}}};
+    UnitOperations::Registry registry{rows};
+
+    MovementOrders(Fixture& f, Actor& a, GameCore::Rules::Players::Shared::Instance& rules,
+                   const GameCore::AI::InfluenceMap& influence)
+        : movement{f.roster, f},
+          world{[&a](Int owner, Hash id) { return owner == 0 && id == a.unit.GetID() ? &a.operations : nullptr; },
+                [&rules](const auto&) -> const auto& { return rules; },
+                [&a](const auto& actor) { return &actor == &a.operations.unit ? &a.operations : nullptr; }, 1},
+          turn{a.operations.unit, a.unit.health, a.unit.operations} {
+        auto& context = f.contexts.at(a.unit.GetID());
+        context.map = &f.map;
+        context.player_human = context.unit_human = false;
+        context.visible_to_owner = [](const auto&) { return true; };
+        context.visible_to_any_human = [](auto) { return false; };
+        movement.finder = &finder;
+        movement.BindPlacement(rules);
+        movement.ordinary.grants = &f.grants;
+        movement.children = [](auto&) { return std::vector<ops::Child>{}; };
+        movement.tutorial = [](auto&, auto) { return 0; };
+        movement.edge = [&](auto from, auto to) {
+            return GameCore::Rules::Movement::Instance{{1, 2, 2, 2}, {16, 12, true, false},
+                rules.plot(from), rules.plot(to), {}, false, false, false, {}};
+        };
+        auto& query = finder.path.queries;
+        query.is_automated = [](auto) { return false; };
+        query.influence = [&influence](auto plot) { return influence.GetInfluence(plot); };
+        query.revealed = [](auto) { return true; };
+        query.canyon = query.hills = [](auto) { return false; };
+        query.adjacent_nonrevealed = [](auto) { return 0; };
+        query.feature = [](auto) { return std::nullopt; };
+        query.edge = movement.edge;
+        a.operations.cache = &cache;
+        a.operations.moves = &movement;
+        start.actors.emplace(a.unit.GetID(), UnitStartActor{turn, a.operations});
+        registry.Initialize();
+        registry.RegisterAvailable({.rest = &rest, .movement = &world});
+        registry.Bind(context);
+    }
 };
 
 void moveUnitNode() {
@@ -226,45 +280,10 @@ void moveUnitNode() {
     roster.manager.SetProcessedTurn(id, false);
     data.ChosenUnit = UINT32_MAX;
 
-    auto& context = f.contexts.at(id);
-    context.map = &f.map;
-    context.player_human = context.unit_human = false;
-    context.visible_to_owner = [](const auto&) { return true; };
-    context.visible_to_any_human = [](auto) { return false; };
-    GameCore::Pathfinder::TwoLayer finder{{16, 12, true, false}, {false, true}};
-    GameCore::Pathfinder::ResultNodeArray cache;
-    ops::MoveServices movement{f.roster, f};
-    movement.finder = &finder;
-    movement.BindPlacement(rules);
-    movement.ordinary.grants = &f.grants;
-    movement.children = [](auto&) { return std::vector<ops::Child>{}; };
-    movement.tutorial = [](auto&, auto) { return 0; };
-    movement.edge = [&](auto from, auto to) {
-        return GameCore::Rules::Movement::Instance{{1, 2, 2, 2}, {16, 12, true, false},
-            rules.plot(from), rules.plot(to), {}, false, false, false, {}};
-    };
-    auto& query = finder.path.queries;
-    query.is_automated = [](auto) { return false; };
-    query.influence = [&influence](auto plot) { return influence.GetInfluence(plot); };
-    query.revealed = [](auto) { return true; };
-    query.canyon = query.hills = [](auto) { return false; };
-    query.adjacent_nonrevealed = [](auto) { return 0; };
-    query.feature = [](auto) { return std::nullopt; };
-    query.edge = movement.edge;
-    a.operations.cache = &cache;
-    a.operations.moves = &movement;
-    MovementOperations::World world{
-        [&](Int ownerId, Hash key) { return ownerId == 0 && key == id ? &a.operations : nullptr; },
-        [&](const auto&) -> const auto& { return rules; },
-        [&](const auto& actor) { return &actor == &a.operations.unit ? &a.operations : nullptr; }, 1};
-    UnitOperations::Definitions rows{{{0x7fa205d1}, {ops::move_to_hash}}};
-    UnitOperations::Registry registry{rows};
-    registry.Initialize();
-    registry.RegisterAvailable({.movement = &world});
-    registry.Bind(context);
+    MovementOrders orders{f, a, rules, influence};
     danger = 0;
     unit.SetAiPlanner(nullptr);
-    check(update() == BT_RUNNING && data.ChosenUnit == id && cache.path.empty(), "const formation preview");
+    check(update() == BT_RUNNING && data.ChosenUnit == id && orders.cache.path.empty(), "const formation preview");
     data.ChosenUnit = UINT32_MAX;
     planner.AddReachablePosition(target, origin, 1, {256}, false);
     unit.SetAiPlanner(&planner);
@@ -294,6 +313,178 @@ void moveUnitNode() {
     data.Location = location;
     influence.Uninitialize();
     check(cells.empty() && !influence.GetInfluence(target), "uninitialize clears influence");
+}
+
+void protectUnitNode() {
+    namespace BT = GameCore::AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using enum BT::DataTypes;
+    static_assert(sizeof(BT::ProtectUnitData) == 0x28 &&
+                  offsetof(BT::ProtectUnitData, DamagePercentage) == 0x10 &&
+                  offsetof(BT::ProtectUnitData, NumUnitsToProtect) == 0x20);
+
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    GameCore::AI::Control::Manager control;
+    player.ai_control = &control;
+    GameCore::AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    auto& cells = influence.bindMap(f.map);
+    cells.resize(f.map.GetPlotCount());
+    BT::Manager manager;
+    manager.Initialize(&player);
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    tree.m_controlId = 17;
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_PROTECT_UNIT, {BT::ProtectUnitData{}}};
+    auto& data = node.Data.get<BT::ProtectUnitData>();
+    auto update = [&] { return BT::ProtectUnitNode::Update(node.Data, player, tree); };
+    auto execute = [&] { BT::ProtectUnitNode::Execute(node.Data, tree, manager, player); };
+    data.NumUnitsToProtect = 7;
+    check(update() == BT_FAILURE && !data.NumUnitsToProtect, "empty protection group resets count");
+
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    const auto origin = unit.GetLocation();
+    NpcUnit view{tree.GetControlId()};
+    view.record = &unit;
+    unit.SetAiController(view.controller);
+    control.units.push_back(&view);
+    auto& danger = cells.at(f.p->index);
+    danger = -1;
+    check(update() == BT_SUCCESS && !data.NumUnitsToProtect, "negative influence needs no protection");
+    danger = 4;
+    check(update() == BT_RUNNING && data.NumUnitsToProtect == 1, "missing threshold includes undamaged units");
+    auto& board = manager.EditBlackboard();
+    auto* thresholds = board.GetList<FixedPointT<8>>(FIXED_POINT_DATA);
+    data.DamagePercentage.Initialize(thresholds, int(FIXED_POINT_DATA), thresholds->emplace(FixedPointT<8>{129}));
+    unit.health.damage = 50;
+    check(update() == BT_SUCCESS, "fractional damage threshold is not truncated");
+    thresholds->at(data.DamagePercentage.Index()).raw = 128;
+    check(update() == BT_RUNNING, "damage threshold includes exact equality");
+    auto* lists = board.GetList<BT::PriorityList<unsigned>>(ID_LIST);
+    data.UnitList.Initialize(lists, int(ID_LIST), lists->emplace(BT::PriorityList<unsigned>{}));
+    auto& list = lists->at(data.UnitList.Index());
+    check(update() == BT_FAILURE && !data.NumUnitsToProtect, "bound empty list suppresses controller fallback");
+    list.emplace_back(id, 0, BT::BEHAVIOR_TREE_PRIORITY::BTP_LOW_PRIORITY);
+    list.emplace_back(id, 1, BT::BEHAVIOR_TREE_PRIORITY::BTP_HIGH_PRIORITY);
+    check(update() == BT_RUNNING && data.NumUnitsToProtect == 2, "priority entries counted in order without deduplication");
+    list.pop_back();
+    unit.operations.location = PlotCoord::Default();
+    execute();
+    check(update() == BT_SUCCESS && !data.NumUnitsToProtect, "missing plot skips protection");
+    unit.operations.location = origin;
+    check(update() == BT_RUNNING, "restored danger");
+    f.config.slots[0].status = 1;
+    execute();
+    check(!unit.HasProcessedTurn(), "no planner leaves the unit alone");
+
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    std::vector<GameCore::Map::Plot::Instance> views;
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    views.reserve(plots.size());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        views.emplace_back(terrain, *f.map.GetPlot(i));
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    GameCore::Game::Fallout::Manager fallout{f.map};
+    fallout.plots.resize(plots.size());
+    influence.bindMovement(views, fallout);
+    GameCore::AI::Targets targets;
+    GameCore::AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 1);
+    unit.SetAiPlanner(&planner);
+    const auto* near = f.neighbor(0);
+    const auto* far = f.map.GetPlotFromDelta(origin, 2, 0);
+    auto safest = [&](int minimum = 0, const GameCore::AI::InfluenceMap::LocationVector* excluded = nullptr) {
+        return influence.GetSafestMovePlotFor(&unit, {group.GetMovesRemaining()}, excluded, false,
+                                             PlotCoord::Default(), minimum);
+    };
+    planner.AddReachablePosition(near->location, origin, 1, {256}, false);
+    planner.AddReachablePosition(far->location, near->location, 1, {0}, false);
+    check(safest() == &views[far->index] && safest(1) == &views[near->index] && !safest(2),
+          "safe plots prefer less remaining movement after the whole move minimum");
+    GameCore::AI::InfluenceMap::LocationVector excluded;
+    excluded.push_back(far->location);
+    check(safest(0, &excluded) == &views[near->index], "excluded safe plot");
+    cells[near->index] = cells[far->index] = 3;
+    check(safest() == &views[far->index], "equal foreign danger prefers farther plot");
+    cells[far->index] = 5;
+    check(safest() == &views[near->index] &&
+          influence.GetSafestMovePlotFor(&unit, {0}, nullptr, false, far->location, 0) == &views[far->index],
+          "combat unit accepts higher danger toward a valid goal");
+    f.yields.plots[far->index].owner = 0;
+    check(safest() == &views[far->index], "owned plot preferred when both positions are dangerous");
+    f.yields.plots[far->index].owner = -1;
+    cells[far->index] = 3;
+    unit.health.combat = 0;
+    f.yields.plots[far->index].terrain = 15;
+    check(safest() == &views[near->index], "lone civilian avoids dangerous water after land");
+    f.yields.plots[far->index].terrain = -1;
+    unit.health.combat = f.grants.types[0].combat;
+    auto& religious = influence.religiousCells();
+    check(!influence.GetReligiousInfluence(0), "empty religious map");
+    religious.resize(plots.size());
+    religious[near->index] = -4;
+    check(influence.GetReligiousInfluence(near->index) == -4 && !influence.GetReligiousInfluence(-1) &&
+          !influence.GetReligiousInfluence(plots.size()) && safest() == &views[far->index],
+          "religious influence is signed, bounded and ignored without charges");
+    unit.religion.ChangeSpreadCharges(1, f);
+    check(safest() == &views[near->index], "religious influence can make the nearer plot safe");
+    unit.religion.ChangeSpreadCharges(-1, f);
+    fallout.plots[far->index].turns = 1;
+    cells[near->index] = 0;
+    cells[far->index] = -1;
+    check(safest() == &views[near->index], "fallout vetoes the preferred safe plot");
+
+    MovementOrders orders{f, a, rules, influence};
+    f.config.slots[0].status = 3;
+    execute();
+    f.config.slots[0].status = 1;
+    danger = 0;
+    execute();
+    danger = 4;
+    unit.health.damage = 49;
+    execute();
+    unit.health.damage = 50;
+    data.NumUnitsToProtect = 0;
+    execute();
+    check(!unit.HasProcessedTurn() && unit.GetLocation() == origin, "human, current influence, damage and count gates");
+    tree.m_actionStates[0] = tree.UpdateNode(0, player, node, tree.m_decisionStates[0]);
+    check(tree.m_actionStates[0] == BT_RUNNING && data.NumUnitsToProtect == 1, "protection leaf dispatch");
+    tree.DoGameCoreActions(tree.m_requestPriority);
+    std::vector<int> inserted;
+    for (const auto& [key, event] : f.events)
+        if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
+    check(inserted == std::vector<int>{1, 2} && unit.HasProcessedTurn() && unit.GetLocation() == near->location &&
+          group.location == near->location && a.operations.unit.GetMovesRemaining() == 0 &&
+          f.grants.occupants.GetUnitCount(origin, 0) == 0 && f.grants.occupants.GetUnitCount(near->location, 0) == 1 &&
+          !f.gameplay.calls, "protection moves, fortifies and finishes the live unit without RNG");
+    unit.SetAiPlanner(nullptr);
+    node.Data.UninitializeData(node.NodeType);
+    check(lists->emplace(BT::PriorityList<unsigned>{}) == data.UnitList.Index() &&
+          thresholds->emplace(FixedPointT<8>{}) == data.DamagePercentage.Index(),
+          "protection releases both shared input slots");
 }
 
 void decodeUnits() {
@@ -773,6 +964,7 @@ void merge_army() {
 
 int main() {
     moveUnitNode();
+    protectUnitNode();
     decodeUnits();
     formationNode();
     factories();

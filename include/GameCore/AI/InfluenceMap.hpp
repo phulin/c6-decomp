@@ -5,6 +5,8 @@
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 #include "FAutoVariable.hpp"
+#include "FixedPointT.hpp"
+#include <span>
 #include <vector>
 
 namespace GameCore::AI {
@@ -16,6 +18,8 @@ public:
         map_ = &map;
         return m_influence.m_value;
     }
+    std::vector<short>& religiousCells() { return m_religiousInfluence.m_value; }
+    void bindMovement(std::span<const Map::Plot::Instance> plots, const Game::Fallout::Manager& fallout);
     using LocationVector = ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
     InfluenceMap();
     ~InfluenceMap();
@@ -40,11 +44,10 @@ public:
     unsigned int NumCells() const;
     int GetInfluence(int index) const;
     int GetInfluence(const GameCore::PlotCoord & plot) const;
-    // XP2 declaration 0x2141de0
     int GetReligiousInfluence(int index) const;
-    // XP2 declaration 0x2141e30
     // DWARF: const GameCore::Map::Plot::Instance * GetSafestMovePlotFor(GameCore::Unit::Instance * unit, GameCore::FixedPoint range, const GameCore::AI::InfluenceMap::LocationVector * excludedPlots, bool canSwap, GameCore::PlotCoord goal, int needMovesLeft) const;
-    const GameCore::Map::Plot::Instance * GetSafestMovePlotFor(GameCore::Unit::Instance * unit, GameCore::FixedPoint range, const GameCore::AI::InfluenceMap::LocationVector * excludedPlots, bool canSwap, GameCore::PlotCoord goal, int needMovesLeft) const;
+    const Map::Plot::Instance* GetSafestMovePlotFor(Unit::Instance* unit, FixedPointT<8> range,
+        const LocationVector* excludedPlots, bool canSwap, PlotCoord goal, int needMovesLeft) const;
 private:
     // XP2 declaration 0x2142490
     bool ShouldIgnoreCity(const GameCore::City::Instance & city) const;
@@ -59,6 +62,8 @@ private:
     FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_influence;  // 0xb0
     FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_religiousInfluence;  // 0xd8
     const Map::IInstance* map_{};
+    std::span<const Map::Plot::Instance> plots_{};
+    const Game::Fallout::Manager* fallout_{};
 };
 
 } // namespace GameCore::AI

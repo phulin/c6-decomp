@@ -4,6 +4,7 @@
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
+#include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -2103,6 +2104,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_TURNLIMIT_DECORATOR).parent = TurnLimitDecorator::ParentUpdate;
     slot(NT_MAKE_FORMATION).leaf = MakeFormationNode::Update;
     slot(NT_MAKE_FORMATION).execute = MakeFormationNode::Execute;
+    slot(NT_PROTECT_UNIT).leaf = ProtectUnitNode::Update;
+    slot(NT_PROTECT_UNIT).execute = ProtectUnitNode::Execute;
     slot(NT_MOVEUNIT).leaf = MoveUnitNode::Update;
     slot(NT_MOVEUNIT).execute = MoveUnitNode::Execute;
     slot(NT_UPGRADE_UNITS).leaf = UpgradeUnitsNode::Update;

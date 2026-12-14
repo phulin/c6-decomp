@@ -3842,6 +3842,12 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         get<BarbarianRaidingScoreData>().NeededScore.Release();
         get<BarbarianRaidingScoreData>().SignalAtStart.Release();
         break;
+    case NT_PROTECT_UNIT: {
+        auto& data = get<ProtectUnitData>();
+        data.UnitList.Release();
+        data.DamagePercentage.Release();
+        break;
+    }
     case NT_MOVEUNIT: {
         auto& data = get<MoveUnitData>();
         data.UnitList.Release();

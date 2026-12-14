@@ -741,6 +741,9 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.IntervalDuration);
         } else if constexpr (std::is_same_v<T, UpgradeUnitsData>) {
             visit(d.CanDelete);
+        } else if constexpr (std::is_same_v<T, ProtectUnitData>) {
+            visit(d.UnitList);
+            visit(d.DamagePercentage);
         } else if constexpr (std::is_same_v<T, MoveUnitData>) {
             visit(d.UnitList);
             visit(d.Location);

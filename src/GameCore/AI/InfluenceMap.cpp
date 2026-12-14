@@ -1,5 +1,14 @@
 #include "GameCore/AI/InfluenceMap.hpp"
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Formation/Instance.hpp"
+
+#include <algorithm>
+#include <stdexcept>
 
 namespace GameCore::AI {
 
@@ -847,446 +856,93 @@ int InfluenceMap::GetInfluence(const PlotCoord& plot) const {
     return GetInfluence(map_->GetPlotIndex(plot));
 }
 
-// XP2 pending 0x2141de0
+// Linux XP2 RVA 0x2141de0
 int InfluenceMap::GetReligiousInfluence(int index) const {
-    /* XP2 assembly
-    0x2141de0: push   rbp
-    0x2141de1: push   r14
-    0x2141de3: push   rbx
-    0x2141de4: mov    ebp,esi
-    0x2141de6: mov    rbx,rdi
-    0x2141de9: add    rbx,0xe8
-    0x2141df0: mov    rdi,rbx
-    0x2141df3: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2141df8: xor    r14d,r14d
-    0x2141dfb: test   ebp,ebp
-    0x2141dfd: js     2141e1e
-    0x2141dff: test   eax,eax
-    0x2141e01: je     2141e1e
-    0x2141e03: mov    rdi,rbx
-    0x2141e06: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2141e0b: cmp    eax,ebp
-    0x2141e0d: jbe    2141e1e
-    0x2141e0f: movsxd rsi,ebp
-    0x2141e12: mov    rdi,rbx
-    0x2141e15: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2141e1a: movsx  r14d,WORD PTR [rax]
-    0x2141e1e: mov    eax,r14d
-    0x2141e21: pop    rbx
-    0x2141e22: pop    r14
-    0x2141e24: pop    rbp
-    0x2141e25: ret
-    */
-    xp2::unimplemented(0x2141de0);
+    const auto& cells = m_religiousInfluence.m_value;
+    return index >= 0 && static_cast<unsigned>(index) < cells.size() ? cells[index] : 0;
 }
 
-// XP2 pending 0x2141e30
-const GameCore::Map::Plot::Instance * InfluenceMap::GetSafestMovePlotFor(GameCore::Unit::Instance * unit, GameCore::FixedPoint range, const GameCore::AI::InfluenceMap::LocationVector * excludedPlots, bool canSwap, GameCore::PlotCoord goal, int needMovesLeft) const {
-    /* XP2 assembly
-    0x2141e30: push   rbp
-    0x2141e31: push   r15
-    0x2141e33: push   r14
-    0x2141e35: push   r13
-    0x2141e37: push   r12
-    0x2141e39: push   rbx
-    0x2141e3a: sub    rsp,0xb8
-    0x2141e41: mov    r14,r9
-    0x2141e44: mov    DWORD PTR [rsp+0x94],r8d
-    0x2141e4c: mov    QWORD PTR [rsp+0x20],rcx
-    0x2141e51: mov    rbx,rsi
-    0x2141e54: mov    QWORD PTR [rsp+0xa0],rdi
-    0x2141e5c: lea    rdi,[rsp+0x58]
-    0x2141e61: xor    ebp,ebp
-    0x2141e63: xor    esi,esi
-    0x2141e65: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2141e6a: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2141e6f: mov    r15,rax
-    0x2141e72: mov    rdi,rbx
-    0x2141e75: call   1ee7ab0 <GameCore::Unit::Instance::GetAiPlanner() const@plt>
-    0x2141e7a: mov    r13,rax
-    0x2141e7d: test   r13,r13
-    0x2141e80: je     2142472
-    0x2141e86: mov    QWORD PTR [rsp+0x70],r15
-    0x2141e8b: mov    QWORD PTR [rsp+0x80],r14
-    0x2141e93: mov    rdi,rbx
-    0x2141e96: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2141e9b: lea    rdi,[rsp+0xb0]
-    0x2141ea3: mov    rsi,rax
-    0x2141ea6: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2141eab: call   1f055e0 <GameCore::Game::Fallout::Manager::Get()@plt>
-    0x2141eb0: mov    QWORD PTR [rsp+0xa8],rax
-    0x2141eb8: mov    QWORD PTR [rsp+0x68],rbx
-    0x2141ebd: mov    rdi,rbx
-    0x2141ec0: call   1f0a840 <GameCore::Unit::Instance::GetReligion() const@plt>
-    0x2141ec5: mov    rdi,rax
-    0x2141ec8: call   1fb8cd0 <GameCore::Unit::Religion::GetSpreadCharges() const@plt>
-    0x2141ecd: mov    DWORD PTR [rsp+0x90],eax
-    0x2141ed4: mov    rdi,r13
-    0x2141ed7: call   1e47e90 <GameCore::AI::Planning::Instance::begin() const@plt>
-    0x2141edc: mov    r12,rax
-    0x2141edf: mov    rdi,r13
-    0x2141ee2: call   1eb6950 <GameCore::AI::Planning::Instance::end() const@plt>
-    0x2141ee7: mov    r15,rax
-    0x2141eea: xor    eax,eax
-    0x2141eec: cmp    r12,r15
-    0x2141eef: je     2141f36
-    0x2141ef1: mov    QWORD PTR [rsp+0x18],rax
-    0x2141ef6: mov    r14d,DWORD PTR [rsp+0xf0]
-    0x2141efe: mov    DWORD PTR [rsp+0x60],0xffffffff
-    0x2141f06: xor    ebp,ebp
-    0x2141f08: xor    eax,eax
-    0x2141f0a: mov    QWORD PTR [rsp+0x38],rax
-    0x2141f0f: xor    eax,eax
-    0x2141f11: mov    QWORD PTR [rsp+0x88],rax
-    0x2141f19: xor    eax,eax
-    0x2141f1b: mov    QWORD PTR [rsp+0x40],rax
-    0x2141f20: mov    DWORD PTR [rsp+0x10],0x0
-    0x2141f28: xor    eax,eax
-    0x2141f2a: mov    QWORD PTR [rsp+0x30],rax
-    0x2141f2f: mov    rbx,QWORD PTR [rsp+0x20]
-    0x2141f34: jmp    2141f70
-    0x2141f36: mov    QWORD PTR [rsp+0x30],rax
-    0x2141f3b: jmp    214246d
-    0x2141f40: mov    r14,QWORD PTR [rsp+0x30]
-    0x2141f45: mov    r8d,DWORD PTR [rsp+0x10]
-    0x2141f4a: mov    rax,QWORD PTR [rsp+0x40]
-    0x2141f4f: mov    esi,eax
-    0x2141f51: mov    edi,ebx
-    0x2141f53: mov    rax,QWORD PTR [rsp+0x38]
-    0x2141f58: mov    edx,eax
-    0x2141f5a: mov    ebp,ecx
-    0x2141f5c: jmp    2142138
-    0x2141f61: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2141f70: cmp    DWORD PTR [r12+0x8],0x1
-    0x2141f76: ja     2142460
-    0x2141f7c: test   rbx,rbx
-    0x2141f7f: je     2141fe4
-    0x2141f81: mov    r13,r15
-    0x2141f84: mov    r15,rbp
-    0x2141f87: mov    rdi,rbx
-    0x2141f8a: call   1f78eb0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2141f8f: mov    rbp,rax
-    0x2141f92: mov    rdi,rbx
-    0x2141f95: call   1e3acf0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2141f9a: mov    rbx,rax
-    0x2141f9d: cmp    rbp,rbx
-    0x2141fa0: je     2141fc8
-    0x2141fa2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2141fb0: mov    rdi,rbp
-    0x2141fb3: mov    rsi,r12
-    0x2141fb6: call   1f71b90 <GameCore::TPlotCoord2<int>::operator==(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x2141fbb: test   al,al
-    0x2141fbd: jne    2141fc8
-    0x2141fbf: add    rbp,0x8
-    0x2141fc3: cmp    rbx,rbp
-    0x2141fc6: jne    2141fb0
-    0x2141fc8: mov    rbx,QWORD PTR [rsp+0x20]
-    0x2141fcd: mov    rdi,rbx
-    0x2141fd0: call   1e3acf0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2141fd5: cmp    rbp,rax
-    0x2141fd8: mov    rbp,r15
-    0x2141fdb: mov    r15,r13
-    0x2141fde: jne    2142460
-    0x2141fe4: lea    r13,[r12+0xc]
-    0x2141fe9: lea    rbx,[rsp+0x98]
-    0x2141ff1: mov    rdi,rbx
-    0x2141ff4: mov    esi,r14d
-    0x2141ff7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2141ffc: mov    rdi,r13
-    0x2141fff: mov    rsi,rbx
-    0x2142002: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x2142007: test   al,al
-    0x2142009: je     2142015
-    0x214200b: mov    rbx,QWORD PTR [rsp+0x20]
-    0x2142010: jmp    2142460
-    0x2142015: mov    rbx,QWORD PTR [rsp+0x70]
-    0x214201a: mov    rax,QWORD PTR [rbx]
-    0x214201d: mov    rdi,rbx
-    0x2142020: mov    rsi,r12
-    0x2142023: call   QWORD PTR [rax+0x78]
-    0x2142026: mov    r14,rax
-    0x2142029: mov    rdi,r14
-    0x214202c: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2142031: mov    rdi,QWORD PTR [rsp+0xa8]
-    0x2142039: mov    esi,eax
-    0x214203b: call   1f49cf0 <GameCore::Game::Fallout::Manager::HasFallout(int) const@plt>
-    0x2142040: test   al,al
-    0x2142042: je     2142056
-    0x2142044: mov    r14d,DWORD PTR [rsp+0xf0]
-    0x214204c: mov    rbx,QWORD PTR [rsp+0x20]
-    0x2142051: jmp    2142460
-    0x2142056: mov    QWORD PTR [rsp+0x48],rbp
-    0x214205b: mov    rax,QWORD PTR [r14]
-    0x214205e: mov    rdi,r14
-    0x2142061: call   QWORD PTR [rax+0x38]
-    0x2142064: lea    rbp,[rsp+0x98]
-    0x214206c: mov    rdi,rbp
-    0x214206f: mov    rsi,rax
-    0x2142072: call   1f2e3f0 <GameCore::Map::Plot::CityAttributes::GetWorkingCity() const@plt>
-    0x2142077: mov    rdi,rbp
-    0x214207a: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x214207f: mov    DWORD PTR [rsp+0x54],eax
-    0x2142083: mov    rax,QWORD PTR [r14]
-    0x2142086: mov    rdi,r14
-    0x2142089: call   QWORD PTR [rax+0x38]
-    0x214208c: mov    rdi,rax
-    0x214208f: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x2142094: mov    DWORD PTR [rsp+0xc],eax
-    0x2142098: mov    rax,QWORD PTR [rbx]
-    0x214209b: mov    rdi,rbx
-    0x214209e: call   QWORD PTR [rax+0xc0]
-    0x21420a4: mov    rbp,rax
-    0x21420a7: mov    rbx,QWORD PTR [rsp+0x68]
-    0x21420ac: mov    rdi,rbx
-    0x21420af: call   1ebee30 <GameCore::Unit::IInstance::GetLocationLayer() const@plt>
-    0x21420b4: mov    rdi,rbp
-    0x21420b7: mov    rsi,r12
-    0x21420ba: mov    edx,eax
-    0x21420bc: call   1e3c3f0 <GameCore::Map::UnitContainer::GetUnits(GameCore::PlotCoord const&, unsigned int) const@plt>
-    0x21420c1: mov    rbp,rax
-    0x21420c4: mov    BYTE PTR [rsp+0x17],0x0
-    0x21420c9: cmp    BYTE PTR [rsp+0x94],0x0
-    0x21420d1: jne    21420ec
-    0x21420d3: mov    rdi,rbx
-    0x21420d6: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x21420db: xor    edx,edx
-    0x21420dd: mov    rdi,rax
-    0x21420e0: mov    rsi,rbp
-    0x21420e3: call   1f60130 <GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(GameCore::Formation::Instance const*, GameCore::Map::ComponentIDFixedVector const&, bool)@plt>
-    0x21420e8: test   eax,eax
-    0x21420ea: jne    214210f
-    0x21420ec: mov    rdi,rbx
-    0x21420ef: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x21420f4: mov    rdi,rax
-    0x21420f7: mov    rsi,rbp
-    0x21420fa: lea    rdx,[rsp+0x17]
-    0x21420ff: call   1f4f6a0 <GameCore::Unit::Placement::HasVisibleEnemyUnit(GameCore::Formation::Instance const*, GameCore::Map::ComponentIDFixedVector const&, bool*)@plt>
-    0x2142104: cmp    BYTE PTR [rsp+0x17],0x0
-    0x2142109: je     2142149
-    0x214210b: test   al,al
-    0x214210d: je     2142149
-    0x214210f: mov    r14,QWORD PTR [rsp+0x30]
-    0x2142114: mov    r8d,DWORD PTR [rsp+0x10]
-    0x2142119: mov    rax,QWORD PTR [rsp+0x40]
-    0x214211e: mov    esi,eax
-    0x2142120: mov    rax,QWORD PTR [rsp+0x88]
-    0x2142128: mov    edi,eax
-    0x214212a: mov    rax,QWORD PTR [rsp+0x38]
-    0x214212f: mov    edx,eax
-    0x2142131: mov    rax,QWORD PTR [rsp+0x48]
-    0x2142136: mov    ebp,eax
-    0x2142138: mov    rax,QWORD PTR [rsp+0x18]
-    0x214213d: mov    ecx,eax
-    0x214213f: mov    rbx,QWORD PTR [rsp+0x20]
-    0x2142144: jmp    2142422
-    0x2142149: mov    rdi,r14
-    0x214214c: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2142151: mov    rbx,QWORD PTR [rsp+0xa0]
-    0x2142159: mov    rdi,rbx
-    0x214215c: mov    esi,eax
-    0x214215e: call   1e13e10 <GameCore::AI::InfluenceMap::GetInfluence(int) const@plt>
-    0x2142163: mov    ecx,eax
-    0x2142165: cmp    DWORD PTR [rsp+0x90],0x0
-    0x214216d: jle    2142187
-    0x214216f: mov    rdi,r14
-    0x2142172: mov    ebp,ecx
-    0x2142174: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2142179: mov    rdi,rbx
-    0x214217c: mov    esi,eax
-    0x214217e: call   1f20900 <GameCore::AI::InfluenceMap::GetReligiousInfluence(int) const@plt>
-    0x2142183: mov    ecx,ebp
-    0x2142185: add    ecx,eax
-    0x2142187: mov    ebp,DWORD PTR [rsp+0xc]
-    0x214218b: mov    DWORD PTR [rsp+0xc],ecx
-    0x214218f: test   ecx,ecx
-    0x2142191: setle  bl
-    0x2142194: mov    rdi,QWORD PTR [rsp+0x68]
-    0x2142199: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x214219e: xor    ecx,ecx
-    0x21421a0: cmp    ebp,0xffffffff
-    0x21421a3: mov    BYTE PTR [rsp+0x2f],bl
-    0x21421a7: je     21421db
-    0x21421a9: cmp    DWORD PTR [rsp+0x54],eax
-    0x21421ad: jne    21421db
-    0x21421af: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x21421b4: mov    rdi,rax
-    0x21421b7: mov    esi,ebp
-    0x21421b9: call   1ecc450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::At(unsigned int) const@plt>
-    0x21421be: lea    rbx,[rsp+0x98]
-    0x21421c6: mov    rdi,rbx
-    0x21421c9: mov    rsi,rax
-    0x21421cc: call   1ed93b0 <GameCore::Definition::District::GetHitPoints() const@plt>
-    0x21421d1: mov    rdi,rbx
-    0x21421d4: call   1fac600 <GameCore::Optional<int>::IsValid() const@plt>
-    0x21421d9: mov    ecx,eax
-    0x21421db: mov    DWORD PTR [rsp+0x54],ecx
-    0x21421df: mov    rdi,r14
-    0x21421e2: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x21421e7: mov    ebp,eax
-    0x21421e9: mov    rbx,QWORD PTR [rsp+0x68]
-    0x21421ee: mov    rdi,rbx
-    0x21421f1: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21421f6: mov    DWORD PTR [rsp+0x7c],ebp
-    0x21421fa: cmp    ebp,eax
-    0x21421fc: mov    ebp,eax
-    0x21421fe: sete   BYTE PTR [rsp+0x16]
-    0x2142203: mov    rdi,r14
-    0x2142206: call   1fb9660 <GameCore::Map::Plot::Instance::IsWater() const@plt>
-    0x214220b: mov    BYTE PTR [rsp+0xb],al
-    0x214220f: mov    rdi,rbx
-    0x2142212: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2142217: mov    rdi,QWORD PTR [rsp+0x70]
-    0x214221c: mov    rsi,rax
-    0x214221f: mov    rdx,r12
-    0x2142222: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x2142227: mov    DWORD PTR [rsp+0x64],eax
-    0x214222b: cmp    QWORD PTR [rsp+0x30],0x0
-    0x2142231: mov    rbx,QWORD PTR [rsp+0x88]
-    0x2142239: je     21423cd
-    0x214223f: test   BYTE PTR [rsp+0x40],0x1
-    0x2142244: jne    214225d
-    0x2142246: mov    esi,0x1
-    0x214224b: mov    rdi,QWORD PTR [rsp+0x68]
-    0x2142250: call   1f0cb90 <GameCore::Unit::Instance::GetCombat(bool) const@plt>
-    0x2142255: test   eax,eax
-    0x2142257: je     21422f6
-    0x214225d: cmp    BYTE PTR [rsp+0x54],0x0
-    0x2142262: je     2142280
-    0x2142264: test   bl,0x1
-    0x2142267: je     21423cd
-    0x214226d: mov    eax,DWORD PTR [rsp+0xc]
-    0x2142271: cmp    eax,DWORD PTR [rsp+0x18]
-    0x2142275: jge    2142327
-    0x214227b: jmp    21423cd
-    0x2142280: test   bl,0x1
-    0x2142283: jne    21422aa
-    0x2142285: cmp    DWORD PTR [rsp+0xc],0x0
-    0x214228a: jg     21422aa
-    0x214228c: test   BYTE PTR [rsp+0x48],0x1
-    0x2142291: je     21423cd
-    0x2142297: test   BYTE PTR [rsp+0x38],0x1
-    0x214229c: jne    21422e0
-    0x214229e: cmp    DWORD PTR [rsp+0x7c],ebp
-    0x21422a2: je     21423cd
-    0x21422a8: jmp    21422e0
-    0x21422aa: cmp    DWORD PTR [rsp+0x7c],ebp
-    0x21422ae: jne    214233f
-    0x21422b4: mov    rcx,QWORD PTR [rsp+0x48]
-    0x21422b9: mov    eax,ecx
-    0x21422bb: or     al,bl
-    0x21422bd: test   al,0x1
-    0x21422bf: jne    2141f40
-    0x21422c5: test   BYTE PTR [rsp+0x38],0x1
-    0x21422ca: je     21423cd
-    0x21422d0: mov    eax,DWORD PTR [rsp+0xc]
-    0x21422d4: cmp    eax,DWORD PTR [rsp+0x18]
-    0x21422d8: jl     21423cd
-    0x21422de: jne    2142327
-    0x21422e0: mov    rdi,r13
-    0x21422e3: lea    rsi,[rsp+0x58]
-    0x21422e8: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21422ed: test   al,al
-    0x21422ef: je     2142327
-    0x21422f1: jmp    21423cd
-    0x21422f6: mov    rdi,QWORD PTR [rsp+0x68]
-    0x21422fb: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x2142300: mov    rdi,rax
-    0x2142303: call   1f05c80 <GameCore::Formation::Instance::GetUnitCount() const@plt>
-    0x2142308: cmp    DWORD PTR [rsp+0xc],0x0
-    0x214230d: jle    214225d
-    0x2142313: cmp    BYTE PTR [rsp+0xb],0x0
-    0x2142318: je     214225d
-    0x214231e: cmp    eax,0x1
-    0x2142321: jne    214225d
-    0x2142327: mov    r14,QWORD PTR [rsp+0x30]
-    0x214232c: mov    r8d,DWORD PTR [rsp+0x10]
-    0x2142331: mov    rax,QWORD PTR [rsp+0x40]
-    0x2142336: mov    esi,eax
-    0x2142338: mov    edi,ebx
-    0x214233a: jmp    214212a
-    0x214233f: mov    rdi,QWORD PTR [rsp+0x80]
-    0x2142347: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x214234c: test   al,al
-    0x214234e: je     21423a7
-    0x2142350: cmp    DWORD PTR [rsp+0x60],0x0
-    0x2142355: js     2142372
-    0x2142357: mov    rdi,QWORD PTR [rsp+0x70]
-    0x214235c: mov    rsi,r12
-    0x214235f: mov    rdx,QWORD PTR [rsp+0x80]
-    0x2142367: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x214236c: cmp    eax,DWORD PTR [rsp+0x60]
-    0x2142370: jge    21423a7
-    0x2142372: xor    esi,esi
-    0x2142374: mov    rdi,QWORD PTR [rsp+0x68]
-    0x2142379: call   1f0cb90 <GameCore::Unit::Instance::GetCombat(bool) const@plt>
-    0x214237e: test   eax,eax
-    0x2142380: jg     21423cd
-    0x2142382: mov    rdi,QWORD PTR [rsp+0x70]
-    0x2142387: mov    rsi,r12
-    0x214238a: mov    rdx,QWORD PTR [rsp+0x80]
-    0x2142392: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x2142397: mov    ecx,DWORD PTR [rsp+0xc]
-    0x214239b: cmp    ecx,DWORD PTR [rsp+0x18]
-    0x214239f: jl     21423cd
-    0x21423a1: test   eax,eax
-    0x21423a3: jle    21423b1
-    0x21423a5: jmp    21423cd
-    0x21423a7: mov    eax,DWORD PTR [rsp+0xc]
-    0x21423ab: cmp    eax,DWORD PTR [rsp+0x18]
-    0x21423af: jl     21423cd
-    0x21423b1: mov    eax,DWORD PTR [rsp+0xc]
-    0x21423b5: cmp    eax,DWORD PTR [rsp+0x18]
-    0x21423b9: jne    2142327
-    0x21423bf: mov    eax,DWORD PTR [rsp+0x64]
-    0x21423c3: cmp    eax,DWORD PTR [rsp+0x10]
-    0x21423c7: jle    2142327
-    0x21423cd: lea    rdi,[rsp+0x58]
-    0x21423d2: mov    rsi,r13
-    0x21423d5: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21423da: mov    rbx,QWORD PTR [rsp+0x80]
-    0x21423e2: mov    rdi,rbx
-    0x21423e5: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x21423ea: test   al,al
-    0x21423ec: mov    bpl,BYTE PTR [rsp+0x2f]
-    0x21423f1: je     2142407
-    0x21423f3: mov    rdi,QWORD PTR [rsp+0x70]
-    0x21423f8: mov    rsi,r12
-    0x21423fb: mov    rdx,rbx
-    0x21423fe: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x2142403: mov    DWORD PTR [rsp+0x60],eax
-    0x2142407: mov    rbx,QWORD PTR [rsp+0x20]
-    0x214240c: mov    ecx,DWORD PTR [rsp+0xc]
-    0x2142410: mov    edi,DWORD PTR [rsp+0x54]
-    0x2142414: mov    sil,BYTE PTR [rsp+0xb]
-    0x2142419: mov    r8d,DWORD PTR [rsp+0x64]
-    0x214241e: mov    dl,BYTE PTR [rsp+0x16]
-    0x2142422: mov    QWORD PTR [rsp+0x30],r14
-    0x2142427: mov    DWORD PTR [rsp+0x10],r8d
-    0x214242c: mov    eax,esi
-    0x214242e: mov    QWORD PTR [rsp+0x40],rax
-    0x2142433: mov    eax,edi
-    0x2142435: mov    QWORD PTR [rsp+0x88],rax
-    0x214243d: mov    eax,edx
-    0x214243f: mov    QWORD PTR [rsp+0x38],rax
-    0x2142444: mov    eax,ecx
-    0x2142446: mov    QWORD PTR [rsp+0x18],rax
-    0x214244b: mov    r14d,DWORD PTR [rsp+0xf0]
-    0x2142453: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2142460: add    r12,0x10
-    0x2142464: cmp    r12,r15
-    0x2142467: jne    2141f70
-    0x214246d: mov    rbp,QWORD PTR [rsp+0x30]
-    0x2142472: mov    rax,rbp
-    0x2142475: add    rsp,0xb8
-    0x214247c: pop    rbx
-    0x214247d: pop    r12
-    0x214247f: pop    r13
-    0x2142481: pop    r14
-    0x2142483: pop    r15
-    0x2142485: pop    rbp
-    0x2142486: ret
-    */
-    xp2::unimplemented(0x2141e30);
+void InfluenceMap::bindMovement(std::span<const Map::Plot::Instance> plots, const Game::Fallout::Manager& fallout) {
+    if (map_ != &fallout.map || plots.size() != map_->GetPlotCount())
+        throw std::invalid_argument("influence needs one live plot per map cell and matching fallout");
+    for (unsigned i = 0; i < plots.size(); ++i)
+        if (&plots[i].plot != map_->GetPlot(i) || &plots[i].GetMap() != map_)
+            throw std::invalid_argument("influence plot views must follow map index order");
+    plots_ = plots;
+    fallout_ = &fallout;
+}
+
+// Linux XP2 RVA 0x2141e30
+const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* unit, FixedPointT<8>,
+    const LocationVector* excludedPlots, bool canSwap, PlotCoord goal, int needMovesLeft) const {
+    // XP2 reads the planner's cached turns and moves. The range argument is unused.
+    const auto* planner = unit->GetAiPlanner();
+    if (!planner) return nullptr;
+    const auto charges = unit->GetReligion().GetSpreadCharges();
+    struct Candidate {
+        const Map::Plot::Instance* plot{};
+        int danger{}, distance{};
+        FixedPointT<8> moves{};
+        bool district{}, owned{}, water{};
+    } best;
+    int goalDistance = -1;
+    const auto prefer = [&](const Candidate& next, PlotCoord location) {
+        if (!best.plot) return true;
+        if (!best.water && !unit->health.GetCombat(true) && next.danger > 0 && next.water &&
+            Simulation::FormationCommands::GetUnitCount(*planner->formation()) == 1) return false;
+        if (next.district) return !best.district || next.danger < best.danger;
+        if (!best.district && next.danger <= 0) {
+            if (best.danger > 0 || (!best.owned && next.owned)) return true;
+            return next.moves.raw < best.moves.raw;
+        }
+        if (next.owned) {
+            if (best.danger <= 0 || best.district) return false;
+            if (!best.owned || next.danger < best.danger) return true;
+            return next.danger == best.danger && next.moves.raw < best.moves.raw;
+        }
+        if (goal.IsValid() && (goalDistance < 0 || map_->GetPlotDistance(location, goal) < goalDistance)) {
+            if (unit->health.GetCombat(false) > 0 || map_->GetPlotDistance(location, goal) > 0) return true;
+        }
+        return next.danger < best.danger || (next.danger == best.danger && next.distance > best.distance);
+    };
+
+    FixedPointT<8> minimum;
+    minimum = needMovesLeft;
+    for (const auto& move : *planner) {
+        const auto& location = move.ReachablePosition;
+        if (move.NumTurns > 1) continue;
+        if (excludedPlots && std::find(excludedPlots->begin(), excludedPlots->end(), location) != excludedPlots->end())
+            continue;
+        if (move.MovesRemaining.raw < minimum.raw) continue;
+        if (!fallout_ || !planner->placement_ || &planner->placement_->map != map_ || &fallout_->map != map_)
+            throw std::logic_error("safest move needs the planner's placement, live plots and fallout");
+        const auto& plot = plots_[map_->GetPlot(location)->GetIndex(*map_)];
+        const auto index = plot.plot.GetIndex(*map_);
+        if (fallout_->HasFallout(index)) continue;
+        const auto& build = plot.terrain.world.build;
+        const auto working = Simulation::GrowthPlots::GetWorkingCity(build.game.plots.at(index));
+        const auto district = plot.GetDistrictType();
+        const auto& rules = *planner->placement_;
+        const auto layer = unit->GetLocationLayer(planner->grants_->occupants);
+        const auto occupants = rules.occupants(location, layer);
+        if (!canSwap && rules.GetFriendlyUnitsOfTypeCount(occupants, false)) continue;
+        bool obstructs = false;
+        if (rules.HasVisibleEnemyUnit(planner->formation(), occupants, &obstructs) && obstructs) continue;
+
+        Candidate next{&plot, GetInfluence(index), 0, move.MovesRemaining};
+        if (charges > 0) next.danger += GetReligiousInfluence(index);
+        if (district != -1 && working.owner == unit->GetOwner()) {
+            const auto* row = Definitions::GetDistrictDefinitions().At(unsigned(district));
+            next.district = row && row->GetHitPoints().has_value();
+        }
+        next.owned = plot.tile().GetOwner() == unit->GetOwner();
+        next.water = plot.tile().IsWater(build.yields.defs);
+        next.distance = map_->GetPlotDistance(unit->GetLocation(), location);
+        if (!prefer(next, location)) continue;
+        best = next;
+        if (goal.IsValid()) goalDistance = map_->GetPlotDistance(location, goal);
+    }
+    return best.plot;
 }
 
 // XP2 pending 0x2142490
