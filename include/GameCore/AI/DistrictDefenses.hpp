@@ -14,7 +14,7 @@ public:
     // XP2 declaration 0x20068e0
     DistrictDefenses(GameCore::AI::DistrictDefenses &&);
     DistrictDefenses(const GameCore::AI::DistrictDefenses &);
-public:
+
     GameCore::Player::ComponentID DistrictId;  // 0x0
     GameCore::DistrictTypes District{-1};  // 0x8
     c6::PlotCoord Location = c6::PlotCoord::Default();  // 0xc

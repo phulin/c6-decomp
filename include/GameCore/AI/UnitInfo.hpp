@@ -11,7 +11,7 @@ public:
     UnitInfo(const GameCore::AI::UnitInfo &);
     UnitInfo(GameCore::AI::UnitInfo &&);
     UnitInfo();
-public:
+
     unsigned UnitId;  // 0x0
     int KnownDamage;  // 0x4
     GameCore::MilitaryFormationTypes MilitaryFormation;  // 0x8
