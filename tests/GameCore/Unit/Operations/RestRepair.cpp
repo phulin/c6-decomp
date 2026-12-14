@@ -1,5 +1,7 @@
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "ConstructionFixture.hpp"
 
 #include <iostream>
@@ -18,10 +20,13 @@ void check(bool ok, const char* what) {
 }
 
 struct Fixture : ops::Effects, Simulation::Movement::Reporter {
-    Simulation::Movement::Player player{};
+    std::unique_ptr<Test::ConstructionFixture> live = std::make_unique<Test::ConstructionFixture>();
+    Initialization::GrantPlayer& roster = live->grants.State(0);
+    GameCore::Unit::Instance& record = roster.units.try_emplace(7, 0, 0, 7u).first->second;
+    Simulation::Movement::Player& player = roster.movement;
     Simulation::Movement::Unit& unit = player.units[7];
     GameCore::Formation::Instance& group = player.formations[8];
-    ops::Operations orders{};
+    ops::Operations& orders = record.operations;
     GameCore::Pathfinder::ResultNodeArray cache{};
     ops::Context context{};
     ops::MoveServices moves{player, *this};
@@ -29,16 +34,12 @@ struct Fixture : ops::Effects, Simulation::Movement::Reporter {
         return id == 7 ? &manager : nullptr;
     }};
     GameCore::Unit::Operations::Manager manager{unit, orders, &cache, context, *this, &formation, &moves};
-    Combat::MeleeUnit health{.owner = 1, .id = 7, .damage = 6};
+    Combat::MeleeUnit& health = record.health;
     UnitEndPlot plot{18};
     TurnUnit turn{unit, health, orders, {}, &plot};
     Combat::HealingContext& healing = turn.healing;
     UnitStart activation{};
-    bool great = false;
-    RestRepair::Rules rules{activation, [&](const auto& target) {
-        check(&target == &turn, "wrong Great Person query");
-        return great;
-    }};
+    RestRepair::Rules rules{activation};
     GameCore::Unit::Operations::RestRepair repair{rules};
     GameCore::Unit::Operations::Heal heal{rules};
     GameCore::Unit::Operations::Alert alert{rules};
@@ -53,6 +54,8 @@ struct Fixture : ops::Effects, Simulation::Movement::Reporter {
     std::function<void()> on_movement{};
 
     Fixture() {
+        health.damage = 6;
+        activation.roster = &roster;
         unit.formation = 8;
         unit.domain = 2;
         unit.activity = ops::awake;
@@ -60,7 +63,7 @@ struct Fixture : ops::Effects, Simulation::Movement::Reporter {
         unit.remaining_q8 = group.remaining_q8 = 512;
         unit.eligible_to_heal = unit.needs_attention = true;
         group.members = {7};
-        context.owner = context.local_player = 1;
+        context.owner = context.local_player = 0;
         context.unit_id = 7;
         context.skip_id = 0;
         context.move_to_id = 1;
@@ -81,7 +84,7 @@ struct Fixture : ops::Effects, Simulation::Movement::Reporter {
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(int) override {}
     void Send(int owner, Simulation::Movement::Id id, Event event) override {
-        check(owner == 1 && id == 7, "wrong event component");
+        check(owner == 0 && id == 7, "wrong event component");
         events.push_back(event);
         if (on_event) on_event(event);
     }
@@ -121,16 +124,22 @@ void repair_eligibility() {
     auto& unit = f.unit;
     auto& health = f.health;
     auto& healing = f.healing;
-    f.great = true;
+    f.record.great_person_individual = 4;
+    check(f.can(f.repair, true), "individual without class");
+    f.record.great_person_class = 2;
     check(!f.can(f.repair, true), "Great Person");
-    f.great = false;
+    f.record.ResetGreatPerson();
     health.damage = 0;
     check(!f.can(f.repair, true), "no damage");
     health.damage = -1;
     unit.formation.reset();
+    f.manager.formation = nullptr;
     unit.ranged_combat = 10;
     check(f.can(f.repair), "nonzero damage, no formation or ranged restriction");
-    unit.combat = 1;
+    health.combat_modifier = 1;
+    check(!f.can(f.repair, true), "live strength modifier on unembarked land unit");
+    health.combat_modifier = 0;
+    health.combat = unit.combat = 1;
     check(!f.can(f.repair, true), "unembarked land melee");
     unit.embarked = true;
     check(f.can(f.repair), "friendly embarked land melee");
@@ -218,29 +227,21 @@ void religious_rate() {
     check(districts[0].GetYieldIncludingBuildings(faith) == INT32_MIN + 1,
           "wrapped building changes");
     across.changes[faith] = 1;
-    f.health.religious_strength = 1;
+    f.unit.religious_strength = 1;
     f.unit.domain = 0;
     f.healing.territory = Territory::enemy;
     f.health.religious_healing = {-10, -100, -100};
-    Combat::HealingContext other{};
-    other.territory = Territory::friendly;
-    Test::ConstructionFixture live;
+    auto& live = *f.live;
     const int rates[]{10};
     Combat::HealingWorld healing_world{world, live.cities, {}, districts, rates};
     auto& tile = world.plots.at(map.GetPlotIndex(target));
-    tile.owner = f.health.owner = 0;
+    tile.owner = f.record.GetOwner();
     tile.city_id = live.city.key.id;
     tile.improvement = 0;
-    other.world = &healing_world;
-    other.location = target;
-    int calls = 0;
-    f.rules.religious_plot = [&](PlotCoord location) {
-        ++calls;
-        check(location == target, "religion uses supplied plot");
-        return other;
-    };
+    f.healing.world = &healing_world;
     auto allowed = [&] { return f.repair.CanStart(f.manager, f.node, target, false); };
-    check(f.can(f.repair, true) && !calls && !allowed(), "preview bypasses plot, full takes maximum");
+    check(f.can(f.repair, true) && !allowed(), "preview bypasses plot, full takes maximum");
+    check(!f.repair.CanStart(f.manager, f.node, {}, false), "missing religious target");
     live.city.faith.ChangeExtraReligiousHeal(1);
     check(allowed(), "current enemy modifier plus target city bonus");
     tile.pillaged = true;
@@ -251,9 +252,8 @@ void religious_rate() {
     check(!allowed(), "foreign city excluded");
     f.healing.territory = Territory::none;
     check(allowed(), "unclassified territory retains religious rate");
-    f.rules.religious_plot = {};
-    f.healing.district_religious_rate = 1;
-    check(f.can(f.repair), "default current plot");
+    f.orders.location = target;
+    check(f.can(f.repair), "current plot from live district yields");
 }
 
 void repair_progress() {
@@ -398,6 +398,7 @@ void alert() {
     GameCore::Map::IInstance map{8, 6, true, false};
     f.unit.combat = 20;
     f.activation.actors.at(7).sight_plots = {1};
+    f.record.vision.plots.emplace_back(1, 0);
     Combat::MeleeUnit enemy_health{.owner = 5};
     Simulation::Movement::Unit enemy_unit{};
     ops::Operations enemy_orders{};
@@ -498,6 +499,51 @@ struct EndEffects : QueueHealth {
     void Destroy(Id) override {}
 };
 
+void registered_repair() {
+    using Handler = GameCore::Unit::Operations::RestRepair;
+    Fixture f;
+    EndEffects effects{f.activation};
+    const UnitOperations::Definitions rows{{{ops::skip_hash}, {Handler::GetOperationHash()}}};
+    UnitOperations::Registry registry{rows};
+    registry.Initialize();
+    registry.RegisterXP2({.rest = &f.rules});
+    registry.Bind(f.context);
+    const auto* handler = registry.GetHandlerFromHash(Handler::GetOperationHash());
+    check(handler && typeid(*handler) == typeid(Handler) && Handler::GetOperationType(f.context) == 1,
+          "XP2 startup keeps the base Rest/Repair handler");
+    ops::Request request;
+    check(registry.MakeRequest(Handler::GetOperationHash(), {}, request) && request.runtime_id == 1,
+          "definition index resolved from REST_REPAIR");
+    UnitUpgrade::Territory diplomacy;
+    Combat::HealingWorld world{f.live->yields, f.live->cities, {}, {}, {}, &diplomacy};
+    f.healing.world = &world;
+    f.healing.location = f.record.GetLocation();
+    auto& current = f.live->cities.plots.at(f.live->map.GetPlotIndex(f.record.GetLocation()));
+    current.owner = 3;
+    f.unit.domain = 0;
+    f.health.naval_domain = true;
+    f.context.map = &f.live->map;
+    const auto draws = f.live->gameplay.GetCallCount();
+    check(f.manager.CanStart(request, {}, true) && !f.manager.CanStart(request) &&
+          f.manager.Execute(request) == ops::Result::rejected_removed && f.orders.queue.empty() &&
+          f.unit.remaining_q8 == 512, "naval exclusion preview precedes enemy tile healing gate");
+    current.owner = f.record.GetOwner();
+    f.health.damage = 32;
+    check(f.manager.CanStart(request) && f.manager.Execute(request) == ops::Result::continued &&
+          f.orders.queue.size() == 1 && f.orders.queue.front().runtime_id == 1 &&
+          !f.unit.remaining_q8 && f.health.damage == 32, "registered repair spends movement before healing");
+    f.turn.Heal(effects);
+    f.activation.TurnStartCheck(7);
+    check(f.health.damage == 12 && effects.requested == 20 && f.orders.queue.size() == 1 &&
+          f.unit.activity == ops::operation, "friendly naval heal keeps a damaged unit resting");
+    f.healing.SetNoForeignHeal(true);
+    current.owner = 3;
+    f.turn.Heal(effects);
+    f.activation.TurnStartCheck(7);
+    check(f.health.damage == 12 && f.orders.queue.empty() && f.unit.activity == ops::awake &&
+          f.live->gameplay.GetCallCount() == draws, "changed borders veto healing and wake without RNG");
+}
+
 void healing_queue() {
     Fixture f;
     EndEffects effects{f.activation};
@@ -550,6 +596,7 @@ int main() {
         sleep_order();
         alert();
         fortification();
+        registered_repair();
         healing_queue();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

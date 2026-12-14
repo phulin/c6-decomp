@@ -83,7 +83,7 @@ rva	implementation	test	status	limits
 0x2d9de20	GameCore::Unit::Operations::Fortify::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
 0x2d9ddf0	GameCore::Unit::Operations::Fortify::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
 0x2daaab0	GameCore::Unit::Operations::RestRepair::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
-0x2daaa80	GameCore::Unit::Operations::RestRepair::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
+0x2daaa80	GameCore::Unit::Operations::RestRepair::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests, tests/GameCore/Unit/Operations/RestRepair.cpp registered_repair	implemented	InitializeComponents calls the base registration at 0x2d77e62. No replacement or direct call to XP2::RestRepair::Register at 0x2dc7f00. The XP2 vtable at 0x3b03e50 is separate.
 0x2d9fbd0	GameCore::Unit::Operations::Heal::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
 0x2d9fba0	GameCore::Unit::Operations::Heal::Register	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-
 0x2da5e60	GameCore::Unit::Operations::PillageRoute::Create	tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	-

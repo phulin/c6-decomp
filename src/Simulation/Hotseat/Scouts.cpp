@@ -208,7 +208,7 @@ struct HotseatScouts::World final : ops::Effects {
     std::vector<mv::Plot> plots;
     GameCore::Formation::Movement pool{{false, true}};
     UnitStart start;
-    RestRepair::Rules rest{start, {}};
+    RestRepair::Rules rest{start};
     UnitOperations::Definitions rows{{{ops::move_to_hash}, {ops::skip_hash}, {Fortify::fortify_hash}}};
     UnitOperations::Registry handlers{rows};
     FormationCommands::State state{end.lifetime, {}, [this](Unit& unit) -> auto& { return operations(unit); }, {}};

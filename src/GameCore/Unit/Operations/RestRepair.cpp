@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Operations/RestRepair.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -107,31 +109,38 @@ Simulation::SkipTurn::Request RestRepair::MakeRequest(const Simulation::SkipTurn
 // Linux XP2 RVA 0x2daab50
 bool RestRepair::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> plot,
                           bool visible_only) const {
-    const auto it = rules.start.actors.find(manager.context.unit_id);
-    if (it == rules.start.actors.end()) return false;
-    const auto& subject = it->second;
+    const auto id = manager.context.unit_id;
+    const auto* roster = rules.start.roster;
+    if (!roster || !rules.start.actors.contains(id)) return false;
+    const auto it = roster->units.find(id);
+    if (it == roster->units.end()) return false;
+    const auto& record = it->second;
+    const auto& subject = rules.start.Actor(id);
     const auto& unit = manager.unit;
-    const auto& health = subject.unit.health;
-    if (rules.is_great_person(subject.unit) || health.damage == 0 || Simulation::Fortify::IsWaiting(unit))
+    const auto& health = record.health;
+    if (&subject.unit.movement != &unit || &record.operations != &manager.operations ||
+        record.GetOwner() != manager.context.owner) return false;
+    if (record.IsGreatPerson() || health.damage == 0 || Simulation::Fortify::IsWaiting(unit))
         return false;
-    if (unit.domain == 2 && !unit.embarked && unit.combat > 0) return false;
+    if (unit.GetDomain() == 2 && !unit.IsEmbarked() && health.GetCombat(false) > 0) return false;
     if (visible_only) return true;
 
     const auto& current = subject.unit.healing;
     if (current.strategic_resource && !Simulation::Combat::CanAccessResourceForUnitHealing(*current.strategic_resource))
         return false;
     if (subject.RestRepairCannotHealThisTerritory()) return false;
-    const auto territory = current.territory;
-    if (health.religious_strength > 0) {
-        if (!plot || (!rules.religious_plot && *plot != manager.operations.location))
-            throw std::invalid_argument("missing religious healing plot");
-        const auto target = rules.religious_plot ? rules.religious_plot(*plot) : current;
+    const auto territory = current.current_territory(record.GetOwner(), record.GetLocation());
+    if (record.GetReligion().GetReligiousStrength(unit) > 0) {
+        if (!plot || !current.world || !current.world->plots.map.GetPlot(*plot)) return false;
+        auto target = current;
+        target.location = *plot;
         return target.religious_rate(health, territory) > 0;
     }
-    if ((territory == Simulation::Combat::Territory::enemy || territory == Simulation::Combat::Territory::neutral) && unit.embarked)
-        return false;
-    const auto& base = unit.domain == 0 ? rules.naval : rules.land;
-    return Simulation::RestRepair::add(Simulation::RestRepair::modifier(base, territory), Simulation::RestRepair::modifier(health.healing, territory)) > 0;
+    if ((territory == Simulation::Combat::Territory::enemy || territory == Simulation::Combat::Territory::neutral) &&
+        unit.IsEmbarked()) return false;
+    const auto& base = unit.GetDomain() == 0 ? rules.naval : rules.land;
+    return Simulation::RestRepair::add(Simulation::RestRepair::modifier(base, territory),
+        Simulation::RestRepair::modifier(health.GetHealthModifiers(), territory)) > 0;
 }
 
 // Linux XP2 RVA 0x2daafe0

@@ -23,6 +23,7 @@ namespace GameCore::Map::Improvement { struct Yields; }
 namespace Simulation::RangedOperations { struct Actor; }
 namespace GameCore::City { struct Religion; }
 namespace Simulation::RestRepair { struct District; }
+namespace Simulation::UnitUpgrade { struct Territory; }
 
 namespace Simulation::Combat {
 
@@ -34,6 +35,7 @@ struct HealingWorld {
     std::map<std::int32_t, const GameCore::Player::Governors*> governors{};
     std::span<const RestRepair::District> districts{};
     std::span<const std::int32_t> improvement_rates{};
+    const UnitUpgrade::Territory* diplomacy = nullptr;
     [[nodiscard]] const GameCore::City::Instance* GetPurchasedByCity(PlotCoord) const;
 };
 

@@ -40,9 +40,11 @@ Int penalty(Int missing, Int demand, Int maximum) {
     return multiply(factor, q8(maximum)) >> 8;
 }
 
-bool blocked(const Combat::HealingContext& context) {
-    return (context.territory == Combat::Territory::enemy && context.restrictions().IsNoForeignHeal()) ||
-           (context.territory == Combat::Territory::neutral && context.restrictions().IsNoNeutralHeal());
+bool blocked(const TurnUnit& unit) {
+    const auto& context = unit.healing;
+    const auto territory = context.current_territory(unit.health.owner, unit.operations.location);
+    return (territory == Combat::Territory::enemy && context.restrictions().IsNoForeignHeal()) ||
+           (territory == Combat::Territory::neutral && context.restrictions().IsNoNeutralHeal());
 }
 
 }  // namespace
@@ -363,13 +365,13 @@ bool UnitStartActor::BaseTurnStartCheck() const noexcept {
 }
 
 // Linux XP2 RVA 0x2d9fee0
-bool UnitStartActor::HealCannotHealThisTerritory() const noexcept {
-    return blocked(unit.healing);
+bool UnitStartActor::HealCannotHealThisTerritory() const {
+    return blocked(unit);
 }
 
 // Linux XP2 RVA 0x2dab130
-bool UnitStartActor::RestRepairCannotHealThisTerritory() const noexcept {
-    return blocked(unit.healing);
+bool UnitStartActor::RestRepairCannotHealThisTerritory() const {
+    return blocked(unit);
 }
 
 // Linux XP2 RVA 0x2d9fe90

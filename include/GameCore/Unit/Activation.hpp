@@ -95,8 +95,8 @@ struct UnitStartActor {
 
     [[nodiscard]] bool CanPromote() const noexcept;
     [[nodiscard]] bool BaseTurnStartCheck() const noexcept;
-    [[nodiscard]] bool HealCannotHealThisTerritory() const noexcept;
-    [[nodiscard]] bool RestRepairCannotHealThisTerritory() const noexcept;
+    [[nodiscard]] bool HealCannotHealThisTerritory() const;
+    [[nodiscard]] bool RestRepairCannotHealThisTerritory() const;
     bool HealTurnStartCheck();
     bool RestRepairTurnStartCheck();
     [[nodiscard]] bool IsEnemyVisible(const AlertSight&) const;

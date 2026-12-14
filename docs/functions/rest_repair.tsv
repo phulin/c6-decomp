@@ -22,12 +22,12 @@ rva	implementation	test	status	limits
 0x2d9fe30	GameCore::Unit::Operations::Heal::CheckComplete	tests/GameCore/Unit/Operations/RestRepair.cpp heal	implemented	Current territory and owner prohibitions.
 0x2d9ff70	GameCore::Unit::Operations::Heal::GetOperationHash	tests/GameCore/Unit/Operations/RestRepair.cpp registration	implemented	-
 0x2da1720	Simulation::SkipTurn::Context::GetHandlerIDFromHash	tests/GameCore/Unit/Operations/RestRepair.cpp registration	implemented	Unique runtime IDs and hashes. Inverts current registrations.
-0x2daaaf0	GameCore::Unit::Operations::RestRepair::GetOperationType	tests/GameCore/Unit/Operations/RestRepair.cpp registration	implemented	-
+0x2daaaf0	GameCore::Unit::Operations::RestRepair::GetOperationType	tests/GameCore/Unit/Operations/RestRepair.cpp registration, registered_repair	implemented	Resolves the registered base handler index. No direct caller of XP2::RestRepair::GetOperationType at 0x2dc7fa0 in the pinned image.
 0x2daab20	GameCore::Unit::Operations::RestRepair::RestRepair	tests/GameCore/Unit/Operations/RestRepair.cpp registration	implemented	-
-0x2daab50	GameCore::Unit::Operations::RestRepair::CanStart	tests/GameCore/Unit/Operations/RestRepair.cpp repair_eligibility, religious_rate	implemented	Resolved strength, Great Person, territory, strategic access inputs and target plot. Localization excluded.
+0x2daab50	GameCore::Unit::Operations::RestRepair::CanStart	tests/GameCore/Unit/Operations/RestRepair.cpp repair_eligibility, religious_rate, registered_repair	implemented	Stock vtable 0x3b00920 slot +0x18. Uses the activation roster, combat modifiers, movement religion strength and the requested religious tile. Current territory uses live city plots when diplomacy is bound. Resource counts and restrictions come from the healing context. Localization excluded. Governor healing at 0x2dc846c belongs to the unregistered override 0x2dc8000.
 0x2daafe0	GameCore::Unit::Operations::RestRepair::Start	tests/GameCore/Unit/Operations/RestRepair.cpp repair_progress	implemented	Synchronous report.
-0x2dab030	GameCore::Unit::Operations::RestRepair::Update	tests/GameCore/Unit/Operations/RestRepair.cpp repair_progress	implemented	Bound live player and movement reporter.
-0x2dab060	GameCore::Unit::Operations::RestRepair::CheckComplete	tests/GameCore/Unit/Operations/RestRepair.cpp repair_progress	implemented	Current territory and prohibitions.
+0x2dab030	GameCore::Unit::Operations::RestRepair::Update	tests/GameCore/Unit/Operations/RestRepair.cpp repair_progress, registered_repair	implemented	Queue dispatch consumes movement and leaves healing to upkeep.
+0x2dab060	GameCore::Unit::Operations::RestRepair::CheckComplete	tests/GameCore/Unit/Operations/RestRepair.cpp repair_progress, registered_repair	implemented	Current territory and player restrictions.
 0x2dab110	GameCore::Unit::Operations::RestRepair::MakeRequest	tests/GameCore/Unit/Operations/RestRepair.cpp registration	implemented	-
 0x2dab1c0	GameCore::Unit::Operations::RestRepair::GetOperationHash	tests/GameCore/Unit/Operations/RestRepair.cpp registration	implemented	-
 0x2dacaf0	GameCore::Unit::Operations::Sleep::GetOperationType	tests/GameCore/Unit/Operations/RestRepair.cpp registration	implemented	-

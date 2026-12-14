@@ -186,7 +186,7 @@ void operation_requests() {
     Harvest::World harvest_world{f.build, sight};
     ReligiousUnits::SpreadRules spread{f.cities, {}, {}, f.defs.types};
     UnitStart activation{};
-    RestRepair::Rules rest{activation, {}};
+    RestRepair::Rules rest{activation};
     const uo::Definitions definitions({
         {f.repair.hash}, {build_hash}, {f.pillage.hash}, {f.cut.hash}, {f.mend.hash},
         {GameCore::Unit::Operations::FoundCity::GetOperationHash()}, {GameCore::Unit::Operations::SpreadReligion::GetOperationHash()},

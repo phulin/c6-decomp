@@ -521,7 +521,7 @@ void live_counts() {
     const auto alert_hash = GameCore::Unit::Operations::Alert::GetOperationHash();
     const UnitOperations::Definitions definitions({{alert_hash}});
     UnitOperations::Registry registry(definitions);
-    RestRepair::Rules rules{live, {}};
+    RestRepair::Rules rules{live};
     registry.Initialize();
     check(GameCore::Unit::Operations::Alert::Register(registry, rules), "register Alert");
     registry.Bind(ctx);

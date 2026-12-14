@@ -233,7 +233,7 @@ struct MovementOrders {
     MovementOperations::World world;
     TurnUnit turn;
     UnitStart start;
-    RestRepair::Rules rest{start, {}};
+    RestRepair::Rules rest{start};
     UnitOperations::Definitions rows{{{0x7fa205d1}, {ops::move_to_hash}, {Fortify::fortify_hash}, {ops::skip_hash},
                                       {GameCore::Unit::Operations::Pillage::GetOperationHash()},
                                       {TradeOperations::make_route, true},

@@ -5,6 +5,7 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 
 #include <algorithm>
 
@@ -170,6 +171,13 @@ bool CanAccessResourceForUnitHealing(const HealingResource& resource) {
     return resource.ignores_requirement || add(resource.owned, resource.imported) >= 1;
 }
 
+Territory HealingContext::current_territory(Int owner, PlotCoord current) const {
+    if (!world || !world->diplomacy) return territory;
+    const auto* plot = world->plots.map.GetPlot(current);
+    const auto* tile = plot ? &world->cities.plots.at(plot->index) : nullptr;
+    return static_cast<Territory>(world->diplomacy->GetDiplomaticTerritory(owner, tile));
+}
+
 // A preview can use a different target plot while retaining the current territory.
 Int HealingContext::religious_rate(const MeleeUnit& unit, Territory current) const {
     Int district = district_religious_rate;
@@ -213,7 +221,7 @@ void HealUnit(MeleeUnit* unit, const HealingContext& context, HealthEffects& eff
         const auto& resource = *context.strategic_resource;
         eligible = CanAccessResourceForUnitHealing(resource) || resource.owned > 0;
     }
-    const auto territory = context.territory;
+    const auto territory = context.current_territory(unit->owner, context.location);
     if (territory == Territory::enemy && context.restrictions().IsNoForeignHeal()) return;
     if (territory == Territory::neutral && context.restrictions().IsNoNeutralHeal()) return;
     if (!eligible) return;

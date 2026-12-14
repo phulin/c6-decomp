@@ -21,12 +21,9 @@ struct District {
 [[nodiscard]] std::int32_t GetReligionHealRate(const GameCore::Map::IInstance&, std::span<const District>,
                                                 PlotCoord plot, std::int32_t multiplier = 3);
 
-// One player's live activation records and operation inputs. Religious plot
-// values default to TurnUnit::healing at the current location only.
+// Rest/Repair resolves the Great Person and combat state from the activation roster.
 struct Rules {
     UnitStart& start;
-    std::function<bool(const TurnUnit&)> is_great_person;
-    std::function<Combat::HealingContext(PlotCoord)> religious_plot{};
     std::int32_t fortify_max = 2;
     GameCore::Unit::HealthModifiers land{5, 10, 15}, naval{0, 0, 20};
 };
