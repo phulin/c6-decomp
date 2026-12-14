@@ -1,6 +1,7 @@
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
@@ -200,26 +201,26 @@ std::function<void()> subscribe(GameCore::AI::Control::Manager& control, List& l
 namespace GameCore::AI {
 
 namespace {
-void UnbindCities(CityManager& manager) {
-    for (auto& [id, build] : manager.builds)
-        if (auto* city = build.GetCity(); city && city->m_pCityBuildAI == &build)
-            city->SetCityBuildAI(nullptr);
+void clearBuilds(CityManager& manager) {
+    // RecycledIDContainer::Clear walks each block in increasing slot order.
+    while (!manager.builds.empty()) manager.builds.erase(manager.builds.begin());
+    manager.slots = {};
 }
 }
 
+// Linux XP2 RVA 0x1fcf700
 CityManager::~CityManager() {
-    UnbindCities(*this);
+    clearBuilds(*this);
     receiver_lifetime.reset();
-    for (auto& remove : disconnect) if (remove) remove();
+    for (auto index : {2, 1, 0, 4, 3})
+        if (disconnect[index]) disconnect[index]();
     if (roster.city_manager == this) roster.city_manager = nullptr;
 }
 
 // Linux XP2 RVA 0x1fcf740
 void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
     init_state = Initialization::initializing;
-    UnbindCities(*this);
-    builds.clear();
-    slots = {};
+    clearBuilds(*this);
     roster.city_manager = this;
     roster.manager.ai_control = &next;
     next.player = roster.player.owner;
@@ -1861,327 +1862,24 @@ CityBuild::CityBuild() = default;
 
 // Linux XP2 RVA 0x1fd6e80
 CityBuild::~CityBuild() {
-    /* XP2 assembly
-    0x1fd6e80: push   rbp
-    0x1fd6e81: push   r15
-    0x1fd6e83: push   r14
-    0x1fd6e85: push   r13
-    0x1fd6e87: push   r12
-    0x1fd6e89: push   rbx
-    0x1fd6e8a: sub    rsp,0x28
-    0x1fd6e8e: mov    r13,rdi
-    0x1fd6e91: mov    rdi,QWORD PTR [r13+0x98]
-    0x1fd6e98: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd6e9d: mov    edi,eax
-    0x1fd6e9f: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd6ea4: mov    r14,rax
-    0x1fd6ea7: mov    rdi,r14
-    0x1fd6eaa: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x1fd6eaf: lea    rdi,[rax+0x270]
-    0x1fd6eb6: lea    rbx,[r13+0x1c0]
-    0x1fd6ebd: mov    rsi,rbx
-    0x1fd6ec0: call   1e5c5c0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::Handle&), GameCore::Message::CollectorOr<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fd6ec5: mov    rdi,r14
-    0x1fd6ec8: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x1fd6ecd: lea    rdi,[rax+0xf0]
-    0x1fd6ed4: lea    rbp,[r13+0x1e0]
-    0x1fd6edb: mov    rsi,rbp
-    0x1fd6ede: call   1fa1810 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::DistrictTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fd6ee3: mov    QWORD PTR [rsp+0x18],rbp
-    0x1fd6ee8: mov    QWORD PTR [rsp+0x20],rbx
-    0x1fd6eed: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x1fd6ef2: mov    rdi,rax
-    0x1fd6ef5: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x1fd6efa: mov    rbx,rax
-    0x1fd6efd: lea    rdi,[rbx+0x1710]
-    0x1fd6f04: lea    rsi,[r13+0x1d0]
-    0x1fd6f0b: mov    QWORD PTR [rsp+0x10],rsi
-    0x1fd6f10: call   1e570f0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::City::Instance*, GameCore::BuildingTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fd6f15: lea    rdi,[rbx+0x1338]
-    0x1fd6f1c: lea    rsi,[r13+0x1f0]
-    0x1fd6f23: mov    QWORD PTR [rsp+0x8],rsi
-    0x1fd6f28: call   1e16ed0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::CityID, GameCore::Player::CityID), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fd6f2d: add    rbx,0x1350
-    0x1fd6f34: lea    r12,[r13+0x200]
-    0x1fd6f3b: mov    rdi,rbx
-    0x1fd6f3e: mov    rsi,r12
-    0x1fd6f41: call   1ee2c80 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance*, GameCore::Player::Instance*, GameCore::Player::CityID, GameCore::Player::CityID, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fd6f46: mov    rdi,r14
-    0x1fd6f49: call   1e762e0 <GameCore::Player::Instance::GetBehaviorTreeManager()@plt>
-    0x1fd6f4e: mov    r15,rax
-    0x1fd6f51: lea    r14,[r13+0x428]
-    0x1fd6f58: mov    rdi,r14
-    0x1fd6f5b: call   1eb66f0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd6f60: mov    rbp,rax
-    0x1fd6f63: mov    rdi,rbp
-    0x1fd6f66: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fd6f6b: mov    rbx,rax
-    0x1fd6f6e: mov    rdi,rbp
-    0x1fd6f71: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fd6f76: mov    rbp,rax
-    0x1fd6f79: cmp    rbx,rbp
-    0x1fd6f7c: je     1fd6fac
-    0x1fd6f7e: xchg   ax,ax
-    0x1fd6f80: mov    esi,DWORD PTR [rbx]
-    0x1fd6f82: cmp    esi,0xffffffff
-    0x1fd6f85: je     1fd6fa3
-    0x1fd6f87: mov    rdi,r15
-    0x1fd6f8a: call   1e00090 <GameCore::AI::BehaviorTree::Manager::FindById(unsigned int)@plt>
-    0x1fd6f8f: test   rax,rax
-    0x1fd6f92: je     1fd6fa3
-    0x1fd6f94: mov    esi,DWORD PTR [rbx]
-    0x1fd6f96: mov    edx,0xffffffff
-    0x1fd6f9b: mov    rdi,r15
-    0x1fd6f9e: call   1e20c00 <GameCore::AI::BehaviorTree::Manager::DestroyTree(unsigned int, unsigned int)@plt>
-    0x1fd6fa3: add    rbx,0x4
-    0x1fd6fa7: cmp    rbp,rbx
-    0x1fd6faa: jne    1fd6f80
-    0x1fd6fac: lea    rdi,[r13+0x158]
-    0x1fd6fb3: call   1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
-    0x1fd6fb8: lea    rbx,[r13+0x148]
-    0x1fd6fbf: test   rax,rax
-    0x1fd6fc2: je     1fd6fe5
-    0x1fd6fc4: call   1f99700 <GameCore::Context::Globals::IsShuttingDown()@plt>
-    0x1fd6fc9: test   al,al
-    0x1fd6fcb: jne    1fd6fe5
-    0x1fd6fcd: mov    rdi,rbx
-    0x1fd6fd0: call   1e71060 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd6fd5: mov    rdi,rax
-    0x1fd6fd8: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x1fd6fdd: mov    rdi,rax
-    0x1fd6fe0: call   1e22d20 <GameCore::AI::Control::Contract::FailContract()@plt>
-    0x1fd6fe5: lea    r15,[r13+0x400]
-    0x1fd6fec: mov    rdi,r15
-    0x1fd6fef: call   1ed1620 <FAutoVariable<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd6ff4: mov    QWORD PTR [rsp],rbx
-    0x1fd6ff8: mov    rdi,rax
-    0x1fd6ffb: call   1ef0490 <Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1fd7000: lea    rbx,[r13+0x680]
-    0x1fd7007: mov    rbp,0xffffffffffffffd0
-    0x1fd700e: xchg   ax,ax
-    0x1fd7010: mov    rdi,rbx
-    0x1fd7013: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd7018: add    rbx,0xffffffffffffffe8
-    0x1fd701c: add    rbp,0x18
-    0x1fd7020: jne    1fd7010
-    0x1fd7022: lea    rdi,[r13+0x638]
-    0x1fd7029: call   1fa0da0 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd702e: lea    rdi,[r13+0x608]
-    0x1fd7035: call   1f8d4d0 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd703a: lea    rdi,[r13+0x5d8]
-    0x1fd7041: call   1f8d4d0 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7046: lea    rdi,[r13+0x5b0]
-    0x1fd704d: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7052: lea    rdi,[r13+0x588]
-    0x1fd7059: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd705e: lea    rdi,[r13+0x560]
-    0x1fd7065: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd706a: lea    rdi,[r13+0x538]
-    0x1fd7071: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7076: lea    rdi,[r13+0x510]
-    0x1fd707d: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7082: lea    rdi,[r13+0x4e8]
-    0x1fd7089: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd708e: lea    rdi,[r13+0x4d0]
-    0x1fd7095: call   1f46850 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd709a: lea    rdi,[r13+0x498]
-    0x1fd70a1: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x1fd70a6: lea    rdi,[r13+0x480]
-    0x1fd70ad: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70b2: lea    rdi,[r13+0x468]
-    0x1fd70b9: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70be: lea    rdi,[r13+0x450]
-    0x1fd70c5: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70ca: mov    rdi,r14
-    0x1fd70cd: call   1e689e0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70d2: mov    rdi,r15
-    0x1fd70d5: call   1e104b0 <FAutoVariable<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70da: lea    rdi,[r13+0x3d8]
-    0x1fd70e1: call   1ec6a80 <FAutoVariable<Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70e6: lea    rdi,[r13+0x3c0]
-    0x1fd70ed: call   1f16390 <FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70f2: lea    rdi,[r13+0x3a8]
-    0x1fd70f9: call   1f16390 <FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd70fe: lea    rdi,[r13+0x380]
-    0x1fd7105: call   1ef97c0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd710a: lea    rdi,[r13+0x358]
-    0x1fd7111: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7116: lea    rdi,[r13+0x308]
-    0x1fd711d: call   1e08460 <FAutoVariable<GameCore::AI::Trade::City, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7122: lea    rdi,[r13+0x2e0]
-    0x1fd7129: call   1ef97c0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd712e: lea    rdi,[r13+0x2b8]
-    0x1fd7135: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd713a: lea    rdi,[r13+0x290]
-    0x1fd7141: call   1ef97c0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7146: lea    rdi,[r13+0x278]
-    0x1fd714d: call   1e685d0 <FAutoVariable<int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7152: lea    rdi,[r13+0x260]
-    0x1fd7159: call   1e854a0 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd715e: lea    rdi,[r13+0x248]
-    0x1fd7165: call   1f8c730 <FAutoVariable<GameCore::ImprovementTypes, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd716a: lea    rdi,[r13+0x230]
-    0x1fd7171: call   1ed49f0 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7176: lea    rdi,[r13+0x218]
-    0x1fd717d: call   1ed49f0 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7182: mov    rdi,r12
-    0x1fd7185: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd718a: mov    rdi,QWORD PTR [rsp+0x8]
-    0x1fd718f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd7194: mov    rdi,QWORD PTR [rsp+0x18]
-    0x1fd7199: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd719e: mov    rdi,QWORD PTR [rsp+0x10]
-    0x1fd71a3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd71a8: mov    rdi,QWORD PTR [rsp+0x20]
-    0x1fd71ad: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd71b2: lea    rdi,[r13+0x1a8]
-    0x1fd71b9: call   1f89380 <FAutoVariable<bool, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd71be: lea    rdi,[r13+0x190]
-    0x1fd71c5: call   1edba70 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd71ca: lea    rdi,[r13+0x168]
-    0x1fd71d1: call   1e72a70 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd71d6: mov    rdi,QWORD PTR [rsp]
-    0x1fd71da: call   1fac800 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd71df: lea    rdi,[r13+0x130]
-    0x1fd71e6: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd71eb: lea    rdi,[r13+0x118]
-    0x1fd71f2: call   1e685d0 <FAutoVariable<int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd71f7: lea    rdi,[r13+0x100]
-    0x1fd71fe: call   1e685d0 <FAutoVariable<int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7203: lea    rdi,[r13+0xe8]
-    0x1fd720a: call   1f89380 <FAutoVariable<bool, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd720f: lea    rdi,[r13+0xd0]
-    0x1fd7216: call   1edba70 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd721b: lea    rdi,[r13+0xb8]
-    0x1fd7222: call   1e56010 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7227: lea    rdi,[r13+0xa0]
-    0x1fd722e: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7233: mov    rdi,r13
-    0x1fd7236: add    rsp,0x28
-    0x1fd723a: pop    rbx
-    0x1fd723b: pop    r12
-    0x1fd723d: pop    r13
-    0x1fd723f: pop    r14
-    0x1fd7241: pop    r15
-    0x1fd7243: pop    rbp
-    0x1fd7244: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x1fd7249: jmp    1fd7251
-    0x1fd724b: jmp    1fd7251
-    0x1fd724d: jmp    1fd7251
-    0x1fd724f: jmp    1fd7251
-    0x1fd7251: mov    r14,rax
-    0x1fd7254: lea    rbx,[r13+0x680]
-    0x1fd725b: mov    rbp,0xffffffffffffffd0
-    0x1fd7262: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fd7270: mov    rdi,rbx
-    0x1fd7273: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd7278: add    rbx,0xffffffffffffffe8
-    0x1fd727c: add    rbp,0x18
-    0x1fd7280: jne    1fd7270
-    0x1fd7282: lea    rdi,[r13+0x638]
-    0x1fd7289: call   1fa0da0 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd728e: lea    rdi,[r13+0x608]
-    0x1fd7295: call   1f8d4d0 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd729a: lea    rdi,[r13+0x5d8]
-    0x1fd72a1: call   1f8d4d0 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd72a6: lea    rdi,[r13+0x5b0]
-    0x1fd72ad: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd72b2: lea    rdi,[r13+0x588]
-    0x1fd72b9: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd72be: lea    rdi,[r13+0x560]
-    0x1fd72c5: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd72ca: lea    rdi,[r13+0x538]
-    0x1fd72d1: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd72d6: lea    rdi,[r13+0x510]
-    0x1fd72dd: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd72e2: lea    rdi,[r13+0x4e8]
-    0x1fd72e9: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd72ee: lea    rdi,[r13+0x4d0]
-    0x1fd72f5: call   1f46850 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd72fa: lea    rdi,[r13+0x498]
-    0x1fd7301: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x1fd7306: lea    rdi,[r13+0x480]
-    0x1fd730d: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7312: lea    rdi,[r13+0x468]
-    0x1fd7319: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd731e: lea    rdi,[r13+0x450]
-    0x1fd7325: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd732a: lea    rdi,[r13+0x428]
-    0x1fd7331: call   1e689e0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7336: lea    rdi,[r13+0x400]
-    0x1fd733d: call   1e104b0 <FAutoVariable<Types::Vector<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7342: lea    rdi,[r13+0x3d8]
-    0x1fd7349: call   1ec6a80 <FAutoVariable<Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd734e: lea    rdi,[r13+0x3c0]
-    0x1fd7355: call   1f16390 <FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd735a: lea    rdi,[r13+0x3a8]
-    0x1fd7361: call   1f16390 <FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7366: lea    rdi,[r13+0x380]
-    0x1fd736d: call   1ef97c0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7372: lea    rdi,[r13+0x358]
-    0x1fd7379: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd737e: lea    rdi,[r13+0x308]
-    0x1fd7385: call   1e08460 <FAutoVariable<GameCore::AI::Trade::City, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd738a: lea    rdi,[r13+0x2e0]
-    0x1fd7391: call   1ef97c0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7396: lea    rdi,[r13+0x2b8]
-    0x1fd739d: call   1f38660 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd73a2: lea    rdi,[r13+0x290]
-    0x1fd73a9: call   1ef97c0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd73ae: lea    rdi,[r13+0x278]
-    0x1fd73b5: call   1e685d0 <FAutoVariable<int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd73ba: lea    rdi,[r13+0x260]
-    0x1fd73c1: call   1e854a0 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd73c6: lea    rdi,[r13+0x248]
-    0x1fd73cd: call   1f8c730 <FAutoVariable<GameCore::ImprovementTypes, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd73d2: lea    rdi,[r13+0x230]
-    0x1fd73d9: call   1ed49f0 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd73de: lea    rdi,[r13+0x218]
-    0x1fd73e5: call   1ed49f0 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd73ea: lea    rdi,[r13+0x200]
-    0x1fd73f1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd73f6: lea    rdi,[r13+0x1f0]
-    0x1fd73fd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd7402: lea    rdi,[r13+0x1e0]
-    0x1fd7409: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd740e: lea    rdi,[r13+0x1d0]
-    0x1fd7415: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd741a: lea    rdi,[r13+0x1c0]
-    0x1fd7421: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fd7426: lea    rdi,[r13+0x1a8]
-    0x1fd742d: call   1f89380 <FAutoVariable<bool, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7432: lea    rdi,[r13+0x190]
-    0x1fd7439: call   1edba70 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd743e: lea    rdi,[r13+0x168]
-    0x1fd7445: call   1e72a70 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd744a: lea    rdi,[r13+0x148]
-    0x1fd7451: call   1fac800 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7456: lea    rdi,[r13+0x130]
-    0x1fd745d: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7462: lea    rdi,[r13+0x118]
-    0x1fd7469: call   1e685d0 <FAutoVariable<int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd746e: lea    rdi,[r13+0x100]
-    0x1fd7475: call   1e685d0 <FAutoVariable<int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd747a: lea    rdi,[r13+0xe8]
-    0x1fd7481: call   1f89380 <FAutoVariable<bool, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7486: lea    rdi,[r13+0xd0]
-    0x1fd748d: call   1edba70 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd7492: lea    rdi,[r13+0xb8]
-    0x1fd7499: call   1e56010 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd749e: lea    rdi,[r13+0xa0]
-    0x1fd74a5: call   1ec2830 <FAutoVariable<unsigned int, GameCore::AI::CityBuild>::~FAutoVariable()@plt>
-    0x1fd74aa: mov    rdi,r13
-    0x1fd74ad: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x1fd74b2: mov    rdi,r14
-    0x1fd74b5: call   1fcd1f0 <__clang_call_terminate>
-    */
     m_receivedContractSignal.Unsubscribe();
     m_districtStartedSignal.Unsubscribe();
     m_buildingStartedSignal.Unsubscribe();
     m_tradeRouteStartedCallback.Unsubscribe();
     m_tradeRouteEndedCallback.Unsubscribe();
-    // Tree-manager and shutdown-sensitive contract cleanup remain pending.
+    if (m_pCity) {
+        auto& player = manager().roster.player.world.cities.grants.game.players.at(m_pCity->GetOwner());
+        if (player.behavior_trees) {
+            auto& trees = player.GetBehaviorTreeManager();
+            for (auto id : eventTrees())
+                if (id != UINT32_MAX && trees.FindById(id)) trees.DestroyTree(id, UINT32_MAX);
+        }
+    }
+    if (std::as_const(m_managedWorkingContract.m_value).get() && !Context::Globals::IsShuttingDown())
+        workingContract()->FailContract();
     eventHandles().clear();
+    // The host can remove an archive while its city survives.
+    if (m_pCity && m_pCity->m_pCityBuildAI == this) m_pCity->SetCityBuildAI(nullptr);
     m_syncArchive.Close();
 }
 
@@ -6129,70 +5827,20 @@ void CityManager::Construct(GameCore::Player::Instance * pkPlayer) {
     ::xp2::unimplemented(0x1fcf640);
 }
 
-// XP2 pending 0x1fcf700
-void CityManager::Destruct() {
-    /* XP2 assembly
-    0x1fcf700: push   rbx
-    0x1fcf701: mov    rbx,rdi
-    0x1fcf704: lea    rdi,[rbx+0x60]
-    0x1fcf708: call   1fad4c0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x1fcf70d: lea    rdi,[rbx+0x50]
-    0x1fcf711: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf716: lea    rdi,[rbx+0x40]
-    0x1fcf71a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf71f: lea    rdi,[rbx+0x30]
-    0x1fcf723: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf728: lea    rdi,[rbx+0x20]
-    0x1fcf72c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf731: add    rbx,0x10
-    0x1fcf735: mov    rdi,rbx
-    0x1fcf738: pop    rbx
-    0x1fcf739: jmp    1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    */
-    ::xp2::unimplemented(0x1fcf700);
-}
-
 // Linux XP2 RVA 0x1fcfe00
 void CityManager::AddPlayerAgenda(AgendaTypes agenda) {
     for (auto& [id, build] : builds) build.AddPlayerAgenda(agenda);
 }
 
-// XP2 pending 0x1fcfe90
+// Linux XP2 RVA 0x1fcfe90
 void CityManager::Uninitialize() {
-    /* XP2 assembly
-    0x1fcfe90: push   rbx
-    0x1fcfe91: mov    rbx,rdi
-    0x1fcfe94: mov    DWORD PTR [rbx+0x8],0x3
-    0x1fcfe9b: mov    rdi,QWORD PTR [rbx]
-    0x1fcfe9e: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x1fcfea3: lea    rdi,[rax+0x210]
-    0x1fcfeaa: lea    rsi,[rbx+0x40]
-    0x1fcfeae: call   1f26440 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorAnd<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fcfeb3: mov    rdi,QWORD PTR [rbx]
-    0x1fcfeb6: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x1fcfebb: lea    rdi,[rax+0x1f8]
-    0x1fcfec2: lea    rsi,[rbx+0x30]
-    0x1fcfec6: call   1e2fe60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fcfecb: mov    rdi,QWORD PTR [rbx]
-    0x1fcfece: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x1fcfed3: lea    rdi,[rax+0x228]
-    0x1fcfeda: lea    rsi,[rbx+0x50]
-    0x1fcfede: call   1f10db0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fcfee3: mov    rdi,QWORD PTR [rbx]
-    0x1fcfee6: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x1fcfeeb: lea    rdi,[rax+0x1e0]
-    0x1fcfef2: lea    rsi,[rbx+0x10]
-    0x1fcfef6: call   1e51620 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorOr<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fcfefb: mov    rdi,QWORD PTR [rbx]
-    0x1fcfefe: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x1fcff03: lea    rdi,[rax+0x258]
-    0x1fcff0a: lea    rsi,[rbx+0x20]
-    0x1fcff0e: call   1f5abb0 <GameCore::Message::SignalBase::ProtoSignal<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>), GameCore::Player::Signals::CollectorOne>::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x1fcff13: mov    DWORD PTR [rbx+0x8],0x0
-    0x1fcff1a: pop    rbx
-    0x1fcff1b: ret
-    */
-    ::xp2::unimplemented(0x1fcfe90);
+    init_state = Initialization::uninitializing;
+    // Turn, activation, deactivation, start-turn, off-turn.
+    for (auto index : {1, 0, 2, 3, 4}) {
+        if (disconnect[index]) disconnect[index]();
+        disconnect[index] = {};
+    }
+    init_state = Initialization::uninitialized;
 }
 
 // Linux XP2 RVA 0x1fcff20
@@ -6209,8 +5857,6 @@ GameCore::AI::CityBuild * CityManager::Find(GameCore::IDType id) {
 void CityManager::Destroy(GameCore::AI::CityBuild * ai) {
     if (!ai || ai->pool != this) return;
     const auto id = ai->GetComponentID().GetID();
-    if (auto* city = ai->GetCity(); city && city->m_pCityBuildAI == ai)
-        city->SetCityBuildAI(nullptr);
     if (builds.erase(id)) slots.released.push_back(static_cast<std::uint16_t>(id));
 }
 
@@ -6262,46 +5908,20 @@ FAutoArchive * CityManager::CreateCityBuildAi(FAutoArchiveHeader & archiveHeader
     ::xp2::unimplemented(0x1fd0030);
 }
 
-// XP2 pending 0x1fd00c0
-bool CityManager::DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x1fd00c0: push   r14
-    0x1fd00c2: push   rbx
-    0x1fd00c3: push   rax
-    0x1fd00c4: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x1fd00c9: mov    r14,rsp
-    0x1fd00cc: mov    rdi,r14
-    0x1fd00cf: mov    rsi,rax
-    0x1fd00d2: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x1fd00d7: mov    rdi,r14
-    0x1fd00da: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x1fd00df: mov    edi,eax
-    0x1fd00e1: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd00e6: mov    rdi,rax
-    0x1fd00e9: call   1ed8c40 <GameCore::Player::Instance::GetCityManager()@plt>
-    0x1fd00ee: mov    rbx,rax
-    0x1fd00f1: add    rbx,0x60
-    0x1fd00f5: mov    rdi,r14
-    0x1fd00f8: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x1fd00fd: mov    rdi,rbx
-    0x1fd0100: mov    esi,eax
-    0x1fd0102: call   1e74bc0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::Find(unsigned int) const@plt>
-    0x1fd0107: test   rax,rax
-    0x1fd010a: je     1fd0122
-    0x1fd010c: mov    rdi,rsp
-    0x1fd010f: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x1fd0114: mov    rdi,rbx
-    0x1fd0117: mov    esi,eax
-    0x1fd0119: call   1ee0e70 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::Remove(unsigned int)@plt>
-    0x1fd011e: mov    al,0x1
-    0x1fd0120: jmp    1fd0124
-    0x1fd0122: xor    eax,eax
-    0x1fd0124: add    rsp,0x8
-    0x1fd0128: pop    rbx
-    0x1fd0129: pop    r14
-    0x1fd012b: ret
-    */
-    ::xp2::unimplemented(0x1fd00c0);
+// Linux XP2 RVA 0x1fd00c0
+bool CityManager::DestroyCityBuildAi(FAutoArchiveHeader& destroyArchive) {
+    const auto bits = destroyArchive.GetID();
+    const Player::ComponentID key{static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
+                                  static_cast<std::uint32_t>(bits >> 32)};
+    auto* context = Context::Globals::GetContext();
+    if (!context || key.GetPlayer() < 0 || key.GetPlayer() > Simulation::Initialization::Initializer::scratch_id)
+        return false;
+    auto* player = context->stream.game.GameGetPlayer(key.GetPlayer());
+    auto* manager = player ? player->GetCityManager() : nullptr;
+    auto* build = manager ? manager->Find(key.GetID()) : nullptr;
+    if (!build) return false;
+    manager->Destroy(build);
+    return true;
 }
 
 // Linux XP2 RVA 0x1fd0700

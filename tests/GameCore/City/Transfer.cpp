@@ -1,4 +1,6 @@
 #include "GameCore/City/Manager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Effects/BuildingOverrides.hpp"
 #include "GameEffects/Requirements/Conquest.hpp"
@@ -531,6 +533,28 @@ void forecast() {
     auto* result = w.Transfer(city, 1, cultural);
     check(result && w.pressure.plot_owner(center) == 1 && !result->identity.IsAlwaysFullyLoyal(w.pressure) &&
           predict() == 25600 && !f.gameplay.calls, "new owner and hypothetical founder are distinct");
+}
+
+void transferCityBuild() {
+    Fixture f;
+    Player recipient{f.world, 1};
+    Roster from{f.source}, to{recipient};
+    GameCore::AI::Control::Manager oldControl, newControl;
+    GameCore::AI::CityManager oldManager{from}, newManager{to};
+    oldManager.Initialize(oldControl);
+    newManager.Initialize(newControl);
+    auto& old = f.create();
+    old.EditCityBuildAI().defaultBuildValue().raw = 777;
+    const auto slot = old.city_build_ai_id;
+    auto* city = f.world.Transfer(old, 1, cultural);
+    check(city && !oldManager.Find(slot) && city->HasCityBuildAI() &&
+          city->GetCityBuildAI().GetComponentID() == GameCore::Player::ComponentID{1, 0x43, slot} &&
+          newManager.Find(slot) == &city->GetCityBuildAI() && !city->EditCityBuildAI().defaultBuildValue().raw,
+          "transfer retires the source component and initializes a separate recipient archive");
+    auto* recycled = oldManager.Create();
+    check(recycled && recycled->GetComponentID().GetID() == 0x20000 && !recycled->GetCity() &&
+          !recycled->GetAutoArchive().GetID() && !recycled->defaultBuildValue().raw && !f.gameplay.calls,
+          "the old owner independently reuses its released slot");
 }
 
 void transfer() {
@@ -2723,6 +2747,7 @@ int main() {
         destroy_by_district();
         loyalty();
         forecast();
+        transferCityBuild();
         transfer();
         transfer_culture();
         transfer_gold();

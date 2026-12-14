@@ -290,21 +290,12 @@ bool Globals::IsGenerating() {
     xp2::unimplemented(0x290bb60);
 }
 
-// XP2 pending 0x290bb80
+// Linux XP2 RVA 0x290bb80
 bool Globals::IsShuttingDown() {
-    /* XP2 assembly
-    0x290bb80: push   rax
-    0x290bb81: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x290bb86: test   rax,rax
-    0x290bb89: je     290bb94
-    0x290bb8b: mov    rdi,rax
-    0x290bb8e: pop    rax
-    0x290bb8f: jmp    1f4ba10 <GameCore::Game::Instance::IsUninitializing() const@plt>
-    0x290bb94: mov    al,0x1
-    0x290bb96: pop    rcx
-    0x290bb97: ret
-    */
-    xp2::unimplemented(0x290bb80);
+    if (!GetGame()) return true;
+    // The active context owns the simulator's game lifecycle state.
+    const auto* context = GetContext();
+    return context && context->stream.game.IsUninitializing();
 }
 
 } // namespace GameCore::Context

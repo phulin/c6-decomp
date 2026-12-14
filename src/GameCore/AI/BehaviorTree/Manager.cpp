@@ -145,7 +145,10 @@ Manager::Manager() {
 }
 
 // Linux XP2 RVA 0x26e4390
-Manager::~Manager() = default;
+Manager::~Manager() {
+    // A standalone city pool can outlive its player's tree manager.
+    if (m_player && m_player->behavior_trees == this) m_player->behavior_trees = nullptr;
+}
 
 // Linux XP2 RVA 0x26e4460
 void Manager::Initialize(GameCore::Player::Instance * player) {

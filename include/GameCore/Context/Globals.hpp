@@ -46,7 +46,6 @@ public:
     static bool IsUnserializing();
     // XP2 declaration 0x290bb60
     static bool IsGenerating();
-    // XP2 declaration 0x290bb80
     static bool IsShuttingDown();
 
     inline static GameCore::Context::Instance* ms_pkCurrentContext = nullptr;

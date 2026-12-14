@@ -3996,7 +3996,7 @@ void structureRequests(bool district, bool conflict = false) {
     check(signal.Empty() && !f.gameplay.calls && !f.map_random.calls, "structure cleanup without RNG");
 }
 
-void requestPrototype() {
+void requestPrototype(bool shutdown) {
     namespace bt = GameCore::AI::BehaviorTree;
     namespace control = GameCore::AI::Control;
     using enum bt::DataTypes;
@@ -4006,6 +4006,7 @@ void requestPrototype() {
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     f.turns.players[0].valid = true;
+    f.game.player_to_index[0] = 0;
     auto& player = f.game.players[0];
     player.id = 0;
     player.game = &f.game;
@@ -4065,8 +4066,43 @@ void requestPrototype() {
     check(f.control.CheckContract(2) && empty->GetProgress() == Progress::submitted, "unclaimed submission");
     empty.Release();
     check(!f.control.CheckContract(2), "unclaimed last release removes manager entry");
-    manager.DestroyTree(city.eventTrees()[1], none);
-    check(handle->GetProgress() == Progress::cancelled && !f.gameplay.calls, "temporary tree cancellation");
+
+    // The tree cancels this same request. The city fails it only after tree teardown.
+    city.workingContract() = handle;
+    auto waiting = factory.CreateContract(control::ContractType::CreateUnit);
+    city.contracts().push_back(waiting);
+    const auto id = city.eventTrees()[1];
+    const auto controller = tree->GetControlId();
+    auto& survivor = manager.install(0x20004, "Other city", 1, normal);
+    auto& second = manager.install(0x30005, "Second event", 1, normal);
+    city.eventTrees()[0] = 0x10004;
+    city.eventTrees()[2] = id;
+    city.eventTrees()[3] = 0x10006;
+    city.eventTrees()[5] = second.GetTreeId();
+    auto header = city.GetAutoArchive().getHeader();
+    auto& signal = player.GetSignals().received_new_contract;
+    check(signal.GetSubscriptionCount() == 1 && handle->GetProgress() == Progress::accepted,
+          "city owns one receiver and shares the accepted unit request");
+    Test::DefinitionContext context{f.game};
+    f.game.uninitializing = shutdown;
+    check(GameCore::Context::Globals::IsShuttingDown() == shutdown, "active game lifecycle");
+    using GameCore::AI::CityManager;
+    FAutoArchiveHeader foreign{GameCore::Player::ComponentID{1, 0x43, f.record.city_build_ai_id}.GetBits(), "AI::CityBuild"};
+    check(!CityManager::DestroyCityBuildAi(foreign) && f.record.HasCityBuildAI(), "archive owner selects the pool");
+    check(CityManager::DestroyCityBuildAi(header) && !CityManager::DestroyCityBuildAi(header) &&
+          !f.record.HasCityBuildAI() && !signal.GetSubscriptionCount() && !manager.FindById(id) &&
+          !manager.FindById(0x30005) && manager.FindById(0x20004) == &survivor && !f.control.Find(controller),
+          "destroy all live events once, preserving a newer tree in a stale slot");
+    check(handle->GetProgress() == (shutdown ? Progress::cancelled : Progress::failed) &&
+          handle->handles == 1 && waiting->GetProgress() == Progress::invalid && waiting->handles == 1 &&
+          !f.gameplay.calls, "tree cancellation precedes working contract failure and ordinary handle release");
+    f.game.uninitializing = false;
+    auto& replacement = f.ai();
+    check(replacement.GetComponentID().GetID() == 0x20000 && !replacement.workingContract() &&
+          replacement.contracts().empty() && replacement.eventHandles().empty() &&
+          signal.GetSubscriptionCount() == 1, "fresh archive and receiver in the recycled city AI slot");
+    check(CityManager::DestroyCityBuildAi(header) && !f.record.HasCityBuildAI() && !signal.GetSubscriptionCount(),
+          "archive removal follows native low-slot lookup even for a previous generation");
 }
 
 void decisions() {
@@ -4886,6 +4922,16 @@ void registration() {
         return ai.listeners.size() == n && ai.update.size() == n && ai.finish.size() == n &&
                ai.begin.size() == n && ai.off_turn.size() == n;
     };
+    check(GameCore::Context::Globals::IsShuttingDown(), "no game is shutdown");
+    auto* firstBuild = &f.ai();
+    m.Uninitialize();
+    m.Uninitialize();
+    check(!m.IsInitialized() && !m.Create() && count(control, 0) &&
+          m.Find(f.record.city_build_ai_id) == firstBuild && f.record.HasCityBuildAI(),
+          "uninitialization removes manager subscriptions while retaining the city pool");
+    m.Initialize(control);
+    check(!f.record.HasCityBuildAI() && m.builds.empty() && count(control, 1),
+          "reinitialization clears the retained pool before resubscribing");
     bool initializing = false;
     struct ObserveRelease final : GameCore::AI::Control::Contract {
         GameCore::AI::CityManager& manager;
@@ -5585,7 +5631,8 @@ int main() {
     structureRequests(true);
     buildRequests(false);
     buildRequests(true);
-    requestPrototype();
+    requestPrototype(false);
+    requestPrototype(true);
     decisions();
     trees();
     purchases();
@@ -5625,10 +5672,7 @@ int main() {
 // XP2 test 0x1fcf530 CityManager::Write
 // XP2 test 0x1fcf5a0 CityManager::Read
 // XP2 test 0x1fcf640 CityManager::CityManager
-// XP2 test 0x1fcf700 CityManager::~CityManager
-// XP2 test 0x1fcfe90 CityManager::Uninitialize
 // XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
-// XP2 test 0x1fd00c0 CityManager::DestroyCityBuildAi
 // XP2 test 0x2018bd0 Contract::GetStatusString
 // XP2 test 0x2018be0 Contract::Read
 // XP2 test 0x2018cc0 Contract::Write

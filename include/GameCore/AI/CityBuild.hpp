@@ -554,7 +554,7 @@ struct CityManager {
     std::function<void(CityEvaluationJob&)> submit{};
     Simulation::AICities::CheckTime check_time = [] { return Simulation::AICities::Status::more; };
 
-    enum class Initialization : Simulation::AICities::Int { uninitialized, initializing, initialized };
+    enum class Initialization : Simulation::AICities::Int { uninitialized, initializing, initialized, uninitializing };
     Initialization init_state = Initialization::uninitialized;
     std::shared_ptr<void> receiver_lifetime = std::make_shared<int>();
     std::array<std::function<void()>, 5> disconnect{};
@@ -577,10 +577,7 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x1fcf640
     static void Construct(GameCore::Player::Instance * pkPlayer);
-    // XP2 declaration 0x1fcf700
-    void Destruct();
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x1fcfe90
     void Uninitialize();
     GameCore::AI::CityBuild * Create();
     GameCore::AI::CityBuild * Find(GameCore::IDType id);
@@ -588,7 +585,6 @@ public:
     // XP2 declaration 0x1fd0030
     // DWARF: static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x1fd00c0
     // DWARF: static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
     static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
     bool IsInitialized() const;

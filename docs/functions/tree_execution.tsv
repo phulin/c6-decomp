@@ -90,7 +90,7 @@ rva	implementation	test	status	limits	assembly
 0x26b82a0	GameCore::AI::BehaviorTree::Manager::EditBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26b8430	GameCore::AI::BehaviorTree::Manager::GetBlackboard	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e4150	GameCore::AI::BehaviorTree::Manager::Manager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
-0x26e4390	GameCore::AI::BehaviorTree::Manager::~Manager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	RAII destruction of tree slots before blackboard and query owners.	-
+0x26e4390	GameCore::AI::BehaviorTree::Manager::~Manager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	RAII destruction of tree slots before blackboard and query owners. Detach the host player pointer when still bound so later city teardown cannot visit an expired manager.	-
 0x26e4460	GameCore::AI::BehaviorTree::Manager::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e4490	GameCore::AI::BehaviorTree::Manager::InitializeLists	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Only turn activation and polling through AIControl. SQL, AI event and connection-change listeners pending.	inline
 0x26e4860	GameCore::AI::BehaviorTree::Manager::InitializeArchive	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	No diagnostic log.	-
