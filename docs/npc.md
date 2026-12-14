@@ -76,7 +76,8 @@ The [computed checks](../tests/GameCore/AI/Operation/Operation.cpp) exercise a c
 For [planner movement](functions/planner_movement.tsv), bind placement to
 the unit owner's roster and formation before initialization. Bind the search
 to the same map's movement pool and the owner's visibility. The planner
-collects reachable plots for one or two turns. Combat scoring remains partial.
+collects reachable plots for one or two turns and records up to six unique
+attack positions per target in arrival order. Damage simulation remains separate.
 The [formation checks](../tests/GameCore/AI/Operation/OperationTeam.cpp)
 supply reachable positions to test escort selection. The [command checks](../tests/GameCore/Formation/Instance.cpp)
 exercise formation execution separately.

@@ -22,7 +22,7 @@ Each pass resolves the player's current city IDs in roster order. The native gam
 
 A city-state with live visibility and an unbound job initializes [plot evaluators](functions/city_plot_evaluation.tsv) at its first ready off-turn submission. Keep the active definitions repository, map, visibility and city roster stable until completion. Bind the map's improvement builder or the game signal's builder with the same definition indices as the repository. The city owns the score arrays. Valid coordinates use consecutive rows even where the map clips the radius-three rings. The job visits all 37 slots and skips invalid locations.
 
-The evaluator copies ownership, purchase eligibility, visible resources, features and the recovered Q8 rows into the existing city decision cache. A different owning city invalidates all three plot score rows, including when both cities belong to the same player. Eligible improvements still need prerequisite estimates and net values. Planner preferences, placement scoring, unit and project valuation remain incomplete. The direct checks use synthetic inputs and make no XP2 parity claim.
+The evaluator copies ownership, purchase eligibility, visible resources, features and the recovered Q8 rows into the existing city decision cache. A different owning city invalidates all three plot score rows, including when both cities belong to the same player. Uncomputed bids use the invalid value on every evaluation, so a stale score or a default zero cannot win a site selection. Eligible improvements still need prerequisite estimates and net values. Planner preferences, placement scoring, unit and project valuation remain incomplete. The direct checks use synthetic inputs and make no XP2 parity claim.
 
 ## Evidence and limits
 
