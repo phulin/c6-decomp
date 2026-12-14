@@ -14,11 +14,8 @@ public:
     using PlayerVisibilityPtr = std::unique_ptr<Instance>;
     using PlayerVisibilityInstanceVector = std::vector<PlayerVisibilityPtr>;
 
-    // XP2 declaration 0x2722790
     bool IsValid(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x27227d0
     GameCore::Cache::Map::Player::Visibility::Instance & EditVisibility(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2722830
     const GameCore::Cache::Map::Player::Visibility::Instance & GetVisibility(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27f5310
     unsigned int GetHiddenVisibilityLayerIndex(GameCore::HiddenVisibilityTypes eType) const;
@@ -29,14 +26,10 @@ protected:
     // XP2 declaration 0x27f5700
     const int * GetPlayerToIndex() const;
 public:
-    // XP2 declaration 0x27f5710
     void Initialize(const GameCore::Map::Player::Visibility::Manager & kManager, bool bInitailizeChildObjects);
-    // XP2 declaration 0x27f5950
     void InitializePlayer(GameCore::PlayerTypes ePlayer, bool bInitailizeChildObjects);
-    // XP2 declaration 0x27f5ab0
     void UninitializePlayer(GameCore::PlayerTypes ePlayer);
     void Uninitialize();
-    // XP2 declaration 0x27f5b10
     void Update(const GameCore::Map::Player::Visibility::Manager & kManager, bool bUpdateChildObjects);
     // XP2 declaration 0x27f5bb0
     GameCore::ImprovementTypes GetRevealedImprovementType(GameCore::PlayerTypes ePlayer, int iPlotIndex) const;
@@ -50,9 +43,7 @@ public:
     bool IsVisibleToAnyPlayer(int iPlotIndex) const;
     // XP2 declaration 0x27f5d80
     bool IsVisibleToNonOwner(const GameCore::Cache::Unit::Instance * pkUnit) const;
-    // XP2 declaration 0x27f5e00
     unsigned int GetLayerCount() const;
-    // XP2 declaration 0x27f5e20
     unsigned int GetLayerIndexID(unsigned int uiIndex) const;
     static GameCore::Cache::Map::Player::Visibility::Manager & GetInstance();
     bool IsValid(int iX, int iY) const;
@@ -75,7 +66,7 @@ private:
     unsigned int m_iRevealedResourceTypeLayerIndex;  // 0x40
     unsigned int m_iRevealedRouteTypeLayerIndex;  // 0x44
     unsigned int m_aHiddenTypeToLayerIndex[1];  // 0x48
-    unsigned int m_aHiddenTypeToLayerID[1];  // 0x4c
+    unsigned int m_aHiddenTypeToLayerID[1]{};  // 0x4c
 };
 
 static_assert(sizeof(Manager) == 80);

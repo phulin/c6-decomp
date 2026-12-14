@@ -271,6 +271,7 @@ private:
     std::array<Index, 3> content_indices_{UINT32_MAX, UINT32_MAX, UINT32_MAX};
     PlayerVisibilityInstanceVector players_;
     PlayerVisibilityPtr none_, all_;
+    friend class GameCore::Cache::Map::Player::Visibility::Manager;
     Index slot(Id player) const;
     enum class Change { grant, blocker };
     void install_sight(Instance& from, Instance& to, Change change);

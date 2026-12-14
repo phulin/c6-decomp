@@ -57,7 +57,6 @@ protected:
     // XP2 declaration 0x27225f0
     virtual GameCore::Cache::Game::Instance * CreateGame();
 public:
-    // XP2 declaration 0x2722670
     virtual void RegisterComponents(unsigned int uiParentComponentType);
 private:
     GameCore::Cache::Game::Instance * m_pkGame;  // 0x8

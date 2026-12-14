@@ -9,6 +9,8 @@ class IInstance : public GameCore::Map::Component::IInstance {
 protected:
     IInstance() = default;
 public:
+    virtual void UpdateCache(bool bUpdateChildObjects, bool bSyncCheck) = 0;
+
     // XP2 declaration 0x27bbce0
     IInstance(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x27bbd00

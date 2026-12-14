@@ -1,99 +1,33 @@
+#include "c6/visibility/visibility.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 
 namespace GameCore::Cache::Map::Player::Visibility {
 namespace {
 Manager* ms_pkInstance;
+// The host roster and visibility manager share allocation order. Cache player
+// manager construction and its independent player-to-index table remain pending.
+using Live = GameCore::Map::Player::Visibility::Manager;
 }
 
-// XP2 pending 0x2722790
+// Linux XP2 RVA 0x2722790
 bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2722790: push   rbx
-    0x2722791: mov    ebx,esi
-    0x2722793: cmp    ebx,0x3f
-    0x2722796: ja     27227a9
-    0x2722798: call   1ee9d50 <GameCore::Cache::Map::Player::Visibility::Manager::GetPlayerToIndex() const@plt>
-    0x272279d: movsxd rcx,ebx
-    0x27227a0: cmp    DWORD PTR [rax+rcx*4],0xffffffff
-    0x27227a4: setne  al
-    0x27227a7: jmp    27227ab
-    0x27227a9: xor    eax,eax
-    0x27227ab: pop    rbx
-    0x27227ac: ret
-    */
-    xp2::unimplemented(0x2722790);
+    return unsigned(ePlayer) < 64 && Live::GetInstance().slot(int(ePlayer)) != UINT32_MAX;
 }
 
-// XP2 pending 0x27227d0
+// Linux XP2 RVA 0x27227d0
 GameCore::Cache::Map::Player::Visibility::Instance & Manager::EditVisibility(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x27227d0: push   rbp
-    0x27227d1: push   rbx
-    0x27227d2: push   rax
-    0x27227d3: mov    ebp,esi
-    0x27227d5: mov    rbx,rdi
-    0x27227d8: cmp    ebp,0xffffffff
-    0x27227db: je     2722815
-    0x27227dd: cmp    ebp,0x3e8
-    0x27227e3: jne    27227eb
-    0x27227e5: add    rbx,0x28
-    0x27227e9: jmp    2722819
-    0x27227eb: mov    rdi,rbx
-    0x27227ee: call   1ee9d50 <GameCore::Cache::Map::Player::Visibility::Manager::GetPlayerToIndex() const@plt>
-    0x27227f3: movsxd rbp,ebp
-    0x27227f6: cmp    DWORD PTR [rax+rbp*4],0xffffffff
-    0x27227fa: je     2722815
-    0x27227fc: mov    rdi,rbx
-    0x27227ff: call   1ee9d50 <GameCore::Cache::Map::Player::Visibility::Manager::GetPlayerToIndex() const@plt>
-    0x2722804: movsxd rax,DWORD PTR [rax+rbp*4]
-    0x2722808: shl    rax,0x3
-    0x272280c: add    rax,QWORD PTR [rbx+0x8]
-    0x2722810: mov    rbx,rax
-    0x2722813: jmp    2722819
-    0x2722815: add    rbx,0x20
-    0x2722819: mov    rax,QWORD PTR [rbx]
-    0x272281c: add    rsp,0x8
-    0x2722820: pop    rbx
-    0x2722821: pop    rbp
-    0x2722822: ret
-    */
-    xp2::unimplemented(0x27227d0);
+    if (int(ePlayer) == 1000) return *m_pkAllVisibility;
+    if (int(ePlayer) == -1) return *m_pkNoVisibility;
+    const auto index = Live::GetInstance().slot(int(ePlayer));
+    return index == UINT32_MAX ? *m_pkNoVisibility : *m_aAllocatedPlayerVisibility.at(index);
 }
 
-// XP2 pending 0x2722830
+// Linux XP2 RVA 0x2722830
 const GameCore::Cache::Map::Player::Visibility::Instance & Manager::GetVisibility(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2722830: push   rbp
-    0x2722831: push   rbx
-    0x2722832: push   rax
-    0x2722833: mov    ebp,esi
-    0x2722835: mov    rbx,rdi
-    0x2722838: cmp    ebp,0xffffffff
-    0x272283b: je     2722875
-    0x272283d: cmp    ebp,0x3e8
-    0x2722843: jne    272284b
-    0x2722845: add    rbx,0x28
-    0x2722849: jmp    2722879
-    0x272284b: mov    rdi,rbx
-    0x272284e: call   1ee9d50 <GameCore::Cache::Map::Player::Visibility::Manager::GetPlayerToIndex() const@plt>
-    0x2722853: movsxd rbp,ebp
-    0x2722856: cmp    DWORD PTR [rax+rbp*4],0xffffffff
-    0x272285a: je     2722875
-    0x272285c: mov    rdi,rbx
-    0x272285f: call   1ee9d50 <GameCore::Cache::Map::Player::Visibility::Manager::GetPlayerToIndex() const@plt>
-    0x2722864: movsxd rax,DWORD PTR [rax+rbp*4]
-    0x2722868: shl    rax,0x3
-    0x272286c: add    rax,QWORD PTR [rbx+0x8]
-    0x2722870: mov    rbx,rax
-    0x2722873: jmp    2722879
-    0x2722875: add    rbx,0x20
-    0x2722879: mov    rax,QWORD PTR [rbx]
-    0x272287c: add    rsp,0x8
-    0x2722880: pop    rbx
-    0x2722881: pop    rbp
-    0x2722882: ret
-    */
-    xp2::unimplemented(0x2722830);
+    if (int(ePlayer) == 1000) return *m_pkAllVisibility;
+    if (int(ePlayer) == -1) return *m_pkNoVisibility;
+    const auto index = Live::GetInstance().slot(int(ePlayer));
+    return index == UINT32_MAX ? *m_pkNoVisibility : *m_aAllocatedPlayerVisibility.at(index);
 }
 
 // XP2 pending 0x27f5310
@@ -137,306 +71,50 @@ const int * Manager::GetPlayerToIndex() const {
     xp2::unimplemented(0x27f5700);
 }
 
-// XP2 pending 0x27f5710
+// Linux XP2 RVA 0x27f5710
 void Manager::Initialize(const GameCore::Map::Player::Visibility::Manager & kManager, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x27f5710: push   rbp
-    0x27f5711: push   r15
-    0x27f5713: push   r14
-    0x27f5715: push   r13
-    0x27f5717: push   r12
-    0x27f5719: push   rbx
-    0x27f571a: push   rax
-    0x27f571b: mov    ebx,edx
-    0x27f571d: mov    r14,rsi
-    0x27f5720: mov    r15,rdi
-    0x27f5723: mov    BYTE PTR [r15],0x1
-    0x27f5727: mov    rdi,r14
-    0x27f572a: call   1e88620 <GameCore::Map::Player::Visibility::Manager::GetPlayerCount() const@plt>
-    0x27f572f: mov    DWORD PTR [r15+0x4],eax
-    0x27f5733: test   ebx,ebx
-    0x27f5735: je     27f58fa
-    0x27f573b: mov    DWORD PTR [rsp+0x4],ebx
-    0x27f573f: mov    rdi,r14
-    0x27f5742: call   1f00930 <GameCore::Map::Player::Visibility::Manager::GetLayerCount() const@plt>
-    0x27f5747: mov    r13d,eax
-    0x27f574a: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27f574f: mov    r12d,eax
-    0x27f5752: lea    rdx,[rip+0x7200d9]        # 2f15832 <typeinfo name for GameCore::Cache::PlayerTreasury::EventStream::Manager+0x92>
-    0x27f5759: mov    edi,0x108
-    0x27f575e: mov    ecx,0x3e
-    0x27f5763: mov    r8d,0x33
-    0x27f5769: xor    r9d,r9d
-    0x27f576c: mov    esi,r12d
-    0x27f576f: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27f5774: mov    rbp,rax
-    0x27f5777: mov    rdi,rbp
-    0x27f577a: call   1f30100 <GameCore::Cache::Map::Player::Visibility::Instance::Instance()@plt>
-    0x27f577f: mov    rbx,QWORD PTR [r15+0x20]
-    0x27f5783: mov    QWORD PTR [r15+0x20],rbp
-    0x27f5787: test   rbx,rbx
-    0x27f578a: je     27f579c
-    0x27f578c: mov    rdi,rbx
-    0x27f578f: call   1e728d0 <GameCore::Cache::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x27f5794: mov    rdi,rbx
-    0x27f5797: call   1e79f60 <operator delete(void*)@plt>
-    0x27f579c: mov    rdi,QWORD PTR [r15+0x20]
-    0x27f57a0: mov    esi,DWORD PTR [r15+0x38]
-    0x27f57a4: mov    edx,DWORD PTR [r15+0x30]
-    0x27f57a8: call   1f8e260 <GameCore::Cache::Map::Player::Visibility::Instance::Initialize(unsigned int, unsigned int)@plt>
-    0x27f57ad: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27f57b2: mov    r12d,eax
-    0x27f57b5: lea    rdx,[rip+0x720076]        # 2f15832 <typeinfo name for GameCore::Cache::PlayerTreasury::EventStream::Manager+0x92>
-    0x27f57bc: mov    edi,0x108
-    0x27f57c1: mov    ecx,0x41
-    0x27f57c6: mov    r8d,0x33
-    0x27f57cc: xor    r9d,r9d
-    0x27f57cf: mov    esi,r12d
-    0x27f57d2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27f57d7: mov    rbp,rax
-    0x27f57da: mov    rdi,rbp
-    0x27f57dd: call   1f30100 <GameCore::Cache::Map::Player::Visibility::Instance::Instance()@plt>
-    0x27f57e2: mov    rbx,QWORD PTR [r15+0x28]
-    0x27f57e6: mov    QWORD PTR [r15+0x28],rbp
-    0x27f57ea: test   rbx,rbx
-    0x27f57ed: je     27f57ff
-    0x27f57ef: mov    rdi,rbx
-    0x27f57f2: call   1e728d0 <GameCore::Cache::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x27f57f7: mov    rdi,rbx
-    0x27f57fa: call   1e79f60 <operator delete(void*)@plt>
-    0x27f57ff: mov    rdi,QWORD PTR [r15+0x28]
-    0x27f5803: mov    esi,DWORD PTR [r15+0x38]
-    0x27f5807: mov    edx,DWORD PTR [r15+0x30]
-    0x27f580b: call   1f8e260 <GameCore::Cache::Map::Player::Visibility::Instance::Initialize(unsigned int, unsigned int)@plt>
-    0x27f5810: mov    rbp,QWORD PTR [r15+0x28]
-    0x27f5814: test   r13d,r13d
-    0x27f5817: je     27f5840
-    0x27f5819: xor    ebx,ebx
-    0x27f581b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x27f5820: mov    rdi,r14
-    0x27f5823: mov    esi,ebx
-    0x27f5825: call   1ec95f0 <GameCore::Map::Player::Visibility::Manager::GetLayerIndexID(unsigned int) const@plt>
-    0x27f582a: mov    rdi,rbp
-    0x27f582d: mov    esi,eax
-    0x27f582f: call   1e87420 <GameCore::Cache::Map::Player::Visibility::Instance::AddLayer(unsigned int)@plt>
-    0x27f5834: add    ebx,0x1
-    0x27f5837: mov    rbp,QWORD PTR [r15+0x28]
-    0x27f583b: cmp    r13d,ebx
-    0x27f583e: jne    27f5820
-    0x27f5840: mov    rdi,r14
-    0x27f5843: call   1f965d0 <GameCore::Map::Player::Visibility::Manager::GetAllVisibilityInstance() const@plt>
-    0x27f5848: movzx  edx,BYTE PTR [rsp+0x4]
-    0x27f584d: mov    rdi,rbp
-    0x27f5850: mov    rsi,rax
-    0x27f5853: call   1f634d0 <GameCore::Cache::Map::Player::Visibility::Instance::Initialize(GameCore::Map::Player::Visibility::Instance const*, bool)@plt>
-    0x27f5858: mov    rdi,QWORD PTR [r15+0x28]
-    0x27f585c: mov    esi,0xf7a356cf
-    0x27f5861: call   1e51760 <GameCore::Cache::Map::Player::Visibility::Instance::GetLayer(unsigned int)@plt>
-    0x27f5866: mov    rdi,rax
-    0x27f5869: call   1e6ed70 <GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetIndex() const@plt>
-    0x27f586e: mov    DWORD PTR [r15+0x3c],eax
-    0x27f5872: mov    rdi,QWORD PTR [r15+0x28]
-    0x27f5876: mov    esi,0xd180288f
-    0x27f587b: call   1e51760 <GameCore::Cache::Map::Player::Visibility::Instance::GetLayer(unsigned int)@plt>
-    0x27f5880: mov    rdi,rax
-    0x27f5883: call   1e6ed70 <GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetIndex() const@plt>
-    0x27f5888: mov    DWORD PTR [r15+0x40],eax
-    0x27f588c: mov    rdi,QWORD PTR [r15+0x28]
-    0x27f5890: mov    esi,0xa8a6f95c
-    0x27f5895: call   1e51760 <GameCore::Cache::Map::Player::Visibility::Instance::GetLayer(unsigned int)@plt>
-    0x27f589a: mov    rdi,rax
-    0x27f589d: call   1e6ed70 <GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetIndex() const@plt>
-    0x27f58a2: mov    DWORD PTR [r15+0x44],eax
-    0x27f58a6: mov    rdi,QWORD PTR [r15+0x28]
-    0x27f58aa: mov    esi,DWORD PTR [r15+0x4c]
-    0x27f58ae: call   1e51760 <GameCore::Cache::Map::Player::Visibility::Instance::GetLayer(unsigned int)@plt>
-    0x27f58b3: mov    rdi,rax
-    0x27f58b6: call   1e6ed70 <GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetIndex() const@plt>
-    0x27f58bb: mov    DWORD PTR [r15+0x48],eax
-    0x27f58bf: cmp    DWORD PTR [r15+0x4],0x0
-    0x27f58c4: je     27f58fa
-    0x27f58c6: xor    ebp,ebp
-    0x27f58c8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x27f58d0: mov    rdi,r14
-    0x27f58d3: mov    esi,ebp
-    0x27f58d5: call   1f06170 <GameCore::Map::Player::Visibility::Manager::GetVisibilityByIndex(unsigned int) const@plt>
-    0x27f58da: mov    rdi,rax
-    0x27f58dd: call   1e79e80 <GameCore::Map::Player::Visibility::Instance::GetPlayerID() const@plt>
-    0x27f58e2: mov    edx,0x1
-    0x27f58e7: mov    rdi,r15
-    0x27f58ea: mov    esi,eax
-    0x27f58ec: call   1f41290 <GameCore::Cache::Map::Player::Visibility::Manager::InitializePlayer(GameCore::PlayerTypes, bool)@plt>
-    0x27f58f1: add    ebp,0x1
-    0x27f58f4: cmp    ebp,DWORD PTR [r15+0x4]
-    0x27f58f8: jb     27f58d0
-    0x27f58fa: add    rsp,0x8
-    0x27f58fe: pop    rbx
-    0x27f58ff: pop    r12
-    0x27f5901: pop    r13
-    0x27f5903: pop    r14
-    0x27f5905: pop    r15
-    0x27f5907: pop    rbp
-    0x27f5908: ret
-    0x27f5909: mov    rbx,rax
-    0x27f590c: lea    rdx,[rip+0x71ff1f]        # 2f15832 <typeinfo name for GameCore::Cache::PlayerTreasury::EventStream::Manager+0x92>
-    0x27f5913: mov    ecx,0x41
-    0x27f5918: jmp    27f5929
-    0x27f591a: mov    rbx,rax
-    0x27f591d: lea    rdx,[rip+0x71ff0e]        # 2f15832 <typeinfo name for GameCore::Cache::PlayerTreasury::EventStream::Manager+0x92>
-    0x27f5924: mov    ecx,0x3e
-    0x27f5929: mov    r8d,0x33
-    0x27f592f: xor    r9d,r9d
-    0x27f5932: mov    rdi,rbp
-    0x27f5935: mov    esi,r12d
-    0x27f5938: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x27f593d: mov    rdi,rbx
-    0x27f5940: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27f5710);
+    m_bIsInitialized = true;
+    m_uiPlayerCount = kManager.GetPlayerCount();
+    if (!bInitailizeChildObjects) return;
+    const auto layers = kManager.GetLayerCount();
+    m_pkNoVisibility = std::make_unique<Instance>();
+    m_pkNoVisibility->Initialize(m_uiPlotCount, m_uiGridWidth);
+    m_pkAllVisibility = std::make_unique<Instance>();
+    auto& all = *m_pkAllVisibility;
+    all.Initialize(m_uiPlotCount, m_uiGridWidth);
+    for (unsigned i = 0; i < layers; ++i) all.AddLayer(kManager.GetLayerIndexID(i));
+    all.Initialize(&kManager.GetAllVisibilityInstance(), true);
+    m_iRevealedImprovementTypeLayerIndex = all.GetLayer(0xf7a356cf).GetIndex();
+    m_iRevealedResourceTypeLayerIndex = all.GetLayer(0xd180288f).GetIndex();
+    m_iRevealedRouteTypeLayerIndex = all.GetLayer(0xa8a6f95c).GetIndex();
+    m_aHiddenTypeToLayerIndex[0] = all.GetLayer(m_aHiddenTypeToLayerID[0]).GetIndex();
+    for (unsigned i = 0; i < m_uiPlayerCount; ++i)
+        InitializePlayer(GameCore::PlayerTypes(kManager.GetVisibilityByIndex(i).GetPlayerID()), true);
 }
 
-// XP2 pending 0x27f5950
+// Linux XP2 RVA 0x27f5950
 void Manager::InitializePlayer(GameCore::PlayerTypes ePlayer, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x27f5950: push   rbp
-    0x27f5951: push   r15
-    0x27f5953: push   r14
-    0x27f5955: push   r13
-    0x27f5957: push   r12
-    0x27f5959: push   rbx
-    0x27f595a: push   rax
-    0x27f595b: mov    DWORD PTR [rsp+0x4],edx
-    0x27f595f: mov    ebx,esi
-    0x27f5961: mov    r12,rdi
-    0x27f5964: cmp    BYTE PTR [r12],0x0
-    0x27f5969: je     27f5a75
-    0x27f596f: call   1f83ce0 <GameCore::Map::Player::Visibility::Manager::GetInstance()@plt>
-    0x27f5974: mov    r14,rax
-    0x27f5977: mov    rdi,r14
-    0x27f597a: call   1f00930 <GameCore::Map::Player::Visibility::Manager::GetLayerCount() const@plt>
-    0x27f597f: mov    r13d,eax
-    0x27f5982: call   1ee9d50 <GameCore::Cache::Map::Player::Visibility::Manager::GetPlayerToIndex() const@plt>
-    0x27f5987: movsxd rcx,ebx
-    0x27f598a: movsxd r15,DWORD PTR [rax+rcx*4]
-    0x27f598e: test   r15,r15
-    0x27f5991: js     27f5a75
-    0x27f5997: lea    rbx,[r12+0x8]
-    0x27f599c: mov    rax,QWORD PTR [r12+0x10]
-    0x27f59a1: sub    rax,QWORD PTR [r12+0x8]
-    0x27f59a6: sar    rax,0x3
-    0x27f59aa: cmp    rax,r15
-    0x27f59ad: ja     27f59bb
-    0x27f59af: lea    rsi,[r15+0x1]
-    0x27f59b3: mov    rdi,rbx
-    0x27f59b6: call   1fa0430 <std::__1::vector<std::__1::unique_ptr<GameCore::Cache::Map::Player::Visibility::Instance, std::__1::default_delete<GameCore::Cache::Map::Player::Visibility::Instance> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Cache::Map::Player::Visibility::Instance, std::__1::default_delete<GameCore::Cache::Map::Player::Visibility::Instance> > > >::resize(unsigned long)@plt>
-    0x27f59bb: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27f59c0: lea    rdx,[rip+0x71fe6b]        # 2f15832 <typeinfo name for GameCore::Cache::PlayerTreasury::EventStream::Manager+0x92>
-    0x27f59c7: mov    edi,0x108
-    0x27f59cc: mov    ecx,0x6b
-    0x27f59d1: mov    r8d,0x33
-    0x27f59d7: xor    r9d,r9d
-    0x27f59da: mov    DWORD PTR [rsp],eax
-    0x27f59dd: mov    esi,eax
-    0x27f59df: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27f59e4: mov    rbp,rax
-    0x27f59e7: mov    rdi,rbp
-    0x27f59ea: call   1f30100 <GameCore::Cache::Map::Player::Visibility::Instance::Instance()@plt>
-    0x27f59ef: mov    rax,QWORD PTR [rbx]
-    0x27f59f2: mov    rbx,QWORD PTR [rax+r15*8]
-    0x27f59f6: mov    QWORD PTR [rax+r15*8],rbp
-    0x27f59fa: test   rbx,rbx
-    0x27f59fd: je     27f5a0f
-    0x27f59ff: mov    rdi,rbx
-    0x27f5a02: call   1e728d0 <GameCore::Cache::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x27f5a07: mov    rdi,rbx
-    0x27f5a0a: call   1e79f60 <operator delete(void*)@plt>
-    0x27f5a0f: test   rbp,rbp
-    0x27f5a12: je     27f5a75
-    0x27f5a14: mov    edx,DWORD PTR [r12+0x30]
-    0x27f5a19: mov    esi,DWORD PTR [r12+0x38]
-    0x27f5a1e: mov    rdi,rbp
-    0x27f5a21: call   1f8e260 <GameCore::Cache::Map::Player::Visibility::Instance::Initialize(unsigned int, unsigned int)@plt>
-    0x27f5a26: test   r13d,r13d
-    0x27f5a29: je     27f5a4c
-    0x27f5a2b: xor    ebx,ebx
-    0x27f5a2d: nop    DWORD PTR [rax]
-    0x27f5a30: mov    rdi,r14
-    0x27f5a33: mov    esi,ebx
-    0x27f5a35: call   1ec95f0 <GameCore::Map::Player::Visibility::Manager::GetLayerIndexID(unsigned int) const@plt>
-    0x27f5a3a: mov    rdi,rbp
-    0x27f5a3d: mov    esi,eax
-    0x27f5a3f: call   1e87420 <GameCore::Cache::Map::Player::Visibility::Instance::AddLayer(unsigned int)@plt>
-    0x27f5a44: add    ebx,0x1
-    0x27f5a47: cmp    r13d,ebx
-    0x27f5a4a: jne    27f5a30
-    0x27f5a4c: mov    rdi,r14
-    0x27f5a4f: mov    esi,r15d
-    0x27f5a52: call   1f06170 <GameCore::Map::Player::Visibility::Manager::GetVisibilityByIndex(unsigned int) const@plt>
-    0x27f5a57: movzx  edx,BYTE PTR [rsp+0x4]
-    0x27f5a5c: mov    rdi,rbp
-    0x27f5a5f: mov    rsi,rax
-    0x27f5a62: add    rsp,0x8
-    0x27f5a66: pop    rbx
-    0x27f5a67: pop    r12
-    0x27f5a69: pop    r13
-    0x27f5a6b: pop    r14
-    0x27f5a6d: pop    r15
-    0x27f5a6f: pop    rbp
-    0x27f5a70: jmp    1f634d0 <GameCore::Cache::Map::Player::Visibility::Instance::Initialize(GameCore::Map::Player::Visibility::Instance const*, bool)@plt>
-    0x27f5a75: add    rsp,0x8
-    0x27f5a79: pop    rbx
-    0x27f5a7a: pop    r12
-    0x27f5a7c: pop    r13
-    0x27f5a7e: pop    r14
-    0x27f5a80: pop    r15
-    0x27f5a82: pop    rbp
-    0x27f5a83: ret
-    0x27f5a84: mov    rbx,rax
-    0x27f5a87: lea    rdx,[rip+0x71fda4]        # 2f15832 <typeinfo name for GameCore::Cache::PlayerTreasury::EventStream::Manager+0x92>
-    0x27f5a8e: mov    ecx,0x6b
-    0x27f5a93: mov    r8d,0x33
-    0x27f5a99: xor    r9d,r9d
-    0x27f5a9c: mov    rdi,rbp
-    0x27f5a9f: mov    esi,DWORD PTR [rsp]
-    0x27f5aa2: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x27f5aa7: mov    rdi,rbx
-    0x27f5aaa: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27f5950);
+    if (!m_bIsInitialized) return;
+    const auto& live = Live::GetInstance();
+    const auto layers = live.GetLayerCount();
+    const auto index = live.slot(int(ePlayer));
+    if (index == UINT32_MAX) return;
+    if (index >= m_aAllocatedPlayerVisibility.size()) m_aAllocatedPlayerVisibility.resize(index + 1);
+    auto& player = m_aAllocatedPlayerVisibility[index];
+    player = std::make_unique<Instance>();
+    player->Initialize(m_uiPlotCount, m_uiGridWidth);
+    for (unsigned i = 0; i < layers; ++i) player->AddLayer(live.GetLayerIndexID(i));
+    player->Initialize(&live.GetVisibilityByIndex(index), bInitailizeChildObjects);
 }
 
-// XP2 pending 0x27f5ab0
+// Linux XP2 RVA 0x27f5ab0
 void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x27f5ab0: push   rbp
-    0x27f5ab1: push   rbx
-    0x27f5ab2: push   rax
-    0x27f5ab3: mov    ebp,esi
-    0x27f5ab5: mov    rbx,rdi
-    0x27f5ab8: cmp    BYTE PTR [rbx],0x0
-    0x27f5abb: je     27f5af3
-    0x27f5abd: call   1f83ce0 <GameCore::Map::Player::Visibility::Manager::GetInstance()@plt>
-    0x27f5ac2: mov    rdi,rax
-    0x27f5ac5: call   1f00930 <GameCore::Map::Player::Visibility::Manager::GetLayerCount() const@plt>
-    0x27f5aca: call   1ee9d50 <GameCore::Cache::Map::Player::Visibility::Manager::GetPlayerToIndex() const@plt>
-    0x27f5acf: movsxd rcx,ebp
-    0x27f5ad2: movsxd rax,DWORD PTR [rax+rcx*4]
-    0x27f5ad6: test   rax,rax
-    0x27f5ad9: js     27f5af3
-    0x27f5adb: mov    rcx,QWORD PTR [rbx+0x8]
-    0x27f5adf: mov    rdi,QWORD PTR [rcx+rax*8]
-    0x27f5ae3: test   rdi,rdi
-    0x27f5ae6: je     27f5af3
-    0x27f5ae8: add    rsp,0x8
-    0x27f5aec: pop    rbx
-    0x27f5aed: pop    rbp
-    0x27f5aee: jmp    1edb8e0 <GameCore::Cache::Map::Player::Visibility::Instance::Destroy()@plt>
-    0x27f5af3: add    rsp,0x8
-    0x27f5af7: pop    rbx
-    0x27f5af8: pop    rbp
-    0x27f5af9: ret
-    */
-    xp2::unimplemented(0x27f5ab0);
+    if (!m_bIsInitialized) return;
+    const auto& live = Live::GetInstance();
+    live.GetLayerCount();
+    const auto index = live.slot(int(ePlayer));
+    if (index != UINT32_MAX && m_aAllocatedPlayerVisibility.at(index))
+        m_aAllocatedPlayerVisibility[index]->Destroy();
 }
 
 // Linux XP2 RVA 0x27f5b00
@@ -444,65 +122,14 @@ void Manager::Uninitialize() {
     Destroy();
 }
 
-// XP2 pending 0x27f5b10
+// Linux XP2 RVA 0x27f5b10
 void Manager::Update(const GameCore::Map::Player::Visibility::Manager & kManager, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f5b10: push   rbp
-    0x27f5b11: push   r15
-    0x27f5b13: push   r14
-    0x27f5b15: push   r13
-    0x27f5b17: push   r12
-    0x27f5b19: push   rbx
-    0x27f5b1a: push   rax
-    0x27f5b1b: mov    r14d,edx
-    0x27f5b1e: mov    r15,rsi
-    0x27f5b21: mov    r13,rdi
-    0x27f5b24: cmp    DWORD PTR [r13+0x4],0x0
-    0x27f5b29: je     27f5b72
-    0x27f5b2b: xor    ebx,ebx
-    0x27f5b2d: movzx  r12d,r14b
-    0x27f5b31: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x27f5b40: mov    rax,QWORD PTR [r13+0x8]
-    0x27f5b44: mov    rbp,QWORD PTR [rax+rbx*8]
-    0x27f5b48: test   rbp,rbp
-    0x27f5b4b: je     27f5b65
-    0x27f5b4d: mov    rdi,r15
-    0x27f5b50: mov    esi,ebx
-    0x27f5b52: call   1f06170 <GameCore::Map::Player::Visibility::Manager::GetVisibilityByIndex(unsigned int) const@plt>
-    0x27f5b57: mov    rdi,rbp
-    0x27f5b5a: mov    rsi,rax
-    0x27f5b5d: mov    edx,r12d
-    0x27f5b60: call   1eee7d0 <GameCore::Cache::Map::Player::Visibility::Instance::Update(GameCore::Map::Player::Visibility::Instance const*, bool)@plt>
-    0x27f5b65: add    rbx,0x1
-    0x27f5b69: mov    eax,DWORD PTR [r13+0x4]
-    0x27f5b6d: cmp    rbx,rax
-    0x27f5b70: jb     27f5b40
-    0x27f5b72: mov    rbx,QWORD PTR [r13+0x28]
-    0x27f5b76: test   rbx,rbx
-    0x27f5b79: je     27f5ba0
-    0x27f5b7b: mov    rdi,r15
-    0x27f5b7e: call   1f965d0 <GameCore::Map::Player::Visibility::Manager::GetAllVisibilityInstance() const@plt>
-    0x27f5b83: movzx  edx,r14b
-    0x27f5b87: mov    rdi,rbx
-    0x27f5b8a: mov    rsi,rax
-    0x27f5b8d: add    rsp,0x8
-    0x27f5b91: pop    rbx
-    0x27f5b92: pop    r12
-    0x27f5b94: pop    r13
-    0x27f5b96: pop    r14
-    0x27f5b98: pop    r15
-    0x27f5b9a: pop    rbp
-    0x27f5b9b: jmp    1eee7d0 <GameCore::Cache::Map::Player::Visibility::Instance::Update(GameCore::Map::Player::Visibility::Instance const*, bool)@plt>
-    0x27f5ba0: add    rsp,0x8
-    0x27f5ba4: pop    rbx
-    0x27f5ba5: pop    r12
-    0x27f5ba7: pop    r13
-    0x27f5ba9: pop    r14
-    0x27f5bab: pop    r15
-    0x27f5bad: pop    rbp
-    0x27f5bae: ret
-    */
-    xp2::unimplemented(0x27f5b10);
+    for (unsigned i = 0; i < m_uiPlayerCount; ++i) {
+        if (auto& player = m_aAllocatedPlayerVisibility.at(i))
+            player->Update(&kManager.GetVisibilityByIndex(i), bUpdateChildObjects);
+    }
+    if (m_pkAllVisibility)
+        m_pkAllVisibility->Update(&kManager.GetAllVisibilityInstance(), bUpdateChildObjects);
 }
 
 // XP2 pending 0x27f5bb0
@@ -744,34 +371,14 @@ bool Manager::IsVisibleToNonOwner(const GameCore::Cache::Unit::Instance * pkUnit
     xp2::unimplemented(0x27f5d80);
 }
 
-// XP2 pending 0x27f5e00
+// Linux XP2 RVA 0x27f5e00
 unsigned int Manager::GetLayerCount() const {
-    /* XP2 assembly
-    0x27f5e00: mov    rax,QWORD PTR [rdi+0x10]
-    0x27f5e04: cmp    rax,QWORD PTR [rdi+0x8]
-    0x27f5e08: jne    27f5e0d
-    0x27f5e0a: xor    eax,eax
-    0x27f5e0c: ret
-    0x27f5e0d: mov    rax,QWORD PTR [rdi+0x8]
-    0x27f5e11: mov    rdi,QWORD PTR [rax]
-    0x27f5e14: jmp    1e20170 <GameCore::Cache::Map::Player::Visibility::Instance::GetLayerCount() const@plt>
-    */
-    xp2::unimplemented(0x27f5e00);
+    return m_aAllocatedPlayerVisibility.empty() ? 0 : m_aAllocatedPlayerVisibility.front()->GetLayerCount();
 }
 
-// XP2 pending 0x27f5e20
+// Linux XP2 RVA 0x27f5e20
 unsigned int Manager::GetLayerIndexID(unsigned int uiIndex) const {
-    /* XP2 assembly
-    0x27f5e20: mov    rax,QWORD PTR [rdi+0x10]
-    0x27f5e24: cmp    rax,QWORD PTR [rdi+0x8]
-    0x27f5e28: jne    27f5e2d
-    0x27f5e2a: xor    eax,eax
-    0x27f5e2c: ret
-    0x27f5e2d: mov    rax,QWORD PTR [rdi+0x8]
-    0x27f5e31: mov    rdi,QWORD PTR [rax]
-    0x27f5e34: jmp    1e188d0 <GameCore::Cache::Map::Player::Visibility::Instance::GetLayerIndexID(unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x27f5e20);
+    return m_aAllocatedPlayerVisibility.empty() ? 0 : m_aAllocatedPlayerVisibility.front()->GetLayerIndexID(uiIndex);
 }
 
 // Linux XP2 RVA 0x27f5e40

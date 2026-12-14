@@ -132,8 +132,30 @@ public:
         std::uninitialized_copy_n(values, count, data + m_nCurrSize);
         m_nCurrSize = size;
     }
+    // Visibility layers keep their cell buffers when the host array grows.
+    template<class... Args>
+    T& emplace_back(Args&&... args)
+        requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::DefaultInline<T, 8, 51, 0>> {
+        if (m_nCurrSize == m_kBlock.nElements) {
+            if (m_nCurrSize > UINT32_MAX / 2) throw std::length_error("visibility layer overflow");
+            const unsigned capacity = m_nCurrSize ? m_nCurrSize * 2 : 8;
+            auto* next = std::allocator<T>{}.allocate(capacity);
+            if (T* previous = data()) {
+                static_assert(std::is_nothrow_move_constructible_v<T>);
+                std::uninitialized_move_n(previous, m_nCurrSize, next);
+                std::destroy_n(previous, m_nCurrSize);
+                std::allocator<T>{}.deallocate(previous, m_kBlock.nElements);
+            }
+            m_kBlock.pBlock = next;
+            m_kBlock.nElements = capacity;
+        }
+        auto* value = std::construct_at(data() + m_nCurrSize, std::forward<Args>(args)...);
+        ++m_nCurrSize;
+        return *value;
+    }
     ~Vector() = default;
-    ~Vector() requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+    ~Vector() requires (std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> ||
+                        std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::DefaultInline<T, 8, 51, 0>>) {
         if (T* data = m_kBlock.pBlock) {
             std::destroy_n(data, m_nCurrSize);
             std::allocator<T>{}.deallocate(data, m_kBlock.nElements);

@@ -7,7 +7,9 @@ namespace GameCore::Cache::Map::Player::Visibility {
 
 class Instance {
 public:
+    friend class Manager;
     class Layer {
+        friend class Instance;
     public:
         using EntryType = std::int16_t;
 
@@ -23,6 +25,9 @@ public:
         void Destroy();
         void Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth);
         Layer(unsigned int id);
+        Layer(Layer&& other) noexcept
+            : m_id(other.m_id), m_uiIndex(other.m_uiIndex), m_uiCount(other.m_uiCount),
+              m_uiGridWidth(other.m_uiGridWidth), m_pCount(std::exchange(other.m_pCount, nullptr)) {}
         Layer(const Layer&) = delete;
         Layer& operator=(const Layer&) = delete;
         unsigned int GetIndex() const;
@@ -38,9 +43,7 @@ public:
     bool IsVisible(int iX, int iY) const;
     // XP2 declaration 0x2799390
     bool IsRevealed(int iX, int iY) const;
-    // XP2 declaration 0x2799f20
     bool IsVisible(unsigned int uiPlotIndex) const;
-    // XP2 declaration 0x2799f40
     bool IsRevealed(unsigned int uiPlotIndex) const;
     // XP2 declaration 0x27aa840
     bool IsVisible(const GameCore::PlotCoord & kCoord) const;
@@ -48,7 +51,6 @@ public:
     bool IsRevealed(const GameCore::PlotCoord & kCoord) const;
     // XP2 declaration 0x27aa880
     GameCore::RevealedState GetRevealedState(const GameCore::PlotCoord & kCoord) const;
-    // XP2 declaration 0x27aa890
     // DWARF: const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * GetLayerEntry(uint uiPlotIndex, uint uiLayerID) const;
     const Layer::EntryType * GetLayerEntry(unsigned int uiPlotIndex, unsigned int uiLayerID) const;
     // XP2 declaration 0x27aa8d0
@@ -57,34 +59,26 @@ protected:
     // XP2 declaration 0x27bdae0
     void SetRevealed(unsigned int uiPlotIndex, bool bState);
 public:
-    // XP2 declaration 0x27f4a10
     void Initialize(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool bInitailizeChildObjects);
-    // XP2 declaration 0x27f4aa0
     static void FillRevealedCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, bool * pkBuffer, unsigned int uiBufferElementSize);
-    // XP2 declaration 0x27f4ae0
     // DWARF: static void FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiLayerIndex, GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * pkBuffer, uint uiBufferSize);
     static void FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, unsigned int uiLayerIndex, Layer::EntryType * pkBuffer, unsigned int uiBufferSize);
-    // XP2 declaration 0x27f4ba0
     void Update(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool bUpdateChildObjects);
     Instance();
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     ~Instance();
     void Destroy();
-    // XP2 declaration 0x27f4d20
     void Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth);
 protected:
-    // XP2 declaration 0x27f4dd0
     // DWARF: GameCore::Cache::Map::Player::Visibility::Instance::Layer & GetLayer(uint uiLayerID);
     Layer & GetLayer(unsigned int uiLayerID);
 public:
-    // XP2 declaration 0x27f4e90
     // DWARF: GameCore::Cache::Map::Player::Visibility::Instance::Layer & AddLayer(uint uiLayerID);
     Layer & AddLayer(unsigned int uiLayerID);
     // XP2 declaration 0x27f4ea0
     bool IsLayerVisible(unsigned int uiPlotIndex, unsigned int uiLayerID) const;
 protected:
-    // XP2 declaration 0x27f4ed0
     // DWARF: const GameCore::Cache::Map::Player::Visibility::Instance::Layer * FindLayer(uint uiLayerID) const;
     const Layer * FindLayer(unsigned int uiLayerID) const;
 public:
@@ -104,11 +98,9 @@ protected:
     // DWARF: const GameCore::Cache::Map::Player::Visibility::Instance::Layer * GetLayerIndex(uint uiLayerIndex) const;
     const Layer * GetLayerIndex(unsigned int uiLayerIndex) const;
 public:
-    // XP2 declaration 0x27f5f40
     // DWARF: GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetVisibilityCount(uint uiPlotIndex) const;
     Layer::EntryType GetVisibilityCount(unsigned int uiPlotIndex) const;
     unsigned int GetLayerCount() const;
-    // XP2 declaration 0x27f5f60
     unsigned int GetLayerIndexID(unsigned int uiIndex) const;
     // XP2 declaration 0x2c91890
     bool IsValid(GameCore::PlotCoord kLocation) const;
@@ -118,7 +110,6 @@ public:
     bool IsValid(unsigned int uiPlotIndex) const;
     // XP2 declaration 0x2c91920
     bool IsLayerVisible(int iX, int iY, unsigned int uiLayerID) const;
-    // XP2 declaration 0x2c91930
     // DWARF: GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const;
     Layer::EntryType GetVisibilityCount(unsigned int uiPlotIndex, unsigned int uiLayerID) const;
 private:

@@ -27,13 +27,7 @@ using initialization::Hash;
 using initialization::Id;
 using initialization::StartingUnit;
 
-struct CityAttributes1 {
-    Hash working = UINT32_MAX, owning = UINT32_MAX, district = UINT32_MAX;
-    std::int16_t valid_domains = 0;
-    Hash yield_effect = 0;
-    std::int8_t player = -1;
-    std::int16_t wonder = -1;
-};
+using CityAttributes1 = GameCore::Map::Plot::Reflection::CityAttributes1;
 
 struct Plot {
     Id owner = -1, landmass = -1, continent = -1;

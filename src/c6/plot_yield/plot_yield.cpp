@@ -1,5 +1,12 @@
 #include "c6/initialization/make_hash.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "c6/map/instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/improvement.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "c6/rules/rules_catalog.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/reference_indices.hpp"
 #include "GameCore/Definition/references.hpp"
@@ -17991,14 +17998,9 @@ GameCore::FixedPoint Definitions::LevyValue(const GameCore::Player::Instance & p
 
 namespace c6::plot_yield {
 
-// XP2 pending 0x27993a0
+// Linux XP2 RVA 0x27993a0
 bool CachedPlot::IsValidFoundLocation() const {
-    /* XP2 assembly
-    0x27993a0: mov    al,BYTE PTR [rdi+0x50]
-    0x27993a3: and    al,0x1
-    0x27993a5: ret
-    */
-    ::xp2::unimplemented(0x27993a0);
+    return cache_variants.m_bValidFoundLocation;
 }
 
 // Linux XP2 RVA 0x27f7df0
@@ -18013,376 +18015,156 @@ bool CachedPlot::IsKindOf(unsigned int uiType) const {
     return uiType == 0x49ec56a8 || Plot::IsKindOf(uiType);
 }
 
-// XP2 pending 0x27f7e90
+namespace {
+namespace Reflection = GameCore::Map::Plot::Reflection;
+
+void apply_plot(CachedPlot& dst, const Reflection::Constants1& c, const Reflection::Variants1& v) {
+    dst.plot.location = {c.m_iX, c.m_iY};
+    dst.terrain = c.m_eTerrainType;
+    dst.continent = c.m_eContinentType;
+    dst.flow = {c.m_eRiverEFlowDirection, c.m_eRiverSEFlowDirection, c.m_eRiverSWFlowDirection};
+    dst.river_count = c.m_iRiverCrossingCount;
+    dst.river_crossings = c.m_cRiverCrossing;
+    dst.cliff_crossings = c.m_cCliffCrossing;
+    dst.rivers = (c.m_bNEOfRiver << 3) | (c.m_bWOfRiver << 1) | (c.m_bNWOfRiver << 2);
+    dst.cliffs = (c.m_bNEOfCliff << 3) | (c.m_bWOfCliff << 1) | (c.m_bNWOfCliff << 2);
+    dst.river = dst.river_count > 0;
+    dst.hills = c.m_bHills;
+    dst.rough_feature = c.m_bRoughFeature;
+    dst.adjacent_to_land = c.m_bIsAdjacentToLand;
+    dst.impassable = c.m_bIsImpassable;
+    dst.feature = v.m_eFeatureType;
+    dst.layout = v.m_uiFeatureLayoutIndex;
+    dst.resource = v.m_eResourceType;
+    dst.resource_count = v.m_iResourceNum;
+    dst.improvement = v.m_eImprovementType;
+    dst.improvement_owner = v.m_eImprovementOwner;
+    dst.route = v.m_eRouteType;
+    dst.route_era = v.m_eRouteEra;
+    dst.appeal = v.m_iPlotAppeal;
+    dst.units = v.m_cUnitCount;
+    dst.pillaged = v.m_bImprovementPillaged;
+    dst.route_pillaged = v.m_bRoutePillaged;
+    dst.bridged = v.m_bRouteIsBridgey;
+    dst.starting = v.m_bStartingPlot;
+    dst.added = v.m_bFeatureAdded;
+    dst.feature_volatile = v.m_bIsFeatureVolatile;
+}
+
+void snapshot_plot(CachedPlot& dst, const plot_views::Instance& source) {
+    dst.area = source.GetArea();
+    dst.landmass = source.GetLandmass();
+    dst.region = source.GetRegion();
+    dst.plot.index = source.plot.index;
+    Reflection::Constants1 constants{};
+    Reflection::Variants1 variants{};
+    CachedPlot::Fill(&source, &constants);
+    CachedPlot::Fill(&source, &variants, false);
+    apply_plot(dst, constants, variants);
+    CachedPlot::Fill(&source, &dst.cache_variants);
+}
+
+void update_attributes(CachedPlot& dst, const Reflection::CityAttributes1& data) {
+    if (data.IsValid()) {
+        dst.EditCityAttributes().Update(data, dst);
+    } else {
+        dst.ClearCityAttributes();
+        dst.owner = -1;
+        dst.city_id = UINT32_MAX;
+        dst.wonder = -1;
+        dst.district = nullptr;
+        dst.effects = nullptr;
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x27f7e90
 void CachedPlot::Initialize(const GameCore::Map::Plot::Instance * pkPlot, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x27f7e90: push   r14
-    0x27f7e92: push   rbx
-    0x27f7e93: push   rax
-    0x27f7e94: mov    rbx,rsi
-    0x27f7e97: mov    r14,rdi
-    0x27f7e9a: mov    rax,QWORD PTR [rbx+0x8]
-    0x27f7e9e: mov    QWORD PTR [r14+0x8],rax
-    0x27f7ea2: mov    rax,QWORD PTR [rbx+0x10]
-    0x27f7ea6: mov    QWORD PTR [r14+0x10],rax
-    0x27f7eaa: mov    rax,QWORD PTR [rbx+0x18]
-    0x27f7eae: mov    QWORD PTR [r14+0x18],rax
-    0x27f7eb2: lea    rsi,[r14+0x28]
-    0x27f7eb6: mov    rdi,rbx
-    0x27f7eb9: call   1f5b4c0 <GameCore::Cache::Map::Plot::Instance::Fill(GameCore::Map::Plot::Instance const*, GameCore::Map::Plot::Reflection::Constants1*)@plt>
-    0x27f7ebe: lea    rsi,[r14+0x3c]
-    0x27f7ec2: xor    edx,edx
-    0x27f7ec4: mov    rdi,rbx
-    0x27f7ec7: call   1f69660 <GameCore::Cache::Map::Plot::Instance::Fill(GameCore::Map::Plot::Instance const*, GameCore::Map::Plot::Reflection::Variants1*, bool)@plt>
-    0x27f7ecc: lea    rsi,[r14+0x50]
-    0x27f7ed0: mov    rdi,rbx
-    0x27f7ed3: call   1ee3bc0 <GameCore::Cache::Map::Plot::Instance::Fill(GameCore::Map::Plot::Instance const*, GameCore::Map::Plot::Reflection::CacheVariants1*)@plt>
-    0x27f7ed8: mov    rax,QWORD PTR [r14]
-    0x27f7edb: mov    rdi,r14
-    0x27f7ede: call   QWORD PTR [rax+0x80]
-    0x27f7ee4: mov    rax,QWORD PTR [rbx]
-    0x27f7ee7: mov    rdi,rbx
-    0x27f7eea: call   QWORD PTR [rax+0x38]
-    0x27f7eed: mov    rbx,rax
-    0x27f7ef0: mov    rdi,rbx
-    0x27f7ef3: call   1faf5d0 <GameCore::Map::Plot::CityAttributes::IsValid() const@plt>
-    0x27f7ef8: test   al,al
-    0x27f7efa: je     27f7f14
-    0x27f7efc: mov    rax,QWORD PTR [r14]
-    0x27f7eff: mov    rdi,r14
-    0x27f7f02: call   QWORD PTR [rax+0x40]
-    0x27f7f05: add    rbx,0x8
-    0x27f7f09: mov    rdi,rax
-    0x27f7f0c: mov    rsi,rbx
-    0x27f7f0f: call   1ed3ad0 <GameCore::Map::Plot::CityAttributes::Update(GameCore::Map::Plot::Reflection::CityAttributes1 const&)@plt>
-    0x27f7f14: mov    rdi,QWORD PTR [r14+0x58]
-    0x27f7f18: test   rdi,rdi
-    0x27f7f1b: je     27f7f23
-    0x27f7f1d: mov    rax,QWORD PTR [rdi]
-    0x27f7f20: call   QWORD PTR [rax+0x8]
-    0x27f7f23: mov    QWORD PTR [r14+0x58],0x0
-    0x27f7f2b: add    rsp,0x8
-    0x27f7f2f: pop    rbx
-    0x27f7f30: pop    r14
-    0x27f7f32: ret
-    */
-    ::xp2::unimplemented(0x27f7e90);
+    snapshot_plot(*this, *pkPlot);
+    InitializeCityAttributes();
+    Reflection::CityAttributes1 data;
+    Fill(pkPlot, &data, false);
+    update_attributes(*this, data);
+    cached_properties.reset();
 }
 
-// XP2 pending 0x27f7f40
+// Linux XP2 RVA 0x27f7f40
 void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Constants1 * pkData) {
-    /* XP2 assembly
-    0x27f7f40: movzx  eax,WORD PTR [rdi+0x28]
-    0x27f7f44: mov    WORD PTR [rsi],ax
-    0x27f7f47: movzx  eax,WORD PTR [rdi+0x2a]
-    0x27f7f4b: mov    WORD PTR [rsi+0x2],ax
-    0x27f7f4f: movzx  eax,WORD PTR [rdi+0x2c]
-    0x27f7f53: mov    WORD PTR [rsi+0x4],ax
-    0x27f7f57: mov    eax,DWORD PTR [rdi+0x30]
-    0x27f7f5a: mov    DWORD PTR [rsi+0x8],eax
-    0x27f7f5d: mov    al,BYTE PTR [rdi+0x34]
-    0x27f7f60: mov    BYTE PTR [rsi+0xc],al
-    0x27f7f63: mov    al,BYTE PTR [rdi+0x35]
-    0x27f7f66: mov    BYTE PTR [rsi+0xd],al
-    0x27f7f69: mov    al,BYTE PTR [rdi+0x36]
-    0x27f7f6c: mov    BYTE PTR [rsi+0xe],al
-    0x27f7f6f: mov    al,BYTE PTR [rdi+0x37]
-    0x27f7f72: mov    BYTE PTR [rsi+0xf],al
-    0x27f7f75: mov    al,BYTE PTR [rdi+0x38]
-    0x27f7f78: mov    BYTE PTR [rsi+0x10],al
-    0x27f7f7b: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f7f7f: and    ecx,0x10
-    0x27f7f82: movzx  eax,WORD PTR [rsi+0x12]
-    0x27f7f86: and    eax,0xffef
-    0x27f7f8b: or     eax,ecx
-    0x27f7f8d: mov    WORD PTR [rsi+0x12],ax
-    0x27f7f91: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f7f95: and    ecx,0x20
-    0x27f7f98: and    eax,0xffffffdf
-    0x27f7f9b: or     eax,ecx
-    0x27f7f9d: mov    WORD PTR [rsi+0x12],ax
-    0x27f7fa1: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f7fa5: and    ecx,0x40
-    0x27f7fa8: and    eax,0xffffffbf
-    0x27f7fab: or     eax,ecx
-    0x27f7fad: mov    WORD PTR [rsi+0x12],ax
-    0x27f7fb1: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f7fb5: and    ecx,0x80
-    0x27f7fbb: and    eax,0xffffff7f
-    0x27f7fc0: or     eax,ecx
-    0x27f7fc2: mov    WORD PTR [rsi+0x12],ax
-    0x27f7fc6: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f7fca: and    ecx,0x100
-    0x27f7fd0: and    eax,0xfffffeff
-    0x27f7fd5: or     eax,ecx
-    0x27f7fd7: mov    WORD PTR [rsi+0x12],ax
-    0x27f7fdb: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f7fdf: and    ecx,0x200
-    0x27f7fe5: and    eax,0xfffffdff
-    0x27f7fea: or     eax,ecx
-    0x27f7fec: mov    WORD PTR [rsi+0x12],ax
-    0x27f7ff0: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f7ff4: and    ecx,0x1
-    0x27f7ff7: and    eax,0xfffffffe
-    0x27f7ffa: or     eax,ecx
-    0x27f7ffc: mov    WORD PTR [rsi+0x12],ax
-    0x27f8000: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f8004: and    ecx,0x2
-    0x27f8007: and    eax,0xfffffffd
-    0x27f800a: or     eax,ecx
-    0x27f800c: mov    WORD PTR [rsi+0x12],ax
-    0x27f8010: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f8014: and    ecx,0x4
-    0x27f8017: and    eax,0xfffffffb
-    0x27f801a: or     eax,ecx
-    0x27f801c: mov    WORD PTR [rsi+0x12],ax
-    0x27f8020: movzx  ecx,WORD PTR [rdi+0x3a]
-    0x27f8024: and    ecx,0x8
-    0x27f8027: and    eax,0xfffffff7
-    0x27f802a: or     eax,ecx
-    0x27f802c: mov    WORD PTR [rsi+0x12],ax
-    0x27f8030: ret
-    */
-    ::xp2::unimplemented(0x27f7f40);
+    const auto& e = pkPlot->edges();
+    const auto& t = pkPlot->tile();
+    *pkData = {std::int16_t(pkPlot->plot.GetX()), std::int16_t(pkPlot->plot.GetY()),
+               t.terrain, t.continent, e.flow[0], e.flow[1], e.flow[2], e.river_count,
+               e.river_crossings, e.cliff_crossings, e.hills, t.rough_feature,
+               e.adjacent_to_land, t.impassable, pkPlot->IsNEOfRiver(), pkPlot->IsWOfRiver(),
+               pkPlot->IsNWOfRiver(), pkPlot->IsNEOfCliff(), pkPlot->IsWOfCliff(), pkPlot->IsNWOfCliff()};
 }
 
-// XP2 pending 0x27f8040
+// Linux XP2 RVA 0x27f8040
 void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) {
-    /* XP2 assembly
-    0x27f8040: push   rbx
-    0x27f8041: mov    rbx,rsi
-    0x27f8044: mov    al,BYTE PTR [rdi+0x4c]
-    0x27f8047: mov    BYTE PTR [rbx+0x10],al
-    0x27f804a: movzx  eax,WORD PTR [rdi+0x3c]
-    0x27f804e: mov    WORD PTR [rbx],ax
-    0x27f8051: movzx  eax,WORD PTR [rdi+0x3e]
-    0x27f8055: mov    WORD PTR [rbx+0x2],ax
-    0x27f8059: movzx  eax,WORD PTR [rdi+0x40]
-    0x27f805d: mov    WORD PTR [rbx+0x4],ax
-    0x27f8061: movzx  eax,WORD PTR [rdi+0x42]
-    0x27f8065: mov    WORD PTR [rbx+0x6],ax
-    0x27f8069: movzx  eax,WORD PTR [rdi+0x44]
-    0x27f806d: mov    WORD PTR [rbx+0x8],ax
-    0x27f8071: mov    al,BYTE PTR [rdi+0x46]
-    0x27f8074: mov    BYTE PTR [rbx+0xa],al
-    0x27f8077: mov    al,BYTE PTR [rdi+0x47]
-    0x27f807a: mov    BYTE PTR [rbx+0xb],al
-    0x27f807d: mov    al,BYTE PTR [rdi+0x48]
-    0x27f8080: mov    BYTE PTR [rbx+0xc],al
-    0x27f8083: movzx  eax,WORD PTR [rdi+0x4a]
-    0x27f8087: mov    WORD PTR [rbx+0xe],ax
-    0x27f808b: mov    cl,BYTE PTR [rdi+0x4d]
-    0x27f808e: and    cl,0x1
-    0x27f8091: mov    al,BYTE PTR [rbx+0x11]
-    0x27f8094: and    al,0xfe
-    0x27f8096: or     al,cl
-    0x27f8098: mov    BYTE PTR [rbx+0x11],al
-    0x27f809b: mov    cl,BYTE PTR [rdi+0x4d]
-    0x27f809e: and    cl,0x2
-    0x27f80a1: and    al,0xfd
-    0x27f80a3: or     al,cl
-    0x27f80a5: mov    BYTE PTR [rbx+0x11],al
-    0x27f80a8: mov    cl,BYTE PTR [rdi+0x4d]
-    0x27f80ab: and    cl,0x4
-    0x27f80ae: and    al,0xfb
-    0x27f80b0: or     al,cl
-    0x27f80b2: mov    BYTE PTR [rbx+0x11],al
-    0x27f80b5: mov    cl,BYTE PTR [rdi+0x4d]
-    0x27f80b8: and    cl,0x8
-    0x27f80bb: and    al,0xf7
-    0x27f80bd: or     al,cl
-    0x27f80bf: mov    BYTE PTR [rbx+0x11],al
-    0x27f80c2: mov    cl,BYTE PTR [rdi+0x4d]
-    0x27f80c5: and    cl,0x20
-    0x27f80c8: and    al,0xdf
-    0x27f80ca: or     al,cl
-    0x27f80cc: mov    BYTE PTR [rbx+0x11],al
-    0x27f80cf: mov    cl,BYTE PTR [rdi+0x4d]
-    0x27f80d2: and    cl,0x40
-    0x27f80d5: and    al,0xbf
-    0x27f80d7: or     al,cl
-    0x27f80d9: mov    BYTE PTR [rbx+0x11],al
-    0x27f80dc: mov    rax,QWORD PTR [rdi]
-    0x27f80df: call   QWORD PTR [rax+0x30]
-    0x27f80e2: mov    WORD PTR [rbx+0xe],ax
-    0x27f80e6: pop    rbx
-    0x27f80e7: ret
-    */
-    ::xp2::unimplemented(0x27f8040);
+    const plot_views::Instance snapshot(*pkPlot);
+    const auto& fields = *snapshot.CopiedFields();
+    const auto& t = fields.tile;
+    const auto& yields = pkPlot->terrain.world.build.yields;
+    const auto value = yields.GetAppeal(pkPlot->plot);
+    // XP2 leaves the valid-found bit in Variants1 alone.
+    *pkData = {t.feature, fields.feature.layout, t.resource, fields.resources, t.improvement,
+               fields.improvement_owner, fields.route, fields.route_era, std::int16_t(value),
+               fields.units, t.pillaged, fields.route_pillaged, fields.bridged, fields.starting,
+               pkData->m_bValidFoundLocation, fields.feature.added, t.feature_volatile};
 }
 
-// XP2 pending 0x27f80f0
+// Linux XP2 RVA 0x27f80f0
 void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) {
-    /* XP2 assembly
-    0x27f80f0: push   rbp
-    0x27f80f1: push   r15
-    0x27f80f3: push   r14
-    0x27f80f5: push   r12
-    0x27f80f7: push   rbx
-    0x27f80f8: sub    rsp,0x10
-    0x27f80fc: mov    r14,rsi
-    0x27f80ff: mov    rbx,rdi
-    0x27f8102: mov    rax,QWORD PTR [rbx]
-    0x27f8105: call   QWORD PTR [rax+0x20]
-    0x27f8108: mov    BYTE PTR [r14+0x2],al
-    0x27f810c: mov    rdi,rbx
-    0x27f810f: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x27f8114: test   rax,rax
-    0x27f8117: je     27f814e
-    0x27f8119: mov    rdi,rbx
-    0x27f811c: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x27f8121: mov    r15,rax
-    0x27f8124: lea    r12,[rsp+0x8]
-    0x27f8129: mov    rdi,r12
-    0x27f812c: mov    rsi,rbx
-    0x27f812f: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x27f8134: mov    rdi,r15
-    0x27f8137: mov    rsi,r12
-    0x27f813a: call   1e1bf50 <GameCore::Map::Region::Instance::IsChokepoint(GameCore::PlotCoord const&) const@plt>
-    0x27f813f: add    al,al
-    0x27f8141: mov    cl,BYTE PTR [r14]
-    0x27f8144: and    cl,0xfd
-    0x27f8147: or     cl,al
-    0x27f8149: mov    BYTE PTR [r14],cl
-    0x27f814c: jmp    27f8152
-    0x27f814e: and    BYTE PTR [r14],0xfd
-    0x27f8152: mov    rdi,rbx
-    0x27f8155: call   1fb87d8 <GameCore::Map::Plot::Instance::GetWorkerCount() const@plt>
-    0x27f815a: mov    BYTE PTR [r14+0x1],al
-    0x27f815e: mov    rax,QWORD PTR [rbx]
-    0x27f8161: mov    rdi,rbx
-    0x27f8164: call   QWORD PTR [rax+0x28]
-    0x27f8167: mov    BYTE PTR [r14+0x3],al
-    0x27f816b: mov    rdi,rbx
-    0x27f816e: call   1fb8a58 <GameCore::Map::Plot::Instance::GetX() const@plt>
-    0x27f8173: mov    ebp,eax
-    0x27f8175: mov    rdi,rbx
-    0x27f8178: call   1fb8910 <GameCore::Map::Plot::Instance::GetY() const@plt>
-    0x27f817d: mov    edi,0xffffffff
-    0x27f8182: mov    esi,ebp
-    0x27f8184: mov    edx,eax
-    0x27f8186: call   1f95830 <GameCore::City::Placement::IsValidFoundLocation(GameCore::PlayerTypes, int, int)@plt>
-    0x27f818b: cmp    eax,0x1
-    0x27f818e: sete   al
-    0x27f8191: mov    cl,BYTE PTR [r14]
-    0x27f8194: and    cl,0xfe
-    0x27f8197: or     cl,al
-    0x27f8199: mov    BYTE PTR [r14],cl
-    0x27f819c: mov    rdi,rbx
-    0x27f819f: call   1f61070 <GameCore::Map::Plot::Instance::IsForcedWorkedState() const@plt>
-    0x27f81a4: mov    cl,BYTE PTR [r14]
-    0x27f81a7: shl    al,0x2
-    0x27f81aa: and    cl,0xfb
-    0x27f81ad: or     cl,al
-    0x27f81af: mov    BYTE PTR [r14],cl
-    0x27f81b2: add    rsp,0x10
-    0x27f81b6: pop    rbx
-    0x27f81b7: pop    r12
-    0x27f81b9: pop    r14
-    0x27f81bb: pop    r15
-    0x27f81bd: pop    rbp
-    0x27f81be: ret
-    */
-    ::xp2::unimplemented(0x27f80f0);
+    const auto& build = pkPlot->terrain.world.build;
+    const auto& t = pkPlot->tile();
+    const auto& defs = build.yields.defs;
+    movement::Plot movement{};
+    int defense = 0;
+    if (t.terrain != -1) {
+        const auto& terrain = defs.terrains.at(t.terrain);
+        movement.terrain_cost = terrain.movement_cost;
+        defense = terrain.GetDefenseModifier();
+        if (t.feature != -1) {
+            const auto& feature = defs.features.at(t.feature);
+            movement.feature_change = feature.GetMovementChange();
+            defense += feature.GetDefenseModifier();
+        }
+    }
+    using GameCore::Context::Globals;
+    movement.city = t.IsCity(defs);
+    if (!movement.city && movement.terrain_cost && t.improvement != -1 &&
+        Globals::GetContext() && Globals::GetDefinitions()) {
+        if (const auto* improvement = GameCore::Definitions::GetImprovementDefinitions().At(t.improvement))
+            movement.improvement_change = improvement->GetMovementChange();
+    }
+    const auto* parameters = movement.city ? Globals::GetParameters() : nullptr;
+    // Isolated map fixtures use the same default as GlobalParameters.
+    pkData->m_iMovementCost = std::int8_t(movement.GetMovementCost(
+        parameters ? parameters->CITY_MOVEMENT_COST() : 1));
+    const auto* region = pkPlot->GetRegion();
+    pkData->m_bChokepoint = region && region->IsChokepoint(
+        build.game.grants.game.GetMap()->GetRegions(), pkPlot->plot.location);
+    pkData->m_cWorkerCount = std::int8_t(build.game.GetWorkerCount(pkPlot->plot));
+    pkData->m_iDefenseModifier = std::int8_t(defense);
+    pkData->m_bValidFoundLocation = build.game.IsValidFoundLocation(-1, pkPlot->plot.location);
+    pkData->m_bWorkedOverride = t.IsForcedWorkedState();
 }
 
-// XP2 pending 0x27f81c0
+// Linux XP2 RVA 0x27f81c0
 void CachedPlot::Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f81c0: push   r15
-    0x27f81c2: push   r14
-    0x27f81c4: push   rbx
-    0x27f81c5: mov    rbx,rsi
-    0x27f81c8: mov    r15,rdi
-    0x27f81cb: mov    rax,QWORD PTR [rbx+0x8]
-    0x27f81cf: mov    QWORD PTR [r15+0x8],rax
-    0x27f81d3: mov    rax,QWORD PTR [rbx+0x10]
-    0x27f81d7: mov    QWORD PTR [r15+0x10],rax
-    0x27f81db: mov    rax,QWORD PTR [rbx+0x18]
-    0x27f81df: mov    QWORD PTR [r15+0x18],rax
-    0x27f81e3: lea    rsi,[r15+0x28]
-    0x27f81e7: mov    rdi,rbx
-    0x27f81ea: call   1f5b4c0 <GameCore::Cache::Map::Plot::Instance::Fill(GameCore::Map::Plot::Instance const*, GameCore::Map::Plot::Reflection::Constants1*)@plt>
-    0x27f81ef: lea    rsi,[r15+0x3c]
-    0x27f81f3: xor    edx,edx
-    0x27f81f5: mov    rdi,rbx
-    0x27f81f8: call   1f69660 <GameCore::Cache::Map::Plot::Instance::Fill(GameCore::Map::Plot::Instance const*, GameCore::Map::Plot::Reflection::Variants1*, bool)@plt>
-    0x27f81fd: lea    rsi,[r15+0x50]
-    0x27f8201: mov    rdi,rbx
-    0x27f8204: call   1ee3bc0 <GameCore::Cache::Map::Plot::Instance::Fill(GameCore::Map::Plot::Instance const*, GameCore::Map::Plot::Reflection::CacheVariants1*)@plt>
-    0x27f8209: mov    rax,QWORD PTR [rbx]
-    0x27f820c: mov    rdi,rbx
-    0x27f820f: call   QWORD PTR [rax+0x38]
-    0x27f8212: mov    r14,rax
-    0x27f8215: mov    rdi,r14
-    0x27f8218: call   1faf5d0 <GameCore::Map::Plot::CityAttributes::IsValid() const@plt>
-    0x27f821d: test   al,al
-    0x27f821f: je     27f823e
-    0x27f8221: mov    rax,QWORD PTR [r15]
-    0x27f8224: mov    rdi,r15
-    0x27f8227: call   QWORD PTR [rax+0x40]
-    0x27f822a: add    r14,0x8
-    0x27f822e: mov    rdi,rax
-    0x27f8231: mov    rsi,r14
-    0x27f8234: pop    rbx
-    0x27f8235: pop    r14
-    0x27f8237: pop    r15
-    0x27f8239: jmp    1ed3ad0 <GameCore::Map::Plot::CityAttributes::Update(GameCore::Map::Plot::Reflection::CityAttributes1 const&)@plt>
-    0x27f823e: mov    rax,QWORD PTR [r15]
-    0x27f8241: mov    rdi,r15
-    0x27f8244: pop    rbx
-    0x27f8245: pop    r14
-    0x27f8247: pop    r15
-    0x27f8249: jmp    QWORD PTR [rax+0x88]
-    */
-    ::xp2::unimplemented(0x27f81c0);
+    snapshot_plot(*this, *pkPlot);
+    Reflection::CityAttributes1 data;
+    Fill(pkPlot, &data, false);
+    update_attributes(*this, data);
 }
 
-// XP2 pending 0x27f8250
+// Linux XP2 RVA 0x27f8250
 void CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27f8250: push   r14
-    0x27f8252: push   rbx
-    0x27f8253: push   rax
-    0x27f8254: mov    rbx,rsi
-    0x27f8257: mov    r14,rdi
-    0x27f825a: call   1e95ed0 <GameCore::Cache::Context::EditMap()@plt>
-    0x27f825f: mov    rdi,rax
-    0x27f8262: mov    rsi,rbx
-    0x27f8265: mov    rdx,r14
-    0x27f8268: call   1eede90 <GameCore::Cache::Map::Instance::Update(GameCore::Cache::Map::EventStream::PlotEntry const&, GameCore::Cache::Map::Plot::Instance const&)@plt>
-    0x27f826d: mov    eax,DWORD PTR [rbx+0x14]
-    0x27f8270: mov    DWORD PTR [r14+0x38],eax
-    0x27f8274: movups xmm0,XMMWORD PTR [rbx+0x4]
-    0x27f8278: movups XMMWORD PTR [r14+0x28],xmm0
-    0x27f827d: movzx  eax,WORD PTR [rbx+0x28]
-    0x27f8281: mov    WORD PTR [r14+0x4c],ax
-    0x27f8286: movups xmm0,XMMWORD PTR [rbx+0x18]
-    0x27f828a: movups XMMWORD PTR [r14+0x3c],xmm0
-    0x27f828f: mov    eax,DWORD PTR [rbx+0x2a]
-    0x27f8292: mov    DWORD PTR [r14+0x50],eax
-    0x27f8296: add    rbx,0x30
-    0x27f829a: mov    rdi,rbx
-    0x27f829d: call   1fa4e80 <GameCore::Map::Plot::Reflection::CityAttributes1::IsValid() const@plt>
-    0x27f82a2: test   al,al
-    0x27f82a4: je     27f82c1
-    0x27f82a6: mov    rax,QWORD PTR [r14]
-    0x27f82a9: mov    rdi,r14
-    0x27f82ac: call   QWORD PTR [rax+0x40]
-    0x27f82af: mov    rdi,rax
-    0x27f82b2: mov    rsi,rbx
-    0x27f82b5: add    rsp,0x8
-    0x27f82b9: pop    rbx
-    0x27f82ba: pop    r14
-    0x27f82bc: jmp    1ed3ad0 <GameCore::Map::Plot::CityAttributes::Update(GameCore::Map::Plot::Reflection::CityAttributes1 const&)@plt>
-    0x27f82c1: mov    rax,QWORD PTR [r14]
-    0x27f82c4: mov    rdi,r14
-    0x27f82c7: add    rsp,0x8
-    0x27f82cb: pop    rbx
-    0x27f82cc: pop    r14
-    0x27f82ce: jmp    QWORD PTR [rax+0x88]
-    */
-    ::xp2::unimplemented(0x27f8250);
+    parent->Update(kEventData, *this);
+    apply_plot(*this, kEventData.m_kConstants, kEventData.m_kVariants);
+    plot.index = parent->GetPlotIndex(plot.location);
+    cache_variants = kEventData.m_kCacheVariants;
+    update_attributes(*this, kEventData.m_kCityAttributes);
 }
 
 // XP2 pending 0x27f82e0
@@ -18669,21 +18451,12 @@ void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Ma
     ::xp2::unimplemented(0x27f8470);
 }
 
-// XP2 pending 0x27f8670
+// Linux XP2 RVA 0x27f8670
 void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) {
-    /* XP2 assembly
-    0x27f8670: push   rbx
-    0x27f8671: mov    rbx,rsi
-    0x27f8674: mov    rax,QWORD PTR [rdi]
-    0x27f8677: call   QWORD PTR [rax+0x38]
-    0x27f867a: movups xmm0,XMMWORD PTR [rax+0x8]
-    0x27f867e: movups XMMWORD PTR [rbx],xmm0
-    0x27f8681: mov    rax,QWORD PTR [rax+0x18]
-    0x27f8685: mov    QWORD PTR [rbx+0x10],rax
-    0x27f8689: pop    rbx
-    0x27f868a: ret
-    */
-    ::xp2::unimplemented(0x27f8670);
+    const auto& city = pkPlot->terrain.world.build.game.GetCityAttributes(pkPlot->plot);
+    *pkData = {city.working ? city.working->id : UINT32_MAX,
+               city.purchased ? city.purchased->id : UINT32_MAX, city.district_id,
+               city.valid_domains, city.yield_effect, std::int8_t(city.GetPlayer()), pkPlot->tile().wonder};
 }
 
 // XP2 pending 0x27f8690
@@ -19158,62 +18931,34 @@ const ::Data::TypedVariantKeyedContainer & CachedPlot::GetCachedProperties(unsig
     return empty_cached_properties;
 }
 
-// XP2 pending 0x27f8c60
+// Linux XP2 RVA 0x27f8c60
 int CachedPlot::GetWorkerCount() const {
-    /* XP2 assembly
-    0x27f8c60: movsx  eax,BYTE PTR [rdi+0x51]
-    0x27f8c64: ret
-    */
-    ::xp2::unimplemented(0x27f8c60);
+    return cache_variants.m_cWorkerCount;
 }
 
-// XP2 pending 0x27f8c70
+// Linux XP2 RVA 0x27f8c70
 bool CachedPlot::IsForcedWorkedState() const {
-    /* XP2 assembly
-    0x27f8c70: mov    al,BYTE PTR [rdi+0x50]
-    0x27f8c73: and    al,0x4
-    0x27f8c75: shr    al,0x2
-    0x27f8c78: ret
-    */
-    ::xp2::unimplemented(0x27f8c70);
+    return cache_variants.m_bWorkedOverride;
 }
 
-// XP2 pending 0x27f8c90
+// Linux XP2 RVA 0x27f8c90
 int CachedPlot::GetMovementCost() const {
-    /* XP2 assembly
-    0x27f8c90: movsx  eax,BYTE PTR [rdi+0x52]
-    0x27f8c94: ret
-    */
-    ::xp2::unimplemented(0x27f8c90);
+    return cache_variants.m_iMovementCost;
 }
 
-// XP2 pending 0x27f8ca0
+// Linux XP2 RVA 0x27f8ca0
 int CachedPlot::GetDefenseModifier() const {
-    /* XP2 assembly
-    0x27f8ca0: movsx  eax,BYTE PTR [rdi+0x53]
-    0x27f8ca4: ret
-    */
-    ::xp2::unimplemented(0x27f8ca0);
+    return cache_variants.m_iDefenseModifier;
 }
 
-// XP2 pending 0x27f8cb0
+// Linux XP2 RVA 0x27f8cb0
 int CachedPlot::GetAppeal() const {
-    /* XP2 assembly
-    0x27f8cb0: movsx  eax,WORD PTR [rdi+0x4a]
-    0x27f8cb4: ret
-    */
-    ::xp2::unimplemented(0x27f8cb0);
+    return appeal;
 }
 
-// XP2 pending 0x2cc9c40
+// Linux XP2 RVA 0x2cc9c40
 bool CachedPlot::IsChokepoint() const {
-    /* XP2 assembly
-    0x2cc9c40: mov    al,BYTE PTR [rdi+0x50]
-    0x2cc9c43: and    al,0x2
-    0x2cc9c45: shr    al,1
-    0x2cc9c47: ret
-    */
-    ::xp2::unimplemented(0x2cc9c40);
+    return cache_variants.m_bChokepoint;
 }
 
 } // namespace c6::plot_yield

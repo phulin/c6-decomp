@@ -14,10 +14,8 @@ namespace GameCore::Cache::Map {
 class Instance : public GameCore::Map::IInstance {
 public:
     const GameCore::Cache::Map::Plot::Instance * GetPlotByIndex(int iIndex) const;
-    // XP2 declaration 0x27226f0
     const GameCore::Cache::Map::Player::Visibility::Instance & GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const;
     const GameCore::Cache::Map::Player::Visibility::Manager & GetPlayerVisibility() const;
-    // XP2 declaration 0x2722760
     GameCore::Cache::Map::Player::Visibility::Instance & EditPlayerVisibility(GameCore::PlayerTypes ePlayer);
     GameCore::Cache::Map::Player::Visibility::Manager & EditPlayerVisibility();
     const GameCore::Cache::Map::Plot::Instance * GetAdjacentPlot(const c6::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const;
@@ -36,7 +34,6 @@ public:
     static void Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged);
     void Uninitialize();
     void Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27c3760
     void Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, const GameCore::Cache::Map::Plot::Instance & kPlot);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry);
     void Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry);
@@ -57,7 +54,6 @@ public:
     virtual GameCore::Map::Region::Container & EditRegions();
     const GameCore::Cache::Game::Instance & GetParent() const;
     GameCore::Cache::Game::Instance & EditParent();
-    // XP2 declaration 0x27c3c40
     virtual void RegisterComponents();
     virtual GameCore::Cache::Map::Plot::Instance * EditPlot(int iX, int iY);
     virtual const GameCore::Cache::Map::Plot::Instance * GetPlot(int iX, int iY) const;
@@ -82,6 +78,9 @@ public:
     virtual int GetLandPlotCount() const;
     virtual int GetOwnedPlotCount() const;
     virtual int GetNaturalWonderCount() const;
+protected:
+    // Host storage for the cache's component container, separate from live map components.
+    std::vector<std::unique_ptr<Component::IInstance>> components;
 private:
     GameCore::Cache::Game::Instance* m_pkParent;
     // Host binding for the global live map queries.

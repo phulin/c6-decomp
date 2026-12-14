@@ -20,6 +20,8 @@
 #include <variant>
 #include <vector>
 
+namespace c6::builder { struct Area; }
+
 namespace GameCore {
 enum class AdjacencyBonusTypes : int {
     NO_ADJACENCY = -1, ADJACENCY_DISTRICT = 0, ADJACENCY_FEATURE = 1,
@@ -897,28 +899,34 @@ struct Plot {
 
 struct CachedPlot : Plot {
     Map::Plot plot{-1, PlotCoord::Default()};
+    // The host cache binds the owning map in place of Cache::Context::EditMap.
+    GameCore::Cache::Map::Instance* parent = nullptr;
+    const std::pair<const int, builder::Area>* area = nullptr;
+    const GameCore::Map::Landmass::Instance* landmass = nullptr;
+    const GameCore::Map::Region::Instance* region = nullptr;
+    std::uint16_t resource_count = 0, layout = 0;
+    std::int8_t units = 0, improvement_owner = -1, route = -1, route_era = -1;
+    bool route_pillaged = false, bridged = false, starting = false, added = false;
+    bool hills = false, adjacent_to_land = false;
+    std::int8_t river_count = 0, river_crossings = 0, cliff_crossings = 0;
+    std::array<std::int8_t, 3> flow{};
+    std::uint8_t rivers = 0, cliffs = 0;
+    GameCore::Map::Plot::Reflection::CacheVariants1 cache_variants{};
     std::uint16_t city_attribute_index = 0;
     std::unique_ptr<PropertyMap> cached_properties;
     explicit CachedPlot(Map::Plot identity) : plot(identity) {}
     [[nodiscard]] static bool IsFinalKindOf(Hash type);
 
 public:
-    // XP2 declaration 0x27993a0
     bool IsValidFoundLocation() const;
     CachedPlot();
     virtual ~CachedPlot();
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x27f7e90
     void Initialize(const GameCore::Map::Plot::Instance * pkPlot, bool bInitailizeChildObjects);
-    // XP2 declaration 0x27f7f40
     static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Constants1 * pkData);
-    // XP2 declaration 0x27f8040
     static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    // XP2 declaration 0x27f80f0
     static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CacheVariants1 * pkData);
-    // XP2 declaration 0x27f81c0
     void Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdateChildObjects);
-    // XP2 declaration 0x27f8250
     void Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27f82e0
     void Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEntry & kEventData, bool bUpdateChildObjects);
@@ -930,7 +938,6 @@ public:
     void Update(const GameCore::Cache::Map::EventStream::PlotAppealEntryValue & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27f8470
     static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::TerrainVis1 * pkData);
-    // XP2 declaration 0x27f8670
     static void Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged);
     // XP2 declaration 0x27f8690
     void Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const;
@@ -957,17 +964,11 @@ public:
     const ::Data::TypedVariantKeyedContainer & GetCachedProperties() const;
     // DWARF: const GameCore::Map::Plot::Instance::PropertyMap & GetCachedProperties(uint hKey) const;
     const ::Data::TypedVariantKeyedContainer & GetCachedProperties(unsigned int hKey) const;
-    // XP2 declaration 0x27f8c60
     int GetWorkerCount() const;
-    // XP2 declaration 0x27f8c70
     bool IsForcedWorkedState() const;
-    // XP2 declaration 0x27f8c90
     int GetMovementCost() const;
-    // XP2 declaration 0x27f8ca0
     int GetDefenseModifier() const;
-    // XP2 declaration 0x27f8cb0
     int GetAppeal() const;
-    // XP2 declaration 0x2cc9c40
     bool IsChokepoint() const;
 };
 

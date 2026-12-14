@@ -10,6 +10,123 @@ void check(bool passed, const char* message) {
     if (!passed) throw std::runtime_error(message);
 }
 
+void map_children() {
+    namespace Cache = GameCore::Cache::Map;
+    Fixture f;
+    f.game.allocation = f.game.lists.ever_alive = {7, 2};
+    f.world.Initialize();
+    f.yields.unowned_appeal = [](const Map::Plot& p) { return p.index - 10; };
+    auto& tile = f.yields.plots[9];
+    tile.terrain = 0;
+    tile.feature = 1;
+    tile.resource = 1;
+    f.defs.terrains[0].movement_cost = 2;
+    f.defs.features[1].movement_change = 1;
+    f.defs.features[1].defense_modifier = -12;
+    f.build.tiles[9].resource_count = 5;
+    f.harvest.resource_count = {0, 5};
+    f.harvest.land_resource_count = {0, 5};
+    auto& a = f.cities.EditCityAttributes(*f.map.GetPlot(9));
+    a.SetPlayer(7);
+    a.SetOwningCity(42);
+    a.SetWorkingCity(43);
+    a.SetDistrict(44);
+    a.valid_domains = 3;
+    auto& units = f.world.EditUnits();
+    units.AddUnit({7, 11}, 4, 1, 0, f.map);
+    units.AddUnit({2, 12}, 4, 1, 8, f.map);
+    auto& sight = f.sight.EditVisibility(7);
+    sight.SetGroupRevealed(visibility::combined, 9, true);
+    sight.SetGroupVisibilityCount(visibility::combined, 9, 3);
+    f.sight.SetRevealedResourceType(7, 9, 1);
+    Cache::Instance cache(nullptr);
+    cache.Initialize(&f.world, true);
+    auto* p = cache.EditPlot(9);
+    check(p->plot.index == 9 && p->plot.location == PlotCoord{4, 1} &&
+          p->terrain == 0 && p->resource == 1 && p->resource_count == 5 &&
+          p->GetMovementCost() == 3 && p->GetDefenseModifier() == -12 &&
+          p->GetAppeal() == -1 && !p->IsChokepoint() && !p->IsForcedWorkedState() &&
+          p->GetWorkerCount() == 0 && cache.GetPlot(0)->IsValidFoundLocation(), "populated plot snapshot");
+    check(p->GetCityAttributes().GetPlayer() == 7 && p->GetCityAttributes().working->id == 43 &&
+          p->GetCityAttributes().district_id == 44 && p->GetCityAttributes().valid_domains == 3,
+          "live sparse city attributes");
+    check(cache.GetUnits().GetLayerCount() == 2 && cache.GetUnits().IsUnitAt({2, 12}, 4, 1, 8) &&
+          cache.GetUnits().IsUnitAt({7, 11}, 4, 1, 0), "layered unit snapshot");
+    const auto player = GameCore::PlayerTypes(7);
+    auto& manager = cache.EditPlayerVisibility();
+    auto& view = cache.EditPlayerVisibility(player);
+    check(manager.IsValid(player) && !manager.IsValid(GameCore::PlayerTypes(64)) &&
+          &view == &cache.GetPlayerVisibility(player) && view.IsVisible(9u) && view.IsRevealed(9u) &&
+          view.GetVisibilityCount(9) == 3 && view.GetVisibilityCount(9, 0xd180288f) == 1 &&
+          !view.GetLayerEntry(9, 99) && *view.GetLayerEntry(9, 0xd180288f) == 1 &&
+          manager.GetLayerCount() == f.sight.GetLayerCount() && manager.GetLayerIndexID(0) == visibility::sight &&
+          view.GetLayerIndexID(99) == UINT32_MAX, "visibility layers and own fallback");
+    check(!manager.GetVisibility(GameCore::PlayerTypes(3)).IsVisible(9u) &&
+          manager.GetVisibility(GameCore::PlayerTypes(1000)).IsVisible(9u), "visibility sentinels");
+    p->cached_properties = std::make_unique<py::PropertyMap>();
+    (*p->cached_properties)[1].Set(9);
+    units.RemoveUnit({7, 11}, 4, 1, 0);
+    units.AddUnit({2, 19}, 4, 1, 0, f.map);
+    units.RemoveUnit({2, 12}, 4, 1, 8);
+    units.AddUnit({7, 32}, 1, 2, 3, f.map);
+    sight.SetGroupVisibilityCount(visibility::combined, 9, 0);
+    a.SetPlayer(-1);
+    tile.feature = -1;
+    cache.Update(&f.world, false, true);
+    check(p->feature == 1 && view.IsVisible(9u) && cache.GetUnits().IsUnitAt({7, 11}, 4, 1, 0),
+          "child updates disabled");
+    cache.Update(&f.world, true, true);
+    check(cache.GetPlot(9) == p && p->feature == -1 && !view.IsVisible(9u) && view.IsRevealed(9u) &&
+          !p->GetCityAttributes().IsValid() && p->GetCachedProperties().GetSize() == 1 &&
+          cache.GetUnits().IsUnitAt({2, 19}, 4, 1, 0) && !cache.GetUnits().GetUnitCount(4, 1, 8) &&
+          cache.GetUnits().IsUnitAt({7, 32}, 1, 2, 3), "child refresh, sparse clear and sync overwrite");
+
+    Cache::EventStream::PlotEntry event{};
+    const auto live = f.world.View(9);
+    py::CachedPlot::Fill(&live, &event.m_kConstants);
+    py::CachedPlot::Fill(&live, &event.m_kVariants, false);
+    event.m_kCityAttributes.player = 2;
+    event.m_kCityAttributes.owning = 37;
+    event.m_kCacheVariants.m_cWorkerCount = 4;
+    event.m_kVariants.m_iResourceNum = 7;
+    const auto ore = GameCore::ResourceTypes(1), food = GameCore::ResourceTypes(0);
+    p->Update(event, false);
+    check(cache.GetResourceCount(ore) == 7 && cache.GetLandResourceCount(ore) == 7 &&
+          p->GetCityAttributes().purchased->id == 37 && p->GetWorkerCount() == 4, "same type delta");
+    event.m_kVariants.m_eResourceType = 0;
+    event.m_kVariants.m_iResourceNum = 65535;
+    event.m_kConstants.m_eTerrainType = 3;
+    event.m_kCityAttributes.player = -1;
+    p->Update(event, true);
+    check(!cache.GetResourceCount(ore) && !cache.GetLandResourceCount(ore) &&
+          cache.GetResourceCount(food) == 65535 && cache.GetLandResourceCount(food) == 65535 &&
+          !p->GetCityAttributes().IsValid(), "replacement uses pre-event land and unsigned count");
+    event.m_kVariants.m_eResourceType = -1;
+    p->Update(event, true);
+    p->Update(event, true);
+    check(!cache.GetResourceCount(food) && cache.GetLandResourceCount(food) == 65535,
+          "water removal and repeated absent resource");
+    manager.UninitializePlayer(player);
+    check(view.GetLayerCount() == 0, "player layer teardown");
+    manager.InitializePlayer(player, false);
+    check(cache.GetPlayerVisibility(player).IsRevealed(9u), "player slot replacement");
+    cache.Initialize(&f.world, true);
+    check(p == cache.GetPlot(9) && !p->cached_properties && p->resource_count == 5, "same-size reinitialization");
+    Cache::Player::Visibility::Instance layers;
+    layers.Initialize(3u, 1u);
+    layers.AddLayer(visibility::sight).SetCount(2, 9);
+    for (unsigned id = 1; id < 12; ++id) layers.AddLayer(id).SetCount(1, -int(id));
+    check(layers.GetVisibilityCount(2) == 9 && layers.GetVisibilityCount(1, 11) == -11,
+          "visibility storage growth preserves primary and signed layers");
+    layers.Initialize(3u, 3u);
+    check(layers.GetLayerCount() == 1 && !layers.IsRevealed(2) && !layers.IsVisible(2u),
+          "same-size layer reset");
+    layers.Initialize(2u, 1u);
+    check(!layers.GetVisibilityCount(1), "resized layer reset");
+    cache.Uninitialize();
+    check(!manager.GetLayerCount() && !cache.GetPlot(9), "populated child release");
+}
+
 void map_cache() {
     namespace Cache = GameCore::Cache::Map;
     namespace Reflection = GameCore::Map::Reflection;
@@ -1698,6 +1815,7 @@ int main(int argc, char** argv) try {
         return 0;
     }
     map_cache();
+    map_children();
     access();
     restore_yields();
     teardown();

@@ -601,12 +601,9 @@ GameCore::Cache::Game::Instance * Instance::CreateGame() {
     xp2::unimplemented(0x27225f0);
 }
 
-// XP2 pending 0x2722670
+// Linux XP2 RVA 0x2722670
 void Instance::RegisterComponents(unsigned int uiParentComponentType) {
-    /* XP2 assembly
-    0x2722670: ret
-    */
-    xp2::unimplemented(0x2722670);
+    return;
 }
 
 } // namespace GameCore::Cache::Context

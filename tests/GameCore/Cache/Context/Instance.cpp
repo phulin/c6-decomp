@@ -25,4 +25,3 @@
 // XP2 test 0x2722430 Instance::EditPlayerVisibility
 // XP2 test 0x2722450 Instance::UpdateCache
 // XP2 test 0x27225f0 Instance::CreateGame
-// XP2 test 0x2722670 Instance::RegisterComponents

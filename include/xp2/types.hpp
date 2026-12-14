@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameCore/game_core_types.hpp"
+#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
+#include "GameCore/Map/Plot/Reflection/Plot.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -3335,11 +3337,13 @@ enum class Command : int;
 enum class Type : int;
 struct PlotEntry {
     Command m_eCommand;
-    std::byte m_kConstants[20];  // GameCore::Map::Plot::Reflection::Constants1
-    std::byte m_kVariants[18];  // GameCore::Map::Plot::Reflection::Variants1
-    std::byte m_kCacheVariants[4];  // GameCore::Map::Plot::Reflection::CacheVariants1
-    alignas(4) std::byte m_kCityAttributes[24];  // GameCore::Map::Plot::Reflection::CityAttributes1
+    GameCore::Map::Plot::Reflection::Constants1 m_kConstants;
+    GameCore::Map::Plot::Reflection::Variants1 m_kVariants;
+    GameCore::Map::Plot::Reflection::CacheVariants1 m_kCacheVariants;
+    GameCore::Map::Plot::Reflection::CityAttributes1 m_kCityAttributes;
 };
+static_assert(sizeof(PlotEntry) == 72 && offsetof(PlotEntry, m_kVariants) == 24 &&
+              offsetof(PlotEntry, m_kCacheVariants) == 42 && offsetof(PlotEntry, m_kCityAttributes) == 48);
 struct VisibilityEntry {
     Command m_eCommand;
     PlayerTypes m_ePlayer;
