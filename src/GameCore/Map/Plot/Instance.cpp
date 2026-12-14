@@ -263,9 +263,8 @@ GameCore::Player::ComponentID DistrictID(Id owner, Hash id) {
     return {static_cast<std::int16_t>(owner), 3, id};
 }
 
-// Linux XP2 RVA 0x286dc00
 const GameCore::City::Instance* FindCity(const TeleportOperations::World& manager, GameCore::Player::ComponentID key) {
-    return key.IsValid() ? manager.GetCity(key.owner, key.id) : nullptr;
+    return GameCore::City::CManager::GetCity(key, manager.terrain.builder);
 }
 
 // Linux XP2 RVA 0x286e0b0

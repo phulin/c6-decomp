@@ -512,12 +512,21 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         known.m_location = location;
         known.m_id = GameCore::Player::CityID(Enemy{1}, knowledge.NumKnownCities());
         known.m_expectedYield = {1, -1, int(knowledge.NumKnownCities())};
+        known.m_buildingsInProgress.assign(3, false);
+        known.m_hasBuildings.assign(3, false);
+        if (location == target) known.m_buildingsInProgress[0] = true;
+        if (location == west) known.m_hasBuildings[1] = true;
+        if (location == far) known.m_buildingsInProgress[2] = true;
     }
+    using Building = GameCore::BuildingTypes;
+    check(knowledge.IsAnyoneBuilding(Building{0}, true) && knowledge.IsAnyoneBuilding(Building{1}, true));
     knowledge.UpdateUnit(Enemy{1}, Type{0}, target, 9, Rank{1}, 0x10006);
     knowledge.UpdateUnit(Enemy{1}, Type{1}, west, 9, Rank{1}, 0x10007);
     knowledge.UpdateUnit(Enemy{2}, Type{1}, far, 0, Rank{0}, 0x10008);
     army.m_armySize[0][0].TurnsSinceObservation = 20;
     knowledge.IncrementTurn();
+    check(!knowledge.IsAnyoneBuilding(Building{0}, false) && !knowledge.IsAnyoneBuilding(Building{1}, false) &&
+          knowledge.IsAnyoneBuilding(Building{2}, true));
     check(active.CurrentWarScore().raw == 1001 * 256 && peaceful.CurrentWarScore().raw == -990 * 256);
     check(camps.size() == 1 && camps[0].GetLocation() == far && CampTest::Age(camps[0]) == 1);
     check(knowledge.NumKnownCities() == 3 && knowledge.GetKnownCity(0u).GetLocation() == far &&

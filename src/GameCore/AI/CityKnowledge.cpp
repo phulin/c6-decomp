@@ -4,6 +4,7 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 
 namespace GameCore::AI {
@@ -540,11 +541,12 @@ CityKnowledge::CityKnowledge() {
     m_nextCivIdentity = PlayerTypes{-1};
 }
 
+CityKnowledge::CityKnowledge(const Player::CityID& id, const City::Instance& city)
+    : CityKnowledge(id, city.yields.value().rules.defs, city.GetBuildings().entries.size()) {}
+
 // Linux XP2 RVA 0x1ffe090
-CityKnowledge::CityKnowledge(const GameCore::Player::CityID & id, const GameCore::City::Instance& city)
+CityKnowledge::CityKnowledge(const Player::CityID& id, const ValueManager& defs, std::size_t buildings)
     : m_id(id), m_turnsSinceObservation(-1), m_nextCivIdentity(PlayerTypes(-1)) {
-    const auto& defs = city.yields.value().rules.defs;
-    const auto buildings = city.GetBuildings().entries.size();
     m_hasBuildings.assign(buildings, false);
     m_buildingsInProgress.assign(buildings, false);
     m_cityDistricts.assign(defs.districts.size(), 0);
@@ -623,67 +625,20 @@ void CityKnowledge::Update(Simulation::DistrictWork& district, Simulation::Distr
     it->AttackStrength.SetRaw(source.Strength());
 }
 
-// XP2 pending 0x1ffe710
-void CityKnowledge::Update(GameCore::BuildingTypes wonder, const Simulation::PlotCoord & location) {
-    /* XP2 assembly
-    0x1ffe710: push   rbp
-    0x1ffe711: push   r15
-    0x1ffe713: push   r14
-    0x1ffe715: push   rbx
-    0x1ffe716: push   rax
-    0x1ffe717: mov    rbp,rdx
-    0x1ffe71a: mov    r14d,esi
-    0x1ffe71d: mov    r15,rdi
-    0x1ffe720: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1ffe725: mov    rcx,QWORD PTR [rax]
-    0x1ffe728: mov    rdi,rax
-    0x1ffe72b: mov    rsi,rbp
-    0x1ffe72e: call   QWORD PTR [rcx+0x78]
-    0x1ffe731: mov    rbp,rax
-    0x1ffe734: test   rbp,rbp
-    0x1ffe737: je     1ffe7af
-    0x1ffe739: mov    rax,QWORD PTR [rbp+0x0]
-    0x1ffe73d: mov    rdi,rbp
-    0x1ffe740: call   QWORD PTR [rax+0x38]
-    0x1ffe743: mov    rbx,rsp
-    0x1ffe746: mov    rdi,rbx
-    0x1ffe749: mov    rsi,rax
-    0x1ffe74c: call   1edf4d0 <GameCore::Map::Plot::CityAttributes::GetOwningCity() const@plt>
-    0x1ffe751: mov    rdi,rbx
-    0x1ffe754: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x1ffe759: test   rax,rax
-    0x1ffe75c: je     1ffe7af
-    0x1ffe75e: cmp    DWORD PTR [r15+0x18],0x0
-    0x1ffe763: je     1ffe770
-    0x1ffe765: mov    rdi,r15
-    0x1ffe768: mov    rsi,rax
-    0x1ffe76b: call   1f5c2c0 <GameCore::AI::CityKnowledge::Update(GameCore::City::Instance const&)@plt>
-    0x1ffe770: mov    rax,QWORD PTR [rbp+0x0]
-    0x1ffe774: mov    rdi,rbp
-    0x1ffe777: call   QWORD PTR [rax+0x38]
-    0x1ffe77a: mov    rdi,rax
-    0x1ffe77d: call   1f19bc0 <GameCore::Map::Plot::CityAttributes::IsWonderComplete() const@plt>
-    0x1ffe782: mov    ebx,eax
-    0x1ffe784: lea    rdi,[r15+0x90]
-    0x1ffe78b: movsxd rbp,r14d
-    0x1ffe78e: mov    rsi,rbp
-    0x1ffe791: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x1ffe796: test   bl,bl
-    0x1ffe798: je     1ffe7ac
-    0x1ffe79a: mov    BYTE PTR [rax],0x0
-    0x1ffe79d: add    r15,0x78
-    0x1ffe7a1: mov    rdi,r15
-    0x1ffe7a4: mov    rsi,rbp
-    0x1ffe7a7: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x1ffe7ac: mov    BYTE PTR [rax],0x1
-    0x1ffe7af: add    rsp,0x8
-    0x1ffe7b3: pop    rbx
-    0x1ffe7b4: pop    r14
-    0x1ffe7b6: pop    r15
-    0x1ffe7b8: pop    rbp
-    0x1ffe7b9: ret
-    */
-    xp2::unimplemented(0x1ffe710);
+// Linux XP2 RVA 0x1ffe710
+void CityKnowledge::Update(BuildingTypes wonder, const Simulation::PlotCoord& location, const Map::Improvement::Builder& builder) {
+    const auto* plot = builder.yields.map.GetPlot(location);
+    if (!plot) return;
+    const auto& tile = builder.yields.plots.at(plot->index);
+    const auto* city = City::CManager::GetCity(Simulation::TeleportOperations::GetOwningCity(tile), builder);
+    if (!city) return;
+    if (m_turnsSinceObservation != 0) Update(*city, builder.game);
+    if (builder.yields.IsWonderComplete(tile)) {
+        m_buildingsInProgress.at(int(wonder)) = false;
+        m_hasBuildings.at(int(wonder)) = true;
+    } else {
+        m_buildingsInProgress.at(int(wonder)) = true;
+    }
 }
 
 // Linux XP2 RVA 0x1ffe7c0

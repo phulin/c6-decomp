@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x27c41d0	GameCore::Map::Plot::CityAttributes::SetOwningCity	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Raw city ID overload.
 0x27c41e0	GameCore::Map::Plot::CityAttributes::SetDistrict	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Component key distinct from the resolved district type.
 0x27f8c40	GameCore::Map::Plot::CityAttributes::IsValid	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	-
-0x286dc00	Simulation::PlotViews::FindCity	tests/GameCore/Map/Plot/Instance.cpp workers	implemented	Component ID overload via the city roster.
+0x286dc00	GameCore::City::CManager::GetCity	tests/GameCore/Map/Plot/Instance.cpp workers	implemented	Component ID overload via the city roster.
 0x286e0b0	Simulation::PlotViews::FindDistrict	tests/GameCore/Map/Plot/Instance.cpp workers	implemented	Valid player mapping and supplied district spans.
 0x28bdf20	GameCore::Map::Plot::Instance::IsDistrict	tests/GameCore/Map/Plot/Instance.cpp terrain_flags	implemented	-
 0x28bdf40	GameCore::Map::Plot::Instance::GetLandmass	tests/GameCore/Map/Plot/Instance.cpp boundaries	implemented	Resolves plot ID against the live map pool. Missing map or unresolved ID yields null. Copied plots borrow the resolved pointer.

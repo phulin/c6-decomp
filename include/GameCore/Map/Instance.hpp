@@ -35,6 +35,8 @@ struct CManager {
     GameCore::Map::Instance& live;
     const GameCore::Map::Instance* cache = nullptr;
     enum class Core { live, cached };
+    [[nodiscard]] static const Instance* GetCity(const Player::ComponentID& id, const Map::Improvement::Builder& builder);
+    [[nodiscard]] static const Instance* GetCity(PlayerTypes owner, unsigned id, const Map::Improvement::Builder& builder);
     [[nodiscard]] const Instance* GetCityAt(Simulation::Map::Hash index) const;
     [[nodiscard]] const Instance* GetCity(Core, GameCore::Player::ComponentID) const;
     [[nodiscard]] const Instance* GetCityAt(Core, Simulation::Map::Hash index) const;

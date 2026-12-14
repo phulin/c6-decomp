@@ -15,7 +15,11 @@ namespace Simulation::DistrictConstruction { struct World; }
 namespace GameCore::City { struct Placement; }
 namespace Simulation::CityRangeAttack { struct DistrictStrength; }
 
+namespace GameCore::Map::Improvement { struct Builder; }
+
 namespace GameCore::AI {
+
+struct ValueManager;
 
 class CityKnowledge {
     template<class T>
@@ -29,14 +33,14 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     CityKnowledge();
+    CityKnowledge(const Player::CityID& id, const ValueManager& defs, std::size_t buildings);
     CityKnowledge(const GameCore::Player::CityID & id, const GameCore::City::Instance& city);
     void IncrementTurn();
 private:
     void Update(const GameCore::City::Instance & city, const GameCore::City::Placement& world);
 public:
     void Update(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
-    // XP2 declaration 0x1ffe710
-    void Update(GameCore::BuildingTypes wonder, const Simulation::PlotCoord & location);
+    void Update(BuildingTypes wonder, const Simulation::PlotCoord& location, const Map::Improvement::Builder& builder);
     int GetNumDefenses() const;
     // XP2 declaration 0x1ffe870
     int GetNumDistricts() const;

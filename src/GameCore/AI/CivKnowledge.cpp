@@ -7,6 +7,7 @@
 
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include <cmath>
@@ -1229,86 +1230,19 @@ void CivKnowledge::UpdateCity(const GameCore::Player::ComponentID & id, Simulati
     it->Update(*district, sites, strength);
 }
 
-// XP2 pending 0x2001130
-void CivKnowledge::UpdateWonder(GameCore::BuildingTypes wonder, const GameCore::PlotCoord & location) {
-    /* XP2 assembly
-    0x2001130: push   rbp
-    0x2001131: push   r15
-    0x2001133: push   r14
-    0x2001135: push   r13
-    0x2001137: push   r12
-    0x2001139: push   rbx
-    0x200113a: sub    rsp,0xe8
-    0x2001141: mov    r15,rdx
-    0x2001144: mov    r14d,esi
-    0x2001147: mov    r12,rdi
-    0x200114a: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x200114f: mov    rcx,QWORD PTR [rax]
-    0x2001152: mov    rdi,rax
-    0x2001155: mov    rsi,r15
-    0x2001158: call   QWORD PTR [rcx+0x78]
-    0x200115b: mov    rcx,QWORD PTR [rax]
-    0x200115e: mov    rdi,rax
-    0x2001161: call   QWORD PTR [rcx+0x38]
-    0x2001164: mov    r13,rsp
-    0x2001167: mov    rdi,r13
-    0x200116a: mov    rsi,rax
-    0x200116d: call   1edf4d0 <GameCore::Map::Plot::CityAttributes::GetOwningCity() const@plt>
-    0x2001172: mov    rdi,r12
-    0x2001175: call   1e11a10 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x200117a: mov    rbx,rax
-    0x200117d: mov    rdi,r12
-    0x2001180: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2001185: mov    rbp,rax
-    0x2001188: mov    QWORD PTR [rsp+0x8],r13
-    0x200118d: cmp    rbx,rbp
-    0x2001190: je     20011bb
-    0x2001192: lea    r13,[rsp+0x8]
-    0x2001197: nop    WORD PTR [rax+rax*1+0x0]
-    0x20011a0: mov    rdi,r13
-    0x20011a3: mov    rsi,rbx
-    0x20011a6: call   2002400 <GameCore::AI::CivKnowledge::UpdateWonder(GameCore::BuildingTypes, GameCore::PlotCoord const&)::$_5::operator()(GameCore::AI::CityKnowledge const&) const>
-    0x20011ab: test   al,al
-    0x20011ad: jne    20011bb
-    0x20011af: add    rbx,0xe0
-    0x20011b6: cmp    rbp,rbx
-    0x20011b9: jne    20011a0
-    0x20011bb: mov    rdi,r12
-    0x20011be: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x20011c3: cmp    rbx,rax
-    0x20011c6: jne    20011fa
-    0x20011c8: lea    rbx,[rsp+0x8]
-    0x20011cd: mov    rsi,rsp
-    0x20011d0: mov    rdi,rbx
-    0x20011d3: call   1f401d0 <GameCore::AI::CityKnowledge::CityKnowledge(GameCore::Player::CityID const&)@plt>
-    0x20011d8: mov    rdi,r12
-    0x20011db: mov    rsi,rbx
-    0x20011de: call   1ecd6e0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::CityKnowledge&&)@plt>
-    0x20011e3: mov    rdi,r12
-    0x20011e6: mov    esi,eax
-    0x20011e8: call   1ea0a20 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::get_iterator(unsigned int) const@plt>
-    0x20011ed: mov    rbx,rax
-    0x20011f0: lea    rdi,[rsp+0x8]
-    0x20011f5: call   1f97970 <GameCore::AI::CityKnowledge::~CityKnowledge()@plt>
-    0x20011fa: mov    rdi,rbx
-    0x20011fd: mov    esi,r14d
-    0x2001200: mov    rdx,r15
-    0x2001203: call   1f28d80 <GameCore::AI::CityKnowledge::Update(GameCore::BuildingTypes, GameCore::PlotCoord const&)@plt>
-    0x2001208: add    rsp,0xe8
-    0x200120f: pop    rbx
-    0x2001210: pop    r12
-    0x2001212: pop    r13
-    0x2001214: pop    r14
-    0x2001216: pop    r15
-    0x2001218: pop    rbp
-    0x2001219: ret
-    0x200121a: mov    rbx,rax
-    0x200121d: lea    rdi,[rsp+0x8]
-    0x2001222: call   1f97970 <GameCore::AI::CityKnowledge::~CityKnowledge()@plt>
-    0x2001227: mov    rdi,rbx
-    0x200122a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2001130);
+// Linux XP2 RVA 0x2001130
+void CivKnowledge::UpdateWonder(BuildingTypes wonder, const Simulation::PlotCoord& location, const Map::Improvement::Builder& builder) {
+    const auto* plot = builder.yields.map.GetPlot(location);
+    if (!plot) return;
+    const auto key = Simulation::TeleportOperations::GetOwningCity(builder.yields.plots.at(plot->index));
+    auto it = std::ranges::find(m_knownCities, key, &CityKnowledge::m_id);
+    if (it == m_knownCities.end()) {
+        const auto& defs = builder.yields.defs;
+        m_knownCities.push_back(CityKnowledge(Player::CityID(PlayerTypes(key.GetOwner()), key.GetID()),
+                                              defs, defs.buildings.size()));
+        it = std::prev(m_knownCities.end());
+    }
+    it->Update(wonder, location, builder);
 }
 
 // Linux XP2 RVA 0x2001230
@@ -1385,57 +1319,14 @@ void CivKnowledge::RemovePlayer(GameCore::PlayerTypes player) {
     xp2::unimplemented(0x20013a0);
 }
 
-// XP2 pending 0x2001490
-bool CivKnowledge::IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyConsiderOthers) const {
-    /* XP2 assembly
-    0x2001490: push   rbp
-    0x2001491: push   r15
-    0x2001493: push   r14
-    0x2001495: push   r12
-    0x2001497: push   rbx
-    0x2001498: mov    r14d,edx
-    0x200149b: mov    ebx,esi
-    0x200149d: mov    r12,rdi
-    0x20014a0: call   1f70f00 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x20014a5: mov    rbp,rax
-    0x20014a8: mov    rdi,r12
-    0x20014ab: call   1e71510 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x20014b0: cmp    rbp,rax
-    0x20014b3: je     2001512
-    0x20014b5: movsxd r15,ebx
-    0x20014b8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20014c0: lea    rdi,[rbp+0x90]
-    0x20014c7: mov    rsi,r15
-    0x20014ca: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x20014cf: cmp    BYTE PTR [rax],0x0
-    0x20014d2: jne    20014e5
-    0x20014d4: lea    rdi,[rbp+0x78]
-    0x20014d8: mov    rsi,r15
-    0x20014db: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x20014e0: cmp    BYTE PTR [rax],0x0
-    0x20014e3: je     20014fe
-    0x20014e5: mov    bl,0x1
-    0x20014e7: test   r14b,r14b
-    0x20014ea: je     2001514
-    0x20014ec: mov    rdi,rbp
-    0x20014ef: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x20014f4: cmp    eax,DWORD PTR [r12+0x6e8]
-    0x20014fc: jne    2001514
-    0x20014fe: add    rbp,0xe0
-    0x2001505: mov    rdi,r12
-    0x2001508: call   1e71510 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x200150d: cmp    rbp,rax
-    0x2001510: jne    20014c0
-    0x2001512: xor    ebx,ebx
-    0x2001514: mov    eax,ebx
-    0x2001516: pop    rbx
-    0x2001517: pop    r12
-    0x2001519: pop    r14
-    0x200151b: pop    r15
-    0x200151d: pop    rbp
-    0x200151e: ret
-    */
-    xp2::unimplemented(0x2001490);
+// Linux XP2 RVA 0x2001490
+bool CivKnowledge::IsAnyoneBuilding(BuildingTypes building, bool onlyConsiderOthers) const {
+    for (const auto& city : m_knownCities) {
+        if ((city.m_buildingsInProgress.at(int(building)) || city.m_hasBuildings.at(int(building))) &&
+            (!onlyConsiderOthers || PlayerTypes(city.m_id.GetOwner()) != m_owner))
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2001520

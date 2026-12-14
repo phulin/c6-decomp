@@ -1486,7 +1486,6 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     city.identity.loyalty_q8 = 89 * 256 + 1;
     city.identity.last_change_q8 = -99;
     city.identity.occupied = true;
-    city.buildings.entries[1].location = index;
     f.building_defs[1].rules.wonder = true;
     Simulation::Relics::Buildings works{city.identity, city.buildings};
     works.works.emplace_back(1, std::vector<Simulation::Relics::Slot>{{0, 8}, {0, -1}, {1, 4}});
@@ -1529,17 +1528,64 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     check(fresh.m_turnsSinceObservation == -1 && fresh.GetPopulation() == 0 &&
           fresh.GetOwnedResources().get() == std::vector<int>({0, 0}) && !fresh.GetNumDefenses() &&
           !fresh.GetNumWonders(f.building_defs), "unseen city starts with empty observations");
-    fresh.m_buildingsInProgress.at(1) = true;
-    check(fresh.GetNumWonders(f.building_defs) == 1, "in-progress wonder counts");
-    fresh.m_hasBuildings.at(1) = true;
-    check(fresh.GetNumWonders(f.building_defs) == 1, "completed wonder is not counted twice");
+    const GameCore::BuildingTypes wonder{1};
+    f.defs.buildings.resize(city.buildings.entries.size());
+    auto& site = f.rules.plots.at(improved);
+    site.owner = 0;
+    site.city_id = city.key.id;
+    f.cities.plots.at(improved).SetOwningCity(city.key);
+    const auto location = f.map.GetPlot(improved)->GetLocation();
+    Wonders::SetWonderType(site, 1);
+    city.buildings.entries[1].location = -1;
+    fresh.Update(wonder, PlotCoord::Default(), builder);
+    check(fresh.TimeSinceSeen() == -1 && !fresh.GetNumWonders(f.building_defs), "missing wonder plot ignored");
 
     auto scan = [&] { targets.UpdateKnowledgeBase({}, player, sites, strength); };
-    scan();
     auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.m_owner = GameCore::PlayerTypes{0};
+    scan();
     knowledge.UpdateCity({0, 3, 0x10008}, sites, strength);
     check(!knowledge.NumKnownCities() && targets.GetOperationStartPoints() == std::vector{center},
           "unrevealed or missing districts create no observation, own city remains an operation origin");
+    view.SetGroupRevealed(Simulation::Visibility::combined, improved, true);
+    scan();
+    check(!knowledge.NumKnownCities() && !knowledge.IsAnyoneBuilding(wonder, false),
+          "revelation alone does not expose a wonder");
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, improved, 1);
+    scan();
+    check(knowledge.NumKnownCities() == 1 && knowledge.IsAnyoneBuilding(wonder, false) &&
+          !knowledge.IsAnyoneBuilding(wonder, true) && !knowledge.IsAnyoneBuilding(GameCore::BuildingTypes{0}, false),
+          "visible construction reveals the owning city and respects the observer filter");
+    auto& sighting = knowledge.m_knownCities.front();
+    check(sighting.GetId() == city.GetComponentID() && sighting.GetPopulation() == 10 &&
+          sighting.m_buildingsInProgress.at(1) && !sighting.m_hasBuildings.at(1) &&
+          !sighting.m_cityDistricts.at(0) && sighting.GetNumWonders(f.building_defs) == 1,
+          "wonder discovery refreshes city totals without revealing district details");
+    city.city.population = 12;
+    city.buildings.entries[1].location = improved;
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, improved, 0);
+    scan();
+    check(sighting.m_buildingsInProgress.at(1), "hidden completion keeps the last observation");
+    knowledge.UpdateWonder(wonder, location, builder);
+    check(knowledge.NumKnownCities() == 1 && !sighting.m_buildingsInProgress.at(1) &&
+          sighting.m_hasBuildings.at(1) && sighting.GetPopulation() == 10 && knowledge.IsAnyoneBuilding(wonder, false),
+          "completion replaces progress without refreshing city totals twice");
+    city.buildings.entries[1].location = -1;
+    sighting.IncrementTurn();
+    sighting.Update(wonder, location, builder);
+    check(sighting.GetPopulation() == 12 && sighting.m_buildingsInProgress.at(1) &&
+          sighting.m_hasBuildings.at(1) && sighting.GetNumWonders(f.building_defs) == 1,
+          "new progress retains prior completion, counts once and refreshes next turn");
+    site.city_id = first + 1;
+    GameCore::AI::CivKnowledge detached;
+    detached.UpdateWonder(wonder, location, builder);
+    check(detached.NumKnownCities() == 1 && detached.GetKnownCity(0u).TimeSinceSeen() == -1 &&
+          !detached.IsAnyoneBuilding(wonder, false), "missing city leaves only the owning ID");
+    site.city_id = first;
+    Wonders::SetWonderType(site, -1);
+    city.city.population = 10;
+    city.buildings.entries[1].location = index;
+    knowledge.m_knownCities.clear();
     view.SetGroupRevealed(Simulation::Visibility::combined, index, true);
     scan();
     check(knowledge.NumKnownCities() == 1, "revealed district resolves its city");
@@ -1562,7 +1608,12 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     combat.outer_damage = 100;
     f.rules.plots.at(improved).pillaged = true;
     view.SetGroupVisibilityCount(Simulation::Visibility::combined, index, 1);
+    auto& districtTile = f.rules.plots.at(index);
+    districtTile.city_id = first;
+    Wonders::SetWonderType(districtTile, 2);
     scan();
+    check(!known.m_buildingsInProgress.at(2), "a visible district takes precedence over a wonder");
+    Wonders::SetWonderType(districtTile, -1);
     check(known.GetPopulation() == 10 && known.GetNumDefenses() == 1 && known.GetDefense(false) == 12 &&
           known.m_cityDefenses.front().AttackStrength.raw == 0 && known.GetCityGreatWorks().empty() &&
           known.GetOwnedResources()[0] == 0 && known.m_hasBuildings.at(1), "same turn refreshes details and retains building memory");

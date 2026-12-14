@@ -1,4 +1,5 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
@@ -55,12 +56,8 @@ const GameCore::City::Instance* FindCity(const FoundCity::Player& player, Hash i
     return FindSlot(player.GetList(), id);
 }
 
-// Linux XP2 RVA 0x286dc40
 const GameCore::City::Instance* World::GetCity(Id owner, Hash id) const {
-    if (!terrain.builder.yields.players.GetValidPlayer(owner)) return nullptr;
-    const auto& players = terrain.builder.game.players;
-    const auto player = players.find(owner);
-    return player == players.end() ? nullptr : FindCity(player->second, id);
+    return GameCore::City::CManager::GetCity(GameCore::PlayerTypes(owner), id, terrain.builder);
 }
 
 // Linux XP2 RVA 0x286dc80

@@ -3056,12 +3056,15 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
         const bool visible = visibility.IsVisible(i);
         if (!visible && !visibility.IsRevealed(i)) continue;
         const auto id = world.plots.at(i).GetDistrict();
+        const auto& plot = *game.map->GetPlot(i);
         if (id.IsValid()) {
             EditKnowledgeBase().UpdateCity(id, sites, strength);
             if (!visible) continue;
+        } else if (visible) {
+            const int wonder = builder.yields.plots.at(i).GetWonderType();
+            if (wonder != -1)
+                EditKnowledgeBase().UpdateWonder(BuildingTypes(wonder), plot.GetLocation(), builder);
         }
-        // Visible non-district wonders are still pending.
-        const auto& plot = *game.map->GetPlot(i);
         if (visible) {
             for (const auto key : grants.occupants.GetUnits(plot.GetLocation(), layer)) {
                 auto owner = grants.players.find(key.owner);

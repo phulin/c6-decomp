@@ -63,15 +63,13 @@ public:
     // XP2 declaration 0x2000fb0
     void DestroyCity(const GameCore::Player::ComponentID & id);
     void UpdateCity(const GameCore::Player::ComponentID & id, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
-    // XP2 declaration 0x2001130
-    void UpdateWonder(GameCore::BuildingTypes wonder, const GameCore::PlotCoord & location);
+    void UpdateWonder(BuildingTypes wonder, const Simulation::PlotCoord& location, const Map::Improvement::Builder& builder);
     void UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit, const GameCore::PlotCoord & location, unsigned int damage, GameCore::MilitaryFormationTypes formation, unsigned int unitId);
     void UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plot);
     // XP2 declaration 0x2001370
     void IntroducePlayer(GameCore::PlayerTypes player);
     // XP2 declaration 0x20013a0
     void RemovePlayer(GameCore::PlayerTypes player);
-    // XP2 declaration 0x2001490
     bool IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyConsiderOthers) const;
     int GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const;
     // DWARF: int GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, int referenceStrength, uint turnsSinceSeen, bool includeCityAttacks) const;

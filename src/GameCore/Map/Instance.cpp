@@ -1395,6 +1395,19 @@ const Instance* CManager::GetCityAt(Simulation::Map::Hash index) const {
     return key.IsValid() ? Simulation::Map::city_slot(live, key) : nullptr;
 }
 
+// Linux XP2 RVA 0x286dc00
+const Instance* CManager::GetCity(const Player::ComponentID& id, const Map::Improvement::Builder& builder) {
+    return id.IsValid() ? GetCity(PlayerTypes(id.GetOwner()), id.GetID(), builder) : nullptr;
+}
+
+// Linux XP2 RVA 0x286dc40
+const Instance* CManager::GetCity(PlayerTypes owner, unsigned id, const Map::Improvement::Builder& builder) {
+    if (!builder.yields.players.GetValidPlayer(int(owner))) return nullptr;
+    const auto& players = builder.game.players;
+    const auto player = players.find(int(owner));
+    return player == players.end() ? nullptr : Simulation::TeleportOperations::FindCity(player->second, id);
+}
+
 // Both the live and reflected containers index the low sixteen bits.
 // Return the borrowed city behind the native interface wrapper.
 // Linux XP2 RVA 0x286dd70
