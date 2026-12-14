@@ -5,6 +5,8 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -127,6 +129,7 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
     roster.manager.ai_control = &next;
     next.player = roster.player.owner;
     next.owner = &roster.player.world.cities.grants.game.players.at(next.player);
+    economy.m_player = next.owner;
     next.human = Simulation::AICities::owner(*this).human;
     std::weak_ptr<CityManager> self = std::shared_ptr<CityManager>(receiver_lifetime, this);
     disconnect[0] = Simulation::AICities::subscribe(next, next.listeners, [self](Simulation::AICities::Int priority, bool first, GameCore::Random& gameplay) {
@@ -11692,225 +11695,34 @@ bool Economic::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::Bu
     ::xp2::unimplemented(0x20a5050);
 }
 
-// XP2 pending 0x20a5450
-bool Economic::TryUpgradeUnit(GameCore::Unit::Instance * unit) {
-    /* XP2 assembly
-    0x20a5450: push   rbp
-    0x20a5451: push   r15
-    0x20a5453: push   r14
-    0x20a5455: push   r13
-    0x20a5457: push   r12
-    0x20a5459: push   rbx
-    0x20a545a: sub    rsp,0x68
-    0x20a545e: mov    r14,rsi
-    0x20a5461: mov    r15,rdi
-    0x20a5464: lea    rbx,[r15+0x228]
-    0x20a546b: mov    rdi,rbx
-    0x20a546e: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a5473: mov    esi,0x1
-    0x20a5478: mov    rdi,rax
-    0x20a547b: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a5480: mov    r13,rax
-    0x20a5483: mov    rdi,rbx
-    0x20a5486: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a548b: xor    esi,esi
-    0x20a548d: mov    rdi,rax
-    0x20a5490: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a5495: mov    r12,rax
-    0x20a5498: lea    rdi,[rsp+0x48]
-    0x20a549d: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x20a54a2: call   1eb4bf0 <GameCore::Unit::Commands::Upgrade::GetCommandType()@plt>
-    0x20a54a7: mov    DWORD PTR [rsp+0x48],eax
-    0x20a54ab: call   1fb2320 <GameCore::Unit::Upgrade::Manager::Get()@plt>
-    0x20a54b0: mov    rdi,rax
-    0x20a54b3: mov    rsi,r14
-    0x20a54b6: call   1ea9580 <GameCore::Unit::Upgrade::Manager::GetUpgradeCost(GameCore::Unit::Instance const*) const@plt>
-    0x20a54bb: lea    rdi,[rsp+0x10]
-    0x20a54c0: mov    esi,eax
-    0x20a54c2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a54c7: lea    rdi,[rsp+0x30]
-    0x20a54cc: mov    rsi,r12
-    0x20a54cf: mov    rdx,r13
-    0x20a54d2: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x20a54d7: lea    rdi,[rsp+0x30]
-    0x20a54dc: lea    rsi,[rsp+0x10]
-    0x20a54e1: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x20a54e6: test   al,al
-    0x20a54e8: je     20a5536
-    0x20a54ea: lea    rdi,[rsp+0x28]
-    0x20a54ef: lea    rsi,[rsp+0x10]
-    0x20a54f4: mov    rdx,r13
-    0x20a54f7: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a54fc: lea    rdi,[rsp+0x18]
-    0x20a5501: xor    esi,esi
-    0x20a5503: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a5508: lea    rdi,[rsp+0x28]
-    0x20a550d: lea    rsi,[rsp+0x18]
-    0x20a5512: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a5517: test   al,al
-    0x20a5519: je     20a5654
-    0x20a551f: lea    rdi,[rsp+0x8]
-    0x20a5524: lea    rsi,[rsp+0x10]
-    0x20a5529: mov    rdx,r13
-    0x20a552c: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a5531: jmp    20a5660
-    0x20a5536: lea    rdi,[r15+0x128]
-    0x20a553d: lea    r13,[rsp+0x10]
-    0x20a5542: mov    QWORD PTR [rsp+0x40],rdi
-    0x20a5547: mov    rsi,r13
-    0x20a554a: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a554f: test   al,al
-    0x20a5551: je     20a572e
-    0x20a5557: mov    QWORD PTR [rsp+0x38],r14
-    0x20a555c: mov    rdi,rbx
-    0x20a555f: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a5564: mov    rbp,rax
-    0x20a5567: mov    rdi,rbp
-    0x20a556a: call   1dfffa0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::begin()@plt>
-    0x20a556f: mov    rbx,rax
-    0x20a5572: mov    rdi,rbp
-    0x20a5575: call   1ef83b0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::end()@plt>
-    0x20a557a: mov    rbp,rax
-    0x20a557d: cmp    rbx,rbp
-    0x20a5580: je     20a560f
-    0x20a5586: add    r15,0x118
-    0x20a558d: add    rbp,0xfffffffffffffffc
-    0x20a5591: lea    r14,[rsp+0x18]
-    0x20a5596: lea    r12,[rsp+0x8]
-    0x20a559b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20a55a0: mov    rdi,r13
-    0x20a55a3: mov    rsi,rbx
-    0x20a55a6: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x20a55ab: test   al,al
-    0x20a55ad: mov    rsi,rbx
-    0x20a55b0: cmovne rsi,r13
-    0x20a55b4: mov    rdi,r14
-    0x20a55b7: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20a55bc: mov    rdi,r13
-    0x20a55bf: mov    rsi,r14
-    0x20a55c2: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a55c7: mov    rdi,rbx
-    0x20a55ca: mov    rsi,r14
-    0x20a55cd: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a55d2: mov    rdi,r12
-    0x20a55d5: mov    rsi,QWORD PTR [rsp+0x40]
-    0x20a55da: mov    rdx,r14
-    0x20a55dd: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a55e2: mov    rdi,r15
-    0x20a55e5: mov    rsi,r12
-    0x20a55e8: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a55ed: xor    esi,esi
-    0x20a55ef: mov    rdi,r12
-    0x20a55f2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a55f7: mov    rdi,r13
-    0x20a55fa: mov    rsi,r12
-    0x20a55fd: call   1f09140 <FixedPointT<8u>::operator<=(FixedPointT<8u> const&) const@plt>
-    0x20a5602: test   al,al
-    0x20a5604: jne    20a560f
-    0x20a5606: cmp    rbp,rbx
-    0x20a5609: lea    rbx,[rbx+0x4]
-    0x20a560d: jne    20a55a0
-    0x20a560f: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x20a5614: mov    r14,QWORD PTR [rsp+0x38]
-    0x20a5619: mov    rbp,QWORD PTR [rax]
-    0x20a561c: lea    rdx,[rsp+0x48]
-    0x20a5621: xor    ecx,ecx
-    0x20a5623: xor    r8d,r8d
-    0x20a5626: mov    rdi,rax
-    0x20a5629: mov    rsi,r14
-    0x20a562c: call   QWORD PTR [rbp+0x50]
-    0x20a562f: test   al,al
-    0x20a5631: je     20a572e
-    0x20a5637: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x20a563c: mov    rcx,QWORD PTR [rax]
-    0x20a563f: mov    bl,0x1
-    0x20a5641: lea    rdx,[rsp+0x48]
-    0x20a5646: mov    rdi,rax
-    0x20a5649: mov    rsi,r14
-    0x20a564c: call   QWORD PTR [rcx+0x60]
-    0x20a564f: jmp    20a5730
-    0x20a5654: lea    rdi,[rsp+0x8]
-    0x20a5659: xor    esi,esi
-    0x20a565b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a5660: lea    rsi,[rsp+0x8]
-    0x20a5665: mov    rdi,r12
-    0x20a5668: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a566d: lea    rdi,[rsp+0x20]
-    0x20a5672: lea    rdx,[rsp+0x10]
-    0x20a5677: mov    rsi,r13
-    0x20a567a: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a567f: lea    rdi,[rsp+0x18]
-    0x20a5684: xor    esi,esi
-    0x20a5686: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a568b: lea    rdi,[rsp+0x20]
-    0x20a5690: lea    rsi,[rsp+0x18]
-    0x20a5695: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a569a: test   al,al
-    0x20a569c: je     20a56b2
-    0x20a569e: lea    rdi,[rsp+0x8]
-    0x20a56a3: lea    rdx,[rsp+0x10]
-    0x20a56a8: mov    rsi,r13
-    0x20a56ab: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a56b0: jmp    20a56be
-    0x20a56b2: lea    rdi,[rsp+0x8]
-    0x20a56b7: xor    esi,esi
-    0x20a56b9: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a56be: lea    rsi,[rsp+0x8]
-    0x20a56c3: mov    rdi,r13
-    0x20a56c6: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20a56cb: lea    rsi,[r15+0x128]
-    0x20a56d2: lea    rdi,[rsp+0x8]
-    0x20a56d7: lea    rdx,[rsp+0x10]
-    0x20a56dc: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a56e1: add    r15,0x118
-    0x20a56e8: lea    rsi,[rsp+0x8]
-    0x20a56ed: mov    rdi,r15
-    0x20a56f0: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a56f5: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x20a56fa: mov    rbp,QWORD PTR [rax]
-    0x20a56fd: lea    rdx,[rsp+0x48]
-    0x20a5702: xor    ecx,ecx
-    0x20a5704: xor    r8d,r8d
-    0x20a5707: mov    rdi,rax
-    0x20a570a: mov    rsi,r14
-    0x20a570d: call   QWORD PTR [rbp+0x50]
-    0x20a5710: test   al,al
-    0x20a5712: je     20a572e
-    0x20a5714: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x20a5719: mov    rcx,QWORD PTR [rax]
-    0x20a571c: mov    bl,0x1
-    0x20a571e: lea    rdx,[rsp+0x48]
-    0x20a5723: mov    rdi,rax
-    0x20a5726: mov    rsi,r14
-    0x20a5729: call   QWORD PTR [rcx+0x60]
-    0x20a572c: jmp    20a5730
-    0x20a572e: xor    ebx,ebx
-    0x20a5730: lea    rdi,[rsp+0x48]
-    0x20a5735: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x20a573a: mov    eax,ebx
-    0x20a573c: add    rsp,0x68
-    0x20a5740: pop    rbx
-    0x20a5741: pop    r12
-    0x20a5743: pop    r13
-    0x20a5745: pop    r14
-    0x20a5747: pop    r15
-    0x20a5749: pop    rbp
-    0x20a574a: ret
-    0x20a574b: jmp    20a575b
-    0x20a574d: jmp    20a575b
-    0x20a574f: jmp    20a575b
-    0x20a5751: jmp    20a575b
-    0x20a5753: jmp    20a575b
-    0x20a5755: jmp    20a575b
-    0x20a5757: jmp    20a575b
-    0x20a5759: jmp    20a575b
-    0x20a575b: mov    rbx,rax
-    0x20a575e: lea    rdi,[rsp+0x48]
-    0x20a5763: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x20a5768: mov    rdi,rbx
-    0x20a576b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x20a5450);
+// Linux XP2 RVA 0x20a5450
+bool Economic::TryUpgradeUnit(GameCore::Unit::Instance* unit) {
+    using Simulation::AICities::Int;
+    using Simulation::AICities::Id;
+    using Simulation::AICities::sub;
+    auto& purchase = savings_q8.at(1);
+    auto& slush = savings_q8.at(0);
+    auto& game = *m_player->game;
+    GameCore::Unit::Commands::Request request;
+    request.runtime_id = GameCore::Unit::Commands::Upgrade::GetCommandType(*game.commands);
+    auto& upgrades = *GameCore::Unit::Upgrade::Manager::Edit(*game.components);
+    Int cost = static_cast<Int>(static_cast<Id>(upgrades.GetUpgradeCost(unit)) << 8);
+    if (static_cast<Int>(static_cast<Id>(slush) + purchase) >= cost) {
+        slush = sub(slush, std::max(0, sub(cost, purchase)));
+        purchase = std::max(0, sub(purchase, cost));
+        balance_q8 = sub(balance_q8, cost);
+    } else {
+        if (balance_q8 <= cost) return false;
+        for (auto& saved : savings_q8) {
+            const auto amount = std::min(cost, saved);
+            cost = sub(cost, amount);
+            saved = sub(saved, amount);
+            balance_q8 = sub(balance_q8, amount);
+            if (cost <= 0) break;
+        }
+    }
+    // XP2 commits the budget before CanStart, even when the command fails.
+    return Simulation::UnitCommands::TryUpgradeCommand(upgrades, *unit, request);
 }
 
 // XP2 pending 0x20a5770

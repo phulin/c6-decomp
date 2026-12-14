@@ -1,3 +1,10 @@
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Player/Bonuses.hpp"
@@ -155,6 +162,161 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         return 0;
     }
 };
+
+namespace bt = GameCore::AI::BehaviorTree;
+
+struct UpgradeTree : Fixture {
+    CityTransfer::World world{cities};
+    CityTransfer::Player cityPlayer{world, 0};
+    CityTransfer::Roster roster{cityPlayer};
+    GameCore::AI::Control::Manager control;
+    GameCore::AI::CityManager citiesAI{roster};
+    GameCore::AI::Military military;
+    UnitOwner::Manager owners{lifetime, live, *this, *this, manager.experience};
+    DismissalCommands::State dismissal{owners, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    NpcUnit view;
+    bt::Manager trees;
+    GameCore::Player::Instance& owner = game.players[0];
+    GameCore::AI::Economic& budget = citiesAI.economy;
+    static constexpr GameCore::AI::Control::ControlPriority priority{3};
+
+    UpgradeTree() {
+        static_assert(sizeof(bt::UpgradeUnitsData) == 16);
+        config.slots[0].status = 1;
+        config.slots[0].level = Religion::minor_level;
+        processor.players[0].active = true;
+        owner.id = 0;
+        owner.game = &game;
+        owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+        owner.ai_control = &control;
+        owner.military_ai = &military;
+        owner.behavior_trees = &trees;
+        control.initialized = true;
+        citiesAI.Initialize(control);
+        view.record = &old();
+        control.units.push_back(&view);
+        commands.worlds.dismissal = &dismissal;
+        commands.Initialize();
+        commands.RegisterXP2Upgrade();
+        game.commands = &commands;
+        game.components = &components;
+        components.unit_upgrade_index = components.GetComponentCount();
+        components.AddComponent(std::make_unique<GameCore::Unit::Upgrade::Manager>(manager), "UnitUpgrade");
+        player.treasury.SetGoldBalance(200 * 256);
+        bt::BehaviorTree::InitializeUpdateFunctions();
+        trees.grants = &grants;
+        trees.Initialize(&owner);
+    }
+
+    ~UpgradeTree() { trees.Uninitialize(); }
+};
+
+void upgrade_tree(UpgradeTree& f) {
+    using enum bt::ACTION_STATE;
+    using enum bt::NODE_SHAPE;
+    using enum bt::NODE_TYPE;
+    auto& tree = f.trees.install(8, "Upgrade Units", 2, f.priority);
+    auto& search = tree.m_definitions[0];
+    search = {NS_DECISION, NT_FINDUNIT, {bt::FindUnitsData{}}};
+    auto& action = tree.m_definitions[1];
+    action = {NS_LEAF, NT_UPGRADE_UNITS, {bt::UpgradeUnitsData{}}};
+    auto* flags = tree.EditBlackboard().GetList<bool>(bt::DataTypes::BOOL_DATA);
+    search.Data.get<bt::FindUnitsData>().UpgradeableUnits.Initialize(flags, int(bt::DataTypes::BOOL_DATA), flags->emplace(true));
+    check(bt::UpgradeUnitsNode::Update(action.Data, f.owner, tree) == BT_FAILURE, "no controlled unit");
+    check(tree.UpdateNode(0, f.owner, search, tree.m_decisionStates[0]) == BT_SUCCESS &&
+          f.old().controller == tree.GetControlId(), "recruited visible upgrade");
+    check(tree.UpdateNode(1, f.owner, action, tree.m_decisionStates[1]) == BT_SUCCESS, "upgrade leaf registered");
+
+    auto& budget = f.owner.GetEconomicAI();
+    check(&budget == &f.budget, "shared purchase and upgrade savings");
+    budget.balance_q8 = 110 * 256;
+    budget.savings_q8 = {5 * 256, 20 * 256, 100 * 256, 0};
+    f.config.slots[0].status = 3;
+    bt::UpgradeUnitsNode::Execute(action.Data, tree, f.trees, f.owner);
+    check(f.view.record && budget.balance_q8 == 110 * 256, "human does not act");
+    f.config.slots[0].status = 1;
+    check(!budget.TryUpgradeUnit(&f.old()) && budget.savings_q8[0] == 5 * 256, "fallback requires strictly greater balance");
+    ++budget.balance_q8;
+    f.processor.players[0].active = false;
+    check(!budget.TryUpgradeUnit(&f.old()) && budget.balance_q8 == 1 &&
+          budget.savings_q8 == std::vector<int>{0, 0, 15 * 256, 0}, "fallback drains in order before inactive turn rejection");
+    f.processor.players[0].active = true;
+    auto& moves = f.player.movement.units.at(old_id).remaining_q8;
+    const auto saved = moves;
+    moves = 0;
+    budget.balance_q8 = 120 * 256;
+    budget.savings_q8 = {80 * 256, 40 * 256, 0, 0};
+    check(!budget.TryUpgradeUnit(&f.old()) && budget.savings_q8[0] == 10 * 256 && !budget.savings_q8[1] &&
+          budget.balance_q8 == 10 * 256 && f.player.treasury.GetGoldBalance() == 200 * 256, "movement rejection retains budget debit");
+    moves = saved;
+    budget.balance_q8 = 110 * 256;
+    budget.savings_q8 = {70 * 256, 40 * 256, 0, 0};
+    tree.m_actionStates[1] = BT_SUCCESS;
+    tree.DoGameCoreActions(f.priority);
+    auto* next = f.player.FindByID(new_id);
+    check(next && next->type == sword && next->processed_turn && f.old().operations.IsDelayedDeath() &&
+          f.player.treasury.GetGoldBalance() == 90 * 256 && !budget.balance_q8 &&
+          !budget.savings_q8[0] && !budget.savings_q8[1], "registered action upgrades at exact combined savings");
+    check(f.resources.Stock()[0].amounts[0] == 100 && f.gameplay.calls == 601, "minor stock and RNG unchanged");
+}
+
+void upgrade_dismissals(UpgradeTree& f) {
+    auto& tree = f.trees.install(9, "Upgrade Units", 1, f.priority);
+    auto& leaf = tree.m_definitions[0];
+    leaf = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_UPGRADE_UNITS, {bt::UpgradeUnitsData{}}};
+    auto execute = [&] { bt::UpgradeUnitsNode::Execute(leaf.Data, tree, f.trees, f.owner); };
+    f.view.controller = f.old().controller = tree.GetControlId();
+    f.player.treasury.SetGoldBalance(0);
+    execute();
+    check(f.view.record && !f.old().processed_turn, "visible resource upgrade is kept");
+    f.defs[sword].strategic_resource = -1;
+    auto& tile = f.cities.plots.at(f.map.GetPlotIndex(center));
+    tile.owner = 1;
+    execute();
+    check(f.view.record && !f.old().processed_turn, "visible foreign upgrade is kept");
+    tile.owner = 0;
+    f.old().health.damage = 1;
+    execute();
+    check(f.view.record && !f.old().processed_turn, "damaged unit cannot be deleted");
+    f.old().health.damage = 0;
+    auto* flags = tree.EditBlackboard().GetList<bool>(bt::DataTypes::BOOL_DATA);
+    auto& flag = leaf.Data.get<bt::UpgradeUnitsData>().CanDelete;
+    flag.Initialize(flags, int(bt::DataTypes::BOOL_DATA), flags->emplace(false));
+    execute();
+    check(f.view.record && !f.old().processed_turn, "explicit delete veto");
+    f.grants.types[warrior].upgrades.clear();
+    execute();
+    check(f.view.controller == UINT32_MAX && f.old().controller == UINT32_MAX && f.old().processed_turn,
+          "no upgrade releases and processes even with deletion disabled");
+    f.view.controller = f.old().controller = tree.GetControlId();
+    f.grants.types[warrior].upgrades = {sword};
+    leaf.Data.UninitializeData(leaf.NodeType);
+    flag = {};
+    execute();
+    check(!f.player.FindByID(old_id) && f.control.units.empty() && !f.view.record, "default deletion on own plot");
+}
+
+void upgrade_surplus(UpgradeTree& f) {
+    auto& tree = f.trees.install(10, "Upgrade Units", 1, f.priority);
+    auto& leaf = tree.m_definitions[0];
+    leaf = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_UPGRADE_UNITS, {bt::UpgradeUnitsData{}}};
+    f.view.controller = f.old().controller = tree.GetControlId();
+    auto execute = [&] { bt::UpgradeUnitsNode::Execute(leaf.Data, tree, f.trees, f.owner); };
+    for (int i = 1; i < 10; ++i) f.grants.InitUnit(0, warrior, {i, 1});
+    SetLevel(f.xp(f.old()), 1);
+    execute();
+    check(f.player.GetNumUnitsOfType(warrior) == 10 && f.view.record, "ten resource units protected");
+    f.grants.InitUnit(0, warrior, {10, 1});
+    SetLevel(f.xp(f.old()), 2);
+    execute();
+    check(f.player.GetNumUnitsOfType(warrior) == 11 && f.view.record, "experienced surplus protected");
+    SetLevel(f.xp(f.old()), 1);
+    execute();
+    check(!f.player.FindByID(old_id) && f.player.GetNumUnitsOfType(warrior) == 10, "unfunded level one surplus deleted");
+}
 
 void prices() {
     Fixture f;
@@ -764,6 +926,9 @@ void failed_creation() {
 } // namespace
 
 int main() {
+    upgrade_tree(*std::make_unique<UpgradeTree>());
+    upgrade_dismissals(*std::make_unique<UpgradeTree>());
+    upgrade_surplus(*std::make_unique<UpgradeTree>());
     registered_managers();
     lifecycle_and_discounts();
     prices();

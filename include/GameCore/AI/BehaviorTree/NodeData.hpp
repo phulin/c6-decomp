@@ -15,7 +15,7 @@ enum class NODE_SHAPE : int { NS_PARENT, NS_LEAF, NS_DECISION, NS_DECORATOR, NS_
 // are local to configured trees, never database row IDs or save values.
 enum class NODE_TYPE : int {
     NT_INVALID_NODE = -1, NT_CONCURRENT, NT_PRIORITY, NT_SEQUENCE, NT_DIFFICULTY_DECORATOR,
-    NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
+    NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_UPGRADE_UNITS, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
     NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, NT_FINDUNIT, Count
 };
 
@@ -43,6 +43,7 @@ struct IntervalData {
     SharedData<const int> IntervalDuration;
     int LastGoodUpdate{};
 };
+struct UpgradeUnitsData { SharedData<const bool> CanDelete; };
 struct NotifyOwnerData { SharedData<const int> ExtraData; };
 struct BarbarianRecruitData {
     SharedData<const int> TribeNumber, NumMelee, NumRanged, NumSiege, NumSupport;
@@ -95,7 +96,7 @@ public:
 
     // Checked storage for the native union.
     std::variant<std::monostate, ConcurrentNodeData, SequenceNodeData, InDifficultyData,
-                 TurnLimitData, IntervalData, NotifyOwnerData, BarbarianRaidingScoreData,
+                 TurnLimitData, IntervalData, UpgradeUnitsData, NotifyOwnerData, BarbarianRaidingScoreData,
                  BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData, FindUnitsData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };

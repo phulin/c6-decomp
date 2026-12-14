@@ -231,7 +231,7 @@ zero RNG draws with supplied evaluations and rules.
 Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
 and emitted cleanup. Partial entries retain verified inline assembly. The local registry
 uses dense indices for the three selectors, four decorators, raid-score,
-recruitment and unit search decisions, notification, spawn and city request leaves.
+recruitment and unit search decisions, notification, spawn, upgrade and city request leaves.
 Other payloads and the SQL factory, leader triggers, event subscriptions,
 military operation teardown, archive desync handling and native controller
 ID recycling remain open. The simulator must supply a live player,
@@ -261,5 +261,28 @@ mode a resolved controlled unit then suffices for success.
 [Computed checks](../tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp) exercise
 the decision, actual controller and team changes, visible upgrade eligibility
 and unchanged gameplay RNG. The fixture uses resolved synthetic slots.
-Target selection, movement and performing the upgrade are separate nodes.
+Target selection and movement are separate nodes.
+
+The [Upgrade Units leaf](functions/tree_execution.tsv) succeeds with any
+controlled unit. Execution snapshots the IDs again and skips human players.
+Bind the player's activation roster and initialized city AI, the same player's
+upgrade component, the operation registry for queued orders, and XP2 unit
+commands with dismissal services. The host maintains the control views for
+new units and delayed deaths. Immediate deletion removes the old view.
+
+The economic AI spends purchase savings first, then the slush fund. If
+those two accounts fall short, the current balance must exceed the quote.
+That path takes funds in account order until the quote is covered or all
+accounts are exhausted. Command rejection leaves the AI budget debited.
+Successful replacement charges the treasury in the upgrade handler.
+
+An absent Can Delete flag allows dismissal. If the economic attempt fails
+for a strategic resource upgrade, only units at level one or below with
+at least eleven of their type qualify. If an upgrade is visible but fails
+the full check, dismissal requires an owned plot and no upgrade resource.
+A unit without a visible upgrade loses its controller and is marked processed
+even when deletion is disabled. The command manager checks legality before
+every dismissal. [Computed checks](../tests/GameCore/Unit/Upgrade/Manager.cpp)
+use a synthetic city-state and exercise recruitment, replacement, treasury,
+budget, rejection, deletion and gameplay RNG.
 No live or archived comparison was made for this decision.

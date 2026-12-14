@@ -782,7 +782,6 @@ public:
     // XP2 declaration 0x1fe2580
     const GameCore::AI::CultureAi & GetCultureAI() const;
     const GameCore::AI::Military & GetMilitaryAI() const;
-    // XP2 declaration 0x1fe50a0
     GameCore::AI::Economic & GetEconomicAI();
     // XP2 declaration 0x1fe5110
     const GameCore::AI::Diplomatic & GetDiplomaticAI() const;

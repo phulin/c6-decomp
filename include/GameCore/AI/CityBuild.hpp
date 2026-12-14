@@ -472,6 +472,7 @@ struct Economic {
 
     Simulation::AICities::Int balance_q8 = 0;
     std::vector<Simulation::AICities::Int> savings_q8{0, 0, 0, 0};
+    GameCore::Player::Instance* m_player = nullptr;
     bool TryPurchaseUnit(CityManager&, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation);
 
 public:
@@ -503,7 +504,6 @@ public:
     bool TryPurchasePlot(const GameCore::PlotCoord & location);
     // XP2 declaration 0x20a5050
     bool TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building);
-    // XP2 declaration 0x20a5450
     bool TryUpgradeUnit(GameCore::Unit::Instance * unit);
     // XP2 declaration 0x20a5770
     bool CanPurchasePlot(const GameCore::PlotCoord & location) const;

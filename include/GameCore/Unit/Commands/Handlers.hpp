@@ -141,6 +141,10 @@ public:
 
 namespace Simulation::UnitCommands {
 
+// Resolve the operation queue, turn and movement state for an AI upgrade or dismissal.
+bool TryUpgradeCommand(GameCore::Unit::Upgrade::Manager&, GameCore::Unit::Instance&,
+                       const GameCore::Unit::Commands::Request&);
+
 struct Promotions {
     GameCore::Unit::Experience& xp;
     Combat::HealthEffects& health_effects;

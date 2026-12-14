@@ -3812,6 +3812,7 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         get<BarbarianRaidingScoreData>().NeededScore.Release();
         get<BarbarianRaidingScoreData>().SignalAtStart.Release();
         break;
+    case NT_UPGRADE_UNITS: get<UpgradeUnitsData>().CanDelete.Release(); break;
     case NT_NOTIFY_OWNER: get<NotifyOwnerData>().ExtraData.Release(); break;
     case NT_TURNLIMIT_DECORATOR:
         get<TurnLimitData>().TurnLimit.Release();

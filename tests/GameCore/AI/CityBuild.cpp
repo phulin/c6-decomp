@@ -1691,7 +1691,6 @@ int main() {
 // XP2 test 0x20a44b0 Economic::AnalyzeIncome
 // XP2 test 0x20a47a0 Economic::TryPurchasePlot
 // XP2 test 0x20a5050 Economic::TryPurchaseBuilding
-// XP2 test 0x20a5450 Economic::TryUpgradeUnit
 // XP2 test 0x20a5770 Economic::CanPurchasePlot
 // XP2 test 0x20a5850 Economic::CanAfford
 // XP2 test 0x20a5920 Economic::Spend

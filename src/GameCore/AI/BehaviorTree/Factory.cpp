@@ -729,6 +729,8 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.TurnLimitIsMinimum);
         } else if constexpr (std::is_same_v<T, IntervalData>) {
             visit(d.IntervalDuration);
+        } else if constexpr (std::is_same_v<T, UpgradeUnitsData>) {
+            visit(d.CanDelete);
         } else if constexpr (std::is_same_v<T, NotifyOwnerData>) {
             visit(d.ExtraData);
         } else if constexpr (std::is_same_v<T, FindUnitsData>) {

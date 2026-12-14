@@ -356,6 +356,23 @@ void BaseHandler::Start(Simulation::UnitCommands::Actor& actor, const Command&) 
 
 namespace Simulation::UnitCommands {
 
+bool TryUpgradeCommand(GameCore::Unit::Upgrade::Manager& upgrades, GameCore::Unit::Instance& unit,
+                       const GameCore::Unit::Commands::Request& request) {
+    auto& grants = upgrades.live.grants;
+    auto& game = grants.game;
+    auto& movement = grants.players.at(unit.owner).movement.units.at(unit.id);
+    SkipTurn::Context context{};
+    context.owner = unit.owner;
+    context.unit_id = unit.id;
+    context.registry = game.operations;
+    context.skip_id = context.move_to_id = -1;
+    GameCore::Unit::Operations::Manager operations{movement, unit.operations, nullptr, context, upgrades.effects};
+    Actor actor{operations, unit, nullptr, &game.processor, false, &upgrades};
+    if (!game.commands->CanStart(actor, request, false, nullptr)) return false;
+    game.commands->Start(actor, request);
+    return true;
+}
+
 namespace {
 bool human_owner(const Actor& actor) {
     return actor.turns ? actor.turns->players.at(actor.unit.owner).human

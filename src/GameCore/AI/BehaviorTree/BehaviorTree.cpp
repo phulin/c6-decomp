@@ -1,5 +1,6 @@
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
+#include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -2093,6 +2094,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_NOT).parent = NotNode::ParentUpdate;
     slot(NT_INTERVAL_DECORATOR).parent = IntervalDecorator::ParentUpdate;
     slot(NT_TURNLIMIT_DECORATOR).parent = TurnLimitDecorator::ParentUpdate;
+    slot(NT_UPGRADE_UNITS).leaf = UpgradeUnitsNode::Update;
+    slot(NT_UPGRADE_UNITS).execute = UpgradeUnitsNode::Execute;
     slot(NT_BUILD_FROM_CITY).leaf = BuildFromCityNode::Update;
     slot(NT_BUILD_FROM_CITY).execute = BuildFromCityNode::Execute;
     slot(NT_NOTIFY_OWNER).leaf = NotifyOwnerNode::Update;

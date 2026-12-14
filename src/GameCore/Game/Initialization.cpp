@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/District/Pillage.hpp"
@@ -3188,13 +3189,9 @@ const GameCore::AI::Military & Instance::GetMilitaryAI() const {
     return *military_ai;
 }
 
-// XP2 pending 0x1fe50a0
-GameCore::AI::Economic & Instance::GetEconomicAI() {
-    /* XP2 assembly
-    0x1fe50a0: mov    rax,QWORD PTR [rdi+0x670]
-    0x1fe50a7: ret
-    */
-    ::xp2::unimplemented(0x1fe50a0);
+// Linux XP2 RVA 0x1fe50a0
+GameCore::AI::Economic& Instance::GetEconomicAI() {
+    return GetCityManager()->economy;
 }
 
 // XP2 pending 0x1fe5110
