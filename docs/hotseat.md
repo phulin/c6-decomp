@@ -10,7 +10,8 @@ serialized.
 Each session owns a game context and an AI role cache. Commands temporarily
 bind that context and restore the caller's bindings on return or exception.
 Sessions can alternate on the same thread. The NPC unit catalog is empty
-in this scenario. Optional human Builders use the placement roster.
+unless the camp unit rules are supplied. Optional human Builders use the
+placement roster in a separate scenario.
 
 ## XP2 research
 
@@ -118,13 +119,59 @@ defaults, live ownership, current sight, improvement legality and distances
 to major cities and other camps. The builder updates the map and barbarian
 improvement roster. Its construction signal reaches `OnImprovementCreated`
 (0x282f190) before the turn advances. Region jobs run serially. This
-scenario has no barbarian unit rows, clans, raids or camp notifications.
+scenario has no clans, raids or camp notifications.
+
+### Optional camp units
+
+Append `units defender_tech interval` to supply four synthetic land units.
+Omitting this suffix leaves the catalog empty. Use −1 for no Spearman
+technology prerequisite, or 0 or 1 for an index in the short technology
+graph. The military spawn interval is a positive whole number of turns at
+standard speed, up to 8,388,607 so the signed Q8 conversion fits.
+
+```sh
+printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat-camps 9 6 1 3 units -1 2' \
+  step step 'end 0' step 'end 1' step camp-units step camps camp-units | target/cpp/c6-decomp game
+```
+
+`camp-units` prints a count, then ID, unit type name, tribe index, AI role
+and plot index for each unit in creation order. The first query precedes
+activation. The second includes a Spearman (role 4) on the camp and a Scout
+(role 2) on the first open neighbor. With `units 1 15` the missing technology
+blocks the Spearman and the Scout can occupy the camp itself. With
+`units -1 1` the tribe also attempts a military spawn on its first turn.
+
+The pinned GNU listing for `Instance::Initialize` at 0x28256e0 checks the
+camp location and a non-editor configuration before attempting the defender,
+scouts within three hexes and any bonus rows. The [tribe code](functions/npc.tsv)
+resolves tags against `CanTribeTrainUnitNow` (0x282eca0). At 0x2828c30 the
+visitor skips impassable, district, occupied and wrong-domain plots, checks
+placement with flags 16 and range two, then places the affiliated unit
+before the creation signal and role assignment. The session binds the
+shared roster, layer-zero counts, formation and unit sight. A failed
+placement requests delayed death. The barbarian end-turn pass (0x2ba79e0)
+releases failed slots and their views after visiting the roster.
+
+The single land area has no water, features or impassable terrain.
+The Spearman, Scout, Warrior and Slinger have melee strengths 25, 10, 20
+and 5. The Slinger has ranged strength 15 and range one. All have two
+sight and two moves except the Scout’s three moves. These are scenario
+rows with trainable flags, no civic gates and no bonus rows. The initial
+units take no additional draw. The new tribe advances its timer in the
+same activation. At the interval it draws once from gameplay RNG while
+below the military cap, choosing a Slinger below 25 out of 100 and a
+Warrior otherwise. This driver omits tactical orders, combat, promotions,
+full movement legality and behavior trees.
 
 `test_hotseat_camps` in `tests/GameCore/Game/Instance.cpp` checks the
 scheduler boundary, unavailable terrain, changes in sight and handicap,
 the gameplay and map streams, ownership and same-turn tribe activation
 across concurrent sessions. These checks use computed synthetic state.
-There is no archived camp comparison.
+The unit cases also check the three configurations above, the first
+eligible hexes, role and signal ordering, the interval-one draw and the
+original tribe on the second round. The separate `live_camps` test in
+`tests/GameCore/Barbarian/Instance.cpp` checks deferred cleanup with
+impassable placement inputs. There is no archived camp comparison.
 
 ## Builder orders
 

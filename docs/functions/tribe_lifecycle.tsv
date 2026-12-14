@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x1fe4de0	Simulation::NpcUnit::GetAIType	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	AI state lives on the NPC unit.
-0x1fe4e10	Simulation::NpcUnit::SetAIType	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	AI state lives on the NPC unit.
+0x1fe4e10	Simulation::NpcUnit::SetAIType	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	Updates the NPC view and attached unit record. Also checked by tests/GameCore/Game/Instance.cpp test_hotseat_camps.
 0x1fe4e30	Simulation::NpcUnit::SetBarbarianTribeIndex	tests/GameCore/Barbarian/Instance.cpp combat_events	implemented	Also updates the attached StartingUnit.
 0x2639f60	GameCore::Barbarian::ClansManager::IsClanExcludeUnitType	tests/GameCore/Barbarian/Instance.cpp bribe	implemented	Supply the converted unit definition property.
 0x263af10	GameCore::Barbarian::ClansManager::OnTribeDestroyed	tests/GameCore/Barbarian/Instance.cpp destruction	implemented	Live revealed state. Notification delivery and logging supplied.

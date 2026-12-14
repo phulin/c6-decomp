@@ -1,4 +1,5 @@
 #include "Simulation/Hotseat.hpp"
+#include "Simulation/BarbarianUnitEnd.hpp"
 #include "Simulation/Hotseat/Units.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
@@ -134,8 +135,13 @@ struct Services : init::Effects, Simulation::Movement::Reporter, Simulation::Rel
     void ProcessPendingDiplomacy() override {}
 };
 
+struct CampUnitRules {
+    Id defender_tech, interval;
+};
+
 struct CampRules {
     Id terrain, handicap;
+    std::optional<CampUnitRules> units{};
 };
 
 constexpr Id monument = 0, palace = 1, granary = 2;
@@ -308,11 +314,13 @@ struct GameSession::Hotseat final : Services, orders::Effects {
             };
         }
     };
-    // Only the human players can receive Builders in this scenario.
+    std::optional<GameCore::Unit::Manager> lifetime;
+    std::optional<GameCore::Unit::Sight::Manager> unit_sight;
     std::vector<NpcUnitDefinition> npc_units;
     NpcGame npc_game;
     std::optional<NpcKnowledge> knowledge;
     std::optional<Npc> free_owner, barbarian_owner;
+    std::optional<BarbarianUnitEnd> barbarian_end;
     GameCore::FreeCities::Manager free_cities;
     GameCore::Barbarian::Manager barbarians;
 
@@ -367,6 +375,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         refresh_decisions(id);
         turns.UpdateEndTurnBlockingState(id, *this);
     }
+    void prepare_camp_units(CampUnitRules);
     void bind_npcs(const GameCore::Game::GlobalParameters&, Id handicap);
     orders::Manager& operations(Id);
     void submit(Id, orders::Operation, const orders::Parameters&);
@@ -511,8 +520,6 @@ CityTurnInputs GameSession::Hotseat::Capital::inputs(ActivationCity& activation)
 GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash second, const std::string& catalog,
                               std::optional<CampRules> camps)
     : round{source.EditSyncRandom(), *this}, game{config, turns, source.gameplay, source.map, *this, &map} {
-    // NPCs have no unit rows in this scenario. Research uses its own
-    // graphs, and optional human Builders use the placement roster.
     definitions.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     ActiveGame active(*this, source);
     world = &round;
@@ -584,6 +591,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     if (camps) {
         game.visibility = &sight.emplace(game);
         sight->Initialize(map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
+        if (camps->units) prepare_camp_units(*camps->units);
     }
     for (auto id : {0, 1, 62, 63}) {
         const bool human = id < 2;
@@ -697,11 +705,52 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     barbarians.extra_distance = rules.BARBARIAN_CAMP_EXTRA_DISTANCE_PER_LOW_DIFFICULTY();
     barbarians.boldness_per_turn = rules.BARBARIAN_BOLDNESS_PER_TURN();
     // One inland tribe definition and name on this single continuous land area.
-    barbarians.types = {{.names = {0}}};
+    if (barbarians.types.empty()) barbarians.types = {{.names = {0}}};
     barbarians.names = {{0}};
     barbarians.plots.assign(map.GetPlotCount(), {.region = 0, .area_size = static_cast<Id>(map.GetPlotCount())});
     barbarians.BindCamps(*camp_builder);
+    if (!npc_units.empty()) {
+        players.at(63).roster.manager.unit_end = &barbarian_end.emplace(lifetime.emplace(cities), barbarian.player);
+        barbarian.player.unit_created = [this](NpcUnit& view) {
+            barbarian_owner->control.units.push_back(&view);
+            game.GetSignals().unit_created.Emit(view.record, nullptr);
+        };
+    }
     barbarians.OnGameStarted(std::array{0});
+}
+
+void GameSession::Hotseat::prepare_camp_units(CampUnitRules rules) {
+    auto& tribe = barbarians.types.emplace_back();
+    tribe.names = {0};
+    tribe.spawn_interval = rules.interval;
+    tribe.defender = "CLASS_ANTI_CAVALRY";
+    tribe.scout = "CLASS_RECON";
+    tribe.melee = "CLASS_MELEE";
+    tribe.ranged = "CLASS_RANGED";
+    barbarians.create_initial_units = !config.IsWorldBuilderEditor();
+
+    // Resolve the NPC and placement rows together, preserving collection indices.
+    npc_units = {
+        {.name = "UNIT_SPEARMAN", .tags = {tribe.defender}, .combat = 25, .domain = 2,
+         .tech = rules.defender_tech, .base_moves = 2},
+        {.name = "UNIT_SCOUT", .tags = {tribe.scout}, .combat = 10, .domain = 2, .base_moves = 3},
+        {.name = "UNIT_WARRIOR", .tags = {tribe.melee}, .combat = 20, .domain = 2, .base_moves = 2},
+        {.name = "UNIT_SLINGER", .tags = {tribe.ranged}, .combat = 5, .domain = 2,
+         .ranged_combat = 15, .base_moves = 2}};
+    for (const auto& row : npc_units) {
+        grants.types.push_back({.hash = GameCore::Utilities::MakeHash(row.name.c_str()),
+            .formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_LAND_COMBAT"),
+            .domain = row.domain, .base_moves = row.base_moves, .combat = row.combat, .ranged = row.ranged_combat,
+            .sight = 2, .range = row.ranged_combat ? 1 : 0, .attack = true, .tech = row.tech});
+    }
+    grants.plot = [this](const auto& unit, const auto& plot) {
+        const auto& tile = terrain.plots.at(plot.index);
+        return init::PlacementPlot{.terrain = tile.terrain, .owner = tile.owner, .impassable = tile.impassable,
+            .revealed = sight->GetVisibility(unit.owner).IsRevealed(plot.index), .water = tile.IsWater(defs),
+            .district = tile.GetDistrictType() != -1, .borders_closed = tile.owner != -1 && tile.owner != unit.owner,
+            .improvement = tile.GetImprovementType() != -1, .city = cities.plots.at(plot.index).city};
+    };
+    grants.unit_sight = &unit_sight.emplace(grants, terrain, *sight);
 }
 
 void GameSession::Hotseat::refresh_decisions(Id id) {
@@ -1044,6 +1093,14 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
         if (command == "hotseat-camps") {
             camps = CampRules{number<Id>(fields), number<Id>(fields)};
             require(camps->terrain >= 0 && camps->terrain <= 2 && camps->handicap >= 0 && camps->handicap <= 7);
+            fields >> std::ws;
+            if (!fields.eof()) {
+                std::string option;
+                require(bool(fields >> option) && option == "units");
+                const auto tech = number<Id>(fields), interval = number<Id>(fields);
+                require(tech >= -1 && tech <= 1 && interval > 0 && interval <= (INT32_MAX >> 8));
+                camps->units = CampUnitRules{tech, interval};
+            }
         }
         if (command == "hotseat-rules")
             require(bool(fields >> std::quoted(catalog)) && !catalog.empty());
@@ -1062,6 +1119,19 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
         output << live.barbarians.num_camps;
         for (const auto& tribe : live.barbarians.tribes)
             if (tribe.IsAlive() && tribe.camp.IsValid()) output << ' ' << live.map.GetPlotIndex(tribe.camp);
+        output << '\n';
+        return;
+    }
+    if (command == "camp-units") {
+        finish(fields);
+        require(live.barbarian_end.has_value());
+        const auto& roster = live.barbarian_owner->player.units;
+        output << roster.size();
+        for (const auto* view : roster) {
+            const auto& unit = *view->record;
+            output << ' ' << unit.GetID() << ' ' << live.npc_units.at(unit.type).name << ' '
+                   << unit.GetBarbarianTribeIndex() << ' ' << unit.ai_type << ' ' << live.map.GetPlotIndex(unit.GetLocation());
+        }
         output << '\n';
         return;
     }

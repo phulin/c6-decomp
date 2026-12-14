@@ -11,6 +11,8 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "ConstructionFixture.hpp"
+#include "Simulation/BarbarianUnitEnd.hpp"
+#include "GameCore/City/Transfer.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -266,8 +268,10 @@ void live_camps() {
     check(f.trace == "TC" && m.tribes.size() == 1 && f.gameplay.calls == 3 &&
           f.gameplay.seed == 662824084u && f.sight.IsVisibleToAnyPlayer(f.p->index),
           "one shared sequence for region, site and name");
-    std::map<unsigned, NpcUnit> views;
-    f.npc.BindUnits(f.lifetime, views);
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, f.npc.id};
+    CityTransfer::Roster roster{owner};
+    BarbarianUnitEnd end{f.lifetime, f.npc};
     f.definitions[0].tags = {"spawn"};
     const auto key = f.p->index;
     check(m.CreateTribeUnits(0, "spawn", 1, key, 0), "place affiliated unit");
@@ -291,6 +295,12 @@ void live_camps() {
           f.npc.units.back()->record->operations.IsDelayedDeath() &&
           !f.npc.occupied(f.neighbor(2)->index) && f.gameplay.calls == 3,
           "failed live placement requests delayed destruction without a draw");
+    const auto failed = f.npc.units.back()->record->GetID();
+    roster.manager.UnitsDoEndTurn(1, end, nullptr);
+    check(!f.lifetime.EditUnit({2, failed}) && !end.views.contains(failed) &&
+          f.npc.units.size() == 2 && roster.grants.units.size() == 2 &&
+          f.lifetime.EditUnit({2, record->id}) == record && f.npc.occupied(key),
+          "deferred failure releases only its own slot and NPC view");
     f.npc.remove_tree = [](unsigned) {};
     m.Reset();
     check(game.GetSignals().improvement_constructed.Empty() && !m.build, "release live signal");
@@ -306,7 +316,7 @@ void combat_events() {
     f.npc.units = {&ai};
     ai.SetAIType(2);
     ai.SetBarbarianTribeIndex(0);
-    check(ai.GetAIType() == 2 && ai.tribe == 0 && scout.GetBarbarianTribeIndex() == 0, "NPC affiliation");
+    check(ai.GetAIType() == 2 && scout.ai_type == 2 && ai.tribe == 0 && scout.GetBarbarianTribeIndex() == 0, "NPC affiliation");
     tribe.scouts = 1;
     tribe.turns_since_scout_death = 4;
     manager.OnCombatOccurred(nullptr, &scout);

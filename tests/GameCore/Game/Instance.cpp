@@ -7,6 +7,7 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
 #include <algorithm>
@@ -367,6 +368,88 @@ void test_hotseat_camps() {
               manager.regions.size() == 1 && !manager.regions.front().complete && run(session, "camps") == "0\n",
               "camp evaluation waits for barbarian activation");
     };
+    // Use the same terrain, sight and seed with and without a trainable defender.
+    const auto spawn = [&](const char* command, bool defender, int interval) {
+        Simulation::GameSession game;
+        start(game, command);
+        const auto& manager = game.barbarians();
+        const auto& units = game.units();
+        const auto& map = manager.build->yields.map;
+        const auto& player = *manager.player;
+        const auto& roster = units.players.at(63);
+        check(roster.units.empty() && player.units.empty() && run(game, "camp-units") == "0\n" &&
+              manager.IsDefender(0) && player.definitions.size() == 4, "unit catalog precedes activation");
+
+        auto expected = game.game.gameplay;
+        const auto map_rng = game.game.map;
+        std::vector<int> ties;
+        for (int i = 0; i < static_cast<int>(map.GetPlotCount()); ++i) {
+            const auto at = map.GetPlotXY(i);
+            if (map.GetPlotDistance(at, game.capital(0).GetLocation()) == manager.min_camp ||
+                map.GetPlotDistance(at, game.capital(1).GetLocation()) == manager.min_camp)
+                ties.push_back(i);
+        }
+        expected.Get(ties.size());
+        const auto index = ties.at(expected.Get(ties.size()));
+        expected.Get(1);
+        const auto camp = map.GetPlotXY(index);
+        const auto troop = interval == 1 ? (expected.Get(100) < 25 ? 3 : 2) : -1;
+        std::vector<int> placed;
+        auto disconnect = units.game.GetSignals().unit_created.Subscribe([&](auto* unit, const auto* city) {
+            if (!unit->GetLocation().IsValid()) return;
+            check(!city && unit->owner == 63 && unit->GetBarbarianTribeIndex() == 0 &&
+                  units.occupants.GetUnitCount(unit->GetLocation(), 0) == 1 && unit->ai_type == -1,
+                  "post-placement signal precedes assignment of the role");
+            placed.push_back(unit->type);
+        });
+        run(game, "step");
+        disconnect();
+        const auto& tribe = manager.tribes.at(0);
+        check(tribe.camp == camp && tribe.scouts == 1 && !tribe.turns_since_scout_death &&
+              tribe.interval == interval && tribe.turns_since_spawn == (interval == 1 ? 0 : 1) &&
+              tribe.military == (interval == 1) && game.has_pending_messages() && !game.processing(),
+              "same-turn scout and military timers");
+        std::vector<int> types;
+        if (defender) types.push_back(0);
+        types.push_back(1);
+        if (troop >= 0) types.push_back(troop);
+        check(placed == types && player.units.size() == types.size() && roster.units.size() == types.size() &&
+              manager.control->units == player.units && manager.CanTribeTrainUnitNow(0, 0) == defender,
+              "trainable units enter the live rosters in spawn order");
+        std::ostringstream listing;
+        listing << types.size();
+        for (std::size_t i = 0; i < types.size(); ++i) {
+            const auto* view = player.units.at(i);
+            const auto& record = *view->record;
+            const int role = types[i] == 0 ? 4 : types[i] == 1 ? 2 : -1;
+            const auto at = i == 0 ? camp : map.GetAdjacentPlot(camp, i == 1 ? 0 : 4)->location;
+            const auto occupants = units.occupants.GetUnits(at, 0);
+            check(record.owner == 63 && record.type == types[i] && &roster.units.at(record.id) == &record &&
+                  record.GetBarbarianTribeIndex() == 0 && record.ai_type == role && view->GetAIType() == role &&
+                  record.GetLocation() == at && !record.operations.IsDelayedDeath() && !record.vision.plots.empty() &&
+                  occupants.size() == 1 && occupants.front() == Simulation::Initialization::Occupant{63, record.id} &&
+                  units.game.visibility->GetVisibility(63).IsVisible(at), "live role, legal open hex and sight");
+            listing << ' ' << record.id << ' ' << player.definitions.at(record.type).name
+                    << " 0 " << role << ' ' << map.GetPlotIndex(at);
+        }
+        check(run(game, "camp-units") == listing.str() + "\n" &&
+              same_random(expected, game.game.gameplay) && same_random(map_rng, game.game.map),
+              "initial units consume no draws, a due military spawn consumes one");
+        if (!defender || interval != 2) return;
+        const auto first = player.units.front()->record->id;
+        for (auto line : {"step", "step", "step", "end 0", "step", "end 1", "step", "step"})
+            run(game, line);
+        const auto& original = manager.tribes.at(0);
+        check(original.military == 1 && !original.turns_since_spawn && original.scouts == 1 &&
+              roster.units.at(first).GetLocation() == camp && units.occupants.GetUnitCount(camp, 0) == 1 &&
+              std::ranges::count_if(player.units, [](const auto* u) {
+                  return u->tribe == 0 && u->GetAIType() == 4;
+              }) == 1, "second activation spawns military without repeating the defender");
+    };
+    spawn("hotseat-camps 9 6 1 3 units -1 2", true, 2);
+    spawn("hotseat-camps 9 6 1 3 units 1 15", false, 15);
+    spawn("hotseat-camps 9 6 1 3 units -1 1", true, 1);
+
     Simulation::GameSession session;
     start(session, "hotseat-camps 9 6 1 3");
     const auto& manager = session.barbarians();
@@ -441,7 +524,9 @@ void test_hotseat() {
     run(session, "city 6 1 0");
     const auto unchanged = run(session, "snapshot");
     for (auto line : {"hotseat 9 9", "hotseat 9 7", "hotseat 6 9 extra", "hotseat-camps 9 6 3 0",
-                      "hotseat-camps 9 6 1 -1", "hotseat-rules 9 6", "hotseat-rules 9 6 \"\""}) {
+                      "hotseat-camps 9 6 1 -1", "hotseat-camps 9 6 1 3 units 2 1",
+                      "hotseat-camps 9 6 1 3 units -1 0", "hotseat-camps 9 6 1 3 units -1 8388608",
+                      "hotseat-camps 9 6 1 3 units 0", "hotseat-rules 9 6", "hotseat-rules 9 6 \"\""}) {
         try {
             run(session, line);
             throw std::runtime_error("accepted invalid hotseat setup");

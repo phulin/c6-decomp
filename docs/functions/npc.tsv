@@ -41,7 +41,7 @@ rva	implementation	test	status	limits
 0x26a4d50	GameCore::Barbarian::Instance::EditDynamicProperties	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	Live named fields for the six supported clan properties.
 0x2825220	GameCore::Barbarian::Instance::InitializeSignals	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	-
 0x28255d0	GameCore::Barbarian::Instance::Instance	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	Container and coordinate initialization. Simulator defaults for scalars XP2 leaves to Initialize.
-0x28256e0	GameCore::Barbarian::Instance::Initialize	tests/GameCore/Barbarian/Manager.cpp units	implemented	Configuration presence and editor gate resolved. Also tested by names.
+0x28256e0	GameCore::Barbarian::Instance::Initialize	tests/GameCore/Barbarian/Manager.cpp units	implemented	Configuration presence and editor gate resolved. Also tested by names and tests/GameCore/Game/Instance.cpp test_hotseat_camps with live placement and technology prerequisites.
 0x2825950	GameCore::Barbarian::Instance::SetWarriorSpawnRate	tests/GameCore/Barbarian/Manager.cpp units	implemented	Supported Economic speeds.
 0x2825a00	GameCore::Barbarian::Instance::CreateDefender	tests/GameCore/Barbarian/Manager.cpp units	implemented	Excludes diagnostic logging.
 0x2825bc0	GameCore::Barbarian::Instance::CreateScouts	tests/GameCore/Barbarian/Manager.cpp units	implemented	Resolved tribe scout tag.
