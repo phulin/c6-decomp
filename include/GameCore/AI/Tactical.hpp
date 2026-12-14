@@ -65,7 +65,6 @@ private:
     // XP2 declaration 0x21977f0
     void PlotGoodyHutMoves();
     void PlotHealMoves();
-    // XP2 declaration 0x2197c00
     void PlotMakeFormationMoves();
     void PlotPillageMoves(GameCore::AI::AiTargetType targetType);
     void PlotPlunderTrader();
@@ -85,7 +84,6 @@ private:
     void PlotAirRebaseMoves();
     // XP2 declaration 0x219aba0
     void PlotLeaderFormationMoves();
-    // XP2 declaration 0x219b040
     void PlotSupportFormationMoves();
     // XP2 declaration 0x219b860
     void PlotBarbarianRampageMoves();
@@ -110,9 +108,7 @@ private:
     // XP2 declaration 0x219f5d0
     void ExecuteCoastalRaids();
     void ExecuteHealMoves();
-    // XP2 declaration 0x219fa50
     void ExecuteLeaderFormationMoves();
-    // XP2 declaration 0x219fcb0
     void ExecuteMakeFormationMoves();
     void ExecuteMovesToSafety();
     void ExecutePillage(const GameCore::AI::AiTarget & target);

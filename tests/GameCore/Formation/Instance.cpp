@@ -5,6 +5,7 @@
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
@@ -2251,7 +2252,7 @@ struct TacticalScenario {
     std::vector<Movement::Plot> plots;
     GameCore::AI::Planning::Instance planner;
 
-    Actor addUnit() {
+    Actor addUnit(int type) {
         f.game.grants = &f.grants;
         f.game.commands = &f.commands;
         f.game.allocation = {0};
@@ -2270,17 +2271,17 @@ struct TacticalScenario {
         player.influence_map = &influence;
         influence.bindMap(f.map).resize(f.map.GetPlotCount());
         f.grants.experience = f.military.experience;
-        return f.add(0);
+        return f.add(type);
     }
 
-    explicit TacticalScenario(int turns)
-        : a(addUnit()), unit(a.unit), origin(unit.GetLocation()), group(a.operations.formation->formation),
+    explicit TacticalScenario(int turns, int type = 0)
+        : a(addUnit(type)), unit(a.unit), origin(unit.GetLocation()), group(a.operations.formation->formation),
           rules{f.map, group, f.roster.units, 0, 0}, plots(f.map.GetPlotCount()) {
         control.trackUpgrade(unit);
         f.game.map_instance = &map;
         rules.players[0].player = &f.roster;
         rules.players[0].valid = rules.players[0].alive = true;
-        rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+        rules.definitions[type].formation_class_hash = f.grants.types[type].formation_class;
         for (unsigned i = 0; i < plots.size(); ++i) {
             plots[i].location = f.map.GetPlotXY(i);
             plots[i].terrain_cost = 1;
@@ -2290,9 +2291,194 @@ struct TacticalScenario {
         unit.SetAiPlanner(&planner);
     }
 
+    void formationTurn();
+    void militaryFormations();
+    void supportFormations();
+    void settlerFormation();
     void tacticalRaids();
     void tacticalWander();
 };
+
+void TacticalScenario::formationTurn() {
+    const auto seed = f.gameplay.GetSeed();
+    const auto calls = f.gameplay.GetCallCount();
+    a.operations.Clear();
+    a.operations.unit.activity = ops::awake;
+    a.operations.unit.remaining_q8 = group.remaining_q8 = 512;
+    roster.manager.SetProcessedTurn(unit.GetID(), false);
+    f.events.clear();
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    check(control.IsDoneTurn() && unit.GetAiController() == UINT32_MAX &&
+          control.findUnit(unit.GetID())->controller == UINT32_MAX &&
+          seed == f.gameplay.GetSeed() && calls == f.gameplay.GetCallCount(),
+          "formation turn releases the tactical actor without consuming gameplay RNG");
+}
+
+void TacticalScenario::militaryFormations() {
+    namespace AI = GameCore::AI;
+    auto city = f.cities.players.at(0).cities.extract(42);
+    auto& slot = f.config.slots[0];
+    AI::Tactical tactical;
+    const auto configure = [&](int leader, Hash level) {
+        if (tactical.IsInitialized()) tactical.Uninitialize();
+        slot.level = level;
+        slot.leader = GameCore::Definitions::GetLeaderDefinitions().At(leader)->GetTypeHash();
+        check(tactical.Initialize(&player), "formation priorities");
+    };
+    auto second = f.add(0, 1);
+    auto first = f.add(0, 0);
+    for (auto* donor : {&first.unit, &second.unit}) {
+        control.trackUpgrade(*donor);
+        control.findUnit(donor->GetID())->SetAIType(1);
+    }
+    const auto id = unit.GetID();
+    auto* view = control.findUnit(id);
+    view->SetAIType(4);
+    const auto rejected = [&] {
+        formationTurn();
+        check(unit.military_formation == 0 && !unit.HasProcessedTurn() && a.operations.unit.CanMove() &&
+              tactical.remainingUnits() == GameCore::IdList{id} &&
+              !first.unit.operations.IsDelayedDeath() && !second.unit.operations.IsDelayedDeath(),
+              "no military order leaves both candidates and the assignment intact");
+    };
+    configure(1, Initialization::barbarian);
+    rejected();
+    configure(2, Initialization::free_cities);
+    rejected();
+    configure(0, Religion::minor_level);
+    f.costs.SetCorpsArmyUnlockCivic(true, true, 55);
+    f.training.has_civic = [](Int civic) { return civic != 55; };
+    rejected();
+    f.costs.SetCorpsArmyUnlockCivic(true, true, -1);
+    first.unit.levied = true;
+    rejected(); // A rejected first ring match does not fall through to the second unit.
+    first.unit.levied = false;
+    first.unit.health.damage = 24;
+    formationTurn();
+    check(unit.military_formation == 1 && unit.health.damage == 12 && first.unit.operations.IsDelayedDeath() &&
+          !second.unit.operations.IsDelayedDeath() && !a.operations.unit.CanMove() && unit.HasProcessedTurn() &&
+          tactical.remainingUnits().empty() && !f.order.empty() && f.order.back() == form_corps,
+          "first adjacent standard unit forms a corps before the later heal priority");
+    formationTurn();
+    check(unit.military_formation == 2 && unit.health.damage == 6 && second.unit.operations.IsDelayedDeath() &&
+          !a.operations.unit.CanMove() && unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
+          f.order.back() == form_army, "the surviving corps absorbs the second standard unit next turn");
+    tactical.Uninitialize();
+    unit.SetAiPlanner(nullptr);
+}
+
+void TacticalScenario::supportFormations() {
+    namespace AI = GameCore::AI;
+    auto city = f.cities.players.at(0).cities.extract(42);
+    auto& slot = f.config.slots[0];
+    slot.level = Religion::minor_level;
+    slot.leader = GameCore::Definitions::GetLeaderDefinitions().At(0)->GetTypeHash();
+    AI::Control::Callbacks callbacks;
+    const auto rival = control.CreateController(&callbacks)->GetID();
+    AI::Tactical tactical;
+    check(tactical.Initialize(&player), "minor support priorities");
+    const auto controller = control.controllers.back().GetID();
+    const auto id = unit.GetID();
+    control.findUnit(id)->SetAIType(3);
+    rules.visible = [](auto, auto) { return true; };
+    MovementOrders orders{f, a, rules, influence};
+    const auto destination = f.neighbor(0)->location;
+    planner.AddReachablePosition(destination, origin, 2, Q8{}, false);
+    planner.AddReachablePosition(origin, origin, 1, Q8{}, false);
+    auto held = f.add(0, 0);
+    held.unit.health.combat = 80;
+    held.unit.SetAiController(rival);
+    control.trackUpgrade(held.unit);
+    formationTurn();
+    check(!unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{id} &&
+          held.unit.GetAiController() == rival && control.findUnit(held.unit.id)->controller == rival,
+          "another live controller keeps its escort");
+    auto available = f.add(0, 0);
+    control.trackUpgrade(available.unit);
+    control.findUnit(available.unit.id)->SetAIType(1);
+    unit.operations.timer = 1;
+    formationTurn();
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && !available.unit.HasProcessedTurn() &&
+          unit.GetLocation() == origin && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().parameters->target == destination &&
+          unit.operations.queue.front().flags == 0 && a.operations.unit.CanMove(),
+          "busy support queues plain MoveTo, spends its assignment and leaves the distant partner alone");
+    auto escort = f.add(0);
+    escort.unit.health.combat = 35;
+    control.trackUpgrade(escort.unit);
+    control.findUnit(escort.unit.id)->SetAIType(4);
+    // Prevent the escort's later corps order while checking that its turn-list entry survives.
+    f.training.corps_command = false;
+    unit.operations.timer = 0;
+    bool assigned = false;
+    control.update.emplace_back([&](int priority) {
+        if (priority == 1) {
+            assigned = unit.GetAiController() == controller && escort.unit.GetAiController() == controller &&
+                       control.findUnit(escort.unit.id)->controller == controller;
+        }
+        return true;
+    });
+    formationTurn();
+    check(assigned && unit.HasProcessedTurn() && escort.unit.HasProcessedTurn() &&
+          a.operations.unit.formation == escort.operations.unit.formation &&
+          a.operations.unit.formation != available.operations.unit.formation &&
+          escort.unit.GetAiController() == UINT32_MAX && control.findUnit(escort.unit.id)->controller == UINT32_MAX &&
+          tactical.remainingUnits() == GameCore::IdList{escort.unit.id} && !f.order.empty() && f.order.back() == enter,
+          "stronger reachable tactical escort joins, both processed, only support removed");
+    control.update.pop_back();
+    tactical.Uninitialize();
+    control.DestroyController(rival);
+    unit.SetAiPlanner(nullptr);
+}
+
+void TacticalScenario::settlerFormation() {
+    namespace AI = GameCore::AI;
+    using namespace GameCore::Definition;
+    auto& units = const_cast<UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    auto& yields = const_cast<PseudoYieldCollection&>(GameCore::Definitions::GetPseudoYieldDefinitions());
+    check(!units.size() && !yields.size(), "temporary formation definitions");
+    auto yield = std::make_unique<PseudoYield>();
+    yield->SetCollectionIndex(0);
+    yield->SetPseudoYieldType("PSEUDOYIELD_UNIT_SETTLER");
+    yields.push_back(std::move(yield));
+    for (auto name : {"UNIT_WARRIOR", "UNIT_MEDIC", "UNIT_SETTLER"}) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetCollectionIndex(units.size());
+        row->SetUnitType(name);
+        if (units.size() == 2) row->SetPseudoYieldReference(yields.At(0));
+        units.push_back(std::move(row));
+    }
+    auto city = f.cities.players.at(0).cities.extract(42);
+    auto& slot = f.config.slots[0];
+    slot.level = Religion::minor_level;
+    slot.leader = GameCore::Definitions::GetLeaderDefinitions().At(0)->GetTypeHash();
+    AI::Tactical tactical;
+    check(tactical.Initialize(&player), "minor settler priorities");
+    MovementOrders orders{f, a, rules, influence};
+    control.findUnit(unit.GetID())->SetAIType(4);
+    auto settler = f.add(2);
+    control.trackUpgrade(settler.unit);
+    control.findUnit(settler.unit.id)->SetAIType(1);
+    unit.SetAiPlanner(nullptr);
+    formationTurn();
+    check(!unit.HasProcessedTurn() && !settler.unit.HasProcessedTurn(), "escort requires an AI planner");
+    unit.SetAiPlanner(&planner);
+    f.contexts.at(unit.GetID()).tactical_commands = false;
+    formationTurn();
+    check(unit.HasProcessedTurn() && !settler.unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
+          a.operations.unit.formation != settler.operations.unit.formation,
+          "rejected formation spends only the escort assignment");
+    f.contexts.at(unit.GetID()).tactical_commands = true;
+    formationTurn();
+    check(unit.HasProcessedTurn() && settler.unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
+          a.operations.unit.formation == settler.operations.unit.formation && !f.order.empty() && f.order.back() == enter,
+          "land unit selects a free singleton settler by pseudo-yield through the distance fallback");
+    tactical.Uninitialize();
+    unit.SetAiPlanner(nullptr);
+    units.clear();
+    yields.clear();
+}
 
 void TacticalScenario::tacticalRaids() {
     namespace AI = GameCore::AI;
@@ -2637,6 +2823,9 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
     global.Initialize();
     std::make_unique<TacticalScenario>(2)->tacticalRaids();
+    std::make_unique<TacticalScenario>(2)->militaryFormations();
+    std::make_unique<TacticalScenario>(2, 1)->supportFormations();
+    std::make_unique<TacticalScenario>(2)->settlerFormation();
     auto& player = f.game.players[0];
     auto& control = player.GetAiControlManager();
     control.owner = &player;
