@@ -28,15 +28,17 @@ GameCore::FixedPoint GrantInfluenceEvaluator::Desirability(const GameCore::Playe
     }
     // The contest for suzerainty uses the token count before religious duplication.
     if (influence && influence->GetDuplicateTokensWhenSameReligion() > 0) {
-        const auto* religions = envoys ? envoys->religions : nullptr;
+        const auto* roster = other.roster ? other.roster : owner.roster;
         const auto* faith = owner.GetReligion();
         if (!faith && envoys && envoys->players.contains(owner.GetID())) faith = envoys->players.at(owner.GetID()).faith;
-        const int founded = faith && religions ? faith->GetReligionTypeCreated(*religions) : -1;
-        if (founded != -1) {
-            const auto* capital = other.roster ? other.roster->player.world.cities.GetOriginalCapitalCity(recipient) : nullptr;
-            const auto* religion = capital ? &capital->GetReligion() : envoys->players.at(recipient).capital;
-            if (religion && religion->GetMajorityReligion() == founded)
-                tokens = static_cast<int>(tokens * (1u + influence->GetDuplicateTokensWhenSameReligion()));
+        if (roster && faith) {
+            const auto& cities = roster->player.world.cities;
+            // The current capital bound for envoy pressure can be a replacement.
+            if (faith->GetReligionTypeCreated(cities.religions) != -1) {
+                const auto* capital = cities.GetOriginalCapitalCity(recipient);
+                if (capital && capital->GetReligion().GetMajorityReligion() == faith->GetReligionTypeCreated(cities.religions))
+                    tokens = static_cast<int>(tokens * (1u + influence->GetDuplicateTokensWhenSameReligion()));
+            }
         }
     }
     return eval::Difference(eval::InfluenceWorth(owner, other, tokens, 0), current);

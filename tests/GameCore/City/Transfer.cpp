@@ -208,6 +208,81 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     }
 };
 
+void influenceReligion(Fixture& f, Influence::EnvoyOrders& envoys) {
+    using GameCore::AI::GrantInfluenceEvaluator;
+    using GameCore::FixedPoint;
+    auto& owner = f.game.players[0];
+    auto& other = f.game.players[5];
+    auto& sender = envoys.players.at(0);
+    auto& target = envoys.players.at(5);
+    auto& influence = sender.influence;
+    auto& capital = f.only(5);
+    auto& home = f.only(0);
+    envoys.religions = &f.religions;
+    sender.faith = owner.EditReligion();
+    target.faith = other.EditReligion();
+    target.capital = &capital.faith;
+    envoys.relations.SetHasMet(0, 5, 1);
+    check(sender.faith && target.faith && f.cities.GetOriginalCapitalCity(5) == &capital,
+          "the envoy world uses the live player religions and original city-state capital");
+    const auto seed = f.gameplay.GetSeed();
+    const auto calls = f.gameplay.GetCallCount();
+    const auto grant = [&] { return GrantInfluenceEvaluator::Desirability(owner, other, &owner.GetDiplomaticAI()); };
+    const auto pay = [&] {
+        return influence.GiveTokenToPlayer(envoys.Owner(0), envoys.Target(5, 0), envoys, sender.observe);
+    };
+
+    influence.SetTokensPerThreshold(1);
+    influence.SetTokensToGive(3);
+    home.faith.SetMajorityReligion(1);
+    capital.faith.SetMajorityReligion(1);
+    check(!influence.GetDuplicateTokensWhenSameReligion() && pay() && pay() &&
+          envoys.GetTokensReceived(5, 0) == 2 && influence.GetTokensToGive() == 1,
+          "matching majorities alone give one token per paid order");
+    envoys.SetTokensReceived(5, 1, 4);
+    check(envoys.GetSuzerain(5) == 1 && target.faith->suzerain == 1 && grant() == FixedPoint{58},
+          "two current tokens plus balance and next threshold tie the rival and reach the amphitheater");
+
+    // The frozen catalog defines this Amount=1 effect without a TraitModifiers link.
+    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion duplicate;
+    check(duplicate.Initialize(FixedPoint{1}.raw) && duplicate.Apply(influence, envoys.Owner(0)) &&
+          influence.GetDuplicateTokensWhenSameReligion() == 1 && grant() == FixedPoint{58},
+          "a shared majority without a founder does not double the projection");
+    f.religions.religions.Edit().push_back(GameCore::Game::ReligionData::Founded(1, 0, false, 1));
+    capital.faith.SetMajorityReligion(2);
+    check(grant() == FixedPoint{58}, "original capital has a different majority");
+    capital.faith.SetMajorityReligion(1);
+    capital.original_capital = false;
+    check(grant() == FixedPoint{58}, "a replacement capital cannot satisfy the original-capital test");
+    capital.original_capital = true;
+    home.faith.SetMajorityReligion(2);
+    check(grant() == FixedPoint{116} && influence.GetTokensToGive() == 1 &&
+          envoys.GetTokensReceived(5, 0) == 2 && envoys.GetSuzerain(5) == 1,
+          "double the projection to six for both museums, preserving the earlier tie and all balances");
+    check(pay() && !influence.GetTokensToGive() && envoys.GetTokensReceived(5, 0) == 3 &&
+          envoys.GetSuzerain(5) == 1, "actual payment compares city majorities even for a founder");
+
+    influence.SetTokensToGive(1);
+    home.faith.SetMajorityReligion(1);
+    check(grant() == FixedPoint{75 + 58}, "a strict lead before duplication adds 75 to both museum benefits");
+    const auto changes = target.GetSuzerainChangedCount();
+    std::vector<std::tuple<int, int, int>> receipts;
+    envoys.signals.game = [&](int from, int to, int delta, int previous, bool levy) {
+        check(from == 0 && to == 5 && delta == 1 && !levy && influence.GetTokensToGive() == 1 &&
+              target.faith->suzerain == envoys.GetSuzerain(5), "control updates before dispatch and spending");
+        receipts.emplace_back(envoys.GetTokensReceived(to, from), previous, envoys.GetSuzerain(to));
+    };
+    check(pay() && receipts == decltype(receipts){{4, 1, -1}, {5, -1, 0}} && !influence.GetTokensToGive() &&
+          target.GetSuzerainChangedCount() == changes + 2 && envoys.GetMaxTokensReceived(5, 0) == 5,
+          "religious token breaks control before the ordinary token wins it for one paid order");
+    envoys.signals.game = {};
+    check(!pay() && duplicate.Remove(influence, envoys.Owner(0)) && !influence.GetDuplicateTokensWhenSameReligion() &&
+          grant() == FixedPoint{58} && envoys.GetTokensReceived(5, 0) == 5 && envoys.GetSuzerain(5) == 0,
+          "an empty balance still projects the next threshold with no takeover bonus");
+    check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+          "influence scoring and supplied orders preserve gameplay RNG");
+}
+
 void diplomaticValues() {
     namespace def = GameCore::Definition;
     namespace rows = GameCore::Definitions;
