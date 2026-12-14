@@ -1,6 +1,18 @@
+#include "Database/interfaces.hpp"
+#include "GameCore/Definition/civic_random_cost.hpp"
+#include <memory>
 #include "GameCore/Definition/CivicRandomCostCollectionBuilder.hpp"
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ef740
+CivicRandomCost* CivicRandomCostCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
+    auto row = std::make_unique<CivicRandomCost>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetCivicType(query->GetText(1));
+    row->SetCost(query->GetInt(2));
+    return row.release();
+}
 
 // Linux XP2 RVA 0x21ef7e0
 const char* CivicRandomCostCollectionBuilder::GetBuilderCountSql() {

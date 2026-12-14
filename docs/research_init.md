@@ -39,7 +39,14 @@ string or a zero tree row stays present. The extension builders retain
 both the hidden and random-prerequisite flags. Definition text and row
 metadata have no presentation behavior here.
 
-The SQLite reader, name-to-index resolution, era memberships and
+The repository and the standalone loader call the same eight static
+collection builders. They share the native SQL getters and row owners.
+The standalone loader supplies its stricter immutable export query through
+the database interface. Its checked reads preserve rejection of out-of-range
+integers, non-boolean flags and invalid required text. The repository uses
+the host-style conversions in Database::SQLiteConnection.
+
+The SQLite readers, name-to-index resolution, era memberships and
 `GlobalParameters` cost percentages are local adapters. The reference
 queries at 0x2288ec0 and 0x23223a0 order prerequisite rows by row ID,
 and 0x2289640 and 0x2322780 resolve each target by name. The loader

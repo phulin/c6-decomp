@@ -1,6 +1,19 @@
+#include "Database/interfaces.hpp"
+#include "GameCore/Definition/technology_xp2.hpp"
+#include <memory>
 #include "GameCore/Definition/Technology_XP2CollectionBuilder.hpp"
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219b00
+Technology_XP2* Technology_XP2CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
+    auto row = std::make_unique<Technology_XP2>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetIsHiddenUntilPrereqComplete(query->GetBool(1));
+    row->SetIsRandomPrereqs(query->GetBool(2));
+    row->SetTechnologyType(query->GetText(3));
+    return row.release();
+}
 
 // Linux XP2 RVA 0x2219bc0
 const char* Technology_XP2CollectionBuilder::GetBuilderCountSql() {

@@ -1,6 +1,18 @@
+#include "Database/interfaces.hpp"
+#include "GameCore/Definition/technology_prereq.hpp"
+#include <memory>
 #include "GameCore/Definition/TechnologyPrereqCollectionBuilder.hpp"
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219920
+TechnologyPrereq* TechnologyPrereqCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
+    auto row = std::make_unique<TechnologyPrereq>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetPrereqTech(query->GetText(1));
+    row->SetTechnology(query->GetText(2));
+    return row.release();
+}
 
 // Linux XP2 RVA 0x22199c0
 const char* TechnologyPrereqCollectionBuilder::GetBuilderCountSql() {

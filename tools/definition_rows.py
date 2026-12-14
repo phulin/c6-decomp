@@ -23,7 +23,8 @@ def decoder(name, body, size, source):
     require('ret\n' in segments[-1] and 'operator delete' in segments[-1] and '_Unwind_Resume' in segments[-1], name)
     sql = re.search('SELECT (.*?) FROM ', source.replace('"\n           "', ''))[1].split(', ')
     require(len(segments) == 3 * len(sql) + 1 and sql[0] == 'rowid', name)
-    statements = [f'auto row = std::make_unique<{name}>();']
+    initial = f'{name}::Create()' if name in ('Technology', 'Civic') else ''
+    statements = [f'auto row = std::make_unique<{name}>({initial});']
     for i, (block, fn, ty) in enumerate(zip(segments[::3], segments[1::3], segments[2::3])):
         expected = 'SetDatabaseRowId' if i == 0 else 'Set' + sql[i]
         kind = ty.removeprefix('GameCore::Optional<').removesuffix('> const&')
@@ -92,7 +93,12 @@ def review():
     records = {r['rva']: r['implementation'] for r in read_tsv(ROOT / 'docs/functions/builder_rows.tsv')}
     records.update({r['rva']: r['implementation'] for r in read_tsv(ROOT / 'docs/functions/simulator_rows.tsv')
                     if r['implementation'].endswith('::BuildDefinition')})
+    research = {r['rva']: r['implementation'] for r in read_tsv(ROOT / 'docs/functions/research_catalog.tsv')
+                if r['implementation'].endswith('::BuildDefinition')}
+    records.update(research)
     modules = {r['rva']: r['module'] for r in read_tsv(ROOT / 'docs/scaffold_inventory.tsv') if r['rva'] in records}
+    for addr, impl in research.items():
+        modules[addr] = impl.removesuffix('::BuildDefinition').replace('::', '/')
     classes = {}
     with (folder / 'types.jsonl').open() as lines:
         for line in lines:
@@ -118,8 +124,8 @@ def review():
         code = source.split('// Linux XP2 RVA ' + addr + '\n')[1].split('\n}')[0].splitlines()
         require(impl.removeprefix(NS) + '(' in code[0] and [s.strip() for s in code[1:]] == statements, impl)
         counts['builders' if name == 'BuildDefinition' else name[:3]] += 1
-    require(counts == {'builders': 315, 'columns': 2094, 'Get': 233, 'Set': 851}, str(counts))
-    print('315 row builders, 2094 column reads and 1084 text accessors verified')
+    require(counts == {'builders': 323, 'columns': 2139, 'Get': 233, 'Set': 851}, str(counts))
+    print('323 row builders, 2139 column reads and 1084 text accessors verified')
 
 
 if __name__ == '__main__':

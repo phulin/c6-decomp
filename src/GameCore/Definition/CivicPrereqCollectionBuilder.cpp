@@ -1,6 +1,18 @@
+#include "Database/interfaces.hpp"
+#include "GameCore/Definition/civic_prereq.hpp"
+#include <memory>
 #include "GameCore/Definition/CivicPrereqCollectionBuilder.hpp"
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21ef640
+CivicPrereq* CivicPrereqCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
+    auto row = std::make_unique<CivicPrereq>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetCivic(query->GetText(1));
+    row->SetPrereqCivic(query->GetText(2));
+    return row.release();
+}
 
 // Linux XP2 RVA 0x21ef6e0
 const char* CivicPrereqCollectionBuilder::GetBuilderCountSql() {

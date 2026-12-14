@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Database/interfaces.hpp"
 
 #include <cstdint>
 #include <filesystem>
@@ -26,18 +27,32 @@ private:
     sqlite3* db_ = nullptr;
 };
 
-class Query {
+class Query final : public Database::IDatabaseQuery1 {
 public:
     Query(const Catalog&, const char* sql);
     ~Query();
     Query(const Query&) = delete;
     Query& operator=(const Query&) = delete;
     bool Next();
+
+    // Immutable export reads enforce the declared value domains.
+    void Destroy() override;
+    bool Step() override { return Next(); }
+    bool Reset() override;
+    bool Bind(int parameter, const char* value, bool copy) override;
+    bool Bind(int parameter, int value) override;
+    int ColumnType(int column) override;
+    const char* GetText(int column) override;
+    bool GetBool(int column) override { return Boolean(column); }
+    int GetInt(int column) override { return Integer(column); }
+    float GetFloat(int column) override;
+
     [[nodiscard]] bool IsNull(int column) const;
     [[nodiscard]] std::int32_t Integer(int column) const;
     [[nodiscard]] bool Boolean(int column) const;
     [[nodiscard]] std::string Text(int column) const;
 private:
+    const char* CheckedText(int column) const;
     sqlite3* db_;
     sqlite3_stmt* statement_ = nullptr;
     friend class ::GameCore::Game::GlobalParameters;

@@ -6,6 +6,7 @@ namespace GameCore::Definition {
 
 class CivicCollectionBuilder {
 public:
+    static Civic* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

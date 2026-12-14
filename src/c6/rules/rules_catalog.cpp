@@ -1,5 +1,7 @@
 #include "c6/rules/rules_catalog.hpp"
 
+#include <memory>
+#include <string_view>
 #include <stdexcept>
 #include <optional>
 #include <type_traits>
@@ -18,6 +20,8 @@ int sqlite3_finalize(sqlite3_stmt*);
 int sqlite3_step(sqlite3_stmt*);
 int sqlite3_bind_text(sqlite3_stmt*, int, const char*, int, void (*)(void*));
 int sqlite3_reset(sqlite3_stmt*);
+int sqlite3_clear_bindings(sqlite3_stmt*);
+int sqlite3_bind_int(sqlite3_stmt*, int, int);
 int sqlite3_column_int(sqlite3_stmt*, int);
 double sqlite3_column_double(sqlite3_stmt*, int);
 int sqlite3_column_type(sqlite3_stmt*, int);
@@ -61,6 +65,31 @@ Query::Query(const Catalog& catalog, const char* sql) : db_(catalog.db_) {
 
 Query::~Query() { sqlite3_finalize(statement_); }
 
+void Query::Destroy() {
+    std::destroy_at(this);
+    ::operator delete(this);
+}
+
+bool Query::Reset() {
+    done_ = false;
+    return sqlite3_reset(statement_) == SQLITE_OK && sqlite3_clear_bindings(statement_) == SQLITE_OK;
+}
+
+bool Query::Bind(int parameter, const char* value, bool copy) {
+    auto destroy = copy ? reinterpret_cast<void (*)(void*)>(-1) : nullptr;
+    return sqlite3_bind_text(statement_, parameter, value, -1, destroy) == SQLITE_OK;
+}
+
+bool Query::Bind(int parameter, int value) {
+    return sqlite3_bind_int(statement_, parameter, value) == SQLITE_OK;
+}
+
+int Query::ColumnType(int column) { return sqlite3_column_type(statement_, column); }
+
+float Query::GetFloat(int column) {
+    return static_cast<float>(sqlite3_column_double(statement_, column));
+}
+
 bool Query::Next() {
     if (done_) return false;
     const auto result = sqlite3_step(statement_);
@@ -88,14 +117,20 @@ bool Query::Boolean(int column) const {
     return value != 0;
 }
 
-std::string Query::Text(int column) const {
+const char* Query::GetText(int column) {
+    return CheckedText(column);
+}
+
+std::string Query::Text(int column) const { return CheckedText(column); }
+
+const char* Query::CheckedText(int column) const {
     if (sqlite3_column_type(statement_, column) != SQLITE_TEXT)
         throw std::runtime_error("expected text in rules catalog");
     const auto* value = reinterpret_cast<const char*>(sqlite3_column_text(statement_, column));
     if (!value) throw std::runtime_error(sqlite3_errmsg(db_));
-    std::string text(value, sqlite3_column_bytes(statement_, column));
-    if (text.find('\0') != std::string::npos) throw std::runtime_error("embedded null in rules text");
-    return text;
+    std::string_view text(value, sqlite3_column_bytes(statement_, column));
+    if (text.find('\0') != std::string_view::npos) throw std::runtime_error("embedded null in rules text");
+    return value;
 }
 
 } // namespace c6::rules

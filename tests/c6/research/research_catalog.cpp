@@ -1,3 +1,17 @@
+#include "GameCore/Definition/CivicCollectionBuilder.hpp"
+#include "GameCore/Definition/CivicPrereqCollectionBuilder.hpp"
+#include "GameCore/Definition/CivicRandomCostCollectionBuilder.hpp"
+#include "GameCore/Definition/Civic_XP2CollectionBuilder.hpp"
+#include "GameCore/Definition/TechnologyCollectionBuilder.hpp"
+#include "GameCore/Definition/TechnologyPrereqCollectionBuilder.hpp"
+#include "GameCore/Definition/TechnologyRandomCostCollectionBuilder.hpp"
+#include "GameCore/Definition/Technology_XP2CollectionBuilder.hpp"
+#include "GameCore/Definition/civic_prereq.hpp"
+#include "GameCore/Definition/civic_random_cost.hpp"
+#include "GameCore/Definition/civic_xp2.hpp"
+#include "GameCore/Definition/technology_prereq.hpp"
+#include "GameCore/Definition/technology_random_cost.hpp"
+#include "GameCore/Definition/technology_xp2.hpp"
 #include "c6/research/research_catalog.hpp"
 
 #include <iostream>
@@ -39,7 +53,15 @@ struct Fixture {
 };
 
 void builders(const Fixture& file) {
+    using namespace GameCore::Definition;
     rules::Catalog db(file.path);
+    std::unique_ptr<Database::IDatabaseQuery1> query(new rules::Query(db, "SELECT ?1, ?2, 2.5"));
+    expect(query->Bind(1, "rule", true) && query->Bind(2, 31) && query->Step() &&
+           std::string(query->GetText(0)) == "rule" && query->GetInt(1) == 31 &&
+           query->GetFloat(2) == 2.5f && !query->Step(), "typed catalog query");
+    expect(query->Reset() && query->Step() && query->ColumnType(0) == Database::Null &&
+           query->ColumnType(1) == Database::Null, "reset clears both bindings");
+
     Technology tech{};
     tech.SetTechnologyType("TECH_B");
     expect(tech.type_name == "TECH_B" && tech.hash == 468224264u, "technology type");
@@ -56,51 +78,52 @@ void builders(const Fixture& file) {
     rules::Query c(db, "SELECT 42, 'advisor', 0, 'CIVIC_B', 11, '', 1, 'ship', 'ERA_A', 'C', 0, 0 "
                        "UNION ALL SELECT 9, NULL, 1, 'A', 2, NULL, 0, NULL, 'B', 'C', 1, NULL");
     expect(t.Next() && c.Next(), "base rows");
-    auto a = catalog::BuildTechnology(t);
-    auto b = catalog::BuildCivic(c);
-    expect(a.row_id == 41 && a.definition.GetCost() == -12 && a.era == "ERA_B" &&
-           a.definition.IsRepeatable() && a.definition.hash == 468224264u, "technology row");
-    expect(b.row_id == 42 && b.definition.GetCost() == 11 && b.era == "ERA_A" &&
-           !b.definition.IsRepeatable() && b.definition.hash == 3108334499u, "civic row");
+    auto a = std::unique_ptr<Technology>(TechnologyCollectionBuilder::BuildDefinition(&t));
+    auto b = std::unique_ptr<Civic>(CivicCollectionBuilder::BuildDefinition(&c));
+    expect(a->GetDatabaseRowId() == 41 && a->GetCost() == -12 && a->era_type == "ERA_B" &&
+           a->IsRepeatable() && a->hash == 468224264u, "technology row");
+    expect(b->GetDatabaseRowId() == 42 && b->GetCost() == 11 && b->era_type == "ERA_A" &&
+           !b->IsRepeatable() && b->hash == 3108334499u, "civic row");
 
-    expect(a.definition.name == "T" && a.definition.advisor_type == "" && a.definition.IsBarbarianFree()
-           && a.definition.IsCritical() && a.definition.description == "details" && !a.definition.IsEmbarkAll()
-           && a.definition.embark_unit_type == "unit" && a.definition.ui_tree_row == -3, "technology columns");
-    expect(b.definition.name == "C" && b.definition.advisor_type == "advisor" && !b.definition.IsBarbarianFree()
-           && b.definition.description == "" && b.definition.IsEmbarkAll()
-           && b.definition.embark_unit_type == "ship" && b.definition.ui_tree_row == 0, "civic columns");
+    expect(a->name == "T" && a->advisor_type == "" && a->IsBarbarianFree()
+           && a->IsCritical() && a->description == "details" && !a->IsEmbarkAll()
+           && a->embark_unit_type == "unit" && a->ui_tree_row == -3, "technology columns");
+    expect(b->name == "C" && b->advisor_type == "advisor" && !b->IsBarbarianFree()
+           && b->description == "" && b->IsEmbarkAll()
+           && b->embark_unit_type == "ship" && b->ui_tree_row == 0, "civic columns");
     expect(t.Next() && c.Next(), "nullable rows");
     const auto nullable = [](const auto& row) {
         return !row.advisor_type && !row.description && !row.embark_unit_type && !row.ui_tree_row;
     };
-    expect(nullable(catalog::BuildTechnology(t).definition) && nullable(catalog::BuildCivic(c).definition),
-           "nulls survive both builders");
+    a.reset(TechnologyCollectionBuilder::BuildDefinition(&t));
+    b.reset(CivicCollectionBuilder::BuildDefinition(&c));
+    expect(nullable(*a) && nullable(*b), "nulls survive both builders");
 
     rules::Query tx(db, "SELECT 0, 1, 0, 'TECH_B'");
     rules::Query cx(db, "SELECT 13, 'CIVIC_B', 0, 1");
     expect(tx.Next() && cx.Next(), "extension rows");
-    auto x = catalog::BuildTechnologyXP2(tx);
-    auto y = catalog::BuildCivicXP2(cx);
-    expect(x.row_id == 0 && x.hidden && !x.random_prereqs && x.type == "TECH_B" &&
-           x.hash == a.definition.hash, "technology extension");
-    expect(y.row_id == 13 && !y.hidden && y.random_prereqs && y.type == "CIVIC_B" &&
-           y.hash == b.definition.hash, "civic extension");
+    auto x = std::unique_ptr<Technology_XP2>(Technology_XP2CollectionBuilder::BuildDefinition(&tx));
+    auto y = std::unique_ptr<Civic_XP2>(Civic_XP2CollectionBuilder::BuildDefinition(&cx));
+    expect(x->m_DatabaseRowId == 0 && x->IsHiddenUntilPrereqComplete() && !x->IsRandomPrereqs() && x->m_TechnologyType == "TECH_B" &&
+           x->GetTypeHash() == 468224264u, "technology extension");
+    expect(y->m_DatabaseRowId == 13 && !y->IsHiddenUntilPrereqComplete() && y->IsRandomPrereqs() && y->m_CivicType == "CIVIC_B" &&
+           y->GetTypeHash() == 3108334499u, "civic extension");
 
     rules::Query tp(db, "SELECT 21, 'TECH_A', 'TECH_B'");
     rules::Query cp(db, "SELECT 34, 'CIVIC_B', 'CIVIC_A'");
     expect(tp.Next() && cp.Next(), "prerequisite rows");
-    auto p = catalog::BuildTechnologyPrereq(tp);
-    auto q = catalog::BuildCivicPrereq(cp);
-    expect(p.row_id == 21 && p.type == "TECH_B" && p.prerequisite == "TECH_A", "technology link");
-    expect(q.row_id == 34 && q.type == "CIVIC_B" && q.prerequisite == "CIVIC_A", "civic link");
+    auto p = std::unique_ptr<TechnologyPrereq>(TechnologyPrereqCollectionBuilder::BuildDefinition(&tp));
+    auto q = std::unique_ptr<CivicPrereq>(CivicPrereqCollectionBuilder::BuildDefinition(&cp));
+    expect(p->m_DatabaseRowId == 21 && p->m_Technology == "TECH_B" && p->m_PrereqTech == "TECH_A", "technology link");
+    expect(q->m_DatabaseRowId == 34 && q->m_Civic == "CIVIC_B" && q->m_PrereqCivic == "CIVIC_A", "civic link");
 
     rules::Query tc(db, "SELECT 89, 111, 'TECH_B'");
     rules::Query cc(db, "SELECT 144, 'CIVIC_B', 233");
     expect(tc.Next() && cc.Next(), "cost rows");
-    auto m = catalog::BuildTechnologyRandomCost(tc);
-    auto n = catalog::BuildCivicRandomCost(cc);
-    expect(m.row_id == 89 && m.cost == 111 && m.type == "TECH_B", "technology random cost");
-    expect(n.row_id == 144 && n.cost == 233 && n.type == "CIVIC_B", "civic random cost");
+    auto m = std::unique_ptr<TechnologyRandomCost>(TechnologyRandomCostCollectionBuilder::BuildDefinition(&tc));
+    auto n = std::unique_ptr<CivicRandomCost>(CivicRandomCostCollectionBuilder::BuildDefinition(&cc));
+    expect(m->m_DatabaseRowId == 89 && m->GetCost() == 111 && m->m_TechnologyType == "TECH_B", "technology random cost");
+    expect(n->m_DatabaseRowId == 144 && n->GetCost() == 233 && n->m_CivicType == "CIVIC_B", "civic random cost");
 }
 
 void load(const Fixture& file) {
