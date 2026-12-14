@@ -265,10 +265,10 @@ void features() {
     check(!p.IsForcedWorkedState(), "missing improvement");
     p.improvement = 1;
     check(!p.IsForcedWorkedState(), "missing property");
-    auto& flag = f.view.EditImprovement().EditProperties()[0xd4c291d2];
-    flag.Set(-9);
+    auto& improvement = f.view.EditImprovement().EditProperties();
+    improvement.SetVariant(0xd4c291d2, -9);
     check(p.IsForcedWorkedState(), "negative forced state");
-    flag.Set(0);
+    improvement.SetVariant(0xd4c291d2, 0);
     check(!p.IsForcedWorkedState(), "zero forced state");
 }
 
