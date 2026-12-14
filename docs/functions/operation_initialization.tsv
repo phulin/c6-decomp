@@ -10,6 +10,7 @@ rva	implementation	test	status	limits	assembly
 0x21674e0	GameCore::AI::Operation::OperationTeam::SetRallyPoint	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Rally occupies team position zero.	-
 0x208e9c0	GameCore::AI::Operation::Operation::GetEnemyPlayer	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_target.Enemy.	-
 0x208e9d0	GameCore::AI::Operation::Operation::GetTargetType	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_target.TargetType.	-
+0x2702c30	GameCore::AI::Operation::Operation::IsEmergencyOperation	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	DWARF Operation.h:352 places m_isEmergency at +0x290. GNU objdump reads its stored bool at +0x2a0. Independent of forced readiness.	-
 0x2702cf0	GameCore::AI::Operation::Operation::GetTargetStrength	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_targetStrength.	-
 0x2702ea0	GameCore::AI::Operation::Operation::GetOwner	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Read m_player.	-
 0x214f3a0	GameCore::AI::Operation::Operation::SetEnemyPlayer	tests/GameCore/AI/Operation/Operation.cpp Startup	implemented	Edit just the enemy field.	-

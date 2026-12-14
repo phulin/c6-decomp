@@ -2096,13 +2096,9 @@ void Operation::ForceTargetSwitch() {
     xp2::unimplemented(0x26e6170);
 }
 
-// XP2 pending 0x2702c30
+// Linux XP2 RVA 0x2702c30
 bool Operation::IsEmergencyOperation() const {
-    /* XP2 assembly
-    0x2702c30: mov    al,BYTE PTR [rdi+0x2a0]
-    0x2702c36: ret
-    */
-    xp2::unimplemented(0x2702c30);
+    return m_isEmergency;
 }
 
 // Linux XP2 RVA 0x2702c80

@@ -13,7 +13,6 @@
 // XP2 test 0x2163cf0 Operation::LogStatus
 // XP2 test 0x2163db0 Operation::ChooseForRecruiting
 // XP2 test 0x26e6170 Operation::ForceTargetSwitch
-// XP2 test 0x2702c30 Operation::IsEmergencyOperation
 // XP2 test 0x2702eb0 Operation::SetWarReady
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -200,6 +199,7 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     check(!op.IsReady());
     check(!op.IsFullStrength());
     op.m_forceReady = true;
+    check(!op.IsEmergencyOperation());
     check(op.IsReady() && op.IsFullStrength());
     op.m_forceReady = false;
     tree.SetAllowRecruiting(false);
@@ -207,6 +207,7 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     tree.SetAllowRecruiting(true);
     op.m_teams[1].SetTargetPoint({0, 4});
     op.m_isEmergency = true;
+    check(op.IsEmergencyOperation());
     check(!op.IsReady());
     op.m_teams[0].m_isReady = true;
     op.m_teams[0].m_isFullStrength = true;

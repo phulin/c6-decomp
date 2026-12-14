@@ -94,7 +94,6 @@ public:
     iterator end();
     // XP2 declaration 0x26e6170
     void ForceTargetSwitch();
-    // XP2 declaration 0x2702c30
     bool IsEmergencyOperation() const;
     bool HasBackupTarget() const;
     int GetTargetStrength() const;
