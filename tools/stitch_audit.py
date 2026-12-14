@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 import classification
+import template_sites
 from class_assembly import read_tsv
 from inventory import ROOT, require
 from library_symbols import library_owner
@@ -39,16 +40,22 @@ def expected_addresses(root, problems):
 
 def collect(root, problems):
     found = defaultdict(lambda: defaultdict(list))
+    sites = defaultdict(list)
     for folder_name, roles in ROLES.items():
         folder = root / folder_name
         for path in sorted(folder.rglob("*.hpp" if folder_name == "include" else "*.cpp")):
             rel = path.relative_to(root).as_posix()
             mod = path.relative_to(folder).with_suffix("").as_posix()
             text = path.read_text()
-            if re.search(r"^\s*#\s*if\s+0\b", text, re.M) and ("// XP2 " in text or "// Linux XP2 RVA" in text):
+            if re.search(r"^\s*#\s*if\s+0\b", text, re.M) and ("// XP2 " in text or "// Linux XP2 " in text):
                 problems.append(f"{rel}: disabled guard in tagged file")
             for line, content in enumerate(text.splitlines(), 1):
                 if "XP2 " not in content:
+                    continue
+                if entry := template_sites.MARKER.match(content):
+                    if "implementation" not in roles or entry[1] == "-":
+                        problems.append(f"{rel}:{line}: invalid template marker")
+                    sites[entry[1]].append((mod, rel, line))
                     continue
                 match = MARKER.match(content)
                 if not match or (match[2] and not match[3].startswith("0x")):
@@ -61,6 +68,7 @@ def collect(root, problems):
                     addresses = addresses[:1]
                 for address in addresses:
                     found[address.lower()][role].append((mod, rel, line))
+    template_sites.expand(root, sites, found, problems)
     return found
 
 

@@ -61,6 +61,17 @@ class StitchAudit(unittest.TestCase):
             self.assertIn(message, errors)
         self.assertFalse(self.report.exists())
 
+    def test_shared_template_provenance(self):
+        self.write("docs/templates/example/addresses.tsv", "rva\tarchetype\n0x30\tcopy\n0x40\tcopy\n")
+        self.write("docs/templates/example/archetypes.tsv",
+                   "archetype\toperation\tcount\texample\ncopy\tView.Copy\t2\t0x30\n")
+        self.write("include/c6/B.hpp", "// Linux XP2 template View.Copy\nvoid copy() {}\n")
+        self.assertEqual(self.check()["problems"], [])
+        self.write("src/Native/extra.cpp", "// Linux XP2 RVA 0x30\n")
+        self.assertIn("0x30: duplicate implementation", self.check()["problems"])
+        self.write("docs/templates/example/addresses.tsv", "rva\tarchetype\n0x40\tcopy\n")
+        self.assertIn("wrong membership or example", str(self.check()["problems"]))
+
     def test_split_owner(self):
         with (self.root / "docs/scaffold_import.tsv").open("a") as output:
             output.write("split-owner\tNative\tA\n")
