@@ -39,6 +39,7 @@
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
@@ -1380,38 +1381,50 @@ void treeJobs() {
     scheduler.player = 0;
     owner.ai_control = &scheduler;
     f.roster.manager.ai_control = &scheduler;
+    auto& budget = owner.GetEconomicAI();
+    budget.bindSavings({0, 1, 0, 0}, GameCore::YieldTypes{2}, people);
+    upkeep.gold.beliefs_q8 = 7 * 256;
+    definitions.append(GetRoute_XP2Definitions()).SetPrereqTechReference(GetTechnologyDefinitions().At(1));
+    definitions.append(GetRoute_XP2Definitions()).SetPrereqTechReference(GetTechnologyDefinitions().At(1));
+    definitions.append(GetRoute_XP2Definitions()).SetPrereqTechReference(GetTechnologyDefinitions().At(0));
+    definitions.append(GetRoute_XP2Definitions());
     const auto previousReceivers = owner.GetSignals().received_new_contract.GetSubscriptionCount();
     GameCore::AI::Research science;
     owner.research_ai = &science;
     owner.InitializeAiSystems();
-    check(!science.IsInitialized(), "research waits for global AI initialization");
+    check(!science.IsInitialized() && !budget.IsInitialized(), "research and savings wait for global AI initialization");
     global.m_eState = InitializationState::INITIALIZED;
     owner.InitializeAiSystems();
     owner.InitializeAiSystems();
     auto& signals = owner.GetSignals();
     check(science.IsInitialized() && science.GetOwner() == GameCore::PlayerTypes{0} &&
-          scheduler.owner == &owner && signals.off_turn_processing.GetSubscriptionCount() == 1 &&
+          scheduler.owner == &owner && budget.IsInitialized() && signals.off_turn_processing.GetSubscriptionCount() == 2 &&
           !science.HasAnalyzedTechTree() && science.HasTech(GameCore::TechTypes{3}) &&
           science.HasTechBoostFor(GameCore::TechTypes{2}), "research binds one owner and its live technology state");
     scheduler.BeginTurn();
     check(scheduler.HasOutOfTurnProcessing() && !science.HasAnalyzedTechTree(), "start resets the analyzer");
+    scheduler.DoTurn(false, f.gameplay);
+    check(scheduler.HasOutOfTurnProcessing() && !science.HasAnalyzedTechTree() &&
+          budget.incomeBreakdown()[1] == 7 && budget.balance() == 0,
+          "economic analysis consumes the first inactive pass before research");
     scheduler.DoTurn(false, f.gameplay);
     check(scheduler.HasOutOfTurnProcessing() && science.HasAnalyzedTechTree() && !global.AreJobsRunning() &&
           science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{190} && !f.gameplay.calls,
           "inactive pass joins the populated tech job without making a choice");
     scheduler.DoTurn(false, f.gameplay);
     check(!scheduler.HasOutOfTurnProcessing() && techs.queue == std::vector<int>{4},
-          "a second inactive poll is idle");
+          "a third inactive poll is idle");
     science.EditFavoredTechs().assign(6, false);
     science.AddFavoredTech(GameCore::TechTypes{5}, true);
     science.AddFavoredTech(GameCore::TechTypes{5}, true);
     science.DoTurnActivate(Control::ControlPriority{2}, true);
     scheduler.DoTurnActivate(false, f.gameplay);
-    check(science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{190} &&
+    check(budget.balance() == 0 && science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{190} &&
           !signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}),
           "wrong priority and later activation skip scoring");
     scheduler.DoTurnActivate(true, f.gameplay);
-    check(science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{285} && techs.queue == std::vector<int>{4},
+    check(budget.balance() == 600 && budget.savings()[1] == 600 &&
+          science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{285} && techs.queue == std::vector<int>{4},
           "first activation applies the favored multiplier once and respects the current task bias");
     scheduler.DoTurnDeactivate(true);
     check(signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}),
@@ -1435,7 +1448,9 @@ void treeJobs() {
           "activation waits for the new job and a contract overcomes the live queue bias");
     check(request->Update(science) && handle->GetProgress() == Progress::active, "queue front activates contract");
     units.unit_manager = nullptr;
-    check(techs.SetResearchProgress(f.techs, 1, 4 * 256, upkeep.research_effects) &&
+    check(budget.tradeManager().bestRoad() == GameCore::RouteTypes{-1} &&
+          techs.SetResearchProgress(f.techs, 1, 4 * 256, upkeep.research_effects) &&
+          budget.tradeManager().bestRoad() == GameCore::RouteTypes{1} &&
           handle->GetProgress() == Progress::completed && !request->Validate(science) &&
           techs.queue == std::vector<int>{5} && !f.gameplay.calls,
           "completion updates the contract and chooses the next scored technology before queue cleanup");
@@ -1446,6 +1461,10 @@ void treeJobs() {
           "owned technology loses its unit duration after reevaluation");
     science.Uninitialize();
     science.Uninitialize();
+    check(signals.off_turn_processing.GetSubscriptionCount() == 1 && budget.IsInitialized(),
+          "research teardown preserves the economic listener");
+    budget.Uninitialize();
+    budget.bindSavings({0, 1, 0, 0}, GameCore::YieldTypes{2}, people);
     check(!science.IsInitialized() && !signals.off_turn_processing.GetSubscriptionCount() &&
           signals.received_new_contract.GetSubscriptionCount() == previousReceivers && signals.tech_added.Empty(),
           "research teardown removes its own subscriptions once");
@@ -1457,7 +1476,7 @@ void treeJobs() {
     owner.InitializeAiSystems();
     scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
-    check(scheduler.HasOutOfTurnProcessing() && !barbarian.HasAnalyzedTechTree() && !global.AreJobsRunning(),
+    check(!budget.IsInitialized() && scheduler.HasOutOfTurnProcessing() && !barbarian.HasAnalyzedTechTree() && !global.AreJobsRunning(),
           "barbarian pass acknowledges work but never evaluates rows");
     scheduler.DoTurn(false, f.gameplay);
     check(!scheduler.HasOutOfTurnProcessing(), "barbarian acknowledgement occurs only once");
@@ -1473,7 +1492,8 @@ void treeJobs() {
     GameCore::Barbarian::Manager grants;
     grants.knowledge = &knowledge;
     grants.AcquireTechsAndCivics();
-    check(barbarian.HasTech(GameCore::TechTypes{0}) && techs.queue == std::vector<int>{5} &&
+    check(budget.tradeManager().bestRoad() == GameCore::RouteTypes{2} &&
+          barbarian.HasTech(GameCore::TechTypes{0}) && techs.queue == std::vector<int>{5} &&
           f.gameplay.calls == 2 && f.gameplay.seed == 3554416254u && !f.map_random.calls,
           "barbarian free grant dispatches completion and replaces the queue with one gameplay draw");
     grants.AcquireTechsAndCivics();
@@ -1494,7 +1514,7 @@ void treeJobs() {
     owner.InitializeAiSystems();
     scheduler.BeginTurn();
     scheduler.DoTurnActivate(true, f.gameplay);
-    check(!external.IsInitialized() && !scheduler.HasOutOfTurnProcessing() &&
+    check(!budget.IsInitialized() && !external.IsInitialized() && !scheduler.HasOutOfTurnProcessing() &&
           techs.queue == std::vector<int>{5} && f.gameplay.calls == 2, "major orders stay external");
     owner.research_ai = nullptr;
     owner.ai_control = nullptr;

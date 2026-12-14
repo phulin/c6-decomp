@@ -1262,7 +1262,8 @@ void Initializer::InitializePlayer(Id id) {
     const Hash era = slot.GetStartingEraTypeID();
     SetStartingEra(id, missing(era) ? config.GetStartEra() : era);
     effects.Run(Step::player_ai, id);
-    if (players[id].military_ai || players[id].m_pkDiplomaticAi || players[id].research_ai) players[id].InitializeAiSystems();
+    if (players[id].military_ai || players[id].m_pkDiplomaticAi || players[id].research_ai || players[id].GetCityManager())
+        players[id].InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
     if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
@@ -3379,6 +3380,8 @@ void Instance::InitializeAiSystems() {
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian)
             GetDiplomaticAI().Initialize(this);
     }
+    if (GetCityManager() && game && game->config.GetPlayerConfiguration(GetID()).IsMinor())
+        GetEconomicAI().Initialize(this);
     if (military_ai) GetMilitaryAI().Initialize(this);
     if (research_ai && game) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());

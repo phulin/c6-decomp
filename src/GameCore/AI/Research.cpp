@@ -11,6 +11,7 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Message/Functions.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include <algorithm>
@@ -2098,147 +2099,6 @@ GameCore::PlayerTypes Research::GetOwner() const {
 
 // Linux XP2 RVA 0x2186b50
 void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
-    /* XP2 assembly
-    0x2186b50: push   rbp
-    0x2186b51: push   r15
-    0x2186b53: push   r14
-    0x2186b55: push   r13
-    0x2186b57: push   r12
-    0x2186b59: push   rbx
-    0x2186b5a: push   rax
-    0x2186b5b: mov    r14d,esi
-    0x2186b5e: mov    r15,rdi
-    0x2186b61: mov    DWORD PTR [rsp+0x4],0x0
-    0x2186b69: lea    rdi,[r15+0x290]
-    0x2186b70: lea    rsi,[rsp+0x4]
-    0x2186b75: call   1eef510 <FAutoVariable<int, GameCore::AI::Research>::operator=(int&&)@plt>
-    0x2186b7a: lea    rdi,[r15+0x1f8]
-    0x2186b81: call   1e5c5f0 <FAutoVariable<Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Research>::edit()@plt>
-    0x2186b86: mov    rbp,rax
-    0x2186b89: mov    rdi,rbp
-    0x2186b8c: call   1ef55c0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2186b91: mov    rbx,rax
-    0x2186b94: mov    rdi,rbp
-    0x2186b97: call   1f24b90 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2186b9c: mov    r12,rax
-    0x2186b9f: cmp    rbx,r12
-    0x2186ba2: je     2186be9
-    0x2186ba4: lea    r13,[r15+0x208]
-    0x2186bab: lea    rbp,[r15+0x270]
-    0x2186bb2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2186bc0: mov    rdi,rbx
-    0x2186bc3: call   1f1bdb0 <GameCore::AI::TechTreeAnalysis::GoalTech() const@plt>
-    0x2186bc8: mov    rdi,rbp
-    0x2186bcb: mov    esi,eax
-    0x2186bcd: call   1f1c9e0 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>::operator[](int) const@plt>
-    0x2186bd2: movzx  edx,BYTE PTR [rax]
-    0x2186bd5: mov    rdi,rbx
-    0x2186bd8: mov    rsi,r13
-    0x2186bdb: call   1f1c210 <GameCore::AI::TechTreeAnalysis::CalculateFullValue(Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> > const&, bool)@plt>
-    0x2186be0: add    rbx,0x50
-    0x2186be4: cmp    r12,rbx
-    0x2186be7: jne    2186bc0
-    0x2186be9: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2186bf0: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x2186bf5: lea    rdi,[r15+0x180]
-    0x2186bfc: call   1f906d0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Research>::edit()@plt>
-    0x2186c01: mov    rbx,rax
-    0x2186c04: mov    rdi,rbx
-    0x2186c07: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2186c0c: mov    rbp,rax
-    0x2186c0f: mov    rdi,rbx
-    0x2186c12: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2186c17: mov    rbx,rax
-    0x2186c1a: cmp    rbp,rbx
-    0x2186c1d: je     2186cb5
-    0x2186c23: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2186c30: mov    rdi,rbp
-    0x2186c33: call   1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
-    0x2186c38: test   rax,rax
-    0x2186c3b: je     2186ca0
-    0x2186c3d: mov    rdi,rbp
-    0x2186c40: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x2186c45: mov    rdi,rax
-    0x2186c48: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x2186c4d: cmp    eax,0x5
-    0x2186c50: je     2186c67
-    0x2186c52: mov    rdi,rbp
-    0x2186c55: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x2186c5a: mov    rdi,rax
-    0x2186c5d: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x2186c62: cmp    eax,0x3
-    0x2186c65: jne    2186ca0
-    0x2186c67: mov    rdi,rbp
-    0x2186c6a: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x2186c6f: mov    rcx,QWORD PTR [rax]
-    0x2186c72: mov    rdi,rax
-    0x2186c75: mov    rsi,r15
-    0x2186c78: call   QWORD PTR [rcx+0x70]
-    0x2186c7b: mov    rdi,rbp
-    0x2186c7e: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x2186c83: mov    rcx,QWORD PTR [rax]
-    0x2186c86: mov    rdi,rax
-    0x2186c89: mov    rsi,r15
-    0x2186c8c: call   QWORD PTR [rcx+0x40]
-    0x2186c8f: jmp    2186ca8
-    0x2186c91: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2186ca0: mov    rdi,rbp
-    0x2186ca3: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x2186ca8: add    rbp,0x10
-    0x2186cac: cmp    rbx,rbp
-    0x2186caf: jne    2186c30
-    0x2186cb5: call   1ef02a0 <GameCore::Definitions::GetRoute_XP2Definitions()@plt>
-    0x2186cba: mov    rbp,rax
-    0x2186cbd: mov    rdi,rbp
-    0x2186cc0: call   1eb68f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::begin() const@plt>
-    0x2186cc5: mov    rbx,rax
-    0x2186cc8: mov    rdi,rbp
-    0x2186ccb: call   1eec8c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Route_XP2>::end() const@plt>
-    0x2186cd0: mov    r12,rax
-    0x2186cd3: cmp    rbx,r12
-    0x2186cd6: je     2186d49
-    0x2186cd8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2186ce0: mov    rbp,QWORD PTR [rbx]
-    0x2186ce3: test   rbp,rbp
-    0x2186ce6: je     2186d40
-    0x2186ce8: mov    rdi,rbp
-    0x2186ceb: call   1f32200 <GameCore::Definition::Route_XP2::GetPrereqTechReference() const@plt>
-    0x2186cf0: test   rax,rax
-    0x2186cf3: je     2186d40
-    0x2186cf5: mov    rdi,rbp
-    0x2186cf8: call   1f228c0 <GameCore::Definition::Route_XP2::GetCollectionIndex() const@plt>
-    0x2186cfd: mov    r13d,eax
-    0x2186d00: mov    rdi,rbp
-    0x2186d03: call   1f32200 <GameCore::Definition::Route_XP2::GetPrereqTechReference() const@plt>
-    0x2186d08: mov    rdi,rax
-    0x2186d0b: call   1e61780 <GameCore::Definition::Technology::GetCollectionIndex() const@plt>
-    0x2186d10: cmp    eax,r14d
-    0x2186d13: jne    2186d40
-    0x2186d15: cmp    r13d,0xffffffff
-    0x2186d19: je     2186d40
-    0x2186d1b: cmp    eax,0xffffffff
-    0x2186d1e: je     2186d40
-    0x2186d20: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2186d27: call   1f3b350 <GameCore::Player::Instance::GetEconomicAI()@plt>
-    0x2186d2c: mov    rdi,rax
-    0x2186d2f: mov    esi,r13d
-    0x2186d32: call   1f3db60 <GameCore::AI::Economic::UnlockNewTradeRoute(GameCore::RouteTypes)@plt>
-    0x2186d37: nop    WORD PTR [rax+rax*1+0x0]
-    0x2186d40: add    rbx,0x8
-    0x2186d44: cmp    r12,rbx
-    0x2186d47: jne    2186ce0
-    0x2186d49: mov    rdi,r15
-    0x2186d4c: mov    esi,r14d
-    0x2186d4f: call   1e6cad0 <GameCore::AI::Research::QueueNextTech(GameCore::TechTypes)@plt>
-    0x2186d54: add    rsp,0x8
-    0x2186d58: pop    rbx
-    0x2186d59: pop    r12
-    0x2186d5b: pop    r13
-    0x2186d5d: pop    r14
-    0x2186d5f: pop    r15
-    0x2186d61: pop    rbp
-    0x2186d62: ret
-    */
     m_turnsRemainingOnCurrentResearch.m_value = 0;
     auto& rows = m_treeAnalysis.m_value;
     for (auto& row : rows) row.CalculateFullValue(rows, IsFavoredTech(row.GoalTech()));
@@ -2250,7 +2110,14 @@ void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
             handle.Release();
         }
     }
-    // Economic::UnlockNewTradeRoute for matching Route_XP2 rows remains pending.
+    for (const auto& route : Definitions::GetRoute_XP2Definitions()) {
+        if (!route || !route->GetPrereqTechReference()) continue;
+        const auto index = route->GetCollectionIndex();
+        const auto tech = route->GetPrereqTechReference()->GetCollectionIndex();
+        if (tech != static_cast<unsigned>(completedTech) || index == UINT32_MAX || tech == UINT32_MAX) continue;
+        if (!m_pPlayer->GetCityManager()) throw std::logic_error("missing economic AI for unlocked trade route");
+        m_pPlayer->GetEconomicAI().UnlockNewTradeRoute(RouteTypes{static_cast<int>(index)});
+    }
     QueueNextTech(completedTech);
 }
 
