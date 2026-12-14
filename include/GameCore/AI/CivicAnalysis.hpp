@@ -9,7 +9,7 @@ namespace GameCore::AI {
 class CivicAnalysis {
     friend struct ImprovementTimingTest;
 public:
-    using Rows = Types::Vector<CivicAnalysis, Types::LinearAlloc::Default<1, 0>>;
+    using Rows = ::Types::Vector<CivicAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
 
     // XP2 declaration 0x20282c0
     void Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player);
@@ -43,8 +43,8 @@ private:
     GameCore::FixedPoint m_fullValue;  // 0x14
     int m_turnsToUnlock;  // 0x18
     GameCore::CivicTypes m_nextCivicNeeded;  // 0x1c
-    Types::Vector<GovernmentTypes, Types::LinearAlloc::Default<1, 0>> m_unlockedGovts;  // 0x20
-    Types::Vector<PolicyTypes, Types::LinearAlloc::Default<1, 0>> m_unlockedPolicies;  // 0x38
+    ::Types::Vector<GovernmentTypes, ::Types::LinearAlloc::Default<1, 0>> m_unlockedGovts;  // 0x20
+    ::Types::Vector<PolicyTypes, ::Types::LinearAlloc::Default<1, 0>> m_unlockedPolicies;  // 0x38
 };
 
 } // namespace GameCore::AI

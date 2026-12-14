@@ -9,7 +9,7 @@ namespace GameCore::AI {
 class TechTreeAnalysis {
     friend struct ImprovementTimingTest;
 public:
-    using Rows = Types::Vector<TechTreeAnalysis, Types::LinearAlloc::Default<1, 0>>;
+    using Rows = ::Types::Vector<TechTreeAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
 
     // XP2 declaration 0x2184070
     // DWARF: AutoVariableString toString() const;
@@ -49,8 +49,8 @@ private:
     bool m_isLeaf;  // 0x1a
     bool m_isRepeatable;  // 0x1b
     int m_turnsToResearch;  // 0x1c
-    Types::Vector<UnitTypes, Types::LinearAlloc::Default<1, 0>> m_units;  // 0x20
-    Types::Vector<BuildingTypes, Types::LinearAlloc::Default<1, 0>> m_buildings;  // 0x38
+    ::Types::Vector<UnitTypes, ::Types::LinearAlloc::Default<1, 0>> m_units;  // 0x20
+    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> m_buildings;  // 0x38
 };
 
 } // namespace GameCore::AI
