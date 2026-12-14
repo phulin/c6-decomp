@@ -2,22 +2,18 @@
 
 #include "XP2/Types.hpp"
 
+#include "Types/Vector.hpp"
+#include "GameCore/AI/BoostSupport.hpp"
 #include <EASTL/hash_map.h>
 #include <functional>
-#include <vector>
 
 namespace GameCore::AI {
 
 class BoostSupportFunctions {
 public:
-    // XP2 declaration 0x1fc98e0
-    // DWARF: void SetUpFunctions(Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0> > & boosts);
-    void SetUpFunctions(std::vector<GameCore::AI::BoostSupport> & boosts);
-    // XP2 declaration 0x1fca5c0
+    void SetUpFunctions(::Types::Vector<BoostSupport, ::Types::LinearAlloc::Default<1, 0>>& boosts);
     BoostSupportFunctions();
-    // XP2 declaration 0x1fca5f0
     void Initialize();
-    // XP2 declaration 0x1fca9f0
     void Uninitialize();
 private:
     // XP2 declaration 0x1fcaa00
@@ -28,18 +24,15 @@ private:
     bool HasAnyUnit(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player);
     // XP2 declaration 0x1fcace0
     bool HasUnit(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player);
-    // XP2 declaration 0x1fcae90
     bool NoTechFor(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player);
     // XP2 declaration 0x1fcaee0
     bool CannotDeployUnit(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player);
-    // XP2 declaration 0x1fcafe0
     bool NoCampKnowledge(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player);
     // XP2 declaration 0x1fcb000
     bool NoResourceToImprove(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player);
     // XP2 declaration 0x1fcb120
     bool NoSpecificResource(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player);
 public:
-    // XP2 declaration 0x21018f0
     ~BoostSupportFunctions();
 private:
     eastl::hash_map<unsigned int, std::function<bool(const GameCore::Definition::Boost &, const GameCore::Player::Instance &)>> m_techBoostFunctions;  // 0x0

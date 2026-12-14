@@ -1,176 +1,43 @@
 #include "GameCore/AI/BoostSupportFunctions.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fc98e0
-void BoostSupportFunctions::SetUpFunctions(std::vector<GameCore::AI::BoostSupport> & boosts) {
-    /* XP2 assembly
-    0x1fc98e0: push   r15
-    0x1fc98e2: push   r14
-    0x1fc98e4: push   rbx
-    0x1fc98e5: mov    r15,rsi
-    0x1fc98e8: mov    r14,rdi
-    0x1fc98eb: mov    rdi,r15
-    0x1fc98ee: call   1e39ba0 <Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fc98f3: mov    rbx,rax
-    0x1fc98f6: mov    rdi,r15
-    0x1fc98f9: call   1ee1340 <Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fc98fe: mov    r15,rax
-    0x1fc9901: cmp    rbx,r15
-    0x1fc9904: je     1fc9936
-    0x1fc9906: sub    r15,rbx
-    0x1fc9909: add    rbx,0x10
-    0x1fc990d: nop    DWORD PTR [rax]
-    0x1fc9910: cmp    DWORD PTR [rbx],0x0
-    0x1fc9913: je     1fc992c
-    0x1fc9915: mov    rdi,r14
-    0x1fc9918: mov    rsi,rbx
-    0x1fc991b: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fc9920: lea    rdi,[rbx+0x10]
-    0x1fc9924: mov    rsi,rax
-    0x1fc9927: call   1f2a180 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=(std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)> const&)@plt>
-    0x1fc992c: add    rbx,0x50
-    0x1fc9930: add    r15,0xffffffffffffffb0
-    0x1fc9934: jne    1fc9910
-    0x1fc9936: pop    rbx
-    0x1fc9937: pop    r14
-    0x1fc9939: pop    r15
-    0x1fc993b: ret
-    */
-    xp2::unimplemented(0x1fc98e0);
+// Linux XP2 RVA 0x1fc98e0
+void BoostSupportFunctions::SetUpFunctions(::Types::Vector<BoostSupport, ::Types::LinearAlloc::Default<1, 0>>& boosts) {
+    for (auto& boost : boosts)
+        if (boost.TestFunctionHash) boost.BoostTestFunction = m_techBoostFunctions[boost.TestFunctionHash];
 }
 
-// XP2 pending 0x1fca5c0
-BoostSupportFunctions::BoostSupportFunctions() {
-    /* XP2 assembly
-    0x1fca5c0: push   r14
-    0x1fca5c2: push   rbx
-    0x1fca5c3: push   rax
-    0x1fca5c4: mov    rbx,rdi
-    0x1fca5c7: lea    rsi,[rip+0xe306b6]        # 2dfac84 <_fini+0xcb0>
-    0x1fca5ce: mov    r14,rsp
-    0x1fca5d1: mov    rdi,r14
-    0x1fca5d4: call   1f20bf0 <eastl::allocator::allocator(char const*)@plt>
-    0x1fca5d9: mov    rdi,rbx
-    0x1fca5dc: mov    rsi,r14
-    0x1fca5df: call   1e71720 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::hash_map(eastl::allocator const&)@plt>
-    0x1fca5e4: add    rsp,0x8
-    0x1fca5e8: pop    rbx
-    0x1fca5e9: pop    r14
-    0x1fca5eb: ret
-    */
-    xp2::unimplemented(0x1fca5c0);
-}
+// Linux XP2 RVA 0x1fca5c0
+BoostSupportFunctions::BoostSupportFunctions() = default;
 
-// XP2 pending 0x1fca5f0
+// Linux XP2 RVA 0x1fca5f0
 void BoostSupportFunctions::Initialize() {
-    /* XP2 assembly
-    0x1fca5f0: push   rbx
-    0x1fca5f1: sub    rsp,0x10
-    0x1fca5f5: mov    rbx,rdi
-    0x1fca5f8: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca5fd: lea    rdi,[rip+0xe3068f]        # 2dfac93 <_fini+0xcbf>
-    0x1fca604: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca609: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca60d: lea    rsi,[rsp+0x4]
-    0x1fca612: mov    rdi,rbx
-    0x1fca615: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca61a: lea    rsi,[rsp+0x8]
-    0x1fca61f: mov    rdi,rax
-    0x1fca622: call   1fca7b0 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_5, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_5&&)>
-    0x1fca627: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca62c: lea    rdi,[rip+0xe3066b]        # 2dfac9e <_fini+0xcca>
-    0x1fca633: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca638: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca63c: lea    rsi,[rsp+0x4]
-    0x1fca641: mov    rdi,rbx
-    0x1fca644: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca649: lea    rsi,[rsp+0x8]
-    0x1fca64e: mov    rdi,rax
-    0x1fca651: call   1fca7f0 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_6, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_6&&)>
-    0x1fca656: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca65b: lea    rdi,[rip+0xe30644]        # 2dfaca6 <_fini+0xcd2>
-    0x1fca662: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca667: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca66b: lea    rsi,[rsp+0x4]
-    0x1fca670: mov    rdi,rbx
-    0x1fca673: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca678: lea    rsi,[rsp+0x8]
-    0x1fca67d: mov    rdi,rax
-    0x1fca680: call   1fca830 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_7, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_7&&)>
-    0x1fca685: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca68a: lea    rdi,[rip+0xe3061e]        # 2dfacaf <_fini+0xcdb>
-    0x1fca691: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca696: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca69a: lea    rsi,[rsp+0x4]
-    0x1fca69f: mov    rdi,rbx
-    0x1fca6a2: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca6a7: lea    rsi,[rsp+0x8]
-    0x1fca6ac: mov    rdi,rax
-    0x1fca6af: call   1fca870 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_8, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_8&&)>
-    0x1fca6b4: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca6b9: lea    rdi,[rip+0xe305fd]        # 2dfacbd <_fini+0xce9>
-    0x1fca6c0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca6c5: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca6c9: lea    rsi,[rsp+0x4]
-    0x1fca6ce: mov    rdi,rbx
-    0x1fca6d1: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca6d6: lea    rsi,[rsp+0x8]
-    0x1fca6db: mov    rdi,rax
-    0x1fca6de: call   1fca8b0 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_9, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_9&&)>
-    0x1fca6e3: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca6e8: lea    rdi,[rip+0xe305df]        # 2dfacce <_fini+0xcfa>
-    0x1fca6ef: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca6f4: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca6f8: lea    rsi,[rsp+0x4]
-    0x1fca6fd: mov    rdi,rbx
-    0x1fca700: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca705: lea    rsi,[rsp+0x8]
-    0x1fca70a: mov    rdi,rax
-    0x1fca70d: call   1fca8f0 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_10, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_10&&)>
-    0x1fca712: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca717: lea    rdi,[rip+0xe305c0]        # 2dfacde <_fini+0xd0a>
-    0x1fca71e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca723: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca727: lea    rsi,[rsp+0x4]
-    0x1fca72c: mov    rdi,rbx
-    0x1fca72f: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca734: lea    rsi,[rsp+0x8]
-    0x1fca739: mov    rdi,rax
-    0x1fca73c: call   1fca930 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_11, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_11&&)>
-    0x1fca741: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca746: lea    rdi,[rip+0xe305a5]        # 2dfacf2 <_fini+0xd1e>
-    0x1fca74d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca752: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca756: lea    rsi,[rsp+0x4]
-    0x1fca75b: mov    rdi,rbx
-    0x1fca75e: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca763: lea    rsi,[rsp+0x8]
-    0x1fca768: mov    rdi,rax
-    0x1fca76b: call   1fca970 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_12, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_12&&)>
-    0x1fca770: mov    QWORD PTR [rsp+0x8],rbx
-    0x1fca775: lea    rdi,[rip+0xe30589]        # 2dfad05 <_fini+0xd31>
-    0x1fca77c: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x1fca781: mov    DWORD PTR [rsp+0x4],eax
-    0x1fca785: lea    rsi,[rsp+0x4]
-    0x1fca78a: mov    rdi,rbx
-    0x1fca78d: call   1e4f230 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x1fca792: lea    rsi,[rsp+0x8]
-    0x1fca797: mov    rdi,rax
-    0x1fca79a: call   1fca9b0 <std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>& std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)>::operator=<GameCore::AI::BoostSupportFunctions::Initialize()::$_13, void>(GameCore::AI::BoostSupportFunctions::Initialize()::$_13&&)>
-    0x1fca79f: add    rsp,0x10
-    0x1fca7a3: pop    rbx
-    0x1fca7a4: ret
-    */
-    xp2::unimplemented(0x1fca5f0);
+    auto bind = [this](const char* name, auto method) {
+        m_techBoostFunctions[Utilities::MakeHash(name)] =
+            [this, method](const Definition::Boost& boost, const Player::Instance& player) {
+                return (this->*method)(boost, player);
+            };
+    };
+    bind("HasAnyUnit", &BoostSupportFunctions::HasAnyUnit);
+    bind("HasUnit", &BoostSupportFunctions::HasUnit);
+    bind("HasScout", &BoostSupportFunctions::HasScout);
+    bind("HasTradeRoute", &BoostSupportFunctions::HasTradeRoute);
+    bind("CannotDeployUnit", &BoostSupportFunctions::CannotDeployUnit);
+    bind("NoCampKnowledge", &BoostSupportFunctions::NoCampKnowledge);
+    bind("NoResourceToImprove", &BoostSupportFunctions::NoResourceToImprove);
+    bind("NoSpecificResource", &BoostSupportFunctions::NoSpecificResource);
+    bind("NoTechFor", &BoostSupportFunctions::NoTechFor);
 }
 
-// XP2 pending 0x1fca9f0
+// Linux XP2 RVA 0x1fca9f0
 void BoostSupportFunctions::Uninitialize() {
-    /* XP2 assembly
-    0x1fca9f0: jmp    1fae9d0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
-    */
-    xp2::unimplemented(0x1fca9f0);
+    m_techBoostFunctions.clear();
 }
 
 // XP2 pending 0x1fcaa00
@@ -539,37 +406,10 @@ bool BoostSupportFunctions::HasUnit(const GameCore::Definition::Boost & boost, c
     xp2::unimplemented(0x1fcace0);
 }
 
-// XP2 pending 0x1fcae90
+// Linux XP2 RVA 0x1fcae90
 bool BoostSupportFunctions::NoTechFor(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x1fcae90: push   r14
-    0x1fcae92: push   rbx
-    0x1fcae93: push   rax
-    0x1fcae94: mov    r14,rdx
-    0x1fcae97: mov    rbx,rsi
-    0x1fcae9a: mov    rdi,rbx
-    0x1fcae9d: call   1ea42c0 <GameCore::Definition::Boost::GetBuildingReference() const@plt>
-    0x1fcaea2: test   rax,rax
-    0x1fcaea5: je     1fcaecf
-    0x1fcaea7: mov    rdi,rbx
-    0x1fcaeaa: call   1ea42c0 <GameCore::Definition::Boost::GetBuildingReference() const@plt>
-    0x1fcaeaf: mov    rdi,rax
-    0x1fcaeb2: call   1e58e50 <GameCore::Definition::Building::GetCollectionIndex() const@plt>
-    0x1fcaeb7: mov    ebx,eax
-    0x1fcaeb9: mov    rdi,r14
-    0x1fcaebc: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x1fcaec1: mov    rdi,rax
-    0x1fcaec4: mov    esi,ebx
-    0x1fcaec6: call   1eff7a0 <GameCore::Player::Techs::HasTechFor(GameCore::BuildingTypes) const@plt>
-    0x1fcaecb: xor    al,0x1
-    0x1fcaecd: jmp    1fcaed1
-    0x1fcaecf: mov    al,0x1
-    0x1fcaed1: add    rsp,0x8
-    0x1fcaed5: pop    rbx
-    0x1fcaed6: pop    r14
-    0x1fcaed8: ret
-    */
-    xp2::unimplemented(0x1fcae90);
+    const int building = boost.GetBuildingReference();
+    return building == -1 || !player.GetTechs()->HasTechForBuilding(player.active_upkeep()->tech_rules, building);
 }
 
 // XP2 pending 0x1fcaee0
@@ -649,22 +489,9 @@ bool BoostSupportFunctions::CannotDeployUnit(const GameCore::Definition::Boost &
     xp2::unimplemented(0x1fcaee0);
 }
 
-// XP2 pending 0x1fcafe0
+// Linux XP2 RVA 0x1fcafe0
 bool BoostSupportFunctions::NoCampKnowledge(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x1fcafe0: push   rax
-    0x1fcafe1: mov    rdi,rdx
-    0x1fcafe4: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x1fcafe9: mov    rdi,rax
-    0x1fcafec: call   1ef03a0 <GameCore::AI::Targets::GetKnowledgeBase() const@plt>
-    0x1fcaff1: mov    rdi,rax
-    0x1fcaff4: call   1e731e0 <GameCore::AI::CivKnowledge::NumKnownCamps() const@plt>
-    0x1fcaff9: test   eax,eax
-    0x1fcaffb: sete   al
-    0x1fcaffe: pop    rcx
-    0x1fcafff: ret
-    */
-    xp2::unimplemented(0x1fcafe0);
+    return !player.GetTargets().GetKnowledgeBase().NumKnownCamps();
 }
 
 // XP2 pending 0x1fcb000
@@ -828,12 +655,7 @@ bool BoostSupportFunctions::NoSpecificResource(const GameCore::Definition::Boost
     xp2::unimplemented(0x1fcb120);
 }
 
-// XP2 pending 0x21018f0
-BoostSupportFunctions::~BoostSupportFunctions() {
-    /* XP2 assembly
-    0x21018f0: jmp    1e39940 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Definition::Boost const&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    */
-    xp2::unimplemented(0x21018f0);
-}
+// Linux XP2 RVA 0x21018f0
+BoostSupportFunctions::~BoostSupportFunctions() = default;
 
 } // namespace GameCore::AI

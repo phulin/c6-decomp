@@ -5,7 +5,7 @@
 #include "Types/Vector.hpp"
 #include "Platform/JobSet.hpp"
 #include "Simulation/AiIndices.hpp"
-#include "GameCore/AI/BoostSupport.hpp"
+#include "GameCore/AI/BoostSupportFunctions.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "GameCore/AI/Lists/Handler.hpp"
@@ -652,6 +652,7 @@ private:
     Lists::Handler<int> m_favoredWonderQuery;
     Lists::Handler<int> m_favoredDistrictQuery;
     Lists::Handler<int> m_favoredCommemorationsQuery;
+    BoostSupportFunctions m_boostSupport;
     Lists::Handler<BoostSupport> m_techBoostSupportQuery;
     Lists::Handler<DiplomaticPreference> m_favoredAllianceQuery;
     Lists::Handler<int> m_favoredDiploActionQuery;
@@ -678,7 +679,6 @@ public:
     [[nodiscard]] bool IsProcessingAi() const noexcept;
 
     Lists::Handler<BoostSupport>& GetTechBoostHandler();
-    // XP2 declaration 0x1fcc610
     GameCore::AI::BoostSupportFunctions & GetBoostSupport();
     int GetHorizon(GameCore::AI::ValueHorizon horizon) const;
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetProjectModifierAnalyzers() const;

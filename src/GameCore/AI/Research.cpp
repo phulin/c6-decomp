@@ -1079,6 +1079,7 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
     for (unsigned i = 0; i < technologies.GetCount(); ++i)
         rows[i].Initialize(TechTypes{static_cast<int>(i)}, *player);
     m_treeAnalyzer.Initialize(rows);
+    m_boostManager.m_value.Initialize(m_pPlayer, 3);
     m_turnsToResearchUnit.m_value.assign(Definitions::GetUnitDefinitions().GetCount(), 0);
     if (GlobalAi::HasAiPersonality(player)) {
         const auto leader = GlobalAi::GetLeaderType(player);
@@ -1645,7 +1646,23 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
         }
     }
     if (choose && canQueueResearch(*m_pPlayer)) QueueNextTech(TechTypes{-1});
-    // Event reporting, the temporary boost ranking and score logging remain pending.
+    if (canQueueResearch(*m_pPlayer)) {
+        // TechValue indexes the temporarily ranked array until the second sort.
+        // Linux XP2 RVA 0x2187620
+        std::stable_sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) {
+            return b.SoloValue() < a.SoloValue();
+        });
+        ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> desired;
+        desired.reserve(rows.size());
+        for (const auto& row : rows)
+            if (row.GetNumTurns() >= 0 && !row.HasBoost()) desired.push_back(row.GoalTech());
+        m_boostManager.m_value.ManageBoosts(desired, "Seek Tech Boost");
+        // Linux XP2 RVA 0x2188460
+        std::stable_sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) {
+            return a.GoalTech() < b.GoalTech();
+        });
+    }
+    // Event reporting and score logging remain pending.
 }
 
 // Linux XP2 RVA 0x2186110

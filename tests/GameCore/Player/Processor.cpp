@@ -4936,7 +4936,6 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x1fcc610 GlobalAi::GetBoostSupport
 // XP2 test 0x1fe5720 GlobalAi::GetNumStartingCities
 // XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
 // XP2 test 0x208e540 GlobalAi::GetDiplomaticActionEvaluators

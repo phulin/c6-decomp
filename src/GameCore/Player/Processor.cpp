@@ -4,6 +4,8 @@
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/BoostHandler.hpp"
+#include "GameCore/Definition/BoostName.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/CityEvent.hpp"
@@ -2766,13 +2768,9 @@ Lists::Handler<BoostSupport>& GlobalAi::GetTechBoostHandler() {
     return m_techBoostSupportQuery;
 }
 
-// XP2 pending 0x1fcc610
-GameCore::AI::BoostSupportFunctions & GlobalAi::GetBoostSupport() {
-    /* XP2 assembly
-    0x1fcc610: lea    rax,[rdi+0x2f0]
-    0x1fcc617: ret
-    */
-    ::xp2::unimplemented(0x1fcc610);
+// Linux XP2 RVA 0x1fcc610
+BoostSupportFunctions& GlobalAi::GetBoostSupport() {
+    return m_boostSupport;
 }
 
 // Linux XP2 RVA 0x1fcc8e0
@@ -5018,6 +5016,7 @@ void GlobalAi::Initialize() {
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
         m_controlFactory.edit().Initialize();
         m_unitEfficiencies.Initialize();
+        m_boostSupport.Initialize();
         m_operationsSupport.Initialize();
         if (Context::Globals::GetGameplayDatabase()) {
             m_citySpecializationQuery.Initialize("AiBuildSpecializations", "SpecializationType", 0,
@@ -5079,6 +5078,24 @@ void GlobalAi::Initialize() {
                     return player.GetGrandStrategicAI().GetCityPlanner().GetSettlePreferences();
                 });
 
+            const auto& names = Definitions::GetBoostNameDefinitions();
+            const auto& handlers = Definitions::GetBoostHandlerDefinitions();
+            m_techBoostSupportQuery.Initialize("BoostHandlers", "HandlerId", "TechBoosts", BoostSupport{},
+                // Linux XP2 RVA 0x20ff830
+                [&names] { return names.GetCount(); },
+                // Linux XP2 RVA 0x20ff930
+                [&handlers](int row) { return handlers.AtRow(row)->GetBoostTypeReference()->GetBoostValue(); },
+                [](Lists::Handler<BoostSupport>::LIST&) {},
+                // Linux XP2 RVA 0x20ffaf0
+                [&handlers](Database::IDatabaseQuery1* query, BoostSupport& support, bool) {
+                    const auto* handler = handlers.AtRow(Lists::Handler<BoostSupport>::GetIndexRow(query));
+                    const char* tree = handler->GetBehaviorTree();
+                    support.BehaviorTreeName = tree ? tree : "";
+                    support.OperationNameHash = handler->GetOperationNameHash();
+                    support.UniquenessHash = handler->GetUniquenessTagHash();
+                    support.TestFunctionHash = handler->GetWinnowFunctionHash();
+                }, {});
+
             const auto& moves = Definitions::GetAllowedMoveDefinitions();
             auto initialize = [&](Lists::Handler<int>& handler, const char* system) {
                 handler.Initialize("AllowedMoves", "AllowedMoveType", system, -1,
@@ -5118,6 +5135,8 @@ void GlobalAi::Initialize() {
         }
     } catch (...) {
         m_unitEfficiencies.Uninitialize();
+        m_boostSupport.Uninitialize();
+        m_techBoostSupportQuery = {};
         m_operationsSupport.Uninitialize();
         indices = {};
         m_citySpecializationQuery = {};
@@ -6226,6 +6245,7 @@ void GlobalAi::Uninitialize() {
         failure = std::current_exception();
     }
     m_unitEfficiencies.Uninitialize();
+    m_boostSupport.Uninitialize();
     m_operationsSupport.Uninitialize();
     job_list.clear();
     // XP2 resets only this subset, leaving list queries alive until destruction.

@@ -1,4 +1,6 @@
 #include "BehaviorTreeGame.hpp"
+#include "GameCore/Definition/BoostHandler.hpp"
+#include "GameCore/Definition/BoostName.hpp"
 #include "AssaultRules.hpp"
 #include "GameCore/AI/BehaviorTree/IsCityThreatenedNode.hpp"
 #include "GameCore/Definition/TargetType.hpp"
@@ -136,6 +138,101 @@ struct TargetsTest {
 };
 
 struct ImprovementTimingTest {
+    static void boostTurns(Player::Instance& player, BehaviorTree::Manager& trees, Random& gameplay,
+                           unsigned syntheticLeader) {
+        // Stock XP2 has only TRAIT_LEADER_MAJOR_CIV in the TechBoosts system.
+        BoostManager stock;
+        stock.Initialize(&player, 3);
+        ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> goals;
+        goals.push_back(TechTypes{1});
+        goals.push_back(TechTypes{2});
+        stock.ManageBoosts(goals, "Seek Tech Boost");
+        check(stock.m_supportFunctions.size() == 13 && stock.m_managedBoosts.empty() &&
+              !trees.FindById(0x10000) && !gameplay.calls, "stock minor has no eligible boost handler");
+        stock.Uninitialize();
+
+        // Only this synthetic leader grants the test minor support functions.
+        player.game->config.slots[player.GetID()].leader = syntheticLeader;
+        Research science;
+        player.research_ai = &science;
+        science.Initialize(&player);
+        BoostManager boosts;
+        boosts.Initialize(&player, 3);
+        check(boosts.m_player == &player && boosts.m_allowedActiveBoosts == 3 &&
+              boosts.m_supportFunctions.size() == 13 && boosts.GetBoostPtr(TechTypes{1}) ==
+              Definitions::GetBoostDefinitions().At(1) && !boosts.GetBoostPtr(TechTypes{4}),
+              "research initializes the leader boost list and selects just the first reference");
+        Targets targets;
+        player.external_targets = &targets;
+        science.m_treeAnalyzer.Execute(0);
+        auto& signals = player.GetSignals();
+        signals.turn_activate.Emit(2, true);
+        signals.turn_activate.Emit(3, false);
+        check(!trees.FindById(0x10000), "wrong priority and reactivation skip boost selection");
+        signals.turn_activate.Emit(3, true);
+        auto* tree = trees.FindById(0x10000);
+        check(tree && tree->m_isTemporary && tree->m_ownerName == "Seek Tech Boost TECH_FAST" &&
+              tree->GetRequestPriority() == Control::ControlPriority{2} &&
+              player.GetAiControlManager().Find(tree->GetControlId()),
+              "ranked unboosted tech creates one controller for the shared uniqueness tag");
+        const auto& trigger = tree->GetTrigger();
+        check(trigger.TimeHorizon == 50 && trigger.BestImprovement && trigger.Improvement == ImprovementTypes{7} &&
+              trigger.Technology == TechTypes{0} && trigger.Unit1 == UnitTypes{1} && trigger.Unit2 == UnitTypes{-1} &&
+              trigger.ExpectedBonusValue == 20 && science.TechValue(TechTypes{0}) == FixedPoint{160} &&
+              science.TechValue(TechTypes{1}) == FixedPoint{200} && !gameplay.calls,
+              "quarter of temporarily ranked slot one is halved before goal order is restored");
+        signals.turn_activate.Emit(3, true);
+        check(!trees.FindById(0x20001),
+              "live controller retains uniqueness across turns");
+        trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+        ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> camps;
+        camps.push_back(TechTypes{3});
+        boosts.ManageBoosts(camps, "Seek Tech Boost");
+        check(boosts.m_managedBoosts.empty(), "no known camps rejects a boost before valuation");
+        ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> techs;
+        techs.push_back(TechTypes{0});
+        techs.push_back(TechTypes{1});
+        boosts.ManageBoosts(techs, "Seek Tech Boost");
+        tree = trees.FindById(0x20000);
+        check(tree && boosts.m_managedBoosts.size() == 1 &&
+              boosts.m_managedBoosts[0].BehaviorTreeControlId == tree->GetControlId() &&
+              tree->GetTrigger().ExpectedBonusValue == 20, "direct request respects input order and uniqueness");
+        trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+        auto& slot = player.game->config.slots[player.GetID()];
+        const auto status = slot.status;
+        slot.status = 3;
+        ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> none;
+        boosts.ManageBoosts(none, "Seek Tech Boost");
+        check(boosts.m_managedBoosts.size() == 1, "human handoff skips even stale controller cleanup");
+        slot.status = status;
+        boosts.ManageBoosts(none, "Seek Tech Boost");
+        check(boosts.m_managedBoosts.empty(), "empty request retires a destroyed controller");
+        boosts.Uninitialize();
+        player.external_targets = nullptr;
+        science.Uninitialize();
+        player.research_ai = nullptr;
+
+        CultureAi culture;
+        player.culture_ai = &culture;
+        culture.Initialize(&player);
+        (*culture.m_threadedCivicAnalyzer.m_analyzers)[0].Increase(79);
+        BoostManager civic;
+        civic.Initialize(&player, 1);
+        check(civic.GetBoostPtr(CivicTypes{0}) == Definitions::GetBoostDefinitions().At(4) &&
+              !civic.GetBoostPtr(CivicTypes{1}), "civic reference order and empty collection");
+        ::Types::Vector<CivicTypes, ::Types::LinearAlloc::Default<1, 0>> desired;
+        desired.push_back(CivicTypes{0});
+        civic.ManageBoosts(desired, "Civic");
+        tree = trees.FindById(0x30000);
+        check(tree && tree->m_ownerName == "Civic CIVIC_TEST" && tree->GetTrigger().ExpectedBonusValue == 9 &&
+              civic.m_managedBoosts.size() == 1 && !gameplay.calls,
+              "civic score truncates before the final shift and consumes no random draw");
+        trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+        civic.Uninitialize();
+        culture.Uninitialize();
+        player.culture_ai = nullptr;
+    }
+
     static void treeJobs(Player::Instance& player, Game::Techs& techRules, Game::Culture& civicRules,
                          GlobalAi& global, Simulation::PlayerUpkeep& upkeep) {
         Research science;
@@ -5973,6 +6070,99 @@ struct StrategicLifetimeTest {
         defs.catalog.game.map_instance = nullptr;
     }
 
+    static void boostLists(UnitDefinitions& defs, Fixture& f) {
+        namespace bt = BehaviorTree;
+        using namespace Definitions;
+        auto& player = f.game.players[0];
+        auto& global = defs.catalog.global_ai;
+        global.m_defaultAiDiscount = 0;
+        global.m_valueHorizons[1] = 21;
+        for (int i = 0; i < 13; ++i) {
+            auto& name = defs.append(GetBoostNameDefinitions());
+            name.SetBoostValue(i);
+        }
+        for (int i = 0; i < 3; ++i) {
+            auto handler = std::make_unique<Definition::BoostHandler>();
+            handler->SetDatabaseRowId(i + 1);
+            handler->SetCollectionIndex(i);
+            handler->SetBoostTypeReference(GetBoostNameDefinitions().At(i == 0 ? 12 : i));
+            handler->SetBehaviorTree("seek");
+            handler->SetOperationName(nullptr);
+            handler->SetUniquenessTag(i == 0 ? "BUILD" : "OTHER");
+            handler->SetWinnowFunction(i == 0 ? nullptr : i == 1 ? "NoTechFor" : "NoCampKnowledge");
+            const_cast<Definition::BoostHandlerCollection&>(GetBoostHandlerDefinitions()).push_back(std::move(handler));
+        }
+        for (int i = 0; i < 5; ++i) {
+            auto boost = std::make_unique<Definition::Boost>();
+            boost->SetCollectionIndex(i);
+            boost->SetBoostReference(GetBoostNameDefinitions().At(i == 2 ? 1 : i == 3 ? 2 : 12));
+            boost->technology = i == 4 ? -1 : i;
+            boost->civic = i == 4 ? 0 : -1;
+            if (i == 1) {
+                boost->improvement = 7;
+                boost->boosting_tech = 0;
+                boost->unit1 = 0;
+            }
+            const_cast<Definition::BoostCollection&>(GetBoostDefinitions()).push_back(std::move(boost));
+        }
+        for (int i = 0; i < 5; ++i) {
+            auto& tech = defs.append(GetTechnologyDefinitions());
+            tech.SetTechnologyType(i == 1 ? "TECH_FAST" : "TECH_OTHER");
+            tech.SetCost(i == 1 ? 1 : 5);
+            tech.SetEraReference(0);
+            tech.SetIsEmbarkAll(true);
+            Definition::BoostReferenceCollection refs;
+            if (i != 4) refs.push_back(GetBoostDefinitions().At(i));
+            if (i == 1) refs.push_back(GetBoostDefinitions().At(0));
+            tech.SetBoostCollectionReference(std::move(refs));
+            f.techs.definitions.push_back(tech);
+            f.techs.iteration.push_back(i);
+            f.techs.nodes.emplace_back(i);
+        }
+        auto& civic = defs.append(GetCivicDefinitions());
+        civic.SetCivicType("CIVIC_TEST");
+        civic.SetBoostCollectionRef({4, 0});
+        defs.append(GetCivicDefinitions()).SetBoostCollectionRef({});
+        Player::Techs techs{f.techs};
+        techs.queue = {1};
+        techs.boost_triggered[3] = true;
+        Player::Culture civics{f.culture};
+        Player::Influence influence;
+        Player::Resources stock{Simulation::Economic{100}, {}};
+        Simulation::PlayerUpkeep upkeep{f.techs, techs, f.roster.grants.treasury, f.culture, civics, influence, stock};
+        upkeep.science.beliefs_q8 = 256;
+        f.roster.manager.upkeep = &upkeep;
+        f.roster.grants.build_units = {1};
+        player.game_era = 1;
+        Game::GlobalParameters parameters;
+        Context::Globals::ms_pkParameters = &parameters;
+        Definition::BehaviorTreeCollection prototypes;
+        auto row = std::make_unique<Definition::BehaviorTree>();
+        row->SetTreeName("seek");
+        row->SetCollectionIndex(0);
+        prototypes.push_back(std::move(row));
+        Simulation::Test::BehaviorTreeGame active(&global);
+        auto& factory = bt::Factory::Edit();
+        auto& prototype = factory.configure(prototypes)[0];
+        prototype.Initialize(1, factory.prototypeManager(), true);
+        prototype.m_definitions[0] = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_NOTIFY_OWNER, {bt::NotifyOwnerData{}}};
+        bt::BehaviorTree::InitializeUpdateFunctions();
+        bt::Manager trees;
+        player.behavior_trees = &trees;
+        trees.grants = &f.grants;
+        trees.Initialize(&player);
+        auto leader = std::make_unique<Definition::Leader>();
+        leader->SetCollectionIndex(GetLeaderDefinitions().GetCount());
+        leader->SetLeaderType("TEST_BOOST_LEADER");
+        const auto syntheticLeader = leader->GetTypeHash();
+        const_cast<Definition::LeaderCollection&>(GetLeaderDefinitions()).push_back(std::move(leader));
+        ImprovementTimingTest::boostTurns(player, trees, f.gameplay, syntheticLeader);
+        trees.Uninitialize();
+        player.behavior_trees = nullptr;
+        Context::Globals::ms_pkParameters = defs.restore.parameters;
+        f.roster.manager.upkeep = nullptr;
+    }
+
     static void cityLists() {
         using namespace Definitions;
         sqlite3* raw{};
@@ -5985,6 +6175,8 @@ struct StrategicLifetimeTest {
             CREATE TABLE AgendaTraits(AgendaType, TraitType);
             CREATE TABLE Difficulties(DifficultyType);
             CREATE TABLE AllowedMoves(AllowedMoveType);
+            CREATE TABLE BoostHandlers(HandlerId);
+            INSERT INTO BoostHandlers VALUES ('BUILD'),('TECH'),('CAMP');
             CREATE TABLE CityEvents(EventType);
             CREATE TABLE Buildings(BuildingType);
             CREATE TABLE Districts(DistrictType);
@@ -5992,17 +6184,20 @@ struct StrategicLifetimeTest {
             CREATE TABLE PlotEvalConditions(ConditionType);
             CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
             CREATE TABLE AiFavoredItems(ListType, Item, Favored BOOLEAN, Value, StringVal, TooltipString);
-            INSERT INTO Leaders VALUES ('MINOR',NULL);
+            INSERT INTO Leaders VALUES ('MINOR',NULL), ('TEST_BOOST_LEADER',NULL);
+            INSERT INTO LeaderTraits VALUES ('TEST_BOOST_LEADER','BOOST_TRAIT');
             INSERT INTO LeaderTraits VALUES ('MINOR','LEADER_TRAIT');
             INSERT INTO CivilizationTraits VALUES ('CIV','CIV_TRAIT');
             INSERT INTO AgendaTraits VALUES ('AGENDA','AGENDA_TRAIT');
-            INSERT INTO Difficulties VALUES ('FIRST'),('SECOND');
+            INSERT INTO Difficulties VALUES ('FIRST'),('SECOND'),('DIFFICULTY_WARLORD');
             INSERT INTO CityEvents(rowid,EventType) VALUES (17,'FOUND'),(9,'BUILD'),(3,'ZONE');
             INSERT INTO Buildings VALUES ('WONDER');
             INSERT INTO Districts VALUES ('CENTER');
             INSERT INTO AiBuildSpecializations VALUES ('SPECIAL');
             INSERT INTO PlotEvalConditions VALUES ('Total Yield');
             INSERT INTO AiLists VALUES
+                ('DefaultTechBoostSupportList','TRAIT_LEADER_MAJOR_CIV','TechBoosts','DIFFICULTY_WARLORD',NULL,NULL),
+                ('B','BOOST_TRAIT','TechBoosts',NULL,NULL,NULL),
                 ('L','LEADER_TRAIT','CityEvents',NULL,NULL,NULL),
                 ('C','CIV_TRAIT','CityEvents',NULL,NULL,NULL),
                 ('A',NULL,'CityEvents','SECOND','SECOND','AGENDA_TRAIT'),
@@ -6012,6 +6207,8 @@ struct StrategicLifetimeTest {
                 ('PL','LEADER_TRAIT','PlotEvaluations',NULL,NULL,NULL),
                 ('PA',NULL,'PlotEvaluations',NULL,NULL,'AGENDA_TRAIT');
             INSERT INTO AiFavoredItems VALUES
+                ('DefaultTechBoostSupportList','BUILD',1,0,NULL,NULL),
+                ('B','BUILD',1,0,NULL,NULL), ('B','TECH',1,0,NULL,NULL), ('B','CAMP',1,0,NULL,NULL),
                 ('L','FOUND',1,1,'base',NULL), ('L','BUILD',1,1,'leader',NULL),
                 ('C','BUILD',1,1,'civilization',NULL), ('A','BUILD',0,99,'agenda',NULL),
                 ('W','WONDER',1,-3,NULL,NULL), ('D','CENTER',0,11,NULL,NULL),
@@ -6109,6 +6306,7 @@ struct StrategicLifetimeTest {
         check(site.Condition == CitySiteConditions{0} && site.ThresholdValue == 7 && site.Value == -6 &&
               site.YieldValues.at(0) == 1 && site.TooltipString == "tip", "condition subtype and retained tooltip");
         foundingTree(defs, f, center, build);
+        boostLists(defs, f);
         slot.leader = UINT32_MAX;
         planner.Initialize(&player);
         check(!planner.GetSettlePreferences().size() && !planner.m_wonderPreferences[0] &&

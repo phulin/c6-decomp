@@ -18,6 +18,9 @@ public:
 
 private:
     friend struct Lists::HandlerTest;
+    friend struct GlobalAi;
+    friend class BoostManager;
+    friend class BoostSupportFunctions;
     std::string BehaviorTreeName;
     uint32_t OperationNameHash = UINT32_MAX;
     uint32_t UniquenessHash = 0;
