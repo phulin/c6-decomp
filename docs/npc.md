@@ -242,9 +242,12 @@ zero RNG draws with supplied evaluations and rules.
 Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
 and emitted cleanup. Partial entries retain verified inline assembly. The local registry
 uses dense indices for three selectors and four decorators. Decisions cover
-raid score, recruitment, unit search, target search and operation readiness.
+trigger decoding, raid score, recruitment, unit search, target search and
+operation readiness.
 Leaves cover notification, spawning, upgrades, city requests, operation
-target changes and formations.
+target changes, formations and unit movement. Trigger decoding assigns the
+live unit controller and updates its control view. Movement uses the unit
+planner for reachability and checks signed influence when danger is disabled.
 Other payloads and the SQL factory, leader triggers, event subscriptions,
 military operation teardown, archive desync handling and native controller
 ID recycling remain open. The simulator must supply a live player,
