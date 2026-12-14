@@ -25,17 +25,17 @@ rva	implementation	test	status	limits
 0x2101690	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2103e00	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x21139f0	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::GetIndexRow	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101090	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
-0x2101540	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
+0x2101090	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Sizes resource, feature and yield arrays from live definitions. For standalone construction before context or repository binding, GlobalAi::Initialize fills these arrays later.
+0x2101540	GameCore::AI::Lists::Handler<GameCore::AI::CitySiteEvaluation>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Default destruction releases city site arrays and tooltip storage.
 0x2101040	GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x21015f0	GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2100de0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2101740	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2103db0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x21124a0	GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::GetIndexRow	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101220	GameCore::AI::Lists::Handler<std::string>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2101350	GameCore::AI::Lists::Handler<std::string>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103e50	GameCore::AI::Lists::Handler<std::string>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101220	GameCore::AI::Lists::Handler<String::Basic>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2101350	GameCore::AI::Lists::Handler<String::Basic>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103e50	GameCore::AI::Lists::Handler<String::Basic>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2100d90	GameCore::AI::Lists::Handler<bool>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x21017f0	GameCore::AI::Lists::Handler<bool>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2103d10	GameCore::AI::Lists::Handler<bool>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
@@ -53,5 +53,5 @@ rva	implementation	test	status	limits
 0x21037b0	GameCore::AI::BoostSupport::BoostSupport	tests/GameCore/Utilities/Templates.cpp	implemented	Host string and function storage.
 0x21135b0	GameCore::AI::BoostSupport::operator=	tests/GameCore/Utilities/Templates.cpp	implemented	Host memberwise assignment.
 0x2112060	GameCore::AI::TriggeredTreeInfo::operator=	tests/GameCore/Utilities/Templates.cpp	implemented	Host memberwise assignment.
-0x2103770	GameCore::AI::CitySiteEvaluation::~CitySiteEvaluation	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
-0x2192520	GameCore::AI::CitySiteEvaluation::CitySiteEvaluation	tests/GameCore/Utilities/Templates.cpp	implemented	Test supplies resource, feature and yield collections. Global definition access remains pending.
+0x2103770	GameCore::AI::CitySiteEvaluation::~CitySiteEvaluation	tests/GameCore/Utilities/Templates.cpp	implemented	Default destruction releases city site arrays and tooltip storage.
+0x2192520	GameCore::AI::CitySiteEvaluation::CitySiteEvaluation	tests/GameCore/Utilities/Templates.cpp	implemented	Sizes resource, feature and yield arrays from live definitions. For standalone construction before context or repository binding, GlobalAi::Initialize fills these arrays later.

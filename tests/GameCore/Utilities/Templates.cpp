@@ -1,6 +1,7 @@
 #include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "DefinitionContext.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Lists/Handler.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
 #include "GameCore/CachedValue.hpp"
@@ -152,10 +153,82 @@ struct HandlerTest {
         }
     }
 
+    static void globalHandlers(GlobalAi& ai) {
+        check(&ai.GetAgendaHandler() == &ai.m_favoredAgendaQuery, "GetAgendaHandler");
+        check(&ai.GetCivicsHandler() == &ai.m_favoredCivicQuery, "GetCivicsHandler");
+        check(&ai.GetPoliciesHandler() == &ai.m_favoredPolicyQuery, "GetPoliciesHandler");
+        check(&ai.GetProjectsHandler() == &ai.m_favoredProjectQuery, "GetProjectsHandler");
+        check(&ai.GetResolutionHandler() == &ai.m_favoredResolutionQuery, "GetResolutionHandler");
+        check(&ai.GetDiscussionHandler() == &ai.m_favoredDiscussionQuery, "GetDiscussionHandler");
+        check(&ai.GetTechsHandler() == &ai.m_favoredTechQuery, "GetTechsHandler");
+        check(&ai.GetTriggeredTreesHandler() == &ai.m_triggeredBehaviorTreesQuery, "GetTriggeredTreesHandler");
+        check(&ai.GetWondersHandler() == &ai.m_favoredWonderQuery, "GetWondersHandler");
+        check(&ai.GetDistrictsHandler() == &ai.m_favoredDistrictQuery, "GetDistrictsHandler");
+        check(&ai.GetCommemorationsHandler() == &ai.m_favoredCommemorationsQuery, "GetCommemorationsHandler");
+        check(&ai.GetTechBoostHandler() == &ai.m_techBoostSupportQuery, "GetTechBoostHandler");
+        check(&ai.GetAllianceHandler() == &ai.m_favoredAllianceQuery, "GetAllianceHandler");
+        check(&ai.GetDiploActionHandler() == &ai.m_favoredDiploActionQuery, "GetDiploActionHandler");
+        check(&ai.GetCitySiteHandler() == &ai.m_citySiteQuery, "GetCitySiteHandler");
+        check(&ai.GetPseudoYieldBonusHandler() == &ai.m_playerPseudoYieldBonusQuery, "GetPseudoYieldBonusHandler");
+        check(&ai.GetScoutUseHandler() == &ai.m_scoutUseQuery, "GetScoutUseHandler");
+        check(&ai.GetYieldBonusHandler() == &ai.m_playerYieldBonusQuery, "GetYieldBonusHandler");
+        check(&ai.GetYieldSensitivityHandler() == &ai.m_playerYieldSensitivityQuery, "GetYieldSensitivityHandler");
+        check(&ai.GetUnitPreferenceHandler() == &ai.m_unitPreferenceQuery, "GetUnitPreferenceHandler");
+        check(&ai.GetCitySettlementHandler() == &ai.m_citySettlementQuery, "GetCitySettlementHandler");
+        check(&ai.GetCitySpecializationHandler() == &ai.m_citySpecializationQuery, "GetCitySpecializationHandler");
+        check(&ai.GetHomelandMoveHandler() == &ai.m_homelandMoveQuery, "GetHomelandMoveHandler");
+        check(&ai.GetSavingsHandler() == &ai.m_savingsQuery, "GetSavingsHandler");
+        check(&ai.GetTacticsMoveHandler() == &ai.m_tacticalMoveQuery, "GetTacticsMoveHandler");
+        check(&ai.GetOperationsHandler() == &ai.m_operationsQuery, "GetOperationsHandler");
+        check(&ai.GetPerWarOperationsHandler() == &ai.m_perWarOperationsQuery, "GetPerWarOperationsHandler");
+        check(&ai.GetUnitPriorityHandler() == &ai.m_unitPriorityQuery, "GetUnitPriorityHandler");
+        check(&ai.GetVictoryStrategyHandler() == &ai.m_victoryStrategyQuery, "GetVictoryStrategyHandler");
+        check(&ai.GetCityEventHandler() == &ai.m_cityTriggersQuery, "GetCityEventHandler");
+
+        const auto& city = ai.GetCitySiteHandler().m_defaultValue;
+        check(city.ResourceValues.size() == 2 && city.FeatureValues.size() == 4 &&
+              city.YieldValues.size() == 6, "city site defaults after late definition binding");
+        check(ai.GetTriggeredTreesHandler().m_defaultValue.Priority == 3 &&
+              ai.GetTechBoostHandler().m_defaultValue.OperationNameHash == UINT32_MAX &&
+              ai.GetCityEventHandler().m_defaultValue.GetLength() == 0, "global handler defaults");
+
+        std::vector<int> order;
+        {
+            GlobalAi other;
+            check(other.GetCitySiteHandler().m_defaultValue.YieldValues.size() == 6,
+                  "city site defaults with live definitions");
+            other.GetTacticsMoveHandler().m_leaderQuery.reset(new Query(order, 3));
+            other.GetCivicsHandler().m_agendaQuery.reset(new Query(order, 1));
+            other.GetHomelandMoveHandler().m_civilizationQuery.reset(new Query(order, 2));
+            other.GetCityEventHandler().m_leaderQuery.reset(new Query(order, 4));
+            other.GetYieldBonusHandler().m_agendaQuery.reset(new Query(order, 5));
+            other.GetOperationsHandler().m_leaderQuery.reset(new Query(order, 7));
+            other.GetTacticsMoveHandler().m_listQuery.reset(new Query(order, 8));
+            other.GetCityEventHandler().m_listQuery.reset(new Query(order, 6));
+            other.GetCityEventHandler().m_defaultValue = "CITY_EVENT";
+            check(!ai.GetTacticsMoveHandler().m_leaderQuery &&
+                  ai.GetCityEventHandler().m_defaultValue.GetLength() == 0, "owner isolation");
+            other.Uninitialize();
+            check(order == std::vector{1, 2, 3, 4, 5} && other.GetOperationsHandler().m_leaderQuery &&
+                  other.GetTacticsMoveHandler().m_listQuery &&
+                  other.GetCityEventHandler().m_defaultValue == "CITY_EVENT", "selective query cleanup");
+        }
+        check(order == std::vector{1, 2, 3, 4, 5, 6, 7, 8}, "reverse destruction of remaining queries");
+    }
+
     static void run() {
         Simulation::Test::DefinitionContext fixture;
         fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
         Definition::RepositoryTest::populate(*fixture.context.m_pkDefinitions);
+        GameCore::Game::Instance game;
+        game.global_ai = &fixture.global_ai;
+        auto* saved = Context::Globals::GetGame();
+        Context::Globals::ms_pkCurrentGame = &game;
+        game.GetGlobalAi().Initialize();
+        globalHandlers(game.GetGlobalAi());
+        game.GetGlobalAi().Uninitialize();
+        Context::Globals::ms_pkCurrentGame = saved;
+
         Handler<CitySiteEvaluation> handler;
         const auto& site = handler.m_defaultValue;
         check(site.ThresholdValue == 0 && site.Value == 0
@@ -168,7 +241,7 @@ struct HandlerTest {
         lifecycle<Q8>();
         lifecycle<BoostSupport>();
         lifecycle<TriggeredTreeInfo>();
-        lifecycle<std::string>();
+        lifecycle<String::Basic>();
         lifecycle<DiplomaticPreference>();
         std::vector<int> order;
         Query query(order, 1);

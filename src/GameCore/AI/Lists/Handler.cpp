@@ -2486,7 +2486,7 @@ template<> void Handler<GameCore::AI::TriggeredTreeInfo>::ExecuteAgendaQuery(LIS
 }
 
 // XP2 pending 0x1fe4280
-template<> void Handler<std::string>::ExecuteLeaderQuery(LIST& list, const char * leaderName, GameCore::CivilizationTypes civ, GameCore::HandicapTypes handicap) {
+template<> void Handler<String::Basic>::ExecuteLeaderQuery(LIST& list, const char * leaderName, GameCore::CivilizationTypes civ, GameCore::HandicapTypes handicap) {
     /* XP2 assembly
     0x1fe4280: push   rbp
     0x1fe4281: push   r15
@@ -2684,7 +2684,7 @@ template<> void Handler<std::string>::ExecuteLeaderQuery(LIST& list, const char 
 }
 
 // XP2 pending 0x1fe4530
-template<> void Handler<std::string>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
+template<> void Handler<String::Basic>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
     /* XP2 assembly
     0x1fe4530: push   rbp
     0x1fe4531: push   r15
@@ -2794,7 +2794,7 @@ template<> void Handler<std::string>::ExecuteAgendaQuery(LIST& list, GameCore::A
 }
 
 // XP2 pending 0x2102850
-template<> template<> void Handler<std::string>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::CityEvent>>(const char* itemTable, const char* itemColumn, const std::string&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::CityEvent>& repository, LISTFUNC&& list) {
+template<> template<> void Handler<String::Basic>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::CityEvent>>(const char* itemTable, const char* itemColumn, const String::Basic&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::CityEvent>& repository, LISTFUNC&& list) {
     /* XP2 assembly
     0x2102850: push   rbp
     0x2102851: push   r15

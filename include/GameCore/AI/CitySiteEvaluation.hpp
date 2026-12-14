@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "AutoVariableString.hpp"
@@ -27,15 +28,23 @@ public:
     AutoVariableString toString() const;
     // Linux XP2 RVA 0x2192520
     CitySiteEvaluation() : ThresholdValue(0), Value(0) {
-        ResourceValues.assign(Definitions::GetResourceDefinitions().GetCount(), 0);
-        FeatureValues.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
-        YieldValues.assign(Definitions::GetYieldDefinitions().GetCount(), 0);
+        // Standalone turn owners can be constructed before the game context.
+        if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+            ResetDefinitionValues();
         ResourceClassValues.assign(3, 0);
     }
     // XP2 declaration 0x2192660
     void AddSubValue(int value, const String::Basic & subType);
 private:
+    friend struct GlobalAi;
     friend struct Lists::HandlerTest;
+
+    void ResetDefinitionValues() {
+        ResourceValues.assign(Definitions::GetResourceDefinitions().GetCount(), 0);
+        FeatureValues.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
+        YieldValues.assign(Definitions::GetYieldDefinitions().GetCount(), 0);
+    }
+
     GameCore::AI::CitySiteConditions Condition;  // 0x0
     int ThresholdValue;  // 0x4
     int Value;  // 0x8

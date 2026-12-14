@@ -4648,6 +4648,9 @@ void test_hotseat_contexts() {
             if (priority != 4) return true;
             auto* bound = Globals::GetContext();
             checkOwners(first);
+            auto& moves = first.game.GetGlobalAi().GetTacticsMoveHandler();
+            check(&moves != &second.game.GetGlobalAi().GetTacticsMoveHandler(),
+                  "sessions share a tactical move handler");
             check(Globals::GetGame() == &first.game && bound && Globals::GetDefinitions() &&
                   Globals::GetConfiguration() == &first.units().game.config &&
                   Globals::GetParameters() == &first.game.parameters &&
@@ -4660,6 +4663,9 @@ void test_hotseat_contexts() {
             check(Globals::GetGame() == &first.game && Globals::GetContext() == bound,
                   "failed nested command lost the active context");
             command(second, "step");
+            check(Globals::GetGame() == &first.game &&
+                  &Globals::GetGame()->GetGlobalAi().GetTacticsMoveHandler() == &moves,
+                  "nested activation lost the original tactical move handler");
             checkOwners(first);
             check(Globals::GetGame() == &first.game && Globals::GetContext() == bound &&
                   first.processing() && !second.processing(), "nested activation leaked work or definitions");
@@ -4873,22 +4879,13 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x1fcc340 GlobalAi::GetTechBoostHandler
 // XP2 test 0x1fcc610 GlobalAi::GetBoostSupport
-// XP2 test 0x1fe4270 GlobalAi::GetCityEventHandler
 // XP2 test 0x1fe5720 GlobalAi::GetNumStartingCities
 // XP2 test 0x201cd20 GlobalAi::GetControlFactory
 // XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
-// XP2 test 0x203a900 GlobalAi::GetCivicsHandler
-// XP2 test 0x203a910 GlobalAi::GetPoliciesHandler
-// XP2 test 0x203a920 GlobalAi::GetResolutionHandler
-// XP2 test 0x203a930 GlobalAi::GetDiscussionHandler
-// XP2 test 0x206e310 GlobalAi::GetAllianceHandler
-// XP2 test 0x206e320 GlobalAi::GetDiploActionHandler
 // XP2 test 0x208e540 GlobalAi::GetDiplomaticActionEvaluators
 // XP2 test 0x208ebb0 GlobalAi::GetAllianceModifierAnalyzers
 // XP2 test 0x2096830 GlobalAi::GetDiplomaticSupport
-// XP2 test 0x20a8a90 GlobalAi::GetSavingsHandler
 // XP2 test 0x20b9ee0 GlobalAi::GetEspionageManager
 // XP2 test 0x20f41d0 GlobalAi::Write
 // XP2 test 0x20f42d0 GlobalAi::Read
@@ -4912,34 +4909,13 @@ int main(int argc, char** argv) {
 // XP2 test 0x20fb260 GlobalAi::IsInstanced
 // XP2 test 0x2118e40 GlobalAi::GetGovernorModifierAnalyzers
 // XP2 test 0x2118f90 GlobalAi::GetGovernorPromotionModifierAnalyzers
-// XP2 test 0x2126540 GlobalAi::GetWondersHandler
-// XP2 test 0x2126550 GlobalAi::GetDistrictsHandler
-// XP2 test 0x2126560 GlobalAi::GetCitySpecializationHandler
-// XP2 test 0x2126570 GlobalAi::GetCitySiteHandler
-// XP2 test 0x21272d0 GlobalAi::GetAgendaHandler
-// XP2 test 0x21272e0 GlobalAi::GetCommemorationsHandler
-// XP2 test 0x21272f0 GlobalAi::GetCitySettlementHandler
-// XP2 test 0x2127300 GlobalAi::GetUnitPriorityHandler
-// XP2 test 0x2127310 GlobalAi::GetYieldBonusHandler
-// XP2 test 0x2127320 GlobalAi::GetYieldSensitivityHandler
-// XP2 test 0x2127330 GlobalAi::GetPseudoYieldBonusHandler
-// XP2 test 0x2127340 GlobalAi::GetProjectsHandler
 // XP2 test 0x2127d20 GlobalAi::GetCommemorationModifierAnalyzers
-// XP2 test 0x214f620 GlobalAi::GetOperationsHandler
-// XP2 test 0x214f630 GlobalAi::GetPerWarOperationsHandler
-// XP2 test 0x214f640 GlobalAi::GetUnitPreferenceHandler
-// XP2 test 0x214f650 GlobalAi::GetScoutUseHandler
-// XP2 test 0x215a9f0 GlobalAi::GetTacticsMoveHandler
-// XP2 test 0x215aa00 GlobalAi::GetHomelandMoveHandler
 // XP2 test 0x21664a0 GlobalAi::GetOperationsSupport
 // XP2 test 0x2183450 GlobalAi::GetReligiousManager
-// XP2 test 0x218a100 GlobalAi::GetTechsHandler
 // XP2 test 0x21d6210 GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers
 // XP2 test 0x21d6220 GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers
 // XP2 test 0x21d6310 GlobalAi::GetPolicyModifierAnalyzers
 // XP2 test 0x21dd450 GlobalAi::GetVictorySupport
-// XP2 test 0x21dd530 GlobalAi::GetVictoryStrategyHandler
-// XP2 test 0x21ddad0 GlobalAi::GetTriggeredTreesHandler
 // XP2 test 0x28e1440 GlobalAi::GetMayhemTracker
 
 // XP2 test 0x2272e60 TurnPhase::TurnPhase

@@ -2,6 +2,7 @@
 
 #include "Database/Interfaces.hpp"
 #include "FixedPointT.hpp"
+#include "String/Basic.hpp"
 #include "XP2/Types.hpp"
 
 #include <EASTL/vector.h>
@@ -82,6 +83,7 @@ public:
 
 private:
     friend struct HandlerTest;
+    friend struct GameCore::AI::GlobalAi;
 
     // Linux XP2 RVA 0x21139f0 0x21124a0
     static int GetIndexRow(Database::IDatabaseQuery1* query) { return query->GetInt(0); }
