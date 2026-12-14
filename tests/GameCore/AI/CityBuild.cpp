@@ -932,7 +932,7 @@ void buildingValues() {
     auto& happiness = addWeight("PSEUDOYIELD_HAPPINESS");
     addWeight("PSEUDOYIELD_GOLDENAGE_POINT").SetDefaultValue(0.5f);
     amenityValues(f, happiness);
-    f.manager.buildings[0].wonder_preference = 0;
+    preferences[0] = 0;
     granary.SetEntertainment(3);
     granary.SetRegionalRange(1);
     const auto base = 10 * (480 + 256 + 256 - 128);
