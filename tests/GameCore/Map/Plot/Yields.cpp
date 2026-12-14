@@ -104,7 +104,7 @@ void CheckResourceValues() {
     GameCore::Player::Instance minor;
     minor.id = 4;
     minor.era = 0;
-    Check(defs.GainResourceValue(minor, -1, 1, rate, 0, 100).raw == 0, "no resource before upkeep");
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{-1}, 1, rate, 0, 100).raw == 0, "no resource before upkeep");
 
     Simulation::Test::DefinitionContext context;
     context.context.m_pkDefinitions = std::make_unique<Repository>();
@@ -155,8 +155,18 @@ void CheckResourceValues() {
           defs.DiscountTimedIncomeStream(one, rate, 0, 100).raw == 10578 &&
           defs.DiscountTimedIncomeStream(one, rate, 100, 0).raw == -10578, "discount stream endpoints");
 
-    defs.resources = {{1, 0, "RESOURCECLASS_BONUS"}, {2, 0, "RESOURCECLASS_LUXURY"},
-                      {3, 0, "RESOURCECLASS_STRATEGIC"}};
+    auto& catalog = const_cast<ResourceCollection&>(rows::GetResourceDefinitions());
+    auto addResource = [&](const char* category) -> Resource& {
+        auto row = std::make_unique<Resource>();
+        row->SetCollectionIndex(catalog.GetCount());
+        row->SetResourceClassType(category);
+        auto& result = *row;
+        catalog.push_back(std::move(row));
+        return result;
+    };
+    addResource("RESOURCECLASS_BONUS");
+    addResource("RESOURCECLASS_LUXURY");
+    auto& iron = addResource("RESOURCECLASS_STRATEGIC");
     GameCore::Game::Techs science_rules;
     GameCore::Player::Techs techs{science_rules};
     GameCore::Game::Culture civic_rules;
@@ -164,18 +174,18 @@ void CheckResourceValues() {
     GameCore::Player::Influence influence;
     GameCore::Player::Treasury treasury{4};
     GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt, std::nullopt,
-        GameCore::Definition::Resource_Consumption{true, 0, 0, 10}}, defs.resources};
+        GameCore::Definition::Resource_Consumption{true, 0, 0, 10}}};
     Simulation::PlayerUpkeep upkeep{science_rules, techs, treasury, civic_rules, civics, influence, stock};
     minor.upkeep = &upkeep;
-    Check(defs.GainResourceValue(minor, 0, 1, rate, 0, 100).raw == 0 &&
-          defs.GainResourceValue(minor, 1, 1, rate, 0, 100).raw == 10578,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{0}, 1, rate, 0, 100).raw == 0 &&
+          defs.GainResourceValue(minor, GameCore::ResourceTypes{1}, 1, rate, 0, 100).raw == 10578,
           "city resource gain over one hundred turns");
     stock.ChangeBannedResource(1, 1);
-    Check(defs.GainResourceValue(minor, 1, 1, rate, 0, 100).raw == 0, "banned luxury");
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{1}, 1, rate, 0, 100).raw == 0, "banned luxury");
     stock.ChangeBannedResource(1, -1);
     stock.Stock()[1].amounts[0] = 2;
-    Check(defs.GainResourceValue(minor, 1, -1, rate, 0, 100).raw == -10578 &&
-          defs.GainResourceValue(minor, 1, 1, {}, 0, 250).raw == 200 * 256,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{1}, -1, rate, 0, 100).raw == -10578 &&
+          defs.GainResourceValue(minor, GameCore::ResourceTypes{1}, 1, {}, 0, 250).raw == 200 * 256,
           "duplicate luxury loss and positive cap");
 
     auto era = std::make_unique<Era>();
@@ -194,7 +204,6 @@ void CheckResourceValues() {
     expansion->SetResourceCost(10);
     expansion->SetResourceMaintenanceAmount(1);
     const_cast<Unit_XP2Collection&>(rows::GetUnit_XP2Definitions()).push_back(std::move(expansion));
-    auto& iron = defs.resources[2];
     iron.strategic_unit_collection.push_back(&unit);
     GameCore::Definition::Project project{};
     iron.resource_project_collection.push_back(&project);
@@ -210,22 +219,22 @@ void CheckResourceValues() {
     production.m_offenseUnits.front().IsObsolete = true;
     production.m_offenseUnits.back().IsObsolete = false;
     Check(production.IsUnitOfConcern(type, false) && !production.IsUnitOfConcern(type, true) &&
-          defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 0, "first matching unit obsolete");
+          defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 1, rate, 0, 100).raw == 0, "first matching unit obsolete");
     production.m_offenseUnits.front().UnitType = GameCore::UnitTypes{8};
-    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 55 * 256 &&
-          defs.GainResourceValue(minor, 2, -1, rate, 0, 0).raw == -9999 * 256 &&
-          defs.GainResourceValue(minor, 2, 30, rate, 0, 100).raw == 800 * 256,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 1, rate, 0, 100).raw == 55 * 256 &&
+          defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, -1, rate, 0, 0).raw == -9999 * 256 &&
+          defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 30, rate, 0, 100).raw == 800 * 256,
           "strategic unit maintenance, project premium, invalid loss and cap");
     stock.Stock()[2].amounts[0] = 9;
-    Check(defs.GainResourceValue(minor, 2, 5, rate, 0, 0).raw == 52 * 256 + 128 &&
-          defs.GainResourceValue(minor, 2, 5, rate, 0, 100).raw == 262 * 256 + 128,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 5, rate, 0, 0).raw == 52 * 256 + 128 &&
+          defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 5, rate, 0, 100).raw == 262 * 256 + 128,
           "only immediate gains respect remaining stockpile capacity");
     stock.Stock()[2].amounts[0] = 21;
-    Check(defs.GainResourceValue(minor, 2, -1, rate, 0, 100).raw == -13440 &&
-          defs.GainResourceValue(minor, 2, -2, rate, 0, 100).raw == -40320,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, -1, rate, 0, 100).raw == -13440 &&
+          defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, -2, rate, 0, 100).raw == -40320,
           "strategic loss premium requires crossing below the target");
     stock.Stock()[2].amounts[0] = 40;
-    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 0,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 1, rate, 0, 100).raw == 0,
           "no strategic gain beyond twice the target");
     stock.Stock()[2].amounts[0] = 9;
     Simulation::ResourceClimate climate;
@@ -233,10 +242,10 @@ void CheckResourceValues() {
     activation.demand = {0, 0, 27};
     upkeep.unit_activation = &activation;
     stock.ChangeAccumulatedResourcesPerTurn(2, 2);
-    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 52 * 256,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 1, rate, 0, 100).raw == 52 * 256,
           "net unit demand raises the target below half a unit cost");
     stock.Stock()[2].amounts[0] = 10;
-    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 52 * 256 + 128,
+    Check(defs.GainResourceValue(minor, GameCore::ResourceTypes{2}, 1, rate, 0, 100).raw == 52 * 256 + 128,
           "exactly half the target does not trigger shortage pricing");
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }

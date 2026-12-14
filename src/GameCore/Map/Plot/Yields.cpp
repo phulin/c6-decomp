@@ -1,4 +1,6 @@
+#include "ASL/StdLib/Sort.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Game/Components.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "Hex/GridPolicy_Base.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
@@ -5754,7 +5756,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::BuildingTypes building, FixedPoi
                 net.raw = add(net.raw, multiply(lost.raw, -1));
                 if (resource != -1 && (!owner.GetResources() ||
                     static_cast<unsigned>(resource) >= owner.GetResources()->Stock().size())) return invalid;
-                const auto access = rules.defs.GainResourceValue(owner, resource, -1, discountRate, startTurn, endTurn);
+                const auto access = GainResourceValue(owner, ResourceTypes{resource}, -1, discountRate, startTurn, endTurn);
                 net.raw = add(net.raw, multiply(access.raw, -1));
             }
         }
@@ -6646,7 +6648,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
 }
 
 // Linux XP2 RVA 0x21c8a90
-FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance& player, Index resource, int addResource, FixedPointT<8> discountRate, int startTurn, int endTurn) const {
+GameCore::FixedPoint ValueManager::GainResourceValue(const GameCore::Player::Instance& player, ResourceTypes type, int addResource, FixedPoint discountRate, int startTurn, int endTurn) {
     /* XP2 assembly
     0x21c8a90: push   rbp
     0x21c8a91: push   r15
@@ -7333,12 +7335,16 @@ FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance&
     0x21c9528: mov    rdi,rbx
     0x21c952b: call   1f76d40 <_Unwind_Resume@plt>
     */
-    if (resource == -1) return {};
-    const auto& definition = resources.at(resource);
+    if (type == ResourceTypes{-1}) return {};
+    using GameCore::Context::Globals;
+    if (!Globals::GetContext() || !Globals::GetDefinitions())
+        throw std::invalid_argument("missing resource definitions");
+    const Index resource = static_cast<Index>(type);
+    const auto& definition = required(Definitions::GetResourceDefinitions().At(resource));
     const auto& stock = required(player.GetResources());
     const auto available = q8(stock.GetAvailableResourceAmount(resource, true));
-    using GameCore::Context::Globals;
-    if (definition.class_name == "RESOURCECLASS_LUXURY") {
+    const std::string_view category = definition.GetResourceClassType();
+    if (category == "RESOURCECLASS_LUXURY") {
         const auto base = NormalizePseudoYields(FixedPointT<8>{1}, PseudoYieldIndex("PSEUDOYIELD_RESOURCE_LUXURY"),
                                                 &player, -1);
         const auto stream = DiscountTimedIncomeStream(base, discountRate, startTurn, endTurn).raw;
@@ -7349,10 +7355,53 @@ FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance&
                 return FixedPointT<8>::FromRaw(std::min(q8(200), multiply(stream, -1)));
             if (addResource > 0 && available > 0) return FixedPointT<8>::FromRaw(std::min(q8(200), stream));
         }
-        // The city happiness comparison also has the stream as its lower bound.
-        return FixedPointT<8>::FromRaw(std::clamp(stream, 0, q8(200)));
+        const auto price = [stream](Index amenities) {
+            return FixedPoint::FromRaw(std::min(q8(200), std::max(stream, amenities)));
+        };
+        const auto* cities = player.GetCities();
+        if (!cities) return price(0);
+        const auto& grants = player.roster->player.world.cities.grants;
+        const auto& config = grants.game.GetConfiguration(player.GetID());
+        if (!config.IsMajor() && !config.IsMinor()) return price(0);
+
+        const auto* components = grants.game.components;
+        auto* rules = components && components->rules ? Rules::Economic::Instance::Get(*components->rules) : nullptr;
+        Rules::Economic::Instance standalone;
+        auto& economy = rules ? *rules : standalone;
+        const auto current = player.GetEra();
+        const auto last = static_cast<int>(Definitions::GetEraDefinitions().GetCount()) - 1;
+        const auto next = std::min(last, add(current, 1));
+        const auto now = economy.GetHappinessInEra(type, EraTypes{current});
+        const auto later = economy.GetHappinessInEra(type, EraTypes{next});
+        const auto points = std::max(0, economy.GetHappinessInEra(type, EraTypes{now > later ? current : next}));
+
+        struct CityHappinessSurplus {
+            unsigned id;
+            int surplus;
+        };
+        const auto& list = cities->GetList();
+        std::vector<CityHappinessSurplus> ranked;
+        ranked.reserve(list.size());
+        for (const auto& [id, city] : list) {
+            const auto& growth = city.GetGrowth();
+            const auto have = growth.GetAmenities(growth.sources, grants.economic);
+            const auto need = grants.economic.GetAmenitiesNeeded(city.city.GetPopulation());
+            ranked.push_back({city.GetID(), add(have, multiply(-1, need))});
+        }
+        Simulation::Detail::AslSort<CityHappinessSurplus>(ranked, ranked.size(),
+            [](const auto& a, const auto& b) { return a.surplus < b.surplus; });
+        const int count = static_cast<int>(ranked.size());
+        const int first = addResource < 0 ? std::max(0, count - points) : 0;
+        const int end = addResource < 0 ? count : std::min(count, points);
+        Index amenities = 0;
+        for (int i = first; i < end; ++i) {
+            // Losses also price a positive amenity, starting at the high-surplus end.
+            const auto& city = list.at(ranked[i].id);
+            amenities = add(amenities, AmenityValue(player, city, 1, discountRate, startTurn, endTurn).raw);
+        }
+        return price(amenities);
     }
-    if (definition.class_name != "RESOURCECLASS_STRATEGIC") return {};
+    if (category != "RESOURCECLASS_STRATEGIC") return {};
 
     Index need = 0;
     bool concerned = false;
@@ -7360,8 +7409,6 @@ FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance&
     for (const auto* unit : definition.GetStrategicUnitCollection()) {
         if (!unit || !production || !production->IsUnitOfConcern(
                 static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()), true)) continue;
-        if (!Globals::GetContext() || !Globals::GetDefinitions())
-            throw std::invalid_argument("missing strategic unit definitions");
         concerned = true;
         const auto* xp2 = GameCore::Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
         if (xp2) need = std::max(need, add(xp2->GetResourceCost(), multiply(10, xp2->GetResourceMaintenanceAmount())));
@@ -7381,8 +7428,6 @@ FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance&
     if (addResource > 0) addResource = std::max(0, std::min(addResource, shortage));
     if (!concerned) return {};
 
-    if (!Globals::GetContext() || !Globals::GetDefinitions())
-        throw std::invalid_argument("missing strategic era definitions");
     const auto* era = GameCore::Definitions::GetEraDefinitions().At(player.GetEra());
     Index price = q8(multiply(25, required(era).GetChronologyIndex()));
     if (need > 0) price = static_cast<Index>(std::int64_t{price} * 256 / q8(need));
@@ -10877,7 +10922,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::DistrictTypes district, FixedPoi
         net.raw = add(net.raw, multiply(lost.raw, -1));
         if (resource != -1 && (!player.GetResources() ||
             static_cast<unsigned>(resource) >= player.GetResources()->Stock().size())) return invalid;
-        const auto access = rules.defs.GainResourceValue(player, resource, -1, discountRate, startTurn, endTurn);
+        const auto access = GainResourceValue(player, ResourceTypes{resource}, -1, discountRate, startTurn, endTurn);
         net.raw = add(net.raw, multiply(access.raw, -1));
         const auto* districts = player.GetDistricts();
         if (!districts) return invalid;
@@ -12560,9 +12605,11 @@ FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge& city, 
         total = add(total, culture.GetGreatWorkValue(work, int(city.GetOwner()) == player->GetID()).raw);
     }
     const auto& counts = city.GetOwnedResources();
-    for (unsigned i = 0; i < resources.size(); ++i)
+    const auto resourceCount = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
+        ? Definitions::GetResourceDefinitions().GetCount() : 0u;
+    for (unsigned i = 0; i < resourceCount; ++i)
         if (counts[i] > 0)
-            total = add(total, GainResourceValue(*player, i, 1, FixedPointT<8>{2}, 0, 100).raw);
+            total = add(total, GainResourceValue(*player, static_cast<ResourceTypes>(i), 1, FixedPointT<8>{2}, 0, 100).raw);
     return FixedPointT<8>::FromRaw(total);
 }
 
@@ -13791,7 +13838,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, Fi
         AiMapChanges changes;
         auto value = Value(type, discountRate, startTurn, endTurn, plot, city, changes);
         if (value.raw != invalid.raw)
-            value.raw = add(value.raw, rules.defs.GainResourceValue(player, resource, quantity, discountRate, startTurn, endTurn).raw);
+            value.raw = add(value.raw, GainResourceValue(player, ResourceTypes{resource}, quantity, discountRate, startTurn, endTurn).raw);
         return value;
     };
     if (repair) return gross(improvement, 1);

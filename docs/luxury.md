@@ -33,7 +33,7 @@ of the binary supplied the ordering, arithmetic and query details below.
 | Extra amenities per owned luxury or bonus | `0x2b74cb0`, `0x2b74cc0`, `0x2b70470`, `0x2b704b0` | Read or add to each class-specific modifier. Each change immediately requests allocation, including a zero delta. |
 | CanAccessResourceForAmenities | `0x2bcc800` | Require positive owned **or** imported stock and no ban. The sum can be nonpositive. |
 | GetNumOwnedLuxuries | `0x2b703c0` | Count owned luxury types, including banned ones. |
-| GetHappinessInEra | `0x2be30c0` | Nonpositive base gives zero. Missing current or peak era preserves positive base. Otherwise subtract twice the absolute chronology difference, with a minimum result of two. |
+| GetHappinessInEra | `0x2be30c0` | Nonpositive base gives zero. Missing current or peak era preserves positive base. Economic rules apply the configured loss per chronology step and minimum happiness. Both default to two. |
 | AllocateLuxuries | `0x2b6ea90` | Replace the assignment list, one pair per point. |
 | GetLuxuries | `0x2b70350` | Count all pairs matching the complete city ID, including repeated types. |
 

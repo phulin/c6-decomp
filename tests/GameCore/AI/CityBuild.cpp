@@ -961,6 +961,18 @@ struct UnitDefinitions {
         }
     }
 
+    static GameCore::Definition::PseudoYield& addWeight(const char* name, float value) {
+        auto& rows = const_cast<GameCore::Definition::PseudoYieldCollection&>(
+            GameCore::Definitions::GetPseudoYieldDefinitions());
+        auto row = std::make_unique<GameCore::Definition::PseudoYield>();
+        auto& ref = *row;
+        row->SetCollectionIndex(rows.GetCount());
+        row->SetPseudoYieldType(name);
+        row->SetDefaultValue(value);
+        rows.push_back(std::move(row));
+        return ref;
+    }
+
     template<class T>
     static T& append(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) {
         auto row = std::make_unique<T>();
@@ -1103,24 +1115,120 @@ void harvestValues() {
     compatible.SetIsMustRemoveFeature(true);
     check(bid() == 16 * 256 && tile.feature == 0 && tile.resource == 0 && tile.improvement == -1 &&
           !f.gameplay.calls, "mandatory feature clearing preserves the deposit, plot state and RNG");
+
+    compatible.SetIsMustRemoveFeature(false);
+    resource.SetResourceClassType("RESOURCECLASS_LUXURY");
+    resource.SetHappiness(1);
+    definitions.addWeight("PSEUDOYIELD_RESOURCE_LUXURY", 0.125f);
+    definitions.addWeight("PSEUDOYIELD_HAPPINESS", 0.5f);
+    f.record.growth.amenities.civics = 1;
+    check(bid() == 3 * 256, "first luxury makes the previously negative ten-turn improvement profitable");
+    stock.Stock()[0].amounts[1] = 1;
+    check(bid() == -192, "imported luxury leaves only the discounted luxury floor");
+    stock.ChangeBannedResource(0, 1);
+    check(bid() == -2 * 256 && stock.Stock()[0].amounts[1] == 1 && !f.gameplay.calls,
+          "a ban suppresses even the duplicate premium without consuming the import or RNG");
+}
+
+void luxuryValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions definitions;
+    GameCore::Context::Globals::ms_pkParameters = nullptr;
+    Fixture f;
+    MinorCityCenter centerCity(f);
+    auto& owner = f.game.players[0];
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    auto& row = definitions.append(GetResourceDefinitions());
+    row.SetResourceClassType("RESOURCECLASS_LUXURY");
+    row.SetHappiness(1);
+    definitions.addWeight("PSEUDOYIELD_RESOURCE_LUXURY", 0.25f);
+    auto& happiness = definitions.addWeight("PSEUDOYIELD_HAPPINESS", 0.5f);
+    constexpr GameCore::ResourceTypes luxury{0};
+    const auto value = [&](int copies) {
+        return ValueManager::GainResourceValue(owner, luxury, copies, {}, 0, 0).raw;
+    };
+
+    // The first city is closest to the next band. The second needs more amenities for its population.
+    f.record.growth.amenities.civics = 3;
+    f.rates.effects[1].change = 0;
+    f.ai().CalculateYields();
+    auto& second = f.add(131073, {center.x + 2, center.y});
+    second.city.population = 7;
+    second.growth.amenities.civics = 4;
+    (void)f.manager.state(second.GetID());
+    check(value(1) == 128 && value(0) == 128 && value(-1) == 256,
+          "rank by surplus, take low end on gain or zero and value one positive amenity at high end on loss");
+    stock.Stock()[0].amounts[0] = 2;
+    check(value(1) == 64 && value(-1) == -64, "duplicates skip city ranking on both paths");
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    check(parameters.MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE() && value(1) == 128 && value(-1) == 256,
+          "monopoly threshold bypasses both duplicate shortcuts");
+    GameCore::Context::Globals::ms_pkParameters = nullptr;
+    stock.Stock()[0].reserved = 1;
+    check(value(1) == 64 && value(-1) == 256, "last unreserved copy takes the high-surplus path");
+    stock.Stock()[0].reserved = 2;
+    check(value(1) == 128, "fully reserved luxury provides no duplicate");
+    f.config.slots[0].level = init::free_cities;
+    check(value(1) == 64 && value(-1) == 64, "Free Cities skip both surplus comparisons");
+    f.config.slots[0].level = Religion::minor_level;
+
+    auto& eras = const_cast<GameCore::Definition::EraCollection&>(GetEraDefinitions());
+    for (const auto* name : {"ERA_START", "ERA_PEAK", "ERA_END"}) {
+        auto era = std::make_unique<GameCore::Definition::Era>();
+        era->SetCollectionIndex(eras.GetCount());
+        era->SetEraType(name);
+        era->SetChronologyIndex(2 * eras.GetCount());
+        eras.push_back(std::move(era));
+    }
+    GameCore::Rules::Economic::Instance rules;
+    row.SetPeakEra("ERA_PEAK");
+    row.SetHappiness(3);
+    check(rules.GetHappinessInEra(luxury, GameCore::EraTypes{0}) == 2 &&
+          rules.GetHappinessInEra(luxury, GameCore::EraTypes{1}) == 3 &&
+          rules.GetHappinessInEra(luxury, GameCore::EraTypes{-1}) == 3,
+          "economic rules resolve peak by name, apply the stock minimum and preserve an unknown current era");
+    auto& third = f.add(196610, {center.x + 3, center.y});
+    third.growth.amenities.civics = 2;
+    (void)f.manager.state(third.GetID());
+    check(value(1) == 512, "next era gives three amenities instead of two");
+    owner.era = 1;
+    check(value(1) == 512, "the current peak beats the next era");
+    owner.era = 2;
+    check(value(1) == 256, "the last era clamps the lookahead and prices only two cities");
+    row.SetHappiness(-1);
+    check(!rules.GetHappinessInEra(luxury, GameCore::EraTypes{1}) && value(1) == 64,
+          "nonpositive base bypasses the era minimum and leaves the luxury floor");
+
+    row.SetHappiness(3);
+    CityKnowledge observed;
+    observed.m_expectedYield.resize(6);
+    observed.m_ownedResources.edit() = {0};
+    GameCore::Player::CulturalIdentity identity;
+    identity.id = owner.GetID();
+    f.world.pressure.alive = {&identity, 1};
+    const auto cityValue = [&] { return f.defs.CityValue(observed, &owner, {}, f.world.pressure).raw; };
+    const int baseline = cityValue();
+    observed.m_ownedResources.edit()[0] = 7;
+    const auto perCity = ValueManager::DiscountTimedIncomeStream(FixedPointT<8>::FromRaw(128), 2, 0, 100);
+    check(cityValue() == baseline + 2 * perCity.raw && f.defs.resources.empty() && !f.gameplay.calls,
+          "city knowledge counts a positive resource once from the repository and discounts each recipient separately");
+    happiness.SetDefaultValue(201);
+    check(value(1) == 200 * 256, "cap the combined amenity bid without changing holdings");
+    f.roster.manager.upkeep = nullptr;
 }
 
 void traderValues() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
     UnitDefinitions definitions;
-    auto addWeight = [&](const char* name, float value) -> GameCore::Definition::PseudoYield& {
-        auto& rows = const_cast<GameCore::Definition::PseudoYieldCollection&>(GetPseudoYieldDefinitions());
-        auto row = std::make_unique<GameCore::Definition::PseudoYield>();
-        auto& ref = *row;
-        row->SetCollectionIndex(rows.GetCount());
-        row->SetPseudoYieldType(name);
-        row->SetDefaultValue(value);
-        rows.push_back(std::move(row));
-        return ref;
-    };
-    auto& weight = addWeight("PSEUDOYIELD_UNIT_TRADE", 1.5f);
-    addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 0.5f);
+    auto& weight = definitions.addWeight("PSEUDOYIELD_UNIT_TRADE", 1.5f);
+    definitions.addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 0.5f);
     auto& trader = definitions.append(GetUnitDefinitions());
     trader.SetUnitType("UNIT_TRADER");
     trader.SetIsCanTrain(true);
@@ -5235,6 +5343,7 @@ int main() {
     traderValues();
     unitValues();
     harvestValues();
+    luxuryValues();
     buildingValues();
     districtValues();
     decodeTrigger();

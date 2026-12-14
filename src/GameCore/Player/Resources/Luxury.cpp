@@ -1,4 +1,10 @@
 #include "ASL/StdLib/Sort.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Resources/Luxury.hpp"
 
@@ -34,17 +40,44 @@ void Luxury::SortSupply(std::span<Supply> rows, std::size_t budget) {
     Detail::AslSort(rows, budget, MorePoints);
 }
 
+namespace {
+
+int eraHappiness(int base, int chronology, int peak, int minimum, int loss) {
+    const auto delta = static_cast<i32>(i64{chronology} - peak);
+    const auto distance = delta < 0 ? -i64{delta} : i64{delta};
+    return std::max(minimum, static_cast<i32>(base - loss * distance));
 }
+
+} // namespace
+} // namespace Simulation
+
+namespace GameCore::Rules::Economic {
+
+// Linux XP2 RVA 0x2be30c0
+int Instance::GetHappinessInEra(ResourceTypes resource, EraTypes era) {
+    const auto& resources = Definitions::GetResourceDefinitions();
+    const auto& eras = Definitions::GetEraDefinitions();
+    const auto* row = resources.At(static_cast<unsigned>(resource));
+    if (!row || row->GetHappiness() <= 0) return 0;
+    const auto* current = eras.At(static_cast<unsigned>(era));
+    if (!current) return row->GetHappiness();
+    const auto* peak = eras.Find(row->GetPeakEra());
+    if (!peak || peak->GetCollectionIndex() == UINT32_MAX) return row->GetHappiness();
+    const auto* parameters = Context::Globals::GetParameters();
+    return Simulation::eraHappiness(row->GetHappiness(), current->GetChronologyIndex(), peak->GetChronologyIndex(),
+        parameters ? parameters->LUXURY_HAPPINESS_MINIMUM() : 2,
+        parameters ? parameters->LUXURY_HAPPINESS_LOSS_PER_ERA() : 2);
+}
+
+} // namespace GameCore::Rules::Economic
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x2be30c0
+// Standalone luxury allocation already has the chronology indices and uses stock parameters.
 Simulation::i32 Resource::GetHappinessInEra(std::optional<Simulation::i32> chronology) const noexcept {
     if (happiness <= 0) return 0;
     if (!chronology || !peak_chronology) return happiness;
-    const Simulation::i32 delta = static_cast<Simulation::i32>(Simulation::i64{*chronology} - *peak_chronology);
-    const auto distance = delta < 0 ? -Simulation::i64{delta} : Simulation::i64{delta};
-    return std::max<Simulation::i32>(2, static_cast<Simulation::i32>(happiness - 2 * distance));
+    return Simulation::eraHappiness(happiness, *chronology, *peak_chronology, 2, 2);
 }
 
 } // namespace GameCore::Definition

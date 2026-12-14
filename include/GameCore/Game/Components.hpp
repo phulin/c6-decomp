@@ -202,6 +202,7 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be2e40
     void Write(Serialization::OStream & stream);
+    [[nodiscard]] int GetHappinessInEra(GameCore::ResourceTypes resource, GameCore::EraTypes era);
     bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
     int AdjustForGameSpeedInverted(int iStandardSpeedValue);
     int GetFavorForEmergency();
