@@ -1,4 +1,6 @@
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 
 namespace GameCore::AI {
 
@@ -2059,82 +2061,19 @@ const GameCore::Player::Culture & CultureAi::GetCulture() const {
     xp2::unimplemented(0x202cf60);
 }
 
-// XP2 pending 0x202cf80
+// Linux XP2 RVA 0x202cf80
 int CultureAi::EstimatedTimeToResearch(GameCore::CivicTypes civic) const {
-    /* XP2 assembly
-    0x202cf80: push   rbp
-    0x202cf81: push   r15
-    0x202cf83: push   r14
-    0x202cf85: push   r12
-    0x202cf87: push   rbx
-    0x202cf88: mov    r14,rdi
-    0x202cf8b: xor    ebx,ebx
-    0x202cf8d: cmp    esi,0xffffffff
-    0x202cf90: je     202d05f
-    0x202cf96: lea    r15,[r14+0x4f8]
-    0x202cf9d: movsxd r12,esi
-    0x202cfa0: mov    rdi,r15
-    0x202cfa3: mov    rsi,r12
-    0x202cfa6: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202cfab: mov    rdi,rax
-    0x202cfae: call   1e87f00 <GameCore::AI::CivicAnalysis::IsOwned() const@plt>
-    0x202cfb3: test   al,al
-    0x202cfb5: jne    202d05f
-    0x202cfbb: mov    rdi,r15
-    0x202cfbe: mov    rsi,r12
-    0x202cfc1: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202cfc6: mov    rdi,rax
-    0x202cfc9: call   1fa1ec0 <GameCore::AI::CivicAnalysis::TurnsNeeded() const@plt>
-    0x202cfce: test   eax,eax
-    0x202cfd0: jle    202cfe9
-    0x202cfd2: mov    rdi,r15
-    0x202cfd5: mov    rsi,r12
-    0x202cfd8: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202cfdd: mov    rdi,rax
-    0x202cfe0: call   1fa1ec0 <GameCore::AI::CivicAnalysis::TurnsNeeded() const@plt>
-    0x202cfe5: mov    ebx,eax
-    0x202cfe7: jmp    202cfee
-    0x202cfe9: mov    ebx,0x1f4
-    0x202cfee: add    r14,0x98
-    0x202cff5: mov    rdi,r14
-    0x202cff8: call   1e3da60 <GameCore::ParentPtr<GameCore::Player::Instance>::get() const@plt>
-    0x202cffd: mov    rdi,rax
-    0x202d000: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x202d005: mov    rdi,rax
-    0x202d008: call   1fb8a68 <GameCore::Player::Culture::GetProgressingCivic() const@plt>
-    0x202d00d: mov    ebp,eax
-    0x202d00f: cmp    ebx,0x1f3
-    0x202d015: jg     202d05f
-    0x202d017: mov    rdi,r15
-    0x202d01a: mov    rsi,r12
-    0x202d01d: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202d022: mov    rdi,rax
-    0x202d025: call   1e27060 <GameCore::AI::CivicAnalysis::NextCivicNeeded() const@plt>
-    0x202d02a: cmp    eax,ebp
-    0x202d02c: je     202d05f
-    0x202d02e: mov    rdi,r15
-    0x202d031: mov    rsi,r12
-    0x202d034: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202d039: mov    rdi,rax
-    0x202d03c: call   1f56140 <GameCore::AI::CivicAnalysis::GoalCivic() const@plt>
-    0x202d041: cmp    eax,ebp
-    0x202d043: je     202d05f
-    0x202d045: mov    rdi,r14
-    0x202d048: call   1e3da60 <GameCore::ParentPtr<GameCore::Player::Instance>::get() const@plt>
-    0x202d04d: mov    rdi,rax
-    0x202d050: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x202d055: mov    rdi,rax
-    0x202d058: call   1fb90e8 <GameCore::Player::Culture::GetTurnsLeftOnCurrentCivic() const@plt>
-    0x202d05d: add    ebx,eax
-    0x202d05f: mov    eax,ebx
-    0x202d061: pop    rbx
-    0x202d062: pop    r12
-    0x202d064: pop    r14
-    0x202d066: pop    r15
-    0x202d068: pop    rbp
-    0x202d069: ret
-    */
-    xp2::unimplemented(0x202cf80);
+    if (civic == CivicTypes{-1}) return 0;
+    const auto& analysis = m_civicAnalyzers.m_value.at(static_cast<int>(civic));
+    if (analysis.IsOwned()) return 0;
+    const int turns = analysis.TurnsNeeded() > 0 ? analysis.TurnsNeeded() : 500;
+    const auto* culture = m_player->GetCulture();
+    const CivicTypes current{culture->GetProgressingCivic()};
+    if (turns >= 500 || analysis.NextCivicNeeded() == current || analysis.GoalCivic() == current) return turns;
+    const auto* upkeep = m_player->active_upkeep();
+    if (!upkeep && current != CivicTypes{-1}) throw std::logic_error("missing active civic yield inputs");
+    const int delay = upkeep ? culture->GetTurnsLeftOnCurrentCivic(upkeep->civic_rules, upkeep->culture_turn.yield) : -1;
+    return static_cast<int>(static_cast<unsigned>(turns) + delay);
 }
 
 // XP2 pending 0x202d070

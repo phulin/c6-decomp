@@ -171,56 +171,13 @@ AutoVariableString CivicAnalysis::toString() const {
     xp2::unimplemented(0x202a400);
 }
 
-// XP2 pending 0x202a7e0
-CivicAnalysis::CivicAnalysis() {
-    /* XP2 assembly
-    0x202a7e0: push   r14
-    0x202a7e2: push   rbx
-    0x202a7e3: push   rax
-    0x202a7e4: mov    rbx,rdi
-    0x202a7e7: mov    QWORD PTR [rbx],0x0
-    0x202a7ee: mov    eax,0xffffffff
-    0x202a7f3: mov    QWORD PTR [rbx+0x8],rax
-    0x202a7f7: lea    rdi,[rbx+0x10]
-    0x202a7fb: xor    esi,esi
-    0x202a7fd: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202a802: lea    rdi,[rbx+0x14]
-    0x202a806: xor    esi,esi
-    0x202a808: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202a80d: mov    QWORD PTR [rbx+0x18],0xffffffffffffffff
-    0x202a815: lea    r14,[rbx+0x20]
-    0x202a819: mov    rdi,r14
-    0x202a81c: call   1ef8cd0 <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202a821: add    rbx,0x38
-    0x202a825: mov    rdi,rbx
-    0x202a828: call   1f3f8a0 <Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202a82d: add    rsp,0x8
-    0x202a831: pop    rbx
-    0x202a832: pop    r14
-    0x202a834: ret
-    0x202a835: mov    rbx,rax
-    0x202a838: mov    rdi,r14
-    0x202a83b: call   1fb8c70 <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202a840: mov    rdi,rbx
-    0x202a843: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x202a7e0);
-}
+// Linux XP2 RVA 0x202a7e0
+CivicAnalysis::CivicAnalysis() : m_player(nullptr), m_civic{-1}, m_isOwned(false),
+    m_isFavored(false), m_hasBoost(false), m_isRepeatable(false), m_soloValue{}, m_fullValue{},
+    m_turnsToUnlock(-1), m_nextCivicNeeded{-1} {}
 
-// XP2 pending 0x202a850
-CivicAnalysis::~CivicAnalysis() {
-    /* XP2 assembly
-    0x202a850: push   rbx
-    0x202a851: mov    rbx,rdi
-    0x202a854: lea    rdi,[rbx+0x38]
-    0x202a858: call   1fb96b0 <Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202a85d: add    rbx,0x20
-    0x202a861: mov    rdi,rbx
-    0x202a864: pop    rbx
-    0x202a865: jmp    1fb8c70 <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x202a850);
-}
+// Linux XP2 RVA 0x202a850
+CivicAnalysis::~CivicAnalysis() = default;
 
 // XP2 pending 0x202a870
 void CivicAnalysis::Execute(const uint32_t nThreadID) {

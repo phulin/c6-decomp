@@ -46,7 +46,13 @@ public:
     GameCore::Player::Culture & GetCulture();
     // XP2 declaration 0x202cf60
     const GameCore::Player::Culture & GetCulture() const;
-    // XP2 declaration 0x202cf80
+    void BindAnalysis(Player::Instance& player, std::vector<CivicAnalysis>&& rows) {
+        m_player = &player;
+        m_civicAnalyzers.m_value = std::move(rows);
+    }
+    bool HasAnalysis(CivicTypes civic) const {
+        return static_cast<unsigned>(civic) < m_civicAnalyzers.m_value.size();
+    }
     int EstimatedTimeToResearch(GameCore::CivicTypes civic) const;
     // XP2 declaration 0x202d070
     void IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount);

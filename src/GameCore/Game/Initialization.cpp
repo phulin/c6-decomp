@@ -3143,14 +3143,8 @@ GameCore::AI::CultureAi & Instance::GetCultureAI() {
     return *culture_ai;
 }
 
-// XP2 pending 0x1fcebf0
-GameCore::AI::Research & Instance::GetResearchAI() {
-    /* XP2 assembly
-    0x1fcebf0: mov    rax,QWORD PTR [rdi+0x690]
-    0x1fcebf7: ret
-    */
-    ::xp2::unimplemented(0x1fcebf0);
-}
+// Linux XP2 RVA 0x1fcebf0
+GameCore::AI::Research & Instance::GetResearchAI() { return *research_ai; }
 
 // Linux XP2 RVA 0x1fd02a0
 GameCore::Player::Signals & Instance::GetSignals() {
@@ -3162,14 +3156,8 @@ const GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() const {
     return *grand_strategic_ai;
 }
 
-// XP2 pending 0x1fe2560
-const GameCore::AI::Research & Instance::GetResearchAI() const {
-    /* XP2 assembly
-    0x1fe2560: mov    rax,QWORD PTR [rdi+0x690]
-    0x1fe2567: ret
-    */
-    ::xp2::unimplemented(0x1fe2560);
-}
+// Linux XP2 RVA 0x1fe2560
+const GameCore::AI::Research & Instance::GetResearchAI() const { return *research_ai; }
 
 // Linux XP2 RVA 0x1fe2580
 const GameCore::AI::CultureAi & Instance::GetCultureAI() const {

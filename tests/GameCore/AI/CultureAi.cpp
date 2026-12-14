@@ -7,7 +7,6 @@
 // XP2 test 0x202ce70 CultureAi::Initialize
 // XP2 test 0x202cf40 CultureAi::GetCulture
 // XP2 test 0x202cf60 CultureAi::GetCulture
-// XP2 test 0x202cf80 CultureAi::EstimatedTimeToResearch
 // XP2 test 0x202d070 CultureAi::IncreasePriority
 // XP2 test 0x202d110 CultureAi::GetValueOfPolicy
 // XP2 test 0x202d180 CultureAi::GetBestParkTourism

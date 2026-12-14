@@ -1,6 +1,8 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -2246,23 +2248,33 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             auto* terrain = game.map_instance ? &game.map_instance->terrain : world->terrain_builder;
             if (!terrain || &terrain->world.build != builder || !owner.grand_strategic_ai ||
                 !active || !active->global_ai || active->global_ai->m_valueHorizons.size() < 2) continue;
-            // Owned prerequisites have zero lead time. Do not guess future
-            // unlock dates when the corresponding tree analysis is unavailable.
+            // XP2 waits for the later of the technology and civic estimates.
             const auto& grants = world->grants;
             const auto& resolved = builder->definitions.at(type);
             const int tech = row->GetPrereqTechReference()
                 ? static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : resolved.tech;
             const int civic = row->GetPrereqCivicReference()
                 ? static_cast<int>(row->GetPrereqCivicReference()->GetCollectionIndex()) : resolved.civic;
-            if (tech != -1 && (!owner.GetTechs() || !grants.techs.GetTechNode(tech) ||
-                !owner.GetTechs()->HasTech(grants.techs, tech))) continue;
-            if (civic != -1 && (!owner.GetCulture() || !grants.civics.GetCivicNode(civic) ||
-                !owner.GetCulture()->HasCivic(grants.civics, civic))) continue;
+            int techTurns = 0, civicTurns = 0;
+            if (tech != -1) {
+                if (owner.research_ai && owner.GetResearchAI().HasAnalysis(TechTypes{tech}))
+                    techTurns = owner.GetResearchAI().EstimatedTurnsToResearch(TechTypes{tech});
+                else if (!owner.GetTechs() || !grants.techs.GetTechNode(tech) ||
+                         !owner.GetTechs()->HasTech(grants.techs, tech)) continue;
+            }
+            if (civic != -1) {
+                if (owner.culture_ai && owner.GetCultureAI().HasAnalysis(CivicTypes{civic}))
+                    civicTurns = owner.GetCultureAI().EstimatedTimeToResearch(CivicTypes{civic});
+                else if (!owner.GetCulture() || !grants.civics.GetCivicNode(civic) ||
+                         !owner.GetCulture()->HasCivic(grants.civics, civic)) continue;
+            }
+            const int start = std::max(techTurns, civicTurns);
+            if (start < 0) continue;
             const Map::Plot::Instance plot{*terrain, *site};
             const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
             const int horizon = active->global_ai->GetHorizon(ValueHorizon::STANDARD);
             info.ImprovementPresentValue[type] = ValueManager::NetValue(ImprovementTypes{type}, discount,
-                                                                       0, horizon, &plot, *city);
+                                                                       start, horizon, &plot, *city);
         }
     }
 

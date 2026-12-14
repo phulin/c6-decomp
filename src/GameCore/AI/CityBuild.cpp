@@ -94,7 +94,7 @@ CityBuild& CityManager::state(Simulation::AICities::Id id) {
         if (owner.grand_strategic_ai) build.m_cityPlanner = &owner.GetGrandStrategicAI().GetCityPlanner();
         build.BindTradeCity();
         if (configure) configure(build);
-        build.city().SetCityBuildAI(&build);
+        build.GetCity()->SetCityBuildAI(&build);
     }
     return it->second;
 }
@@ -279,13 +279,13 @@ void CityBuild::CalculateYields() {
     const auto count = rules.defs.yields.size();
     working_yields.assign(count, 0);
     all_yields.assign(count, 0);
-    current_q8.resize(count);
-    base_q8.resize(count);
+    m_currentYields.m_value.edit().resize(count);
+    m_currentBaseYields.m_value.edit().resize(count);
     for (Simulation::AICities::Id i = 0; i < count; ++i) {
         auto rate = yields->CalculateYield(i);
-        current_q8[i] = rate.Value();
+        m_currentYields.m_value[i] = FixedPoint::FromRaw(rate.Value());
         rate.modifier.minimum_q8 = rate.modifier.maximum_q8 = 0;
-        base_q8[i] = rate.Value();
+        m_currentBaseYields.m_value[i] = FixedPoint::FromRaw(rate.Value());
     }
     const auto& record = city();
     const auto location = record.identity.location;
@@ -873,19 +873,34 @@ Simulation::AICities::Int CityBuild::GetBestImprovementToMake() const { return b
 // Linux XP2 RVA 0x1fdc860
 const GameCore::Map::IInstance::Plot* CityBuild::GetBestLocationFor(Simulation::AICities::Int improvement, Simulation::AICities::Int resource, bool check_resource) const {
     if (improvement == -1) return nullptr;
-    const auto& map = *manager.roster.player.world.cities.grants.game.map;
+    auto& game = manager.roster.player.world.cities.grants.game;
+    const auto& map = *game.map;
     Simulation::PlotCoord best = Simulation::Initialization::invalid;
     Simulation::AICities::Int value = 0;
-    for (const auto& plot : plots) {
-        if (!plot.location.IsValid() || IsValidReservation(plot.reservation) ||
-            !plot.owned || !plot.can_improve) continue;
-        auto score = plot.improvements_q8.at(improvement);
-        if (score <= Simulation::AICities::invalid_value || (resource != -1 && resource != plot.resource) ||
-            (best.IsValid() && score <= value)) continue;
-        if (check_resource && (plot.resource == -1 ||
-            !manager.can_improve(map.GetPlot(plot.location), improvement, city().key.owner, false))) continue;
-        best = plot.location;
+    const auto consider = [&](PlotCoord location, int available, int score) {
+        if (score <= Simulation::AICities::invalid_value || (resource != -1 && resource != available) ||
+            (best.IsValid() && score <= value)) return;
+        if (check_resource) {
+            const auto* rules = game.map_instance ? &game.map_instance->GetImprovementBuilder() : game.GetSignals().build;
+            const auto* site = map.GetPlot(location);
+            if (available == -1 || !rules || !site ||
+                !rules->CanHaveImprovement(*site, improvement, GetCity()->GetOwner(), false)) return;
+        }
+        best = location;
         value = score;
+    };
+    for (const auto& evaluator : evaluators) {
+        const auto& info = evaluator.GetEvaluation();
+        if (!info.Location.IsValid()) continue;
+        const auto& reservation = *info.Reservation;
+        if (IsValidReservation({reservation.Controller, reservation.Value.raw, reservation.Tag}) ||
+            !info.Owned || !info.CanBuildImprovement) continue;
+        consider(info.Location, static_cast<int>(info.Resource), info.ImprovementPresentValue[improvement].raw);
+    }
+    // Hosts without a bound evaluation job supply the published rows directly.
+    if (evaluators.empty()) for (const auto& plot : plots) {
+        if (plot.location.IsValid() && !IsValidReservation(plot.reservation) && plot.owned && plot.can_improve)
+            consider(plot.location, plot.resource, plot.improvements_q8.at(improvement));
     }
     return best.IsValid() ? map.GetPlot(best) : nullptr;
 }
@@ -894,7 +909,18 @@ const GameCore::Map::IInstance::Plot* CityBuild::GetBestLocationFor(Simulation::
 Simulation::AICities::Int CityBuild::ImprovementValue(Simulation::AICities::Int improvement, const GameCore::Map::IInstance::Plot* site) const {
     Simulation::AICities::Int best = Simulation::AICities::invalid_value;
     if (improvement == -1) return best;
-    for (const auto& plot : plots) {
+    for (const auto& evaluator : evaluators) {
+        const auto& info = evaluator.GetEvaluation();
+        if (!info.ImprovementPresentValue) continue;
+        if (site) {
+            if (info.Location == site->location) return info.ImprovementPresentValue[improvement].raw;
+        } else if (info.Location.IsValid() && info.Owned) {
+            const auto& reservation = *info.Reservation;
+            if (!IsValidReservation({reservation.Controller, reservation.Value.raw, reservation.Tag}))
+                best = std::max(best, info.ImprovementPresentValue[improvement].raw);
+        }
+    }
+    if (evaluators.empty()) for (const auto& plot : plots) {
         if (site) {
             if (plot.location == site->location) return plot.improvements_q8.at(improvement);
         } else if (plot.location.IsValid() && !plot.improvements_q8.empty() && plot.owned &&
@@ -6114,162 +6140,40 @@ bool CityBuild::GetNextFoodBoundary(int startTurn, int & nextBoundary, int & pop
     return false;
 }
 
-// XP2 pending 0x1fdf2d0
+// Linux XP2 RVA 0x1fdf2d0
 GameCore::ImprovementTypes CityBuild::GetBestImprovementFor(const GameCore::PlotCoord & plot, const GameCore::Unit::Instance * builder, bool canBuildNow) const {
-    /* XP2 assembly
-    0x1fdf2d0: push   rbp
-    0x1fdf2d1: push   r15
-    0x1fdf2d3: push   r14
-    0x1fdf2d5: push   r13
-    0x1fdf2d7: push   r12
-    0x1fdf2d9: push   rbx
-    0x1fdf2da: sub    rsp,0x48
-    0x1fdf2de: mov    DWORD PTR [rsp+0x1c],ecx
-    0x1fdf2e2: mov    rbp,rsi
-    0x1fdf2e5: mov    QWORD PTR [rsp+0x20],rdi
-    0x1fdf2ea: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x1fdf2f2: mov    DWORD PTR [rsp+0x18],0xffffffff
-    0x1fdf2fa: test   rdx,rdx
-    0x1fdf2fd: je     1fdf30b
-    0x1fdf2ff: mov    rdi,rdx
-    0x1fdf302: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x1fdf307: mov    DWORD PTR [rsp+0x18],eax
-    0x1fdf30b: mov    rax,QWORD PTR [rsp+0x20]
-    0x1fdf310: lea    rbx,[rax+0x4d0]
-    0x1fdf317: mov    rdi,rbx
-    0x1fdf31a: call   1f79fb0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdf31f: mov    r14,rax
-    0x1fdf322: mov    rdi,rbx
-    0x1fdf325: call   1eaa9a0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fdf32a: mov    rbx,rax
-    0x1fdf32d: cmp    r14,rbx
-    0x1fdf330: je     1fdf50d
-    0x1fdf336: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x1fdf33e: mov    QWORD PTR [rsp+0x30],rbp
-    0x1fdf343: mov    QWORD PTR [rsp+0x28],rbx
-    0x1fdf348: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fdf350: mov    rdi,r14
-    0x1fdf353: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf358: lea    rdi,[rax+0x8]
-    0x1fdf35c: mov    rsi,rbp
-    0x1fdf35f: call   1f71b90 <GameCore::TPlotCoord2<int>::operator==(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x1fdf364: test   al,al
-    0x1fdf366: je     1fdf500
-    0x1fdf36c: mov    rdi,r14
-    0x1fdf36f: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf374: mov    r12,rax
-    0x1fdf377: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fdf37c: mov    rdi,rax
-    0x1fdf37f: call   1eb3c30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::GetCount() const@plt>
-    0x1fdf384: mov    r15d,eax
-    0x1fdf387: cmp    BYTE PTR [rsp+0x1c],0x0
-    0x1fdf38c: je     1fdf480
-    0x1fdf392: xor    esi,esi
-    0x1fdf394: lea    rdi,[rsp+0x10]
-    0x1fdf399: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fdf39e: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fdf3a3: mov    rdi,rax
-    0x1fdf3a6: call   1e61bd0 <GameCore::Map::Instance::GetImprovementBuilder() const@plt>
-    0x1fdf3ab: mov    QWORD PTR [rsp+0x40],rax
-    0x1fdf3b0: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fdf3b5: mov    rcx,QWORD PTR [rax]
-    0x1fdf3b8: mov    rdi,rax
-    0x1fdf3bb: mov    rsi,rbp
-    0x1fdf3be: call   QWORD PTR [rcx+0x78]
-    0x1fdf3c1: mov    QWORD PTR [rsp+0x38],rax
-    0x1fdf3c6: mov    rax,QWORD PTR [rsp+0x20]
-    0x1fdf3cb: mov    rdi,QWORD PTR [rax+0x98]
-    0x1fdf3d2: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fdf3d7: mov    ebp,eax
-    0x1fdf3d9: test   r15d,r15d
-    0x1fdf3dc: je     1fdf46d
-    0x1fdf3e2: mov    ebx,r15d
-    0x1fdf3e5: xor    r13d,r13d
-    0x1fdf3e8: xor    r15d,r15d
-    0x1fdf3eb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fdf3f0: mov    rdi,QWORD PTR [r12+0x30]
-    0x1fdf3f5: add    rdi,r13
-    0x1fdf3f8: lea    rsi,[rsp+0x10]
-    0x1fdf3fd: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fdf402: test   al,al
-    0x1fdf404: je     1fdf460
-    0x1fdf406: mov    ecx,0x1
-    0x1fdf40b: mov    edi,r15d
-    0x1fdf40e: mov    esi,ebp
-    0x1fdf410: mov    edx,DWORD PTR [rsp+0x18]
-    0x1fdf414: call   1f64700 <GameCore::Map::Improvement::Builder::CanBuildImprovement(GameCore::ImprovementTypes, GameCore::PlayerTypes, GameCore::UnitTypes, bool)@plt>
-    0x1fdf419: test   al,al
-    0x1fdf41b: je     1fdf460
-    0x1fdf41d: xor    r8d,r8d
-    0x1fdf420: mov    rdi,QWORD PTR [rsp+0x40]
-    0x1fdf425: mov    rsi,QWORD PTR [rsp+0x38]
-    0x1fdf42a: mov    edx,r15d
-    0x1fdf42d: mov    ecx,ebp
-    0x1fdf42f: call   1e3fb40 <GameCore::Map::Improvement::Builder::CanHaveImprovement(GameCore::Map::Plot::Instance const*, GameCore::ImprovementTypes, GameCore::PlayerTypes, bool) const@plt>
-    0x1fdf434: test   al,al
-    0x1fdf436: je     1fdf460
-    0x1fdf438: mov    rsi,QWORD PTR [r12+0x30]
-    0x1fdf43d: add    rsi,r13
-    0x1fdf440: lea    rdi,[rsp+0x10]
-    0x1fdf445: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fdf44a: mov    eax,r15d
-    0x1fdf44d: mov    DWORD PTR [rsp+0xc],eax
-    0x1fdf451: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fdf460: add    r15,0x1
-    0x1fdf464: add    r13,0x4
-    0x1fdf468: cmp    rbx,r15
-    0x1fdf46b: jne    1fdf3f0
-    0x1fdf46d: mov    rbp,QWORD PTR [rsp+0x30]
-    0x1fdf472: mov    rbx,QWORD PTR [rsp+0x28]
-    0x1fdf477: jmp    1fdf500
-    0x1fdf47c: nop    DWORD PTR [rax+0x0]
-    0x1fdf480: mov    r13,QWORD PTR [r12+0x30]
-    0x1fdf485: mov    eax,r15d
-    0x1fdf488: cmp    r15d,0x2
-    0x1fdf48c: jae    1fdf496
-    0x1fdf48e: mov    r15,rax
-    0x1fdf491: mov    rcx,r13
-    0x1fdf494: jmp    1fdf4d2
-    0x1fdf496: lea    rbp,[r13+0x4]
-    0x1fdf49a: mov    r15,rax
-    0x1fdf49d: lea    rbx,[rax*4-0x4]
-    0x1fdf4a5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fdf4b0: mov    rdi,r13
-    0x1fdf4b3: mov    rsi,rbp
-    0x1fdf4b6: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x1fdf4bb: mov    rcx,rbp
-    0x1fdf4be: test   al,al
-    0x1fdf4c0: jne    1fdf4c5
-    0x1fdf4c2: mov    rcx,r13
-    0x1fdf4c5: add    rbp,0x4
-    0x1fdf4c9: mov    r13,rcx
-    0x1fdf4cc: add    rbx,0xfffffffffffffffc
-    0x1fdf4d0: jne    1fdf4b0
-    0x1fdf4d2: mov    rax,QWORD PTR [r12+0x30]
-    0x1fdf4d7: lea    rdx,[rax+r15*4]
-    0x1fdf4db: cmp    rcx,rdx
-    0x1fdf4de: mov    rbp,QWORD PTR [rsp+0x30]
-    0x1fdf4e3: mov    rbx,QWORD PTR [rsp+0x28]
-    0x1fdf4e8: je     1fdf500
-    0x1fdf4ea: sub    rcx,rax
-    0x1fdf4ed: shr    rcx,0x2
-    0x1fdf4f1: mov    eax,ecx
-    0x1fdf4f3: mov    DWORD PTR [rsp+0xc],eax
-    0x1fdf4f7: nop    WORD PTR [rax+rax*1+0x0]
-    0x1fdf500: add    r14,0x78
-    0x1fdf504: cmp    r14,rbx
-    0x1fdf507: jne    1fdf350
-    0x1fdf50d: mov    eax,DWORD PTR [rsp+0xc]
-    0x1fdf511: add    rsp,0x48
-    0x1fdf515: pop    rbx
-    0x1fdf516: pop    r12
-    0x1fdf518: pop    r13
-    0x1fdf51a: pop    r14
-    0x1fdf51c: pop    r15
-    0x1fdf51e: pop    rbp
-    0x1fdf51f: ret
-    */
-    ::xp2::unimplemented(0x1fdf2d0);
+    ImprovementTypes result{-1};
+    const int unit = builder ? builder->GetType() : -1;
+    for (const auto& evaluator : evaluators) {
+        const auto& info = evaluator.GetEvaluation();
+        if (info.Location != plot || !info.ImprovementPresentValue) continue;
+        const auto count = Definitions::GetImprovementDefinitions().GetCount();
+        if (!count) continue;
+        const auto* values = info.ImprovementPresentValue;
+        if (!canBuildNow) {
+            const auto* best = std::ranges::max_element(values, values + count, {}, &FixedPoint::raw);
+            result = static_cast<ImprovementTypes>(best - values);
+            continue;
+        }
+
+        // A repeated coordinate starts a new comparison at zero, but keeps
+        // the previous result until another legal improvement wins.
+        FixedPoint best{};
+        auto& game = manager.roster.player.world.cities.grants.game;
+        const auto* rules = game.map_instance ? &game.map_instance->GetImprovementBuilder() : game.GetSignals().build;
+        const auto* site = game.map->GetPlot(plot);
+        if (!rules || !site) continue;
+        const auto owner = GetCity()->GetOwner();
+        for (unsigned i = 0; i < count; ++i) {
+            const int type = static_cast<int>(i);
+            if (values[i].raw > best.raw && rules->CanBuildImprovement(type, owner, unit, true) &&
+                rules->CanHaveImprovement(*site, type, owner, false)) {
+                best = values[i];
+                result = ImprovementTypes{type};
+            }
+        }
+    }
+    return result;
 }
 
 // XP2 pending 0x1fdf520
@@ -7481,23 +7385,11 @@ const GameCore::AI::Trade::City & CityBuild::GetTrade() const {
     return m_cityTrade.m_value;
 }
 
-// XP2 pending 0x200dc70
-GameCore::City::Instance * CityBuild::GetCity() {
-    /* XP2 assembly
-    0x200dc70: mov    rax,QWORD PTR [rdi+0x98]
-    0x200dc77: ret
-    */
-    ::xp2::unimplemented(0x200dc70);
-}
+// Linux XP2 RVA 0x200dc70
+GameCore::City::Instance * CityBuild::GetCity() { return &city(); }
 
-// XP2 pending 0x200dce0
-const GameCore::City::Instance * CityBuild::GetCity() const {
-    /* XP2 assembly
-    0x200dce0: mov    rax,QWORD PTR [rdi+0x98]
-    0x200dce7: ret
-    */
-    ::xp2::unimplemented(0x200dce0);
-}
+// Linux XP2 RVA 0x200dce0
+const GameCore::City::Instance * CityBuild::GetCity() const { return &city(); }
 
 // Linux XP2 RVA 0x20a8e40
 const GameCore::PlotCoord & CityBuild::GetBestPlotToBuy() const {
@@ -7522,22 +7414,9 @@ GameCore::FixedPoint CityBuild::GetCityPseudoYield(GameCore::PseudoYieldTypes yi
     ::xp2::unimplemented(0x20ddce0);
 }
 
-// XP2 pending 0x20ddd60
+// Linux XP2 RVA 0x20ddd60
 GameCore::FixedPoint CityBuild::GetCityYield(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x20ddd60: push   rbx
-    0x20ddd61: mov    rbx,rdi
-    0x20ddd64: lea    rdi,[rsi+0x5e8]
-    0x20ddd6b: mov    esi,edx
-    0x20ddd6d: call   1e30900 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int) const@plt>
-    0x20ddd72: mov    rdi,rbx
-    0x20ddd75: mov    rsi,rax
-    0x20ddd78: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20ddd7d: mov    rax,rbx
-    0x20ddd80: pop    rbx
-    0x20ddd81: ret
-    */
-    ::xp2::unimplemented(0x20ddd60);
+    return m_currentYields.m_value[static_cast<int>(yield)];
 }
 
 // Linux XP2 RVA 0x214f1e0
@@ -7550,22 +7429,9 @@ int CityBuild::GetCityThreat() const {
     return int(m_cityThreat.m_value);
 }
 
-// XP2 pending 0x21d68c0
+// Linux XP2 RVA 0x21d68c0
 GameCore::FixedPoint CityBuild::GetCityBaseYield(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x21d68c0: push   rbx
-    0x21d68c1: mov    rbx,rdi
-    0x21d68c4: lea    rdi,[rsi+0x618]
-    0x21d68cb: mov    esi,edx
-    0x21d68cd: call   1e30900 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int) const@plt>
-    0x21d68d2: mov    rdi,rbx
-    0x21d68d5: mov    rsi,rax
-    0x21d68d8: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d68dd: mov    rax,rbx
-    0x21d68e0: pop    rbx
-    0x21d68e1: ret
-    */
-    ::xp2::unimplemented(0x21d68c0);
+    return m_currentBaseYields.m_value[static_cast<int>(yield)];
 }
 
 // XP2 pending 0x2b146c0

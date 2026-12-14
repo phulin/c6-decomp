@@ -7,15 +7,14 @@
 namespace GameCore::AI {
 
 class CivicAnalysis {
+    friend struct ImprovementTimingTest;
 public:
     // XP2 declaration 0x20282c0
     void Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a400
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x202a7e0
     CivicAnalysis();
-    // XP2 declaration 0x202a850
     ~CivicAnalysis();
     // XP2 declaration 0x202a870
     void Execute(const uint32_t nThreadID);

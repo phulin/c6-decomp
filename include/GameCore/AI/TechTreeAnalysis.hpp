@@ -7,13 +7,12 @@
 namespace GameCore::AI {
 
 class TechTreeAnalysis {
+    friend struct ImprovementTimingTest;
 public:
     // XP2 declaration 0x2184070
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2184100
     TechTreeAnalysis();
-    // XP2 declaration 0x2184170
     ~TechTreeAnalysis();
     // XP2 declaration 0x2184190
     void Initialize(GameCore::TechTypes tech, const GameCore::Player::Instance & player);

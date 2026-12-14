@@ -1,26 +1,24 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Platform/Job.hpp"
 #include "GameCore/AI/TechTreeAnalysis.hpp"
 #include <vector>
 
 namespace GameCore::AI {
 
-// Native base: public Platform::Job
-class TechAnalyzer {
+class TechAnalyzer : public Platform::Job {
 public:
     bool IsUpdated() const;
-    // XP2 declaration 0x21849d0
     TechAnalyzer();
     // XP2 declaration 0x2184a00
     // DWARF: void Initialize(Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> > & analyzers);
     void Initialize(std::vector<GameCore::AI::TechTreeAnalysis> & analyzers);
     // XP2 declaration 0x2184a10
-    virtual void Execute(const uint32_t nThreadID);
+    void Execute(const uint32_t nThreadID) override;
     // XP2 declaration 0x218a3f0
     void SetUpdated();
-    // XP2 declaration 0x218a5d0
-    virtual ~TechAnalyzer();
+    ~TechAnalyzer() override;
     // XP2 declaration 0x2191740
     void ResetTurn();
 private:

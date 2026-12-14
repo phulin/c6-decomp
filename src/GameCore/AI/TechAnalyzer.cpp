@@ -5,22 +5,8 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1fe7210
 bool TechAnalyzer::IsUpdated() const { return m_isUpdated; }
 
-// XP2 pending 0x21849d0
-TechAnalyzer::TechAnalyzer() {
-    /* XP2 assembly
-    0x21849d0: push   rbx
-    0x21849d1: mov    rbx,rdi
-    0x21849d4: call   1f4b010 <Platform::Job::Job()@plt>
-    0x21849d9: mov    rax,QWORD PTR [rip+0x1983810]        # 3b081f0 <vtable for GameCore::AI::TechAnalyzer+0xe8450>
-    0x21849e0: add    rax,0x10
-    0x21849e4: mov    QWORD PTR [rbx],rax
-    0x21849e7: mov    QWORD PTR [rbx+0x28],0x0
-    0x21849ef: mov    BYTE PTR [rbx+0x30],0x0
-    0x21849f3: pop    rbx
-    0x21849f4: ret
-    */
-    xp2::unimplemented(0x21849d0);
-}
+// Linux XP2 RVA 0x21849d0
+TechAnalyzer::TechAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
 
 // XP2 pending 0x2184a00
 void TechAnalyzer::Initialize(std::vector<GameCore::AI::TechTreeAnalysis> & analyzers) {
@@ -73,18 +59,8 @@ void TechAnalyzer::SetUpdated() {
     xp2::unimplemented(0x218a3f0);
 }
 
-// XP2 pending 0x218a5d0
-TechAnalyzer::~TechAnalyzer() {
-    /* XP2 assembly
-    0x218a5d0: push   rbx
-    0x218a5d1: mov    rbx,rdi
-    0x218a5d4: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x218a5d9: mov    rdi,rbx
-    0x218a5dc: pop    rbx
-    0x218a5dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x218a5d0);
-}
+// Linux XP2 RVA 0x218a5d0
+TechAnalyzer::~TechAnalyzer() = default;
 
 // XP2 pending 0x2191740
 void TechAnalyzer::ResetTurn() {

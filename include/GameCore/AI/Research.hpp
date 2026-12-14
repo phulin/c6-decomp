@@ -29,9 +29,7 @@ private:
     // XP2 declaration 0x2183e40
     void Read(Serialization::IStream & stream);
 public:
-    // XP2 declaration 0x2184a60
     Research();
-    // XP2 declaration 0x2184fa0
     ~Research();
     // XP2 declaration 0x2185090
     bool Initialize(GameCore::Player::Instance * pPlayer);
@@ -41,7 +39,6 @@ private:
     // XP2 declaration 0x21851b0
     void InitializeLists(const GameCore::Player::Instance * player);
 public:
-    // XP2 declaration 0x2185920
     bool IsInitialized() const;
     // XP2 declaration 0x2185930
     void Uninitialize();
@@ -72,7 +69,6 @@ public:
     GameCore::PlayerTypes GetOwner() const;
     // XP2 declaration 0x2186b50
     void OnResearchCompleted(GameCore::TechTypes completedTech);
-    // XP2 declaration 0x2186d70
     GameCore::TechTypes GetCurrentResearch() const;
     // XP2 declaration 0x2186d90
     void SetResearchTarget(GameCore::TechTypes tech);
@@ -84,7 +80,15 @@ private:
     // XP2 declaration 0x2186f00
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
 public:
-    // XP2 declaration 0x2186f60
+    // The host can supply completed analysis rows before native job scheduling is available.
+    void BindAnalysis(Player::Instance& player, std::vector<TechTreeAnalysis>&& rows, int remaining) {
+        m_pPlayer = &player;
+        m_treeAnalysis.m_value = std::move(rows);
+        m_turnsRemainingOnCurrentResearch.m_value = remaining;
+    }
+    bool HasAnalysis(TechTypes tech) const {
+        return static_cast<unsigned>(tech) < m_treeAnalysis.m_value.size();
+    }
     int EstimatedTurnsToResearch(GameCore::TechTypes tech) const;
     // XP2 declaration 0x2187000
     GameCore::FixedPoint TechValue(GameCore::TechTypes tech) const;

@@ -49,56 +49,13 @@ AutoVariableString TechTreeAnalysis::toString() const {
     xp2::unimplemented(0x2184070);
 }
 
-// XP2 pending 0x2184100
-TechTreeAnalysis::TechTreeAnalysis() {
-    /* XP2 assembly
-    0x2184100: push   r14
-    0x2184102: push   rbx
-    0x2184103: push   rax
-    0x2184104: mov    rbx,rdi
-    0x2184107: mov    QWORD PTR [rbx],0xffffffffffffffff
-    0x218410e: mov    QWORD PTR [rbx+0x8],0x0
-    0x2184116: lea    rdi,[rbx+0x10]
-    0x218411a: xor    esi,esi
-    0x218411c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2184121: lea    rdi,[rbx+0x14]
-    0x2184125: xor    esi,esi
-    0x2184127: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x218412c: mov    WORD PTR [rbx+0x18],0x0
-    0x2184132: mov    DWORD PTR [rbx+0x1c],0xffffffff
-    0x2184139: lea    r14,[rbx+0x20]
-    0x218413d: mov    rdi,r14
-    0x2184140: call   1e66a70 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2184145: add    rbx,0x38
-    0x2184149: mov    rdi,rbx
-    0x218414c: call   1e32900 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2184151: add    rsp,0x8
-    0x2184155: pop    rbx
-    0x2184156: pop    r14
-    0x2184158: ret
-    0x2184159: mov    rbx,rax
-    0x218415c: mov    rdi,r14
-    0x218415f: call   1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2184164: mov    rdi,rbx
-    0x2184167: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2184100);
-}
+// Linux XP2 RVA 0x2184100
+TechTreeAnalysis::TechTreeAnalysis() : m_tech{-1}, m_nextTech{-1}, m_player(nullptr),
+    m_value{}, m_fullValue{}, m_hasTech(false), m_hasBoost(false), m_isLeaf(false),
+    m_isRepeatable(false), m_turnsToResearch(-1) {}
 
-// XP2 pending 0x2184170
-TechTreeAnalysis::~TechTreeAnalysis() {
-    /* XP2 assembly
-    0x2184170: push   rbx
-    0x2184171: mov    rbx,rdi
-    0x2184174: lea    rdi,[rbx+0x38]
-    0x2184178: call   1fb9150 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x218417d: add    rbx,0x20
-    0x2184181: mov    rdi,rbx
-    0x2184184: pop    rbx
-    0x2184185: jmp    1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2184170);
-}
+// Linux XP2 RVA 0x2184170
+TechTreeAnalysis::~TechTreeAnalysis() = default;
 
 // XP2 pending 0x2184190
 void TechTreeAnalysis::Initialize(GameCore::TechTypes tech, const GameCore::Player::Instance & player) {

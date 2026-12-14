@@ -4,6 +4,8 @@
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexList.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Trade/City.hpp"
@@ -328,7 +330,9 @@ struct CityBuild {
     std::vector<CityPlotReservationInfo> reservations{};
     std::vector<FixedPointT<8>> district_values{}, building_values{}, improvement_values{}, unit_values{}, project_values{};
     CityEvaluationJob evaluation{};
-    std::vector<Simulation::AICities::Int> current_q8{}, base_q8{}, working_yields{}, all_yields{}, cached_units_q8{};
+    using YieldList = IndexList<FixedPoint, Definition::YieldCollection, &Definitions::GetYieldDefinitions>;
+    FAutoVariable<YieldList, CityBuild> m_currentYields{}, m_currentBaseYields{};
+    std::vector<Simulation::AICities::Int> working_yields{}, all_yields{}, cached_units_q8{};
     // The first plot evaluation supplies these arrays. Empty means unavailable.
     std::vector<Simulation::AICities::Int> units_q8{}, buildings_q8{}, projects_q8{};
     std::vector<Simulation::AICities::Efficiency> efficiencies{};
@@ -438,7 +442,6 @@ public:
     // XP2 declaration 0x1fdf0f0
     int EstimateTurnsToBuild(GameCore::BuildingTypes building, bool includeCurrentBuild) const;
     bool GetNextFoodBoundary(int startTurn, int & nextBoundary, int & population, FixedPointT<8> & foodLoss) const;
-    // XP2 declaration 0x1fdf2d0
     GameCore::ImprovementTypes GetBestImprovementFor(const GameCore::PlotCoord & plot, const GameCore::Unit::Instance * builder, bool canBuildNow) const;
     // XP2 declaration 0x1fdf520
     bool IsReserved(const GameCore::PlotCoord & location) const;
@@ -464,18 +467,14 @@ public:
     void Init(int numFlavors);
     const GameCore::AI::CityPlanner * GetCityPlanner() const;
     const GameCore::AI::Trade::City & GetTrade() const;
-    // XP2 declaration 0x200dc70
     GameCore::City::Instance * GetCity();
-    // XP2 declaration 0x200dce0
     const GameCore::City::Instance * GetCity() const;
     const GameCore::PlotCoord & GetBestPlotToBuy() const;
     // XP2 declaration 0x20ddce0
     GameCore::FixedPoint GetCityPseudoYield(GameCore::PseudoYieldTypes yield) const;
-    // XP2 declaration 0x20ddd60
     GameCore::FixedPoint GetCityYield(GameCore::YieldTypes yield) const;
     int DefendersNeeded() const;
     int GetCityThreat() const;
-    // XP2 declaration 0x21d68c0
     GameCore::FixedPoint GetCityBaseYield(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x2b146c0
     void CacheCityPseudoYield(GameCore::FixedPoint amount, GameCore::PseudoYieldTypes yield);
@@ -578,7 +577,6 @@ struct CityManager {
     std::function<void(Simulation::AICities::Step, CityBuild&)> run{};
     const Simulation::CityRangeAttack::DistrictStrength* district_strength = nullptr;
     std::function<bool(Simulation::AICities::Id)> tree_exists{};
-    std::function<bool(const GameCore::Map::IInstance::Plot*, Simulation::AICities::Int improvement, Simulation::AICities::Int owner, bool)> can_improve{};
     std::function<bool(Simulation::AICities::Int building, bool)> anyone_building{};
     std::function<Simulation::AICities::Id(CityBuild&, const std::string&, Simulation::AICities::Int priority)> create_tree{};
     std::function<void(Simulation::AICities::Id, const Simulation::AICities::Trigger&)> assign_trigger{};

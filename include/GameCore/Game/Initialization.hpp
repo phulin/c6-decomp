@@ -655,6 +655,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
     GameCore::AI::CultureAi* culture_ai = nullptr;
+    GameCore::AI::Research* research_ai = nullptr;
     [[nodiscard]] Simulation::PlayerUpkeep* active_upkeep() const;
     Simulation::Initialization::Initializer* game = nullptr;
     std::shared_ptr<Simulation::Initialization::EventManager> events{};
@@ -774,11 +775,9 @@ public:
     GameCore::AI::Military & GetMilitaryAI();
     const GameCore::AI::Targets & GetTargets() const;
     GameCore::AI::CultureAi & GetCultureAI();
-    // XP2 declaration 0x1fcebf0
     GameCore::AI::Research & GetResearchAI();
     GameCore::Player::Signals & GetSignals();
     const GameCore::AI::GrandStrategic & GetGrandStrategicAI() const;
-    // XP2 declaration 0x1fe2560
     const GameCore::AI::Research & GetResearchAI() const;
     const GameCore::AI::CultureAi & GetCultureAI() const;
     const GameCore::AI::Military & GetMilitaryAI() const;

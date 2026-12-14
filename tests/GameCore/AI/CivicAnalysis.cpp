@@ -2,8 +2,6 @@
 
 // XP2 test 0x20282c0 CivicAnalysis::Initialize
 // XP2 test 0x202a400 CivicAnalysis::toString
-// XP2 test 0x202a7e0 CivicAnalysis::CivicAnalysis
-// XP2 test 0x202a850 CivicAnalysis::~CivicAnalysis
 // XP2 test 0x202a870 CivicAnalysis::Execute
 // XP2 test 0x202acd0 CivicAnalysis::CalculateFullValue
 // XP2 test 0x2037970 CivicAnalysis::Value

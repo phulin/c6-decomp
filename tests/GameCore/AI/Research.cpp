@@ -4,12 +4,9 @@
 // XP2 test 0x210ce40 Research::EditFavoredTechs
 // XP2 test 0x2183d20 Research::Write
 // XP2 test 0x2183e40 Research::Read
-// XP2 test 0x2184a60 Research::Research
-// XP2 test 0x2184fa0 Research::~Research
 // XP2 test 0x2185090 Research::Initialize
 // XP2 test 0x2185100 Research::InitArchive
 // XP2 test 0x21851b0 Research::InitializeLists
-// XP2 test 0x2185920 Research::IsInitialized
 // XP2 test 0x2185930 Research::Uninitialize
 // XP2 test 0x2185a70 Research::DoTurnActivate
 // XP2 test 0x2186110 Research::QueueNextTech
@@ -21,12 +18,10 @@
 // XP2 test 0x2186af0 Research::AnalyzeMilitaryTech
 // XP2 test 0x2186b40 Research::GetOwner
 // XP2 test 0x2186b50 Research::OnResearchCompleted
-// XP2 test 0x2186d70 Research::GetCurrentResearch
 // XP2 test 0x2186d90 Research::SetResearchTarget
 // XP2 test 0x2186db0 Research::HasTech
 // XP2 test 0x2186dd0 Research::GetBestResearchAgreementTech
 // XP2 test 0x2186f00 Research::ReceiveContract
-// XP2 test 0x2186f60 Research::EstimatedTurnsToResearch
 // XP2 test 0x2187000 Research::TechValue
 // XP2 test 0x2187040 Research::HasTechBoostFor
 // XP2 test 0x2187060 Research::IncreasePriority

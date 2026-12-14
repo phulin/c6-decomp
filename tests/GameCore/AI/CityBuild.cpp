@@ -11,12 +11,15 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
@@ -51,6 +54,30 @@
 #include <stdexcept>
 #include <string_view>
 #include <type_traits>
+
+namespace GameCore::AI {
+
+struct ImprovementTimingTest {
+    static void Bind(Research& science, CultureAi& culture, Player::Instance& player) {
+        std::vector<TechTreeAnalysis> techs(4);
+        std::vector<CivicAnalysis> civics(4);
+        for (int i = 0; i < 4; ++i) {
+            techs[i].m_tech = TechTypes{i};
+            civics[i].m_civic = CivicTypes{i};
+        }
+        techs[0].m_nextTech = TechTypes{1};
+        techs[0].m_turnsToResearch = 3;
+        civics[0].m_nextCivicNeeded = CivicTypes{1};
+        civics[0].m_turnsToUnlock = 5;
+        techs[2].m_hasTech = civics[2].m_isOwned = true;
+        techs[3].m_turnsToResearch = 501;
+        civics[3].m_turnsToUnlock = 21;
+        science.BindAnalysis(player, std::move(techs), 6);
+        culture.BindAnalysis(player, std::move(civics));
+    }
+};
+
+} // namespace GameCore::AI
 
 namespace {
 using namespace Simulation;
@@ -249,14 +276,21 @@ void jobs() {
     f.cities.plots[f.local.center + 1].working = WorkerCityID{1, first};
     a.units_q8 = {777};
     a.CalculateYields();
-    check(a.current_q8.at(1) == 1280 && a.base_q8.at(1) == 1024 &&
+    const auto& readOnly = a;
+    check(a.GetCity() == &f.record && readOnly.GetCity() == &f.record &&
+          a.GetCityYield(GameCore::YieldTypes{1}).raw == 1280 && a.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 1024 &&
+          !a.GetCityBaseYield(GameCore::YieldTypes{-1}).raw && !a.GetCityYield(GameCore::YieldTypes{6}).raw &&
           a.working_yields.at(1) == 2 && a.all_yields.at(1) == 74 && a.cached_units_q8.at(0) == 777,
           "live city rate, zero modifier, radius three, owner plus ID and unit snapshot");
+    f.rates.effects[1].extra_per_population_q8 = 1;
+    a.CalculateYields();
+    check(a.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 1025, "base rate preserves fractional bits");
+    f.rates.effects[1].extra_per_population_q8 = 0;
     auto& other = f.add(131073, {22, 6});
     auto& b = m.state(other.key.id);
     std::vector<GameCore::AI::CityEvaluationJob*> submitted;
     m.submit = [&](GameCore::AI::CityEvaluationJob& pending) {
-        check(m.yields_calculated && !b.current_q8.empty(), "all city yields precede job submission");
+        check(m.yields_calculated && b.GetCityYield(GameCore::YieldTypes{1}).raw != 0, "all city yields precede job submission");
         submitted.push_back(&pending);
     };
     Int polls = 0;
@@ -420,9 +454,85 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     check(ValueManager::NetValue(type, {}, 0, 21, &plot, f.record).raw == 23 * 256,
           "integer builder charge cost deducted from income");
     evaluator.Execute(0);
-    check(ai.ImprovementValue(0, &site) == 23 * 256 && ai.ImprovementValue(0, nullptr) == 23 * 256 &&
+    check(ai.GetBestImprovementFor(site.location, nullptr, true) == type &&
+          ai.ImprovementValue(0, &site) == 23 * 256 && ai.ImprovementValue(0, nullptr) == 23 * 256 &&
           evaluator.BestNetPresentValue(0, best, clear).raw == 23 * 256 && best == type && !clear &&
           tile.improvement == -1, "clear owned tile publishes a positive bid without installing the improvement");
+    {
+        GameCore::AI::Research science;
+        CultureAi culture;
+        std::unique_ptr<Platform::Job> job = std::make_unique<TechAnalyzer>();
+        check(!science.IsInitialized() && !science.EstimatedTurnsToResearch(GameCore::TechTypes{-1}) &&
+              !culture.EstimatedTimeToResearch(GameCore::CivicTypes{-1}) &&
+              !static_cast<TechAnalyzer&>(*job).IsUpdated(), "unbound research, job and absent prerequisites");
+        auto& row = builder.definitions[0];
+        row.tech = row.civic = 0;
+        evaluator.Execute(0);
+        check(ai.ImprovementValue(0, &site) == invalid_value, "unbound future estimates invalidate the bid");
+
+        auto& techs = f.roster.grants.techs;
+        auto& civics = f.roster.grants.culture;
+        techs.queue = {1};
+        civics.queue = {1};
+        ImprovementTimingTest::Bind(science, culture, owner);
+        owner.research_ai = &science;
+        owner.culture_ai = &culture;
+        const auto& player = owner;
+        check(&owner.GetResearchAI() == &science && &player.GetResearchAI() == &science &&
+              science.GetCurrentResearch() == GameCore::TechTypes{1} &&
+              science.EstimatedTurnsToResearch(GameCore::TechTypes{0}) == 3 &&
+              culture.EstimatedTimeToResearch(GameCore::CivicTypes{0}) == 5 &&
+              science.EstimatedTurnsToResearch(GameCore::TechTypes{1}) == 500 &&
+              culture.EstimatedTimeToResearch(GameCore::CivicTypes{1}) == 500 &&
+              science.EstimatedTurnsToResearch(GameCore::TechTypes{3}) == 501,
+              "current path, nonpositive default and long research estimate");
+        evaluator.Execute(0);
+        const auto later = ValueManager::NetValue(type, {}, 5, 21, &plot, f.record);
+        check(later.raw > 0 && later.raw < 23 * 256 && ai.ImprovementValue(0, &site) == later.raw,
+              "later civic governs the start of the improvement income stream");
+        techs.queue = {3};
+        check(science.EstimatedTurnsToResearch(GameCore::TechTypes{0}) == 9, "unrelated research adds remaining turns");
+        evaluator.Execute(0);
+        check(ai.ImprovementValue(0, &site) == ValueManager::NetValue(type, {}, 9, 21, &plot, f.record).raw,
+              "later research governs the start after changing the queue");
+        techs.queue = {0};
+        civics.queue = {0};
+        check(science.EstimatedTurnsToResearch(GameCore::TechTypes{0}) == 3 &&
+              culture.EstimatedTimeToResearch(GameCore::CivicTypes{0}) == 5,
+              "queue already targets the goal");
+        row.civic = 3;
+        civics.queue = {3};
+        evaluator.Execute(0);
+        check(ai.ImprovementValue(0, &site) == invalid_value, "unlock on the exclusive horizon invalidates a previous bid");
+        row.tech = row.civic = 2;
+        evaluator.Execute(0);
+        check(!science.EstimatedTurnsToResearch(GameCore::TechTypes{2}) &&
+              !culture.EstimatedTimeToResearch(GameCore::CivicTypes{2}) &&
+              ai.ImprovementValue(0, &site) == 23 * 256, "owned prerequisites incur no delay");
+        techs.queue.clear();
+        civics.queue.clear();
+        check(culture.EstimatedTimeToResearch(GameCore::CivicTypes{0}) == 4,
+              "unrelated empty civic queue contributes the native minus-one delay");
+        GameCore::Game::Culture rules;
+        rules.definitions = {{8}};
+        rules.nodes = {{0}};
+        GameCore::Player::Culture activeCulture{rules};
+        activeCulture.queue = {0};
+        GameCore::Player::Influence influence;
+        GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+        PlayerUpkeep upkeep{f.techs, techs, f.roster.grants.treasury, rules, activeCulture, influence, resources};
+        upkeep.culture_turn.yield.beliefs_q8 = 2 * 256;
+        GameCore::Player::Instance participant;
+        participant.upkeep = &upkeep;
+        CultureAi activeCultureAi;
+        GameCore::AI::Research activeResearch;
+        ImprovementTimingTest::Bind(activeResearch, activeCultureAi, participant);
+        check(activeCultureAi.EstimatedTimeToResearch(GameCore::CivicTypes{3}) == 25,
+              "unrelated active civic adds four turns from live culture and cost");
+        row.tech = row.civic = -1;
+        owner.research_ai = nullptr;
+        owner.culture_ai = nullptr;
+    }
     f.turns.players[0].human = true;
     ai.DoTurnActivate(ai.priority, true, f.gameplay);
     f.turns.players[0].human = false;
@@ -431,7 +541,9 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     f.control.controllers.push_back({5});
     evaluator.GetReservation().Controller = 5;
     ai.AnalyzeTerrain();
-    check(ai.GetBestImprovementToMake() == -1 && !ai.m_bestPlotToClear.IsValid(),
+    check(ai.GetBestImprovementToMake() == -1 && !ai.m_bestPlotToClear.IsValid() &&
+          !ai.GetBestLocationFor(0, -1, false) && ai.ImprovementValue(0, nullptr) == invalid_value &&
+          ai.ImprovementValue(0, &site) == 23 * 256 && ai.GetBestImprovementFor(site.location, nullptr, true) == type,
           "active reservation excludes the evaluated bid and resets both outputs");
     evaluator.GetReservation().Controller = none;
     tile.improvement = 0;
@@ -984,6 +1096,44 @@ void plotEvaluations() {
     info.ImprovementPresentValue[1].raw = -1;
     check(evaluator.BestNetPresentValue(0, best, clear).raw == 510 &&
           best == GameCore::ImprovementTypes{0} && !clear, "live owner can place without clearing");
+    using Improvement = GameCore::ImprovementTypes;
+    GameCore::Unit::Instance worker{0, 0, 101};
+    const auto choose = [&](bool now) { return ai.GetBestImprovementFor(site->location, &worker, now); };
+    check(choose(true) == Improvement{0} && ai.GetBestImprovementFor(site->location, nullptr, true) == Improvement{0} &&
+          ai.GetBestImprovementFor({-4, -4}, nullptr, false) == Improvement{-1},
+          "trainable and concrete builders use live scores only for matching coordinates");
+    auto* bids = info.ImprovementPresentValue;
+    bids[0].raw = bids[1].raw = invalid_value;
+    check(choose(false) == Improvement{0} && choose(true) == Improvement{-1}, "all-invalid unrestricted maximum keeps row zero");
+    bids[0].raw = -2;
+    bids[1].raw = -1;
+    check(choose(false) == Improvement{1} && choose(true) == Improvement{-1}, "unrestricted maximum includes negative bids");
+    bids[0].raw = bids[1].raw = 0;
+    check(choose(false) == Improvement{0} && choose(true) == Improvement{-1}, "zero tie and strict positive gate");
+    bids[0].raw = 1;
+    bids[1].raw = 2;
+    check(choose(false) == Improvement{1} && choose(true) == Improvement{0}, "invalid builder row cannot displace a legal bid");
+    builder.players[0].allowed.insert(1);
+    builder.definitions[1].units = {{0}};
+    check(choose(true) == Improvement{0}, "missing terrain excludes otherwise eligible row");
+    builder.definitions[1].terrains = {{0}};
+    GameCore::Unit::Operations::BuildImprovement base{builder};
+    GameCore::Unit::Operations::XP2::BuildImprovement expansion{builder};
+    check(choose(true) == Improvement{1} && base.GetBestValidImprovement(site, worker, 0) == 1 &&
+          expansion.GetBestValidImprovement(*site, worker, 0) == 1 && ai.ImprovementValue(1, site) == 2 &&
+          ai.GetBestLocationFor(1, -1, false) == site, "minor city beats the first placement with a fractional bid");
+    worker.type = 1;
+    check(choose(true) == Improvement{-1} && base.GetBestValidImprovement(site, worker, 0) == 0 &&
+          expansion.GetBestValidImprovement(*site, worker, 0) == 0, "unit mismatch falls back to first legal placement");
+    worker.type = 0;
+    bids[0].raw = 2;
+    check(choose(true) == Improvement{0}, "strict legal tie keeps the first definition");
+    tile.improvement = 0;
+    check(choose(true) == Improvement{-1} && choose(false) == Improvement{0} &&
+          expansion.GetBestValidImprovement(*site, worker, 0) == -1, "strict placement rejects occupied site");
+    tile.improvement = -1;
+    builder.definitions[1] = {};
+    builder.players[0].allowed.erase(1);
     improvementValues(f, catalog.global_ai, builder, visibility, *site);
     view.SetGroupRevealed(Visibility::combined, site->index, false);
     f.plot_player.unlocked[0] = true;
@@ -2471,9 +2621,13 @@ void sites() {
     a.improvement_event = "mine";
     check(a.GetBestImprovementToMake() == 0 && a.GetBestLocationFor(0, 2, false) == second &&
           a.GetBestLocationFor(0, -1, false) == third, "first legal negative and highest unreserved value");
-    m.can_improve = [&](const GameCore::Map::IInstance::Plot* p, Int kind, Int owner, bool flag) {
-        return p == second && !kind && !owner && !flag;
-    };
+    GameCore::Map::Improvement::Builder rules{f.cities, f.rules};
+    f.game.GetSignals().build = &rules;
+    rules.definitions.resize(1);
+    rules.definitions[0].terrains = {{2}};
+    rules.players[0].allowed.insert(0);
+    f.rules.plots.at(second->index).owner = 0;
+    f.rules.plots.at(third->index).owner = 0;
     check(a.GetBestLocationFor(0, -1, true) == second && !a.GetBestLocationFor(-1, -1, true) &&
           a.ImprovementValue(0, nullptr) == 50 && a.ImprovementValue(0, second) == -2 &&
           a.ImprovementValue(0, f.map.GetPlot(13, 8)) == 200, "resource gate and explicit reserved value");
@@ -2923,7 +3077,6 @@ int main() {
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit
 // XP2 test 0x1fdf060 CityBuild::EstimateTurnsToBuild
 // XP2 test 0x1fdf0f0 CityBuild::EstimateTurnsToBuild
-// XP2 test 0x1fdf2d0 CityBuild::GetBestImprovementFor
 // XP2 test 0x1fdf520 CityBuild::IsReserved
 // XP2 test 0x1fdf600 CityBuild::TryReservePlot
 // XP2 test 0x1fdf8b0 CityBuild::ReleaseReservation
@@ -2932,11 +3085,7 @@ int main() {
 // XP2 test 0x1fe0830 CityBuild::DesiresGarrison
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
-// XP2 test 0x200dc70 CityBuild::GetCity
-// XP2 test 0x200dce0 CityBuild::GetCity
 // XP2 test 0x20ddce0 CityBuild::GetCityPseudoYield
-// XP2 test 0x20ddd60 CityBuild::GetCityYield
-// XP2 test 0x21d68c0 CityBuild::GetCityBaseYield
 // XP2 test 0x2b146c0 CityBuild::CacheCityPseudoYield
 
 // XP2 test 0x1fd3bb0 CityEvaluationJob::CityEvaluationJob

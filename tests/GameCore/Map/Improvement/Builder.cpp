@@ -429,8 +429,6 @@ void requests() {
           h.CanStart(m, {}, f.p.location, false, &preview) && preview.candidates == std::vector<Id>{farm} &&
           preview.best == plantation, "unit list and best plot choice use different filters");
     check(h.GetBestValidImprovement(f.p, f.unit(), 0) == plantation, "first buildable placement");
-    f.w.city_build_ai = [](const Plot&, const GameCore::Unit::Instance&, bool test) { return test ? farm : -1; };
-    check(h.GetBestValidImprovement(f.p, f.unit(), 0) == farm, "AI preference");
     f.plot.improvement = farm;
     check(h.GetBestValidImprovement(f.p, f.unit(), 0) == -1, "occupied before AI");
     f.plot.improvement = -1;

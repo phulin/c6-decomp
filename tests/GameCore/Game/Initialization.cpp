@@ -3241,8 +3241,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2280590 StartEra::~StartEra
 // XP2 test 0x22805c0 StartEra::~StartEra
 
-// XP2 test 0x1fcebf0 Instance::GetResearchAI
-// XP2 test 0x1fe2560 Instance::GetResearchAI
 // XP2 test 0x1fe5110 Instance::GetDiplomaticAI
 // XP2 test 0x2020230 Instance::EditUnitPlanning
 // XP2 test 0x2020280 Instance::GetDiplomaticAI

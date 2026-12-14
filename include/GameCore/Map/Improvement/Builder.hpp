@@ -251,7 +251,6 @@ struct Builder {
     std::map<std::pair<Simulation::Builder::Mode, Simulation::Builder::Id>, std::string> resource_effects{}; // Mode and raw resource to localization key
     std::optional<Simulation::Builder::BusinessRules> economy{};
     std::function<bool(Simulation::Builder::Id, Simulation::Builder::Id, const Simulation::Builder::Plot&, Simulation::Builder::Mode)> economic_allowed{}; // Fallback without live rules
-    std::function<Simulation::Builder::Id(const Simulation::Builder::Plot&, const GameCore::Unit::Instance&, bool)> city_build_ai{};
     std::function<bool(const GameCore::Unit::Instance&)> used_great_person_charges{};
     std::function<void(Simulation::Builder::Id, Simulation::Builder::Id, Simulation::Builder::Id)> visibility{}; // Player, index, delta
     std::function<void(const Simulation::Builder::Plot&, Simulation::Builder::Id, Simulation::Builder::Id, bool)> destroyed{};

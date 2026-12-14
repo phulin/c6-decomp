@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Unit/Operations/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
@@ -1207,10 +1208,12 @@ namespace Simulation::Builder {
 
 Id ImprovementOperation::best(const Plot& p, const GameCore::Unit::Instance& unit, Id player) const {
     const auto& plot = world.yields.plots.at(p.index);
-    if (plot.improvement != -1 || plot.GetDistrictType() != -1 || !world.CityAt(p)) return -1;
-    if (world.city_build_ai) {
-        const Id choice = world.city_build_ai(p, unit, true);
-        if (choice != -1) return choice;
+    if (plot.improvement != -1 || plot.GetDistrictType() != -1) return -1;
+    const auto* city = world.CityAt(p);
+    if (!city) return -1;
+    if (city->HasCityBuildAI() && city->m_pCityBuildAI) {
+        const auto choice = city->GetCityBuildAI().GetBestImprovementFor(p.GetLocation(), &unit, true);
+        if (choice != GameCore::ImprovementTypes{-1}) return static_cast<Id>(choice);
     }
     for (Id type = 0; valid(world.definitions, type); ++type) {
         if (world.definitions[type].buildable && world.CanHaveImprovement(p, type, player, false))

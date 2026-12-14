@@ -1,8 +1,6 @@
 #include "GameCore/AI/TechTreeAnalysis.hpp"
 
 // XP2 test 0x2184070 TechTreeAnalysis::toString
-// XP2 test 0x2184100 TechTreeAnalysis::TechTreeAnalysis
-// XP2 test 0x2184170 TechTreeAnalysis::~TechTreeAnalysis
 // XP2 test 0x2184190 TechTreeAnalysis::Initialize
 // XP2 test 0x21843a0 TechTreeAnalysis::Reset
 // XP2 test 0x21843d0 TechTreeAnalysis::Evaluate
