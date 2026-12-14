@@ -14,6 +14,7 @@
 #include <memory>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 namespace eastl {
@@ -5762,7 +5763,7 @@ using AllianceReference = std::tuple<GameCore::PlayerTypes, GameCore::PlayerType
 using ArgumentList = std::vector<ArgumentDefinition, Memory::Allocator<ArgumentDefinition>>;
 using ArgumentNumeric = ::FixedPointT<8>;
 using ArgumentString = std::string;
-struct Arguments;
+using Arguments = std::unordered_map<std::string, std::string>;
 using BeliefReference = std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>>;
 using CityReference = GameCore::City::Instance*;
 using CollectionTypeId = std::uint32_t;

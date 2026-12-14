@@ -2,11 +2,13 @@
 
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
+#include "GameCore/AI/CityHasPopulationRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
@@ -2947,10 +2949,14 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     0x20e7c12: mov    rdi,r13
     0x20e7c15: call   1f76d40 <_Unwind_Resume@plt>
     */
+    static AdjustImprovementAmenityEffect amenity;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_AMENITY"), &amenity);
     static AdjustUnitTerrainEffect ignoreTerrain;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"), &ignoreTerrain);
     static OwnerAnalyzer owner;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_OWNER"), &owner);
+    static CityHasPopulationRequirement population;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_X_POPULATION"), &population);
 }
 
 // Linux XP2 RVA 0x20e7c20
@@ -3122,7 +3128,7 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     // table. Do not mistake an unrecovered analyzer for a missing native one.
     const auto registered = m_effectAnalyzers.find(effect);
     const auto found = m_collectionAnalyzers.find(collection);
-    if (found == m_collectionAnalyzers.end() || !definition->subject_set.empty() ||
+    if (found == m_collectionAnalyzers.end() ||
         (registered == m_effectAnalyzers.end() &&
          effect != Utilities::MakeHash("EFFECT_GRANT_AIR_SLOTS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_RIVERS") &&
@@ -3135,6 +3141,23 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     if (analyzer.EffectAnalyzerData) throw std::logic_error("AI modifier analyzer already owns data");
     analyzer.EffectAnalyzer = registered == m_effectAnalyzers.end() ? nullptr : registered->second;
     analyzer.CollectionAnalyzer = found->second;
+    const auto& requirements = game->effects->GetRequirementSystem();
+    if (auto set = requirements.GetRequirementSetDefinition(definition->subject_set)) {
+        analyzer.SubjectRequirementHash = Utilities::MakeHash(set->GetId().c_str());
+        if (!m_requirementSetAnalyzers.contains(analyzer.SubjectRequirementHash)) {
+            // The native map is larger. Do not silently skip a defined leaf
+            // whose AI analyzer has yet to be reconstructed.
+            for (const auto& id : set->GetRequirements()) {
+                const auto leaf = requirements.GetRequirementDefinition(id);
+                if (leaf && !m_requirementAnalyzers.contains(leaf->GetTypeId()))
+                    throw std::logic_error("unsupported AI requirement " + id);
+            }
+            GameEffects::RequirementSetDefinitionReference reference =
+                std::const_pointer_cast<GameEffects::SimpleRequirementSetDefinition>(set);
+            m_requirementSetAnalyzers.emplace(analyzer.SubjectRequirementHash,
+                GameRequirementSetAnalyzer(reference, m_requirementAnalyzers));
+        }
+    }
     analyzer.ModifierId = mod->GetId();
     if (!analyzer.EffectAnalyzer) return false;
     const GameEffects::ArgumentList arguments(definition->arguments.begin(), definition->arguments.end());
@@ -3142,10 +3165,23 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     return analyzer.EffectAnalyzerData != nullptr;
 }
 
-bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) {
-    return !analyzer.SubjectRequirementHash && !analyzer.EffectAnalyzerData &&
+const GameRequirementSetAnalyzer* GameEffectAnalyzer::FindSubjectRequirements(unsigned hash) {
+    auto* game = Context::Globals::GetGame();
+    if (!game || !game->global_ai) return nullptr;
+    const auto& sets = game->GetGlobalAi().GetEffectAnalyzer().m_requirementSetAnalyzers;
+    const auto found = sets.find(hash);
+    return found == sets.end() ? nullptr : &found->second;
+}
+
+static bool IsOwnerAmenity(const ModifierAnalyzer& analyzer) {
+    return !analyzer.EffectAnalyzerData &&
            dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
            dynamic_cast<const AdjustImprovementAmenityEffect*>(analyzer.EffectAnalyzer);
+}
+
+bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) {
+    return IsOwnerAmenity(analyzer) &&
+           (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
 // Linux XP2 RVA 0x20e7f70
@@ -3254,10 +3290,11 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
     const int depth = analysis.AnalysisDepth;
     analysis.AnalysisDepth = static_cast<int>(static_cast<unsigned>(depth) + 1);
     if (depth > 2) return false;
-    const bool terrain = !analyzer.SubjectRequirementHash &&
+    const bool terrain =
         dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
         dynamic_cast<const AdjustUnitTerrainEffect*>(analyzer.EffectAnalyzer);
-    if (!terrain && !SupportsOwnerAmenity(analyzer)) {
+    const auto* requirements = FindSubjectRequirements(analyzer.SubjectRequirementHash);
+    if ((!terrain && !IsOwnerAmenity(analyzer)) || (analyzer.SubjectRequirementHash && !requirements)) {
         analysis.AnalysisDepth = depth;
         return false;
     }
@@ -3266,13 +3303,16 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
     const auto& collection = *analyzer.CollectionAnalyzer;
     collection.Reset(analysis);
     bool available = true;
-    if (collection.GetNext(analysis)) {
+    bool visited = false;
+    for (unsigned index = 0; collection.GetNext(analysis) && index <= 50; ++index) {
+        if (requirements && !requirements->MeetsRequirements(analysis, changes)) continue;
+        visited = true;
         const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
         // XP2 counts a visited owner even when there is no city or player.
         // A bound owner can still lack required simulator growth inputs.
         available = analyzed || !analysis.Player || !analysis.City;
-        (void)collection.GetNext(analysis);
     }
+    if (!visited) analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
     collection.ClearCollection(analysis);
     analysis.AnalysisDepth = depth;
     return available;

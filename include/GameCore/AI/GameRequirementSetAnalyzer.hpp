@@ -3,6 +3,7 @@
 #include "XP2/Types.hpp"
 #include "GameCore/AI/GameRequirementAnalysis.hpp"
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace GameCore::AI {
@@ -10,31 +11,27 @@ namespace GameCore::AI {
 class GameRequirementSetAnalyzer {
 public:
     class RequirementInfo;
-    // XP2 declaration 0x20e4080
     // DWARF: GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference & definition, std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameRequirementAnalysis *, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameRequirementAnalysis *> > > & analyzers);
     GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference & definition, std::unordered_map<unsigned int, GameRequirementAnalysis*> & analyzers);
-    // XP2 declaration 0x20e43e0
     GameRequirementSetAnalyzer(const GameCore::AI::GameRequirementSetAnalyzer & rhs);
-    // XP2 declaration 0x20e4430
     GameCore::AI::GameRequirementSetAnalyzer & operator=(const GameCore::AI::GameRequirementSetAnalyzer & rhs);
-    // XP2 declaration 0x20e44c0
     GameRequirementSetAnalyzer(GameCore::AI::GameRequirementSetAnalyzer && rhs);
-    // XP2 declaration 0x20e4510
     GameCore::AI::GameRequirementSetAnalyzer & operator=(GameCore::AI::GameRequirementSetAnalyzer && rhs);
-    // XP2 declaration 0x20e4530
     ~GameRequirementSetAnalyzer();
-    // XP2 declaration 0x20e4590
     bool MeetsRequirements(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::AiMapChanges & changes) const;
 private:
     enum class TestType : int { ALL, ANY, NONE };
-    TestType m_setType;  // 0x0
+    TestType m_setType{TestType::ALL};  // 0x0
     std::vector<GameCore::AI::GameRequirementSetAnalyzer::RequirementInfo> m_requirements;  // 0x8
 };
 
 class GameRequirementSetAnalyzer::RequirementInfo {
 public:
-    // XP2 declaration 0x20eb0a0
     RequirementInfo();
+    RequirementInfo(RequirementInfo&& other) noexcept
+        : Requirement(other.Requirement), Data(std::exchange(other.Data, nullptr)), InvertResult(other.InvertResult) {}
+    ~RequirementInfo() { delete Data; }
+    friend class GameRequirementSetAnalyzer;
 private:
     GameCore::AI::GameRequirementAnalysis * Requirement;  // 0x0
     GameRequirementAnalysis::DataPtr Data;  // 0x8

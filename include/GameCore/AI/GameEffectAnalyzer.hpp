@@ -14,6 +14,7 @@ public:
     static bool SupportsOwnerAmenity(const ModifierAnalyzer& analyzer);
     static bool AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes);
 private:
+    static const GameRequirementSetAnalyzer* FindSubjectRequirements(unsigned hash);
     std::unordered_map<unsigned int, GameEffectAnalysis*> m_effectAnalyzers;  // 0x0
     std::unordered_map<unsigned int, GameCollectionAnalysis*> m_collectionAnalyzers;  // 0x48
     std::unordered_map<unsigned int, GameRequirementAnalysis*> m_requirementAnalyzers;  // 0x90

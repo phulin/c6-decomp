@@ -42,7 +42,11 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
+#include "GameCore/AI/CityHasPopulationRequirement.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
@@ -424,6 +428,62 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     f.rates.locked = false;
 }
 
+void populationRequirements(GameEffects::RequirementSystem& system, GameCore::AI::GameModifierAnalysis& analysis,
+                            GameCore::AI::AiMapChanges& changes) {
+    using namespace GameCore::AI;
+    using GameCore::Utilities::MakeHash;
+    const unsigned type = MakeHash("REQUIREMENT_CITY_HAS_X_POPULATION");
+    CityHasPopulationRequirement population;
+    std::unordered_map<unsigned, GameRequirementAnalysis*> analyzers{{type, &population}};
+    const int count = analysis.City->city.GetPopulation();
+    check(count > 0, "positive population for city requirement boundary");
+    auto add = [&](const char* id, int amount, bool inverse) {
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, type);
+        leaf->arguments.emplace_back("Amount", std::to_string(amount));
+        leaf->inverse = inverse;
+        system.AddRequirementDefinition(leaf);
+    };
+    add("AT", count, false);
+    add("ABOVE", count + 1, false);
+    add("INVERT", count, true);
+    add("ZERO", 0, false);
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>("UNKNOWN", 17));
+    auto make = [&](const char* mode, std::vector<std::string> ids) {
+        GameEffects::RequirementSetDefinitionReference definition =
+            std::make_shared<GameEffects::SimpleRequirementSetDefinition>(std::move(ids), "SET", MakeHash(mode));
+        return GameRequirementSetAnalyzer(definition, analyzers);
+    };
+    constexpr auto all = "REQUIREMENTSET_TEST_ALL";
+    constexpr auto any = "REQUIREMENTSET_TEST_ANY";
+    constexpr auto none = "REQUIREMENTSET_TEST_NONE";
+    check(make(all, {}).MeetsRequirements(analysis, changes) &&
+          !make(any, {"MISSING", "UNKNOWN"}).MeetsRequirements(analysis, changes) &&
+          make(none, {}).MeetsRequirements(analysis, changes), "empty sets after missing definitions and analyzer lookup");
+    check(!make(all, {"AT", "ABOVE"}).MeetsRequirements(analysis, changes) &&
+          make(any, {"ABOVE", "AT"}).MeetsRequirements(analysis, changes) &&
+          !make(none, {"AT", "ABOVE"}).MeetsRequirements(analysis, changes) &&
+          make(none, {"INVERT", "ZERO"}).MeetsRequirements(analysis, changes) &&
+          !make("OTHER", {"AT", "ZERO"}).MeetsRequirements(analysis, changes),
+          "inclusive population, null data, inversion and unknown mode defaults to all");
+    auto source = make(any, {"INVERT"});
+    GameRequirementSetAnalyzer moved(std::move(source));
+    GameRequirementSetAnalyzer copied(moved);
+    check(!moved.MeetsRequirements(analysis, changes) && copied.MeetsRequirements(analysis, changes),
+          "move retains inversion while clone leaves it clear");
+    auto assigned = make(all, {"AT"});
+    assigned = make(all, {"ABOVE"});
+    check(!assigned.MeetsRequirements(analysis, changes), "move assignment replaces owned data");
+    assigned = copied;
+    check(assigned.MeetsRequirements(analysis, changes), "copy assignment appends and adopts any mode");
+    const auto* city = std::exchange(analysis.City, nullptr);
+    check(!copied.MeetsRequirements(analysis, changes) && moved.MeetsRequirements(analysis, changes),
+          "absent city fails before inversion");
+    analysis.City = city;
+    auto zero = make(all, {"ZERO"});
+    check(!GameRequirementSetAnalyzer(zero).MeetsRequirements(analysis, changes) &&
+          !population.GameRequirementAnalysis::clone(nullptr), "missing analysis data stays null when cloned");
+}
+
 void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map::Improvement::Builder& builder,
                        GameCore::Map::Player::Visibility::Manager& visibility, const GameCore::Map::IInstance::Plot& site) {
     using namespace GameCore::AI;
@@ -530,6 +590,51 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, rejected).raw == invalid_value &&
               !rejected.size(), "unresolved requirements block the entire bid before plot changes");
         modifiers[0].clear();
+
+        using GameCore::Utilities::MakeHash;
+        GameEffects::ObjectPool objects;
+        Modifiers::EffectBindings bindings;
+        auto factory = std::make_shared<Modifiers::EffectFactory>();
+        factory->type = MakeHash("EFFECT_ADJUST_IMPROVEMENT_AMENITY");
+        bindings.modifiers.effects.push_back(factory);
+        const auto modifierType = MakeHash("MODIFIER_TEST_AMENITY");
+        bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), factory->type, modifierType});
+        GameEffects::Instance effects(objects, std::move(bindings));
+        active.effects = &effects;
+        auto& system = effects.GetRequirementSystem();
+        populationRequirements(system, analysis, changes);
+        auto initialize = [&](const char* id, const char* member, ModifierAnalyzer& analyzer) {
+            system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+                std::vector<std::string>{member}, id, MakeHash("REQUIREMENTSET_TEST_ALL")));
+            auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+            definition->type = modifierType;
+            definition->id = "AMENITY";
+            definition->subject_set = id;
+            check(!global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), analyzer) &&
+                  analyzer.SubjectRequirementHash == MakeHash(id) && GameEffectAnalyzer::SupportsOwnerAmenity(analyzer),
+                  "stateless amenity initializes the global subject cache despite returning no data");
+        };
+        initialize("AT_SET", "AT", modifiers[0].emplace_back());
+        initialize("ABOVE_SET", "ABOVE", modifiers[0].emplace_back());
+        ModifierAnalyzer unsupported;
+        bool guarded = false;
+        try { initialize("UNSUPPORTED_SET", "UNKNOWN", unsupported); }
+        catch (const std::logic_error&) { guarded = true; }
+        check(guarded && !GameEffectAnalyzer::SupportsOwnerAmenity(unsupported),
+              "unrecovered analyzers cannot silently pass subject preflight");
+        system.ClearAllRequirementDefinitions();
+        ModifierAnalyzer cached;
+        initialize("ABOVE_SET", "ABOVE", cached);
+        analysis.ExpectedBonusValue = 17;
+        check(GameEffectAnalyzer::AnalyzeModifier(analysis, cached, changes) &&
+              !analysis.ExpectedBonusValue && analysis.AnalysisDepth == 2 &&
+              effect.AnalyzeDefault(analysis, nullptr), "failed subject takes default without awarding amenities");
+        AiMapChanges filtered;
+        check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, filtered).raw == 40 * 256 &&
+              filtered.size() == 1, "only the matching cached population adds to the improvement bid");
+        modifiers[0].clear();
+        active.effects = nullptr;
         f.record.growth.amenities.civics = saved;
         ModifierAnalyzer owned;
         owned.EffectAnalyzerData = new GameEffectAnalysis::AnalysisData;

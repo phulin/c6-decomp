@@ -8,14 +8,14 @@ class GameRequirementAnalysis {
 public:
     class AnalysisData;
     using DataPtr = const AnalysisData *;
+    virtual DataPtr InitializeData(const GameEffects::Arguments&, const GameEffects::ArgumentList&) const = 0;
+    virtual bool MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const = 0;
+    virtual DataPtr clone(DataPtr data) const;
 };
 
 class GameRequirementAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20f38b0
     AnalysisData();
-    // XP2 declaration 0x20f38e0
-    // XP2 declaration 0x20f39b0
     virtual ~AnalysisData();
 };
 

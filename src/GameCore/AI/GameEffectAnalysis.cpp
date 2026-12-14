@@ -2,6 +2,11 @@
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20e0c00
+bool GameEffectAnalysis::AnalyzeDefault(GameModifierAnalysis&, const AnalysisData*) const {
+    return true;
+}
+
 // Linux XP2 RVA 0x20df110
 GameEffectAnalysis::AnalysisData::AnalysisData() = default;
 

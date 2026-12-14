@@ -9,6 +9,7 @@ public:
     class AnalysisData;
     virtual AnalysisData* InitializeData(const GameEffects::ArgumentList&) const = 0;
     virtual bool Analyze(GameModifierAnalysis&, const AnalysisData*, AiMapChanges&) const = 0;
+    virtual bool AnalyzeDefault(GameModifierAnalysis&, const AnalysisData*) const;
 };
 
 class GameEffectAnalysis::AnalysisData {
