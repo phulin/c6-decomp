@@ -242,13 +242,17 @@ void properties() {
     f.prepare();
     auto& live = f.yields.plots[0];
     live.EditDynamicProperties()[7] = {20, 0xfedcba9876543210ULL, 0x80000000};
+    auto source = f.world.View(0);
+    source.EditRoute().EditProperties().CreateVariant(0x4aacad17).Set(std::uint64_t{0xabcd123456789abcULL});
+    const auto destination = f.world.View(1);
+    const auto road = destination.GetRoute();
     f.harvest.feature_plots[0].SetDirection(4);
     f.build.tiles[0].directions = 0x45;
     f.build.tiles[0].visibility_count = 3;
     std::ostringstream out;
     out << PlotRecord{f.stream, 0};
     const auto bytes = out.str();
-    check(live.properties->size() == 1 && bytes.at(51) == 3, "projection leaves source unchanged");
+    check(live.properties->size() == 2 && bytes.at(51) == 4, "projection leaves source unchanged");
     auto& restored = f.yields.plots[1];
     auto& city = f.cities.EditCityAttributes(*f.map.GetPlot(1));
     const auto old = city.attributes;
@@ -268,6 +272,9 @@ void properties() {
     check(in.get() == '!' && restored.GetDynamicProperties().at(7).bits == 0xfedcba9876543210ULL &&
           f.world.View(1).GetFeature().GetDirection() == 4 && restored.GetImprovement().GetDirections() == 0x45 &&
           restored.IsForcedWorkedState() && f.build.tiles[1].visibility_count == 3, "property views");
+    const auto connections = road.GetExplicitConnections();
+    check(int(destination.GetRouteEra()) == 4 && Hash(connections.GetHighBits()) == 0xabcd1234 &&
+          Hash(connections.GetLowBits()) == 0x56789abc, "loaded route state through the existing plot view");
     std::ostringstream again;
     again << PlotRecord{f.stream, 1};
     check(again.str() == bytes, "nested property bytes");

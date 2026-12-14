@@ -4,6 +4,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/Plot/RiverInfo.hpp"
+#include "GameCore/Map/Route/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
@@ -71,6 +72,15 @@ private:
 
 }
 
+namespace GameCore::Map::Properties {
+enum class Types : int {
+    Feature = 798339845, Improvement = -643609483, Resource = -1172805185,
+    Terrain = -130771502, Yield = -2021943824, Route = 0x3cfaf082,
+    Area = -2007405143, Landmass = -635073608, Region = -147780673,
+    Dynamic = 2078919895, Airlift = 1709923341, Artifact = 823993360,
+};
+}
+
 namespace GameCore::Map::Plot {
 
 struct Instance {
@@ -89,6 +99,8 @@ struct Instance {
         auto& owner = copy ? copy->tile : terrain.world.build.yields.plots.at(plot.index);
         return owner.EditDynamicProperties();
     }
+    [[nodiscard]] const Data::TypedVariantKeyedContainer& GetDynamicProperties(Properties::Types) const;
+    [[nodiscard]] Data::TypedVariantKeyedContainer& EditDynamicProperties(Properties::Types);
     [[nodiscard]] const Simulation::PlotViews::PlotCopy* CopiedFields() const { return copy.get(); }
     [[nodiscard]] GameCore::Map::Instance& EditMap();
     [[nodiscard]] static Simulation::PlotViews::Id GetSerializationVersion();
@@ -156,14 +168,11 @@ public:
     // XP2 declaration 0x2bc8d20
     // XP2 declaration 0x2bc8d50
     void Destruct();
-    // XP2 declaration 0x2bcaa50
-    const GameCore::Map::Route::Instance GetRoute() const;
-    // XP2 declaration 0x2bcaa70
-    GameCore::Map::Route::Instance EditRoute();
+    [[nodiscard]] const GameCore::Map::Route::Instance GetRoute() const;
+    [[nodiscard]] GameCore::Map::Route::Instance EditRoute();
     [[nodiscard]] Simulation::PlotViews::Id GetAdjacencyYield(Simulation::PlotViews::Id player, Simulation::PlotViews::Hash city, Simulation::PlotViews::Id district, Simulation::PlotViews::Id yield) const;
     GameCore::Map::Plot::PlotID GetComponentID() const;
-    // XP2 declaration 0x2d66fb0
-    GameCore::EraTypes GetRouteEra() const;
+    [[nodiscard]] GameCore::EraTypes GetRouteEra() const;
 };
 
 } // namespace GameCore::Map::Plot

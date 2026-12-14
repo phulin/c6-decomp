@@ -79,6 +79,8 @@ rva	implementation	test	status	limits
 0x2bca9b0	GameCore::Map::Plot::Instance::GetFeatureLayout	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
 0x2bca9f0	GameCore::Map::Plot::Instance::GetFeature	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
 0x2bcaa10	GameCore::Map::Plot::Instance::EditFeature	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
+0x2bcaa50	GameCore::Map::Plot::Instance::GetRoute	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	Const by-value handle borrows the plot even without a route. The owner must outlive the handle.
+0x2bcaa70	GameCore::Map::Plot::Instance::EditRoute	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	Borrows the same plot. No allocation until property edit.
 0x2bcaad0	GameCore::Map::Plot::Instance::GetMap	tests/GameCore/Map/Plot/Instance.cpp boundaries	implemented	Borrowed map.
 0x2bcade0	GameCore::Definition::Feature::IsAddsFreshWater	tests/GameCore/Map/Plot/Instance.cpp rivers	implemented	Initialized feature definition.
 0x2bcadf0	GameCore::Map::Plot::Instance::IsNEOfRiver	tests/GameCore/Map/Plot/Instance.cpp rivers	implemented	-
@@ -88,6 +90,10 @@ rva	implementation	test	status	limits
 0x2bcae30	GameCore::Map::Plot::Instance::IsWOfCliff	tests/GameCore/Map/Plot/Instance.cpp rivers	implemented	-
 0x2bcae40	GameCore::Map::Plot::Instance::IsNWOfCliff	tests/GameCore/Map/Plot/Instance.cpp rivers	implemented	-
 0x2bcae60	Simulation::PlotViews::Feature::Feature	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
+0x2bcae80	GameCore::Map::Route::Instance::Instance	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	DWARF owner pointer at offset zero. Accessors require a live owner.
+0x2bcf310	GameCore::Map::Route::Instance::GetExplicitConnections	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	FindVariant at 0x4aacad17 uses unsigned long conversion. XP2 CalculateRouteConnectivity computes adjacency independently.
+0x2bcf360	GameCore::Map::Route::Instance::GetProperties	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	Plot keyed getter at vtable offset 0x58 with Route 0x3cfaf082. Uses the simulator keyed map representation.
+0x2bcf380	GameCore::Map::Route::Instance::EditProperties	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	Plot keyed edit at vtable offset 0x68. Incompatible group types raise a simulator error instead of forming a null reference.
 0x2beef70	Simulation::PlotViews::IsRouteBridged	tests/GameCore/Map/Plot/Instance.cpp resources	implemented	Bound route state.
 0x2c8af80	Simulation::PlotViews::Feature::IsValid	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
 0x2c929e0	GameCore::Map::Plot::Instance::GetRiverCrossingCount	tests/GameCore/Map/Plot/Instance.cpp rivers	implemented	-
@@ -97,5 +103,6 @@ rva	implementation	test	status	limits
 0x2cc9e70	Simulation::PlotYield::Plot::IsRoughGround	tests/GameCore/Map/Plot/Instance.cpp terrain_flags	implemented	Rough-feature bit and stock mountain indices.
 0x2d06400	GameCore::Map::Plot::Instance::GetRegion	tests/GameCore/Map/Plot/Instance.cpp boundaries	implemented	Mutable overload with supplied region owners.
 0x2d13480	Simulation::PlotViews::SetStartingPlot	tests/GameCore/Map/Plot/Instance.cpp resources	implemented	Uses the initializer starting-plot set.
+0x2d66fb0	GameCore::Map::Plot::Instance::GetRouteEra	tests/GameCore/Map/Plot/Instance.cpp route_properties, tests/Serialization/MapStream.cpp properties	implemented	Signed byte at plot offset 0x48. Missing sparse era entries read as -1. Copies retain their own byte.
 0x2d67050	GameCore::Map::Plot::CityAttributes::SetWorkingCity	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Raw city ID overload.
 0x2dd90f0	Simulation::PlotYield::Plot::SetFeatureAsVolatile	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-

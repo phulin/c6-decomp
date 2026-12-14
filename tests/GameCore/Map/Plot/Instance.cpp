@@ -685,6 +685,49 @@ void adjacency_types() {
     check(bonus(4) == ADJACENCY_TERRAIN && subtype == 3, "dynamic terrain");
 }
 
+void route_properties() {
+    Fixture f;
+    UnitPillage::World pillage{f.build, f};
+    ResourceClimate climate;
+    GameCore::Map::Route::Builder routes{pillage, climate};
+    f.harvest.routes = &routes;
+    routes.definitions = {{1, 1, 3}, {2, 2, 7}};
+    constexpr Data::VariantKey key = 0x4aacad17;
+    const auto road = std::as_const(f.view).GetRoute();
+    check(road.GetExplicitConnections().GetLowBits() == 0 && !road.GetProperties().GetSize() &&
+          !f.live.properties && int(f.view.GetRouteEra()) == -1 && routes.route_era.empty(),
+          "absent route queries leave sparse plot state empty");
+
+    routes.SetRouteType(&f.p, 0, 0);
+    auto& properties = f.view.EditRoute().EditProperties();
+    check(&properties == &road.GetProperties() && &properties == &f.live.GetDynamicProperties(0x3cfaf082) &&
+          int(f.view.GetRouteEra()) == 3, "both route handles resolve the placed road on this plot");
+    f.view.EditDynamicProperties()[key].Set(42);
+    check(road.GetExplicitConnections().GetLowBits() == 0, "ignore same key at plot root");
+    properties.CreateVariant(key).Set(std::uint64_t{0xfedcba9887654321ULL});
+    const auto bits = road.GetExplicitConnections();
+    check(Hash(bits.GetHighBits()) == 0xfedcba98 && Hash(bits.GetLowBits()) == 0x87654321,
+          "explicit connections retain both halves");
+    const GameCore::Map::Plot::Instance saved{f.view};
+    routes.SetRouteType(&f.p, 1, 0);
+    properties.SetVariant(key, -2);
+    check(road.GetExplicitConnections().GetHighBits() == 0 &&
+          saved.GetRoute().GetExplicitConnections().GetLowBits() == -2 &&
+          int(saved.GetRouteEra()) == 3 && int(f.view.GetRouteEra()) == 7,
+          "plot copy shares properties but retains its original route era");
+    routes.SetRouteType(&f.p, -1, 0);
+    check(int(f.view.GetRouteEra()) == -1 && road.GetExplicitConnections().GetLowBits() == -2,
+          "route removal clears era without clearing dynamic properties");
+    properties.SetVariant(key, 1.5f);
+    check(road.GetExplicitConnections().GetLowBits() == 0 && properties.RemoveVariant(key) &&
+          !road.GetProperties().GetSize(), "nonintegral connections and removal");
+    properties.SetVariant(key, 19u);
+    (void)GameCore::Map::Plot::Instance::Initialize(f.terrain, f.p.index, f.p.location.x, f.p.location.y);
+    check(!road.GetProperties().GetSize() && !f.live.properties &&
+          saved.GetRoute().GetExplicitConnections().GetLowBits() == 19,
+          "existing handle follows plot reset while the copy retains its property map");
+}
+
 void initialize() {
     Fixture f;
     GameCore::Map::Instance owner{f.map, f.terrain};
@@ -765,6 +808,7 @@ int main() {
         wonder_notifications();
         adjacency_yield();
         adjacency_types();
+        route_properties();
         initialize();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
@@ -776,6 +820,3 @@ int main() {
 // XP2 test 0x2bc84a0 Instance::toString
 // XP2 test 0x2bc8d20 Instance::~Instance
 // XP2 test 0x2bc8d50 Instance::~Instance
-// XP2 test 0x2bcaa50 Instance::GetRoute
-// XP2 test 0x2bcaa70 Instance::EditRoute
-// XP2 test 0x2d66fb0 Instance::GetRouteEra

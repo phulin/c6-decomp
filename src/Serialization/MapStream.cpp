@@ -219,7 +219,7 @@ bool Stream::WritePlot(std::ostream& out, Id index) const {
     const UnitPillage::Route empty;
     const auto& route = routes ? routes->map.routes.at(index) : empty;
     wire::Write(out, route.type);
-    wire::Write(out, routes && routes->route_era.contains(index) ? routes->route_era.at(index) : std::int8_t{-1});
+    wire::Write(out, static_cast<std::int8_t>(view.GetRouteEra()));
     wire::Write(out, live.appeal);
     for (auto flow : edges.flow) wire::Write(out, flow);
     wire::Write(out, edges.river_count);

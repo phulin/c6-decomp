@@ -1,4 +1,3 @@
-#include "GameCore/Map/Route/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/Components.hpp"
@@ -483,7 +482,7 @@ Instance::Instance(const Instance& other)
         copy->route = route.type;
         copy->route_pillaged = route.movement.pillaged;
         copy->bridged = route.movement.bridged;
-        if (routes->route_era.contains(i)) copy->route_era = routes->route_era.at(i);
+        copy->route_era = static_cast<std::int8_t>(other.GetRouteEra());
     }
 }
 
@@ -814,34 +813,25 @@ void Instance::Destruct() {
     ::xp2::unimplemented(0x2bc8d20);
 }
 
-// XP2 pending 0x2bcaa50
-const GameCore::Map::Route::Instance Instance::GetRoute() const {
-    /* XP2 assembly
-    0x2bcaa50: push   rax
-    0x2bcaa51: mov    rax,rdi
-    0x2bcaa54: mov    rdi,rsp
-    0x2bcaa57: mov    rsi,rax
-    0x2bcaa5a: call   1e14820 <GameCore::Map::Route::Instance::Instance(GameCore::Map::Plot::Instance*)@plt>
-    0x2bcaa5f: mov    rax,QWORD PTR [rsp]
-    0x2bcaa63: pop    rcx
-    0x2bcaa64: ret
-    */
-    ::xp2::unimplemented(0x2bcaa50);
+const Data::TypedVariantKeyedContainer& Instance::GetDynamicProperties(Properties::Types type) const {
+    return tile().GetDynamicProperties(static_cast<Data::VariantKey>(type));
 }
 
-// XP2 pending 0x2bcaa70
+Data::TypedVariantKeyedContainer& Instance::EditDynamicProperties(Properties::Types type) {
+    auto& owner = copy ? copy->tile : terrain.world.build.yields.plots.at(plot.index);
+    auto* group = owner.EditDynamicProperties(static_cast<Data::VariantKey>(type));
+    if (!group) throw std::logic_error("plot property group is not a keyed container");
+    return *group;
+}
+
+// Linux XP2 RVA 0x2bcaa50
+const GameCore::Map::Route::Instance Instance::GetRoute() const {
+    return Route::Instance(const_cast<Instance*>(this));
+}
+
+// Linux XP2 RVA 0x2bcaa70
 GameCore::Map::Route::Instance Instance::EditRoute() {
-    /* XP2 assembly
-    0x2bcaa70: push   rax
-    0x2bcaa71: mov    rax,rdi
-    0x2bcaa74: mov    rdi,rsp
-    0x2bcaa77: mov    rsi,rax
-    0x2bcaa7a: call   1e14820 <GameCore::Map::Route::Instance::Instance(GameCore::Map::Plot::Instance*)@plt>
-    0x2bcaa7f: mov    rax,QWORD PTR [rsp]
-    0x2bcaa83: pop    rcx
-    0x2bcaa84: ret
-    */
-    ::xp2::unimplemented(0x2bcaa70);
+    return Route::Instance(this);
 }
 
 // Linux XP2 RVA 0x2bcaa90
@@ -857,13 +847,14 @@ GameCore::Map::Plot::PlotID Instance::GetComponentID() const {
     return {-1, 0x4e, Simulation::PlotViews::Hash(plot.GetIndex(GetMap()))};
 }
 
-// XP2 pending 0x2d66fb0
+// Linux XP2 RVA 0x2d66fb0
 GameCore::EraTypes Instance::GetRouteEra() const {
-    /* XP2 assembly
-    0x2d66fb0: movsx  eax,BYTE PTR [rdi+0x48]
-    0x2d66fb4: ret
-    */
-    ::xp2::unimplemented(0x2d66fb0);
+    if (copy) return static_cast<EraTypes>(copy->route_era);
+    if (const auto* routes = terrain.world.routes) {
+        const auto it = routes->route_era.find(plot.index);
+        if (it != routes->route_era.end()) return static_cast<EraTypes>(it->second);
+    }
+    return static_cast<EraTypes>(-1);
 }
 
 } // namespace GameCore::Map::Plot

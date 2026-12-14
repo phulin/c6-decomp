@@ -1,24 +1,28 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/Map/Route/Connections.hpp"
+
+namespace Data { class TypedVariantKeyedContainer; }
+namespace GameCore::Map::Plot { struct Instance; }
 
 namespace GameCore::Map::Route {
 
+namespace Properties {
+enum class Types : int { Type = -753727512, ExplicitConnections = 0x4aacad17 };
+}
+
+// Borrows the plot, including when the owner is itself a copied plot.
 class Instance {
+    using PropertyMap = Data::TypedVariantKeyedContainer;
+    Plot::Instance* m_pkOwner;
+
 public:
-    // XP2 declaration 0x2bcae80
-    Instance(GameCore::Map::Plot::Instance * pkOwner);
-    // XP2 declaration 0x2bcf310
-    GameCore::Map::Route::Connections GetExplicitConnections() const;
-    // XP2 declaration 0x2bcf360
-    // DWARF: const GameCore::Map::Route::Instance::PropertyMap & GetProperties() const;
-    const ::Data::TypedVariantKeyedContainer & GetProperties() const;
-    // XP2 declaration 0x2bcf380
-    // DWARF: GameCore::Map::Route::Instance::PropertyMap & EditProperties();
-    ::Data::TypedVariantKeyedContainer & EditProperties();
-private:
-    GameCore::Map::Plot::Instance * m_pkOwner;  // 0x0
+    Instance(Plot::Instance* pkOwner);
+    [[nodiscard]] Connections GetExplicitConnections() const;
+    [[nodiscard]] const PropertyMap& GetProperties() const;
+    [[nodiscard]] PropertyMap& EditProperties();
 };
+
+static_assert(sizeof(Instance) == 8);
 
 } // namespace GameCore::Map::Route

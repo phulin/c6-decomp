@@ -102,6 +102,7 @@ set_source_files_properties(
     src/GameCore/Map/Resource/Builder.cpp
     src/GameCore/Map/River/Manager.cpp
     src/GameCore/Map/Route/Builder.cpp
+    src/GameCore/Map/Route/Instance.cpp
     src/GameCore/Map/Route/Manager.cpp
     src/GameCore/Map/StartPositioner.cpp
     src/GameCore/Map/Terrain/Builder.cpp
