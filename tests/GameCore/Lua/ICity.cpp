@@ -20,9 +20,6 @@
 // XP2 test 0x2ca1de0 ICity::lGetUnitFaithPurchaseEnabled
 // XP2 test 0x2ca1e30 ICity::lSetUnitFaithPurchaseEnabled
 // XP2 test 0x2ca1e90 ICity::lGetYield
-// XP2 test 0x2ca1ef0 ICity::lGetProperty
-// XP2 test 0x2ca1f20 ICity::lSetProperty
-// XP2 test 0x2ca1fa0 ICity::lGetProperties
 // XP2 test 0x2ca1ff0 ICity::lAttachModifierByID
 // XP2 test 0x2ca2150 ICity::lGetPopulation
 // XP2 test 0x2ca2160 ICity::lChangePopulation

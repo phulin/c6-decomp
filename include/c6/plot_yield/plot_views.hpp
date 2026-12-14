@@ -78,6 +78,13 @@ struct Instance {
              std::span<regions::Instance* const> owners = {})
         : terrain(builder), plot(tile), regions(owners) {}
     Instance(const Instance&);
+    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const {
+        return tile().GetDynamicProperties();
+    }
+    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties() {
+        auto& owner = copy ? copy->tile : terrain.world.build.yields.plots.at(plot.index);
+        return owner.EditDynamicProperties();
+    }
     [[nodiscard]] const PlotCopy* CopiedFields() const { return copy.get(); }
     [[nodiscard]] map::Instance& EditMap();
     [[nodiscard]] static Id GetSerializationVersion();

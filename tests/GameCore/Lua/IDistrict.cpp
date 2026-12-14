@@ -4,8 +4,6 @@
 // XP2 test 0x2cabd90 IDistrict::lSetPillaged
 // XP2 test 0x2cabe00 IDistrict::lGetCity
 // XP2 test 0x2cabe40 IDistrict::lGetDefenseStrength
-// XP2 test 0x2cabe80 IDistrict::lGetProperty
-// XP2 test 0x2cabeb0 IDistrict::lSetProperty
 // XP2 test 0x2cabf40 IDistrict::lGetX
 // XP2 test 0x2cabf50 IDistrict::lGetY
 // XP2 test 0x2cabf60 IDistrict::lGetID

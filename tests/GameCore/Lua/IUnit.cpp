@@ -59,9 +59,6 @@
 // XP2 test 0x2ce2a10 IUnit::lGetReligion
 // XP2 test 0x2ce2a40 IUnit::lGetAbility
 // XP2 test 0x2ce2a70 IUnit::lGetGreatPerson
-// XP2 test 0x2ce2aa0 IUnit::lGetProperty
-// XP2 test 0x2ce2ad0 IUnit::lGetProperties
-// XP2 test 0x2ce2b20 IUnit::lSetProperty
 // XP2 test 0x2ce2ba0 IUnit::lGetOperationType
 // XP2 test 0x2ce2c00 IUnit::lGetOperationParameter
 // XP2 test 0x2ce2d70 IUnit::lGetParentID

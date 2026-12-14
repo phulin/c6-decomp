@@ -11,6 +11,7 @@ using lua_CFunction = int (*)(lua_State*);
 extern "C" {
 void lua_pushcclosure(lua_State*, lua_CFunction, int);
 int lua_cpcall(lua_State*, lua_CFunction, void*);
+int lua_checkstack(lua_State*, int);
 int lua_gettop(lua_State*);
 void lua_settop(lua_State*, int);
 void lua_remove(lua_State*, int);

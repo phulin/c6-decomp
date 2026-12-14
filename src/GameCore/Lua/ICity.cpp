@@ -1,3 +1,5 @@
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/found_city/found_city.hpp"
 #include "GameCore/Lua/ICity.hpp"
 
 namespace GameCore::Lua {
@@ -624,27 +626,14 @@ int32_t ICity::lGetYield(lua_State * L) {
     xp2::unimplemented(0x2ca1e90);
 }
 
-// XP2 pending 0x2ca1ef0
-int32_t ICity::lGetProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1ef0: push   rbx
-    0x2ca1ef1: mov    rbx,rdi
-    0x2ca1ef4: mov    esi,0x1
-    0x2ca1ef9: mov    edx,0x1
-    0x2ca1efe: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1f03: mov    rdi,rax
-    0x2ca1f06: call   1f4be80 <GameCore::City::IInstance::GetDynamicProperties() const@plt>
-    0x2ca1f0b: mov    esi,0x2
-    0x2ca1f10: mov    rdi,rbx
-    0x2ca1f13: mov    rdx,rax
-    0x2ca1f16: pop    rbx
-    0x2ca1f17: jmp    1f32fa0 <GameCore::Lua::Utility::GetProperty(lua_State*, int, Data::TypedVariantKeyedContainer const&)@plt>
-    */
-    xp2::unimplemented(0x2ca1ef0);
+// Linux XP2 RVA 0x2ca1ef0
+int32_t ICity::lGetProperty(lua_State* L) {
+    auto* owner = GetInstance(L, 1);
+    return Utility::GetProperty(L, 2, owner->GetDynamicProperties());
 }
 
-// XP2 pending 0x2ca1f20
-int32_t ICity::lSetProperty(lua_State * L) {
+// Linux XP2 RVA 0x2ca1f20
+int32_t ICity::lSetProperty(lua_State* L) {
     /* XP2 assembly
     0x2ca1f20: push   r14
     0x2ca1f22: push   rbx
@@ -681,36 +670,16 @@ int32_t ICity::lSetProperty(lua_State * L) {
     0x2ca1f98: pop    r14
     0x2ca1f9a: ret
     */
-    xp2::unimplemented(0x2ca1f20);
+    auto* owner = GetInstance(L, 1);
+    unsigned key;
+    Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    return 0;
 }
 
-// XP2 pending 0x2ca1fa0
-int32_t ICity::lGetProperties(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1fa0: push   r15
-    0x2ca1fa2: push   r14
-    0x2ca1fa4: push   rbx
-    0x2ca1fa5: mov    r15,rdi
-    0x2ca1fa8: mov    esi,0x1
-    0x2ca1fad: mov    edx,0x1
-    0x2ca1fb2: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1fb7: mov    rdi,rax
-    0x2ca1fba: call   1f1c170 <GameCore::City::Instance::EditDynamicProperties()@plt>
-    0x2ca1fbf: mov    r14,rax
-    0x2ca1fc2: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2ca1fc7: mov    rbx,QWORD PTR [rax]
-    0x2ca1fca: mov    ecx,0x1
-    0x2ca1fcf: mov    rdi,rax
-    0x2ca1fd2: mov    rsi,r15
-    0x2ca1fd5: mov    rdx,r14
-    0x2ca1fd8: call   QWORD PTR [rbx+0xa8]
-    0x2ca1fde: mov    eax,0x1
-    0x2ca1fe3: pop    rbx
-    0x2ca1fe4: pop    r14
-    0x2ca1fe6: pop    r15
-    0x2ca1fe8: ret
-    */
-    xp2::unimplemented(0x2ca1fa0);
+// Linux XP2 RVA 0x2ca1fa0
+int32_t ICity::lGetProperties(lua_State* L) {
+    Utility::PushProperties(L, GetInstance(L, 1)->EditDynamicProperties());
+    return 1;
 }
 
 // XP2 pending 0x2ca1ff0

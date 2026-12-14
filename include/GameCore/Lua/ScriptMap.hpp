@@ -3,10 +3,13 @@
 #include "GameCore/Lua/api.hpp"
 #include "c6/initialization/map_script.hpp"
 
+#include "GameCore/Definition/PropertyManagerAccessor.hpp"
+
 #include <array>
 #include <map>
 
 namespace c6::map_turn { struct FloodSettings; }
+namespace c6::cleanup_orders { struct World; }
 
 namespace GameCore::Lua {
 
@@ -20,6 +23,8 @@ struct ScriptMapBindings {
     std::map<int, c6::plot_views::Instance> plots{};
 
     const c6::map_turn::FloodSettings* flood_settings = nullptr;
+    Definition::PropertyManager propertyNames{};
+    c6::cleanup_orders::World* playerProperties = nullptr;
 
     void Bind(lua_State* L);
     static ScriptMapBindings& Get(lua_State* L);

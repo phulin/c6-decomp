@@ -54,11 +54,8 @@ protected:
     static int32_t lSetUnitFaithPurchaseEnabled(lua_State * L);
     // XP2 declaration 0x2ca1e90
     static int32_t lGetYield(lua_State * L);
-    // XP2 declaration 0x2ca1ef0
     static int32_t lGetProperty(lua_State * L);
-    // XP2 declaration 0x2ca1f20
     static int32_t lSetProperty(lua_State * L);
-    // XP2 declaration 0x2ca1fa0
     static int32_t lGetProperties(lua_State * L);
     // XP2 declaration 0x2ca1ff0
     static int32_t lAttachModifierByID(lua_State * L);

@@ -1,7 +1,5 @@
 #include "GameCore/Lua/Utility/functions.hpp"
 
-// XP2 test 0x2c9b170 GetProperty
-// XP2 test 0x2c9b200 SetProperty
 // XP2 test 0x2ce78a0 DumpCallStack
 // XP2 test 0x2ce7930 CallProcessor
 // XP2 test 0x2ce79b0 CallTestAll
@@ -20,7 +18,6 @@
 // XP2 test 0x2ce80e0 GetCityID
 // XP2 test 0x2ce8210 GetPlayerInstance
 // XP2 test 0x2ce8290 GetPlayerID
-// XP2 test 0x2ce82f0 GetNumberOrHash
 // XP2 test 0x2ce8360 GetNumberOrHash
 // XP2 test 0x2ce83b0 GetNumberOrHashArray
 // XP2 test 0x2ce84c0 TableToTypedVariantMap

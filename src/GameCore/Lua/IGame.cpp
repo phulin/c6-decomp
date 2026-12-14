@@ -1,3 +1,5 @@
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IGame.hpp"
 
 namespace GameCore::Lua {
@@ -8,12 +10,9 @@ void IGame::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-// XP2 pending 0x2cb2790
-GameCore::Game::Instance * IGame::GetInstance(lua_State *, int) {
-    /* XP2 assembly
-    0x2cb2790: jmp    1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    */
-    xp2::unimplemented(0x2cb2790);
+// Linux XP2 RVA 0x2cb2790
+c6::initialization::Initializer* IGame::GetInstance(lua_State* L, int) {
+    return &ScriptMapBindings::Get(L).map.world.game;
 }
 
 // Linux XP2 RVA 0x2cb27a0
@@ -1261,43 +1260,16 @@ int32_t IGame::lAddWorldViewText(lua_State * L) {
     xp2::unimplemented(0x2cb35d0);
 }
 
-// XP2 pending 0x2cb3a90
-int32_t IGame::lGetProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2cb3a90: push   r14
-    0x2cb3a92: push   rbx
-    0x2cb3a93: push   rax
-    0x2cb3a94: mov    rbx,rdi
-    0x2cb3a97: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cb3a9c: mov    rdi,rax
-    0x2cb3a9f: call   1efa8c0 <GameCore::Game::Instance::GetDynamicProperties() const@plt>
-    0x2cb3aa4: mov    r14,rax
-    0x2cb3aa7: mov    rdi,rbx
-    0x2cb3aaa: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cb3aaf: test   eax,eax
-    0x2cb3ab1: jle    2cb3ad4
-    0x2cb3ab3: xor    ecx,ecx
-    0x2cb3ab5: cmp    eax,0x1
-    0x2cb3ab8: sete   cl
-    0x2cb3abb: mov    esi,0x2
-    0x2cb3ac0: sub    esi,ecx
-    0x2cb3ac2: mov    rdi,rbx
-    0x2cb3ac5: mov    rdx,r14
-    0x2cb3ac8: add    rsp,0x8
-    0x2cb3acc: pop    rbx
-    0x2cb3acd: pop    r14
-    0x2cb3acf: jmp    1f32fa0 <GameCore::Lua::Utility::GetProperty(lua_State*, int, Data::TypedVariantKeyedContainer const&)@plt>
-    0x2cb3ad4: xor    eax,eax
-    0x2cb3ad6: add    rsp,0x8
-    0x2cb3ada: pop    rbx
-    0x2cb3adb: pop    r14
-    0x2cb3add: ret
-    */
-    xp2::unimplemented(0x2cb3a90);
+// Linux XP2 RVA 0x2cb3a90
+int32_t IGame::lGetProperty(lua_State* L) {
+    const auto& properties = GetInstance(L, 1)->GetDynamicProperties();
+    const int n = lua_gettop(L);
+    if (!n) return 0;
+    return Utility::GetProperty(L, n == 1 ? 1 : 2, properties);
 }
 
-// XP2 pending 0x2cb3ae0
-int32_t IGame::lSetProperty(lua_State * L) {
+// Linux XP2 RVA 0x2cb3ae0
+int32_t IGame::lSetProperty(lua_State* L) {
     /* XP2 assembly
     0x2cb3ae0: push   r14
     0x2cb3ae2: push   rbx
@@ -1334,34 +1306,18 @@ int32_t IGame::lSetProperty(lua_State * L) {
     0x2cb3b50: pop    r14
     0x2cb3b52: ret
     */
-    xp2::unimplemented(0x2cb3ae0);
+    auto& properties = GetInstance(L, 1)->EditDynamicProperties();
+    const int n = lua_gettop(L);
+    if (n < 2) return 0;
+    unsigned key;
+    Utility::SetProperty(L, n == 2 ? 1 : 2, properties, &key);
+    return 0;
 }
 
-// XP2 pending 0x2cb3b60
-int32_t IGame::lGetProperties(lua_State * L) {
-    /* XP2 assembly
-    0x2cb3b60: push   r15
-    0x2cb3b62: push   r14
-    0x2cb3b64: push   rbx
-    0x2cb3b65: mov    r14,rdi
-    0x2cb3b68: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cb3b6d: mov    rdi,rax
-    0x2cb3b70: call   1f21da0 <GameCore::Game::Instance::EditDynamicProperties()@plt>
-    0x2cb3b75: mov    r15,rax
-    0x2cb3b78: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2cb3b7d: mov    rbx,QWORD PTR [rax]
-    0x2cb3b80: mov    ecx,0x1
-    0x2cb3b85: mov    rdi,rax
-    0x2cb3b88: mov    rsi,r14
-    0x2cb3b8b: mov    rdx,r15
-    0x2cb3b8e: call   QWORD PTR [rbx+0xa8]
-    0x2cb3b94: mov    eax,0x1
-    0x2cb3b99: pop    rbx
-    0x2cb3b9a: pop    r14
-    0x2cb3b9c: pop    r15
-    0x2cb3b9e: ret
-    */
-    xp2::unimplemented(0x2cb3b60);
+// Linux XP2 RVA 0x2cb3b60
+int32_t IGame::lGetProperties(lua_State* L) {
+    Utility::PushProperties(L, GetInstance(L, 1)->EditDynamicProperties());
+    return 1;
 }
 
 // XP2 pending 0x2cb3ba0

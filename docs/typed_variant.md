@@ -67,3 +67,36 @@ the 172 use a shared IProperties member to keep their aggregate initializers
 and copy semantics. Ordinary rows inherit IProperties and own their maps.
 The direct SQLite tests use synthetic data. They assume the TypeProperties
 query prepares successfully for named rows, as in the native path.
+
+## Lua dynamic properties
+
+[The XP2 property methods](functions/lua_properties.tsv) use the live
+owner maps. District scopes use DistrictWork, game globals use the bound
+Initializer, and the player manager's default and section lookups borrow
+the existing cleanup_orders::World for that same game. This view needs
+the matching valid-player slots in the plot rules. Unallocated player
+references return no results where the native caller would dereference a
+null player. Wrong scoped receiver types use the existing Lua error path.
+
+XP2 0x2c9b170 probes key zero for a nonnumeric, nonstring argument. An
+empty string returns no results. At 0x2c9b200 the setter rejects 0 and
+0xffffffff, reports the valid key before conversion and removes on either
+nil or a missing argument. Its status enum comes from line 23 of
+Lua_DynamicPropertiesHelpers.h. Map slot 0x150 calls Civ6 0x3960e90,
+which preserves an existing entry and inserts an empty one on a miss.
+Civ6 0x2f85e08 truncates numeric keys to a signed 32-bit integer.
+
+The Linux host adapters at 0x36b25a0, 0x36b2600 and 0x36b26e0 lead to
+0x3bf3870, 0x3bf3df0 and 0x3bf41c0. Lua writes use Boolean, int32, float,
+terminated char8 and recursively owned map values. Numeric strings are
+coerced at the outer level. Table keys and values use their exact Lua tags
+at 0x3bf4380. A top-level unsupported value leaves the created or previous
+entry intact. Map conversion uses the names registered in the current
+ScriptMapBindings. Manager-specific name tables, preloaded name recovery,
+host extension types, non-string arrays and vector conversion (including
+reserved key 0x22ce766e) remain outside this adapter. Numeric parsing uses
+Lua 5.1. The adapter rejects nesting past 256 levels for stack safety.
+
+The LuaJIT checks use synthetic owners and the registered methods.
+They verify stack arity, changed storage, conversion, player defaults,
+plot signals and unchanged RNG without running the original host.

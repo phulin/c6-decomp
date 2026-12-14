@@ -99,9 +99,7 @@ protected:
     static int32_t lSetScoringScenario2(lua_State * L);
     // XP2 declaration 0x2cd2e80
     static int32_t lSetScoringScenario3(lua_State * L);
-    // XP2 declaration 0x2cd2ed0
     static int32_t lGetProperty(lua_State * L);
-    // XP2 declaration 0x2cd2f00
     static int32_t lSetProperty(lua_State * L);
     // XP2 declaration 0x2cd2fd0
     static int32_t lAttachModifierByID(lua_State * L);

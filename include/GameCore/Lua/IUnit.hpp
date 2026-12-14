@@ -129,11 +129,8 @@ protected:
     static int32_t lGetAbility(lua_State * L);
     // XP2 declaration 0x2ce2a70
     static int32_t lGetGreatPerson(lua_State * L);
-    // XP2 declaration 0x2ce2aa0
     static int32_t lGetProperty(lua_State * L);
-    // XP2 declaration 0x2ce2ad0
     static int32_t lGetProperties(lua_State * L);
-    // XP2 declaration 0x2ce2b20
     static int32_t lSetProperty(lua_State * L);
     // XP2 declaration 0x2ce2ba0
     static int32_t lGetOperationType(lua_State * L);

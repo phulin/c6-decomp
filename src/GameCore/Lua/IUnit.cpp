@@ -1,3 +1,5 @@
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/initialization/starting_grants.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 
 namespace GameCore::Lua {
@@ -1480,56 +1482,20 @@ int32_t IUnit::lGetGreatPerson(lua_State * L) {
     xp2::unimplemented(0x2ce2a70);
 }
 
-// XP2 pending 0x2ce2aa0
-int32_t IUnit::lGetProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2aa0: push   rbx
-    0x2ce2aa1: mov    rbx,rdi
-    0x2ce2aa4: mov    esi,0x1
-    0x2ce2aa9: mov    edx,0x1
-    0x2ce2aae: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2ab3: mov    rdi,rax
-    0x2ce2ab6: call   1f16310 <GameCore::Unit::IInstance::GetDynamicProperties() const@plt>
-    0x2ce2abb: mov    esi,0x2
-    0x2ce2ac0: mov    rdi,rbx
-    0x2ce2ac3: mov    rdx,rax
-    0x2ce2ac6: pop    rbx
-    0x2ce2ac7: jmp    1f32fa0 <GameCore::Lua::Utility::GetProperty(lua_State*, int, Data::TypedVariantKeyedContainer const&)@plt>
-    */
-    xp2::unimplemented(0x2ce2aa0);
+// Linux XP2 RVA 0x2ce2aa0
+int32_t IUnit::lGetProperty(lua_State* L) {
+    auto* owner = GetInstance(L, 1);
+    return Utility::GetProperty(L, 2, owner->GetDynamicProperties());
 }
 
-// XP2 pending 0x2ce2ad0
-int32_t IUnit::lGetProperties(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2ad0: push   r15
-    0x2ce2ad2: push   r14
-    0x2ce2ad4: push   rbx
-    0x2ce2ad5: mov    r15,rdi
-    0x2ce2ad8: mov    esi,0x1
-    0x2ce2add: mov    edx,0x1
-    0x2ce2ae2: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2ae7: mov    rdi,rax
-    0x2ce2aea: call   1ed45b0 <GameCore::Unit::Instance::EditDynamicProperties()@plt>
-    0x2ce2aef: mov    r14,rax
-    0x2ce2af2: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2ce2af7: mov    rbx,QWORD PTR [rax]
-    0x2ce2afa: mov    ecx,0x1
-    0x2ce2aff: mov    rdi,rax
-    0x2ce2b02: mov    rsi,r15
-    0x2ce2b05: mov    rdx,r14
-    0x2ce2b08: call   QWORD PTR [rbx+0xa8]
-    0x2ce2b0e: mov    eax,0x1
-    0x2ce2b13: pop    rbx
-    0x2ce2b14: pop    r14
-    0x2ce2b16: pop    r15
-    0x2ce2b18: ret
-    */
-    xp2::unimplemented(0x2ce2ad0);
+// Linux XP2 RVA 0x2ce2ad0
+int32_t IUnit::lGetProperties(lua_State* L) {
+    Utility::PushProperties(L, GetInstance(L, 1)->EditDynamicProperties());
+    return 1;
 }
 
-// XP2 pending 0x2ce2b20
-int32_t IUnit::lSetProperty(lua_State * L) {
+// Linux XP2 RVA 0x2ce2b20
+int32_t IUnit::lSetProperty(lua_State* L) {
     /* XP2 assembly
     0x2ce2b20: push   r14
     0x2ce2b22: push   rbx
@@ -1566,7 +1532,10 @@ int32_t IUnit::lSetProperty(lua_State * L) {
     0x2ce2b98: pop    r14
     0x2ce2b9a: ret
     */
-    xp2::unimplemented(0x2ce2b20);
+    auto* owner = GetInstance(L, 1);
+    unsigned key;
+    Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    return 0;
 }
 
 // XP2 pending 0x2ce2ba0

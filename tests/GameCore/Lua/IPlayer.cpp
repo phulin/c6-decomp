@@ -40,6 +40,4 @@
 // XP2 test 0x2cd2de0 IPlayer::lSetScoringScenario1
 // XP2 test 0x2cd2e30 IPlayer::lSetScoringScenario2
 // XP2 test 0x2cd2e80 IPlayer::lSetScoringScenario3
-// XP2 test 0x2cd2ed0 IPlayer::lGetProperty
-// XP2 test 0x2cd2f00 IPlayer::lSetProperty
 // XP2 test 0x2cd2fd0 IPlayer::lAttachModifierByID

@@ -1,3 +1,5 @@
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/production.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 
 namespace GameCore::Lua {
@@ -148,27 +150,14 @@ int32_t IDistrict::lGetDefenseStrength(lua_State * L) {
     xp2::unimplemented(0x2cabe40);
 }
 
-// XP2 pending 0x2cabe80
-int32_t IDistrict::lGetProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2cabe80: push   rbx
-    0x2cabe81: mov    rbx,rdi
-    0x2cabe84: mov    esi,0x1
-    0x2cabe89: mov    edx,0x1
-    0x2cabe8e: call   1e71be0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cabe93: mov    rdi,rax
-    0x2cabe96: call   1f3ea60 <GameCore::District::Instance::GetDynamicProperties() const@plt>
-    0x2cabe9b: mov    esi,0x2
-    0x2cabea0: mov    rdi,rbx
-    0x2cabea3: mov    rdx,rax
-    0x2cabea6: pop    rbx
-    0x2cabea7: jmp    1f32fa0 <GameCore::Lua::Utility::GetProperty(lua_State*, int, Data::TypedVariantKeyedContainer const&)@plt>
-    */
-    xp2::unimplemented(0x2cabe80);
+// Linux XP2 RVA 0x2cabe80
+int32_t IDistrict::lGetProperty(lua_State* L) {
+    auto* owner = GetInstance(L, 1);
+    return Utility::GetProperty(L, 2, owner->GetDynamicProperties());
 }
 
-// XP2 pending 0x2cabeb0
-int32_t IDistrict::lSetProperty(lua_State * L) {
+// Linux XP2 RVA 0x2cabeb0
+int32_t IDistrict::lSetProperty(lua_State* L) {
     /* XP2 assembly
     0x2cabeb0: push   r14
     0x2cabeb2: push   rbx
@@ -205,7 +194,10 @@ int32_t IDistrict::lSetProperty(lua_State * L) {
     0x2cabf28: pop    r14
     0x2cabf2a: ret
     */
-    xp2::unimplemented(0x2cabeb0);
+    auto* owner = GetInstance(L, 1);
+    unsigned key;
+    Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    return 0;
 }
 
 // XP2 pending 0x2cabf40

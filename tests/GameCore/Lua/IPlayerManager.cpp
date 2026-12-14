@@ -20,10 +20,6 @@
 // XP2 test 0x2cdb710 IPlayerManager::lGetAliveBarbarianIDs
 // XP2 test 0x2cdb7b0 IPlayerManager::lSetLocalObserverTo
 // XP2 test 0x2cdb7e0 IPlayerManager::lSetLocalPlayerAndObserver
-// XP2 test 0x2cdb830 IPlayerManager::lGetProperty
-// XP2 test 0x2cdb8f0 IPlayerManager::lGetDefaultProperty
-// XP2 test 0x2cdb990 IPlayerManager::lSetProperty
-// XP2 test 0x2cdba90 IPlayerManager::lSetDefaultProperty
 // XP2 test 0x2cdbb40 IPlayerManager::lGetWasEverAliveCount
 // XP2 test 0x2cdbb50 IPlayerManager::lGetAliveMajorsCount
 // XP2 test 0x2cdbb60 IPlayerManager::lGetWasEverAliveMajorsCount

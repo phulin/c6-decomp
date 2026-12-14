@@ -1,3 +1,4 @@
+#include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 
@@ -1078,25 +1079,15 @@ int32_t IPlayer::lSetScoringScenario3(lua_State * L) {
     xp2::unimplemented(0x2cd2e80);
 }
 
-// XP2 pending 0x2cd2ed0
-int32_t IPlayer::lGetProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2ed0: push   rbx
-    0x2cd2ed1: mov    rbx,rdi
-    0x2cd2ed4: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2ed9: mov    rdi,rax
-    0x2cd2edc: call   1f53670 <GameCore::Player::Instance::GetDynamicProperties() const@plt>
-    0x2cd2ee1: mov    esi,0x2
-    0x2cd2ee6: mov    rdi,rbx
-    0x2cd2ee9: mov    rdx,rax
-    0x2cd2eec: pop    rbx
-    0x2cd2eed: jmp    1f32fa0 <GameCore::Lua::Utility::GetProperty(lua_State*, int, Data::TypedVariantKeyedContainer const&)@plt>
-    */
-    xp2::unimplemented(0x2cd2ed0);
+// Linux XP2 RVA 0x2cd2ed0
+int32_t IPlayer::lGetProperty(lua_State* L) {
+    const auto* owner = GetPlayerInstance(L);
+    if (!owner) return 0;
+    return Utility::GetProperty(L, 2, owner->GetDynamicProperties());
 }
 
-// XP2 pending 0x2cd2f00
-int32_t IPlayer::lSetProperty(lua_State * L) {
+// Linux XP2 RVA 0x2cd2f00
+int32_t IPlayer::lSetProperty(lua_State* L) {
     /* XP2 assembly
     0x2cd2f00: push   r14
     0x2cd2f02: push   rbx
@@ -1150,7 +1141,11 @@ int32_t IPlayer::lSetProperty(lua_State * L) {
     0x2cd2fc0: mov    rdi,rbx
     0x2cd2fc3: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2cd2f00);
+    auto* owner = const_cast<GameCore::Player::Instance*>(GetPlayerInstance(L));
+    if (!owner) return 0;
+    unsigned key;
+    Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    return 0;
 }
 
 // XP2 pending 0x2cd2fd0

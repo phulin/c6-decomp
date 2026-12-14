@@ -3,9 +3,11 @@
 #include "xp2/types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
+namespace c6 { struct DistrictWork; }
+
 namespace GameCore::Lua {
 
-class IDistrict : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance> {
+class IDistrict : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, c6::DistrictWork> {
 public:
     // Linux XP2 RVA 0x2ca3d00
     static const char* GetTypeName() { return "District"; }
@@ -19,9 +21,7 @@ protected:
     static int32_t lGetCity(lua_State * L);
     // XP2 declaration 0x2cabe40
     static int32_t lGetDefenseStrength(lua_State * L);
-    // XP2 declaration 0x2cabe80
     static int32_t lGetProperty(lua_State * L);
-    // XP2 declaration 0x2cabeb0
     static int32_t lSetProperty(lua_State * L);
 public:
     // Linux XP2 RVA 0x2cabf30

@@ -35,9 +35,7 @@
 // XP2 test 0x2cc8960 IMapPlot::lGetAdjacencyBonusTooltip
 // XP2 test 0x2cc8db0 IMapPlot::lIsNationalPark
 // XP2 test 0x2cc8e60 IMapPlot::lGetNationalParkName
-// XP2 test 0x2cc8f90 IMapPlot::lGetProperty
 // XP2 test 0x2cc8fc0 IMapPlot::lSetOwner
-// XP2 test 0x2cc8fd0 IMapPlot::lSetProperty
 // XP2 test 0x2cc90b0 IMapPlot::GetPlotIndex
 // XP2 test 0x2cc92b0 IMapPlot::GetPlotInstance
 // XP2 test 0x2cc9470 IMapPlot::EditPlotInstance

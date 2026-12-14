@@ -1,3 +1,7 @@
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/initialization/player_events.hpp"
+#include "c6/plot_yield/plot_views.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 
@@ -1746,24 +1750,10 @@ int32_t IMapPlot::lGetNationalParkName(lua_State * L) {
     xp2::unimplemented(0x2cc8e60);
 }
 
-// XP2 pending 0x2cc8f90
-int32_t IMapPlot::lGetProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8f90: push   rbx
-    0x2cc8f91: mov    rbx,rdi
-    0x2cc8f94: mov    esi,0x1
-    0x2cc8f99: mov    edx,0x1
-    0x2cc8f9e: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc8fa3: mov    rcx,QWORD PTR [rax]
-    0x2cc8fa6: mov    rdi,rax
-    0x2cc8fa9: call   QWORD PTR [rcx+0x50]
-    0x2cc8fac: mov    esi,0x2
-    0x2cc8fb1: mov    rdi,rbx
-    0x2cc8fb4: mov    rdx,rax
-    0x2cc8fb7: pop    rbx
-    0x2cc8fb8: jmp    1f32fa0 <GameCore::Lua::Utility::GetProperty(lua_State*, int, Data::TypedVariantKeyedContainer const&)@plt>
-    */
-    xp2::unimplemented(0x2cc8f90);
+// Linux XP2 RVA 0x2cc8f90
+int32_t IMapPlot::lGetProperty(lua_State* L) {
+    auto* owner = GetInstance(L, 1);
+    return Utility::GetProperty(L, 2, owner->GetDynamicProperties());
 }
 
 // XP2 pending 0x2cc8fc0
@@ -1776,8 +1766,8 @@ int32_t IMapPlot::lSetOwner(lua_State * L) {
     xp2::unimplemented(0x2cc8fc0);
 }
 
-// XP2 pending 0x2cc8fd0
-int32_t IMapPlot::lSetProperty(lua_State * L) {
+// Linux XP2 RVA 0x2cc8fd0
+int32_t IMapPlot::lSetProperty(lua_State* L) {
     /* XP2 assembly
     0x2cc8fd0: push   r15
     0x2cc8fd2: push   r14
@@ -1833,7 +1823,15 @@ int32_t IMapPlot::lSetProperty(lua_State * L) {
     0x2cc908b: pop    r15
     0x2cc908d: ret
     */
-    xp2::unimplemented(0x2cc8fd0);
+    auto* owner = GetInstance(L, 1);
+    unsigned key;
+    const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        // XP2 sends the reporting event before dispatching the gameplay signal.
+        auto& signals = ScriptMapBindings::Get(L).map.world.game.GetSignals();
+        signals.plot_property_changed.Emit(owner->plot.GetLocation(), key, int(result));
+    }
+    return 0;
 }
 
 // XP2 pending 0x2cc90b0

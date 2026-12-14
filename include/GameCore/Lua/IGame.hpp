@@ -3,13 +3,14 @@
 #include "xp2/types.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.hpp"
 
+namespace c6::initialization { struct Initializer; }
+
 namespace GameCore::Lua {
 
 class IGame : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance> {
 public:
     static void Register(lua_State * L);
-    // XP2 declaration 0x2cb2790
-    static GameCore::Game::Instance * GetInstance(lua_State *, int);
+    static c6::initialization::Initializer* GetInstance(lua_State *, int);
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb2b20
@@ -56,11 +57,8 @@ protected:
     static int32_t lWriteHistoryLog(lua_State * L);
     // XP2 declaration 0x2cb35d0
     static int32_t lAddWorldViewText(lua_State * L);
-    // XP2 declaration 0x2cb3a90
     static int32_t lGetProperty(lua_State * L);
-    // XP2 declaration 0x2cb3ae0
     static int32_t lSetProperty(lua_State * L);
-    // XP2 declaration 0x2cb3b60
     static int32_t lGetProperties(lua_State * L);
     // XP2 declaration 0x2cb3ba0
     static int32_t lGetObjectFromComponentID(lua_State * L);

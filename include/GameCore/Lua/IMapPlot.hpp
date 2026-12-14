@@ -79,11 +79,9 @@ protected:
     static int32_t lIsNationalPark(lua_State * L);
     // XP2 declaration 0x2cc8e60
     static int32_t lGetNationalParkName(lua_State * L);
-    // XP2 declaration 0x2cc8f90
     static int32_t lGetProperty(lua_State * L);
     // XP2 declaration 0x2cc8fc0
     static int32_t lSetOwner(lua_State * L);
-    // XP2 declaration 0x2cc8fd0
     static int32_t lSetProperty(lua_State * L);
 public:
     // Linux XP2 RVA 0x2cc9090

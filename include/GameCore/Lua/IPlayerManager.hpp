@@ -50,13 +50,9 @@ protected:
     static int32_t lSetLocalObserverTo(lua_State * L);
     // XP2 declaration 0x2cdb7e0
     static int32_t lSetLocalPlayerAndObserver(lua_State * L);
-    // XP2 declaration 0x2cdb830
     static int32_t lGetProperty(lua_State * L);
-    // XP2 declaration 0x2cdb8f0
     static int32_t lGetDefaultProperty(lua_State * L);
-    // XP2 declaration 0x2cdb990
     static int32_t lSetProperty(lua_State * L);
-    // XP2 declaration 0x2cdba90
     static int32_t lSetDefaultProperty(lua_State * L);
 public:
     IPlayerManager();

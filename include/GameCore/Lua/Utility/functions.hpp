@@ -5,9 +5,12 @@
 
 namespace GameCore::Lua::Utility {
 
-// XP2 declaration 0x2c9b170
+enum class PropertyResult : int { Success, MissingKey, InvalidKey, Updated, Removed };
+
+void PushProperties(lua_State*, const ::Data::TypedVariantMap&);
+int PushProperty(lua_State*, const ::Data::TypedVariant*);
+
 int GetProperty(lua_State * L, int idx, const GameCore::Lua::Utility::PropertyMap & kPropertiesMap);
-// XP2 declaration 0x2c9b200
 GameCore::Lua::Utility::PropertyResult SetProperty(lua_State * L, int idx, GameCore::Lua::Utility::PropertyMap & kPropertiesMap, unsigned int * puiKey);
 // XP2 declaration 0x2ce78a0
 void DumpCallStack(lua_State * L);
@@ -46,7 +49,6 @@ GameCore::Player::CityID GetCityID(lua_State * L, int iParamIndex, int iExtraPar
 GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce8290
 GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex);
-// XP2 declaration 0x2ce82f0
 int GetNumberOrHash(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce8360
 int GetNumberOrHash(xp2::Type<"Lua::Table::Field"> & kField);

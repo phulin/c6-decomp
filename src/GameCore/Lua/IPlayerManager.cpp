@@ -1,3 +1,7 @@
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/cleanup_orders/cleanup_orders.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IPlayerManager.hpp"
 
 namespace GameCore::Lua {
@@ -964,128 +968,31 @@ int32_t IPlayerManager::lSetLocalPlayerAndObserver(lua_State * L) {
     xp2::unimplemented(0x2cdb7e0);
 }
 
-// XP2 pending 0x2cdb830
-int32_t IPlayerManager::lGetProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb830: push   rbp
-    0x2cdb831: push   r15
-    0x2cdb833: push   r14
-    0x2cdb835: push   r13
-    0x2cdb837: push   r12
-    0x2cdb839: push   rbx
-    0x2cdb83a: push   rax
-    0x2cdb83b: mov    rbx,rdi
-    0x2cdb83e: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb843: mov    r14,rax
-    0x2cdb846: mov    rdi,rbx
-    0x2cdb849: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdb84e: mov    ebp,eax
-    0x2cdb850: xor    r12d,r12d
-    0x2cdb853: cmp    ebp,0x2
-    0x2cdb856: jl     2cdb8cf
-    0x2cdb858: mov    esi,0x1
-    0x2cdb85d: mov    rdi,rbx
-    0x2cdb860: call   1f91d30 <GameCore::Lua::IPlayer::GetPlayerID(lua_State*, int)@plt>
-    0x2cdb865: mov    r15d,eax
-    0x2cdb868: mov    esi,0x2
-    0x2cdb86d: mov    rdi,rbx
-    0x2cdb870: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2cdb875: mov    r13d,eax
-    0x2cdb878: cmp    ebp,0x2
-    0x2cdb87b: jne    2cdb88d
-    0x2cdb87d: mov    rdi,r14
-    0x2cdb880: mov    esi,r15d
-    0x2cdb883: mov    edx,r13d
-    0x2cdb886: call   1f63da0 <GameCore::Player::Manager::FindProperty(GameCore::PlayerTypes, unsigned int) const@plt>
-    0x2cdb88b: jmp    2cdb8aa
-    0x2cdb88d: mov    esi,0x3
-    0x2cdb892: mov    rdi,rbx
-    0x2cdb895: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2cdb89a: mov    rdi,r14
-    0x2cdb89d: mov    esi,r15d
-    0x2cdb8a0: mov    edx,r13d
-    0x2cdb8a3: mov    ecx,eax
-    0x2cdb8a5: call   1f41d20 <GameCore::Player::Manager::FindProperty(GameCore::PlayerTypes, unsigned int, unsigned int) const@plt>
-    0x2cdb8aa: mov    rbp,rax
-    0x2cdb8ad: test   rbp,rbp
-    0x2cdb8b0: je     2cdb8cf
-    0x2cdb8b2: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2cdb8b7: mov    rcx,QWORD PTR [rax]
-    0x2cdb8ba: mov    rdi,rax
-    0x2cdb8bd: mov    rsi,rbx
-    0x2cdb8c0: mov    rdx,rbp
-    0x2cdb8c3: call   QWORD PTR [rcx+0xa0]
-    0x2cdb8c9: mov    r12d,0x1
-    0x2cdb8cf: mov    eax,r12d
-    0x2cdb8d2: add    rsp,0x8
-    0x2cdb8d6: pop    rbx
-    0x2cdb8d7: pop    r12
-    0x2cdb8d9: pop    r13
-    0x2cdb8db: pop    r14
-    0x2cdb8dd: pop    r15
-    0x2cdb8df: pop    rbp
-    0x2cdb8e0: ret
-    */
-    xp2::unimplemented(0x2cdb830);
+// Linux XP2 RVA 0x2cdb830
+int32_t IPlayerManager::lGetProperty(lua_State* L) {
+    auto* manager = ScriptMapBindings::Get(L).playerProperties;
+    if (!manager) return luaL_error(L, "No player property manager bound.");
+    const int n = lua_gettop(L);
+    if (n < 2) return 0;
+    const auto player = int(IPlayer::GetPlayerID(L, 1));
+    const auto key = Utility::GetNumberOrHash(L, 2);
+    return Utility::PushProperty(L, n == 2 ? manager->FindProperty(player, key)
+        : manager->FindProperty(player, key, Utility::GetNumberOrHash(L, 3)));
 }
 
-// XP2 pending 0x2cdb8f0
-int32_t IPlayerManager::lGetDefaultProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb8f0: push   rbp
-    0x2cdb8f1: push   r15
-    0x2cdb8f3: push   r14
-    0x2cdb8f5: push   r12
-    0x2cdb8f7: push   rbx
-    0x2cdb8f8: mov    rbx,rdi
-    0x2cdb8fb: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb900: mov    r14,rax
-    0x2cdb903: mov    rdi,rbx
-    0x2cdb906: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdb90b: mov    ebp,eax
-    0x2cdb90d: xor    r15d,r15d
-    0x2cdb910: test   ebp,ebp
-    0x2cdb912: jle    2cdb975
-    0x2cdb914: mov    esi,0x1
-    0x2cdb919: mov    rdi,rbx
-    0x2cdb91c: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2cdb921: mov    r12d,eax
-    0x2cdb924: cmp    ebp,0x3
-    0x2cdb927: jl     2cdb945
-    0x2cdb929: mov    esi,0x2
-    0x2cdb92e: mov    rdi,rbx
-    0x2cdb931: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2cdb936: mov    rdi,r14
-    0x2cdb939: mov    esi,r12d
-    0x2cdb93c: mov    edx,eax
-    0x2cdb93e: call   1f16550 <GameCore::Player::Manager::FindDefaultProperty(unsigned int, unsigned int) const@plt>
-    0x2cdb943: jmp    2cdb950
-    0x2cdb945: mov    rdi,r14
-    0x2cdb948: mov    esi,r12d
-    0x2cdb94b: call   1e3f940 <GameCore::Player::Manager::FindDefaultProperty(unsigned int) const@plt>
-    0x2cdb950: mov    rbp,rax
-    0x2cdb953: test   rbp,rbp
-    0x2cdb956: je     2cdb975
-    0x2cdb958: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2cdb95d: mov    rcx,QWORD PTR [rax]
-    0x2cdb960: mov    rdi,rax
-    0x2cdb963: mov    rsi,rbx
-    0x2cdb966: mov    rdx,rbp
-    0x2cdb969: call   QWORD PTR [rcx+0xa0]
-    0x2cdb96f: mov    r15d,0x1
-    0x2cdb975: mov    eax,r15d
-    0x2cdb978: pop    rbx
-    0x2cdb979: pop    r12
-    0x2cdb97b: pop    r14
-    0x2cdb97d: pop    r15
-    0x2cdb97f: pop    rbp
-    0x2cdb980: ret
-    */
-    xp2::unimplemented(0x2cdb8f0);
+// Linux XP2 RVA 0x2cdb8f0
+int32_t IPlayerManager::lGetDefaultProperty(lua_State* L) {
+    auto* manager = ScriptMapBindings::Get(L).playerProperties;
+    if (!manager) return luaL_error(L, "No player property manager bound.");
+    const int n = lua_gettop(L);
+    if (!n) return 0;
+    const auto key = Utility::GetNumberOrHash(L, 1);
+    return Utility::PushProperty(L, n < 3 ? manager->FindDefaultProperty(key)
+        : manager->FindDefaultProperty(key, Utility::GetNumberOrHash(L, 2)));
 }
 
-// XP2 pending 0x2cdb990
-int32_t IPlayerManager::lSetProperty(lua_State * L) {
+// Linux XP2 RVA 0x2cdb990
+int32_t IPlayerManager::lSetProperty(lua_State* L) {
     /* XP2 assembly
     0x2cdb990: push   rbp
     0x2cdb991: push   r14
@@ -1155,37 +1062,26 @@ int32_t IPlayerManager::lSetProperty(lua_State * L) {
     0x2cdba88: mov    rdi,rbx
     0x2cdba8b: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2cdb990);
+    auto& game = ScriptMapBindings::Get(L).map.world.game;
+    const int n = lua_gettop(L);
+    if (n < 2) return 0;
+    auto* player = game.EditValidPlayer(int(IPlayer::GetPlayerID(L, 1)));
+    if (n > 3 || !player) return 0;
+    unsigned key;
+    Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);
+    return 0;
 }
 
-// XP2 pending 0x2cdba90
-int32_t IPlayerManager::lSetDefaultProperty(lua_State * L) {
-    /* XP2 assembly
-    0x2cdba90: push   r14
-    0x2cdba92: push   rbx
-    0x2cdba93: push   rax
-    0x2cdba94: mov    rbx,rdi
-    0x2cdba97: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdba9c: mov    r14,rax
-    0x2cdba9f: mov    rdi,rbx
-    0x2cdbaa2: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdbaa7: and    eax,0xfffffffe
-    0x2cdbaaa: cmp    eax,0x2
-    0x2cdbaad: jne    2cdbacc
-    0x2cdbaaf: mov    rdi,r14
-    0x2cdbab2: call   1f0f330 <GameCore::Player::Manager::EditDefaultProperties()@plt>
-    0x2cdbab7: lea    rcx,[rsp+0x4]
-    0x2cdbabc: mov    esi,0x2
-    0x2cdbac1: mov    rdi,rbx
-    0x2cdbac4: mov    rdx,rax
-    0x2cdbac7: call   1f2b0c0 <GameCore::Lua::Utility::SetProperty(lua_State*, int, Data::TypedVariantKeyedContainer&, unsigned int*)@plt>
-    0x2cdbacc: xor    eax,eax
-    0x2cdbace: add    rsp,0x8
-    0x2cdbad2: pop    rbx
-    0x2cdbad3: pop    r14
-    0x2cdbad5: ret
-    */
-    xp2::unimplemented(0x2cdba90);
+// Linux XP2 RVA 0x2cdba90
+int32_t IPlayerManager::lSetDefaultProperty(lua_State* L) {
+    auto* manager = ScriptMapBindings::Get(L).playerProperties;
+    if (!manager) return luaL_error(L, "No player property manager bound.");
+    const int n = lua_gettop(L);
+    if (n == 2 || n == 3) {
+        unsigned key;
+        Utility::SetProperty(L, 2, manager->EditDefaultProperties(), &key);
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cdbae0
