@@ -1,5 +1,6 @@
 #pragma once
 
+#include "FixedPointT.hpp"
 #include "GameCore/GameCoreTypes.hpp"
 #include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
 #include "GameCore/Map/Plot/Reflection/Plot.hpp"
@@ -223,7 +224,7 @@ enum class WMDTypes : int;
 enum class WarTypes : int;
 enum class YieldTypes : int;
 struct ContinentStartInfoList;
-struct FixedPoint {};
+using FixedPoint = ::FixedPointT<8>;
 struct FixedPointBufferVector;
 struct HashID;
 using IDType = unsigned int;

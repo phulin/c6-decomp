@@ -30,6 +30,22 @@ assignment bring the total to 7,735. The 246 indexed definition comparators brin
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
   branch directions and non-vtable data references remain visible.
 
+## GameCore fixed point
+
+In the pinned Linux image, DWARF typedef DIE `0x312fc` under `GameCore`
+(`GameCore_FixedPoint.h` line 17) resolves `FixedPoint` to the global
+`FixedPointT<8>` at `0xa5964`. Its four bytes hold `m_rawValue` at offset zero
+(`RawValueType` is `int`). GNU symbols confirm the by-value parameter of
+`GameCore::AI::DealItemEval::DealItemEval(int, FixedPointT<8u>)` at `0x206f570`
+and the output reference of
+`GameEffects::Effects::AdjustExtraUnitCopy::GetMetaDataValue` at `0x234bb00`.
+The latter returns false without writing the output. The production modifier
+check verifies type identity, size and preservation of a signed Q8 value.
+The default constructor at `0x1fceb60` stores zero, matching the simulator.
+The native integer constructor at `0x1fcc8b0` delegates to integer assignment.
+The simulator retains raw aggregate initialization, so use assignment for
+whole numbers and `SetRaw` for scaled values. Enclosing layouts remain unchecked.
+
 ## Operation review
 
 The grouping names are an index into reviewed code. They do not establish equivalence.

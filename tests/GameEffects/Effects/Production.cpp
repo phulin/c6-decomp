@@ -10,6 +10,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <type_traits>
 
 namespace {
 using namespace Simulation;
@@ -493,9 +494,14 @@ void CheckExtraUnitCopy() {
     player.ChangeExtraUnitCopy(0, std::numeric_limits<int>::min());
     GameEffects::Effects::AdjustExtraUnitCopy copy;
     std::string metadata = "untouched";
+    static_assert(std::is_same_v<GameCore::FixedPoint, FixedPointT<8>>);
+    static_assert(sizeof(GameCore::FixedPoint) == 4);
+    static_assert(GameCore::FixedPoint{}.GetRaw() == 0);
     GameCore::FixedPoint numeric{};
+    numeric.SetRaw(-321);
     Check(!copy.GetMetaDataValue("Amount", {}, 9, metadata) && metadata == "untouched" &&
-        !copy.GetMetaDataValue("Amount", {}, 9, numeric), "unit copy has no metadata values");
+        !copy.GetMetaDataValue("Amount", {}, 9, numeric) && numeric.GetRaw() == -321,
+        "missing unit copy metadata leaves string and Q8 outputs untouched");
     Check(copy.Initialize({}) && copy.unit == -1 && copy.amount == 0 && copy.Apply(q) && copy.Remove(q),
         "missing UnitType is ignored by the bounded city mutation");
     Check(copy.Initialize({.amount_q8 = 511, .unit = 0}) && copy.amount == 1, "copy count uses whole Q8");
