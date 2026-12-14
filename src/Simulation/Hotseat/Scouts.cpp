@@ -312,7 +312,6 @@ void HotseatScouts::World::initialize() {
     strategy.bind(player);
     player.external_targets = &targets;
     targets.relations = &diplomacy;
-    if (!targets.Initialize(&player, sites, strength)) throw std::logic_error("missing scout target services");
     planning.bindUnit = [this](auto& planner, Unit& unit) {
         // Failed placements remain on the roster until delayed death and never search.
         if (unit.operations.IsDelayedDeath()) {
@@ -326,23 +325,28 @@ void HotseatScouts::World::initialize() {
         actor.placement.plot = [this](PlotCoord p) -> const auto& { return tile(p); };
         planner.bindSearch(pool, game.visibility->GetVisibility(unit.owner), costs);
     };
-    planning.Initialize(&player);
-    control.initialized = true;
-    // Player initialization registers Homeland before Tactical (0x2b30d8c, 0x2b30db9).
-    homeland.Initialize(&player);
-    tactical.Initialize(&player);
+    player.unit_planning = &planning;
+    player.m_pkHomelandAI = &homeland;
+    player.m_pkTacticalAI = &tactical;
+    player.InitializeAiSystems();
+    if (!homeland.IsInitialized() || !tactical.IsInitialized())
+        throw std::logic_error("camp unit AI startup failed");
+    if (!targets.Initialize(&player, sites, strength)) throw std::logic_error("missing scout target services");
 }
 
 HotseatScouts::World::~World() {
-    if (tactical.IsInitialized()) tactical.Uninitialize();
     if (homeland.IsInitialized()) homeland.Uninitialize();
-    control.initialized = false;
-    planning.Uninitialize();
+    if (tactical.IsInitialized()) tactical.Uninitialize();
+    player.m_pkHomelandAI = nullptr;
+    player.m_pkTacticalAI = nullptr;
     targets.Uninitialize();
+    planning.Uninitialize();
+    player.unit_planning = nullptr;
     player.external_targets = nullptr;
     player.grand_strategic_ai = nullptr;
     player.influence_map = nullptr;
     influence.Uninitialize();
+    if (control.IsInitialized()) control.Uninitialize();
     end.removed = {};
     roster.manager.unit_start = nullptr;
     if (auto* binding = messages.effects.notifications.at(player.id)) binding->decisions.unit_start = nullptr;

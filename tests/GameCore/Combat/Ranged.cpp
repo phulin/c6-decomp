@@ -840,7 +840,7 @@ void tactical_assignment() {
     auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
     list.push_back(victim);
     AI::Tactical tactical;
-    owner.tactical_ai = &tactical;
+    owner.m_pkTacticalAI = &tactical;
     constexpr Hash second = 0x10003, third = 0x10004;
     constexpr PlotCoord flank{19, 12}, rear{19, 13};
     auto& a = f.a;
@@ -989,7 +989,7 @@ void tactical_assignment() {
           tactical.usedUnits() == GameCore::IdList{archer, second, archer, second} &&
           f.d.unit.health.damage > 29 && f.gameplay.calls == 603, "both archers fire before the final pass");
     game.commands = nullptr;
-    owner.tactical_ai = nullptr;
+    owner.m_pkTacticalAI = nullptr;
     owner.external_targets = nullptr;
     for (auto* actor : {&a, &b, &c}) actor->unit.SetAiPlanner(nullptr);
 }
@@ -1035,7 +1035,7 @@ void operation_units(bool nearby) {
     AI::Tactical tactical;
     owner.military_ai = &military;
     owner.ai_control = &control;
-    owner.tactical_ai = &tactical;
+    owner.m_pkTacticalAI = &tactical;
     owner.player_signals = std::make_unique<GameCore::Player::Signals>();
     BT::Manager manager;
     manager.Initialize(&owner);
@@ -1161,7 +1161,7 @@ void operation_units(bool nearby) {
           "new recruit attacks nearby or at inclusive target range with one gameplay draw");
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
-    owner.tactical_ai = nullptr;
+    owner.m_pkTacticalAI = nullptr;
     owner.external_targets = nullptr;
 }
 
@@ -1807,7 +1807,7 @@ void operation_district() {
     AI::Tactical tactical;
     owner.military_ai = &military;
     owner.ai_control = &control;
-    owner.tactical_ai = &tactical;
+    owner.m_pkTacticalAI = &tactical;
     owner.player_signals = std::make_unique<GameCore::Player::Signals>();
     BT::Manager manager;
     manager.Initialize(&owner);
@@ -1910,7 +1910,7 @@ void operation_district() {
     check(tactical.usedUnits().size() == 2 && f.gameplay.calls == 603, "exhausted team is skipped");
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
-    owner.tactical_ai = nullptr;
+    owner.m_pkTacticalAI = nullptr;
     owner.external_targets = nullptr;
 }
 

@@ -3,6 +3,10 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/District/Pillage.hpp"
@@ -1262,8 +1266,10 @@ void Initializer::InitializePlayer(Id id) {
     const Hash era = slot.GetStartingEraTypeID();
     SetStartingEra(id, missing(era) ? config.GetStartEra() : era);
     effects.Run(Step::player_ai, id);
-    if (players[id].military_ai || players[id].m_pkDiplomaticAi || players[id].research_ai || players[id].GetCityManager())
-        players[id].InitializeAiSystems();
+    auto& player = players[id];
+    if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
+        player.research_ai || player.GetCityManager())
+        player.InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
     if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
@@ -3209,18 +3215,14 @@ GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() {
     return *m_pkDiplomaticAi;
 }
 
-// XP2 pending 0x20204a0
+// Linux XP2 RVA 0x20204a0
 GameCore::AI::Homeland & Instance::GetHomelandAI() {
-    /* XP2 assembly
-    0x20204a0: mov    rax,QWORD PTR [rdi+0x680]
-    0x20204a7: ret
-    */
-    ::xp2::unimplemented(0x20204a0);
+    return *m_pkHomelandAI;
 }
 
 // Linux XP2 RVA 0x2020570
 GameCore::AI::Tactical & Instance::GetTacticalAI() {
-    return *tactical_ai;
+    return *m_pkTacticalAI;
 }
 
 // XP2 pending 0x208ea40
@@ -3375,6 +3377,19 @@ void Instance::InitializeAiSystems() {
     0x2b30dde: ret
     */
     if (!AI::GlobalAi::IsInstanced() || !AI::GlobalAi::Get().IsInitialized()) return;
+    bool unitAI = false;
+    if (game && ai_control && (m_pkHomelandAI || m_pkTacticalAI)) {
+        const auto& slot = game->config.GetPlayerConfiguration(GetID());
+        unitAI = !slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
+                                     IsFreeCities(game->config));
+        if (unitAI) {
+            if (!player_signals) player_signals = std::make_unique<Player::Signals>();
+            auto& control = GetAiControlManager();
+            if (control.owner && control.owner != this) throw std::logic_error("foreign AI control manager");
+            if (!control.IsInitialized()) control.Initialize(this);
+            if (unit_planning) EditUnitPlanning().Initialize(this);
+        }
+    }
     if (m_pkDiplomaticAi && game) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian)
@@ -3382,12 +3397,14 @@ void Instance::InitializeAiSystems() {
     }
     if (GetCityManager() && game && game->config.GetPlayerConfiguration(GetID()).IsMinor())
         GetEconomicAI().Initialize(this);
+    if (unitAI && m_pkHomelandAI) GetHomelandAI().Initialize(this);
     if (military_ai) GetMilitaryAI().Initialize(this);
     if (research_ai && game) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
             GetResearchAI().Initialize(this);
     }
+    if (unitAI && m_pkTacticalAI) GetTacticalAI().Initialize(this);
 }
 
 // XP2 pending 0x2b312f0

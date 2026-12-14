@@ -426,173 +426,9 @@ Homeland::~Homeland() {
 
 // Linux XP2 RVA 0x2134f20
 bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
-    /* XP2 assembly
-    0x2134f20: push   rbp
-    0x2134f21: push   r15
-    0x2134f23: push   r14
-    0x2134f25: push   r12
-    0x2134f27: push   rbx
-    0x2134f28: sub    rsp,0xa0
-    0x2134f2f: mov    r14,rsi
-    0x2134f32: mov    r15,rdi
-    0x2134f35: cmp    BYTE PTR [r15+0x98],0x0
-    0x2134f3d: jne    2135147
-    0x2134f43: mov    QWORD PTR [r15+0xa0],r14
-    0x2134f4a: mov    rdi,r15
-    0x2134f4d: call   1e011e0 <GameCore::AI::Homeland::InitArchive()@plt>
-    0x2134f52: mov    rdi,r14
-    0x2134f55: call   1f7cfc0 <GameCore::AI::GlobalAi::HasAiPersonality(GameCore::Player::Instance const*)@plt>
-    0x2134f5a: test   al,al
-    0x2134f5c: je     2134fd1
-    0x2134f5e: mov    rdi,r14
-    0x2134f61: call   1f82820 <GameCore::AI::GlobalAi::GetLeaderType(GameCore::Player::Instance const*)@plt>
-    0x2134f66: mov    ebx,eax
-    0x2134f68: cmp    ebx,0xffffffff
-    0x2134f6b: je     2134fbd
-    0x2134f6d: call   1f50f90 <GameCore::Definitions::GetLeaderDefinitions()@plt>
-    0x2134f72: mov    rdi,rax
-    0x2134f75: mov    esi,ebx
-    0x2134f77: call   1f8e8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::At(unsigned int) const@plt>
-    0x2134f7c: mov    rdi,rax
-    0x2134f7f: call   1e61160 <GameCore::Definition::Leader::GetLeaderType() const@plt>
-    0x2134f84: mov    r12,rax
-    0x2134f87: lea    rdi,[r15+0x160]
-    0x2134f8e: call   1e82d00 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>::edit()@plt>
-    0x2134f93: mov    rbx,rax
-    0x2134f96: mov    rdi,r14
-    0x2134f99: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x2134f9e: mov    ebp,eax
-    0x2134fa0: mov    rdi,r14
-    0x2134fa3: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x2134fa8: mov    ecx,0x1
-    0x2134fad: mov    rdi,rbx
-    0x2134fb0: mov    rsi,r12
-    0x2134fb3: mov    edx,ebp
-    0x2134fb5: mov    r8d,eax
-    0x2134fb8: call   1e30ec0 <GameCore::AI::MoveList::Initialize(char const*, GameCore::CivilizationTypes, GameCore::AI::MoveListType, GameCore::HandicapTypes)@plt>
-    0x2134fbd: lea    rdi,[r15+0x160]
-    0x2134fc4: call   1e82d00 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>::edit()@plt>
-    0x2134fc9: mov    rdi,rax
-    0x2134fcc: call   1f167f0 <GameCore::AI::MoveList::Update()@plt>
-    0x2134fd1: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2134fd8: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x2134fdd: lea    rsi,[r15+0xc0]
-    0x2134fe4: mov    rdi,rax
-    0x2134fe7: call   1edf310 <GameCore::AI::Control::Manager::CreateController(GameCore::AI::Control::Callbacks*)@plt>
-    0x2134fec: mov    rbx,rax
-    0x2134fef: test   rbx,rbx
-    0x2134ff2: je     2135018
-    0x2134ff4: xor    esi,esi
-    0x2134ff6: mov    rdi,rbx
-    0x2134ff9: call   1e7d3a0 <GameCore::AI::Control::Instance::SetRunPriority(GameCore::AI::Control::ControlPriority)@plt>
-    0x2134ffe: mov    rdi,rbx
-    0x2135001: call   1f91f40 <GameCore::AI::Control::Instance::GetID() const@plt>
-    0x2135006: mov    DWORD PTR [rsp],eax
-    0x2135009: lea    rdi,[r15+0xa8]
-    0x2135010: mov    rsi,rsp
-    0x2135013: call   1e40800 <FAutoVariable<unsigned int, GameCore::AI::Homeland>::operator=(unsigned int&&)@plt>
-    0x2135018: mov    rdi,QWORD PTR [r15+0xa0]
-    0x213501f: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2135024: lea    rbx,[rax+0x1f8]
-    0x213502b: mov    rdx,QWORD PTR [rip+0x19dffee]        # 3b15020 <GameCore::AI::Homeland::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)+0x19dfdf0>
-    0x2135032: lea    rbp,[rsp+0x70]
-    0x2135037: xor    ecx,ecx
-    0x2135039: mov    rdi,rbp
-    0x213503c: mov    rsi,r15
-    0x213503f: call   1e60a70 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)> GameCore::Message::Slot<GameCore::AI::Homeland, void, GameCore::AI::Control::ControlPriority, bool>(GameCore::AI::Homeland*, void (GameCore::AI::Homeland::*)(GameCore::AI::Control::ControlPriority, bool))@plt>
-    0x2135044: mov    rdi,rsp
-    0x2135047: mov    rsi,rbx
-    0x213504a: mov    rdx,rbp
-    0x213504d: call   1e24950 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>)@plt>
-    0x2135052: lea    rdi,[r15+0x100]
-    0x2135059: mov    rsi,rsp
-    0x213505c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2135061: mov    rdi,rsp
-    0x2135064: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2135069: lea    rdi,[rsp+0x70]
-    0x213506e: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x2135073: mov    rdi,QWORD PTR [r15+0xa0]
-    0x213507a: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x213507f: lea    rbx,[rax+0x210]
-    0x2135086: mov    rdx,QWORD PTR [rip+0x19e227b]        # 3b17308 <GameCore::AI::Homeland::DoTurn(GameCore::AI::Control::ControlPriority)+0x19e1fd8>
-    0x213508d: lea    rbp,[rsp+0x40]
-    0x2135092: xor    ecx,ecx
-    0x2135094: mov    rdi,rbp
-    0x2135097: mov    rsi,r15
-    0x213509a: call   1e9be70 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)> GameCore::Message::Slot<GameCore::AI::Homeland, bool, GameCore::AI::Control::ControlPriority>(GameCore::AI::Homeland*, bool (GameCore::AI::Homeland::*)(GameCore::AI::Control::ControlPriority))@plt>
-    0x213509f: mov    rdi,rsp
-    0x21350a2: mov    rsi,rbx
-    0x21350a5: mov    rdx,rbp
-    0x21350a8: call   1e335a0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorAnd<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x21350ad: lea    rdi,[r15+0x110]
-    0x21350b4: mov    rsi,rsp
-    0x21350b7: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x21350bc: mov    rdi,rsp
-    0x21350bf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21350c4: lea    rdi,[rsp+0x40]
-    0x21350c9: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x21350ce: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21350d5: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x21350da: lea    rbx,[rax+0x240]
-    0x21350e1: mov    rdx,QWORD PTR [rip+0x19ea138]        # 3b1f220 <GameCore::AI::Homeland::DoTurnEnd(GameCore::AI::Control::ControlPriority)+0x19e9e90>
-    0x21350e8: lea    rbp,[rsp+0x10]
-    0x21350ed: xor    ecx,ecx
-    0x21350ef: mov    rdi,rbp
-    0x21350f2: mov    rsi,r15
-    0x21350f5: call   1f1c9a0 <std::__1::function<void (GameCore::AI::Control::ControlPriority)> GameCore::Message::Slot<GameCore::AI::Homeland, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Homeland*, void (GameCore::AI::Homeland::*)(GameCore::AI::Control::ControlPriority))@plt>
-    0x21350fa: mov    rdi,rsp
-    0x21350fd: mov    rsi,rbx
-    0x2135100: mov    rdx,rbp
-    0x2135103: call   1e65d60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x2135108: lea    rdi,[r15+0x120]
-    0x213510f: mov    rsi,rsp
-    0x2135112: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2135117: mov    rdi,rsp
-    0x213511a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x213511f: lea    rdi,[rsp+0x10]
-    0x2135124: call   1f40550 <std::__1::function<void (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2135129: mov    DWORD PTR [rsp],0xffffffff
-    0x2135130: lea    rdi,[r15+0xe8]
-    0x2135137: mov    rsi,rsp
-    0x213513a: call   1e009c0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland>::operator=(GameCore::AI::Control::ControlPriority&&)@plt>
-    0x213513f: mov    BYTE PTR [r15+0x98],0x1
-    0x2135147: mov    al,0x1
-    0x2135149: add    rsp,0xa0
-    0x2135150: pop    rbx
-    0x2135151: pop    r12
-    0x2135153: pop    r14
-    0x2135155: pop    r15
-    0x2135157: pop    rbp
-    0x2135158: ret
-    0x2135159: mov    rbx,rax
-    0x213515c: mov    rdi,rsp
-    0x213515f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2135164: jmp    2135169
-    0x2135166: mov    rbx,rax
-    0x2135169: lea    rdi,[rsp+0x10]
-    0x213516e: call   1f40550 <std::__1::function<void (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2135173: mov    rdi,rbx
-    0x2135176: call   1f76d40 <_Unwind_Resume@plt>
-    0x213517b: mov    rbx,rax
-    0x213517e: mov    rdi,rsp
-    0x2135181: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2135186: jmp    213518b
-    0x2135188: mov    rbx,rax
-    0x213518b: lea    rdi,[rsp+0x40]
-    0x2135190: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2135195: mov    rdi,rbx
-    0x2135198: call   1f76d40 <_Unwind_Resume@plt>
-    0x213519d: mov    rbx,rax
-    0x21351a0: mov    rdi,rsp
-    0x21351a3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21351a8: jmp    21351ad
-    0x21351aa: mov    rbx,rax
-    0x21351ad: lea    rdi,[rsp+0x70]
-    0x21351b2: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x21351b7: mov    rdi,rbx
-    0x21351ba: call   1f76d40 <_Unwind_Resume@plt>
-    */
     if (m_Initialized) return true;
+    using Turns = Simulation::UnitAiTurns<Homeland>;
+    if (!Turns::canBind(*pPlayer, this, &Player::Instance::m_pkHomelandAI)) return false;
     m_pPlayer = pPlayer;
     InitArchive();
     if (GlobalAi::HasAiPersonality(pPlayer)) {
@@ -607,19 +443,16 @@ bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
         m_prioritizedMoves.m_value.Update();
     }
     auto& control = m_pPlayer->GetAiControlManager();
-    using Turns = Simulation::UnitAiTurns<Homeland>;
-    turns_ = std::make_unique<Turns>(control, *this);
+    turns_ = std::make_unique<Turns>(*pPlayer, *this, &Player::Instance::m_pkHomelandAI);
     if (auto* controller = control.CreateController(&m_callbacks)) {
         controller->SetRunPriority(Control::ControlPriority{0});
         m_controlId.m_value = controller->GetID();
     }
-    control.listeners.emplace_back(Control::Manager::Listener{Turns::Slot{turns_->receiver, turns_->control}});
-    m_turnActivatedSignal = {Turns::activation, turns_.get()};
-    control.update.emplace_back(Turns::Poll{{turns_->receiver, turns_->control}});
-    m_turnSignal = {Turns::poll, turns_.get()};
-    control.finish.emplace_back(Turns::Finish{{turns_->receiver, turns_->control}});
-    m_turnEndSignal = {Turns::finish, turns_.get()};
+    m_turnActivatedSignal = turns_->activate();
+    m_turnSignal = turns_->update();
+    m_turnEndSignal = turns_->end();
     m_additionalPriority.m_value = Control::ControlPriority{-1};
+    pPlayer->m_pkHomelandAI = this;
     m_Initialized = true;
     return true;
 }
@@ -747,7 +580,7 @@ void Homeland::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
     if (m_controlId.m_value != UINT32_MAX) {
         if (turns_) {
-            if (auto manager = turns_->control.lock()) manager->DestroyController(m_controlId.m_value);
+            if (auto manager = turns_->slot.control.lock()) manager->DestroyController(m_controlId.m_value);
         } else {
             m_pPlayer->GetAiControlManager().DestroyController(m_controlId.m_value);
         }
@@ -758,7 +591,9 @@ void Homeland::Uninitialize() {
         m_turnSignal.Unsubscribe();
         m_turnEndSignal.Unsubscribe();
     }
+    if (turns_ && turns_->player() && m_pPlayer->m_pkHomelandAI == this) m_pPlayer->m_pkHomelandAI = nullptr;
     turns_.reset();
+    m_pPlayer = nullptr;
 }
 
 // Linux XP2 RVA 0x21355a0

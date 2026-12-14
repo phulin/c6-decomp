@@ -2538,11 +2538,12 @@ void Manager::Uninitialize() {
     0x201d998: pop    r15
     0x201d99a: ret
     */
+    m_syncArchive.SetID(UINT32_MAX);
     controllers.clear();
     clearContracts();
 }
 
-// XP2 pending 0x201d9a0
+// Linux XP2 RVA 0x201d9a0
 void Manager::Initialize(GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x201d9a0: push   r15
@@ -2676,10 +2677,22 @@ void Manager::Initialize(GameCore::Player::Instance * player) {
     0x201dbbd: mov    rdi,rbx
     0x201dbc0: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x201d9a0);
+    controllers.clear();
+    suppress_off_turn = player->game->config.IsNetworkMultiplayer();
+    owner = player;
+    players = player->game->player_view.storage;
+    this->player = player->GetID();
+    human = player->game->config.GetPlayerConfiguration(this->player).IsHuman();
+    initialized = true;
+    has_out_of_turn_processing = false;
+    running_as_human = false;
+    priority = -1;
+    removing = UINT32_MAX;
+    InitArchive();
+    // Unit-created and multiplayer connection subscriptions remain pending.
 }
 
-// XP2 pending 0x201dbd0
+// Linux XP2 RVA 0x201dbd0
 void Manager::InitArchive() {
     /* XP2 assembly
     0x201dbd0: push   r14
@@ -2718,7 +2731,14 @@ void Manager::InitArchive() {
     0x201dc50: pop    r14
     0x201dc52: ret
     */
-    ::xp2::unimplemented(0x201dbd0);
+    if (owner->IsParticipant()) {
+        const Player::ComponentID id{static_cast<short>(owner->GetID()), 0x40, 0};
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
+    }
+    // Host city and tribe listeners share the direct vectors and precede
+    // player startup. Each unit receiver removes only its own cached slots.
 }
 
 // XP2 pending 0x201dc60

@@ -13,7 +13,6 @@
 
 namespace Simulation {
 template<class Receiver> struct UnitAiTurns;
-namespace Initialization { struct PlayerStorage; }
 }
 
 namespace GameCore::AI {
@@ -122,7 +121,6 @@ private:
     ::FAutoVariable<unsigned int, GameCore::AI::Tactical> m_controlId;  // 0xe8
     GameCore::AI::TacticalAiControlCallbacks m_callbacks{this};  // 0x100
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical> m_controlPriority;  // 0x110
-    std::weak_ptr<Simulation::Initialization::PlayerStorage> players_;
     std::unique_ptr<Simulation::UnitAiTurns<Tactical>> turns_;
     GameCore::Message::Handle m_turnActivateSignal;  // 0x128
     GameCore::Message::Handle m_turnSignal;  // 0x138

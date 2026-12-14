@@ -1,6 +1,9 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -972,7 +975,9 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b2c900
 void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulation::Initialization::Id slot) {
     if (GetCityManager()) GetEconomicAI().Uninitialize();
+    if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
+    if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     Instance fresh;
     fresh.roster = roster;
@@ -1002,7 +1007,9 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
 // Linux XP2 RVA 0x2b2e9f0
 void Instance::Destroy() {
     if (GetCityManager()) GetEconomicAI().Uninitialize();
+    if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
+    if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     SetModifierObject(nullptr);
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
@@ -1235,8 +1242,12 @@ void Initializer::UninitializePlayerInstance(Id id) {
     // Disconnect AI listeners before clearing the unit roster and player signals.
     if (player.m_pkDiplomaticAi) player.GetDiplomaticAI().Uninitialize();
     if (player.GetCityManager()) player.GetEconomicAI().Uninitialize();
+    if (player.m_pkHomelandAI && player.m_pkHomelandAI->IsInitialized()) player.GetHomelandAI().Uninitialize();
     if (player.research_ai) player.GetResearchAI().Uninitialize();
+    if (player.m_pkTacticalAI && player.m_pkTacticalAI->IsInitialized()) player.GetTacticalAI().Uninitialize();
     if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
+    if (player.ai_control && player.ai_control->owner == &player && player.ai_control->IsInitialized())
+        player.GetAiControlManager().Uninitialize();
     uninitialize(Kind::ai_governors);
     player.encountered_units.clear();
     player.revealed_features.clear();

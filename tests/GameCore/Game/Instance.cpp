@@ -12,6 +12,7 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/Homeland.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -536,8 +537,10 @@ void test_hotseat_camps() {
         std::vector<Simulation::PlotCoord> origins;
         auto& owner = units.game.players.at(63);
         check(owner.unit_planning && owner.external_targets && owner.influence_map &&
-              manager.control->controllers.size() == 2 && owner.roster && owner.tactical_ai &&
-              owner.tactical_ai->IsInitialized() && units.barbarians == &manager,
+              manager.control->IsInitialized() && manager.control->owner == &owner &&
+              manager.control->controllers.size() == 2 && owner.roster && owner.m_pkHomelandAI && owner.m_pkTacticalAI &&
+              owner.GetHomelandAI().IsInitialized() && owner.GetTacticalAI().IsInitialized() &&
+              owner.GetSignals().do_turn.size() == 2 && units.barbarians == &manager,
               "camp scenario binds both unit controllers and the live tribe manager");
         const auto& targets = owner.GetTargets();
         // Scouts already have their role when placement grants sight, before priority 4 collects targets.

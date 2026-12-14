@@ -906,7 +906,7 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
         f.player.unit_manager = &unitManager;
         player.grand_strategic_ai = &strategy;
         strategy.GetUnitProduction().Initialize(&player);
-        player.tactical_ai = &tactical;
+        player.m_pkTacticalAI = &tactical;
         tactical.bindTurn(player, {unit.GetID()});
         military.bind(player);
         auto& knowledge = targets.EditKnowledgeBase();
@@ -1801,12 +1801,17 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
         slot.level = Initialization::barbarian;
 
         AI::Homeland homeland;
-        control.initialized = true;
-        check(!homeland.IsInitialized() && homeland.Initialize(&player) && homeland.Initialize(&player) &&
+        player.m_pkHomelandAI = &homeland;
+        player.InitializeAiSystems();
+        player.InitializeAiSystems();
+        check(control.IsInitialized() && control.owner == &player && control.IsDoneTurn() &&
+              control.m_syncArchive.GetID() == GameCore::Player::ComponentID{0, 0x40, 0}.GetBits() &&
+              &player.GetHomelandAI() == &homeland && homeland.Initialize(&player) &&
               homeland.IsInitialized() && AI::HomelandExplorerTest::archive(homeland) ==
                   GameCore::Player::ComponentID{0, 0x36, 0}.GetBits(), "idempotent Homeland archive");
         check(control.controllers.size() == 1 && control.controllers.front().run_priority == AI::Control::ControlPriority{0} &&
-              control.listeners.size() == 1 && control.update.size() == 1 && control.finish.size() == 1,
+              !player.GetSignals().turn_activate.Empty() && !player.GetSignals().turn_end.Empty() &&
+              player.GetSignals().do_turn.size() == 1 && control.update.size() == 1 && control.finish.size() == 1,
               "one default priority controller and three registered slots");
         const auto& list = homeland.priorities();
         check(list.end() - list.begin() == 1 && list.begin()->GetType() == AI::MoveType{0},
@@ -1826,8 +1831,9 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
         a.unit.SetAiController(view->controller);
         homeland.Uninitialize();
         check(!homeland.IsInitialized() && AI::HomelandExplorerTest::archive(homeland) == UINT32_MAX &&
-              control.controllers.empty() && control.listeners.empty() && control.update.empty() &&
-              control.finish.empty() && a.unit.GetAiController() == UINT32_MAX && view->controller == UINT32_MAX &&
+              !player.m_pkHomelandAI && player.GetSignals().turn_activate.Empty() &&
+              player.GetSignals().do_turn.empty() && player.GetSignals().turn_end.Empty() &&
+              control.controllers.empty() && control.update.empty() && control.finish.empty() && a.unit.GetAiController() == UINT32_MAX && view->controller == UINT32_MAX &&
               poll(0) && a.unit.operations.queue.empty(), "unbind releases held units and invalidates copied slots");
         player.ever_alive = false;
         {
@@ -2946,6 +2952,62 @@ void TacticalScenario::tacticalWander() {
     tactical.Uninitialize();
 }
 
+void unitControllerStartup(Fixture& f) {
+    namespace AI = GameCore::AI;
+    auto& player = f.game.players[2];
+    auto& slot = f.config.slots[2];
+    player.game = &f.game;
+    player.id = 2;
+    AI::Control::Manager control;
+    AI::Homeland homeland;
+    AI::Tactical tactical;
+    player.ai_control = &control;
+    player.m_pkHomelandAI = &homeland;
+    player.m_pkTacticalAI = &tactical;
+    slot.SetAsAI();
+    slot.level = Initialization::major;
+    player.InitializeAiSystems();
+    slot.SetAsHuman();
+    slot.level = Religion::minor_level;
+    player.InitializeAiSystems();
+    check(!control.IsInitialized() && !homeland.IsInitialized() && !tactical.IsInitialized(),
+          "external players never register automated unit orders");
+    slot.SetAsAI();
+    player.InitializeAiSystems();
+    player.InitializeAiSystems();
+    check(control.IsInitialized() && control.owner == &player && control.m_syncArchive.GetID() == UINT32_MAX &&
+          &player.GetHomelandAI() == &homeland && &player.GetTacticalAI() == &tactical &&
+          control.controllers.size() == 2 && control.controllers[0].run_priority == AI::Control::ControlPriority{0} &&
+          control.controllers[1].run_priority == AI::Control::ControlPriority{1} &&
+          control.update.size() == 2 && control.finish.size() == 2 && player.GetSignals().do_turn.size() == 2 &&
+          !player.GetSignals().turn_deactivate.Empty(), "minor startup registers both receivers once in native order");
+    AI::Homeland other;
+    AI::Tactical otherTactical;
+    check(!other.Initialize(&player) && !otherTactical.Initialize(&player) && control.controllers.size() == 2 &&
+          player.GetSignals().do_turn.size() == 2, "another receiver cannot steal a live player binding");
+    auto poll = player.GetSignals().do_turn.back();
+    auto finish = control.finish.front();
+    player.initialized = true;
+    f.game.UninitializePlayerInstance(2);
+    check(!player.player_signals && !player.ai_control && !player.m_pkHomelandAI && !player.m_pkTacticalAI &&
+          !homeland.IsInitialized() && !tactical.IsInitialized() && !control.IsInitialized() &&
+          control.controllers.empty() && control.update.empty() && control.finish.empty() && poll(1),
+          "player shutdown disconnects cached slots before destroying its signals");
+    finish(0);
+    player.ai_control = &control;
+    player.m_pkHomelandAI = &homeland;
+    player.m_pkTacticalAI = &tactical;
+    player.InitializeAiSystems();
+    check(player.GetSignals().do_turn.size() == 2 && control.controllers.size() == 2 && poll(1),
+          "a stale poll cannot target a new registration at the same address");
+    homeland.Uninitialize();
+    check(player.GetSignals().do_turn.size() == 1 && control.update.size() == 1 && control.finish.size() == 1 &&
+          control.controllers.size() == 1 && !player.GetSignals().turn_deactivate.Empty(),
+          "Homeland release preserves Tactical and its deactivation slot");
+    tactical.Uninitialize();
+    control.Uninitialize();
+}
+
 // Stock entries from Base tactics.xml and XP2 expansion1_leaders.xml.
 // Collection indexes intentionally differ from AllowedMoves.Value.
 void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& global) {
@@ -2956,6 +3018,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
     auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
     global.Initialize();
+    unitControllerStartup(f);
     std::make_unique<TacticalScenario>(2)->tacticalRaids();
     std::make_unique<TacticalScenario>(2)->militaryFormations();
     std::make_unique<TacticalScenario>(2, 1)->supportFormations();
@@ -2972,7 +3035,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     auto& unit = a.unit;
     const auto id = unit.GetID();
     control.findUnit(id)->SetAIType(4);
-    const auto activations = control.listeners.size();
+    const auto playerPolls = player.GetSignals().do_turn.size();
     const auto updates = control.update.size();
     const auto finishes = control.finish.size();
     const auto controllers = control.controllers.size();
@@ -2982,7 +3045,8 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
         slot.leader = leaders.At(leader)->GetTypeHash();
         check(tactical.Initialize(&player) && tactical.Initialize(&player) && tactical.IsInitialized() &&
               &player.GetTacticalAI() == &tactical && control.controllers.size() == controllers + 1 &&
-              control.controllers.back().run_priority == Priority{1} && control.listeners.size() == activations + 1 &&
+              control.controllers.back().run_priority == Priority{1} && player.GetSignals().do_turn.size() == playerPolls + 1 &&
+              !player.GetSignals().turn_activate.Empty() && !player.GetSignals().turn_end.Empty() &&
               control.update.size() == updates + 1 && control.finish.size() == finishes + 1 &&
               !player.GetSignals().turn_deactivate.Empty(),
               "one tactical controller and four subscriptions");
@@ -3248,8 +3312,9 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
           !f.gameplay.calls, "deactivation relocates the first formation before inspecting later units");
     auto poll = control.update.back();
     tactical.Uninitialize();
-    check(!tactical.IsInitialized() && !player.tactical_ai && player.GetSignals().turn_deactivate.Empty() &&
-          control.controllers.size() == controllers && control.listeners.size() == activations &&
+    check(!tactical.IsInitialized() && !player.m_pkTacticalAI && player.GetSignals().turn_deactivate.Empty() &&
+          control.controllers.size() == controllers && player.GetSignals().do_turn.size() == playerPolls &&
+          player.GetSignals().turn_activate.Empty() && player.GetSignals().turn_end.Empty() &&
           control.update.size() == updates && control.finish.size() == finishes && poll(1), "shutdown disconnects every tactical receiver");
     std::make_unique<TacticalScenario>(2)->tacticalWander();
     global.Uninitialize();

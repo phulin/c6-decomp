@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "FAutoArchive.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -131,6 +132,7 @@ struct Manager {
     std::uint32_t removing = 0xffffffff;
     bool suppress_off_turn = false;
     bool initialized = false;
+    FAutoArchiveClassContainer<Manager> m_syncArchive{*this, "AI::Control::Manager"};
     std::uint32_t next_controller_id = 0;
     std::function<bool(std::int32_t)> begin_signal{};
     std::vector<std::function<bool(std::int32_t)>> update{};
@@ -179,9 +181,7 @@ public:
     // XP2 declaration 0x201d690
     void Destruct();
     void Uninitialize();
-    // XP2 declaration 0x201d9a0
     void Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x201dbd0
     void InitArchive();
     // XP2 declaration 0x201dc60
     void OnUnitCreated(GameCore::Unit::Instance * unit);
