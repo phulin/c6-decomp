@@ -75,7 +75,21 @@ Supply the live session's definitions and filtered target lists. Bind [player op
 
 ## Evidence and checks
 
-The primary evidence is the supplied Linux build 15296837 `libGameCore_XP2.so` with SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`, the local function inventory and the two c6-re studies `docs/native-arena-congress-phase-boundary-scope.md` and `docs/native-arena-congress-pending-boundary.md`. The studies identify the turn-121 regular segment and its observed ballot. [Direct tests](../tests/c6/congress/congress.cpp) use synthetic definitions, previous session and seed to check those observed initial fields for resolution IDs 2 and 16, both owners' zero votes and −1 options, and winner −1. The original selection inputs, script outputs, legal choices, favor and stream state were not established by that observation. This is a field comparison, not a native replay. The remaining cases are synthetic unit tests. `test_targets` exercises all 16 concrete variants, including high-bit hashes, duplicates, unknown values and live slot order. `test_target_session` runs an 80-building ballot and an injected religion ballot through selection, validation, two draws, fallback, a favor tie-break, typed effects, refunds and archive sharing. `test_stock_validation` checks the stock filters and their cache lifetimes. These expectations come from static inspection. No original process was run.
+The primary evidence is the supplied Linux build 15296837 `libGameCore_XP2.so` with SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`, the local function inventory and the two c6-re studies `docs/native-arena-congress-phase-boundary-scope.md` and `docs/native-arena-congress-pending-boundary.md`. The studies identify the turn-121 regular segment and its observed ballot. [Direct tests](../tests/c6/congress/congress.cpp) use synthetic definitions, previous session and seed to check those observed initial fields for resolution IDs 2 and 16, both owners' zero votes and −1 options, and winner −1. The original selection inputs, script outputs, legal choices, favor and stream state were not established by that observation. This is a field comparison, not a native replay. The remaining cases are synthetic unit tests. `test_targets` exercises all 16 concrete variants, including high-bit hashes, duplicates, unknown values and live slot order. `test_target_session` runs an 80-building ballot and an injected religion ballot through selection, validation, two draws, fallback, a favor tie-break, typed effects, refunds and archive sharing. `test_stock_validation` checks the stock filters and their cache lifetimes. These unit-test expectations come from static inspection.
+
+The [live rules comparison](../tests/rules.py) runs after XP2 initializes a
+Standard speed game. Run `python3 tests/native.py "$PWD/target/cpp/c6-decomp" target/native --focused`
+from a clean checkout after building the C++ checks. The 629 price and limit
+rows cover both vote signs, balances near each selected price and signed
+32-bit limits. XP2 and C++ both price 2,048 votes at 20,961,280 favor but
+allow 2,048 with 20,961,279 favor due to single-precision rounding.
+
+Another 108 rows operate on one private, default-constructed resolution.
+After each write or reset the comparison checks the requested slot, all 64
+slots and the total. It also checks acceptance for writes, including invalid
+slots. Both implementations return −64 after an inactive reset and wrap
+the total when adding votes beyond the signed range. This probe bypasses
+session submission, favor debits, target selection and winner calculation.
 
 `test_resolution_lookup` and `test_decisions` exercise index conversion, all typed branches, rejection, duplicate IDs and mismatched kinds. The [queued message test](../tests/c6/player_operations/player_operations.cpp) sends votes and selections through serialization, delivery and the operation manager, then closes the session. It checks favor, replacement, an invalid list position, a wrong-phase vote and a defaulted choice. None of the submission paths uses gameplay RNG. The two-draw target session checks the stream count through closing.
 
