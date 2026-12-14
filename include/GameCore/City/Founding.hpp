@@ -420,7 +420,6 @@ public:
     const GameCore::AI::CityBuild & GetCityBuildAI() const;
     void SetCityBuildAI(GameCore::AI::CityBuild * ai);
     Simulation::FoundCity::Hash GetAiController() const;
-    // XP2 declaration 0x21274c0
     GameCore::AI::CityBuild & EditCityBuildAI();
     void ChangeMaxUnitLevel(int iDelta);
     bool HasCityBuildAI() const;
@@ -438,6 +437,8 @@ public:
     bool RestoreVisualState();
     // XP2 declaration 0x2898630
     bool RestoreVisibility();
+    void ReleaseCityBuildAI();
+    void RestoreCityBuildAI();
     void PostAutoArchiveCreate();
     FAutoArchive& GetAutoArchive();
 };

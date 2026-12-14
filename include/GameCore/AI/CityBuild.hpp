@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "RecycledIDContainer.hpp"
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
@@ -293,13 +294,20 @@ namespace GameCore::AI {
 
 struct CityBuild {
     CityManager& manager;
-    Simulation::AICities::Id id;
+    GameCore::City::Instance* m_pCity{};  // 0x98
+    FAutoVariable<unsigned int, CityBuild> m_cityId{};
+    FAutoVariable<GameCore::PlayerTypes, CityBuild> m_playerOwner{};
+    FAutoVariable<unsigned int, CityBuild> m_cityAiID{};  // 0x130
+    void BindCity(GameCore::City::Instance&);
     Simulation::AICities::Int priority = 2;
     bool done_off_turn = false;
     FAutoVariable<Control::ControlPriority, CityBuild> m_cityThreat{};
     FAutoVariable<bool, CityBuild> m_underAttack{};
     FAutoVariable<int, CityBuild> m_desiredDefenders{}, m_defendersNeeded{};
-    CityBuild(CityManager& owner, Simulation::AICities::Id cityId) : manager(owner), id(cityId) {
+    CityBuild(CityManager& owner, GameCore::IDType aiId) : manager(owner) {
+        m_cityAiID.m_value = aiId;
+        m_cityId.m_value = Simulation::AICities::none;
+        m_playerOwner.m_value = GameCore::PlayerTypes{-1};
         m_cityThreat.m_value = Control::ControlPriority{-1};
     }
     void setThreatState(Control::ControlPriority level, bool attack) {
@@ -392,7 +400,6 @@ public:
     static void Construct();
     // XP2 declaration 0x1fd6e80
     void Destruct();
-    // XP2 declaration 0x1fd74c0
     void Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserialize);
     // XP2 declaration 0x1fd7b60
     void InitializeArchive();
@@ -407,7 +414,6 @@ public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x1fd8240
     void InitializePostLoad();
-    // XP2 declaration 0x1fd82b0
     GameCore::Player::ComponentID GetComponentID() const;
     // XP2 declaration 0x1fd82e0
     void DoFoundCity();
@@ -571,7 +577,9 @@ struct CityManager {
     std::vector<std::optional<Simulation::AICities::Int>> district_hp{};
     bool war_footing = false, yields_calculated = false;
     bool tech_ready = false, policy_ready = false, diplomacy_ready = false;
-    std::map<Simulation::AICities::Id, CityBuild> builds{};
+    using Slots = RecycledIDContainer<CityBuild, 8, 16>;
+    std::map<GameCore::IDType, CityBuild, Simulation::Initialization::SlotOrder> builds{};
+    Simulation::Initialization::ComponentSlots slots{};
     // Bind inputs whenever a new city appears in the live player store.
     std::function<void(CityBuild&)> configure{};
     std::function<void(Simulation::AICities::Step, CityBuild&)> run{};
@@ -612,11 +620,8 @@ public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x1fcfe90
     void Uninitialize();
-    // XP2 declaration 0x1fcff20
     GameCore::AI::CityBuild * Create();
-    // XP2 declaration 0x1fcff70
     GameCore::AI::CityBuild * Find(GameCore::IDType id);
-    // XP2 declaration 0x1fcff80
     void Destroy(GameCore::AI::CityBuild * ai);
     // XP2 declaration 0x1fd0030
     // DWARF: static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
@@ -624,7 +629,6 @@ public:
     // XP2 declaration 0x1fd00c0
     // DWARF: static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
     static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x1fd0700
     bool IsInitialized() const;
 };
 

@@ -36,11 +36,12 @@ void ReleaseCity(GameCore::City::Instance& city) {
     city.SetModifierObject({});
     if (auto* world = city.districts.world) {
         if (world->check_no_city_references) world->check_no_city_references(city);
-        if (world->destroy_city_build_ai) {
+        if (!city.m_pCityBuildAI && world->destroy_city_build_ai) {
             const auto component = city.has_city_build_ai ? std::optional{city.city_build_ai_id} : std::nullopt;
             world->destroy_city_build_ai(city.GetOwner(), component);
         }
     }
+    city.ReleaseCityBuildAI();
     city.has_city_build_ai = false;
     // FAutoVariable removes itself before destroying its contained value.
     // The queue destructor can notify live gameplay observers at that point.

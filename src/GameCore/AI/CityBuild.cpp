@@ -79,30 +79,51 @@ bool start(GameCore::AI::CityBuild& build, const BuildRequest& request, Int valu
 namespace GameCore::AI {
 
 GameCore::City::Instance& CityBuild::city() const {
-    auto& player = manager.roster.player;
-    return player.world.cities.players.at(player.owner).cities.at(id);
+    if (!m_pCity) throw std::logic_error("unbound city build AI");
+    return *m_pCity;
+}
+
+void CityBuild::BindCity(GameCore::City::Instance& record) {
+    if (m_pCity == &record) return;
+    if (m_pCity || record.GetOwner() != manager.roster.player.owner ||
+        (record.m_pCityBuildAI && record.m_pCityBuildAI != this))
+        throw std::logic_error("conflicting city AI binding");
+    record.SetCityBuildAI(this);
+    m_pCity = &record;
+    m_cityId.m_value = record.GetID();
+    m_playerOwner.m_value = PlayerTypes{record.GetOwner()};
+    BindTradeCity();
+    yields = record.yields ? &*record.yields : nullptr;
+    auto& owner = manager.roster.player.world.cities.grants.game.players.at(record.GetOwner());
+    if (owner.grand_strategic_ai) m_cityPlanner = &owner.GetGrandStrategicAI().GetCityPlanner();
+    if (owner.player_signals)
+        received_contract = owner.GetSignals().received_new_contract.Subscribe(
+            [this](Simulation::AICities::Handle& contract) { return ReceiveContract(contract); });
+}
+
+namespace {
+CityBuild& AllocateBuild(CityManager& manager) {
+    const auto id = manager.slots.Allocate(manager.builds.size());
+    return manager.builds.try_emplace(id, manager, id).first->second;
+}
 }
 
 CityBuild& CityManager::state(Simulation::AICities::Id id) {
-    auto [it, inserted] = builds.try_emplace(id, *this, id);
-    if (inserted) {
-        auto& build = it->second;
-        auto& owner = roster.player.world.cities.grants.game.players.at(roster.player.owner);
-        if (owner.player_signals) {
-            build.received_contract = owner.GetSignals().received_new_contract.Subscribe(
-                [&build](Simulation::AICities::Handle& contract) { return build.ReceiveContract(contract); });
-        }
-        if (owner.grand_strategic_ai) build.m_cityPlanner = &owner.GetGrandStrategicAI().GetCityPlanner();
-        build.BindTradeCity();
-        if (configure) configure(build);
-        build.GetCity()->SetCityBuildAI(&build);
+    auto& player = roster.player;
+    auto& record = player.world.cities.players.at(player.owner).cities.at(id);
+    if (auto* build = record.m_pCityBuildAI) {
+        if (&build->manager != this) throw std::logic_error("another manager owns this city AI");
+        return *build;
     }
-    return it->second;
+    // Standalone analysis fixtures may run without the turn manager subscriptions.
+    auto* build = IsInitialized() ? Create() : &AllocateBuild(*this);
+    build->Initialize(&record, false);
+    if (configure) configure(*build);
+    record.city_build_ai_id = build->GetComponentID().GetID();
+    return *build;
 }
 
 std::vector<CityBuild*> CityManager::ordered() {
-    auto& player = roster.player;
-    std::erase_if(builds, [&](const auto& entry) { return !player.world.Find({player.owner, entry.first}); });
     std::vector<CityBuild*> result;
     for (auto id : roster.CityOrder()) result.push_back(&state(id));
     return result;
@@ -152,9 +173,8 @@ namespace GameCore::AI {
 
 namespace {
 void UnbindCities(CityManager& manager) {
-    auto& player = manager.roster.player;
     for (auto& [id, build] : manager.builds)
-        if (auto* city = player.world.Find({player.owner, id}); city && city->m_pCityBuildAI == &build)
+        if (auto* city = build.GetCity(); city && city->m_pCityBuildAI == &build)
             city->SetCityBuildAI(nullptr);
 }
 }
@@ -171,6 +191,7 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
     init_state = Initialization::initializing;
     UnbindCities(*this);
     builds.clear();
+    slots = {};
     roster.city_manager = this;
     roster.manager.ai_control = &next;
     next.player = roster.player.owner;
@@ -216,8 +237,9 @@ bool CityManager::StartTurn(Simulation::AICities::Int) {
 bool CityManager::IsDoneOffTurn() const {
     bool done = true;
     for (auto id : roster.CityOrder()) {
-        auto it = builds.find(id);
-        done &= it != builds.end() && it->second.HasAnalyzedSurroundings();
+        auto* city = roster.player.world.Find({roster.player.owner, id});
+        auto* build = city ? city->m_pCityBuildAI : nullptr;
+        done &= build && &build->manager == this && build->HasAnalyzedSurroundings();
     }
     return done;
 }
@@ -640,9 +662,9 @@ Simulation::AICities::Int CityBuild::GetBestBuilding(Simulation::AICities::Int& 
                 manager.buildings[i].purchase_with_faith;
             if (mustPurchase && faith) {
                 auto& grants = manager.roster.player.world.cities.grants;
-                const Simulation::Religion::FaithCity local{id};
+                const Simulation::Religion::FaithCity local{m_cityId.m_value};
                 const Simulation::Religion::FaithInputs in{.world = grants.faith, .cities = {&local, 1}};
-                if (manager.roster.grants.religion.CanAffordBuilding(id, i, in, grants.faith_effects))
+                if (manager.roster.grants.religion.CanAffordBuilding(m_cityId.m_value, i, in, grants.faith_effects))
                     score = static_cast<int>(static_cast<unsigned>(score) * 5);
             }
             if (buildingPreference(m_cityPlanner, i) == BuildingPreference{1})
@@ -2970,7 +2992,7 @@ void CityBuild::Destruct() {
     ::xp2::unimplemented(0x1fd6e80);
 }
 
-// XP2 pending 0x1fd74c0
+// Linux XP2 RVA 0x1fd74c0
 void CityBuild::Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserialize) {
     /* XP2 assembly
     0x1fd74c0: push   rbp
@@ -3376,7 +3398,12 @@ void CityBuild::Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserial
     0x1fd7b49: mov    rdi,rbx
     0x1fd7b4c: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x1fd74c0);
+    done_off_turn = false;
+    BindCity(*pCity);
+    setThreatState(Control::ControlPriority{-1}, false);
+    m_desiredDefenders.m_value = 0;
+    // The non-load branch continues with InitializeLists in XP2.
+    (void)bIsPreUnserialize;
 }
 
 // XP2 pending 0x1fd7b60
@@ -3702,21 +3729,9 @@ void CityBuild::InitializePostLoad() {
     ::xp2::unimplemented(0x1fd8240);
 }
 
-// XP2 pending 0x1fd82b0
+// Linux XP2 RVA 0x1fd82b0
 GameCore::Player::ComponentID CityBuild::GetComponentID() const {
-    /* XP2 assembly
-    0x1fd82b0: push   rbx
-    0x1fd82b1: mov    rbx,rdi
-    0x1fd82b4: mov    eax,DWORD PTR [rsi+0xc8]
-    0x1fd82ba: mov    edx,DWORD PTR [rsi+0x140]
-    0x1fd82c0: mov    ecx,0x43
-    0x1fd82c5: mov    esi,eax
-    0x1fd82c7: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x1fd82cc: mov    rax,rbx
-    0x1fd82cf: pop    rbx
-    0x1fd82d0: ret
-    */
-    ::xp2::unimplemented(0x1fd82b0);
+    return {static_cast<std::int16_t>(m_playerOwner.m_value), 0x43, m_cityAiID.m_value};
 }
 
 // XP2 pending 0x1fd82e0
@@ -7430,10 +7445,10 @@ const GameCore::AI::Trade::City & CityBuild::GetTrade() const {
 }
 
 // Linux XP2 RVA 0x200dc70
-GameCore::City::Instance * CityBuild::GetCity() { return &city(); }
+GameCore::City::Instance * CityBuild::GetCity() { return m_pCity; }
 
 // Linux XP2 RVA 0x200dce0
-const GameCore::City::Instance * CityBuild::GetCity() const { return &city(); }
+const GameCore::City::Instance * CityBuild::GetCity() const { return m_pCity; }
 
 // Linux XP2 RVA 0x20a8e40
 const GameCore::PlotCoord & CityBuild::GetBestPlotToBuy() const {
@@ -7786,53 +7801,23 @@ void CityManager::Uninitialize() {
     ::xp2::unimplemented(0x1fcfe90);
 }
 
-// XP2 pending 0x1fcff20
+// Linux XP2 RVA 0x1fcff20
 GameCore::AI::CityBuild * CityManager::Create() {
-    /* XP2 assembly
-    0x1fcff20: push   rbx
-    0x1fcff21: sub    rsp,0x10
-    0x1fcff25: mov    rbx,rdi
-    0x1fcff28: mov    QWORD PTR [rsp],0x0
-    0x1fcff30: call   1e79720 <GameCore::AI::CityManager::IsInitialized() const@plt>
-    0x1fcff35: test   al,al
-    0x1fcff37: je     1fcff5f
-    0x1fcff39: add    rbx,0x60
-    0x1fcff3d: mov    rsi,rsp
-    0x1fcff40: mov    rdi,rbx
-    0x1fcff43: call   1e54160 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::Add(GameCore::AI::CityBuild**)@plt>
-    0x1fcff48: mov    DWORD PTR [rsp+0xc],eax
-    0x1fcff4c: mov    edi,0x130
-    0x1fcff51: add    rdi,QWORD PTR [rsp]
-    0x1fcff55: lea    rsi,[rsp+0xc]
-    0x1fcff5a: call   1ec76f0 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::CityBuild> >(FAutoVariable<unsigned int, GameCore::AI::CityBuild>&, unsigned int const&)@plt>
-    0x1fcff5f: mov    rax,QWORD PTR [rsp]
-    0x1fcff63: add    rsp,0x10
-    0x1fcff67: pop    rbx
-    0x1fcff68: ret
-    */
-    ::xp2::unimplemented(0x1fcff20);
+    return IsInitialized() ? &AllocateBuild(*this) : nullptr;
 }
 
-// XP2 pending 0x1fcff70
+// Linux XP2 RVA 0x1fcff70
 GameCore::AI::CityBuild * CityManager::Find(GameCore::IDType id) {
-    /* XP2 assembly
-    0x1fcff70: add    rdi,0x60
-    0x1fcff74: jmp    1e74bc0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::Find(unsigned int) const@plt>
-    */
-    ::xp2::unimplemented(0x1fcff70);
+    return Slots::Find(builds, id);
 }
 
-// XP2 pending 0x1fcff80
+// Linux XP2 RVA 0x1fcff80
 void CityManager::Destroy(GameCore::AI::CityBuild * ai) {
-    /* XP2 assembly
-    0x1fcff80: test   rsi,rsi
-    0x1fcff83: je     1fcff94
-    0x1fcff85: mov    esi,DWORD PTR [rsi+0x140]
-    0x1fcff8b: add    rdi,0x60
-    0x1fcff8f: jmp    1ee0e70 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::Remove(unsigned int)@plt>
-    0x1fcff94: ret
-    */
-    ::xp2::unimplemented(0x1fcff80);
+    if (!ai || &ai->manager != this) return;
+    const auto id = ai->GetComponentID().GetID();
+    if (auto* city = ai->GetCity(); city && city->m_pCityBuildAI == ai)
+        city->SetCityBuildAI(nullptr);
+    if (builds.erase(id)) slots.released.push_back(static_cast<std::uint16_t>(id));
 }
 
 // XP2 pending 0x1fd0030
@@ -7925,14 +7910,9 @@ bool CityManager::DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive) {
     ::xp2::unimplemented(0x1fd00c0);
 }
 
-// XP2 pending 0x1fd0700
+// Linux XP2 RVA 0x1fd0700
 bool CityManager::IsInitialized() const {
-    /* XP2 assembly
-    0x1fd0700: cmp    DWORD PTR [rdi+0x8],0x2
-    0x1fd0704: sete   al
-    0x1fd0707: ret
-    */
-    ::xp2::unimplemented(0x1fd0700);
+    return init_state == Initialization::initialized;
 }
 
 } // namespace GameCore::AI

@@ -1,4 +1,5 @@
 #include "GameCore/City/Manager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "Serialization/PlayerCitiesStream.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameEffects/Validation.hpp"
@@ -180,7 +181,9 @@ void archive_city() {
     put(id, city.GetLocation(), 0, 4);
     MessageStream::WriteAttributes(out, city.attributes, city.attribute_arrays);
     MessageStream::WriteProperties(out, city.properties, MessageStream::PropertyKeys::hashes);
-    put(false, 3, -1, none, 9, true, false, true, 0x61723064u, 3, -1, 27, true);
+    put(false, 3, -1);
+    const auto aiOffset = static_cast<std::size_t>(out.tellp());
+    put(none, 9, true, false, true, 0x61723064u, 3, -1, 27, true);
     for (Id i = 0; i != 64; ++i) put(-i);
     put(10, 11, 12, 13);
     for (Id i = 1; i <= 13; ++i) put(1, yields[2], i);
@@ -235,6 +238,77 @@ void archive_city() {
           Manager::CreateCity(f.codec, header, again) == archive && f.roster.Size() == 1 &&
           f.transfer.Find({0, id}) == live && f.player.city_order == Ids{id},
           "stale generation rejected and repeated restore keeps the existing slot");
+    f.turns.players[0].valid = true;
+    CityTransfer::Player owner{f.transfer, 0};
+    CityTransfer::Roster roster{owner};
+    GameCore::AI::Control::Manager control;
+    GameCore::AI::CityManager manager{roster};
+    check(!manager.IsInitialized() && !manager.Create(), "uninitialized manager allocates nothing");
+    manager.Initialize(control);
+    auto* ai = manager.Create();
+    check(ai && !ai->GetCity(), "AI can precede its city in archive order");
+    const auto aiID = ai->GetComponentID().GetID();
+    check(aiID == 0x10000 && manager.Find(aiID) == ai && manager.Find(0) == ai &&
+          !manager.Find(none) && !manager.Find(1), "independent AI generation and slot lookup");
+    auto bytes = out.str();
+    bytes.replace(aiOffset, 4, words({aiID}));
+    ai->setThreatState(GameCore::AI::Control::ControlPriority{2}, false);
+    std::istringstream restore(bytes);
+    check(Manager::CreateCity(f.codec, header, restore) == archive && live->HasCityBuildAI() &&
+          &live->EditCityBuildAI() == ai && ai->GetCity() == live && ai->yields == &*live->yields &&
+          ai->GetComponentID() == GameCore::Player::ComponentID{0, 0x43, aiID} &&
+          &manager.state(id) == ai && !ai->DefensiveBuildsOnly(), "attach without resetting the AI");
+    f.transfer.state(*live).garrison_damage = 1;
+    live->PostAutoArchiveCreate();
+    check(live->GetCityBuildAI().DefensiveBuildsOnly() && manager.builds.size() == 1,
+          "repeated attachment reads the live city's garrison through the back pointer");
+    auto& other = f.add(0x90004);
+    other.districts.Initialize(other, f.cities);
+    other.city_build_ai_id = aiID;
+    other.PostAutoArchiveCreate();
+    check(!other.HasCityBuildAI() && ai->GetCity() == live, "a repeated AI slot cannot steal another city's AI");
+    f.roster.Remove(id);
+    check(!manager.Find(aiID) && manager.builds.empty(), "roster release destroys the AI immediately");
+    auto* replacement = manager.Create();
+    check(replacement && replacement->GetComponentID().GetID() == 0x20000 &&
+          manager.Find(aiID) == replacement && !replacement->GetCity() && !replacement->IsUnderThreat(),
+          "the recycled AI slot starts with no borrowed city or prior state");
+    manager.Destroy(nullptr);
+    manager.Destroy(replacement);
+    other.PostAutoArchiveCreate();
+    check(!other.HasCityBuildAI() && manager.builds.empty(), "archive lookup never creates a missing AI");
+    f.no_draws();
+}
+
+void city_build_lifetime() {
+    Fixture f;
+    f.turns.players[0].valid = true;
+    CityTransfer::Player owner{f.transfer, 0};
+    CityTransfer::Roster roster{owner};
+    GameCore::AI::Control::Manager control;
+    GameCore::City::Instance* live;
+    {
+        GameCore::AI::CityManager manager{roster};
+        manager.Initialize(control);
+        auto* first = manager.Create();
+        live = f.cities.Create(0, {});
+        check(live && live->HasCityBuildAI() && live->city_build_ai_id != live->GetID() &&
+              manager.Find(live->city_build_ai_id) == &live->GetCityBuildAI() &&
+              live->GetCityBuildAI().GetCity() == live, "founding allocates from the owner's separate AI pool");
+        auto& build = live->EditCityBuildAI();
+        build.default_value_q8 = 385;
+        live->PostAutoArchiveCreate();
+        check(&manager.state(live->GetID()) == &build && build.default_value_q8 == 385,
+              "archive rebind preserves fractional production value");
+        live->city_build_ai_id = first->GetComponentID().GetID();
+        live->PostAutoArchiveCreate();
+        check(first->GetCity() == live && manager.builds.size() == 1 && !first->default_value_q8,
+              "changing the saved AI releases the prior component");
+        manager.Initialize(control);
+        check(!live->HasCityBuildAI() && manager.builds.empty(), "manager reset clears the borrowed pointer");
+        manager.state(live->GetID());
+    }
+    check(!live->HasCityBuildAI() && !f.player.GetCityManager(), "manager destruction disconnects both borrowers");
     f.no_draws();
 }
 
@@ -607,14 +681,22 @@ void loaded_subscriptions() {
     Fixture source, target;
     auto& saved = source.add(0x50003);
     saved.turn.culture.expended_person_tiles = 2;
-    saved.city_build_ai_id = 31;
+    target.turns.players[0].valid = true;
+    CityTransfer::Player owner{target.transfer, 0};
+    CityTransfer::Roster roster{owner};
+    GameCore::AI::Control::Manager control;
+    GameCore::AI::CityManager manager{roster};
+    manager.Initialize(control);
+    auto* ai = manager.Create();
+    saved.city_build_ai_id = ai->GetComponentID().GetID();
     const auto bytes = source.save(true);
     auto& signals = target.game.GetSignals();
     target.load(bytes, true);
     auto& city = target.roster.cities.at(saved.GetID());
     check(!signals.resource_traded.Empty() && !signals.gave_influence_token.Empty() &&
           !signals.great_person_activated.Empty() && city.events.parent == &city &&
-          city.has_city_build_ai && city.city_build_ai_id == 31, "restoration constructs live city listeners");
+          city.HasCityBuildAI() && ai->GetCity() == &city && &city.GetCityBuildAI() == ai,
+          "restoration constructs live city listeners and binds the published node");
     auto& unit = target.grants.State(0).units.try_emplace(11, 0, 0, 11u).first->second;
     unit.operations.location = city.GetLocation();
     const auto index = target.map.GetPlotIndex(unit.operations.location);
@@ -631,12 +713,21 @@ void loaded_subscriptions() {
     target.load(source.save(true), true);
     signals.great_person_activated.Emit(&unit, 0);
     check(queries == 3, "reused city reads the new bonus exactly once");
-    std::vector<Hash> released;
-    target.cities.destroy_city_build_ai = [&](Id, std::optional<Hash> id) { released.push_back(id.value()); };
+    check(&manager.state(city.GetID()) == ai, "reused node retains its AI");
+    {
+        Fixture newer;
+        auto& replacement = newer.add(0x60003);
+        auto* next = manager.Create();
+        replacement.city_build_ai_id = next->GetComponentID().GetID();
+        target.load(newer.save(true), true);
+        check(!manager.Find(saved.city_build_ai_id) && city.GetID() == replacement.GetID() &&
+              city.HasCityBuildAI() && &city.GetCityBuildAI() == next && next->GetCity() == &city,
+              "a new city generation releases the old AI before rebinding the same node");
+    }
     Fixture empty;
     target.load(empty.save(true), true);
     signals.great_person_activated.Emit(&unit, 0);
-    check(released == std::vector<Hash>{31} && signals.gave_influence_token.Empty() &&
+    check(manager.builds.empty() && signals.gave_influence_token.Empty() &&
           signals.great_person_activated.Empty() && signals.resource_traded.Empty() && queries == 3,
           "capacity replacement releases restored component and listeners");
     target.no_draws();
@@ -1067,6 +1158,7 @@ void archived(const std::filesystem::path& root) {
 
 int main(int argc, char** argv) {
     archive_city();
+    city_build_lifetime();
     citizen_lifetime();
     citizen_assignment();
     citizen_reset();

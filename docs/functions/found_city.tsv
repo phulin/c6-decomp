@@ -72,7 +72,7 @@ rva	implementation	test	status	limits
 0x2882a00	GameCore::City::Placement::AnnexFailure	tests/GameCore/City/Founding.cpp test_annex_transition	implemented	Air notification subscriber supplied.
 0x2894370	GameCore::City::Instance::IsKindOf	tests/GameCore/City/Founding.cpp test_placement	implemented	Type zero.
 0x2894380	GameCore::City::Instance::IsFinalKindOf	tests/GameCore/City/Founding.cpp test_placement	implemented	Type zero.
-0x2894390	GameCore::City::Placement::Initialize	tests/GameCore/City/Founding.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Optional city build component creation and initialization supplied.
+0x2894390	GameCore::City::Placement::Initialize	tests/GameCore/City/Founding.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Create and initialize an AI component through the owner manager at 0x2894846. See city_archive.tsv for partial initialization and tests/Serialization/PlayerCitiesStream.cpp city_build_lifetime. Isolated fixtures can supply a component provider.
 0x2894da0	GameCore::City::Placement::SetAsCapital	tests/GameCore/City/Founding.cpp test_placement, test_instance_events	implemented	Signal and report subscribers supplied.
 0x2898760	GameCore::City::Placement::HasDistrict	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
 0x28bcf00	GameCore::City::Placement::Parameters::Parameters(const PlotCoord&)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy both coordinates.

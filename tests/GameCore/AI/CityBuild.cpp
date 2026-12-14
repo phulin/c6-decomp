@@ -3317,14 +3317,12 @@ int main() {
 // XP2 test 0x1fd3360 CityBuild::Read
 // XP2 test 0x1fd5c70 CityBuild::CityBuild
 // XP2 test 0x1fd6e80 CityBuild::~CityBuild
-// XP2 test 0x1fd74c0 CityBuild::Initialize
 // XP2 test 0x1fd7b60 CityBuild::InitializeArchive
 // XP2 test 0x1fd7ec0 CityBuild::ReconsiderDistrictConstruction
 // XP2 test 0x1fd7f60 CityBuild::ReconsiderWonderConstruction
 // XP2 test 0x1fd80b0 CityBuild::InitializeLists
 // XP2 test 0x1fd81c0 CityBuild::AddPlayerAgenda
 // XP2 test 0x1fd8240 CityBuild::InitializePostLoad
-// XP2 test 0x1fd82b0 CityBuild::GetComponentID
 // XP2 test 0x1fd82e0 CityBuild::DoFoundCity
 // XP2 test 0x1fd8a70 CityBuild::YieldAdvantage
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
@@ -3356,12 +3354,8 @@ int main() {
 // XP2 test 0x1fcf700 CityManager::~CityManager
 // XP2 test 0x1fcfe00 CityManager::AddPlayerAgenda
 // XP2 test 0x1fcfe90 CityManager::Uninitialize
-// XP2 test 0x1fcff20 CityManager::Create
-// XP2 test 0x1fcff70 CityManager::Find
-// XP2 test 0x1fcff80 CityManager::Destroy
 // XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
 // XP2 test 0x1fd00c0 CityManager::DestroyCityBuildAi
-// XP2 test 0x1fd0700 CityManager::IsInitialized
 // XP2 test 0x200dbd0 Contract::InitializePostLoad
 // XP2 test 0x200e5c0 Contract::Execute
 // XP2 test 0x200e5d0 Contract::Execute

@@ -1,6 +1,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
@@ -287,9 +288,11 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
     archive.debug_full_payload_delta_union = true;
 }
 
-// Unpublished load nodes and standalone records can also leave scope. Only
-// disconnect weak signal handles here. ReleaseCity runs live game callbacks.
-Instance::~Instance() { UnsubscribeFromSignals(true); }
+// Direct map erasure can bypass the gameplay release path.
+Instance::~Instance() {
+    UnsubscribeFromSignals(true);
+    ReleaseCityBuildAI();
+}
 
 // Linux XP2 RVA 0x28939b0
 void Instance::SubscribeToSignals(GameCore::Game::Signals* signals) {
@@ -1539,11 +1542,17 @@ void Placement::Initialize(Instance& city, const Simulation::FoundCity::Paramete
     }
     city.last_barbarian_invasion = -1;
     city.wonder_envoys = 0;
-    // Without a component provider keep the existing presence flag.
-    const auto component = create_city_build_ai ? create_city_build_ai(city, false)
-        : city.has_city_build_ai ? std::optional{city.city_build_ai_id} : std::nullopt;
-    city.has_city_build_ai = component.has_value();
-    city.city_build_ai_id = component.value_or(Simulation::Initialization::none);
+    city.ReleaseCityBuildAI();
+    if (auto* manager = grants.game.players.at(city.GetOwner()).GetCityManager()) {
+        auto* build = manager->Create();
+        city.SetCityBuildAI(build);
+        if (build) build->Initialize(&city, false);
+        city.city_build_ai_id = build ? build->GetComponentID().GetID() : Simulation::Initialization::none;
+    } else if (create_city_build_ai) {
+        const auto component = create_city_build_ai(city, false);
+        city.has_city_build_ai = component.has_value();
+        city.city_build_ai_id = component.value_or(Simulation::Initialization::none);
+    }
     Simulation::CityTransfer::SetTurnCityFounded(city, params.founded < 0 ? grants.game.GetCurrentGameTurn() : params.founded);
     city.last_warmonger_penalty.fill(0);
     Signal(Simulation::FoundCity::Step::initialized, &city);
@@ -2102,18 +2111,15 @@ const GameCore::AI::CityBuild & Instance::GetCityBuildAI() const {
 // Linux XP2 RVA 0x1fe4b70
 void Instance::SetCityBuildAI(GameCore::AI::CityBuild * ai) {
     m_pCityBuildAI = ai;
+    has_city_build_ai = ai != nullptr;
 }
 
 // Linux XP2 RVA 0x20214b0
 Simulation::FoundCity::Hash Instance::GetAiController() const { return controller_id; }
 
-// XP2 pending 0x21274c0
+// Linux XP2 RVA 0x21274c0
 GameCore::AI::CityBuild & Instance::EditCityBuildAI() {
-    /* XP2 assembly
-    0x21274c0: mov    rax,QWORD PTR [rdi+0x1958]
-    0x21274c7: ret
-    */
-    ::xp2::unimplemented(0x21274c0);
+    return *m_pCityBuildAI;
 }
 
 // Linux XP2 RVA 0x2422c30
@@ -2123,7 +2129,7 @@ void Instance::ChangeMaxUnitLevel(int iDelta) {
 
 // Linux XP2 RVA 0x2717930
 bool Instance::HasCityBuildAI() const {
-    return has_city_build_ai;
+    return m_pCityBuildAI != nullptr;
 }
 
 // XP2 pending 0x2894350
@@ -2392,44 +2398,26 @@ bool Instance::RestoreVisibility() {
     ::xp2::unimplemented(0x2898630);
 }
 
+void Instance::ReleaseCityBuildAI() {
+    if (m_pCityBuildAI) m_pCityBuildAI->manager.Destroy(m_pCityBuildAI);
+}
+
+void Instance::RestoreCityBuildAI() {
+    auto* owner = districts.world ? districts.EditPlayer() : nullptr;
+    auto* manager = owner ? owner->GetCityManager() : nullptr;
+    auto* build = manager ? manager->Find(city_build_ai_id) : nullptr;
+    // Recycled lookup ignores generation. Never take a live city's component
+    // away from it when a malformed stream repeats the slot.
+    if (build && build->GetCity() && build->GetCity() != this) build = nullptr;
+    if (m_pCityBuildAI != build) ReleaseCityBuildAI();
+    SetCityBuildAI(build);
+    if (build) build->BindCity(*this);
+}
+
 // Linux XP2 RVA 0x2898780
 void Instance::PostAutoArchiveCreate() {
-    /* XP2 assembly
-    0x2898780: push   r15
-    0x2898782: push   r14
-    0x2898784: push   rbx
-    0x2898785: sub    rsp,0x10
-    0x2898789: mov    rbx,rdi
-    0x289878c: lea    r14,[rbx+0x8]
-    0x2898790: lea    r15,[rsp+0x8]
-    0x2898795: mov    rdi,r15
-    0x2898798: mov    rsi,rbx
-    0x289879b: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x28987a0: mov    rdi,r15
-    0x28987a3: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x28987a8: mov    rdi,r14
-    0x28987ab: mov    rsi,rax
-    0x28987ae: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x28987b3: mov    edi,DWORD PTR [rbx+0xe0]
-    0x28987b9: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x28987be: mov    rdi,rax
-    0x28987c1: call   1ed8c40 <GameCore::Player::Instance::GetCityManager()@plt>
-    0x28987c6: mov    esi,DWORD PTR [rbx+0x258]
-    0x28987cc: mov    rdi,rax
-    0x28987cf: call   1e4b630 <GameCore::AI::CityManager::Find(unsigned int)@plt>
-    0x28987d4: mov    QWORD PTR [rbx+0x1958],rax
-    0x28987db: test   rax,rax
-    0x28987de: je     28987e7
-    0x28987e0: mov    QWORD PTR [rax+0x98],rbx
-    0x28987e7: add    rsp,0x10
-    0x28987eb: pop    rbx
-    0x28987ec: pop    r14
-    0x28987ee: pop    r15
-    0x28987f0: ret
-    */
     archive.SetID(GetComponentID().GetBits());
-    // City build components are loaded independently. An ID alone is not a binding.
-    has_city_build_ai = false;
+    RestoreCityBuildAI();
 }
 
 // Linux XP2 RVA 0x28bcfb0

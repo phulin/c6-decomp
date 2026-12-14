@@ -183,8 +183,7 @@ void city_events() {
     GameCore::Player::Districts production{};
     GameCore::City::Districts districts{production, f.yields, {}};
     auto& live = f.cities.players[2].cities.try_emplace(cityID, WorkerCityID{2, cityID}, religion).first->second;
-    check(live.HasCityBuildAI(), "constructed AI ownership");
-    live.has_city_build_ai = false;
+    check(!live.HasCityBuildAI(), "standalone city has no borrowed city AI");
     live.identity.location = live.view.location = {1, 2};
     live.identity.always_loyal = 1;
     live.city.population = 11;

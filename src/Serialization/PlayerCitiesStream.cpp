@@ -333,7 +333,6 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     if (Hash(districts.center) < b.world.plots.size())
         record.trade.continent = record.identity.continent = b.world.plots[districts.center].continent;
     record.identity.trade_city = &record.trade;
-    record.has_city_build_ai = record.city_build_ai_id != none;
 }
 
 // These views point into city storage. Release only entries belonging to this
@@ -426,6 +425,7 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
         const auto id = r.key.id;
         if (id != previous) {
             if (states.contains(id)) throw std::invalid_argument("conflicting city transfer state");
+            r.ReleaseCityBuildAI();
             auto node = next.cities.extract(previous);
             auto state = states.extract(previous);
             node.key() = state.key() = id;
@@ -452,6 +452,7 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
         roster.free_slots.swap(next.free_slots);
     }
     publish_cities(b);
+    for (auto& [id, record] : roster.cities) record.RestoreCityBuildAI();
     return in;
 }
 
