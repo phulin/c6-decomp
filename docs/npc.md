@@ -71,6 +71,14 @@ A city sighting requires an `NpcUnit` bound to its live roster record. For an af
 
 The [computed checks](../tests/GameCore/AI/Operation/Operation.cpp) exercise a city order with no teams, controller registration, a missing tree, trigger fields, supplied army and city observations, and forced backup switching. They check gameplay RNG consumption. Conditional team creation, parts of target validation and the team update callees remain pending. The probe `python3 -B tools/operation_initialization.py` checks native callers, DWARF owners, GNU listings and emitted C++ lifetime and call order. These checks do not establish live XP2 parity.
 
+For [planner movement](functions/planner_movement.tsv), bind placement to
+the unit owner's roster and formation before initialization. Bind the search
+to the same map's movement pool and the owner's visibility. The planner
+collects reachable plots for one or two turns. Combat scoring remains partial.
+The [formation checks](../tests/GameCore/AI/Operation/OperationTeam.cpp)
+supply reachable positions to test escort selection. The [command checks](../tests/GameCore/Formation/Instance.cpp)
+exercise formation execution separately.
+
 ## Tribe turns
 
 A living tribe with valid coordinates sums local unowned food including its camp and clamps the result to one. In clans mode the roll must **exceed** the conversion parameter. The increment is the truncated single-precision natural log of points with a minimum of one. Expiring bribes signal in player order. The [conversion manager](tribe_conversion.md) can supply unique unit training, claim selection and city-state conversion.
@@ -232,8 +240,8 @@ Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
 and emitted cleanup. Partial entries retain verified inline assembly. The local registry
 uses dense indices for three selectors and four decorators. Decisions cover
 raid score, recruitment, unit search, target search and operation readiness.
-Leaves cover notification, spawning, upgrades, city requests and operation
-target changes.
+Leaves cover notification, spawning, upgrades, city requests, operation
+target changes and formations.
 Other payloads and the SQL factory, leader triggers, event subscriptions,
 military operation teardown, archive desync handling and native controller
 ID recycling remain open. The simulator must supply a live player,
