@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 
 from effect_coverage import xml_rules
 from runtime_worklist import (behavior, cache_constructors, enclosing, exclusion, expand, homes,
+                              resolution_strings, RESOLUTION_CALLERS, RESOLUTION_SLOTS, RESOLUTION_TARGETS,
                               split_method, tier, TIERS)
 
 
@@ -195,6 +196,56 @@ class RuntimeWorklist(unittest.TestCase):
             inputs["sampling"] = [dict(rva=a, candidate="1", finding="observed")]
             expand(work, scope, set(), {a})
             self.assertEqual(work[a][0], "sample")
+
+    def test_resolution_strings_require_exclusive_cache_paths_and_slots(self):
+        base = "GameCore::Congress::Resolution"
+        callers = {a: parents.copy() for a, parents in RESOLUTION_CALLERS.items()}
+        outputs = callers.keys() | set().union(*callers.values())
+        scope = {a: dict(reach="outside", group="excluded", reason="output", symbol="GameCore::Cache::X()")
+                 for a in outputs}
+        inputs = dict(slots=[], bases=[], pointers=[], indirect=[
+            dict(source=a, displacement=slot) for slot, (a, _) in RESOLUTION_SLOTS.items()])
+        for i, (kind, group) in enumerate(RESOLUTION_TARGETS.items()):
+            owner = base + kind + "Target"
+            inputs["bases"].append(dict(derived=owner, base=base + "Target"))
+            for slot, a in zip(RESOLUTION_SLOTS, group, strict=True):
+                callers[a] = set()
+                scope[a] = dict(reach="outside", symbol=owner + "::" + RESOLUTION_SLOTS[slot][1] + "() const")
+                inputs["slots"].append(dict(target=a, owner=owner, slot=slot, address_point=hex(i * 512)))
+                inputs["pointers"].append(dict(target=a, storage=hex(i * 512 + int(slot, 16))))
+        with patch("runtime_worklist.read", lambda name: inputs.get(name, [])):
+            leads = resolution_strings(scope, callers)
+            self.assertEqual(len(leads), 67)
+            self.assertEqual(leads - (callers.keys() - outputs), {"0x280cdc0", "0x2c58440", "0x2c58460"})
+            for a in ("0x2c58620", "0x2c58420", "0x280ba50", "0x2c58460"):
+                self.assertFalse(resolution_strings(scope, {**callers, a: callers[a] | {"other"}}))
+                self.assertFalse(resolution_strings(scope, callers, {a}))
+            for name in ("slots", "pointers", "indirect", "bases"):
+                with patch.dict(inputs, {name: inputs[name][1:]}):
+                    self.assertFalse(resolution_strings(scope, callers))
+            for name in ("callbacks", "members", "references", "virtual", "pointers"):
+                row = dict(target="0x2c5a170", storage="0x123")
+                with patch.dict(inputs, {name: inputs.get(name, []) + [row]}):
+                    self.assertFalse(resolution_strings(scope, callers))
+            with patch.dict(inputs, lua_mentions=[dict(method="GetResolutions")]):
+                self.assertFalse(resolution_strings(scope, callers))
+            scope["0x2c58910"]["symbol"] = base + "PlayerTarget::GetChosenTargetIndices() const"
+            self.assertFalse(resolution_strings(scope, callers))
+
+    def test_resolution_filter_preserves_evidence_and_accounting(self):
+        a, b = "0x2c58910", "0x2c58a00"
+        scope = {a: dict(symbol="C::GetChosenTargetNames()"), b: dict(symbol="C::GetChosenTargetIndices()")}
+        inputs = {"unvisited": [dict(rva=x, role="game-access", category="access-adapter", callers="")
+                                for x in scope]}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            work = {}
+            expand(work, scope, set(), resolution_only={a})
+            self.assertEqual(set(work), {b})
+            self.assertEqual(audit.call_args.args[-1][0][:3], (a, a, "resolution-output"))
+            inputs["lua_review"] = [dict(rva=a, mode="current", role="game-access", binding="C", path=a, depth="0")]
+            expand(work, scope, set(), resolution_only={a})
+            self.assertEqual(work[a][0], "lua")
 
     def test_template_names(self):
         self.assertEqual(split_method("unsigned long A::B::Get<T::Container<T::Item> >(int) const"),

@@ -141,6 +141,56 @@ when a caller is unknown, a dispatch probe hits, or an independent NPC,
 Lua, sampling or expansion path exists. This static screen cannot resolve
 unidentified indirect calls.
 
+## Congress resolution target strings
+
+`resolution-output` retains 64 virtual methods and three wrappers in
+`runtime_accounting.tsv`. DWARF puts `Resolution::m_target` at `+0x208`
+(`target/classes/types.jsonl`). The 16 subclasses of `ResolutionTarget`
+in `bases.tsv` each implement four string slots. Compare GNU objdump for
+the wrappers with `indirect.tsv` and `slots.tsv`. The call and three tail
+jumps lack resolved targets in `virtual.tsv`.
+
+| Slot | Resolution wrapper | Output path through Cache::Congress::Manager |
+| --- | --- | --- |
+| `+0x10` | `0x280cdc0` final target | GetResolutionSummary at `0x280baf0` |
+| `+0x20` | `0x2c58420` possible strings | via `0x2c4d580` from GetPossibleResolutionTargets at `0x280ba50`, no further caller found |
+| `+0x28` | `0x2c58440` possible UI strings | via `0x2c4d630` from GetPossibleResolutionTargetsForUI at `0x280baa0` |
+| `+0x150` | `0x2c58460` chosen names by player | GetReviewItems and GetSingleReviewItem at `0x280c2c0` and `0x280c800` |
+
+The plain string template at `0x2c58420` is outside the queue. For example,
+District emits type keys at `0x2c5a170` and names at `0x2c5a230`. Player
+uses civilization names at `0x2c58620` and formats IDs at `0x2c586e0`.
+The cache Lua bindings GetResolutions, GetReview and GetPreviousVotesOnResolution
+are at `0x27b6260`, `0x27b8b60` and `0x27b9f00`. Searching Base and DLC
+Lua for these calls finds only XP2 UI code in `worldcongresspopup.lua`
+and `citypanel_expansion2.lua`. The popup sorts labels but preserves the
+original index (lines 904–945) and submits that index minus one (2248).
+
+Keep the following gameplay paths eligible.
+
+* `expansion2_congress.xml` defines 19 resolutions across 14 target kinds.
+  For example, `WC_Validate_LuxuryBan` in `scripts/worldcongress.lua` supplies
+  resource hashes. FindResolutionOptions at `0x2c56970` builds options
+  through `+0x18`, exchanges hashes via `+0x140` and `+0x148` around the
+  Lua processor at `0x2c56b63`. The `+0x20` call at `0x2c56b3a` is on Lua
+  arguments, with the receiver returned at `0x2c56b29`.
+* ResolutionAnalysis scores options via ValueManager at `0x202b31f` and
+  `0x202b368`. CultureAi calls CongressSupport::FindTarget at `0x202e67b`.
+  Both AI and player operation processing reach typed submission. For
+  District, `SubmitResolutionDecisionFromUi` at `0x2039670` gets the typed
+  vector via `0x204bb00` (slot `+0xe0`) and submits via `0x204be50`
+  (`+0x50`). CalculateWinningPlayer and DidPlayerChooseWinningTarget read
+  indices through `+0x158` and `+0x160` at `0x2c56f2c`, `0x2c58101`,
+  `0x2c583ec` and `0x2c583fc`.
+
+On regeneration, `resolution_strings` checks the pinned direct callers,
+dispatch offsets, hierarchy, slot owners and pointer storage. It rejects
+additional references, callbacks, member or virtual edges, probe hits and
+matching gameplay script mentions. Only standalone unvisited access leads
+without independent evidence qualify. This static check assumes external
+human choices and cannot rule out unidentified indirect calls or dynamic
+Lua lookups.
+
 ## Regenerate
 
 Refresh the graph and runtime evidence inputs first. With the matching local

@@ -144,6 +144,43 @@ CACHE_CONSUMERS = {
     "0x2764220", "0x2764320",  # NationalParks
     "0x2766d10", "0x2766e80", "0x2766e90",  # Religion
 }
+# Resolution::m_target dispatches through these four slots. The string
+# specialization at 0x2c58420 is a bridge only, outside the 67 leads.
+RESOLUTION_SLOTS = {
+    "0x10": ("0x280cdc0", "GetTargetStringForUI"),
+    "0x20": ("0x2c58420", "GetPossibleResolutionTargetStrings"),
+    "0x28": ("0x2c58440", "GetPossibleResolutionTargetStringsForUI"),
+    "0x150": ("0x2c58460", "GetChosenTargetNames"),
+}
+RESOLUTION_TARGETS = {
+    "Player": ("0x2c584f0", "0x2c58620", "0x2c586e0", "0x2c58910"),
+    "Religion": ("0x2c58b80", "0x2c58ca0", "0x2c58d60", "0x2c58fd0"),
+    "Resource": ("0x2c59250", "0x2c593b0", "0x2c59470", "0x2c596e0"),
+    "UnitPromotion": ("0x2c59920", "0x2c59a80", "0x2c59b40", "0x2c59db0"),
+    "District": ("0x2c5a010", "0x2c5a170", "0x2c5a230", "0x2c5a4a0"),
+    "Policy": ("0x2c5a700", "0x2c5a860", "0x2c5a920", "0x2c5ab90"),
+    "Government": ("0x2c5adf0", "0x2c5af50", "0x2c5b010", "0x2c5b280"),
+    "Project": ("0x2c5b4e0", "0x2c5b640", "0x2c5b700", "0x2c5b970"),
+    "GreatWorkObject": ("0x2c5bbd0", "0x2c5bd30", "0x2c5bdf0", "0x2c5c060"),
+    "GreatPersonClass": ("0x2c5c2c0", "0x2c5c420", "0x2c5c4e0", "0x2c5c750"),
+    "MinorCivBonus": ("0x2c5c9b0", "0x2c5cb10", "0x2c5cbd0", "0x2c5ce40"),
+    "Governor": ("0x2c5d0a0", "0x2c5d200", "0x2c5d2c0", "0x2c5d530"),
+    "Yield": ("0x2c5d790", "0x2c5d8f0", "0x2c5d9b0", "0x2c5dc20"),
+    "Building": ("0x2c5de80", "0x2c5dfe0", "0x2c5e0a0", "0x2c5e310"),
+    "Feature": ("0x2c5e570", "0x2c5e6d0", "0x2c5e790", "0x2c5ea00"),
+    "UnitOperation": ("0x2c5ec60", "0x2c5edc0", "0x2c5ee80", "0x2c5f0f0"),
+}
+# Exact incoming direct edges up to the cache Lua bindings. The plain
+# GetPossibleResolutionTargets cache overload has no direct consumer.
+RESOLUTION_CALLERS = {
+    "0x280cdc0": {"0x280baf0"},
+    "0x2c58420": {"0x2c4d580"}, "0x2c4d580": {"0x280ba50"},
+    "0x2c58440": {"0x2c4d630"}, "0x2c4d630": {"0x280baa0"},
+    "0x2c58460": {"0x280c2c0", "0x280c800"},
+    "0x280ba50": set(), "0x280baa0": {"0x27b6260"},
+    "0x280baf0": {"0x27b6260", "0x27b8b60", "0x27b9f00"},
+    "0x280c2c0": {"0x27b8b60"}, "0x280c800": {"0x27b9f00"},
+}
 NPC = ("direct", "virtual", "callback", "stack")
 LUA = ("current", "selected", "non-ui", "registered", "all")
 ORDER = ("stock", "class-stock-path", "sample", "npc-direct", "npc-virtual", "npc-callback", "npc-stack",
@@ -229,7 +266,56 @@ def cache_constructors(scope, callers, hits=()):
     return REFLECTION_CTORS & outputs
 
 
-def expand(work, scope, done, cache_only=()):
+def resolution_strings(scope, callers, hits=()):
+    """Check the complete reviewed output path before removing any of its leads."""
+    base = "GameCore::Congress::Resolution"
+    owners = {base + kind + "Target": targets for kind, targets in RESOLUTION_TARGETS.items()}
+    targets = {a for group in owners.values() for a in group}
+    reviewed = targets | RESOLUTION_CALLERS.keys()
+    bindings = {"0x27b6260", "0x27b8b60", "0x27b9f00"}
+    outputs = bindings | {"0x280ba50", "0x280baa0", "0x280baf0", "0x280c2c0", "0x280c800"}
+    if (not (reviewed | bindings).isdisjoint(hits)
+            or any(scope.get(a, {}).get("reach") != "outside" for a in reviewed | bindings)
+            or any(callers.get(a) != RESOLUTION_CALLERS.get(a, set()) for a in reviewed)):
+        return set()
+    if any(scope[a]["group"] != "excluded" or scope[a]["reason"] != "output"
+           or not scope[a]["symbol"].startswith("GameCore::Cache::") for a in outputs):
+        return set()
+    if any(r["method"] in ("GetWorldCongress", "GetResolutions", "GetReview", "GetPreviousVotesOnResolution")
+           for r in read("lua_mentions")):
+        return set()
+    if any(r["target"] in reviewed for name in ("references", "callbacks", "members", "virtual")
+           for r in read(name)):
+        return set()
+
+    # virtual.tsv has no resolved edges here. GNU objdump shows the target
+    # load at +0x208 in each wrapper, including three register tail jumps.
+    dispatch = {(wrapper, slot) for slot, (wrapper, _) in RESOLUTION_SLOTS.items()}
+    actual = [(r["source"], r["displacement"]) for r in read("indirect") if r["source"] in reviewed]
+    if len(actual) != len(dispatch) or set(actual) != dispatch:
+        return set()
+    if {r["derived"] for r in read("bases") if r["base"] == base + "Target"} != owners.keys():
+        return set()
+    expected = {(owner, slot, a) for owner, group in owners.items()
+                for slot, a in zip(RESOLUTION_SLOTS, group, strict=True)}
+    pointers = set()
+    for r in read("slots"):
+        a = r["target"]
+        if a not in reviewed:
+            continue
+        key = r["owner"], r["slot"], a
+        if (key not in expected or
+                split_method(scope[a]["symbol"]) != (r["owner"], RESOLUTION_SLOTS[r["slot"]][1])):
+            return set()
+        expected.remove(key)
+        pointers.add((hex(int(r["address_point"], 16) + int(r["slot"], 16)), a))
+    stored = {(r["storage"], r["target"]) for r in read("pointers") if r["target"] in reviewed}
+    if expected or stored != pointers:
+        return set()
+    return targets | {"0x280cdc0", "0x2c58440", "0x2c58460"}
+
+
+def expand(work, scope, done, cache_only=(), resolution_only=()):
     npc = defaultdict(list)
     lua = defaultdict(list)
     for r in read("npc_policy"):
@@ -271,6 +357,9 @@ def expand(work, scope, done, cache_only=()):
         if (a in cache_only and raw == {a} and review and review[0]["role"] == "constructor"
                 and review[0]["category"] == "lifecycle-service" and not (policy or paths or script or draws)):
             skip = "cache-reflection"
+        if (a in resolution_only and raw == {a} and review and review[0]["category"] == "access-adapter"
+                and not (policy or paths or script or draws)):
+            skip = "resolution-output"
         if a not in done and a not in work and not skip:
             owner, method = split_method(scope[a]["symbol"])
             batch = owner.partition("<")[0].rpartition("::")[2]
@@ -369,6 +458,8 @@ def main():
     # expand into shared container, registry, message or host implementations.
     links = defaultdict(set)
     callers = {a: set() for a, row in scope.items() if "::Reflection::" in row["symbol"]}
+    callers.update({a: set() for a in RESOLUTION_CALLERS})
+    callers.update({a: set() for group in RESOLUTION_TARGETS.values() for a in group})
     for r in read("direct"):
         parent, child = r["source"], r["target"]
         if child in callers:
@@ -385,9 +476,9 @@ def main():
     for parent, children in links.items():
         for child in children:
             parents[child].add(parent)
-    for a, callers in parents.items():
+    for a, sources in parents.items():
         if a not in work:
-            parent = min(callers, key=lambda x: (TIERS.index(work[x][0]), x))
+            parent = min(sources, key=lambda x: (TIERS.index(work[x][0]), x))
             group, batch, _, _, _, token, key, path = work[parent]
             owner, _, method = scope[a]["symbol"].partition("(")[0].rpartition("::")
             work[a] = (group, batch, owner, method, "direct-callee", token, key, path)
@@ -403,7 +494,8 @@ def main():
         work[a] = (r["tier"], r["area"], owner, method, "trigger", "", r["trigger"], "runtime_triggers.tsv")
 
     original = set(work)
-    details = expand(work, scope, done, cache_constructors(scope, callers, hits))
+    details = expand(work, scope, done, cache_constructors(scope, callers, hits),
+                     resolution_strings(scope, callers, hits))
     paths = homes(work, partials)
     rows = []
     for a, (group, batch, owner, method, evidence, token, key, path) in work.items():
