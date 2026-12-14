@@ -2,73 +2,100 @@
 
 ## Scope
 
-Reconstruct gameplay behavior from the pinned Linux Gathering Storm XP2 build
-as a standalone C++20 simulator. Preserve native ownership, types, numeric
-widths, rounding, ordered state changes and gameplay RNG. Use DWARF for
-ownership, signatures and inheritance. Supply major-civilization choices and
-orders externally. Exclude UI, graphics and presentation. Do not add older
-build support, save migrations or backwards compatibility. The production
-target must remain C++ only; Cargo is a launcher for the C++ checks.
+Reconstruct simulation-relevant functions from the pinned Linux Gathering Storm
+XP2 build as a standalone C++20 simulator. Work one native function at a time:
+preserve call boundaries, ownership, types, numeric widths, rounding, ordered
+state changes and gameplay RNG; add direct checks and record limits as functions
+land. Use DWARF for ownership, signatures and inheritance. Keep major-civilization
+choices and orders external. Exclude UI, graphics and presentation. Do not add
+older-build support, save migrations or backwards compatibility. Production is
+C++ only; Cargo launches the C++ checks.
 
-Target identity: Steam build 15296837, Aspyr 1.0.12.9, changelist 363760.
-The supplied Linux research workspace is /home/phulin/c6-re;
-the pinned library is ../c6-assets-linux/libGameCore_XP2.so.
+Continue autonomous barbarian and city-state turns, including their shared
+decision logic. Preserve scheduler behavior, action legality, state changes and
+gameplay RNG consumption. See the [NPC worklist](docs/npc.md#autonomous-barbarians-and-city-states).
 
-## Source map and current records
+## Source and current records
 
-The tree mirrors namespaces across include, src and tests. XP2-shaped shared
-code is under GameCore, GameEffects, Hex and related namespaces. Simulator
-components and integrations are under c6. The current address queue is
-docs/runtime_worklist.tsv; regenerate it from its audit inputs instead of
-copying totals from older analysis. docs/functions/*.tsv connect native
-addresses to implementations, direct checks and known limits. The docs under
-docs/templates describe the imported generic C++ families and their evidence.
+The tree mirrors native namespaces across `include`, `src` and `tests`.
+XP2-shaped shared code is under `GameCore`, `GameEffects`, `Hex` and related
+namespaces; simulator components and integrations are under `c6`. The current
+queue is the generated [runtime worklist](docs/runtime_worklist.md); do not
+copy historical sampling totals into it. [Function records](docs/functions/)
+connect native addresses to implementations, direct checks and known limits.
+The guides under `docs/templates` describe shared generic C++ families and
+their evidence.
 
-For behavior already reconstructed, read the focused page in docs/ and its
-function records. Keep major-civilization decisions externally supplied.
-Barbarian and city-state turns are in docs/npc.md.
+The behavior-tree rows currently marked `scaffold=missing` still have partial
+C++ implementations with inline assembly; see [tree execution records](docs/functions/tree_execution.tsv).
+The worklist marker means its usual pending/test homes were not found, not that
+the function is unimplemented.
+
+The sequential hotseat driver in `src/c6/hotseat.cpp` is a partial synthetic
+scenario, not a full match runner. It accepts external choices for research,
+civics, government and policies, building production, worker locks, yield
+preferences, gold purchases and end-turn messages. See [README.md](README.md)
+and [hotseat details](docs/hotseat.md). The 15-turn check in `tests/c6/game.cpp`
+compares computed city and player state and gameplay RNG on synthetic terrain
+with supplied rules. Archived XP2 captures separately check scheduler
+handoffs and selected state.
 
 ## Reconstruct a native function
 
-1. Select a current candidate from docs/runtime_worklist.tsv. Read its
-   evidence and owner/method fields, and use source and test homes when present.
-   scaffold=missing means the queue found no standard pending/test marker homes.
-   Its current behavior-tree candidates are partial C++ implementations with
-   retained assembly, recorded in docs/functions/tree_execution.tsv. Check
-   equivalent behavior and the original caller before adding a method.
-2. Where a pending scaffold exists, match its RVA in include, src and tests.
-   Otherwise inspect the function record and use owner/method and DWARF indexes
-   if code still needs a home. Read the GNU objdump listing in a pending body
-   or run python3 -B tools/xp2.py 0x.... Use the pinned Linux image. Do not use
-   Capstone or a decompiler.
-3. Preserve call boundaries where callees remain pending. Add a direct C++
-   check for the behavior and rejection paths. Record evidence, omitted
-   branches and uncertainty in docs/functions/.
-4. Put the native RVA immediately above every reconstructed definition,
+1. Select a candidate from the [current worklist](docs/runtime_worklist.md).
+   Check its caller, actor, mode, rules and equivalent existing behavior before
+   adding a separate method. Use source and test homes when present. For
+   `scaffold=missing`, read its function record and search for an existing
+   partial definition and retained listing.
+2. Inspect the GNU objdump listing in the pending body or run
+   `python3 -B tools/xp2.py 0x...`. Use the pinned Linux image and DWARF. Do not
+   use Capstone or a decompiler.
+3. Preserve call boundaries where callees remain pending. Test the function
+   directly, including rejected operations where applicable. Record evidence,
+   omitted branches and uncertainty in `docs/functions/`.
+4. Put the original address immediately above every reconstructed definition,
    including inline definitions and overloads, as
-   // Linux XP2 RVA 0x.... Keep local helpers untagged. Remove the pending
-   assembly and markers when complete; mark partial behavior and its missing
-   branches in the record.
-5. Run the focused check and audit commands in docs/stitching.md. Refresh
-   current worklists after changing source markers or function records.
+   `// Linux XP2 RVA 0x...`. Keep local helpers untagged. Remove the pending
+   assembly and markers when complete; describe partial behavior and missing
+   branches in its record.
+5. Follow the focused build and audit steps in the
+   [implementation guide](docs/stitching.md). Refresh generated audits after
+   changing source markers or function records.
 
-## Test evidence
+## Evidence and local research
 
-Keep three kinds of evidence distinct. A live comparison calls the pinned
-original engine and checks the same inputs against C++. An archived comparison
-checks recorded output or state from that engine for a specific scenario.
-Ordinary C++ unit checks exercise computed behavior, often with synthetic
-inputs. Passing a C++ check alone does not establish parity with the original
-engine; a capture only establishes the observed cases, not every branch or a
-complete match. State exactly which fields, RNG draws and state changes were
-compared.
+Keep live original-engine comparisons, archived XP2 captures and computed C++
+checks distinct. A live comparison calls the pinned engine on matching inputs.
+An archived comparison checks recorded output or state for a specific scenario.
+Ordinary C++ checks exercise computed behavior, often with synthetic inputs;
+passing them alone does not establish parity. Captures establish only the
+observed cases, not every branch or a complete match. State which fields, RNG
+draws and state changes were compared.
+
+Target identity: Steam build 15296837, Aspyr 1.0.12.9, changelist 363760.
+The supplied research checkout is `/home/phulin/c6-re` at
+`cd6565e7e76cabbff0ec59181887d14b00794e95`. The pinned library is
+`../c6-assets-linux/libGameCore_XP2.so`, SHA-256
+`a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
+The annotated Ghidra project is `../c6-ghidra/projects/c6-linux.gpr`;
+its identity record is `../c6-ghidra/DB-IDENTITIES.json`. Use isolated
+temporary copies for concurrent investigations and leave the shared project
+untouched.
+
+For inventory evidence, see
+`../c6-native-arena/artifacts/accepted-inline-stack-perf-100r/perf-script.txt`
+and `../c6-re/docs/native-arena-current-stack-perf.md`. Turn evidence includes
+`../c6-re/evidence/linux/small-player-turn-31769.json` and
+`../c6-re/artifacts/linux-plantation-luxury/native-1/action/round-1-owner1/turn-readiness.jsonl`.
+Growth notes are in `../c6-re/docs/linux-granary-growth.md`. Some required
+local catalogs are ignored by Git. Keep binaries and captures out of source
+control.
 
 ## Build and verification
 
-CMake builds the C++ static library, CLI and standalone check executables.
-EASTL/EABase are pinned by cmake/EASTL.cmake; SQLite 3 is required for the
-research catalog loader. Cargo.toml and tests/checks.rs only launch the C++
-checks.
+CMake builds the C++ library, CLI and standalone check executables. EASTL and
+EABase are pinned in `cmake/EASTL.cmake`; SQLite 3 is required by the research
+catalog loader. `Cargo.toml` and `tests/checks.rs` only launch C++ checks.
 
 ~~~sh
 cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release -DC6_CHECKS=ON
@@ -78,15 +105,26 @@ python3 -B tools/stitch_audit.py
 python3 -B tools/inline_assembly.py
 ~~~
 
-The full ignored suite additionally needs the matching engine assets,
-sysroot, fixture catalogs and research material, plus a clean committed
-checkout. Use one original-engine runner at a time.
+The full ignored suite requires the matching executable, assets, sysroot and
+fixture catalogs, a clean committed checkout, and any local research material
+used by its fixtures. Run one original-engine runner at a time.
 
 ~~~sh
 cargo nextest run --locked --run-ignored all --success-output immediate
 ~~~
 
-The CLI smoke example and request formats are in README.md. For sampling,
-expansion and NPC candidate analysis, see docs/sampling.md, docs/runtime_effects.md
-and docs/npc.md; their counts describe the named historical inputs, not the
-current worklist.
+## Scoped work and integration
+
+Root coordinates integration and publication. Use fresh
+`gpt-6.3-luna` agents at xhigh effort for mechanical tasks; use fresh
+`gpt-6.3-astra` agents at medium effort for other scoped work. Start with
+`fork_turns: "none"`.
+
+The five reusable worktrees are
+`/home/phulin/.codex/worktrees/c6-slot-{1..5}/c6-decomp`, on branches
+`codex/slot-{1..5}`. Check status before reuse, preserve concurrent edits and
+retain each slot's build directory. Use explicit paths for staging and
+`git commit --only -m "..." -- <paths>`. After slot checks are green, rebase
+the completed branch onto current local `main`, fast-forward `main`, and push
+`main` after each successful fast-forward. Rely on green slot results instead
+of duplicating the same tests during integration.
