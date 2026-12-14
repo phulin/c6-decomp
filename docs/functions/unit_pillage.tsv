@@ -32,9 +32,9 @@ rva	implementation	test	status	limits
 0x2daa930	c6::unit_pillage::RepairRoute::CanStart	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
 0x2daa990	c6::unit_pillage::RepairRoute::Start	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
 0x2daaa50	c6::unit_pillage::RepairRoute::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
-0x2dc6da0	c6::unit_pillage::Pillage::Pillage	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	-
-0x2dc6dd0	c6::unit_pillage::Pillage::CanStart	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	XP2. Numeric preview and resolved diplomacy and clan state.
-0x2dc7280	c6::unit_pillage::Pillage::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	-
+0x2dc6da0	GameCore::Unit::Operations::XP2::Pillage::Pillage	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	-
+0x2dc6dd0	GameCore::Unit::Operations::XP2::Pillage::CanStart	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	XP2. Numeric preview and resolved diplomacy and clan state.
+0x2dc7280	GameCore::Unit::Operations::XP2::Pillage::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	-
 0x2dc7c30	GameCore::Unit::Operations::XP2::Repair::Repair	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	-
 0x2dc7c60	GameCore::Unit::Operations::XP2::Repair::CanStart	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	XP2. Supplied valid build flags. Numeric drought failure.
 0x2dc7ed0	GameCore::Unit::Operations::XP2::Repair::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	-
@@ -49,3 +49,14 @@ rva	implementation	test	status	limits
 0x2daa710	c6::unit_operations::RepairParameters::RepairParameters	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Improvement starts at -1. Simulator retains resolved catalog.
 0x2daa7a0	c6::unit_operations::RepairParameters::~RepairParameters	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Shared parameter release. Native D0 calls base then delete. Local shared allocation and layout differ.
 0x2dc7c00	GameCore::Unit::Operations::XP2::Repair::GetOperationType	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Bound context.
+0x2da51e0	c6::unit_pillage::Pillage::Register	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	Base slot precedes XP2 replacement.
+0x2da5210	c6::unit_pillage::Pillage::Create	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
+0x2da5250	c6::unit_pillage::Pillage::GetOperationType	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
+0x2da53c0	c6::unit_pillage::Pillage::Pillage	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
+0x2da5bb0	c6::unit_pillage::Pillage::GetRequestImprovementType	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
+0x2da5bd0	c6::unit_pillage::Pillage::SetAsRequestImprovementType	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
+0x2da5c70	c6::unit_pillage::Pillage::MakeRequest	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	Resolves the loaded ID and creates an empty request. AI callers remain separate.
+0x2dc6d70	GameCore::Unit::Operations::XP2::Pillage::GetOperationType	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	Bound context.
+0x2da5360	c6::unit_operations::PillageParameters::toString	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	Loaded improvement names. Format at 0x2f94f63.
+0x2da5ce0	c6::unit_operations::PillageParameters::PillageParameters	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	Factory supplies zero improvement. Local catalog reference and layout differ.
+0x2da5d70	c6::unit_operations::PillageParameters::~PillageParameters	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	Shared reference release and tools/handler_assembly.py deletion probe. Local storage differs.

@@ -248,6 +248,46 @@ void occupants() {
     f.unchanged_rng();
 }
 
+void base_raid() {
+    Fixture f;
+    auto m = f.orders();
+    uo::Definitions rows{{{hash}}};
+    Registry registry{rows};
+    registry.Initialize();
+    check(CoastalRaid::Register(registry, f.world), "register base raid");
+    registry.Bind(f.context);
+    check(CoastalRaid::GetOperationType(f.context) == 0 &&
+          c6::coastal_raid::xp2::CoastalRaid::GetOperationType(f.context) == 0,
+          "both raid types resolve the loaded slot");
+    ops::Request order;
+    check(CoastalRaid::MakeRequest(registry, f.site.location, order), "base raid order");
+    auto* base = dynamic_cast<CoastalRaid*>(registry.GetHandler(0));
+    f.modifiers().advanced = 1;
+    f.world.advanced_cost = 1;
+    m.unit.remaining_q8 = 2 * 256;
+    Preview preview;
+    check(base && !base->CanStart(m, order, false, &preview) && preview.insufficient_moves &&
+          f.raid.CanStart(m, order, center, false), "only XP2 uses advanced coastal cost");
+    f.pillage.players[0].units[f.actor->id].advanced = true;
+    check(base->CanStart(m, {}, false, &preview) && preview.plots == std::vector<Hash>{Hash(f.site.index)},
+          "base preview applies advanced pillaging");
+    ops::StartData invalid;
+    base->Start(m, ops::Node(ops::Operation{0, -1, base->MakeParameters()}), invalid);
+    check(!invalid.action && !invalid.remove && m.unit.remaining_q8 == 512, "invalid coordinate leaves order untouched");
+    f.modifiers().bonus = 4;
+    f.actor->build_charges = 3;
+    f.pillage.improvements[0] = {0x3df735fb, 7};
+    f.pillage.on_pillage = [&](Unit&, Id improvement, Id, Id, Id index) {
+        check(index == f.site.index && improvement == 0 && m.unit.remaining_q8 == 256 &&
+              f.grants.State(0).treasury.GetGoldBalance() == 11 * 256, "base cost and rewards precede signal");
+        f.trace += "signal ";
+    };
+    check(m.Execute(order) == ops::Result::started && f.tile.pillaged && f.score.tiles_pillaged == 1 &&
+          f.trace.find("signal ") != std::string::npos && f.actor->build_charges == 3 && !m.unit.remaining_q8 &&
+          m.operations.queue.empty(), "base always finishes movement after signal");
+    f.unchanged_rng();
+}
+
 void rewards() {
     Fixture f;
     auto& balance = f.grants.State(0).treasury;
@@ -573,6 +613,7 @@ int main() {
         requests();
         eligibility();
         occupants();
+        base_raid();
         rewards();
         activation();
         structures();
@@ -586,11 +627,7 @@ int main() {
     }
 }
 
-// XP2 test 0x2d9a0e0 CoastalRaid::GetOperationType
-// XP2 test 0x2d9a140 CoastalRaid::Start
-// XP2 test 0x2d9a7c0 CoastalRaid::CanStart
 
-// XP2 test 0x2dc5e60 CoastalRaid::GetOperationType
 
 // XP2 test 0x2438440 AdjustUnitAdvancedCoastalRaid::~AdjustUnitAdvancedCoastalRaid
 // XP2 test 0x260fd80 AdjustUnitAdvancedCoastalRaid::AdjustUnitAdvancedCoastalRaid

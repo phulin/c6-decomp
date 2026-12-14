@@ -1,27 +1,43 @@
+#include "c6/unit_operations/unit_operations.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
-// XP2 pending 0x2dc6d70
-GameCore::UnitOperationTypes Pillage::GetOperationType() {
-    /* XP2 assembly
-    0x2dc6d70: push   r14
-    0x2dc6d72: push   rbx
-    0x2dc6d73: push   rax
-    0x2dc6d74: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2dc6d79: mov    rbx,rax
-    0x2dc6d7c: mov    rax,QWORD PTR [rbx]
-    0x2dc6d7f: mov    r14,QWORD PTR [rax+0xa0]
-    0x2dc6d86: call   1ed8040 <GameCore::Unit::Operations::XP2::Pillage::GetOperationHash()@plt>
-    0x2dc6d8b: mov    rdi,rbx
-    0x2dc6d8e: mov    esi,eax
-    0x2dc6d90: mov    rax,r14
-    0x2dc6d93: add    rsp,0x8
-    0x2dc6d97: pop    rbx
-    0x2dc6d98: pop    r14
-    0x2dc6d9a: jmp    rax
-    */
-    xp2::unimplemented(0x2dc6d70);
+namespace ops = c6::skip_turn;
+using c6::builder::Hash;
+using c6::builder::Id;
+
+// Linux XP2 RVA 0x2dc6d70
+Id Pillage::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc6da0
+Pillage::Pillage(World& world) : c6::unit_pillage::Pillage(world) {}
+
+// Linux XP2 RVA 0x2dc7280
+Hash Pillage::GetOperationHash() { return 0x4885d724; }
+
+// Local operation manager adapter without a result map.
+bool Pillage::CanStart(const Manager& manager, const ops::Operation&, std::optional<c6::PlotCoord> coord,
+                      bool visible_only) const {
+    return CanStart(manager, coord, visible_only, nullptr);
+}
+
+// Linux XP2 RVA 0x2dc6dd0
+bool Pillage::CanStart(const Manager& manager, std::optional<c6::PlotCoord> coord, bool visible_only,
+                      Preview* preview) const {
+    return world.PillageCheck(manager, world.Resolve(coord), true, visible_only, preview);
+}
+
+// Linux XP2 RVA 0x2dc6d00
+std::unique_ptr<Pillage> Pillage::Create(World& world) {
+    return std::make_unique<Pillage>(world);
+}
+
+// Linux XP2 RVA 0x2dc6cd0
+bool Pillage::Register(c6::unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc7290

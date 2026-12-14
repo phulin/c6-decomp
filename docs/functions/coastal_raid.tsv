@@ -29,3 +29,7 @@ rva	implementation	test	status	limits
 0x2dc5ec0	c6::coastal_raid::xp2::CoastalRaid::Start	tests/c6/coastal_raid/coastal_raid.cpp rewards, activation, structures, civilian_capture, capture_branches	implemented	Shared partial placement, supplied district queries and signal subscribers. No presentation.
 0x2dc6550	c6::coastal_raid::xp2::CoastalRaid::CanStart	tests/c6/coastal_raid/coastal_raid.cpp eligibility, occupants	implemented	Typed preview. No localization.
 0x2dc68d0	c6::coastal_raid::xp2::CoastalRaid::GetOperationHash	tests/c6/coastal_raid/coastal_raid.cpp requests	implemented	-
+0x2d9a0e0	c6::coastal_raid::CoastalRaid::GetOperationType	tests/c6/coastal_raid/coastal_raid.cpp base_raid	implemented	Bound context.
+0x2dc5e60	c6::coastal_raid::xp2::CoastalRaid::GetOperationType	tests/c6/coastal_raid/coastal_raid.cpp base_raid	implemented	Bound context.
+0x2d9a140	c6::coastal_raid::CoastalRaid::Start	tests/c6/coastal_raid/coastal_raid.cpp base_raid	implemented	Ordinary pillage cost and unconditional finish. Uses the shared XP2 site and capture dependencies. No presentation.
+0x2d9a7c0	c6::coastal_raid::CoastalRaid::CanStart	tests/c6/coastal_raid/coastal_raid.cpp base_raid	implemented	Resolved raid targets and numeric preview. No localization.

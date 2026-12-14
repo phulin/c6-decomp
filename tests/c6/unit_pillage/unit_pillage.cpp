@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "c6/unit_pillage/unit_pillage.hpp"
 #include "c6/religion_effects/religion_effects.hpp"
@@ -48,7 +49,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     py::Player owner{};
     builder::World build{cities, yields};
     World w{build, *this};
-    Pillage pillage{w};
+    GameCore::Unit::Operations::XP2::Pillage pillage{w};
     GameCore::Unit::Operations::XP2::Repair repair{w};
     PillageRoute cut{w};
     RepairRoute mend{w};
@@ -278,6 +279,55 @@ void operation_requests() {
           f.gameplay.seed == 3017048674u, "registered handler executes against live farm");
 }
 
+void registered_pillage() {
+    using XP2Pillage = GameCore::Unit::Operations::XP2::Pillage;
+    Fixture f;
+    auto m = f.manager();
+    unit_operations::Definitions rows{{{f.cut.hash}, {f.pillage.hash}}};
+    unit_operations::Registry registry{rows};
+    registry.Initialize();
+    registration<Pillage>(registry, f.w);
+    registry.Bind(f.context);
+    auto order = Pillage::MakeRequest(f.context);
+    check(order.runtime_id == 1 && order.directive == -1 && !order.parameters &&
+          !order.flags && !order.from_user && !order.append, "unparameterized pillage order");
+    Pillage::SetAsRequestImprovementType(order.parameters, farm);
+    check(!order.parameters && Pillage::GetRequestImprovementType(order.parameters) == -1,
+          "empty shared parameter reference stays empty");
+    f.plot.impassable = true;
+    check(registry.GetHandler(1)->CanStart(m, order, raid, false), "base allows impassable plot");
+    registration<XP2Pillage>(registry, f.w);
+    registry.Bind(f.context);
+    check(XP2Pillage::GetOperationType(f.context) == order.runtime_id &&
+          !registry.GetHandler(1)->CanStart(m, order, raid, true), "XP2 replaces base in the same slot");
+    registry.RegisterAvailable({.pillage = &f.w});
+    registry.Bind(f.context);
+    check(dynamic_cast<XP2Pillage*>(registry.GetHandler(1)) &&
+          m.Execute(order) == ops::Result::rejected_removed && !f.plot.pillaged &&
+          f.moving().remaining_q8 == 512 && f.score.tiles_pillaged == 0, "queue uses XP2 legality");
+    f.plot.impassable = false;
+    f.build.definitions[farm].m_ImprovementType = "IMPROVEMENT_FARM";
+    auto params = registry.GetHandler(1)->MakeParameters();
+    params->modifiers = -1;
+    std::weak_ptr<ops::Parameters> weak = params;
+    Pillage::SetAsRequestImprovementType(params, farm);
+    check(params.use_count() == 1 && Pillage::GetRequestImprovementType(params) == farm &&
+          Pillage::GetParameters(params.get())->toString() ==
+          "improvement type: 1 (IMPROVEMENT_FARM), uiModifiers: 4294967295",
+          "shared improvement edits retain modifiers");
+    order.parameters = std::move(params);
+    Pillage::SetAsRequestImprovementType(order.parameters, 0);
+    f.unit().build_charges = 3;
+    f.w.improvements[farm] = {0x3df735fb, 7};
+    check(m.Execute(order) == ops::Result::started && f.plot.pillaged &&
+          f.roster().treasury.GetGoldBalance() == 7 * 256 && f.unit().build_charges == 3 &&
+          f.score.tiles_pillaged == 1 && f.moving().remaining_q8 == 0 &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u,
+          "current plot takes priority over supplied improvement and spends only movement");
+    order.parameters.reset();
+    check(weak.expired(), "removed order releases its parameter reference");
+}
+
 void captures() {
     for (bool builder : {false, true}) {
         Fixture f(builder);
@@ -341,7 +391,7 @@ void pillage_checks() {
     f.plot.owner = -1;
     check(h.CanStart(m, {}, raid, false) && !h.CanStart(m, {}, {}, true), "unowned and absent plots");
     f.w.clans_active = true;
-    f.w.camp = farm;
+    f.build.definitions[farm].camp = true;
     check(!h.CanStart(m, {}, raid, true), "active clan camp");
     f.w.clans_active = false;
     f.config.slots[0].level = init::barbarian;
@@ -520,6 +570,12 @@ void route_pillage() {
     f.cut.Start(m, {}, data);
     check(!road.IsRoute() && data.remove && !data.action && !f.cut.CanStart(m, {}, raid, true),
           "missing road");
+    f.context.has_plot = false;
+    road.type = 2;
+    f.cut.Start(m, {}, data);
+    check(!data.action && data.remove && !road.IsRoutePillaged() && f.events.empty(),
+          "route start needs the acting unit plot");
+    f.context.has_plot = true;
     road.type = -2;
     check(road.IsRoute() && road.GetRouteType() == -2 && !road.IsRoutePillaged(), "signed route type");
     road.type = 3;
@@ -551,8 +607,12 @@ void route_pillage() {
     check(f.cut.CanStart(m, {}, raid, true) && !f.cut.CanStart(m, {}, raid, false), "route preview");
     f.w.players[0].units[actor].advanced = true;
     check(f.cut.CanStart(m, {}, raid, false), "advanced route cost");
-    f.cut.Start(m, {}, data);
-    check(data.action && data.remove && m.unit.remaining_q8 == 255 && road.IsRoutePillaged() && !f.plot.pillaged &&
+    f.unit().build_charges = 2;
+    check(f.execute(cut_id) == ops::Result::started && f.unit().build_charges == 2 &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u,
+          "registered route order spends neither charges nor RNG");
+    f.unit().build_charges = 0;
+    check(f.unit().operations.queue.empty() && m.unit.remaining_q8 == 255 && road.IsRoutePillaged() && !f.plot.pillaged &&
           route_limit() > 128 && f.score.tiles_pillaged == 0 && !f.cut.CanStart(m, {}, raid, true), "only the route is damaged");
     check(!f.mend.CanStart(m, {}, raid, true), "no charges");
     f.unit().build_charges = 2;
@@ -563,8 +623,9 @@ void route_pillage() {
     ops::StartData repaired;
     f.mend.Start(m, {}, repaired);
     check(repaired.remove && repaired.action && !road.movement.pillaged && !m.unit.remaining_q8 &&
-          f.unit().build_charges == 2 && route_limit() == 128 && changes == 4 && f.events.size() == 2 &&
-          f.events[1] == ops::Event{ops::EventType::started, f.mend.hash, 3}, "repair route finishes moves");
+          f.unit().build_charges == 2 && route_limit() == 128 && changes == 4 &&
+          std::ranges::count(f.events, ops::Event{ops::EventType::started, f.cut.hash, 3}) == 1 &&
+          f.events.back() == ops::Event{ops::EventType::started, f.mend.hash, 3}, "repair route finishes moves");
 }
 
 struct EndEffects : CityEndEffects {
@@ -786,6 +847,7 @@ int main() {
           c6::unit_pillage::base::Repair::GetOperationHash() == 0x08ca367f, "base operation hashes");
     try {
         operation_requests();
+        registered_pillage();
         captures();
         pillage_checks();
         registered_repair();
@@ -800,14 +862,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2da51e0 Pillage::Register
-// XP2 test 0x2da5210 Pillage::Create
-// XP2 test 0x2da5250 Pillage::GetOperationType
-// XP2 test 0x2da53c0 Pillage::Pillage
-// XP2 test 0x2da5bb0 Pillage::GetRequestImprovementType
-// XP2 test 0x2da5bd0 Pillage::SetAsRequestImprovementType
-// XP2 test 0x2da5c70 Pillage::MakeRequest
-// XP2 test 0x2da5360 ClassParameters::toString
-// XP2 test 0x2da5ce0 ClassParameters::ClassParameters
-// XP2 test 0x2da5d70 ClassParameters::~ClassParameters

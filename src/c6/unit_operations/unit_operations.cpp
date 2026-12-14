@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
@@ -320,7 +321,7 @@ void RegistrationPass::run() const {
     bind<rest_repair::Fortify>(worlds.rest);
     bind<rest_repair::RestRepair>(worlds.rest);
     bind<rest_repair::Heal>(worlds.rest);
-    external(0x4885d724); // Base Pillage
+    bind<unit_pillage::Pillage>(worlds.pillage);
     bind<unit_pillage::PillageRoute>(worlds.pillage);
     replace<harvest::RemoveFeature>(worlds.harvest);
     bind<GameCore::Unit::Operations::XP2::Repair>(worlds.pillage);
@@ -347,7 +348,7 @@ void RegistrationPass::run() const {
     bind<spy_operations::xp1::SpyFomentUnrest>(worlds.spies);
     bind<spy_operations::xp1::SpyNeutralizeGovernor>(worlds.spies);
     replace<coastal_raid::xp2::CoastalRaid>(worlds.coastal_raid);
-    replace<unit_pillage::Pillage>(worlds.pillage);
+    replace<GameCore::Unit::Operations::XP2::Pillage>(worlds.pillage);
     replace<xp2::SpreadReligion>(worlds.spread);
     bind<culture_operations::TourismBomb>(worlds.culture);
     bind<spy_operations::xp2::SpyBreachDam>(worlds.spies);
@@ -777,16 +778,6 @@ std::unique_ptr<rest_repair::Alert> rest_repair::Alert::Create(const Rules& rule
 // Linux XP2 RVA 0x2d95700
 bool rest_repair::Alert::Register(unit_operations::Registry& registry, const Rules& rules) {
     return registry.Register(Create(rules));
-}
-
-// Linux XP2 RVA 0x2dc6d00
-std::unique_ptr<unit_pillage::Pillage> unit_pillage::Pillage::Create(World& world) {
-    return std::make_unique<Pillage>(world);
-}
-
-// Linux XP2 RVA 0x2dc6cd0
-bool unit_pillage::Pillage::Register(unit_operations::Registry& registry, World& world) {
-    return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc8580

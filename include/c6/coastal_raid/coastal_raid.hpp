@@ -99,11 +99,10 @@ struct World {
 
     [[nodiscard]] Id GetMinimumCoastalRaidMovement(const Unit&) const;
     [[nodiscard]] Unit& Actor(const ops::Manager&) const;
-    void RaidSite(Unit&, const Plot&) const;
+    [[nodiscard]] Id RaidCost(const Unit&, bool expansion) const;
+    void RaidSite(Unit&, const Plot&, bool expansion) const;
 };
 
-// XP2 replaces the base registration before gameplay. Only its request
-// factory and shared plot test are needed from the base handler.
 struct CoastalRaid : ops::BaseHandler {
     static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
     static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
@@ -115,15 +114,18 @@ struct CoastalRaid : ops::BaseHandler {
     std::shared_ptr<ops::Parameters> MakeParameters() const override;
     static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
     [[nodiscard]] bool CanRaidPlot(const ops::Manager&, const Plot*) const;
-
-public:
-    // XP2 declaration 0x2d9a0e0
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2d9a140
-    void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
-    // XP2 declaration 0x2d9a7c0
-    bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    static Id GetOperationType(const ops::Context&);
+    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
+                  bool visible_only) const override;
+    [[nodiscard]] bool CanStart(const ops::Manager&, const ops::Operation&,
+                                bool visible_only, Preview*) const;
+    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
     ~CoastalRaid() override;
+
+protected:
+    bool CheckRaid(const ops::Manager&, const ops::Operation&, bool visible_only,
+                   Preview*, bool expansion) const;
+    void ExecuteRaid(ops::Manager&, const ops::Node&, ops::StartData&, bool expansion) const;
 };
 
 namespace xp2 {
@@ -137,10 +139,7 @@ struct CoastalRaid final : coastal_raid::CoastalRaid {
     [[nodiscard]] bool CanStart(const ops::Manager&, const ops::Operation&,
                                 bool visible_only, Preview*) const;
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
-
-public:
-    // XP2 declaration 0x2dc5e60
-    static GameCore::UnitOperationTypes GetOperationType();
+    static Id GetOperationType(const ops::Context&);
     ~CoastalRaid() override;
 };
 } // namespace xp2

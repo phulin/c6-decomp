@@ -79,7 +79,6 @@ struct World {
     std::function<Id(const Record&, Id)> production_cost{};
     Id movement_cost = 3, advanced_cost = 1, escalation = 1000;
     bool clans_active = false, messages_disabled = false;
-    Id camp = -1;
     std::set<Id> clan_exclusions{};
     std::map<std::pair<Id, Id>, Id> bribe_turns{}; // Tribe, player
     std::function<bool(Id, Id)> at_war{};
@@ -109,6 +108,7 @@ struct World {
 
 private:
     friend struct Pillage;
+    friend class GameCore::Unit::Operations::XP2::Pillage;
     friend struct coastal_raid::World;
     friend struct Repair;
     friend class GameCore::Unit::Operations::XP2::Repair;
@@ -120,6 +120,7 @@ private:
     [[nodiscard]] const Plot* Resolve(std::optional<PlotCoord>) const;
     [[nodiscard]] const Modifiers& Effects(const StartingUnit&) const;
     [[nodiscard]] Id Scale(const StartingUnit*, Id amount) const;
+    [[nodiscard]] bool IsActiveCamp(Id improvement) const;
     [[nodiscard]] bool Hostile(const Manager&, const Plot&) const;
     [[nodiscard]] bool Target(const Manager&, const Plot*, bool xp2) const;
     [[nodiscard]] bool PillageCheck(const Manager&, const Plot*, bool xp2, bool visible_only,
@@ -134,10 +135,7 @@ private:
 [[nodiscard]] Plunder NameToPlunderType(Hash);
 
 namespace base {
-struct Pillage {
-    // Linux XP2 RVA 0x2da5c90
-    static Hash GetOperationHash() { return 0x4885d724; }
-};
+using Pillage = c6::unit_pillage::Pillage;
 using Repair = c6::unit_pillage::Repair;
 }  // namespace base
 
@@ -154,25 +152,12 @@ struct Pillage : skip_turn::BaseHandler {
                                     Preview* = nullptr) const;
     bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
                   bool visible_only) const override;
-    [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
-
-public:
-    class ClassParameters;
-    // XP2 declaration 0x2da51e0
-    static void Register();
-    // XP2 declaration 0x2da5210
-    static GameCore::Unit::Operations::Pillage * Create();
-    // XP2 declaration 0x2da5250
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2da53c0
-    static void Construct();
-    // XP2 declaration 0x2da5bb0
-    static GameCore::ImprovementTypes GetRequestImprovementType(const GameCore::SharedParameters::InstanceRef pkOperationRequest);
-    // XP2 declaration 0x2da5bd0
-    static void SetAsRequestImprovementType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::ImprovementTypes improvement);
-    // XP2 declaration 0x2da5c70
-    static GameCore::Unit::Operations::Request MakeRequest();
+    using ClassParameters = unit_operations::PillageParameters;
+    static Id GetOperationType(const skip_turn::Context&);
+    static Id GetRequestImprovementType(std::shared_ptr<skip_turn::Parameters>);
+    static void SetAsRequestImprovementType(std::shared_ptr<skip_turn::Parameters>, Id);
+    static skip_turn::Request MakeRequest(const skip_turn::Context&);
     ~Pillage() override;
 };
 
@@ -223,25 +208,6 @@ struct RepairRoute : skip_turn::BaseHandler {
 public:
     static Id GetOperationType(const skip_turn::Context&);
     ~RepairRoute() override;
-};
-
-} // namespace c6::unit_pillage
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-
-namespace c6::unit_pillage {
-
-class Pillage::ClassParameters : public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2da5360
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x2da5ce0
-    ClassParameters();
-    // XP2 declaration 0x2da5d70
-    virtual ~ClassParameters();
-private:
-    GameCore::ImprovementTypes eImprovementType;  // 0xc
 };
 
 } // namespace c6::unit_pillage

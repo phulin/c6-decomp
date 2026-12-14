@@ -195,7 +195,9 @@ struct PillageParameters final : ops::Parameters {
     void WriteStream(std::ostream&) const override;
     void ReadStream(std::istream&) override;
     Improvements definitions;
-    explicit PillageParameters(const builder::World& world) : definitions{world} {}
+    explicit PillageParameters(const builder::World&);
+    ~PillageParameters() override;
+    std::string toString() const;
     bool Read(const Arguments&) override;
 
 };

@@ -56,15 +56,25 @@ def check_builder_handlers(native, types, slots):
     source = """
 #include "c6/builder/builder_operations.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
+#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 using Params = c6::skip_turn::Parameters;
 extern "C" void release_params(Params* p) { delete p; }
 """
     families = {
         "BuildRoute": ("c6::builder::RouteParameters", "0x2d99360", "0x2d991f0",
                        ("0x2d98e70", "0x2d98fc0"), ("0x2dc5450", "0x2dc58f0")),
+        "Pillage": ("c6::unit_operations::PillageParameters", "0x2da5d70", "0x2da5be0",
+                    ("0x2da53f0", "0x2da5820"), ("0x2dc6dd0", "0x2da5820")),
         "Repair": ("c6::unit_operations::RepairParameters", "0x2daa7a0", "0x2daa660",
                    ("0x2daa2b0", "0x2daa430"), ("0x2dc7c60", "0x2daa430")),
     }
+    for cls, expected in {
+        "CoastalRaid": ["0x2d9a7c0", "0x2d9a140", "0x2d9ade0"],
+        "XP2::CoastalRaid": ["0x2dc6550", "0x2dc5ec0", "0x2d9ade0"],
+        "PillageRoute": ["0x2da5f00", "0x2da60e0", "0x2d96820"],
+    }.items():
+        targets = {r["slot"]: r["target"] for r in slots["GameCore::Unit::Operations::" + cls]}
+        require([targets[k] for k in ("0x18", "0x48", "0x80")] == expected, cls)
     for name, (params, deleting, factory, original, expansion) in families.items():
         base = "GameCore::Unit::Operations::" + name
         derived = "GameCore::Unit::Operations::XP2::" + name
@@ -80,6 +90,14 @@ extern "C" void release_params(Params* p) { delete p; }
         source += f"static_assert(std::is_base_of_v<{base}, {derived}>);\n"
         source += f"static_assert(std::is_same_v<{base}::ClassParameters, {params}>);\n"
         source += f"{params}::~{params.split('::')[-1]}() = default;\n"
+    ctor = native.body("0x2da5ce0")
+    require(ctor[2] == "call 1f55ab0 <GameCore::SharedParameters::Instance::Instance()@plt>"
+            and [op for op in ctor if "PTR [rbx" in op] == ["mov QWORD PTR [rbx],rax"],
+            "Pillage constructor must leave the improvement field alone")
+    factory = native.body("0x2da5be0")
+    i = factory.index("call 1edd320 <GameCore::Unit::Operations::Pillage::ClassParameters::ClassParameters()@plt>")
+    require(factory[i - 3:i] == ("xorps xmm0,xmm0", "movups XMMWORD PTR [rbp+0x0],xmm0", "mov rdi,rbp"),
+            "Pillage factory zeroes the parameter object before construction")
     # Local Parameters has inline empty cleanup. D0 only needs to tail-call delete.
     code = compile_handlers(source)
     require(relocated_body(code["release_params"], {}) == bytes.fromhex("4885ff7406488b07ff6008c3"),

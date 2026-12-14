@@ -96,8 +96,8 @@ rva	implementation	test	status	limits
 0x2daa860	c6::unit_pillage::RepairRoute::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2d95730	c6::rest_repair::Alert::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2d95700	c6::rest_repair::Alert::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc6d00	c6::unit_pillage::Pillage::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc6cd0	c6::unit_pillage::Pillage::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
+0x2dc6d00	GameCore::Unit::Operations::XP2::Pillage::Create	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
+0x2dc6cd0	GameCore::Unit::Operations::XP2::Pillage::Register	tests/c6/unit_pillage/unit_pillage.cpp registered_pillage	implemented	-
 0x2dc8580	c6::religious_units::xp2::SpreadReligion::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2dc8550	c6::religious_units::xp2::SpreadReligion::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2db8e20	c6::unit_upgrade::Operation::GetOperationType	tests/c6/unit_upgrade/unit_upgrade.cpp operation	implemented	-
