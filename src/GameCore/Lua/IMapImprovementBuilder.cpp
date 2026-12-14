@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IMapImprovementBuilder.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
 
 namespace GameCore::Lua {
 
@@ -22,46 +24,14 @@ void IMapImprovementBuilder::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lCanHaveImprovement, "CanHaveImprovement");
 }
 
-// XP2 pending 0x2cc6a60
-int32_t IMapImprovementBuilder::lSetImprovementType(lua_State * L) {
-    /* XP2 assembly
-    0x2cc6a60: push   rbp
-    0x2cc6a61: push   r14
-    0x2cc6a63: push   rbx
-    0x2cc6a64: mov    rbx,rdi
-    0x2cc6a67: mov    esi,0x1
-    0x2cc6a6c: mov    edx,0x1
-    0x2cc6a71: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc6a76: mov    r14,rax
-    0x2cc6a79: mov    esi,0x2
-    0x2cc6a7e: mov    rdi,rbx
-    0x2cc6a81: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cc6a86: mov    ebp,eax
-    0x2cc6a88: cmp    ebp,0xffffffff
-    0x2cc6a8b: je     2cc6a9e
-    0x2cc6a8d: mov    esi,0x3
-    0x2cc6a92: mov    rdi,rbx
-    0x2cc6a95: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cc6a9a: mov    ebx,eax
-    0x2cc6a9c: jmp    2cc6aa3
-    0x2cc6a9e: mov    ebx,0xffffffff
-    0x2cc6aa3: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cc6aa8: mov    rdi,rax
-    0x2cc6aab: call   1e198b0 <GameCore::Map::Instance::GetImprovementBuilder()@plt>
-    0x2cc6ab0: mov    r8d,0xffffffff
-    0x2cc6ab6: xor    r9d,r9d
-    0x2cc6ab9: mov    rdi,rax
-    0x2cc6abc: mov    rsi,r14
-    0x2cc6abf: mov    edx,ebp
-    0x2cc6ac1: mov    ecx,ebx
-    0x2cc6ac3: call   1eff830 <GameCore::Map::Improvement::Builder::SetImprovementType(GameCore::Map::Plot::Instance*, GameCore::ImprovementTypes, GameCore::PlayerTypes, GameCore::DirectionTypes, bool)@plt>
-    0x2cc6ac8: xor    eax,eax
-    0x2cc6aca: pop    rbx
-    0x2cc6acb: pop    r14
-    0x2cc6acd: pop    rbp
-    0x2cc6ace: ret
-    */
-    xp2::unimplemented(0x2cc6a60);
+// Linux XP2 RVA 0x2cc6a60
+int32_t IMapImprovementBuilder::lSetImprovementType(lua_State* L) {
+    const auto& plot = IMapPlot::GetInstance(L, 1)->plot;
+    const int type = int(luaL_checkinteger(L, 2));
+    const int owner = type == -1 ? -1 : int(luaL_checkinteger(L, 3));
+    ScriptMapBindings::Get(L).map.world.GetImprovementBuilder().SetImprovementType(
+        &plot, type, owner, -1, false);
+    return 0;
 }
 
 // XP2 pending 0x2cc6ad0

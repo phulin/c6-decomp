@@ -6,6 +6,8 @@
 #include <array>
 #include <map>
 
+namespace c6::map_turn { struct FloodSettings; }
+
 namespace GameCore::Lua {
 
 // Borrowed for one initialized grid and Lua state. Keep plot views stable
@@ -16,6 +18,8 @@ struct ScriptMapBindings {
     // Preserve the identity of each manager slot across allocation changes.
     std::array<PlayerReference, 65> players{};
     std::map<int, c6::plot_views::Instance> plots{};
+
+    const c6::map_turn::FloodSettings* flood_settings = nullptr;
 
     void Bind(lua_State* L);
     static ScriptMapBindings& Get(lua_State* L);

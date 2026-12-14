@@ -61,7 +61,12 @@ state through ScriptMapBindings. Keep the bound map, roster and river manager
 alive while the VM holds references. The typed four-byte player views mirror
 GetPlayerToID on lookup. GetPlayerReference takes the state explicitly to
 select its game. The script test exercises all 64 player, configuration and
-visibility slots, team order, 29 map callbacks and map RNG consumption.
+visibility slots, team order, map callbacks and map RNG consumption.
+The [builder tests](../../functions/lua_map_builders.tsv) also cover three
+cliff directions, continents, lowlands, ice, floodplain generation and
+improvement changes. Bind the terrain manager on the map for lowlands and
+ice. For floodplains, keep the river manager and its FloodSettings alive
+on the same map and assign ScriptMapBindings::flood_settings before use.
 
 Registration does not establish callback behavior. Pending targets retain
 their assembly and abort on invocation. The tests use the public Lua 5.1

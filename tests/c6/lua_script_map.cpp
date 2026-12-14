@@ -7,6 +7,8 @@
 #include "GameCore/Lua/XP1/IPlayer.hpp"
 #include "GameCore/Lua/IPlayerConfiguration.hpp"
 #include "GameCore/Lua/IPlayerVisibility.hpp"
+#include "GameCore/Lua/IMapImprovementBuilder.hpp"
+#include "c6/random_events/random_events.hpp"
 #include "c6/rivers.hpp"
 
 extern "C" {
@@ -28,6 +30,109 @@ void run(lua_State* L, const char* source) {
     if (luaL_loadstring(L, source) || lua_pcall(L, 0, 0, 0))
         throw std::runtime_error(lua_tolstring(L, -1, nullptr));
     check(lua_gettop(L) == 0, "stack balance");
+}
+
+void builders() {
+    Fixture f;
+    f.terrain.features.resize(2);
+    f.terrain.features[1].valid_terrains = {0};
+    f.defs.improvements.resize(3);
+    f.world.Initialize();
+    f.sight.Initialize(5, 4, false, false);
+    py::Player viewer;
+    f.yields.players.slots[0] = {0, &viewer};
+    f.build.tiles.at(6).directions = 4;
+    map_turn::RiverManager rivers{f.yields};
+    rivers.Reset();
+    rivers.floodplain_features = {72};
+    auto* river = rivers.AddRiver(4);
+    river->plots = {1, 2, 3, 4};
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    climate.coastal_types = {{0, 10, 20, 0x800u}, {1, 30, 40}};
+    climate.effects.terrain = &f.terrain;
+    terrain::Manager terrain{climate, &f.map};
+    random_events::Manager events{climate};
+    events.rivers = &rivers;
+    events.definitions = {{.type=1, .effect_operator=random_events::floodplain, .frequencies={{2, 5}}}};
+    world::RandomEvents world{};
+    world.game_end = 101;
+    map_turn::FloodSettings settings{world, events, 2};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    auto* L = state.get();
+    check(L, "builder Lua state");
+    luaL_openlibs(L);
+    lua::IMap::Register(L);
+    lua::IMapTerrainBuilder::Register(L);
+    lua::IMapImprovementBuilder::Register(L);
+    host.Bind(L);
+    run(L, R"(
+        T, I = TerrainBuilder, ImprovementBuilder
+        p = Map.GetPlotByIndex(6)
+        for i=0,19 do T.SetTerrainType(i,0) end
+        assert(not pcall(T.AddIce,6,1) and not pcall(T.AddCoastalLowland,6,1))
+        assert(not pcall(T.GenerateFloodplains,true,1,2))
+        for _,fn in ipairs({T.SetWOfCliff,T.SetNWOfCliff,T.SetNEOfCliff,T.SetContinentType,I.SetImprovementType}) do
+            assert(not pcall(fn,6,1,0))
+        end
+        assert(select('#',T.SetNEOfCliff(p,0)) == 0)
+        assert(not pcall(T.SetContinentType,p,{}))
+        assert(not pcall(I.SetImprovementType,p,1))
+    )");
+    check(f.terrain.edges.at(6).cliffs == 8 && f.yields.plots[6].continent == -1 &&
+          f.yields.plots[6].improvement == -1, "truthy zero and rejected mutations");
+    f.world.terrain_manager = &terrain;
+    host.flood_settings = &settings;
+    run(L, R"(
+        assert(select('#',T.SetNWOfCliff(p,'yes')) == 0)
+        T.SetNEOfCliff(p)
+        assert(select('#',T.SetContinentType(p,'7')) == 0)
+        assert(select('#',I.SetImprovementType(p,1,0,3,true)) == 0)
+        assert(not pcall(I.SetImprovementType,p,2,{}))
+        for _,fn in ipairs({T.AddIce,T.AddCoastalLowland}) do
+            assert(not pcall(fn,p,1) and not pcall(fn,6,nil))
+        end
+        assert(not pcall(T.GenerateFloodplains,true,1,{}))
+    )");
+    check(f.terrain.edges.at(6).cliffs == 4 && f.yields.plots[6].continent == 7 &&
+          f.cities.plots[6].continent == 7 && f.terrain.GetContinentInUse(7) &&
+          f.terrain.GetContinentInUse(7)->GetBoundaries().west == 1,
+          "northwest cliff and continent on live plot");
+    check(f.yields.plots[6].improvement == 1 && f.cities.plots[6].improvement_owner == 0 &&
+          f.build.players.at(0).improved == std::vector<int>{6} && !f.build.tiles.at(6).directions,
+          "owner and default direction survive invalid replacement");
+    check(climate.ice.empty() && climate.lowlands.empty() && river->floodplains.empty() &&
+          river->periods_q8.empty(), "invalid arguments precede component edits");
+    run(L, R"(
+        assert(select('#',T.SetWOfCliff(p,true)) == 0)
+        T.SetNWOfCliff(p,false)
+        assert(select('#',I.SetImprovementType(p,-1,{})) == 0)
+        assert(select('#',T.AddCoastalLowland(6,2048)) == 0)
+        assert(select('#',T.AddIce(8,-1)) == 0)
+        T.AddIce(9,23)
+        assert(select('#',T.GenerateFloodplains(0,1,2)) == 0)
+    )");
+    check(f.terrain.edges.at(6).cliffs == 2 && f.yields.plots[6].improvement == -1 &&
+          f.cities.plots[6].improvement_owner == -1 && f.build.players.at(0).improved.empty(),
+          "west cliff and removal ignoring owner argument");
+    check(climate.lowlands.size() == 1 && climate.lowlands[0].plot == 6 &&
+          climate.lowlands[0].type == 0 && climate.lowlands[0].original_terrain == 0,
+          "lowland resolved by hash");
+    check(climate.ice.size() == 2 && climate.ice[0].plot == 8 && climate.ice[0].event == -1 &&
+          climate.GetIceLossEvent(9) == 23 && climate.volatile_features == std::set<int>{9},
+          "permanent and volatile ice");
+    check(river->floodplains == std::vector<int>{4, 3} && river->periods_q8 == std::vector<int>{5120} &&
+          f.yields.plots[4].feature == 1 && f.yields.plots[3].feature == 1 &&
+          rivers.floodplain_river_ids[3] == std::vector<int>{4}, "reverse generation, limit and flood periods");
+    run(L, R"(
+        T.SetWOfCliff(p,nil)
+        T.AddCoastalLowland(6,-1)
+        T.GenerateFloodplains(false,5,6)
+    )");
+    check(!f.terrain.edges.at(6).cliffs && climate.lowlands.empty() && river->floodplains.size() == 2,
+          "clear cliff and lowland, skip short river");
+    check(!f.map_rng.calls && !f.gameplay.calls, "map builder mutations consume no RNG");
 }
 
 void exercise() {
@@ -192,6 +297,7 @@ void exercise() {
 
 int main() {
     try {
+        builders();
         exercise();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

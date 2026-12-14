@@ -1,4 +1,8 @@
 #include "GameCore/Lua/IMapTerrainBuilder.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/climate/climate.hpp"
+#include "c6/rivers.hpp"
 
 namespace GameCore::Lua {
 
@@ -69,128 +73,36 @@ int32_t IMapTerrainBuilder::lGetInlandCorner(lua_State * L) {
     xp2::unimplemented(0x2ccde10);
 }
 
-// XP2 pending 0x2cce190
-int32_t IMapTerrainBuilder::lSetNEOfCliff(lua_State * L) {
-    /* XP2 assembly
-    0x2cce190: push   r14
-    0x2cce192: push   rbx
-    0x2cce193: push   rax
-    0x2cce194: mov    rbx,rdi
-    0x2cce197: mov    esi,0x1
-    0x2cce19c: mov    edx,0x1
-    0x2cce1a1: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cce1a6: mov    r14,rax
-    0x2cce1a9: mov    esi,0x2
-    0x2cce1ae: mov    rdi,rbx
-    0x2cce1b1: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cce1b6: mov    ebx,eax
-    0x2cce1b8: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cce1bd: mov    rdi,rax
-    0x2cce1c0: call   1f235f0 <GameCore::Map::Instance::GetTerrainBuilder()@plt>
-    0x2cce1c5: movzx  edx,bl
-    0x2cce1c8: mov    rdi,rax
-    0x2cce1cb: mov    rsi,r14
-    0x2cce1ce: call   1e22a30 <GameCore::Map::Terrain::Builder::SetNEOfCliff(GameCore::Map::Plot::Instance*, bool)@plt>
-    0x2cce1d3: xor    eax,eax
-    0x2cce1d5: add    rsp,0x8
-    0x2cce1d9: pop    rbx
-    0x2cce1da: pop    r14
-    0x2cce1dc: ret
-    */
-    xp2::unimplemented(0x2cce190);
+// Linux XP2 RVA 0x2cce190
+int32_t IMapTerrainBuilder::lSetNEOfCliff(lua_State* L) {
+    const auto& plot = IMapPlot::GetInstance(L, 1)->plot;
+    const bool value = lua_toboolean(L, 2);
+    ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().SetNEOfCliff(plot, value);
+    return 0;
 }
 
-// XP2 pending 0x2cce1e0
-int32_t IMapTerrainBuilder::lSetWOfCliff(lua_State * L) {
-    /* XP2 assembly
-    0x2cce1e0: push   r14
-    0x2cce1e2: push   rbx
-    0x2cce1e3: push   rax
-    0x2cce1e4: mov    rbx,rdi
-    0x2cce1e7: mov    esi,0x1
-    0x2cce1ec: mov    edx,0x1
-    0x2cce1f1: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cce1f6: mov    r14,rax
-    0x2cce1f9: mov    esi,0x2
-    0x2cce1fe: mov    rdi,rbx
-    0x2cce201: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cce206: mov    ebx,eax
-    0x2cce208: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cce20d: mov    rdi,rax
-    0x2cce210: call   1f235f0 <GameCore::Map::Instance::GetTerrainBuilder()@plt>
-    0x2cce215: movzx  edx,bl
-    0x2cce218: mov    rdi,rax
-    0x2cce21b: mov    rsi,r14
-    0x2cce21e: call   1ec8a00 <GameCore::Map::Terrain::Builder::SetWOfCliff(GameCore::Map::Plot::Instance*, bool)@plt>
-    0x2cce223: xor    eax,eax
-    0x2cce225: add    rsp,0x8
-    0x2cce229: pop    rbx
-    0x2cce22a: pop    r14
-    0x2cce22c: ret
-    */
-    xp2::unimplemented(0x2cce1e0);
+// Linux XP2 RVA 0x2cce1e0
+int32_t IMapTerrainBuilder::lSetWOfCliff(lua_State* L) {
+    const auto& plot = IMapPlot::GetInstance(L, 1)->plot;
+    const bool value = lua_toboolean(L, 2);
+    ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().SetWOfCliff(plot, value);
+    return 0;
 }
 
-// XP2 pending 0x2cce230
-int32_t IMapTerrainBuilder::lSetNWOfCliff(lua_State * L) {
-    /* XP2 assembly
-    0x2cce230: push   r14
-    0x2cce232: push   rbx
-    0x2cce233: push   rax
-    0x2cce234: mov    rbx,rdi
-    0x2cce237: mov    esi,0x1
-    0x2cce23c: mov    edx,0x1
-    0x2cce241: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cce246: mov    r14,rax
-    0x2cce249: mov    esi,0x2
-    0x2cce24e: mov    rdi,rbx
-    0x2cce251: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cce256: mov    ebx,eax
-    0x2cce258: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cce25d: mov    rdi,rax
-    0x2cce260: call   1f235f0 <GameCore::Map::Instance::GetTerrainBuilder()@plt>
-    0x2cce265: movzx  edx,bl
-    0x2cce268: mov    rdi,rax
-    0x2cce26b: mov    rsi,r14
-    0x2cce26e: call   1e29830 <GameCore::Map::Terrain::Builder::SetNWOfCliff(GameCore::Map::Plot::Instance*, bool)@plt>
-    0x2cce273: xor    eax,eax
-    0x2cce275: add    rsp,0x8
-    0x2cce279: pop    rbx
-    0x2cce27a: pop    r14
-    0x2cce27c: ret
-    */
-    xp2::unimplemented(0x2cce230);
+// Linux XP2 RVA 0x2cce230
+int32_t IMapTerrainBuilder::lSetNWOfCliff(lua_State* L) {
+    const auto& plot = IMapPlot::GetInstance(L, 1)->plot;
+    const bool value = lua_toboolean(L, 2);
+    ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().SetNWOfCliff(plot, value);
+    return 0;
 }
 
-// XP2 pending 0x2cce280
-int32_t IMapTerrainBuilder::lSetContinentType(lua_State * L) {
-    /* XP2 assembly
-    0x2cce280: push   r14
-    0x2cce282: push   rbx
-    0x2cce283: push   rax
-    0x2cce284: mov    rbx,rdi
-    0x2cce287: mov    esi,0x1
-    0x2cce28c: mov    edx,0x1
-    0x2cce291: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cce296: mov    r14,rax
-    0x2cce299: mov    esi,0x2
-    0x2cce29e: mov    rdi,rbx
-    0x2cce2a1: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cce2a6: mov    ebx,eax
-    0x2cce2a8: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cce2ad: mov    rdi,rax
-    0x2cce2b0: call   1f235f0 <GameCore::Map::Instance::GetTerrainBuilder()@plt>
-    0x2cce2b5: mov    rdi,rax
-    0x2cce2b8: mov    rsi,r14
-    0x2cce2bb: mov    edx,ebx
-    0x2cce2bd: call   1edfbe0 <GameCore::Map::Terrain::Builder::SetContinentType(GameCore::Map::Plot::Instance*, GameCore::ContinentTypes)@plt>
-    0x2cce2c2: xor    eax,eax
-    0x2cce2c4: add    rsp,0x8
-    0x2cce2c8: pop    rbx
-    0x2cce2c9: pop    r14
-    0x2cce2cb: ret
-    */
-    xp2::unimplemented(0x2cce280);
+// Linux XP2 RVA 0x2cce280
+int32_t IMapTerrainBuilder::lSetContinentType(lua_State* L) {
+    const auto& plot = IMapPlot::GetInstance(L, 1)->plot;
+    const int value = int(luaL_checkinteger(L, 2));
+    ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().SetContinentType(plot, value);
+    return 0;
 }
 
 // XP2 pending 0x2cce320
@@ -269,96 +181,36 @@ int32_t IMapTerrainBuilder::lStampContinents(lua_State * L) {
     xp2::unimplemented(0x2cce3d0);
 }
 
-// XP2 pending 0x2cce3f0
-int32_t IMapTerrainBuilder::lAddCoastalLowland(lua_State * L) {
-    /* XP2 assembly
-    0x2cce3f0: push   rbp
-    0x2cce3f1: push   rbx
-    0x2cce3f2: push   rax
-    0x2cce3f3: mov    rbx,rdi
-    0x2cce3f6: mov    esi,0x1
-    0x2cce3fb: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cce400: mov    ebp,eax
-    0x2cce402: mov    esi,0x2
-    0x2cce407: mov    rdi,rbx
-    0x2cce40a: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cce40f: mov    ebx,eax
-    0x2cce411: call   1e9df10 <GameCore::Map::Terrain::Manager::Edit()@plt>
-    0x2cce416: mov    rdi,rax
-    0x2cce419: call   1e50610 <GameCore::Map::Terrain::Manager::EditCoastalLowlands()@plt>
-    0x2cce41e: mov    rdi,rax
-    0x2cce421: mov    esi,ebp
-    0x2cce423: mov    edx,ebx
-    0x2cce425: call   1e14180 <GameCore::Map::Terrain::CoastalLowlandDataHandler::AddCoastalLowland(int, GameCore::CoastalLowlandTypes)@plt>
-    0x2cce42a: xor    eax,eax
-    0x2cce42c: add    rsp,0x8
-    0x2cce430: pop    rbx
-    0x2cce431: pop    rbp
-    0x2cce432: ret
-    */
-    xp2::unimplemented(0x2cce3f0);
+// Linux XP2 RVA 0x2cce3f0
+int32_t IMapTerrainBuilder::lAddCoastalLowland(lua_State* L) {
+    const int plot = int(luaL_checkinteger(L, 1));
+    const int type = int(luaL_checkinteger(L, 2));
+    auto* manager = ScriptMapBindings::Get(L).map.world.terrain_manager;
+    if (!manager) return luaL_error(L, "No terrain manager bound to this map.");
+    manager->EditCoastalLowlands().AddCoastalLowland(plot, type);
+    return 0;
 }
 
-// XP2 pending 0x2cce440
-int32_t IMapTerrainBuilder::lAddIce(lua_State * L) {
-    /* XP2 assembly
-    0x2cce440: push   rbp
-    0x2cce441: push   rbx
-    0x2cce442: push   rax
-    0x2cce443: mov    rbx,rdi
-    0x2cce446: mov    esi,0x1
-    0x2cce44b: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cce450: mov    ebp,eax
-    0x2cce452: mov    esi,0x2
-    0x2cce457: mov    rdi,rbx
-    0x2cce45a: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cce45f: mov    ebx,eax
-    0x2cce461: call   1e983b0 <GameCore::Map::Feature::Manager::Edit()@plt>
-    0x2cce466: mov    rdi,rax
-    0x2cce469: mov    esi,ebp
-    0x2cce46b: mov    edx,ebx
-    0x2cce46d: call   1e23cd0 <GameCore::Map::Feature::Manager::AddIce(int, GameCore::RandomEventTypes)@plt>
-    0x2cce472: xor    eax,eax
-    0x2cce474: add    rsp,0x8
-    0x2cce478: pop    rbx
-    0x2cce479: pop    rbp
-    0x2cce47a: ret
-    */
-    xp2::unimplemented(0x2cce440);
+// Linux XP2 RVA 0x2cce440
+int32_t IMapTerrainBuilder::lAddIce(lua_State* L) {
+    const int plot = int(luaL_checkinteger(L, 1));
+    const int type = int(luaL_checkinteger(L, 2));
+    auto* manager = ScriptMapBindings::Get(L).map.world.terrain_manager;
+    if (!manager) return luaL_error(L, "No terrain manager bound to this map.");
+    manager->lowlands.AddIce(plot, type);
+    return 0;
 }
 
-// XP2 pending 0x2cce480
-int32_t IMapTerrainBuilder::lGenerateFloodplains(lua_State * L) {
-    /* XP2 assembly
-    0x2cce480: push   rbp
-    0x2cce481: push   r14
-    0x2cce483: push   rbx
-    0x2cce484: mov    rbx,rdi
-    0x2cce487: mov    esi,0x1
-    0x2cce48c: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cce491: mov    ebp,eax
-    0x2cce493: mov    esi,0x2
-    0x2cce498: mov    rdi,rbx
-    0x2cce49b: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cce4a0: mov    r14d,eax
-    0x2cce4a3: mov    esi,0x3
-    0x2cce4a8: mov    rdi,rbx
-    0x2cce4ab: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cce4b0: mov    ebx,eax
-    0x2cce4b2: call   1faa300 <GameCore::Map::River::Manager::Edit()@plt>
-    0x2cce4b7: movzx  esi,bpl
-    0x2cce4bb: xor    r8d,r8d
-    0x2cce4be: mov    rdi,rax
-    0x2cce4c1: mov    edx,r14d
-    0x2cce4c4: mov    ecx,ebx
-    0x2cce4c6: call   1e60b30 <GameCore::Map::River::Manager::GenerateFloodplains(bool, int, int, eastl::vector<int, eastl::allocator>*)@plt>
-    0x2cce4cb: xor    eax,eax
-    0x2cce4cd: pop    rbx
-    0x2cce4ce: pop    r14
-    0x2cce4d0: pop    rbp
-    0x2cce4d1: ret
-    */
-    xp2::unimplemented(0x2cce480);
+// Linux XP2 RVA 0x2cce480
+int32_t IMapTerrainBuilder::lGenerateFloodplains(lua_State* L) {
+    const bool reverse = lua_toboolean(L, 1);
+    const int minimum = int(luaL_checkinteger(L, 2));
+    const int maximum = int(luaL_checkinteger(L, 3));
+    auto& host = ScriptMapBindings::Get(L);
+    if (!host.flood_settings) return luaL_error(L, "No flood settings bound to this map.");
+    host.rivers.GenerateFloodplains(reverse, minimum, maximum, nullptr,
+                                    host.map.world.GetTerrainBuilder(), *host.flood_settings);
+    return 0;
 }
 
 } // namespace GameCore::Lua

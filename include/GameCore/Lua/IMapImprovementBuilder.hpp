@@ -11,8 +11,7 @@ public:
     static GameCore::Map::Improvement::Builder * GetInstance(lua_State *, int);
     static void RegisterMembers(lua_State * L);
 protected:
-    // XP2 declaration 0x2cc6a60
-    static int32_t lSetImprovementType(lua_State * L);
+    static int32_t lSetImprovementType(lua_State* L);
     // XP2 declaration 0x2cc6ad0
     static int32_t lSetImprovementPillaged(lua_State * L);
     // XP2 declaration 0x2cc6b30
