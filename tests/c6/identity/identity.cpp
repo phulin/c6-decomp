@@ -589,6 +589,16 @@ void TestTransfer() {
     check(a.HasBeenRejectedByPlayer(0) && a.HasBeenRejectedByPlayer(40) &&
           !a.HasBeenRejectedByPlayer(1) && !a.GetAccumulatedIdentity(w, 0), "reject and block");
     a.ResetAccumulatedIdentity();
+    check(!a.GetAccumulatedIdentityPercent(1), "no identity after reset");
+    a.ChangeAccumulatedIdentity(w, 1, 1);
+    a.ChangeAccumulatedIdentity(w, 2, 2);
+    check(a.GetAccumulatedIdentityPercent(1) == 8500 && a.GetAccumulatedIdentityPercent(2) == 17000 &&
+          !a.GetAccumulatedIdentityPercent(0), "truncate ratio before scaling by 100");
+    a.accumulated.push_back({1, 1, true});
+    check(a.GetAccumulatedIdentityPercent(1) == 50 * 256, "include duplicate and rejected rows");
+    a.accumulated.push_back({2, INT32_MAX, false});
+    check(!a.GetAccumulatedIdentityPercent(1), "wrapped nonpositive total");
+    a.ResetAccumulatedIdentity();
     check(a.accumulated.empty(), "reset all");
     a.loyalty_q8 = 5;
     f.other.population = 24;
@@ -706,7 +716,6 @@ int main() {
 // XP2 test 0x20a12f0 CulturalIdentity::GetConversionOutcome
 // XP2 test 0x27132a0 CulturalIdentity::GetTurnsToConversion
 // XP2 test 0x2873560 CulturalIdentity::HandleLogging
-// XP2 test 0x28777d0 CulturalIdentity::GetAccumulatedIdentityPercent
 // XP2 test 0x2877ee0 CulturalIdentity::GetLogIdentity
 // XP2 test 0x2877f70 CulturalIdentity::toString
 

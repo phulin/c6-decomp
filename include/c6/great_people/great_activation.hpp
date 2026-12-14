@@ -112,6 +112,7 @@ struct GreatActivation {
 
     [[nodiscard]] bool CanAddGreatWork(Int person) const;
     [[nodiscard]] Int GetFreeGreatWorkForSlot(Int person, Int slot, Int object = none) const;
+    [[nodiscard]] bool HasGreatWorkInTile(const relics::Buildings&, Int person, PlotCoord) const;
     [[nodiscard]] bool CanAddGreatWorkToBuilding(const relics::Buildings&, Int person, PlotCoord) const;
     Int AddGreatWorkToBuilding(relics::Buildings&, Int person, PlotCoord, Int& building);
     [[nodiscard]] bool CanAddGreatWorkToTile(Int player, Int person, PlotCoord) const;

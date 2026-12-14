@@ -513,6 +513,8 @@ void works() {
           culture.works[0].turn == 31 && culture.works[0].name == "Writer" && city.identity.great_works == 1 &&
           game.CanAddGreatWork(0) && game.GetFreeGreatWorkForSlot(0, 9) == 3 &&
           !u.operations.IsDelayedDeath() && !f.moving().CanMove(), "first work");
+    check(game.HasGreatWorkInTile(slots, 0, here) && !game.HasGreatWorkInTile(slots, 0, east) &&
+          !game.HasGreatWorkInTile(slots, 1, here), "created work matches its author and building plot");
     rule.work_object = 4;
     f.player().movement.RestoreUnitMovement(u.id, f);
     f.trace.clear();
@@ -522,6 +524,16 @@ void works() {
           city.identity.great_works == 2 && u.operations.IsDelayedDeath() &&
           f.player().treasury.GetGoldBalance() == 256 && f.gameplay.calls == calls,
           "last work exhausts artist without payment or RNG");
+    culture.works[0].type = -1;
+    check(game.HasGreatWorkInTile(slots, 0, here), "skip missing definition and continue to second slot");
+    culture.works[1].type = 0;
+    check(!game.HasGreatWorkInTile(slots, 0, here), "null author");
+    culture.works[1].type = 1;
+    check(!game.HasGreatWorkInTile(slots, none, here), "unresolved author never matches sentinel");
+    rule.type = init::MakeHash("OTHER");
+    city.buildings.SetBuildingLocation(1, f.neighbor);
+    check(game.HasGreatWorkInTile(slots, 0, east) && !game.HasGreatWorkInTile(slots, 0, here) &&
+          f.gameplay.calls == calls, "live author and building location across multiple buildings");
 }
 
 } // namespace

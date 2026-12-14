@@ -3242,7 +3242,17 @@ void CheckZoningAdmission() {
           std::get<c6::ProductionDiagnostics::Messages>(diagnostics.values.at(c6::ProductionDiagnostics::failure)) ==
               c6::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}}},
           "owned civic still leaves missing technology");
+    Check(player.FindDistrictUnlockModifiedTech(0) == -1 && player.FindDistrictUnlockModifiedCivic(0) == -1,
+          "no district overrides");
+    player.SetDistrictUnlockTech(1, 6);
+    player.SetDistrictUnlockTech(0, 4);
+    player.SetDistrictUnlockCivic(1, 4);
+    player.SetDistrictUnlockCivic(0, 8);
+    player.SetDistrictUnlockCivic(0, 5);
     player.SetDistrictUnlockTech(0, 6);
+    Check(player.FindDistrictUnlockModifiedTech(0) == 4 && player.FindDistrictUnlockModifiedCivic(0) == 8 &&
+          player.FindDistrictUnlockModifiedTech(2) == -1 && player.FindDistrictUnlockModifiedCivic(2) == -1,
+          "lookup returns the first matching row even if a later technology will unlock zoning");
     grants.techs.acquired[6] = true;
     Check(player.HaveTechAndCivicToZone(0) && player.CanEverZone(0) && !player.CanEverZone(-1), "unlock override");
     const int replacements[]{1, 1, 2};
@@ -3418,7 +3428,6 @@ int main() {
 // XP2 test 0x2865260 Buildings::RestoreVisibility
 // XP2 test 0x2865ee0 Buildings::CanTradeGreatWorks
 // XP2 test 0x28682c0 Buildings::toString
-// XP2 test 0x28683a0 Buildings::HasGreatWorkInTile
 
 // XP2 test 0x2429840 Districts::size
 // XP2 test 0x2884c70 Districts::Districts
@@ -3458,8 +3467,6 @@ int main() {
 // XP2 test 0x2ae08f0 Districts::~Districts
 // XP2 test 0x2ae1960 Districts::GetDistrictCreationYield
 // XP2 test 0x2ae21f0 Districts::toString
-// XP2 test 0x2ae22b0 Districts::FindDistrictUnlockModifiedCivic
-// XP2 test 0x2ae23c0 Districts::FindDistrictUnlockModifiedTech
 // XP2 test 0x2ae2460 Districts::FindCityConstructing
 // XP2 test 0x2c8f590 Districts::Begin
 // XP2 test 0x2c8f5d0 Districts::End

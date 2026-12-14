@@ -170,6 +170,7 @@ struct ProposalObject final : modifiers::ModifierObject, modifiers::events::Game
     bool Less(const ModifierObject&) const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
+    [[nodiscard]] const modifiers::events::Objects* Objects() const { return objects_; }
     StrengthProposal& EditCombat() override;
     const StrengthProposal& GetCombat() const override;
     const Map::Plot* GetPlot() const override;

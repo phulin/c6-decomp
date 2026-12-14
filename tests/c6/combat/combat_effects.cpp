@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "c6/combat/combat_effects.hpp"
 #include "c6/modifiers/events/interfaces_objects.hpp"
 
@@ -118,6 +119,42 @@ void proposal_interfaces() {
           proposal.GetGame() == &f.game && proposal.EditGame() == &f.game, "live proposal interfaces");
     check(!proposal.QueryInterface({}, false) && !reports && !proposal.QueryInterface({}, true) &&
           reports == 1, "only requested misses report");
+    f.unchanged_rng();
+}
+
+void identity_strength() {
+    using GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity;
+    Fixture f;
+    f.processor.players[0].valid = true;
+    events::Objects objects{f.cities, f.yields, {}};
+    auto owner = objects.MakeObject(&f.player);
+    f.info.plot = f.p;
+    auto subject = std::make_shared<ProposalObject>(f.info, &objects);
+    auto& combat = subject->EditCombat();
+    auto& rows = f.city.identity.accumulated;
+    rows = {{0, 1, false}, {1, 2, false}};
+    AdjustUnitStrengthFromCulturalIdentity effect{f.data};
+    effect.context = owner;
+    check(effect.Initialize(definition({{"Amount", "10.75"}, {"ThresholdPercent", "40.9"}})) &&
+          effect.Apply(subject) && combat.attack == 8 && !combat.defense, "whole identity before scaling");
+    rows[0].amount_q8 = 2;
+    check(effect.Remove(subject) && combat.attack == -2, "removal recomputes and caps current identity");
+    f.plot.owner = -1;
+    check(effect.Apply(subject) && combat.attack == -2, "unowned plot");
+    f.plot.owner = 0;
+    f.plot.city_id = 43;
+    check(effect.Remove(subject) && combat.attack == -2, "missing city");
+    f.plot.city_id = 42;
+    check(effect.Initialize(definition({{"Amount", "5"}, {"ThresholdPercent", "0"}})) &&
+          effect.Apply(subject) && effect.Remove(subject) && combat.attack == -2, "nonpositive threshold");
+    auto factory = f.data.Factory(8, AdjustUnitStrengthFromCulturalIdentity::GetTypeName());
+    check(factory.has_value(), "identity proposal factory");
+    auto bound = factory->create(definition({{"Amount", "-5"}}), owner);
+    check(bound && bound->apply(subject, 0) && combat.attack == -4 &&
+          bound->remove(subject, 0) && combat.attack == -2, "default threshold and signed division");
+    effect.context = f.owner;
+    check(effect.Initialize(definition({{"Amount", "10"}})) && effect.Apply(subject) &&
+          effect.Remove(f.owner) && combat.attack == -2, "missing interfaces");
     f.unchanged_rng();
 }
 
@@ -360,6 +397,7 @@ void dispatch() {
 int main() try {
     support();
     proposal_interfaces();
+    identity_strength();
     player_strength();
     player_limits();
     sides();

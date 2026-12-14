@@ -423,8 +423,6 @@ public:
     // XP2 declaration 0x28682c0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28683a0
-    bool HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const;
 };
 
 struct BuildingStats {
@@ -1023,6 +1021,8 @@ struct PlayerDistrictProduction {
     [[nodiscard]] std::uint32_t GetCount() const;
     void SetDistrictUnlockTech(std::int32_t district, std::int32_t tech);
     void SetDistrictUnlockCivic(std::int32_t district, std::int32_t civic);
+    [[nodiscard]] std::int32_t FindDistrictUnlockModifiedCivic(std::int32_t district) const;
+    [[nodiscard]] std::int32_t FindDistrictUnlockModifiedTech(std::int32_t district) const;
     [[nodiscard]] bool HasDistrictUnlockModifiedTech(std::int32_t district) const;
     [[nodiscard]] bool HasDistrictUnlockModifiedCivic(std::int32_t district) const;
     void AddDistrictCreateUnit(std::int32_t district, std::int32_t unit);
@@ -1067,10 +1067,6 @@ public:
     // XP2 declaration 0x2ae21f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2ae22b0
-    GameCore::CivicTypes FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const;
-    // XP2 declaration 0x2ae23c0
-    GameCore::TechTypes FindDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict) const;
     // XP2 declaration 0x2ae2460
     GameCore::IDType FindCityConstructing(GameCore::DistrictTypes eDistrict);
     // XP2 declaration 0x2c8f590

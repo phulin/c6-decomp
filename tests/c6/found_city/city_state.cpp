@@ -280,12 +280,31 @@ void city_yields() {
     check(reported == std::vector<Id>{2, 0, 0}, "zero delta still reports");
     rates.locked = true;
     rates.cache[0] = 15;
-    rates.effects[0].modifier_percent = 25;
+    reported.clear();
+    city.yield_report = [&](Hash event, NotificationTarget id, Id yield) {
+        check(event == 0xef1e2348 && id == city.GetComponentID(), "setter report target");
+        reported.push_back(yield);
+        if (yield == 0) check(city.GetYieldModifier(0) == 25, "modifier visible at report");
+        if (yield == 1) check(rates.effects[1].change == -3, "signed replacement at report");
+        if (yield == 2) check(rates.effects[2].follower_percent == -2, "follower replacement");
+        if (yield == 3) check(rates.effects[3].per_title_percent_q8 == 321, "fractional title modifier");
+    };
+    city.SetYieldModifier(0, 25);
+    city.SetFollowerYieldModifier(2, -2);
+    city.SetYieldModifierPerGovernorTitle(3, 321);
+    city.SetYieldChange(1, -3);
+    city.SetYieldChange(1, -3);
+    city.SetYieldModifier(-1, -8);
+    check(city.GetYieldModifier(6) == -8 && city.GetYieldModifier(0) == 25 &&
+          reported == std::vector<Id>{0, 2, 3, 1, 1, -1}, "fallback and repeated assignment both report");
+    rates.established_governor_titles = 2;
     std::vector<GameAttribute> result(9);
     city.GetCityYields(result);
     check(result.size() == 6 && result[0].base.Value() == 1536 && result[0].modifier.Value() == 6400 &&
           result[0].Value() == 1920 && result[5].Value() == 0 && rates.cache[0] == 15,
           "aggregate retains tracked components and bypasses cached yield");
+    check(result[1].base.Value() == -768 && result[3].modifier.Value() == 642,
+          "live yield calculation uses signed change and Q8 per title");
     rates.effects.clear();
     city.GetCityYields(result);
     check(result.empty(), "empty collection removes previous results");

@@ -1,0 +1,13 @@
+rva	implementation	test	status	limits
+0x2897460	c6::found_city::Record::SetYieldModifier	tests/c6/found_city/city_state.cpp city_yields	implemented	Initialized city yield rows. Existing report subscriber handles delivery.
+0x2897520	c6::found_city::Record::SetFollowerYieldModifier	tests/c6/found_city/city_state.cpp city_yields	implemented	Initialized city yield rows. Existing report subscriber handles delivery.
+0x28975e0	c6::found_city::Record::SetYieldModifierPerGovernorTitle	tests/c6/found_city/city_state.cpp city_yields	implemented	Initialized city yield rows. Existing report subscriber handles delivery.
+0x28976c0	c6::found_city::Record::SetYieldChange	tests/c6/found_city/city_state.cpp city_yields	implemented	Initialized city yield rows. Existing report subscriber handles delivery.
+0x21d5240	c6::found_city::Record::GetYieldModifier	tests/c6/found_city/city_state.cpp city_yields	implemented	Signed whole percent.
+0x2ae22b0	c6::PlayerDistrictProduction::FindDistrictUnlockModifiedCivic	tests/c6/production.cpp CheckZoningAdmission	implemented	First match in player order, independent of research.
+0x2ae23c0	c6::PlayerDistrictProduction::FindDistrictUnlockModifiedTech	tests/c6/production.cpp CheckZoningAdmission	implemented	First match in player order, independent of research.
+0x28777d0	c6::identity::CulturalIdentity::GetAccumulatedIdentityPercent	tests/c6/identity/identity.cpp TestTransfer	implemented	Signed Q8 sum and ratio before multiplication.
+0x28683a0	c6::great_people::GreatActivation::HasGreatWorkInTile	tests/c6/great_people/great_activation.cpp works	implemented	City Buildings slot view with activation definition columns in collection order and valid occupied work indices. No stock caller identified.
+0x23a9910	GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::Initialize	tests/c6/combat/combat_effects.cpp identity_strength	implemented	Proposal bindings and live player and plot interfaces. Missing manager or plot treated as zero. No stock rule identified.
+0x23a9a60	GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::Apply	tests/c6/combat/combat_effects.cpp identity_strength	implemented	Proposal bindings and live player and plot interfaces. Missing manager or plot treated as zero. No stock rule identified.
+0x23a9b80	GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::Remove	tests/c6/combat/combat_effects.cpp identity_strength	implemented	Proposal bindings and live player and plot interfaces. Missing manager or plot treated as zero. No stock rule identified.

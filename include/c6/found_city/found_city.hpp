@@ -382,6 +382,11 @@ struct Record : CInstance {
     [[nodiscard]] Id GetYieldChangesBonusWithPowerModifier(Id yield) const;
     [[nodiscard]] Id GetYieldModifierFromFaithCity(Id yield) const;
     void ChangeAllowIncomingRegionalStackingCount(Id yield, Id delta);
+    void SetYieldModifier(Id yield, Id value);
+    void SetFollowerYieldModifier(Id yield, Id value);
+    void SetYieldModifierPerGovernorTitle(Id yield, Id value_q8);
+    void SetYieldChange(Id yield, Id value);
+    Id GetYieldModifier(Id yield) const;
     void ChangeFollowerYieldModifier(Id yield, Id delta);
     void ChangeYieldChange(Id yield, Id delta);
     void GetCityYields(std::vector<GameAttribute>&) const;
@@ -400,8 +405,6 @@ public:
     GameCore::IDType GetAiController() const;
     // XP2 declaration 0x21274c0
     GameCore::AI::CityBuild & EditCityBuildAI();
-    // XP2 declaration 0x21d5240
-    int GetYieldModifier(GameCore::YieldTypes eYield) const;
     void ChangeMaxUnitLevel(int iDelta);
     // XP2 declaration 0x2717930
     bool HasCityBuildAI() const;
@@ -417,14 +420,6 @@ public:
     const GameCore::LocalizationString & GetLocalizedName() const;
     // XP2 declaration 0x2894c30
     void SetLocalizedName(const GameCore::LocalizationString & szName);
-    // XP2 declaration 0x2897460
-    void SetYieldModifier(GameCore::YieldTypes eYield, int iValue);
-    // XP2 declaration 0x2897520
-    void SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue);
-    // XP2 declaration 0x28975e0
-    void SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue);
-    // XP2 declaration 0x28976c0
-    void SetYieldChange(GameCore::YieldTypes eYield, int iValue);
     // XP2 declaration 0x2898500
     bool RestoreVisualState();
     // XP2 declaration 0x2898630

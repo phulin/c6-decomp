@@ -288,6 +288,7 @@ struct CulturalIdentity : CulturalIdentityState {
     [[nodiscard]] Int CalculateIdentityPerTurn(const Context&, Int source) const;
     [[nodiscard]] Int CalculateLoyaltyPerTurn(const Context&) const;
     [[nodiscard]] Int GetAccumulatedIdentity(const Context&, Int player) const;
+    [[nodiscard]] Int GetAccumulatedIdentityPercent(Int player) const; // Q8
     void ResetAccumulatedIdentity();
     void ChangeAccumulatedIdentity(const Context&, Int player, Int delta_q8);
     [[nodiscard]] bool HasBeenRejectedByPlayer(Int player) const;
@@ -308,8 +309,6 @@ public:
     const int GetTurnsToConversion() const;
     // XP2 declaration 0x2873560
     void HandleLogging(String::Basic sEventType);
-    // XP2 declaration 0x28777d0
-    GameCore::FixedPoint GetAccumulatedIdentityPercent(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x2877ee0
     String::Basic GetLogIdentity(unsigned int iIndex);
     // XP2 declaration 0x2877f70

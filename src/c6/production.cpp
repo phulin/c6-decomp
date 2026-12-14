@@ -804,6 +804,20 @@ std::int32_t CityBuildQueue::OnDistrictPillagedStateChanged(const DistrictWork* 
     return percent;
 }
 
+// Linux XP2 RVA 0x2ae22b0
+std::int32_t PlayerDistrictProduction::FindDistrictUnlockModifiedCivic(std::int32_t district) const {
+    for (const auto& [type, unlock] : unlock_civics)
+        if (type == district) return unlock;
+    return -1;
+}
+
+// Linux XP2 RVA 0x2ae23c0
+std::int32_t PlayerDistrictProduction::FindDistrictUnlockModifiedTech(std::int32_t district) const {
+    for (const auto& [type, unlock] : unlock_techs)
+        if (type == district) return unlock;
+    return -1;
+}
+
 // Linux XP2 RVA 0x2ae2620
 bool PlayerDistrictProduction::CanEverZone(std::int32_t index) const {
     return Valid(definitions, index) && (build_districts.empty() ||
@@ -6909,109 +6923,6 @@ AutoVariableString CityBuildings::toString() const {
     ::xp2::unimplemented(0x28682c0);
 }
 
-// XP2 pending 0x28683a0
-bool CityBuildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord) const {
-    /* XP2 assembly
-    0x28683a0: push   rbp
-    0x28683a1: push   r15
-    0x28683a3: push   r14
-    0x28683a5: push   r13
-    0x28683a7: push   r12
-    0x28683a9: push   rbx
-    0x28683aa: sub    rsp,0x28
-    0x28683ae: mov    r14,rdx
-    0x28683b1: mov    ebx,esi
-    0x28683b3: mov    r15,rdi
-    0x28683b6: call   1f25880 <GameCore::Definitions::GetGreatWorkDefinitions()@plt>
-    0x28683bb: mov    QWORD PTR [rsp+0x20],rax
-    0x28683c0: call   1f2fa30 <GameCore::Definitions::GetGreatPersonIndividualDefinitions()@plt>
-    0x28683c5: mov    QWORD PTR [rsp+0x18],rax
-    0x28683ca: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
-    0x28683cf: mov    rbp,rax
-    0x28683d2: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28683d7: mov    rdi,rax
-    0x28683da: mov    rsi,r14
-    0x28683dd: call   1ebe460 <GameCore::Map::IInstance::GetPlotIndex(GameCore::PlotCoord const&) const@plt>
-    0x28683e2: mov    DWORD PTR [rsp+0x4],eax
-    0x28683e6: mov    QWORD PTR [rsp+0x10],r15
-    0x28683eb: lea    r15,[r15+0xc8]
-    0x28683f2: mov    rdi,r15
-    0x28683f5: call   1f5e8f0 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x28683fa: mov    r14,rax
-    0x28683fd: mov    rdi,r15
-    0x2868400: call   1f81130 <Types::Vector<GameCore::City::GreatWorkBuilding, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2868405: mov    QWORD PTR [rsp+0x8],rax
-    0x286840a: cmp    r14,rax
-    0x286840d: je     28684e8
-    0x2868413: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2868420: mov    esi,DWORD PTR [r14]
-    0x2868423: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2868428: call   1fb93c8 <GameCore::City::Buildings::GetBuildingLocation(GameCore::BuildingTypes) const@plt>
-    0x286842d: cmp    eax,DWORD PTR [rsp+0x4]
-    0x2868431: jne    28684d9
-    0x2868437: mov    r12d,ebx
-    0x286843a: lea    rbx,[r14+0x8]
-    0x286843e: mov    rdi,rbx
-    0x2868441: call   1e65700 <Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2868446: mov    r15,rax
-    0x2868449: mov    rdi,rbx
-    0x286844c: mov    ebx,r12d
-    0x286844f: call   1e87de0 <Types::Vector<GameCore::City::GreatWorkSlot, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2868454: mov    r13,rax
-    0x2868457: cmp    r15,r13
-    0x286845a: je     28684d9
-    0x2868460: cmp    DWORD PTR [r15+0x4],0xffffffff
-    0x2868465: je     28684d0
-    0x2868467: mov    rdi,rbp
-    0x286846a: call   1f70f10 <GameCore::Game::Culture::GetGreatWorks() const@plt>
-    0x286846f: mov    esi,DWORD PTR [r15+0x4]
-    0x2868473: mov    rdi,rax
-    0x2868476: call   1f3e2e0 <eastl::vector<GameCore::Game::GreatWork, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x286847b: mov    esi,DWORD PTR [rax]
-    0x286847d: mov    rdi,QWORD PTR [rsp+0x20]
-    0x2868482: call   1edea40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::At(unsigned int) const@plt>
-    0x2868487: mov    r12,rax
-    0x286848a: test   r12,r12
-    0x286848d: je     28684d0
-    0x286848f: mov    rdi,r12
-    0x2868492: call   1e02270 <GameCore::Definition::GreatWork::GetGreatPersonIndividualType() const@plt>
-    0x2868497: test   rax,rax
-    0x286849a: je     28684d0
-    0x286849c: mov    rdi,r12
-    0x286849f: call   1e02270 <GameCore::Definition::GreatWork::GetGreatPersonIndividualType() const@plt>
-    0x28684a4: mov    rdi,rax
-    0x28684a7: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x28684ac: mov    rdi,QWORD PTR [rsp+0x18]
-    0x28684b1: mov    esi,eax
-    0x28684b3: call   1f75080 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::Find(unsigned int) const@plt>
-    0x28684b8: test   rax,rax
-    0x28684bb: je     28684d0
-    0x28684bd: mov    rdi,rax
-    0x28684c0: call   1e26a80 <GameCore::Definition::GreatPersonIndividual::GetCollectionIndex() const@plt>
-    0x28684c5: cmp    eax,ebx
-    0x28684c7: je     28684ec
-    0x28684c9: nop    DWORD PTR [rax+0x0]
-    0x28684d0: add    r15,0x8
-    0x28684d4: cmp    r13,r15
-    0x28684d7: jne    2868460
-    0x28684d9: add    r14,0x20
-    0x28684dd: cmp    r14,QWORD PTR [rsp+0x8]
-    0x28684e2: jne    2868420
-    0x28684e8: xor    eax,eax
-    0x28684ea: jmp    28684ee
-    0x28684ec: mov    al,0x1
-    0x28684ee: add    rsp,0x28
-    0x28684f2: pop    rbx
-    0x28684f3: pop    r12
-    0x28684f5: pop    r13
-    0x28684f7: pop    r14
-    0x28684f9: pop    r15
-    0x28684fb: pop    rbp
-    0x28684fc: ret
-    */
-    ::xp2::unimplemented(0x28683a0);
-}
-
 } // namespace c6
 
 namespace c6 {
@@ -7928,72 +7839,6 @@ AutoVariableString PlayerDistrictProduction::toString() const {
     0x2ae2239: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2ae21f0);
-}
-
-// XP2 pending 0x2ae22b0
-GameCore::CivicTypes PlayerDistrictProduction::FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const {
-    /* XP2 assembly
-    0x2ae22b0: push   rbp
-    0x2ae22b1: push   r14
-    0x2ae22b3: push   rbx
-    0x2ae22b4: mov    ebp,esi
-    0x2ae22b6: mov    r14,rdi
-    0x2ae22b9: add    r14,0x2d8
-    0x2ae22c0: mov    rdi,r14
-    0x2ae22c3: call   1f83c10 <eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>::begin() const@plt>
-    0x2ae22c8: mov    rbx,rax
-    0x2ae22cb: mov    rdi,r14
-    0x2ae22ce: call   1eda7c0 <eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>::end() const@plt>
-    0x2ae22d3: mov    rcx,rax
-    0x2ae22d6: mov    eax,0xffffffff
-    0x2ae22db: cmp    rbx,rcx
-    0x2ae22de: je     2ae22f2
-    0x2ae22e0: cmp    DWORD PTR [rbx],ebp
-    0x2ae22e2: je     2ae22ef
-    0x2ae22e4: add    rbx,0x8
-    0x2ae22e8: cmp    rcx,rbx
-    0x2ae22eb: jne    2ae22e0
-    0x2ae22ed: jmp    2ae22f2
-    0x2ae22ef: mov    eax,DWORD PTR [rbx+0x4]
-    0x2ae22f2: pop    rbx
-    0x2ae22f3: pop    r14
-    0x2ae22f5: pop    rbp
-    0x2ae22f6: ret
-    */
-    ::xp2::unimplemented(0x2ae22b0);
-}
-
-// XP2 pending 0x2ae23c0
-GameCore::TechTypes PlayerDistrictProduction::FindDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict) const {
-    /* XP2 assembly
-    0x2ae23c0: push   rbp
-    0x2ae23c1: push   r14
-    0x2ae23c3: push   rbx
-    0x2ae23c4: mov    ebp,esi
-    0x2ae23c6: mov    r14,rdi
-    0x2ae23c9: add    r14,0x2a8
-    0x2ae23d0: mov    rdi,r14
-    0x2ae23d3: call   1f09410 <eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>::begin() const@plt>
-    0x2ae23d8: mov    rbx,rax
-    0x2ae23db: mov    rdi,r14
-    0x2ae23de: call   1e01100 <eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>::end() const@plt>
-    0x2ae23e3: mov    rcx,rax
-    0x2ae23e6: mov    eax,0xffffffff
-    0x2ae23eb: cmp    rbx,rcx
-    0x2ae23ee: je     2ae2402
-    0x2ae23f0: cmp    DWORD PTR [rbx],ebp
-    0x2ae23f2: je     2ae23ff
-    0x2ae23f4: add    rbx,0x8
-    0x2ae23f8: cmp    rcx,rbx
-    0x2ae23fb: jne    2ae23f0
-    0x2ae23fd: jmp    2ae2402
-    0x2ae23ff: mov    eax,DWORD PTR [rbx+0x4]
-    0x2ae2402: pop    rbx
-    0x2ae2403: pop    r14
-    0x2ae2405: pop    rbp
-    0x2ae2406: ret
-    */
-    ::xp2::unimplemented(0x2ae23c0);
 }
 
 // XP2 pending 0x2ae2460

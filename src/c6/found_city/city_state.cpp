@@ -398,6 +398,35 @@ void Record::ChangeAllowIncomingRegionalStackingCount(Id yield, Id delta) {
     amount = add(amount, delta);
 }
 
+// Linux XP2 RVA 0x2897460
+void Record::SetYieldModifier(Id yield, Id value) {
+    effect(*this, yield).modifier_percent = value;
+    if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
+}
+
+// Linux XP2 RVA 0x2897520
+void Record::SetFollowerYieldModifier(Id yield, Id value) {
+    effect(*this, yield).follower_percent = value;
+    if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
+}
+
+// Linux XP2 RVA 0x28975e0
+void Record::SetYieldModifierPerGovernorTitle(Id yield, Id value_q8) {
+    effect(*this, yield).per_title_percent_q8 = value_q8;
+    if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
+}
+
+// Linux XP2 RVA 0x28976c0
+void Record::SetYieldChange(Id yield, Id value) {
+    effect(*this, yield).change = value;
+    if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
+}
+
+// Linux XP2 RVA 0x21d5240
+Id Record::GetYieldModifier(Id yield) const {
+    return effect(*this, yield).modifier_percent;
+}
+
 // Linux XP2 RVA 0x2897580
 void Record::ChangeFollowerYieldModifier(Id yield, Id delta) {
     auto& amount = effect(*this, yield).follower_percent;

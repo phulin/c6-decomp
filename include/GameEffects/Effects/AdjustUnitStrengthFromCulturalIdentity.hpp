@@ -1,34 +1,29 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "c6/modifiers/attachment_effects.hpp"
+#include "c6/combat/combat_effects.hpp"
 
 namespace GameEffects::Effects {
 
-class AdjustUnitStrengthFromCulturalIdentity : public GameEffects::Effects::BaseEffect {
+class AdjustUnitStrengthFromCulturalIdentity : public c6::combat::ProposalEffect {
 public:
+    using ProposalEffect::ProposalEffect;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a9910
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a9a60
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
-    // XP2 declaration 0x23a9b80
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
+    bool Initialize(const Definition&) override;
+    bool Apply(const Object&) override;
+    bool Remove(const Object&) override;
     // XP2 declaration 0x23a9ca0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
     // XP2 declaration 0x2436610
     // XP2 declaration 0x2436640
-    virtual ~AdjustUnitStrengthFromCulturalIdentity();
+    void Destruct();
     // XP2 declaration 0x25968e0
-    AdjustUnitStrengthFromCulturalIdentity();
+    static void Construct();
 private:
-    GameEffects::Instance * m_pGameEffects;  // 0x8
-    GameEffects::ModifierId m_ModifierId;  // 0x10
-    GameEffects::ModifierObjectReference m_Owner;  // 0x28
-    int m_iMaxAmount;  // 0x38
-    int m_iThresholdPercent;  // 0x3c
-    int m_iCalculatedAmount;  // 0x40
+    bool Adjust(const Object&, bool removing) const;
+    std::string m_ModifierId;
+    Id m_iMaxAmount = 0, m_iThresholdPercent = 100, m_iCalculatedAmount = 0;
 };
 
 } // namespace GameEffects::Effects

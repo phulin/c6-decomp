@@ -145,6 +145,24 @@ Int GreatActivation::GetFreeGreatWorkForSlot(Int person, Int slot, Int) const {
     return none;
 }
 
+// Linux XP2 RVA 0x28683a0
+bool GreatActivation::HasGreatWorkInTile(const relics::Buildings& city, Int person, PlotCoord location) const {
+    const auto index = world.religions.map.GetPlotIndex(location);
+    const auto& definitions = culture.rules.definitions;
+    for (const auto& row : city.works) {
+        if (city.buildings.GetBuildingLocation(row.building) != index) continue;
+        for (const auto& slot : row.slots) {
+            if (slot.work == none) continue;
+            const auto type = culture.works.at(slot.work).type;
+            if (!valid(definitions, type) || !definitions[type].person) continue;
+            const auto hash = initialization::MakeHash(definitions[type].person->c_str());
+            const auto author = std::ranges::find(actions, hash, &Action::type);
+            if (author != actions.end() && author - actions.begin() == person) return true;
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2865fe0
 bool GreatActivation::CanAddGreatWorkToBuilding(const relics::Buildings& city, Int person,
                                                 PlotCoord location) const {

@@ -858,6 +858,16 @@ Int CulturalIdentity::GetAccumulatedIdentity(const Context& w, Int player) const
     return it == accumulated.end() ? 0 : it->amount_q8;
 }
 
+// Linux XP2 RVA 0x28777d0
+Int CulturalIdentity::GetAccumulatedIdentityPercent(Int player) const {
+    Int amount = 0, total = 0;
+    for (const auto& row : accumulated) {
+        if (row.player == player) amount = add(amount, row.amount_q8);
+        total = add(total, row.amount_q8);
+    }
+    return total > 0 ? multiply(divide(amount, total), q8(100)) : 0;
+}
+
 // Linux XP2 RVA 0x28734c0
 void CulturalIdentity::ResetAccumulatedIdentity() {
     accumulated.clear();
@@ -1311,94 +1321,6 @@ void CulturalIdentity::HandleLogging(String::Basic sEventType) {
     0x28737ab: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2873560);
-}
-
-// XP2 pending 0x28777d0
-GameCore::FixedPoint CulturalIdentity::GetAccumulatedIdentityPercent(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x28777d0: push   rbp
-    0x28777d1: push   r15
-    0x28777d3: push   r14
-    0x28777d5: push   r13
-    0x28777d7: push   r12
-    0x28777d9: push   rbx
-    0x28777da: sub    rsp,0x38
-    0x28777de: mov    r15d,edx
-    0x28777e1: mov    rbp,rsi
-    0x28777e4: mov    QWORD PTR [rsp+0x20],rdi
-    0x28777e9: lea    rdi,[rsp+0x10]
-    0x28777ee: xor    esi,esi
-    0x28777f0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x28777f5: lea    rdi,[rsp+0x8]
-    0x28777fa: xor    esi,esi
-    0x28777fc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2877801: add    rbp,0xe0
-    0x2877808: mov    rdi,rbp
-    0x287780b: call   1f0ee70 <eastl::vector<GameCore::City::PlayerIdentityPresence, eastl::allocator>::begin() const@plt>
-    0x2877810: mov    rbx,rax
-    0x2877813: mov    rdi,rbp
-    0x2877816: call   1f00140 <eastl::vector<GameCore::City::PlayerIdentityPresence, eastl::allocator>::end() const@plt>
-    0x287781b: mov    rbp,rax
-    0x287781e: cmp    rbx,rbp
-    0x2877821: je     287786e
-    0x2877823: add    rbx,0x4
-    0x2877827: lea    r12,[rsp+0x10]
-    0x287782c: lea    r13,[rsp+0x8]
-    0x2877831: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2877840: lea    r14,[rbx-0x4]
-    0x2877844: cmp    DWORD PTR [rbx-0x4],r15d
-    0x2877848: jne    2877855
-    0x287784a: mov    rdi,r12
-    0x287784d: mov    rsi,rbx
-    0x2877850: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2877855: lea    rsi,[r14+0x4]
-    0x2877859: mov    rdi,r13
-    0x287785c: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2877861: add    rbx,0xc
-    0x2877865: add    r14,0xc
-    0x2877869: cmp    r14,rbp
-    0x287786c: jne    2877840
-    0x287786e: xor    esi,esi
-    0x2877870: mov    rbp,QWORD PTR [rsp+0x20]
-    0x2877875: mov    rdi,rbp
-    0x2877878: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x287787d: lea    rbx,[rsp+0x18]
-    0x2877882: xor    esi,esi
-    0x2877884: mov    rdi,rbx
-    0x2877887: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x287788c: lea    rdi,[rsp+0x8]
-    0x2877891: mov    rsi,rbx
-    0x2877894: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2877899: test   al,al
-    0x287789b: je     28778e4
-    0x287789d: lea    r15,[rsp+0x30]
-    0x28778a2: lea    rsi,[rsp+0x10]
-    0x28778a7: lea    rdx,[rsp+0x8]
-    0x28778ac: mov    rdi,r15
-    0x28778af: call   1dff260 <FixedPointT<8u>::operator/(FixedPointT<8u> const&) const@plt>
-    0x28778b4: lea    r14,[rsp+0x28]
-    0x28778b9: mov    esi,0x64
-    0x28778be: mov    rdi,r14
-    0x28778c1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x28778c6: lea    rbx,[rsp+0x18]
-    0x28778cb: mov    rdi,rbx
-    0x28778ce: mov    rsi,r15
-    0x28778d1: mov    rdx,r14
-    0x28778d4: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x28778d9: mov    rdi,rbp
-    0x28778dc: mov    rsi,rbx
-    0x28778df: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28778e4: mov    rax,rbp
-    0x28778e7: add    rsp,0x38
-    0x28778eb: pop    rbx
-    0x28778ec: pop    r12
-    0x28778ee: pop    r13
-    0x28778f0: pop    r14
-    0x28778f2: pop    r15
-    0x28778f4: pop    rbp
-    0x28778f5: ret
-    */
-    ::xp2::unimplemented(0x28777d0);
 }
 
 // XP2 pending 0x2877ee0
