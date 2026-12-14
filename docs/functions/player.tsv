@@ -43,7 +43,7 @@ rva	implementation	test	status	limits
 0x2b30eb0	GameCore::Player::Instance::InitializeCivilization	tests/GameCore/Game/Initialization.cpp test_player_startup	implemented	Empty in XP2.
 0x2b30ec0	GameCore::Player::Instance::InitializeListeners	tests/GameCore/Game/Initialization.cpp test_player_startup, test_players, tests/GameCore/Player/EventManager.cpp lifecycle	implemented	Registers player events before the host listeners step.
 0x2b315e0	Simulation::Initialization::Initializer::GetConfiguration	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Player ID represents the instance.
-0x2b31a80	GameCore::Player::TurnManager::UpdateInfluenceMap	tests/GameCore/Player/Processor.cpp test_influence_map, test_player_activation	implemented	Tail call to the external influence-map provider.
+0x2b31a80	GameCore::Player::TurnManager::UpdateInfluenceMap	tests/GameCore/Player/Processor.cpp test_influence_map, test_player_activation and tests/GameCore/Formation/Instance.cpp influenceGeneration	implemented	Tail call to the live roster owner's bound influence component on initial and repeat activation. Retains the external provider for unbound hosts. Generation limits at 0x2141230.
 0x2b31af0	Simulation::Initialization::Initializer::GetTeam	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Live configuration by player ID.
 0x2b335b0	Simulation::Initialization::StartingValues::StartingValues	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
 0x2b51840	Simulation::Initialization::Initializer::UninitializePlayerManager	tests/GameCore/Game/Initialization.cpp test_player_removal	implemented	Ordered instance teardown precedes deallocation.

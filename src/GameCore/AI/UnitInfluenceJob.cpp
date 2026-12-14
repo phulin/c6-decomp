@@ -1,42 +1,36 @@
 #include "GameCore/AI/UnitInfluenceJob.hpp"
 
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+
+#include <algorithm>
+#include <atomic>
+#include <stdexcept>
+
 namespace GameCore::AI {
 
-// XP2 pending 0x2142af0
+// Linux XP2 RVA 0x2142af0
 UnitInfluenceJob::UnitInfluenceJob() {
-    /* XP2 assembly
-    0x2142af0: push   rbx
-    0x2142af1: mov    rbx,rdi
-    0x2142af4: call   1f4b010 <Platform::Job::Job()@plt>
-    0x2142af9: mov    rax,QWORD PTR [rip+0x19d5610]        # 3b18110 <vtable for GameCore::AI::UnitInfluenceJob+0xfaa08>
-    0x2142b00: add    rax,0x10
-    0x2142b04: mov    QWORD PTR [rbx],rax
-    0x2142b07: mov    QWORD PTR [rbx+0x50],0x0
-    0x2142b0f: xorps  xmm0,xmm0
-    0x2142b12: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x2142b16: mov    QWORD PTR [rbx+0x40],0x0
-    0x2142b1e: pop    rbx
-    0x2142b1f: ret
-    */
-    xp2::unimplemented(0x2142af0);
+    m_pkInfluenceLock = nullptr;
+    m_paUnits = nullptr;
+    m_paAvailableUnits = nullptr;
+    m_paInfluence = nullptr;
 }
 
-// XP2 pending 0x2142b20
-void UnitInfluenceJob::Intialize(GameCore::PlayerTypes eForPlayer, GameCore::AI::UnitVector * paUnits, GameCore::AI::AvailableUnitsVector * paAvailableUnits, GameCore::AI::InfluenceVector * paInfluence, GameCore::AI::InfluenceVector * paReligiousInfluence, Platform::CriticalSection * pkInfluenceLock) {
-    /* XP2 assembly
-    0x2142b20: mov    rax,QWORD PTR [rsp+0x8]
-    0x2142b25: mov    DWORD PTR [rdi+0x28],esi
-    0x2142b28: mov    QWORD PTR [rdi+0x30],rdx
-    0x2142b2c: mov    QWORD PTR [rdi+0x38],rcx
-    0x2142b30: mov    QWORD PTR [rdi+0x40],r8
-    0x2142b34: mov    QWORD PTR [rdi+0x48],r9
-    0x2142b38: mov    QWORD PTR [rdi+0x50],rax
-    0x2142b3c: ret
-    */
-    xp2::unimplemented(0x2142b20);
+// Linux XP2 RVA 0x2142b20
+void UnitInfluenceJob::Intialize(GameCore::PlayerTypes eForPlayer, UnitVector* paUnits, AvailableUnitsVector* paAvailableUnits, InfluenceVector* paInfluence, InfluenceVector* paReligiousInfluence, Platform::CriticalSection * pkInfluenceLock) {
+    m_eForPlayer = eForPlayer;
+    m_paUnits = paUnits;
+    m_paAvailableUnits = paAvailableUnits;
+    m_paInfluence = paInfluence;
+    m_paReligiousInfluence = paReligiousInfluence;
+    m_pkInfluenceLock = pkInfluenceLock;
 }
 
-// XP2 pending 0x2142b40
+// Linux XP2 RVA 0x2142b40
 void UnitInfluenceJob::ExecuteIndex(unsigned int uiIndex) {
     /* XP2 assembly
     0x2142b40: push   rbp
@@ -457,57 +451,76 @@ void UnitInfluenceJob::ExecuteIndex(unsigned int uiIndex) {
     0x2143166: mov    rdi,rbx
     0x2143169: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2142b40);
+    if (!sites_ || m_pkInfluenceLock) throw std::logic_error("influence requires a serial world binding");
+    if (uiIndex >= m_paUnits->size()) throw std::out_of_range("influence unit index");
+    const auto& unit = *(*m_paUnits)[uiIndex];
+    auto& builder = sites_->terrain.builder;
+    const auto& grants = builder.game.grants;
+    const auto& map = *grants.game.map;
+    const auto& roster = grants.players.at(unit.GetOwner()).movement;
+    const auto& moving = roster.units.at(unit.GetID());
+    const int range = unit.range;
+    int attack = moving.ranged_combat;
+    if (moving.bombard_combat > 0) {
+        const auto* parameters = Context::Globals::GetParameters();
+        if (!parameters) throw std::logic_error("missing bombard combat parameter");
+        attack = static_cast<int>(unsigned(moving.bombard_combat) -
+                                  unsigned(parameters->COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER()));
+    }
+    const bool religious = unit.GetReligion().GetSpreadCharges() > 0;
+    const auto strength = static_cast<short>(religious ? unit.GetReligion().GetReligiousStrength(moving)
+                                                       : std::max(moving.combat, attack));
+    const auto origin = unit.GetLocation();
+    Planning::PlotsOnly reachable;
+    if (moving.GetDomain() == 1) {
+        for (int dx = -range; dx <= range; ++dx)
+            for (int dy = -range; dy <= range; ++dy) {
+                const int index = map.GetPlotIndexFromDeltaWithRangeCheck(origin, dx, dy, range);
+                if (index >= 0) m_paInfluence->at(index) += strength;
+            }
+        return;
+    }
+
+    reachable.Initialize(moving, range > 0, 1);
+    const auto* planner = unit.GetAiPlanner();
+    if (!planner || planner->GetUnit() != &unit)
+        throw std::logic_error("influence search requires formation placement and visibility");
+    Formation::Movement::searchWithPlanner(roster.GetFormation(unit.GetID()), *planner, reachable, true, 1, 0x311);
+    Planning::PlotsOnly::PlotCoordVector extra;
+    extra.reserve(36);
+    const auto append = [&](PlotCoord location) {
+        if (std::find(extra.begin(), extra.end(), location) == extra.end()) extra.push_back(location);
+    };
+    for (const auto& from : reachable) {
+        for (int dx = -range; dx <= range; ++dx)
+            for (int dy = -range; dy <= range; ++dy) {
+                const auto* p = map.GetPlotFromDeltaWithRangeCheck(from, dx, dy, range);
+                if (p && std::find(reachable.begin(), reachable.end(), p->location) == reachable.end())
+                    append(p->location);
+            }
+    }
+    if (raids_ && raids_->Effects(unit).CanConductRaid()) {
+        for (const auto& from : reachable)
+            map.IterateRing(from, 1, [&](const auto* p) {
+                if (!builder.yields.plots.at(p->index).IsWater(builder.yields.defs)) append(p->location);
+            });
+    }
+    auto& primary = religious ? *m_paReligiousInfluence : *m_paInfluence;
+    for (const auto& location : reachable) primary.at(map.GetPlotIndex(location)) += strength;
+    for (const auto& location : extra) m_paInfluence->at(map.GetPlotIndex(location)) += strength;
 }
 
-// XP2 pending 0x21434a0
-UnitInfluenceJob::~UnitInfluenceJob() {
-    /* XP2 assembly
-    0x21434a0: push   rbx
-    0x21434a1: mov    rbx,rdi
-    0x21434a4: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x21434a9: mov    rdi,rbx
-    0x21434ac: pop    rbx
-    0x21434ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x21434a0);
-}
+// Linux XP2 RVA 0x21434a0
+UnitInfluenceJob::~UnitInfluenceJob() = default;
 
-// XP2 pending 0x21434c0
-void UnitInfluenceJob::Execute(const uint32_t nThreadID) {
-    /* XP2 assembly
-    0x21434c0: push   r15
-    0x21434c2: push   r14
-    0x21434c4: push   rbx
-    0x21434c5: mov    r14,rdi
-    0x21434c8: mov    rdi,QWORD PTR [r14+0x38]
-    0x21434cc: call   1f02930 <Types::Vector<long, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21434d1: test   eax,eax
-    0x21434d3: je     2143512
-    0x21434d5: mov    r15d,eax
-    0x21434d8: xor    ebx,ebx
-    0x21434da: nop    WORD PTR [rax+rax*1+0x0]
-    0x21434e0: mov    rdi,QWORD PTR [r14+0x38]
-    0x21434e4: mov    rsi,rbx
-    0x21434e7: call   1f0d830 <Types::Vector<long, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long)@plt>
-    0x21434ec: mov    esi,0x1
-    0x21434f1: xor    edx,edx
-    0x21434f3: mov    rdi,rax
-    0x21434f6: call   1e98080 <_InterlockedCompareExchange@plt>
-    0x21434fb: test   eax,eax
-    0x21434fd: jne    2143509
-    0x21434ff: mov    rdi,r14
-    0x2143502: mov    esi,ebx
-    0x2143504: call   1ececd0 <GameCore::AI::UnitInfluenceJob::ExecuteIndex(unsigned int)@plt>
-    0x2143509: add    rbx,0x1
-    0x214350d: cmp    r15,rbx
-    0x2143510: jne    21434e0
-    0x2143512: pop    rbx
-    0x2143513: pop    r14
-    0x2143515: pop    r15
-    0x2143517: ret
-    */
-    xp2::unimplemented(0x21434c0);
+// Linux XP2 RVA 0x21434c0
+void UnitInfluenceJob::Execute(uint32_t) {
+    const auto count = m_paAvailableUnits->size();
+    for (unsigned i = 0; i < count; ++i) {
+        long expected = 0;
+        if (std::atomic_ref((*m_paAvailableUnits)[i]).compare_exchange_strong(expected, 1))
+            ExecuteIndex(i);
+    }
 }
 
 // XP2 pending 0x2145220

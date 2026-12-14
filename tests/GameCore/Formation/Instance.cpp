@@ -6,6 +6,10 @@
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/UnitInfluenceJob.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -53,6 +57,12 @@ int sqlite3_close(sqlite3*);
 #include <stdexcept>
 
 namespace GameCore::AI {
+struct InfluenceMapTest {
+    static constexpr auto allocate = [](InfluenceMap& map) { map.Allocate(); };
+    static constexpr auto player = [](const InfluenceMap& map, const auto& p) { return map.ShouldIgnorePlayer(p); };
+    static constexpr auto unit = [](const InfluenceMap& map, const auto& u) { return map.ShouldIgnoreUnit(u); };
+    static constexpr auto district = [](const InfluenceMap& map, const auto& d) { return map.ShouldIgnoreDistrict(d); };
+};
 struct HomelandExplorerTest {
     static constexpr auto valid = Homeland::IsValidExplorerEndTurnPlot;
     static constexpr auto revealed = Homeland::ExpectedNumRevealedTiles;
@@ -209,6 +219,202 @@ struct MovementOrders {
         registry.Bind(context);
     }
 };
+
+void influenceGeneration() {
+    namespace AI = GameCore::AI;
+    using Probe = AI::InfluenceMapTest;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.allocation = f.game.lists.alive = {1, 0};
+    for (int id : f.game.allocation) {
+        f.game.players[id].id = id;
+        f.game.players[id].game = &f.game;
+        f.game.turn_state(id).valid = f.game.turn_state(id).alive = true;
+    }
+    f.config.slots[1].level = Religion::minor_level;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 1};
+    CityTransfer::Roster roster{owner};
+    auto& observer = f.game.players[1];
+    auto& enemy = f.game.players[0];
+    auto actor = f.add(0);
+    auto& unit = actor.unit;
+    auto& moving = actor.operations.unit;
+    auto& group = actor.operations.formation->formation;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    sight.InitializePlayer(1);
+    f.game.visibility = &sight;
+    auto& view = sight.EditVisibility(1);
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.relations.player_count = 2;
+    rules.relations.war_types = {-1};
+    auto& rows = const_cast<GameCore::Definition::District_XP2Collection&>(
+        GameCore::Definitions::GetDistrict_XP2Definitions());
+    auto row = std::make_unique<GameCore::Definition::District_XP2>();
+    row->SetDistrictType("DISTRICT_ENCAMPMENT");
+    row->SetAttackRange(1);
+    std::array<ZoningDefinition, 1> defs{};
+    defs[0].hash = row->GetDistrictTypeHash();
+    rows.push_back(std::move(row));
+    DistrictConstruction::World sites{f.world, defs};
+    CityRangeAttack::DistrictStrength strength{f.grants, rules};
+    AI::InfluenceMap influence;
+    observer.influence_map = &influence;
+    Probe::allocate(influence);
+    check(!influence.NumCells(), "allocation without a map");
+    influence.Initialize(&observer);
+    influence.bindGeneration(sites, rules.relations, &strength);
+    Probe::allocate(influence);
+    const auto here = f.p->index;
+    const auto near = f.neighbor(0)->index;
+    check(influence.NumCells() == f.map.GetPlotCount() && !influence.front()[near] &&
+          influence.religiousCells().size() == influence.NumCells(), "paired zero allocation");
+    check(Probe::player(influence, enemy) && Probe::player(influence, observer), "self and peace ignored");
+    rules.relations.war_types.front() = 0;
+    check(!Probe::player(influence, enemy) && Probe::unit(influence, unit), "war still requires sight");
+    view.SetGroupVisibilityCount(Visibility::combined, here, 1);
+    check(!Probe::unit(influence, unit), "visible opponent");
+    unit.operations.delayed_death = true;
+    check(Probe::unit(influence, unit), "dying opponent");
+    unit.operations.delayed_death = false;
+    unit.operations.location = PlotCoord::Default();
+    check(Probe::unit(influence, unit), "unplaced opponent");
+    unit.operations.location = f.p->location;
+    moving.combat = 0;
+    check(Probe::unit(influence, unit), "civilian");
+    moving.combat = 20;
+    moving.hidden_visibility = true;
+    check(Probe::unit(influence, unit), "hidden opponent");
+    moving.hidden_visibility = false;
+    f.grants.types[0].team_visibility = true;
+    check(Probe::unit(influence, unit), "team-only opponent");
+    f.grants.types[0].team_visibility = false;
+
+    std::vector<bool> locks;
+    auto token = f.game.GetSignals().state_locked.Subscribe([&](bool locked) { locks.push_back(locked); });
+    moving.domain = 1;
+    moving.ranged_combat = 29;
+    unit.range = 1;
+    f.plot.feature = 0;
+    f.defs.features[0].danger_value = 32760;
+    influence.religiousCells().clear();
+    roster.manager.DoTurnActivate(false);
+    check(observer.GetInfluenceMap().GetInfluence(f.p->location) == -32747 &&
+          influence.GetInfluence(near) == 29 && !influence.GetInfluence(f.map.GetPlotIndex(8, 6)) &&
+          influence.GetReligiousInfluence(here) == 0 && locks == std::vector<bool>{true, false} &&
+          !f.game.game_state_locks, "reactivation fills ranged air footprint and adds feature with short wrap");
+    const auto* data = influence.front();
+    f.plot.feature = -1;
+    unit.operations.delayed_death = true;
+    check(influence.GetInfluence(near) == 29, "NPC influence held until the next update");
+    roster.manager.DoTurnActivate(true);
+    check(influence.front() == data && !influence.GetInfluence(near) && !influence.GetInfluence(here) &&
+          locks.size() == 2, "reuse drops delayed death and removed feature without dispatch");
+
+    PlotYield::DistrictState enemyState{0, true};
+    DistrictWork work{enemyState, here};
+    work.SetCity(f.city);
+    GameCore::District::Combat defense{100};
+    work.defenses = &defense;
+    GameCore::Player::Districts enemyDistricts{};
+    enemy.districts = &enemyDistricts;
+    enemyDistricts.districts.emplace(7, &work);
+    f.player.max_melee = 33;
+    rules.occupants = [](PlotCoord, int) -> Movement::Occupants { return {}; };
+    check(!Probe::district(influence, work), "visible district");
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(here) == 23 && influence.GetInfluence(near) == 1,
+          "district defense and nonattacking ring");
+    view.SetGroupVisibilityCount(Visibility::combined, here, 0);
+    influence.UpdateInfluenceMap();
+    check(Probe::district(influence, work) && !influence.GetInfluence(near), "district lost to fog");
+    view.SetGroupVisibilityCount(Visibility::combined, here, 1);
+    sites.city_defenses = [](const auto& city) {
+        return CityDefenses{.urban_defenses = 50, .max_ranged_strength_trained = city.GetOwner() ? 30 : 15};
+    };
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(here) == 23 && influence.GetInfluence(near) == 15,
+          "armed district excludes own center");
+    auto& friendly = f.cities.players[1].cities.try_emplace(77, WorkerCityID{1, 77}, roster.grants.religion).first->second;
+    PlotYield::DistrictState ownState{0, true};
+    DistrictWork home{ownState, near};
+    home.SetCity(friendly);
+    GameCore::District::Combat walls{100};
+    home.defenses = &walls;
+    GameCore::Player::Districts local{};
+    sites.players[1] = &local;
+    local.districts.emplace(9, &home);
+    f.other(0).owner = 1;
+    roster.grants.max_melee = 25;
+    f.other(0).feature = 1;
+    f.defs.features[1].danger_value = 3;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(here) == 1 && influence.GetInfluence(near) == 3,
+          "own defense clears center and floors covered danger before features");
+    sites.players.clear();
+    enemy.districts = nullptr;
+    f.other(0).feature = -1;
+    f.other(0).owner = -1;
+    unit.operations.delayed_death = false;
+    AI::UnitInfluenceJob job;
+    AI::UnitInfluenceJob::UnitVector units;
+    units.push_back(&unit);
+    AI::UnitInfluenceJob::AvailableUnitsVector available;
+    available.resize(1);
+    Probe::allocate(influence);
+    job.bindWorld(sites, nullptr);
+    job.Intialize(GameCore::PlayerTypes{1}, &units, &available, &influence.bindMap(f.map),
+                  &influence.religiousCells(), nullptr);
+    job.Execute(0);
+    job.Execute(1);
+    check(available[0] == 1 && influence.GetInfluence(here) == 29, "worker claims a unit only once");
+    job.ExecuteIndex(0);
+    check(influence.GetInfluence(here) == 58, "serial execution adds without claim lookup");
+
+    moving.domain = group.domain = 2;
+    moving.ranged_combat = 0;
+    unit.range = 0;
+    auto& ownSight = sight.EditVisibility(0);
+    GameCore::Formation::Movement pool{{false, true}};
+    pool.Initialize(f.map);
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+        ownSight.SetGroupRevealed(Visibility::combined, i, true);
+        ownSight.SetGroupVisibilityCount(Visibility::combined, i, 1);
+    }
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.bindSearch(pool, ownSight, {1, 2, 1, 2});
+    unit.SetAiPlanner(&planner);
+    moving.religious_strength = 46;
+    unit.religion.ChangeSpreadCharges(1, f);
+    influence.UpdateInfluenceMap();
+    check(influence.GetReligiousInfluence(near) == 46 && !influence.GetInfluence(near),
+          "one-turn formation search routes charged units to religious cells");
+    unit.religion.ChangeSpreadCharges(-1, f);
+    unit.range = 1;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(near) == 20 && !influence.GetReligiousInfluence(near),
+          "overlapping range extensions counted once and old religious danger cleared");
+    rules.relations.war_types.front() = -1;
+    influence.UpdateInfluenceMap();
+    check(!influence.GetInfluence(near) && !f.gameplay.calls && !f.game.game_state_locks,
+          "peace removes danger without gameplay RNG");
+    unit.SetAiPlanner(nullptr);
+    influence.Uninitialize();
+    check(!influence.NumCells() && !influence.generatesFor(observer), "detached generation");
+}
 
 void moveUnitNode() {
     namespace BT = GameCore::AI::BehaviorTree;
@@ -1729,6 +1935,7 @@ int main() {
     check(GameCore::Context::Globals::GetContext() == &definitions.context &&
           GameCore::Context::Globals::GetDefinitions() != nullptr,
           "formation AI uses the active definition repository");
+    influenceGeneration();
     moveUnitNode();
     operationMoveNode();
     protectUnitNode();

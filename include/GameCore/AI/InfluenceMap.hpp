@@ -9,6 +9,14 @@
 #include <span>
 #include <vector>
 
+namespace Simulation {
+struct DistrictWork;
+namespace CityRangeAttack { struct DistrictStrength; }
+namespace CoastalRaid { struct Capture; }
+namespace DistrictConstruction { struct World; }
+namespace Movement { struct Relations; }
+}
+
 namespace GameCore::AI {
 
 class InfluenceMap {
@@ -19,28 +27,26 @@ public:
         return m_influence.m_value;
     }
     std::vector<short>& religiousCells() { return m_religiousInfluence.m_value; }
+    // Borrow the same rosters, war table and city strength rules as target collection.
+    void bindGeneration(Simulation::DistrictConstruction::World&, const Simulation::Movement::Relations&,
+                        const Simulation::CityRangeAttack::DistrictStrength* = nullptr,
+                        const Simulation::CoastalRaid::Capture* = nullptr);
+    bool generatesFor(const Player::Instance& player) const { return sites_ && m_player == &player; }
     void bindMovement(std::span<const Map::Plot::Instance> plots, const Game::Fallout::Manager& fallout);
     using LocationVector = ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
     InfluenceMap();
     ~InfluenceMap();
     void Uninitialize();
-    // XP2 declaration 0x21410c0
     void Initialize(GameCore::Player::Instance * player);
 private:
-    // XP2 declaration 0x21411b0
     void Allocate();
 public:
-    // XP2 declaration 0x2141230
     void UpdateInfluenceMap();
 private:
-    // XP2 declaration 0x2141bf0
     bool ShouldIgnorePlayer(const GameCore::Player::Instance & player) const;
-    // XP2 declaration 0x2141c10
     bool ShouldIgnoreUnit(const GameCore::Unit::Instance & unit) const;
-    // XP2 declaration 0x2141c80
-    bool ShouldIgnoreDistrict(const GameCore::District::Instance & district) const;
+    bool ShouldIgnoreDistrict(const Simulation::DistrictWork& district) const;
 public:
-    // XP2 declaration 0x2141d50
     unsigned int NumCells() const;
     int GetInfluence(int index) const;
     int GetInfluence(const GameCore::PlotCoord & plot) const;
@@ -52,15 +58,19 @@ private:
     // XP2 declaration 0x2142490
     bool ShouldIgnoreCity(const GameCore::City::Instance & city) const;
 public:
-    // XP2 declaration 0x2708950
     const short * front() const;
 private:
+    friend struct InfluenceMapTest;
     static const int CITY_INFLUENCE_VALUE = 5;
     ::FAutoArchiveClassContainer<GameCore::AI::InfluenceMap> m_syncArchive{*this, "AI::InfluenceMap"};  // 0x0
     GameCore::Player::Instance * m_player{};  // 0x98
     GameCore::Message::Handle m_unitDiedHandle;  // 0xa0
     FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_influence;  // 0xb0
     FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_religiousInfluence;  // 0xd8
+    Simulation::DistrictConstruction::World* sites_{};
+    const Simulation::Movement::Relations* relations_{};
+    const Simulation::CityRangeAttack::DistrictStrength* strength_{};
+    const Simulation::CoastalRaid::Capture* raids_{};
     const Map::IInstance* map_{};
     std::span<const Map::Plot::Instance> plots_{};
     const Game::Fallout::Manager* fallout_{};

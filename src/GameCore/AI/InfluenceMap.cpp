@@ -1,5 +1,13 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/UnitInfluenceJob.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -30,9 +38,13 @@ void InfluenceMap::Uninitialize() {
     m_influence.m_value.clear();
     if (m_player) m_unitDiedHandle.Unsubscribe();
     m_player = nullptr;
+    sites_ = nullptr;
+    relations_ = nullptr;
+    strength_ = nullptr;
+    raids_ = nullptr;
 }
 
-// XP2 pending 0x21410c0
+// Linux XP2 RVA 0x21410c0
 void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x21410c0: push   r15
@@ -91,49 +103,39 @@ void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
     0x2141184: mov    rdi,rbx
     0x2141187: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21410c0);
+    Uninitialize();
+    m_syncArchive.SetID(Player::ComponentID{static_cast<short>(player->GetID()), 0x41, 0}.GetBits());
+    m_player = player;
+    // The pending unit-death subscription refreshes active humans only (0x21425b0).
 }
 
-// XP2 pending 0x21411b0
+void InfluenceMap::bindGeneration(Simulation::DistrictConstruction::World& sites,
+                                  const Simulation::Movement::Relations& relations,
+                                  const Simulation::CityRangeAttack::DistrictStrength* strength,
+                                  const Simulation::CoastalRaid::Capture* raids) {
+    auto& grants = sites.terrain.builder.game.grants;
+    if (!m_player || m_player->game != &grants.game || !grants.game.map ||
+        (strength && &strength->units != &grants))
+        throw std::invalid_argument("influence generation requires the initialized player's world");
+    map_ = grants.game.map;
+    sites_ = &sites;
+    relations_ = &relations;
+    strength_ = strength;
+    raids_ = raids;
+}
+
+// Linux XP2 RVA 0x21411b0
 void InfluenceMap::Allocate() {
-    /* XP2 assembly
-    0x21411b0: push   rbp
-    0x21411b1: push   rbx
-    0x21411b2: push   rax
-    0x21411b3: mov    rbx,rdi
-    0x21411b6: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21411bb: test   rax,rax
-    0x21411be: je     214121a
-    0x21411c0: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21411c5: mov    rdi,rax
-    0x21411c8: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x21411cd: mov    ebp,eax
-    0x21411cf: test   ebp,ebp
-    0x21411d1: jle    214121a
-    0x21411d3: lea    rdi,[rbx+0xb0]
-    0x21411da: call   1f1a710 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::edit()@plt>
-    0x21411df: mov    WORD PTR [rsp+0x6],0x0
-    0x21411e6: lea    rdx,[rsp+0x6]
-    0x21411eb: mov    rdi,rax
-    0x21411ee: mov    esi,ebp
-    0x21411f0: call   1e90a10 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, short const&)@plt>
-    0x21411f5: add    rbx,0xd8
-    0x21411fc: mov    rdi,rbx
-    0x21411ff: call   1f1a710 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::edit()@plt>
-    0x2141204: mov    WORD PTR [rsp+0x4],0x0
-    0x214120b: lea    rdx,[rsp+0x4]
-    0x2141210: mov    rdi,rax
-    0x2141213: mov    esi,ebp
-    0x2141215: call   1e90a10 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, short const&)@plt>
-    0x214121a: add    rsp,0x8
-    0x214121e: pop    rbx
-    0x214121f: pop    rbp
-    0x2141220: ret
-    */
-    xp2::unimplemented(0x21411b0);
+    if (!map_) return;
+    const int count = static_cast<int>(map_->GetPlotCount());
+    if (count <= 0) return;
+    m_syncArchive.variables.at(0).dirty = true;
+    m_influence.m_value.assign(count, 0);
+    m_syncArchive.variables.at(1).dirty = true;
+    m_religiousInfluence.m_value.assign(count, 0);
 }
 
-// XP2 pending 0x2141230
+// Linux XP2 RVA 0x2141230
 void InfluenceMap::UpdateInfluenceMap() {
     /* XP2 assembly
     0x2141230: push   rbp
@@ -746,103 +748,134 @@ void InfluenceMap::UpdateInfluenceMap() {
     0x2141bdc: mov    rdi,rbx
     0x2141bdf: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2141230);
+    if (!sites_ || !m_player || !map_) throw std::logic_error("missing influence generation bindings");
+    auto& cells = m_influence.m_value;
+    auto& religious = m_religiousInfluence.m_value;
+    if (cells.empty() || religious.empty()) Allocate();
+    const auto count = map_->GetPlotCount();
+    if (cells.size() != count || religious.size() != count)
+        throw std::logic_error("influence cells belong to a different map");
+    m_syncArchive.variables.at(0).dirty = true;
+    std::ranges::fill(cells, 0);
+    m_syncArchive.variables.at(1).dirty = true;
+    std::ranges::fill(religious, 0);
+
+    auto& builder = sites_->terrain.builder;
+    auto& grants = builder.game.grants;
+    auto& game = grants.game;
+    const auto districts = [&](const Player::Instance& player, bool ours) {
+        const auto owner = player.GetID();
+        const auto* roster = player.GetDistricts();
+        if (!roster) {
+            const auto it = sites_->players.find(owner);
+            if (it == sites_->players.end()) return;
+            roster = it->second;
+        }
+        for (auto it = roster->Begin(); it != roster->End(); ++it) {
+            const auto [id, work] = *it;
+            if (!ours && ShouldIgnoreDistrict(*work)) continue;
+            const auto* plot = work->GetPlot(*map_);
+            auto* city = work->EditCity(*sites_);
+            auto* combat = work->GetCombat();
+            if (!plot || !city || !combat) throw std::logic_error("incomplete live influence district");
+            const auto values = sites_->city_defenses ? sites_->city_defenses(*city) : Simulation::CityDefenses{};
+            std::optional<int> range;
+            if (const auto* def = work->GetDefinition(sites_->definitions); def && Context::Globals::GetContext()) {
+                if (const auto* xp2 = Definitions::GetDistrict_XP2Definitions().Find(def->hash))
+                    range = xp2->GetAttackRange();
+            }
+            const Simulation::CityRangeAttack::District district{{owner, id}, plot->location, *city,
+                *combat, values, range, work->IsComplete(), work->IsPillaged(), nullptr, strength_};
+            const auto defense = FixedPointT<8>::FromRaw(district.GetDefenseStrength(false));
+            if (defense.raw > 0) {
+                auto& cell = cells.at(plot->index);
+                cell = ours ? 0 : static_cast<short>(cell + defense.AsInt());
+            }
+            if (!combat->CanAttack(district.OuterHP(), values.max_ranged_strength_trained, city->turn.combat)) {
+                if (!ours) map_->IterateRing(plot, 1, [&](const auto* p) { ++cells.at(p->index); });
+                continue;
+            }
+            const auto attack = static_cast<short>(FixedPointT<8>::AsInt(district.Strength()));
+            const int radius = district.GetAttackRange();
+            if (ours) {
+                map_->IterateNeighbors(plot, radius, [&](const auto* p) {
+                    auto& value = cells.at(p->index);
+                    if (p->location != plot->location && value > 0)
+                        value = static_cast<short>(std::max(1, value - attack));
+                });
+            } else {
+                for (int dx = -radius; dx <= radius; ++dx)
+                    for (int dy = -radius; dy <= radius; ++dy) {
+                        const auto* p = map_->GetPlotFromDeltaWithRangeCheck(plot->location, dx, dy, radius);
+                        if (p && (dx || dy)) cells.at(p->index) += attack;
+                    }
+            }
+        }
+    };
+
+    for (int owner : game.GetAliveIDs()) {
+        const auto* player = game.GetPlayer(owner);
+        if (!player || ShouldIgnorePlayer(*player)) continue;
+        if (!game.visibility) throw std::logic_error("missing influence observer visibility");
+        if (auto it = grants.players.find(owner); it != grants.players.end()) {
+            const auto& roster = it->second;
+            UnitInfluenceJob::UnitVector units;
+            for (auto u = roster.Begin(); u != roster.End(); ++u)
+                if (!ShouldIgnoreUnit(u->second)) units.push_back(&u->second);
+            if (units.size()) {
+                struct StateLock {
+                    Simulation::Initialization::Initializer& game;
+                    explicit StateLock(Simulation::Initialization::Initializer& g) : game(g) {
+                        game.IncrementGameStateLock();
+                    }
+                    ~StateLock() { game.DecrementGameStateLock(); }
+                } lock(game);
+                UnitInfluenceJob job;
+                job.bindWorld(*sites_, raids_);
+                job.Intialize(PlayerTypes(m_player->GetID()), &units, nullptr, &cells, &religious, nullptr);
+                for (unsigned i = 0; i < units.size(); ++i) job.ExecuteIndex(i);
+            }
+        }
+        districts(*player, false);
+    }
+    districts(*m_player, true);
+    for (unsigned i = 0; i < count; ++i) {
+        const auto type = Simulation::TeleportOperations::GetFeatureType(builder.yields.plots.at(i));
+        if (type != -1) cells[i] += static_cast<short>(builder.yields.defs.features.at(type).GetDangerValue());
+    }
 }
 
-// XP2 pending 0x2141bf0
+// Linux XP2 RVA 0x2141bf0
 bool InfluenceMap::ShouldIgnorePlayer(const GameCore::Player::Instance & player) const {
-    /* XP2 assembly
-    0x2141bf0: push   rbx
-    0x2141bf1: mov    rbx,rsi
-    0x2141bf4: mov    rdi,QWORD PTR [rdi+0x98]
-    0x2141bfb: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2141c00: mov    rdi,rbx
-    0x2141c03: mov    esi,eax
-    0x2141c05: call   1f09ab0 <GameCore::Player::Instance::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x2141c0a: xor    al,0x1
-    0x2141c0c: pop    rbx
-    0x2141c0d: ret
-    */
-    xp2::unimplemented(0x2141bf0);
+    const auto owner = m_player->GetID();
+    const auto& game = *m_player->game;
+    return !game.GetPlayer(owner) || !game.turn_state(owner).IsAlive() ||
+           !relations_->IsAtWar(player.GetID(), owner);
 }
 
-// XP2 pending 0x2141c10
+// Linux XP2 RVA 0x2141c10
 bool InfluenceMap::ShouldIgnoreUnit(const GameCore::Unit::Instance & unit) const {
-    /* XP2 assembly
-    0x2141c10: push   r14
-    0x2141c12: push   rbx
-    0x2141c13: push   rax
-    0x2141c14: mov    rbx,rsi
-    0x2141c17: mov    rdi,QWORD PTR [rdi+0x98]
-    0x2141c1e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2141c23: mov    edi,eax
-    0x2141c25: call   1e0fe80 <GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes)@plt>
-    0x2141c2a: mov    r14,rax
-    0x2141c2d: mov    rdi,rbx
-    0x2141c30: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x2141c35: test   al,al
-    0x2141c37: jne    2141c6c
-    0x2141c39: mov    rdi,rbx
-    0x2141c3c: call   1e094b0 <GameCore::Unit::Instance::IsCombat() const@plt>
-    0x2141c41: test   al,al
-    0x2141c43: je     2141c6c
-    0x2141c45: mov    rdi,rbx
-    0x2141c48: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2141c4d: mov    rdi,rax
-    0x2141c50: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x2141c55: test   al,al
-    0x2141c57: je     2141c6c
-    0x2141c59: mov    rdi,r14
-    0x2141c5c: mov    rsi,rbx
-    0x2141c5f: call   1e6a4f0 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::Unit::Instance const*) const@plt>
-    0x2141c64: test   al,al
-    0x2141c66: je     2141c6c
-    0x2141c68: xor    eax,eax
-    0x2141c6a: jmp    2141c6e
-    0x2141c6c: mov    al,0x1
-    0x2141c6e: add    rsp,0x8
-    0x2141c72: pop    rbx
-    0x2141c73: pop    r14
-    0x2141c75: ret
-    */
-    xp2::unimplemented(0x2141c10);
+    const auto& visibility = m_player->GetVisibility(*m_player->game->visibility);
+    if (unit.operations.IsDelayedDeath()) return true;
+    auto& roster = sites_->terrain.builder.game.grants.players.at(unit.GetOwner());
+    auto& moving = roster.movement.units.at(unit.GetID());
+    if (!Simulation::Fortify::IsCombat(moving) || !unit.GetLocation().IsValid()) return true;
+    auto& live = roster.units.at(unit.GetID());
+    const Simulation::TurnUnit view{moving, live.health, live.operations, {}, nullptr, unit.GetLocation(), unit.GetType()};
+    return !visibility.IsVisible(&view);
 }
 
-// XP2 pending 0x2141c80
-bool InfluenceMap::ShouldIgnoreDistrict(const GameCore::District::Instance & district) const {
-    /* XP2 assembly
-    0x2141c80: push   r14
-    0x2141c82: push   rbx
-    0x2141c83: push   rax
-    0x2141c84: mov    r14,rsi
-    0x2141c87: mov    rdi,QWORD PTR [rdi+0x98]
-    0x2141c8e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2141c93: mov    edi,eax
-    0x2141c95: call   1e0fe80 <GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes)@plt>
-    0x2141c9a: mov    rbx,rax
-    0x2141c9d: mov    rdi,r14
-    0x2141ca0: call   1fa72e0 <GameCore::District::Instance::GetPlot() const@plt>
-    0x2141ca5: mov    rdi,rax
-    0x2141ca8: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2141cad: mov    rdi,rbx
-    0x2141cb0: mov    esi,eax
-    0x2141cb2: call   1e6db60 <GameCore::Map::Player::Visibility::Instance::IsVisible(unsigned int) const@plt>
-    0x2141cb7: xor    al,0x1
-    0x2141cb9: add    rsp,0x8
-    0x2141cbd: pop    rbx
-    0x2141cbe: pop    r14
-    0x2141cc0: ret
-    */
-    xp2::unimplemented(0x2141c80);
+// Linux XP2 RVA 0x2141c80
+bool InfluenceMap::ShouldIgnoreDistrict(const Simulation::DistrictWork& district) const {
+    const auto& visibility = m_player->GetVisibility(*m_player->game->visibility);
+    const auto* plot = district.GetPlot(*map_);
+    if (!plot) throw std::logic_error("influence district outside map");
+    return !visibility.IsVisible(static_cast<unsigned>(plot->index));
 }
 
-// XP2 pending 0x2141d50
+// Linux XP2 RVA 0x2141d50
 unsigned int InfluenceMap::NumCells() const {
-    /* XP2 assembly
-    0x2141d50: add    rdi,0xc0
-    0x2141d57: jmp    1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x2141d50);
+    return static_cast<unsigned>(m_influence.m_value.size());
 }
 
 // Linux XP2 RVA 0x2141d60
@@ -973,13 +1006,9 @@ bool InfluenceMap::ShouldIgnoreCity(const GameCore::City::Instance & city) const
     xp2::unimplemented(0x2142490);
 }
 
-// XP2 pending 0x2708950
+// Linux XP2 RVA 0x2708950
 const short * InfluenceMap::front() const {
-    /* XP2 assembly
-    0x2708950: add    rdi,0xc0
-    0x2708957: jmp    1eee6f0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    */
-    xp2::unimplemented(0x2708950);
+    return m_influence.m_value.data();
 }
 
 } // namespace GameCore::AI

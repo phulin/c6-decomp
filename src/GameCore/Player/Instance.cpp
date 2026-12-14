@@ -1,4 +1,5 @@
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
@@ -43,9 +44,13 @@ bool PlayerTurn::IsAlive() const noexcept {
 
 namespace GameCore::Player {
 
-// The influence-map component belongs to the external AI provider.
 // Linux XP2 RVA 0x2b31a80
 void TurnManager::UpdateInfluenceMap() {
+    if (city_transfers) {
+        auto& owner = city_transfers->world.cities.grants.game.players.at(city_transfers->owner);
+        if (owner.influence_map && owner.influence_map->generatesFor(owner))
+            return owner.influence_map->UpdateInfluenceMap();
+    }
     effects.Run(Simulation::ActivationStep::update_influence_map);
 }
 
