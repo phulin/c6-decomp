@@ -75,9 +75,7 @@ public:
     bool IsActive() const;
     bool MeetsMinimumRequirements() const;
     bool IsReady() const;
-    // XP2 declaration 0x2163060
     bool IsFullStrength() const;
-    // XP2 declaration 0x21630f0
     bool IsFinished() const;
     void SwitchToBackupTarget();
     void SetBackupTarget(const GameCore::AI::Operation::OperationEvaluator & eval);
@@ -90,7 +88,6 @@ public:
     // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, bool ongoingRecruitment, int range);
     bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, bool ongoingRecruitment, int range);
     bool AssignToTeam(GameCore::Unit::Instance * unit, unsigned int teamNumber);
-    // XP2 declaration 0x2164160
     void RemoveUnit(GameCore::Unit::Instance * unit);
     void SetControlId(unsigned id);
     // XP2 declaration 0x26d7620

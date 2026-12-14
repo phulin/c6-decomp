@@ -33,22 +33,14 @@ const GameCore::PlotCoord & OperationTeam::GetOpPosition(GameCore::AI::Operation
     xp2::unimplemented(0x214f360);
 }
 
-// XP2 pending 0x214f370
+// Linux XP2 RVA 0x214f370
 OperationTeam::const_iterator OperationTeam::begin() const {
-    /* XP2 assembly
-    0x214f370: add    rdi,0x18
-    0x214f374: jmp    1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    */
-    xp2::unimplemented(0x214f370);
+    return m_teamMembers.data();
 }
 
-// XP2 pending 0x214f380
+// Linux XP2 RVA 0x214f380
 OperationTeam::const_iterator OperationTeam::end() const {
-    /* XP2 assembly
-    0x214f380: add    rdi,0x18
-    0x214f384: jmp    1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    */
-    xp2::unimplemented(0x214f380);
+    return m_teamMembers.data() + m_teamMembers.size();
 }
 
 // Linux XP2 RVA 0x215c8b0
@@ -280,7 +272,7 @@ int OperationTeam::UpdateUnits(unsigned controllingTree, FixedPointT<8> enemyStr
             if (hasTag(*unit, req.UnitTagHash)) {
                 if (req.ReconsiderUntilReady && !lockTeams &&
                     Simulation::FormationCommands::GetUnitCount(*m_player->GetUnits()->movement.GetFormation(id)) == 1) {
-                    unit->controller = UINT32_MAX;
+                    unit->SetAiController(UINT32_MAX);
                     if (m_player->ai_control) {
                         auto* view = m_player->GetAiControlManager().findUnit(id);
                         if (view && view->record == unit) view->controller = UINT32_MAX;
@@ -1486,37 +1478,9 @@ bool OperationTeam::HasUnit(const GameCore::Unit::Instance * unit) const {
     return std::find(m_teamMembers.begin(), m_teamMembers.end(), unit->GetID()) != m_teamMembers.end();
 }
 
-// XP2 pending 0x21602d0
+// Linux XP2 RVA 0x21602d0
 void OperationTeam::RemoveUnit(GameCore::IDType unitId) {
-    /* XP2 assembly
-    0x21602d0: push   r14
-    0x21602d2: push   rbx
-    0x21602d3: push   rax
-    0x21602d4: mov    rbx,rdi
-    0x21602d7: mov    DWORD PTR [rsp+0x4],esi
-    0x21602db: add    rbx,0x18
-    0x21602df: mov    rdi,rbx
-    0x21602e2: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21602e7: mov    r14,rax
-    0x21602ea: mov    rdi,rbx
-    0x21602ed: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21602f2: lea    rdx,[rsp+0x4]
-    0x21602f7: mov    rdi,r14
-    0x21602fa: mov    rsi,rax
-    0x21602fd: call   1fa6f40 <unsigned int* std::__1::remove<unsigned int*, unsigned int>(unsigned int*, unsigned int*, unsigned int const&)@plt>
-    0x2160302: mov    r14,rax
-    0x2160305: mov    rdi,rbx
-    0x2160308: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x216030d: mov    rdi,rbx
-    0x2160310: mov    rsi,r14
-    0x2160313: mov    rdx,rax
-    0x2160316: call   1e08e60 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::erase(unsigned int*, unsigned int*)@plt>
-    0x216031b: add    rsp,0x8
-    0x216031f: pop    rbx
-    0x2160320: pop    r14
-    0x2160322: ret
-    */
-    xp2::unimplemented(0x21602d0);
+    std::erase(m_teamMembers, unitId);
 }
 
 // XP2 pending 0x2160330
@@ -2508,136 +2472,36 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
     return 0;
 }
 
-// XP2 pending 0x2161310
+// Linux XP2 RVA 0x2161310
 int OperationTeam::AddUnitList() {
-    /* XP2 assembly
-    0x2161310: push   r14
-    0x2161312: push   rbx
-    0x2161313: push   rax
-    0x2161314: mov    rbx,rdi
-    0x2161317: lea    r14,[rbx+0x78]
-    0x216131b: mov    rdi,r14
-    0x216131e: call   1f70c70 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2161323: test   eax,eax
-    0x2161325: jne    2161338
-    0x2161327: mov    rdi,r14
-    0x216132a: call   1e0fec0 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::push_back()@plt>
-    0x216132f: lea    rdi,[rbx+0x60]
-    0x2161333: call   1dff860 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::push_back()@plt>
-    0x2161338: mov    rdi,r14
-    0x216133b: call   1e0fec0 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::push_back()@plt>
-    0x2161340: add    rbx,0x60
-    0x2161344: mov    rdi,rbx
-    0x2161347: call   1dff860 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::push_back()@plt>
-    0x216134c: mov    rdi,r14
-    0x216134f: call   1f70c70 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2161354: add    eax,0xffffffff
-    0x2161357: add    rsp,0x8
-    0x216135b: pop    rbx
-    0x216135c: pop    r14
-    0x216135e: ret
-    */
-    xp2::unimplemented(0x2161310);
+    // Slot zero is the fallback for out-of-range requests.
+    if (m_memberStorage.empty()) {
+        m_memberStorage.emplace_back();
+        m_memberStorageLocation.push_back(PlotCoord::Default());
+    }
+    m_memberStorage.emplace_back();
+    m_memberStorageLocation.push_back(PlotCoord::Default());
+    return int(m_memberStorage.size() - 1);
 }
 
-// XP2 pending 0x2161360
+// Linux XP2 RVA 0x2161360
 GameCore::IdList & OperationTeam::GetUnitList(unsigned int list) {
-    /* XP2 assembly
-    0x2161360: push   rbp
-    0x2161361: push   rbx
-    0x2161362: push   rax
-    0x2161363: mov    ebp,esi
-    0x2161365: mov    rbx,rdi
-    0x2161368: add    rbx,0x78
-    0x216136c: mov    rdi,rbx
-    0x216136f: call   1f70c70 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2161374: xor    esi,esi
-    0x2161376: cmp    eax,ebp
-    0x2161378: mov    eax,ebp
-    0x216137a: cmova  rsi,rax
-    0x216137e: mov    rdi,rbx
-    0x2161381: call   1e24830 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2161386: add    rsp,0x8
-    0x216138a: pop    rbx
-    0x216138b: pop    rbp
-    0x216138c: ret
-    */
-    xp2::unimplemented(0x2161360);
+    return m_memberStorage[list < m_memberStorage.size() ? list : 0];
 }
 
-// XP2 pending 0x2161390
+// Linux XP2 RVA 0x2161390
 const GameCore::IdList & OperationTeam::GetUnitList(unsigned int list) const {
-    /* XP2 assembly
-    0x2161390: push   rbp
-    0x2161391: push   rbx
-    0x2161392: push   rax
-    0x2161393: mov    ebp,esi
-    0x2161395: mov    rbx,rdi
-    0x2161398: add    rbx,0x78
-    0x216139c: mov    rdi,rbx
-    0x216139f: call   1f70c70 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21613a4: xor    esi,esi
-    0x21613a6: cmp    eax,ebp
-    0x21613a8: mov    eax,ebp
-    0x21613aa: cmova  rsi,rax
-    0x21613ae: mov    rdi,rbx
-    0x21613b1: call   1f8a840 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x21613b6: add    rsp,0x8
-    0x21613ba: pop    rbx
-    0x21613bb: pop    rbp
-    0x21613bc: ret
-    */
-    xp2::unimplemented(0x2161390);
+    return m_memberStorage[list < m_memberStorage.size() ? list : 0];
 }
 
-// XP2 pending 0x21613c0
+// Linux XP2 RVA 0x21613c0
 GameCore::PlotCoord & OperationTeam::GetUnitListLocation(unsigned int list) {
-    /* XP2 assembly
-    0x21613c0: push   rbp
-    0x21613c1: push   rbx
-    0x21613c2: push   rax
-    0x21613c3: mov    ebp,esi
-    0x21613c5: mov    rbx,rdi
-    0x21613c8: add    rbx,0x60
-    0x21613cc: mov    rdi,rbx
-    0x21613cf: call   1e3cd30 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21613d4: xor    esi,esi
-    0x21613d6: cmp    eax,ebp
-    0x21613d8: mov    eax,ebp
-    0x21613da: cmova  rsi,rax
-    0x21613de: mov    rdi,rbx
-    0x21613e1: call   1f1a1a0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21613e6: add    rsp,0x8
-    0x21613ea: pop    rbx
-    0x21613eb: pop    rbp
-    0x21613ec: ret
-    */
-    xp2::unimplemented(0x21613c0);
+    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
 }
 
-// XP2 pending 0x21613f0
+// Linux XP2 RVA 0x21613f0
 const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(unsigned int list) const {
-    /* XP2 assembly
-    0x21613f0: push   rbp
-    0x21613f1: push   rbx
-    0x21613f2: push   rax
-    0x21613f3: mov    ebp,esi
-    0x21613f5: mov    rbx,rdi
-    0x21613f8: add    rbx,0x60
-    0x21613fc: mov    rdi,rbx
-    0x21613ff: call   1e3cd30 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2161404: xor    esi,esi
-    0x2161406: cmp    eax,ebp
-    0x2161408: mov    eax,ebp
-    0x216140a: cmova  rsi,rax
-    0x216140e: mov    rdi,rbx
-    0x2161411: call   1f47cb0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2161416: add    rsp,0x8
-    0x216141a: pop    rbx
-    0x216141b: pop    rbp
-    0x216141c: ret
-    */
-    xp2::unimplemented(0x21613f0);
+    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
 }
 
 // Linux XP2 RVA 0x2161420
@@ -2704,22 +2568,14 @@ void OperationTeam::SetTargetPoint(const Simulation::PlotCoord& target) {
 // Linux XP2 RVA 0x2167510
 bool OperationTeam::MeetsMinimumRequirements() const { return m_isAtMinimums; }
 
-// XP2 pending 0x26d7660
+// Linux XP2 RVA 0x26d7660
 OperationTeam::iterator OperationTeam::begin() {
-    /* XP2 assembly
-    0x26d7660: add    rdi,0x18
-    0x26d7664: jmp    1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    */
-    xp2::unimplemented(0x26d7660);
+    return m_teamMembers.data();
 }
 
-// XP2 pending 0x26d7670
+// Linux XP2 RVA 0x26d7670
 OperationTeam::iterator OperationTeam::end() {
-    /* XP2 assembly
-    0x26d7670: add    rdi,0x18
-    0x26d7674: jmp    1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    */
-    xp2::unimplemented(0x26d7670);
+    return m_teamMembers.data() + m_teamMembers.size();
 }
 
 // XP2 pending 0x26d8160
@@ -2763,34 +2619,14 @@ int OperationTeam::GetStrengthAdvantage() const {
     return int(unsigned(m_localTeamStrength) - unsigned(m_localEnemyStrength));
 }
 
-// XP2 pending 0x2702c40
+// Linux XP2 RVA 0x2702c40
 bool OperationTeam::HasUnitList(unsigned int list) const {
-    /* XP2 assembly
-    0x2702c40: push   rbx
-    0x2702c41: mov    ebx,esi
-    0x2702c43: add    rdi,0x78
-    0x2702c47: call   1f70c70 <Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2702c4c: cmp    eax,ebx
-    0x2702c4e: seta   al
-    0x2702c51: pop    rbx
-    0x2702c52: ret
-    */
-    xp2::unimplemented(0x2702c40);
+    return list < m_memberStorage.size();
 }
 
-// XP2 pending 0x2702cb0
+// Linux XP2 RVA 0x2702cb0
 bool OperationTeam::HasUnitListLocation(unsigned int list) const {
-    /* XP2 assembly
-    0x2702cb0: push   rbx
-    0x2702cb1: mov    ebx,esi
-    0x2702cb3: add    rdi,0x60
-    0x2702cb7: call   1e3cd30 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2702cbc: cmp    eax,ebx
-    0x2702cbe: seta   al
-    0x2702cc1: pop    rbx
-    0x2702cc2: ret
-    */
-    xp2::unimplemented(0x2702cb0);
+    return list < m_memberStorageLocation.size();
 }
 
 } // namespace GameCore::AI::Operation

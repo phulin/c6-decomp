@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits	assembly
-0x215e180	GameCore::AI::Operation::OperationTeam::OperationTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Eight empty vectors and six invalid positions. XP2 leaves local strengths unwritten.	-
+0x215e180	GameCore::AI::Operation::OperationTeam::OperationTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Eight empty vectors and six invalid positions. XP2 leaves local strengths unwritten. Host zero-initializes both for safe team copies before the first battle scan.	-
 0x215e2f0	GameCore::AI::Operation::OperationTeam::~OperationTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Eight member vectors released in reverse declaration order.	-
 0x21676d0	GameCore::AI::Operation::OperationTeam::OperationTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Copy all eight vectors, borrowed pointers, scalars and six positions.	-
 0x2166c80	GameCore::AI::Operation::OperationTeam::FormationPairs::FormationPairs	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Only the location is initialized.	-
@@ -29,3 +29,18 @@ rva	implementation	test	status	limits	assembly
 0x2164060	GameCore::AI::Operation::Operation::AssignToTeam	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	SetAiController store at 0x1fe5c10 on live unit and bound AI view. Team zero first checks all teams. Logical edit tracking.	-
 0x20e30d0	GameCore::AI::AiTarget::AiTarget	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Move copies the scalar target fields, location and ID.	-
 0x21682e0	GameCore::AI::Operation::OperationTeam::FormationPairs::FormationPairs	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Move copies both IDs and location.	-
+0x2163060	GameCore::AI::Operation::Operation::IsFullStrength	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Force and recruitment guards precede the full-strength fold. The team getter ignores the player argument and receives false for emergency.	-
+0x21630f0	GameCore::AI::Operation::Operation::IsFinished	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Match known camp or city coordinates using active target definitions. Own city and settle targets always continue. Other types finish.	-
+0x2164160	GameCore::AI::Operation::Operation::RemoveUnit	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Release the unit and its bound controller view. Mark teams edited. XP2 copies each team at 0x21641c6 and erases only on the copy. Live members are pruned by a subsequent controlled update.	-
+0x21602d0	GameCore::AI::Operation::OperationTeam::RemoveUnit	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Stable erase of every full-ID match. New, endangered and saved lists survive.	-
+0x214f370	GameCore::AI::Operation::OperationTeam::begin	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Const pointer to the active roster.	-
+0x214f380	GameCore::AI::Operation::OperationTeam::end	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Const end of the active roster.	-
+0x26d7660	GameCore::AI::Operation::OperationTeam::begin	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Mutable pointer to the active roster.	-
+0x26d7670	GameCore::AI::Operation::OperationTeam::end	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Mutable end of the active roster.	-
+0x2161310	GameCore::AI::Operation::OperationTeam::AddUnitList	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Reserve fallback slot zero on first insertion. Append empty ID list and invalid location in parallel. Return the new index.	-
+0x2161360	GameCore::AI::Operation::OperationTeam::GetUnitList	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Mutable saved list with unsigned fallback to zero. Requires initialized storage.	-
+0x2161390	GameCore::AI::Operation::OperationTeam::GetUnitList	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Const saved list with unsigned fallback to zero. Requires initialized storage.	-
+0x21613c0	GameCore::AI::Operation::OperationTeam::GetUnitListLocation	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Mutable saved position with unsigned fallback to zero. Requires initialized storage.	-
+0x21613f0	GameCore::AI::Operation::OperationTeam::GetUnitListLocation	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Const saved position with unsigned fallback to zero. Requires initialized storage.	-
+0x2702c40	GameCore::AI::Operation::OperationTeam::HasUnitList	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Unsigned index below list count, including fallback slot once allocated.	-
+0x2702cb0	GameCore::AI::Operation::OperationTeam::HasUnitListLocation	tests/GameCore/AI/Operation/OperationTeam.cpp StoredLists	implemented	Unsigned index below location count.	-

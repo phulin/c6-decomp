@@ -1,25 +1,13 @@
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 
 // XP2 test 0x214f360 OperationTeam::GetOpPosition
-// XP2 test 0x214f370 OperationTeam::begin
-// XP2 test 0x214f380 OperationTeam::end
 // XP2 test 0x215cd50 OperationTeam::toString
 // XP2 test 0x215ef50 OperationTeam::ChooseForRecruiting
 // XP2 test 0x215f340 OperationTeam::RecruitToMinimums
 // XP2 test 0x215fa40 OperationTeam::RecruitToStrength
-// XP2 test 0x21602d0 OperationTeam::RemoveUnit
 // XP2 test 0x2160330 OperationTeam::LogStatus
-// XP2 test 0x2161310 OperationTeam::AddUnitList
-// XP2 test 0x2161360 OperationTeam::GetUnitList
-// XP2 test 0x2161390 OperationTeam::GetUnitList
-// XP2 test 0x21613c0 OperationTeam::GetUnitListLocation
-// XP2 test 0x21613f0 OperationTeam::GetUnitListLocation
-// XP2 test 0x26d7660 OperationTeam::begin
-// XP2 test 0x26d7670 OperationTeam::end
 // XP2 test 0x26d8160 OperationTeam::AddEndangeredUnit
 // XP2 test 0x26f4aa0 OperationTeam::GetEndangeredMembers
-// XP2 test 0x2702c40 OperationTeam::HasUnitList
-// XP2 test 0x2702cb0 OperationTeam::HasUnitListLocation
 
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -252,6 +240,43 @@ void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::P
     player.ai_control = nullptr;
 }
 
+void StoredLists() {
+    OperationTeam team;
+    const auto& read = team;
+    check(!team.HasUnitList(0) && !team.HasUnitListLocation(0));
+    check(team.begin() == team.end() && read.begin() == read.end());
+    check(team.AddUnitList() == 1);
+    for (unsigned i : {0u, 1u}) {
+        check(team.HasUnitList(i) && team.HasUnitListLocation(i));
+        check(read.GetUnitList(i).empty() && read.GetUnitListLocation(i) == GameCore::PlotCoord::Default());
+    }
+    check(!team.HasUnitList(2) && !team.HasUnitListLocation(UINT32_MAX));
+    team.GetUnitList(2).push_back(99);
+    team.GetUnitListLocation(UINT32_MAX) = {1, 2};
+    team.GetUnitList(1) = {5, 0x10003, 7};
+    team.GetUnitListLocation(1) = {4, 3};
+    check(team.AddUnitList() == 2);
+    check(read.GetUnitList(2).empty() && !read.GetUnitListLocation(2).IsValid());
+    check(&read.GetUnitList(UINT32_MAX) == &team.GetUnitList(0) && read.GetUnitList(0) == GameCore::IdList{99});
+    check(&read.GetUnitListLocation(3) == &team.GetUnitListLocation(0));
+    check(read.GetUnitListLocation(0) == GameCore::PlotCoord{1, 2});
+
+    team.m_teamMembers = {5, 0x10003, 0x20003, 7, 0x10003};
+    team.m_newTeamMembers = team.m_endangeredMembers = {0x10003};
+    check(team.end() - team.begin() == 5 && *team.begin() == 5);
+    team.RemoveUnit(3);
+    check(team.size() == 5);
+    team.RemoveUnit(0x10003);
+    check(GameCore::IdList(read.begin(), read.end()) == GameCore::IdList{5, 0x20003, 7});
+    check(team.GetNewUnits() == GameCore::IdList{0x10003} && team.m_endangeredMembers == team.GetNewUnits());
+    check(read.GetUnitList(1) == GameCore::IdList{5, 0x10003, 7});
+    check(read.GetUnitListLocation(1) == GameCore::PlotCoord{4, 3});
+    OperationTeam copy(team);
+    team.GetUnitList(1).clear();
+    team.GetUnitListLocation(1).SetInvalid();
+    check(copy.GetUnitList(1).size() == 3 && copy.GetUnitListLocation(1).IsValid());
+}
+
 void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
           const Definitions& defs) {
     auto list = std::make_unique<TargetList>();
@@ -314,9 +339,14 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     def.StrengthAdvantage = .5f;
     def.OngoingStrengthAdvantage = 1;
     roster.max_melee = 20;
-    team.UpdateUnits(7, {18 * 256}, nullptr, true, false);
+    FixedPointT<8> strength;
+    strength = 18;
+    team.UpdateUnits(7, strength, nullptr, true, false);
     check(team.IsReady(&player, false) && !team.IsFullStrengfth(nullptr, false));
-    check(player.GetMilitaryAI().GetOperationAdvantage({-1280}, nullptr, {3456}).raw == -3456);
+    FixedPointT<8> advantage;
+    advantage = -5;
+    strength.SetRaw(3456);
+    check(player.GetMilitaryAI().GetOperationAdvantage(advantage, nullptr, strength).raw == -3456);
     team.SetRallyPoint({2, 4});
     def.SafeRallyPoint = true;
     team.UpdateMovePoints();
@@ -353,6 +383,42 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     check(operation.m_teams.front().GetNewUnits() == GameCore::IdList{unit.id});
     operation.UpdateUnits(true, true);
     check(operation.m_teams.front().GetNewUnits().empty());
+
+    // A member of a later team stays there. New assignments preserve every team's new list.
+    operation.m_opDefinition.Teams.emplace_back();
+    operation.m_opDefinition.UpdateTeamPoints = false;
+    operation.InitializeTeamDefs();
+    auto& first = operation.m_teams[0];
+    auto& second = operation.m_teams[1];
+    second.AssignToTeam(&unit);
+    first.m_teamMembers = {999, dying.id};
+    other.operations.location = {4, 4};
+    other.health.combat = 16;
+    other.SetAiController(7);
+    Simulation::NpcUnit otherView{.controller = 7, .record = &other};
+    Simulation::NpcUnit dyingView{.controller = 7, .record = &dying};
+    GameCore::Unit::Instance missing{0, 0, 17};
+    Simulation::NpcUnit staleView{.controller = 7, .record = &missing};
+    control.units = {&view, &otherView, &dyingView, &staleView};
+    operation.m_currentCombatStrength = 45;
+    operation.UpdateUnits(true, true);
+    check(first.m_teamMembers == GameCore::IdList{other.id} && first.GetNewUnits() == first.m_teamMembers);
+    check(second.m_teamMembers == GameCore::IdList{unit.id} && second.GetNewUnits() == second.m_teamMembers);
+    check(operation.GetCombatStrength() == 44 && !operation.m_currentCombatStrength);
+    auto& dirty = operation.GetAutoArchive().variables[2].dirty;
+    dirty = false;
+    operation.RemoveUnit(&other);
+    check(dirty && other.GetAiController() == UINT32_MAX && otherView.controller == UINT32_MAX);
+    check(first.HasUnit(&other) && first.GetNewUnits() == GameCore::IdList{other.id});
+    check(second.HasUnit(&unit) && view.controller == 7 && operation.GetCombatStrength() == 44);
+    operation.UpdateUnits(true, false);
+    check(!first.size() && first.GetNewUnits() == GameCore::IdList{other.id});
+    check(operation.GetCombatStrength() == 28 && second.HasUnit(&unit));
+    operation.UpdateUnits(true, true);
+    check(first.GetNewUnits().empty() && second.GetNewUnits().empty());
+    operation.RemoveUnit(&missing);
+    check(missing.GetAiController() == UINT32_MAX && staleView.controller == UINT32_MAX);
+    control.units = {&view};
 
     roster.movement.units[unit.id].formation = 23;
     roster.movement.formations[23].members = {unit.id};
@@ -776,6 +842,7 @@ int main() {
     auto& production = player.GetGrandStrategicAI().GetUnitProduction();
     production.Initialize(&player);
     Selection(production, defs);
+    StoredLists();
     Tick(world, player, defs);
     OperationNodes(world, player);
     FormationMatching(world, player, defs);

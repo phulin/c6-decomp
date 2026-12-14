@@ -11,12 +11,9 @@
 // XP2 test 0x215d580 Operation::ModifyDefinitionList
 // XP2 test 0x215d5b0 Operation::GetNeededUnit
 // XP2 test 0x215de60 Operation::SyncTeamDefs
-// XP2 test 0x2163060 Operation::IsFullStrength
-// XP2 test 0x21630f0 Operation::IsFinished
 // XP2 test 0x2163c80 Operation::ClearBackupTarget
 // XP2 test 0x2163cf0 Operation::LogStatus
 // XP2 test 0x2163db0 Operation::ChooseForRecruiting
-// XP2 test 0x2164160 Operation::RemoveUnit
 // XP2 test 0x26d7620 Operation::begin
 // XP2 test 0x26d7640 Operation::end
 // XP2 test 0x26e6170 Operation::ForceTargetSwitch
@@ -176,7 +173,7 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
           teamDef.Requirements.empty());
     op.m_player = &player;
     op.m_controlId = 0x80000005;
-    check(op.IsReady() && op.GetControlId() == 0x80000005);
+    check(op.IsReady() && op.IsFullStrength() && op.GetControlId() == 0x80000005);
     op.m_teams.resize(2);
     unit.controller = view.controller = 42;
     check(!op.AssignToTeam(&unit, 0) && !op.IsReady());
@@ -195,17 +192,21 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     Unit second{0, 1, 22};
     check(op.AssignToTeam(&second, 0) && op.m_teams.front().HasUnit(&second));
     check(!op.IsReady());
+    check(!op.IsFullStrength());
     op.m_forceReady = true;
-    check(op.IsReady());
+    check(op.IsReady() && op.IsFullStrength());
     op.m_forceReady = false;
     tree.SetAllowRecruiting(false);
-    check(op.IsReady());
+    check(op.IsReady() && op.IsFullStrength());
     tree.SetAllowRecruiting(true);
     op.m_teams[1].SetTargetPoint({0, 4});
     op.m_isEmergency = true;
     check(!op.IsReady());
     op.m_teams[0].m_isReady = true;
-    check(op.IsReady());
+    op.m_teams[0].m_isFullStrength = true;
+    check(op.IsReady() && !op.IsFullStrength());
+    op.m_teams[1].m_isFullStrength = true;
+    check(op.IsFullStrength());
     op.Uninitialize();
     check(tree.m_markForDestroy && op.m_teams.empty() && op.GetControlId() == 0x80000005);
     check(op.GetTreeManagerId() == UINT32_MAX && op.GetTreeControlId() == UINT32_MAX);
@@ -231,6 +232,24 @@ void Startup(Simulation::Test::ConstructionFixture& world, Player& player, GameC
         types.push_back(std::move(row));
     }
     targets.targetTypes = &types;
+    {
+        Operation naval;
+        auto& tree = player.GetBehaviorTreeManager().install(12, "Naval", 0, GameCore::AI::Control::ControlPriority{2});
+        naval.m_player = &player;
+        naval.m_treeManagerId = tree.GetTreeId();
+        naval.m_treeControlId = tree.GetControlId();
+        naval.m_opDefinition.TargetType = GameCore::AI::AiTargetType{2};
+        const auto priorEra = player.era;
+        world.config.eras.push_back({1234, 3});
+        player.era = int(world.config.eras.size() - 1);
+        naval.UpdateUnits(false, true);
+        check(tree.GetPresentValue().raw == 300 * 256);
+        player.era = -1;
+        naval.UpdateUnits(false, true);
+        check(tree.GetPresentValue().raw == 300 * 256);
+        world.config.eras.pop_back();
+        player.era = priorEra;
+    }
     Operation op;
     OperationDef def;
     def.OpName = "Attack";
@@ -461,6 +480,31 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(op.Initialize(&player, 77, def, Enemy{1}, target, target));
     check(op.GetTargetStrength() == 39 + 12 + 14 && op.m_knownEnemyDistricts.size() == 2);
     check(op.m_knownEnemies.size() == 1 && op.m_knownEnemies.front().Num == 1);
+    {
+        GameCore::Definition::TargetTypeCollection types;
+        for (const auto* name : {"TARGET_BARBARIAN_CAMP", "TARGET_ENEMY_COMBAT_DISTRICT",
+                                 "TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_MY_CITY",
+                                 "TARGET_SETTLE_LOCATION", "TARGET_SCRIPT_SUPPLIED"}) {
+            auto row = std::make_unique<GameCore::Definition::TargetType>();
+            row->SetTargetType(name);
+            row->SetCollectionIndex(types.GetCount());
+            types.push_back(std::move(row));
+        }
+        targets.targetTypes = &types;
+        Operation goal;
+        goal.m_player = &player;
+        auto finished = [&](int type, Coord location) {
+            goal.m_target.TargetType = GameCore::AI::AiTargetType{type};
+            goal.m_target.Location = location;
+            return goal.IsFinished();
+        };
+        check(!finished(0, west) && finished(0, far));
+        for (int type : {1, 2}) {
+            check(!finished(type, {4, 4}) && finished(type, far));
+        }
+        check(!finished(3, far) && !finished(4, far) && finished(5, target));
+        targets.targetTypes = nullptr;
+    }
     world.config.slots[1].level = Simulation::Initialization::barbarian;
     op.UpdateEnemyInfo();
     check(op.GetTargetStrength() == 20 + 12 + 14);

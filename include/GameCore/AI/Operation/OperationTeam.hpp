@@ -20,11 +20,7 @@ public:
     class FormationPairs;
     // XP2 declaration 0x214f360
     const GameCore::PlotCoord & GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS point) const;
-    // XP2 declaration 0x214f370
-    // DWARF: GameCore::AI::Operation::OperationTeam::const_iterator begin() const;
     const_iterator begin() const;
-    // XP2 declaration 0x214f380
-    // DWARF: GameCore::AI::Operation::OperationTeam::const_iterator end() const;
     const_iterator end() const;
     void Initialize(GameCore::Player::Instance * player, const GameCore::AI::Operation::TeamDefinition & def);
     // XP2 declaration 0x215cd50
@@ -51,30 +47,20 @@ private:
 public:
     void AssignToTeam(GameCore::Unit::Instance * unit);
     bool HasUnit(const GameCore::Unit::Instance * unit) const;
-    // XP2 declaration 0x21602d0
     void RemoveUnit(GameCore::IDType unitId);
     // XP2 declaration 0x2160330
     void LogStatus(int gameTurn, GameCore::PlayerTypes playerId, const char * opName, unsigned int teamNumber) const;
     int FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, const char * operationName);
-    // XP2 declaration 0x2161310
     int AddUnitList();
-    // XP2 declaration 0x2161360
     GameCore::IdList & GetUnitList(unsigned int list);
-    // XP2 declaration 0x2161390
     const GameCore::IdList & GetUnitList(unsigned int list) const;
-    // XP2 declaration 0x21613c0
     GameCore::PlotCoord & GetUnitListLocation(unsigned int list);
-    // XP2 declaration 0x21613f0
     const GameCore::PlotCoord & GetUnitListLocation(unsigned int list) const;
     void UpdateMovePoints();
     void SetRallyPoint(const Simulation::PlotCoord & rally);
     void SetTargetPoint(const Simulation::PlotCoord& target);
     bool MeetsMinimumRequirements() const;
-    // XP2 declaration 0x26d7660
-    // DWARF: GameCore::AI::Operation::OperationTeam::iterator begin();
     iterator begin();
-    // XP2 declaration 0x26d7670
-    // DWARF: GameCore::AI::Operation::OperationTeam::iterator end();
     iterator end();
     // XP2 declaration 0x26d8160
     void AddEndangeredUnit(GameCore::IDType unitId);
@@ -84,9 +70,7 @@ public:
     // XP2 declaration 0x26f4aa0
     const GameCore::IdList & GetEndangeredMembers() const;
     int GetStrengthAdvantage() const;
-    // XP2 declaration 0x2702c40
     bool HasUnitList(unsigned int list) const;
-    // XP2 declaration 0x2702cb0
     bool HasUnitListLocation(unsigned int list) const;
 
     GameCore::Player::Instance * m_player;  // 0x0
@@ -99,10 +83,10 @@ public:
     std::vector<int> m_perRequirement;  // 0x30
     GameCore::IdList m_newTeamMembers;  // 0x48
     std::vector<Simulation::PlotCoord> m_memberStorageLocation;  // 0x60
-    std::vector<std::vector<unsigned int>> m_memberStorage;  // 0x78
+    std::vector<GameCore::IdList> m_memberStorage;  // 0x78
     bool m_hasEnemiesNear;  // 0x90
-    int m_localEnemyStrength;  // 0x94
-    int m_localTeamStrength;  // 0x98
+    int m_localEnemyStrength{};  // 0x94
+    int m_localTeamStrength{};  // 0x98
     GameCore::IdList m_endangeredMembers;  // 0xa0
     std::vector<AiTarget> m_teamTargets;  // 0xb8
     std::vector<GameCore::AI::Operation::OperationTeam::FormationPairs> m_formationPairs;  // 0xd0
