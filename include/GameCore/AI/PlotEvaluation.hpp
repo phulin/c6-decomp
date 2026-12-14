@@ -12,20 +12,17 @@ class PlotEvaluation {
 public:
     PlotEvaluation();
     ~PlotEvaluation();
-    // XP2 declaration 0x212ca90
     PlotEvaluation(GameCore::AI::PlotEvaluation &&);
-    // XP2 declaration 0x2133f70
     PlotEvaluation(const GameCore::AI::PlotEvaluation &);
     // XP2 declaration 0x21920b0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2192370
     void Initialize();
-    // XP2 declaration 0x2192400
     void Reset();
-    // XP2 declaration 0x2195260
     GameCore::AI::PlotEvaluation & operator=(GameCore::AI::PlotEvaluation &&);
 private:
+    friend class CityPlanner;
+    friend struct StrategicLifetimeTest;
     GameCore::PlotCoord Location;  // 0x0
     GameCore::ContinentTypes Continent;  // 0x8
     GameCore::YieldIndexList<int> InnerRingYield;  // 0x10

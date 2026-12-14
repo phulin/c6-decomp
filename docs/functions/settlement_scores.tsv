@@ -1,0 +1,30 @@
+rva	implementation	test	status	limits	assembly
+0x211f030	GameCore::AI::CityPlanner::DoTurnActivate	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Increment the elapsed counter. At the previous count limit subtract the decrement with a floor at that decrement, then reset turns.	-
+0x211f220	GameCore::AI::CityPlanner::EvaluateSettleLocation	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Require reveal and valid placement, then read nearest city, promises, danger and loyalty from attached systems. GNU 0x211f5af passes radius five. Store zero on rejection. Unbound diplomacy, influence, target knowledge, resources and identity data are skipped.	-
+0x211f6e0	GameCore::AI::CityPlanner::ScorePlot	tests/GameCore/AI/CityBuild.cpp settlementRegions	partial	Use the twelve indexed evaluators, Q8 accumulation, the AI rejection modifier and signed danger. UI recommendation text remains pending.	inline
+0x21217a0	GameCore::AI::GrandStrategic::DoTurnActivate	tests/GameCore/AI/CityBuild.cpp settlementRegions	partial	First priority-four nonhuman minor activation with an attached simulation map creates jobs for nonempty regions with areas. Submit and join before Homeland. Stock rules c880adaedcfd6da7 give no inherited PlotEvaluations or SettlementPreferences to any of 39 minor leaders. Zero with nonnegative danger is inferred from the rules and code. The seven stock-city-state-opening traces omit site values and radii. Further strategy, expansion incentives and priority adjustments pending.	inline
+0x2124190	GameCore::AI::CityPlanner::EvaluateSettleLocation closure	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Revealed plots only. Foreign city distance, inner ring and CITY_MIN_RANGE yields and resource counts, features through range two.	-
+0x21244a0	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Nearest enemy city.	-
+0x2124590	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Nearest friendly city.	-
+0x2124680	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	New adjacent resources.	-
+0x2124780	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Weighted inner yields.	-
+0x2124900	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Weighted full yields.	-
+0x2124a80	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Coastal without fresh water.	-
+0x2124b80	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Fresh water.	-
+0x2124c70	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Specific resources.	-
+0x2124df0	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Specific features.	-
+0x2124f70	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Resource classes.	-
+0x2125190	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Foreign and new continent.	-
+0x21252e0	GameCore::AI::CityPlanner::ScorePlot site evaluator	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Cultural pressure and inclusive lower cutoff.	-
+0x21253d0	GameCore::AI::GrandStrategic::DoTurnActivate evaluation closure	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Forward the live plot, output and job scratch to the bound planner.	-
+0x2125490	GameCore::AI::GrandStrategic::DoTurnActivate initialization closure	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Initialize the job scratch once per existing region.	-
+0x21279a0	GameCore::AI::VictoryStrategy::BeginTurn	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Clear completion.	-
+0x2127af0	GameCore::AI::RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>::Initialize	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Bind owner, ID, callback, site count and scratch. Clear both result flags.	-
+0x2127bc0	GameCore::AI::CityPlanner::SetBaseExpansionScore	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Take the signed minimum of current and supplied base.	-
+0x212ca90	GameCore::AI::PlotEvaluation::PlotEvaluation	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Move member lists and copy scalar scratch fields.	-
+0x212cc50	GameCore::AI::RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>::Execute	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Scan live map plots in index order, bound output by allocated sites, stable sort descending and publish readiness.	-
+0x2133f70	GameCore::AI::PlotEvaluation::PlotEvaluation	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Independent memberwise copy including lists.	-
+0x2192370	GameCore::AI::PlotEvaluation::Initialize	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Size resource and feature arrays from the repository, then reset.	-
+0x2192400	GameCore::AI::PlotEvaluation::Reset	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Invalidate coordinate and continent, reset index lists and counts while preserving PlotScore.	-
+0x2195260	GameCore::AI::PlotEvaluation::operator=	tests/GameCore/AI/CityBuild.cpp settlementRegions	implemented	Move assignment of scratch state.	-
+0x21d9960	GameCore::AI::VictoryStrategy::Execute	tests/GameCore/AI/CityBuild.cpp settlementRegions	partial	Clear change and exclusive flags. Only empty strategy repositories finish. Stock rules contain 16 strategies, including 14 with an Is Not Major disqualifier. Nonempty execution remains pending.	inline

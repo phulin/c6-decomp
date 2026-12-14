@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -46,7 +47,10 @@ struct RegionEvaluator {
     // Linux XP2 template RegionEvaluator.GetRegion
     std::uint32_t GetRegion() const { return region; }
     // Linux XP2 template RegionEvaluator.IsReady
-    bool IsReady() const { return complete; }
+    bool IsReady() const {
+        // Military may poll in the same dispatch, before Control joins the workers.
+        return std::atomic_ref<const bool>(complete).load(std::memory_order_acquire);
+    }
     // Linux XP2 template RegionEvaluator.HasLocation
     bool HasLocation() const { return has_location; }
     // Linux XP2 template RegionEvaluator.Scratchpad
@@ -77,7 +81,6 @@ struct RegionEvaluator {
                " good spot, Evals: " + format(sites) + " Scratchpad: " + format(scratch);
     }
 
-    // Linux XP2 template RegionEvaluator.Execute
     void Execute(const auto& plots, auto region_of) {
         Scan(sites, has_location, complete, [&](auto accept) {
             if (region == UINT32_MAX || !evaluator) return;
@@ -98,7 +101,7 @@ struct RegionEvaluator {
             return true;
         });
         std::stable_sort(sites.begin(), sites.end());
-        ready = true;
+        std::atomic_ref<bool>(ready).store(true, std::memory_order_release);
     }
 
     static void Execute(std::int32_t id, std::vector<Site>& sites, bool& has_location, bool& complete,

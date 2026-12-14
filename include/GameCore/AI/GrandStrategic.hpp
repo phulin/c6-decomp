@@ -39,6 +39,15 @@ private:
 
 namespace GameCore::AI {
 
+template<>
+struct RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>
+    : Platform::Job, RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation, Map::Plot::Instance> {
+    using EvalFcn = Evaluate;
+    using InitFcn = std::function<void(PlotEvaluation&)>;
+    void Initialize(PlayerTypes owner, IDType id, EvalFcn evaluate, InitFcn initialize);
+    void Execute(std::uint32_t threadId) override;
+};
+
 class GrandStrategic {
 public:
     bool IsProjectFavored(GameCore::ProjectTypes project) const;
@@ -94,7 +103,6 @@ private:
 public:
     // XP2 declaration 0x2121790
     bool IsPursuingStrategy(int iStrategyIndex) const;
-    // XP2 declaration 0x21217a0
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     int GetBestSettleLocation(GameCore::PlotCoord & location, GameCore::PlotCoord excludeLocation) const;
 private:
@@ -113,6 +121,7 @@ public:
     void OnFoundCity(const GameCore::City::Instance * city);
 private:
     friend struct GrandStrategicTest;
+    friend struct StrategicLifetimeTest;
     auto& settleEvaluators() { return m_settleCities.m_value; }
     friend struct CityManager;
     bool AddPrimaryRegion(GameCore::IDType regionId);
@@ -146,7 +155,7 @@ private:
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xb8
     GameCore::Message::Handle m_startTurnSignal;  // 0xc8
     GameCore::Message::Handle m_offTurnSignal;  // 0xd8
-    using SettleEvaluator = RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation, GameCore::Map::Plot::Instance>;
+    using SettleEvaluator = RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>;
     FAutoVariable<std::vector<SettleEvaluator>, GrandStrategic> m_settleCities;  // 0xe8
     FAutoVariable<CityPlanner, GrandStrategic> m_cityPlanner;  // 0x110
     UnitProduction m_unitProduction;  // 0x190

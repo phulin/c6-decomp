@@ -31,19 +31,15 @@ public:
     ~CityPlanner();
     void Uninitialize();
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x211f030
     void DoTurnActivate(int turnLimit, int settlementDecrement);
     using YieldPreferences = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
     void InitializeCityPriorities(const YieldPreferences & yieldAdvantages, YieldPreferences & yieldPreferences) const;
-    // XP2 declaration 0x211f220
     bool EvaluateSettleLocation(const GameCore::Map::Plot::Instance * plot, GameCore::AI::CitySettleSiteEvaluation & evaluation, GameCore::AI::PlotEvaluation & scratchpad) const;
-    // XP2 declaration 0x211f6e0
     // DWARF: GameAttribute ScorePlot(const GameCore::AI::PlotEvaluation & plotEval, GameCore::AI::SettleScoreInformation * info) const;
     ::GameAttribute ScorePlot(const GameCore::AI::PlotEvaluation & plotEval, GameCore::AI::SettleScoreInformation * info) const;
     // XP2 declaration 0x211fab0
     bool DesiresTradeUnit() const;
     void ResetExpansionScore(int baseScore, int perCity);
-    // XP2 declaration 0x2127bc0
     void SetBaseExpansionScore(int baseScore);
     int GetExpansionScore() const;
     // XP2 declaration 0x2127d70
@@ -55,8 +51,8 @@ private:
     friend struct StrategicLifetimeTest;
     friend class GrandStrategic;
     GameCore::Player::Instance * m_player;  // 0x0
-    int m_expansionScore;  // 0x8
-    int m_turnsSinceCityFounding;  // 0xc
+    int m_expansionScore{};  // 0x8
+    int m_turnsSinceCityFounding{};  // 0xc
     CityEvaluation m_settlePreferences;  // 0x10
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> m_wonderPreferences;  // 0x28
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> m_districtPreferences;  // 0x40

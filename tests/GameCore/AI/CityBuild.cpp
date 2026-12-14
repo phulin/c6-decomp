@@ -1,4 +1,6 @@
 #include "BehaviorTreeGame.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Definition/Strategy.hpp"
 #include "GameCore/Definition/BoostHandler.hpp"
 #include "GameCore/Definition/BoostName.hpp"
 #include "AssaultRules.hpp"
@@ -6334,6 +6336,10 @@ void activation() {
 namespace Platform {
 
 struct JobLifetimeTest {
+    static bool submitted(const Job& job, std::string_view name) {
+        return !job.task && !job.jobSet && job.id.m_nChannel == 31 && job.id.m_szName == name;
+    }
+
     static void run(const Job& job) {
         static_assert(sizeof(Job) == 0x28 && std::is_abstract_v<Job> && std::has_virtual_destructor_v<Job>);
         static_assert(sizeof(JobID) == 0x10 && offsetof(JobID, m_szName) == 0 &&
@@ -6497,6 +6503,194 @@ struct StrategicLifetimeTest {
         player.behavior_trees = nullptr;
         Context::Globals::ms_pkParameters = defs.restore.parameters;
         f.roster.manager.upkeep = nullptr;
+    }
+
+    static void settlementRegions() {
+        using namespace Definitions;
+        sqlite3* raw{};
+        check(!sqlite3_open(":memory:", &raw), "open settlement list database");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        check(!sqlite3_exec(raw, R"(
+            CREATE TABLE Leaders(LeaderType, InheritFrom);
+            CREATE TABLE LeaderTraits(LeaderType, TraitType);
+            CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+            CREATE TABLE AgendaTraits(AgendaType, TraitType);
+            CREATE TABLE Difficulties(DifficultyType);
+            CREATE TABLE AllowedMoves(AllowedMoveType);
+            CREATE TABLE Buildings(BuildingType);
+            CREATE TABLE Districts(DistrictType);
+            CREATE TABLE AiBuildSpecializations(SpecializationType);
+            CREATE TABLE PlotEvalConditions(ConditionType);
+            CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
+            CREATE TABLE AiFavoredItems(ListType, Item, Favored BOOLEAN, Value, StringVal, TooltipString);
+            INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_GENEVA','LEADER_MINOR_CIV_SCIENTIFIC'),
+                ('LEADER_MINOR_CIV_SCIENTIFIC','LEADER_MINOR_CIV_DEFAULT'), ('LEADER_MINOR_CIV_DEFAULT',NULL);
+            INSERT INTO LeaderTraits VALUES ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT'),
+                ('LEADER_MINOR_CIV_SCIENTIFIC','MINOR_CIV_SCIENTIFIC_TRAIT'),
+                ('LEADER_MINOR_CIV_GENEVA','MINOR_CIV_GENEVA_TRAIT');
+            INSERT INTO PlotEvalConditions VALUES ('Nearest Enemy City'),('Nearest Friendly City'),('New Resources'),
+                ('Inner Ring Yield'),('Total Yield'),('Coastal'),('Fresh Water'),('Specific Resource'),
+                ('Specific Feature'),('Resource Class'),('Foreign Continent'),('Cultural Pressure');
+            INSERT INTO AiLists VALUES ('StandardSettlePlot','TRAIT_LEADER_MAJOR_CIV','PlotEvaluations',NULL,NULL,NULL);
+            INSERT INTO AiFavoredItems VALUES
+                ('StandardSettlePlot','Inner Ring Yield',0,2,'YIELD_PRODUCTION',NULL),
+                ('StandardSettlePlot','Total Yield',0,2,'YIELD_PRODUCTION',NULL),
+                ('StandardSettlePlot','Fresh Water',0,20,NULL,NULL),
+                ('StandardSettlePlot','Cultural Pressure',1,-6,NULL,NULL);
+        )", nullptr, nullptr, nullptr), "seed settlement preferences");
+        UnitDefinitions defs;
+        defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+        auto& leader = defs.append(GetLeaderDefinitions());
+        leader.SetLeaderType("LEADER_MINOR_CIV_GENEVA");
+        defs.append(GetCivilizationDefinitions()).SetCivilizationType("CIVILIZATION_GENEVA");
+        defs.append(GetTerrainDefinitions());
+        for (auto name : {"Nearest Enemy City", "Nearest Friendly City", "New Resources", "Inner Ring Yield",
+                          "Total Yield", "Coastal", "Fresh Water", "Specific Resource", "Specific Feature",
+                          "Resource Class", "Foreign Continent", "Cultural Pressure"}) {
+            auto& condition = defs.append(GetPlotEvalConditionDefinitions());
+            condition.SetDatabaseRowId(condition.GetCollectionIndex() + 1);
+            condition.SetConditionType(name);
+        }
+        auto& global = defs.catalog.global_ai;
+        global.Initialize();
+        Game::GlobalParameters parameters;
+        Context::Globals::ms_pkParameters = &parameters;
+        Fixture f;
+        MinorCityCenter center(f);
+        f.turns.players[0].valid = true;
+        auto& player = f.game.players[0];
+        player.game = &f.game;
+        player.roster = &f.roster;
+        player.ever_alive = true;
+        player.difficulty = 0;
+        auto& slot = f.config.slots[0];
+        slot.leader = leader.GetTypeHash();
+        slot.civilization = 0;
+        slot.status = 2;
+        InfluenceMap influence;
+        player.influence_map = &influence;
+        auto& danger = influence.bindMap(f.map);
+        danger.resize(f.map.GetPlotCount());
+        Simulation::Wonders::World land{center.builder};
+        Simulation::Harvest::World harvest{center.builder, center.visibility};
+        Map::Terrain::Builder terrain{harvest, land};
+        Map::Instance map{f.map, terrain};
+        defs.catalog.game.map_instance = f.game.map_instance = &map;
+        const auto area = map.areas.Add()->GetID();
+        auto& regions = map.EditRegions();
+        regions.Add()->SetArea(area);
+        regions.Add()->ChangePlotCount(1);
+        auto* firstRegion = regions.Add();
+        auto* lastRegion = regions.Add();
+        firstRegion->SetArea(area);
+        lastRegion->SetArea(area);
+        for (int x : {4, 18, 30}) {
+            auto* region = x == 30 ? lastRegion : firstRegion;
+            map.regions.owners.at(f.map.GetPlotIndex(x, 18)) = region;
+            region->ChangePlotCount(1);
+            for (int dx : {0, 1, 3, 4})
+                center.visibility.EditVisibility(0).SetGroupRevealed(
+                    Simulation::Visibility::combined, f.map.GetPlotIndex(x + dx, 18), true);
+        }
+        const auto location = f.map.GetPlotIndex(18, 18);
+        map.View(location).ChangeRiverCrossingCount(1);
+        danger[location] = 3;
+        f.cities.plots.at(f.map.GetPlotIndex(30, 18)).water = true;
+        auto& ai = center.strategy;
+        ai.bind(player);
+        auto& jobs = ai.settleEvaluators();
+        using Priority = Control::ControlPriority;
+        ai.DoTurnActivate(Priority{3}, true);
+        ai.DoTurnActivate(Priority{4}, false);
+        slot.level = init::major;
+        ai.DoTurnActivate(Priority{4}, true);
+        slot.level = Simulation::Religion::minor_level;
+        slot.status = 3;
+        ai.DoTurnActivate(Priority{4}, true);
+        check(jobs.empty(), "settlement activation checks priority, first pass and actor");
+        slot.status = 2;
+        ai.DoTurnActivate(Priority{4}, true);
+        check(jobs.size() == 2 && jobs[0].GetRegion() == firstRegion->GetID() &&
+              jobs[1].GetRegion() == lastRegion->GetID() && jobs[0].sites.size() == 2 &&
+              jobs[0].IsReady() && jobs[1].IsReady() && !jobs[0].HasLocation() &&
+              jobs[0].scratch.IsValid && !jobs[1].scratch.IsValid && !global.AreJobsRunning() &&
+              Platform::JobLifetimeTest::submitted(jobs[0], "Settle City Evaluation") &&
+              ai.GetSettleScoreFor({18, 18}) == FixedPoint{0} && ai.GetSettleScoreFor({19, 18}) == FixedPoint{-1},
+              "activation joins occupied regions in slot order and stores zero even without major preferences");
+
+        // Give the fixture an explicit list to exercise all scoring stages with a positive result.
+        check(!sqlite3_exec(raw, "UPDATE AiLists SET LeaderType='MINOR_CIV_DEFAULT_TRAIT'",
+                            nullptr, nullptr, nullptr), "assign test settlement weights");
+        auto& planner = ai.GetCityPlanner();
+        planner.Initialize(&player);
+        ai.BeginTurn(Priority{-1});
+        check(!jobs[0].IsReady() && ai.GetSettleScoreFor({4, 18}) == FixedPoint{0},
+              "begin turn retains the previous site list");
+        int polls = 0;
+        ai.DoOffTurn([&] {
+            ++polls;
+            return OffTurnProcessingStatus::PROCESSED_STOP;
+        });
+        global.WaitForJobs();
+        PlotCoord best{};
+        check(ai.GetBestSettleLocationInArea(best, area) == 29 && best == PlotCoord{18, 18},
+              "higher scoring site sorts ahead of the earlier plot");
+        const auto& scratch = jobs[0].scratch;
+        check(polls == 1 && ai.victoryStrategy().m_isDone &&
+              Platform::JobLifetimeTest::submitted(ai.victoryStrategy(), "Victory Conditions") &&
+              jobs[0].IsReady() && jobs[0].HasLocation() && jobs[1].IsReady() && !jobs[1].HasLocation() &&
+              scratch.IsValid && scratch.Danger == 3 && scratch.HasFreshWater &&
+              scratch.FullCityYield[1] == 4 && scratch.InnerRingYield[1] == 2 && scratch.NumTerrains[0] == 2 &&
+              ai.GetSettleScoreFor({18, 18}) == FixedPoint{29} && ai.GetSettleScoreFor({4, 18}) == FixedPoint{12} &&
+              ai.GetSettleScoreFor({30, 18}) == FixedPoint{0},
+              "off-turn joins empty strategy and region jobs with revealed yields, fresh water and influence");
+        PlotEvaluation copy(scratch);
+        copy.CulturalPressure = -6;
+        check(!planner.ScorePlot(copy, nullptr).Value().raw, "pressure at threshold rejects positive AI site");
+        PlotEvaluation moved(std::move(copy));
+        copy = std::move(moved);
+        copy.PlotScore = FixedPoint{7};
+        copy.Reset();
+        check(!copy.IsValid && !copy.FullCityYield[1] && copy.PlotScore == FixedPoint{7} &&
+              scratch.FullCityYield[1] == 4 && !f.gameplay.calls && !f.gameplay.seed && !f.map_random.calls,
+              "scratch copies own their lists and scoring preserves gameplay and map RNG");
+
+        // Stock has a populated strategy repository. Exercise the real bounded control loop
+        // with a settler and no founded cities. Victory analysis is independent of region readiness.
+        defs.append(GetStrategyDefinitions()).SetStrategyType("STRATEGY_NAVAL");
+        auto& settler = defs.append(GetUnitDefinitions());
+        settler.SetUnitType("UNIT_SETTLER");
+        f.unit_defs[0].hash = settler.GetUnitTypeHash();
+        f.unit_defs[0].combat = 0;
+        f.training.major = false;
+        f.costs.build_units = {0};
+        PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+        init::UnitManager manager{f.roster.grants, f.training, promotions};
+        f.roster.grants.unit_manager = &manager;
+        Targets targets;
+        targets.EditKnowledgeBase().game = &f.game;
+        player.external_targets = &targets;
+        auto city = f.cities.players[0].cities.extract(first);
+        danger[location] = 5;
+        polls = 0;
+        int passes = 0, activations = 0;
+        f.control.check_time = [&] { ++polls; return Simulation::OffTurnStatus::more; };
+        f.control.off_turn_signal = [&] { ++passes; return false; };
+        f.control.listeners.emplace_back(Control::Manager::Listener{
+            [&](int priority, bool firstActivation, Random&) {
+                check(firstActivation && priority == 4 - activations && ai.IsDoneOffTurn() &&
+                      ai.GetSettleScoreFor({18, 18}) == FixedPoint{27},
+                      "priority listeners see joined region results");
+                ++activations;
+            }});
+        f.control.BeginTurn();
+        f.control.DoTurnActivate(true, f.gameplay);
+        check(passes == 2 && polls == 1 && activations == 5 && !global.AreJobsRunning() &&
+              !ai.victoryStrategy().m_isDone && !f.gameplay.calls && !f.map_random.calls,
+              "nonempty strategy definitions preserve pending victory state without delaying activation");
+        f.cities.players[0].cities.insert(std::move(city));
+        player.external_targets = nullptr;
+        f.roster.grants.unit_manager = nullptr;
     }
 
     static void cityLists() {
@@ -6728,6 +6922,7 @@ struct StrategicLifetimeTest {
 
 int main() {
     GameCore::AI::StrategicLifetimeTest::cityLists();
+    GameCore::AI::StrategicLifetimeTest::settlementRegions();
     registration();
     cityBuildArchive();
     jobs();

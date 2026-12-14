@@ -1,14 +1,12 @@
 #include "GameCore/AI/VictoryStrategy.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x21279a0
+// Linux XP2 RVA 0x21279a0
 void VictoryStrategy::BeginTurn() {
-    /* XP2 assembly
-    0x21279a0: mov    BYTE PTR [rdi+0xf0],0x0
-    0x21279a7: ret
-    */
-    xp2::unimplemented(0x21279a0);
+    m_isDone = false;
 }
 
 // Linux XP2 RVA 0x2127c80
@@ -1410,7 +1408,7 @@ void VictoryStrategy::LogVictories(bool startedExclusive) const {
     xp2::unimplemented(0x21d9740);
 }
 
-// XP2 pending 0x21d9960
+// Linux XP2 RVA 0x21d9960
 void VictoryStrategy::Execute(const uint32_t nThreadID) {
     /* XP2 assembly
     0x21d9960: push   rbp
@@ -1694,7 +1692,12 @@ void VictoryStrategy::Execute(const uint32_t nThreadID) {
     0x21d9d9f: pop    rbp
     0x21d9da0: ret
     */
-    xp2::unimplemented(0x21d9960);
+    std::fill(m_mustChangeState.begin(), m_mustChangeState.end(), false);
+    std::fill(m_meetsExclusiveCondition.begin(), m_meetsExclusiveCondition.end(), false);
+    // Per-strategy conditions remain unresolved. Do not publish completion
+    // for a nonempty repository, including the stock minor-player case.
+    if (Definitions::GetStrategyDefinitions().GetCount()) return;
+    m_isDone = true;
 }
 
 // XP2 pending 0x21d9e40

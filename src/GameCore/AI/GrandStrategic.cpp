@@ -16,6 +16,9 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include <algorithm>
 
@@ -51,6 +54,36 @@ void KnownRegions::insert(unsigned int id) {
 } // namespace Simulation::Regions
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2127af0
+void RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>::Initialize(
+    PlayerTypes owner, IDType id, EvalFcn evaluate, InitFcn initialize) {
+    player = int(owner);
+    region = id;
+    evaluator = evaluate;
+    if (const auto* entry = Context::Globals::GetMap()->GetRegions().Get(id)) {
+        sites.resize(entry->GetPlotCount());
+        if (initialize) initialize(Scratchpad());
+    }
+    has_location = complete = false;
+}
+
+// Linux XP2 RVA 0x212cc50
+void RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>::Execute(std::uint32_t) {
+    Scan(sites, has_location, complete, [&](auto accept) {
+        if (region == UINT32_MAX || !evaluator) return;
+        const auto& map = *Context::Globals::GetMap();
+        for (unsigned i = 0; i < map.grid.GetPlotCount(); ++i) {
+            if (!map.grid.GetPlot(i)) continue;
+            const auto plot = map.View(i);
+            const auto* entry = plot.GetRegion();
+            if (!entry || entry->GetID() != region) continue;
+            if (!accept([&](CitySettleSiteEvaluation& site) {
+                return evaluator(&plot, site, Scratchpad());
+            })) break;
+        }
+    });
+}
 
 void GrandStrategic::bind(Player::Instance& owner) {
     m_pPlayer = &owner;
@@ -855,6 +888,7 @@ GrandStrategic::GrandStrategic() {
     0x21205c0: call   1f76d40 <_Unwind_Resume@plt>
     */
     m_pPlayer = nullptr;
+    m_priority.m_value = Control::ControlPriority{4};
 }
 
 // Linux XP2 RVA 0x21205d0
@@ -1904,43 +1938,10 @@ void GrandStrategic::Uninitialize() {
 
 // Linux XP2 RVA 0x2121710
 bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) {
-    /* XP2 assembly
-    0x2121710: push   r14
-    0x2121712: push   rbx
-    0x2121713: push   rax
-    0x2121714: mov    rbx,rdi
-    0x2121717: lea    rdi,[rbx+0x190]
-    0x212171e: call   1f76600 <GameCore::AI::UnitProduction::Reset()@plt>
-    0x2121723: lea    rdi,[rbx+0x280]
-    0x212172a: call   1f983c0 <FAutoVariable<GameCore::AI::VictoryStrategy, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x212172f: mov    rdi,rax
-    0x2121732: call   1f46e20 <GameCore::AI::VictoryStrategy::BeginTurn()@plt>
-    0x2121737: add    rbx,0xe8
-    0x212173e: mov    rdi,rbx
-    0x2121741: call   1f25670 <FAutoVariable<Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x2121746: mov    r14,rax
-    0x2121749: mov    rdi,r14
-    0x212174c: call   1e3d920 <Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2121751: mov    rbx,rax
-    0x2121754: mov    rdi,r14
-    0x2121757: call   1ef2d10 <Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x212175c: mov    r14,rax
-    0x212175f: cmp    rbx,r14
-    0x2121762: je     2121784
-    0x2121764: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2121770: mov    rdi,rbx
-    0x2121773: call   1f4d070 <GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>::Reset()@plt>
-    0x2121778: add    rbx,0x160
-    0x212177f: cmp    r14,rbx
-    0x2121782: jne    2121770
-    0x2121784: mov    al,0x1
-    0x2121786: add    rsp,0x8
-    0x212178a: pop    rbx
-    0x212178b: pop    r14
-    0x212178d: ret
-    */
     (void)priority;
     m_unitProduction.Reset();
+    victoryStrategy().BeginTurn();
+    for (auto& region : settleEvaluators()) region.Reset();
     return true;
 }
 
@@ -1953,7 +1954,7 @@ bool GrandStrategic::IsPursuingStrategy(int iStrategyIndex) const {
     xp2::unimplemented(0x2121790);
 }
 
-// XP2 pending 0x21217a0
+// Linux XP2 RVA 0x21217a0
 void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x21217a0: push   rbp
@@ -3132,7 +3133,46 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     0x2122b0c: mov    rdi,rbx
     0x2122b0f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21217a0);
+    if (priority != m_priority.m_value || !firstActivation || !m_pPlayer || !m_pPlayer->game) return;
+    const auto owner = m_pPlayer->GetID();
+    const auto& world = *m_pPlayer->game;
+    if (!world.IsMinor(owner) || world.IsHuman(owner)) return;
+    auto* game = Context::Globals::GetGame();
+    const auto* map = Context::Globals::GetMap();
+    if (!map || map != world.map_instance || !game || !game->HasGlobalAi() ||
+        !Context::Globals::GetDefinitions() || !Context::Globals::GetParameters() ||
+        !map->GetPlayerVisibility().IsValid(owner) || !m_pPlayer->GetCities()) return;
+    auto& jobs = settleEvaluators();
+    if (jobs.empty()) {
+        const auto& regions = map->GetRegions();
+        jobs.reserve(regions.GetCount());
+        for (const auto& entry : regions.instances.entries) {
+            if (!entry || !map->GetAreas().Get(entry->GetArea()) || entry->GetPlotCount() <= 0) continue;
+            jobs.emplace_back().Initialize(PlayerTypes{owner}, entry->GetID(),
+                // Linux XP2 RVA 0x21253d0
+                [this](const Map::Plot::Instance* plot, CitySettleSiteEvaluation& site, PlotEvaluation& scratch) {
+                    return m_cityPlanner.m_value.EvaluateSettleLocation(plot, site, scratch);
+                },
+                // Linux XP2 RVA 0x2125490
+                [](PlotEvaluation& scratch) { scratch.Initialize(); });
+        }
+        auto& ai = game->GetGlobalAi();
+        Simulation::JobSubmission pending(ai.m_aiJobList);
+        for (auto& job : jobs) ai.SubmitJob(job, "Settle City Evaluation");
+        ai.RunJobs();
+        ai.WaitForJobs();
+    }
+    const auto preference = [&](const char* name) {
+        return unsigned(Types::GetIndex(CitySettlementPreferences(Utilities::MakeHash(name))));
+    };
+    const auto base = preference("SETTLEMENT_MIN_VALUE_NEEDED");
+    const auto turns = preference("SETTLEMENT_DECAY_TURNS");
+    const auto amount = preference("SETTLEMENT_DECAY_AMOUNT");
+    if (std::max({base, turns, amount}) < m_settlementValues.size()) {
+        GetCityPlanner().SetBaseExpansionScore(m_settlementValues[base]);
+        GetCityPlanner().DoTurnActivate(m_settlementValues[turns], m_settlementValues[amount]);
+    }
+    // Victory strategy, expansion incentives and later priority adjustments remain pending.
 }
 
 // Linux XP2 RVA 0x2122b50
@@ -3436,8 +3476,20 @@ GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(GameCore::AI::Sh
     0x212304b: jmp    1ec3120 <std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>::operator()() const@plt>
     */
     if (m_unitProduction.IsReady()) return OffTurnProcessingStatus::NOT_PROCESSED;
-    // Victory and settlement jobs are still pending. The unit calculation
-    // reads the player's existing knowledge after the native job barrier.
+    auto* game = Context::Globals::GetGame();
+    const auto* map = Context::Globals::GetMap();
+    if (!settleEvaluators().empty() && m_pPlayer && m_pPlayer->game &&
+        game && game->HasGlobalAi() && map && map == m_pPlayer->game->map_instance &&
+        Context::Globals::GetDefinitions() && Context::Globals::GetParameters() &&
+        map->GetPlayerVisibility().IsValid(m_pPlayer->GetID()) && m_pPlayer->GetCities() &&
+        m_pPlayer->game->IsMinor(m_pPlayer->GetID()) && !m_pPlayer->game->IsHuman(m_pPlayer->GetID())) {
+        auto& ai = game->GetGlobalAi();
+        Simulation::JobSubmission pending(ai.m_aiJobList);
+        ai.SubmitJob(victoryStrategy(), "Victory Conditions");
+        for (auto& job : settleEvaluators()) ai.SubmitJob(job, "Settle City Evaluation");
+        ai.RunJobs();
+        // Control::Manager joins the outstanding jobs after dispatch.
+    }
     m_unitProduction.CalculateBestUnits();
     return shouldContinue();
 }

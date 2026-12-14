@@ -1,4 +1,20 @@
 #include "GameCore/AI/CityPlanner.hpp"
+#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include <algorithm>
+#include <array>
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -129,23 +145,14 @@ void CityPlanner::AddPlayerAgenda(AgendaTypes agenda) {
     apply(ai.GetCitySiteHandler(), m_settlePreferences);
 }
 
-// XP2 pending 0x211f030
+// Linux XP2 RVA 0x211f030
 void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
-    /* XP2 assembly
-    0x211f030: mov    eax,DWORD PTR [rdi+0xc]
-    0x211f033: lea    ecx,[rax+0x1]
-    0x211f036: mov    DWORD PTR [rdi+0xc],ecx
-    0x211f039: cmp    eax,esi
-    0x211f03b: jl     211f051
-    0x211f03d: mov    eax,DWORD PTR [rdi+0x8]
-    0x211f040: sub    eax,edx
-    0x211f042: cmp    eax,edx
-    0x211f044: cmovl  eax,edx
-    0x211f047: mov    DWORD PTR [rdi+0x8],eax
-    0x211f04a: mov    DWORD PTR [rdi+0xc],0x0
-    0x211f051: ret
-    */
-    xp2::unimplemented(0x211f030);
+    const int previous = m_turnsSinceCityFounding;
+    m_turnsSinceCityFounding = int(unsigned(previous) + 1);
+    if (previous >= turnLimit) {
+        m_expansionScore = std::max(int(unsigned(m_expansionScore) - settlementDecrement), settlementDecrement);
+        m_turnsSinceCityFounding = 0;
+    }
 }
 
 // Linux XP2 RVA 0x211f060
@@ -165,281 +172,82 @@ void CityPlanner::InitializeCityPriorities(const YieldPreferences & yieldAdvanta
     }
 }
 
-// XP2 pending 0x211f220
+// Linux XP2 RVA 0x211f220
 bool CityPlanner::EvaluateSettleLocation(const GameCore::Map::Plot::Instance * plot, GameCore::AI::CitySettleSiteEvaluation & evaluation, GameCore::AI::PlotEvaluation & scratchpad) const {
-    /* XP2 assembly
-    0x211f220: push   rbp
-    0x211f221: push   r15
-    0x211f223: push   r14
-    0x211f225: push   r13
-    0x211f227: push   r12
-    0x211f229: push   rbx
-    0x211f22a: sub    rsp,0x158
-    0x211f231: mov    rbx,rcx
-    0x211f234: mov    r15,rdx
-    0x211f237: mov    r14,rsi
-    0x211f23a: mov    rbp,rdi
-    0x211f23d: mov    rdi,rbx
-    0x211f240: call   1eed430 <GameCore::AI::PlotEvaluation::Reset()@plt>
-    0x211f245: lea    rdi,[rsp+0xb0]
-    0x211f24d: mov    rsi,r14
-    0x211f250: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x211f255: mov    rax,QWORD PTR [rsp+0xb0]
-    0x211f25d: mov    QWORD PTR [r15],rax
-    0x211f260: lea    r13,[r15+0x8]
-    0x211f264: xor    r12d,r12d
-    0x211f267: xor    esi,esi
-    0x211f269: mov    rdi,r13
-    0x211f26c: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x211f271: mov    rdi,QWORD PTR [rbp+0x0]
-    0x211f275: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x211f27a: mov    DWORD PTR [rsp+0x44],eax
-    0x211f27e: mov    edi,eax
-    0x211f280: call   1e0fe80 <GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes)@plt>
-    0x211f285: test   r14,r14
-    0x211f288: je     211f63f
-    0x211f28e: mov    QWORD PTR [rsp+0x48],rbx
-    0x211f293: lea    rbx,[rsp+0xb0]
-    0x211f29b: mov    rdi,rbx
-    0x211f29e: mov    rsi,r14
-    0x211f2a1: mov    r12,rax
-    0x211f2a4: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x211f2a9: mov    QWORD PTR [rsp+0x78],r12
-    0x211f2ae: mov    rdi,r12
-    0x211f2b1: mov    rsi,rbx
-    0x211f2b4: call   1ee5be0 <GameCore::Map::Player::Visibility::Instance::IsRevealed(GameCore::PlotCoord const&) const@plt>
-    0x211f2b9: test   al,al
-    0x211f2bb: je     211f63c
-    0x211f2c1: lea    rbx,[rsp+0x38]
-    0x211f2c6: mov    rdi,rbx
-    0x211f2c9: mov    rsi,r14
-    0x211f2cc: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x211f2d1: mov    edi,DWORD PTR [rsp+0x44]
-    0x211f2d5: mov    rsi,rbx
-    0x211f2d8: call   1ec0cc0 <GameCore::City::Placement::IsValidFoundLocation(GameCore::PlayerTypes, GameCore::PlotCoord const&)@plt>
-    0x211f2dd: test   eax,eax
-    0x211f2df: je     211f63c
-    0x211f2e5: mov    rdi,r14
-    0x211f2e8: call   1e22400 <GameCore::Map::Plot::Instance::GetContinentType() const@plt>
-    0x211f2ed: mov    rbx,QWORD PTR [rsp+0x48]
-    0x211f2f2: mov    DWORD PTR [rbx+0x8],eax
-    0x211f2f5: mov    esi,0xffffffff
-    0x211f2fa: mov    rdi,r14
-    0x211f2fd: call   1fb8ea8 <GameCore::Map::Plot::Instance::IsCoastalLand(int) const@plt>
-    0x211f302: test   al,al
-    0x211f304: je     211f30d
-    0x211f306: mov    BYTE PTR [rbx+0x80],0x1
-    0x211f30d: mov    QWORD PTR [rsp+0x68],r13
-    0x211f312: mov    rdi,r14
-    0x211f315: call   1fb9270 <GameCore::Map::Plot::Instance::IsFreshWater() const@plt>
-    0x211f31a: test   al,al
-    0x211f31c: je     211f325
-    0x211f31e: mov    BYTE PTR [rbx+0x81],0x1
-    0x211f325: mov    QWORD PTR [rsp+0x70],r15
-    0x211f32a: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x211f32f: mov    QWORD PTR [rsp+0x50],rax
-    0x211f334: mov    QWORD PTR [rsp+0x60],rbp
-    0x211f339: mov    rdi,QWORD PTR [rbp+0x0]
-    0x211f33d: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x211f342: mov    rdi,rax
-    0x211f345: call   1e17130 <GameCore::Player::Cities::GetList() const@plt>
-    0x211f34a: mov    rbx,rax
-    0x211f34d: mov    rdi,rbx
-    0x211f350: call   1f56590 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin() const@plt>
-    0x211f355: mov    QWORD PTR [rsp+0xb0],rax
-    0x211f35d: mov    rdi,rbx
-    0x211f360: call   1f3a150 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end() const@plt>
-    0x211f365: mov    QWORD PTR [rsp+0x38],rax
-    0x211f36a: lea    rdi,[rsp+0xb0]
-    0x211f372: lea    rsi,[rsp+0x38]
-    0x211f377: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x211f37c: test   al,al
-    0x211f37e: je     211f400
-    0x211f384: mov    r12b,0x1
-    0x211f387: lea    rbp,[rsp+0xb0]
-    0x211f38f: lea    r13,[rsp+0x118]
-    0x211f397: lea    r15,[rsp+0x38]
-    0x211f39c: nop    DWORD PTR [rax+0x0]
-    0x211f3a0: mov    rdi,rbp
-    0x211f3a3: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x211f3a8: mov    rdi,rax
-    0x211f3ab: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x211f3b0: mov    rbx,rax
-    0x211f3b3: mov    rdi,r13
-    0x211f3b6: mov    rsi,r14
-    0x211f3b9: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x211f3be: mov    rdi,QWORD PTR [rsp+0x50]
-    0x211f3c3: mov    rsi,rbx
-    0x211f3c6: mov    rdx,r13
-    0x211f3c9: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x211f3ce: test   r12b,0x1
-    0x211f3d2: jne    211f3de
-    0x211f3d4: mov    rcx,QWORD PTR [rsp+0x48]
-    0x211f3d9: cmp    eax,DWORD PTR [rcx+0x70]
-    0x211f3dc: jge    211f3e9
-    0x211f3de: mov    rcx,QWORD PTR [rsp+0x48]
-    0x211f3e3: mov    DWORD PTR [rcx+0x70],eax
-    0x211f3e6: xor    r12d,r12d
-    0x211f3e9: mov    rdi,rbp
-    0x211f3ec: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x211f3f1: mov    rdi,rbp
-    0x211f3f4: mov    rsi,r15
-    0x211f3f7: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x211f3fc: test   al,al
-    0x211f3fe: jne    211f3a0
-    0x211f400: mov    r12,QWORD PTR [rsp+0x60]
-    0x211f405: mov    rdi,QWORD PTR [r12]
-    0x211f409: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x211f40e: mov    rbp,rax
-    0x211f411: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x211f416: mov    rdi,rax
-    0x211f419: call   1e9a190 <GameCore::Game::GlobalParameters::CITY_MIN_DISTANCE_FOR_INCURSION() const@plt>
-    0x211f41e: mov    DWORD PTR [rsp+0x5c],eax
-    0x211f422: mov    rdi,QWORD PTR [r12]
-    0x211f426: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x211f42b: mov    rdi,rax
-    0x211f42e: call   1ef03a0 <GameCore::AI::Targets::GetKnowledgeBase() const@plt>
-    0x211f433: mov    rdi,rax
-    0x211f436: call   1e99320 <GameCore::AI::CivKnowledge::GetKnownCities() const@plt>
-    0x211f43b: mov    rbx,rax
-    0x211f43e: mov    rdi,rbx
-    0x211f441: call   1f70f00 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x211f446: mov    r13,rax
-    0x211f449: mov    rdi,rbx
-    0x211f44c: call   1e71510 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x211f451: mov    r15,rax
-    0x211f454: cmp    r13,r15
-    0x211f457: je     211f4cc
-    0x211f459: lea    rbx,[rsp+0xb0]
-    0x211f461: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x211f470: mov    rdi,r13
-    0x211f473: call   1ecc860 <GameCore::AI::CityKnowledge::GetOwner() const@plt>
-    0x211f478: mov    edx,0xfadf5055
-    0x211f47d: xor    ecx,ecx
-    0x211f47f: xor    r8d,r8d
-    0x211f482: xor    r9d,r9d
-    0x211f485: mov    rdi,rbp
-    0x211f488: mov    esi,eax
-    0x211f48a: call   1eef7c0 <GameCore::Player::Diplomacy::IsPromiseMade(GameCore::PlayerTypes, GameCore::PromiseTypes, int*, bool*, bool*) const@plt>
-    0x211f48f: test   al,al
-    0x211f491: je     211f4c0
-    0x211f493: mov    rdi,rbx
-    0x211f496: mov    rsi,r14
-    0x211f499: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x211f49e: mov    rdi,r13
-    0x211f4a1: call   1edc700 <GameCore::AI::CityKnowledge::GetLocation() const@plt>
-    0x211f4a6: mov    rdi,QWORD PTR [rsp+0x50]
-    0x211f4ab: mov    rsi,rbx
-    0x211f4ae: mov    rdx,rax
-    0x211f4b1: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x211f4b6: cmp    eax,DWORD PTR [rsp+0x5c]
-    0x211f4ba: jl     211f63c
-    0x211f4c0: add    r13,0xe0
-    0x211f4c7: cmp    r15,r13
-    0x211f4ca: jne    211f470
-    0x211f4cc: mov    rdi,QWORD PTR [r12]
-    0x211f4d0: call   1ee6be0 <GameCore::Player::Instance::GetInfluenceMap() const@plt>
-    0x211f4d5: mov    rbx,rax
-    0x211f4d8: mov    rdi,r14
-    0x211f4db: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x211f4e0: mov    rdi,rbx
-    0x211f4e3: mov    esi,eax
-    0x211f4e5: call   1e13e10 <GameCore::AI::InfluenceMap::GetInfluence(int) const@plt>
-    0x211f4ea: mov    rbp,QWORD PTR [rsp+0x48]
-    0x211f4ef: mov    DWORD PTR [rbp+0x78],eax
-    0x211f4f2: mov    rdi,QWORD PTR [r12]
-    0x211f4f6: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x211f4fb: mov    ebx,eax
-    0x211f4fd: lea    r15,[rsp+0x110]
-    0x211f505: mov    rdi,r15
-    0x211f508: mov    rsi,QWORD PTR [rsp+0x70]
-    0x211f50d: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x211f512: lea    r12,[rsp+0xb0]
-    0x211f51a: xor    ecx,ecx
-    0x211f51c: mov    rdi,r12
-    0x211f51f: mov    esi,ebx
-    0x211f521: mov    rdx,r15
-    0x211f524: call   1f516a0 <GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(GameCore::PlayerTypes, GameCore::PlotCoord, bool)@plt>
-    0x211f529: mov    rdi,r12
-    0x211f52c: mov    r15,QWORD PTR [rsp+0x60]
-    0x211f531: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x211f536: mov    DWORD PTR [rbp+0x7c],eax
-    0x211f539: mov    rax,QWORD PTR [r15]
-    0x211f53c: mov    rcx,QWORD PTR [rsp+0x78]
-    0x211f541: mov    QWORD PTR [rsp+0x80],rcx
-    0x211f549: mov    QWORD PTR [rsp+0x88],rbp
-    0x211f551: mov    rbx,QWORD PTR [rsp+0x50]
-    0x211f556: mov    QWORD PTR [rsp+0x90],rbx
-    0x211f55e: mov    QWORD PTR [rsp+0x98],r14
-    0x211f566: mov    QWORD PTR [rsp+0xa0],rax
-    0x211f56e: mov    eax,DWORD PTR [rsp+0x44]
-    0x211f572: mov    DWORD PTR [rsp+0xa8],eax
-    0x211f579: movups xmm0,XMMWORD PTR [rsp+0x80]
-    0x211f581: movups xmm1,XMMWORD PTR [rsp+0x90]
-    0x211f589: movups xmm2,XMMWORD PTR [rsp+0xa0]
-    0x211f591: movups XMMWORD PTR [rsp+0x20],xmm2
-    0x211f596: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x211f59b: movups XMMWORD PTR [rsp],xmm0
-    0x211f59f: lea    r12,[rsp+0x120]
-    0x211f5a7: mov    rdi,r12
-    0x211f5aa: call   211f690 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::function<GameCore::AI::CityPlanner::EvaluateSettleLocation(GameCore::Map::Plot::Instance const*, GameCore::AI::CitySettleSiteEvaluation&, GameCore::AI::PlotEvaluation&) const::$_0, void>(GameCore::AI::CityPlanner::EvaluateSettleLocation(GameCore::Map::Plot::Instance const*, GameCore::AI::CitySettleSiteEvaluation&, GameCore::AI::PlotEvaluation&) const::$_0)>
-    0x211f5af: mov    edx,0x5
-    0x211f5b4: mov    rdi,rbx
-    0x211f5b7: mov    rsi,r14
-    0x211f5ba: mov    rcx,r12
-    0x211f5bd: call   1f7fbd0 <GameCore::Map::IInstance::IterateNeighbors(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<void (GameCore::Map::Plot::Instance const*)>) const@plt>
-    0x211f5c2: lea    rdi,[rsp+0x120]
-    0x211f5ca: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x211f5cf: mov    BYTE PTR [rbp+0x82],0x1
-    0x211f5d6: lea    rbx,[rsp+0xb0]
-    0x211f5de: xor    ecx,ecx
-    0x211f5e0: mov    rdi,rbx
-    0x211f5e3: mov    rsi,r15
-    0x211f5e6: mov    rdx,rbp
-    0x211f5e9: call   1e6e380 <GameCore::AI::CityPlanner::ScorePlot(GameCore::AI::PlotEvaluation const&, GameCore::AI::SettleScoreInformation*) const@plt>
-    0x211f5ee: lea    rdi,[rsp+0x38]
-    0x211f5f3: mov    rsi,rbx
-    0x211f5f6: call   1f54110 <GameAttribute::Value() const@plt>
-    0x211f5fb: mov    rbp,QWORD PTR [rsp+0x68]
-    0x211f600: lea    rsi,[rsp+0x38]
-    0x211f605: mov    rdi,rbp
-    0x211f608: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x211f60d: lea    rdi,[rsp+0xb0]
-    0x211f615: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x211f61a: lea    rbx,[rsp+0xb0]
-    0x211f622: xor    esi,esi
-    0x211f624: mov    rdi,rbx
-    0x211f627: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x211f62c: mov    rdi,rbp
-    0x211f62f: mov    rsi,rbx
-    0x211f632: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x211f637: mov    r12d,eax
-    0x211f63a: jmp    211f63f
-    0x211f63c: xor    r12d,r12d
-    0x211f63f: mov    eax,r12d
-    0x211f642: add    rsp,0x158
-    0x211f649: pop    rbx
-    0x211f64a: pop    r12
-    0x211f64c: pop    r13
-    0x211f64e: pop    r14
-    0x211f650: pop    r15
-    0x211f652: pop    rbp
-    0x211f653: ret
-    0x211f654: mov    rbx,rax
-    0x211f657: lea    rdi,[rsp+0xb0]
-    0x211f65f: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x211f664: mov    rdi,rbx
-    0x211f667: call   1f76d40 <_Unwind_Resume@plt>
-    0x211f66c: mov    rbx,rax
-    0x211f66f: lea    rdi,[rsp+0x120]
-    0x211f677: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x211f67c: mov    rdi,rbx
-    0x211f67f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x211f220);
+    scratchpad.Reset();
+    evaluation.Location = plot->plot.GetLocation();
+    evaluation.Score = 0;
+    const auto owner = m_player->GetID();
+    const auto& visibility = Context::Globals::GetPlayerVisibility(PlayerTypes{owner});
+    if (!visibility.IsRevealed(evaluation.Location)) return false;
+    const auto& map = *Context::Globals::GetMap();
+    const auto& placement = map.GetCities();
+    if (!placement.IsValidFoundLocation(owner, evaluation.Location)) return false;
+
+    scratchpad.Continent = ContinentTypes{plot->tile().GetContinentType()};
+    scratchpad.IsCoastal = placement.IsCoastalLand(plot->plot, -1);
+    scratchpad.HasFreshWater = plot->IsFreshWater();
+    bool first = true;
+    for (const auto& [slot, city] : m_player->GetCities()->GetList()) {
+        const auto distance = map.grid.GetPlotDistance(city.GetLocation(), evaluation.Location);
+        if (first || distance < scratchpad.MyNearestCity) scratchpad.MyNearestCity = distance;
+        first = false;
+    }
+    const auto* diplomacy = m_player->GetDiplomacy();
+    const auto* parameters = Context::Globals::GetParameters();
+    if (diplomacy && m_player->external_targets) {
+        for (const auto& city : m_player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
+            if (diplomacy->IsPromiseMade(int(city.GetOwner()), 0xfadf5055u) &&
+                map.grid.GetPlotDistance(evaluation.Location, city.GetLocation()) < parameters->CITY_MIN_DISTANCE_FOR_INCURSION())
+                return false;
+        }
+    }
+    if (m_player->influence_map)
+        scratchpad.Danger = m_player->GetInfluenceMap().GetInfluence(plot->plot.index);
+    if (placement.identities && placement.identities->find(owner)) {
+        const int pressure = City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
+            *placement.identities, owner, evaluation.Location, false);
+        scratchpad.CulturalPressure = FixedPoint::FromRaw(pressure).AsInt();
+    }
+
+    const auto& yields = map.build.yields;
+    map.grid.IterateNeighbors(&plot->plot, 5,
+        // Linux XP2 RVA 0x2124190
+        [&](const Map::IInstance::Plot* cell) {
+            if (!visibility.IsRevealed(cell->GetLocation())) return;
+            const int distance = map.grid.GetPlotDistance(cell->GetLocation(), evaluation.Location);
+            const auto& tile = yields.plots.at(cell->index);
+            if (tile.GetOwner() != -1 && tile.GetOwner() != owner) {
+                if (tile.IsCity(yields.defs))
+                    scratchpad.NearestEnemyCity = std::min(scratchpad.NearestEnemyCity, distance);
+                return;
+            }
+            if (!distance || distance > parameters->CITY_MIN_RANGE()) return;
+            ++scratchpad.NumTerrains[tile.GetTerrainType()];
+            for (const auto& row : Definitions::GetYieldDefinitions()) {
+                const int index = row->GetCollectionIndex();
+                const int amount = yields.GetYield(*cell, index, owner, true);
+                scratchpad.FullCityYield[index] += amount;
+                if (distance == 1) scratchpad.InnerRingYield[index] += amount;
+            }
+            if (distance <= 2 && tile.feature != -1) ++scratchpad.NumFeatures.at(tile.feature);
+            const int resource = yields.GetVisibleResource(owner, tile.resource);
+            if (resource == -1) return;
+            const int count = map.build.tiles.at(cell->index).GetResourceCount();
+            scratchpad.NumResources.at(resource) += count;
+            if (distance != 1) return;
+            const auto* resources = m_player->GetResources();
+            if (resources && !resources->GetResourceAmount(resource, Simulation::ResourceOwnership::Owned, true) &&
+                !Definition::Utility::IsResourceBonus(resource, yields.defs))
+                ++scratchpad.NewResourcesInInnerRing;
+            scratchpad.NumResourcesInnerRing.at(resource) += count;
+        });
+    scratchpad.IsValid = true;
+    evaluation.Score = ScorePlot(scratchpad, nullptr).Value();
+    return evaluation.Score.raw > 0;
 }
 
-// XP2 pending 0x211f6e0
+// Linux XP2 RVA 0x211f6e0
 ::GameAttribute CityPlanner::ScorePlot(const GameCore::AI::PlotEvaluation & plotEval, GameCore::AI::SettleScoreInformation * info) const {
     /* XP2 assembly
     0x211f6e0: push   rbp
@@ -692,7 +500,126 @@ bool CityPlanner::EvaluateSettleLocation(const GameCore::Map::Plot::Instance * p
     0x211faa6: mov    rdi,rbx
     0x211faa9: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x211f6e0);
+    using Site = CitySiteEvaluation;
+    using Plot = PlotEvaluation;
+    using Player = GameCore::Player::Instance;
+    using Evaluator = int (*)(const Site&, const Plot&, const Player&);
+    constexpr int reject = -9999;
+    // SiteEvaluators::evalFunctions at 0x3c00b50 is indexed by collection
+    // position, including inactive rows. Each callback returns an integer.
+    static constexpr std::array<Evaluator, 12> evaluators{{
+        // Linux XP2 RVA 0x21244a0
+        [](const Site& e, const Plot& p, const Player&) {
+            if (e.ThresholdValue > 0) return p.NearestEnemyCity < e.ThresholdValue ? reject : 0;
+            return int(unsigned(p.NearestEnemyCity) * e.Value);
+        },
+        // Linux XP2 RVA 0x2124590
+        [](const Site& e, const Plot& p, const Player&) {
+            if (e.ThresholdValue > 0) return p.MyNearestCity < e.ThresholdValue ? reject : 0;
+            return int(unsigned(p.MyNearestCity) * e.Value);
+        },
+        // Linux XP2 RVA 0x2124680
+        [](const Site& e, const Plot& p, const Player&) {
+            if (e.ThresholdValue > 0) return p.NewResourcesInInnerRing < e.ThresholdValue ? reject : 0;
+            return int(unsigned(p.NewResourcesInInnerRing) * e.Value);
+        },
+        // Linux XP2 RVA 0x2124780
+        [](const Site& e, const Plot& p, const Player&) {
+            unsigned total = 0;
+            for (const auto& row : Definitions::GetYieldDefinitions()) {
+                const int i = row->GetCollectionIndex();
+                total += unsigned(e.YieldValues.at(i)) * p.InnerRingYield[i];
+            }
+            return int(total);
+        },
+        // Linux XP2 RVA 0x2124900
+        [](const Site& e, const Plot& p, const Player&) {
+            unsigned total = 0;
+            for (const auto& row : Definitions::GetYieldDefinitions()) {
+                const int i = row->GetCollectionIndex();
+                total += unsigned(e.YieldValues.at(i)) * p.FullCityYield[i];
+            }
+            return int(total);
+        },
+        // Linux XP2 RVA 0x2124a80
+        [](const Site& e, const Plot& p, const Player&) {
+            if (e.ThresholdValue > 0) return p.IsCoastal ? 0 : reject;
+            return p.IsCoastal && !p.HasFreshWater ? e.Value : 0;
+        },
+        // Linux XP2 RVA 0x2124b80
+        [](const Site& e, const Plot& p, const Player&) {
+            if (e.ThresholdValue > 0) return p.HasFreshWater ? 0 : reject;
+            return p.HasFreshWater ? e.Value : 0;
+        },
+        // Linux XP2 RVA 0x2124c70
+        [](const Site& e, const Plot& p, const Player&) {
+            unsigned total = 0;
+            for (const auto& row : Definitions::GetResourceDefinitions()) {
+                const auto i = row->GetCollectionIndex();
+                total += unsigned(e.ResourceValues.at(i)) * p.NumResources.at(i);
+            }
+            return int(total);
+        },
+        // Linux XP2 RVA 0x2124df0
+        [](const Site& e, const Plot& p, const Player&) {
+            unsigned total = 0;
+            for (const auto& row : Definitions::GetFeatureDefinitions()) {
+                const auto i = row->GetCollectionIndex();
+                total += unsigned(e.FeatureValues.at(i)) * p.NumFeatures.at(i);
+            }
+            return int(total);
+        },
+        // Linux XP2 RVA 0x2124f70
+        [](const Site& e, const Plot& p, const Player&) {
+            const std::array classes{Utilities::MakeHash("RESOURCECLASS_BONUS"),
+                Utilities::MakeHash("RESOURCECLASS_LUXURY"), Utilities::MakeHash("RESOURCECLASS_STRATEGIC")};
+            unsigned total = 0;
+            for (const auto& row : Definitions::GetResourceDefinitions()) {
+                const int count = p.NumResources.at(row->GetCollectionIndex());
+                if (count <= 0) continue;
+                const auto found = std::ranges::find(classes, Utilities::MakeHash(row->GetResourceClassType()));
+                if (found != classes.end()) total += unsigned(count) * e.ResourceClassValues.at(found - classes.begin());
+            }
+            return int(total);
+        },
+        // Linux XP2 RVA 0x2125190
+        [](const Site& e, const Plot& p, const Player& player) {
+            const int continent = int(p.Continent);
+            if (continent == -1) return 0;
+            const auto& cities = *player.GetCities();
+            unsigned total = 0;
+            if (e.ThresholdValue > 0 && std::ranges::find(cities.continents, continent) == cities.continents.end())
+                total = e.ThresholdValue;
+            if (cities.home_continent != -1 && cities.home_continent != continent) total += e.Value;
+            return int(total);
+        },
+        // Linux XP2 RVA 0x21252e0
+        [](const Site& e, const Plot& p, const Player&) {
+            if (e.ThresholdValue < 0) return p.CulturalPressure <= e.ThresholdValue ? reject : 0;
+            return int(unsigned(p.CulturalPressure) * e.Value);
+        }
+    }};
+    ::GameAttribute result(false, FixedPoint{0}, FixedPoint{0});
+    result.Base().SetMinValue(FixedPoint{0});
+    if (plotEval.IsValid) {
+        for (unsigned i = 0; i < m_settlePreferences.size(); ++i) {
+            const auto& site = m_settlePreferences[i];
+            if (!site.ThresholdValue && !site.Value) continue;
+            const FixedPoint value{evaluators.at(i)(site, plotEval, *m_player)};
+            if (value == FixedPoint{reject}) {
+                if (m_player->game->IsHuman(m_player->GetID())) continue;
+                result.Modifier().AddStep(TrackedValue(false, FixedPoint{-100}), 0, 0, {});
+                break;
+            }
+            result.Base().AddStep(TrackedValue(false, value), 0, 0, {});
+        }
+        result.Base().AddStep(TrackedValue(false, FixedPoint{int(0u - plotEval.Danger)}), 0, 0, {});
+    }
+    if (info) {
+        info->PlotIndex = Context::Globals::GetMap()->grid.GetPlotIndex(plotEval.Location);
+        info->Score = result.Value();
+    }
+    return result;
 }
 
 // XP2 pending 0x211fab0
@@ -792,16 +719,9 @@ void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
     m_turnsSinceCityFounding = 0;
 }
 
-// XP2 pending 0x2127bc0
+// Linux XP2 RVA 0x2127bc0
 void CityPlanner::SetBaseExpansionScore(int baseScore) {
-    /* XP2 assembly
-    0x2127bc0: mov    eax,DWORD PTR [rdi+0x8]
-    0x2127bc3: cmp    eax,esi
-    0x2127bc5: cmovle esi,eax
-    0x2127bc8: mov    DWORD PTR [rdi+0x8],esi
-    0x2127bcb: ret
-    */
-    xp2::unimplemented(0x2127bc0);
+    m_expansionScore = std::min(m_expansionScore, baseScore);
 }
 
 // Linux XP2 RVA 0x2127bd0

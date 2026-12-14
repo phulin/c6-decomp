@@ -234,16 +234,6 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
     economy.m_player = next.owner;
     next.human = Simulation::AICities::owner(*this).human;
     std::weak_ptr<CityManager> self = std::shared_ptr<CityManager>(receiver_lifetime, this);
-    disconnect[0] = Simulation::AICities::subscribe(next, next.listeners, [self](Simulation::AICities::Int priority, bool first, GameCore::Random& gameplay) {
-        if (auto m = self.lock()) m->DoTurnActivate(priority, first, gameplay);
-    });
-    disconnect[1] = Simulation::AICities::subscribe(next, next.update, [self](Simulation::AICities::Int priority) {
-        auto m = self.lock();
-        return !m || m->DoTurn(priority);
-    });
-    disconnect[2] = Simulation::AICities::subscribe(next, next.finish, [self](Simulation::AICities::Int priority) {
-        if (auto m = self.lock()) m->DoTurnDeactivate(priority);
-    });
     // The standalone control stores city listeners directly. Resolve the
     // attached NPC strategy at dispatch because it can bind after this manager.
     const auto strategy = [](CityManager& manager) -> GrandStrategic* {
@@ -258,6 +248,19 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
         if (!ai->m_pPlayer) ai->bind(player);
         return ai;
     };
+    disconnect[0] = Simulation::AICities::subscribe(next, next.listeners, [self, strategy](Simulation::AICities::Int priority, bool first, GameCore::Random& gameplay) {
+        if (auto m = self.lock()) {
+            if (auto* ai = strategy(*m)) ai->DoTurnActivate(Control::ControlPriority{priority}, first);
+            m->DoTurnActivate(priority, first, gameplay);
+        }
+    });
+    disconnect[1] = Simulation::AICities::subscribe(next, next.update, [self](Simulation::AICities::Int priority) {
+        auto m = self.lock();
+        return !m || m->DoTurn(priority);
+    });
+    disconnect[2] = Simulation::AICities::subscribe(next, next.finish, [self](Simulation::AICities::Int priority) {
+        if (auto m = self.lock()) m->DoTurnDeactivate(priority);
+    });
     disconnect[3] = Simulation::AICities::subscribe(next, next.begin, [self, strategy](Simulation::AICities::Int priority) {
         auto m = self.lock();
         if (!m) return false;

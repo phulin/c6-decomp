@@ -7408,11 +7408,11 @@ rva	operation	archetype
 0x2b0d380		RecycledIDContainer.~RecycledIDContainer
 0x2baa140	-	RecycledIDContainer.~RecycledIDContainer
 0x212cc50		RegionEvaluator.Execute
-0x283c780	-	RegionEvaluator.Execute
+0x283c780		RegionEvaluator.Execute
 0x2127ce0		RegionEvaluator.GetRegion
 0x2127ef0		RegionEvaluator.HasLocation
 0x2832db0		RegionEvaluator.HasLocation
-0x2127af0		RegionEvaluator.Initialize
+0x2127af0	-	RegionEvaluator.Initialize
 0x2832ad0		RegionEvaluator.Initialize
 0x2128950		RegionEvaluator.InitializeFromLoad
 0x2127ee0		RegionEvaluator.IsReady

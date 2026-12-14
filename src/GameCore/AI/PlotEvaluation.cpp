@@ -1,4 +1,6 @@
 #include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include <algorithm>
 
 namespace GameCore::AI {
 
@@ -8,177 +10,11 @@ PlotEvaluation::PlotEvaluation() : Location(PlotCoord::Default()) {}
 // Linux XP2 RVA 0x21282f0
 PlotEvaluation::~PlotEvaluation() = default;
 
-// XP2 pending 0x212ca90
-PlotEvaluation::PlotEvaluation(GameCore::AI::PlotEvaluation &&) {
-    /* XP2 assembly
-    0x212ca90: push   rbp
-    0x212ca91: push   r15
-    0x212ca93: push   r14
-    0x212ca95: push   r13
-    0x212ca97: push   r12
-    0x212ca99: push   rbx
-    0x212ca9a: sub    rsp,0x18
-    0x212ca9e: mov    r13,rsi
-    0x212caa1: mov    rbx,rdi
-    0x212caa4: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x212caa9: mov    eax,DWORD PTR [r13+0x8]
-    0x212caad: mov    DWORD PTR [rbx+0x8],eax
-    0x212cab0: lea    rdi,[rbx+0x10]
-    0x212cab4: lea    rsi,[r13+0x10]
-    0x212cab8: mov    QWORD PTR [rsp+0x10],rdi
-    0x212cabd: call   1e77210 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>&&)@plt>
-    0x212cac2: lea    rbp,[rbx+0x30]
-    0x212cac6: lea    rsi,[r13+0x30]
-    0x212caca: mov    rdi,rbp
-    0x212cacd: call   1e77210 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>&&)@plt>
-    0x212cad2: lea    r12,[rbx+0x50]
-    0x212cad6: lea    rsi,[r13+0x50]
-    0x212cada: mov    rdi,r12
-    0x212cadd: mov    QWORD PTR [rsp+0x8],rbp
-    0x212cae2: call   1f4cf50 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>&&)@plt>
-    0x212cae7: mov    rax,QWORD PTR [r13+0x80]
-    0x212caee: mov    QWORD PTR [rbx+0x80],rax
-    0x212caf5: movups xmm0,XMMWORD PTR [r13+0x70]
-    0x212cafa: movups XMMWORD PTR [rbx+0x70],xmm0
-    0x212cafe: lea    rbp,[rbx+0x88]
-    0x212cb05: lea    rsi,[r13+0x88]
-    0x212cb0c: mov    rdi,rbp
-    0x212cb0f: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x212cb14: lea    r14,[rbx+0xa0]
-    0x212cb1b: lea    rsi,[r13+0xa0]
-    0x212cb22: mov    rdi,r14
-    0x212cb25: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x212cb2a: lea    r15,[rbx+0xb8]
-    0x212cb31: lea    rsi,[r13+0xb8]
-    0x212cb38: mov    rdi,r15
-    0x212cb3b: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x212cb40: add    rbx,0xd0
-    0x212cb47: add    r13,0xd0
-    0x212cb4e: mov    rdi,rbx
-    0x212cb51: mov    rsi,r13
-    0x212cb54: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x212cb59: add    rsp,0x18
-    0x212cb5d: pop    rbx
-    0x212cb5e: pop    r12
-    0x212cb60: pop    r13
-    0x212cb62: pop    r14
-    0x212cb64: pop    r15
-    0x212cb66: pop    rbp
-    0x212cb67: ret
-    0x212cb68: mov    rbx,rax
-    0x212cb6b: mov    rdi,r15
-    0x212cb6e: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x212cb73: jmp    212cb78
-    0x212cb75: mov    rbx,rax
-    0x212cb78: mov    rdi,r14
-    0x212cb7b: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x212cb80: jmp    212cb85
-    0x212cb82: mov    rbx,rax
-    0x212cb85: mov    rdi,rbp
-    0x212cb88: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x212cb8d: jmp    212cb92
-    0x212cb8f: mov    rbx,rax
-    0x212cb92: mov    rdi,r12
-    0x212cb95: call   1f9de40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>::~IndexList()@plt>
-    0x212cb9a: jmp    212cb9f
-    0x212cb9c: mov    rbx,rax
-    0x212cb9f: mov    rdi,QWORD PTR [rsp+0x8]
-    0x212cba4: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x212cba9: mov    rdi,QWORD PTR [rsp+0x10]
-    0x212cbae: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x212cbb3: mov    rdi,rbx
-    0x212cbb6: call   1f76d40 <_Unwind_Resume@plt>
-    0x212cbbb: mov    rbx,rax
-    0x212cbbe: jmp    212cba9
-    */
-    xp2::unimplemented(0x212ca90);
-}
+// Linux XP2 RVA 0x212ca90
+PlotEvaluation::PlotEvaluation(GameCore::AI::PlotEvaluation &&) = default;
 
-// XP2 pending 0x2133f70
-PlotEvaluation::PlotEvaluation(const GameCore::AI::PlotEvaluation &) {
-    /* XP2 assembly
-    0x2133f70: push   rbp
-    0x2133f71: push   r15
-    0x2133f73: push   r14
-    0x2133f75: push   r13
-    0x2133f77: push   r12
-    0x2133f79: push   rbx
-    0x2133f7a: sub    rsp,0x18
-    0x2133f7e: mov    r13,rsi
-    0x2133f81: mov    rbx,rdi
-    0x2133f84: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2133f89: mov    eax,DWORD PTR [r13+0x8]
-    0x2133f8d: mov    DWORD PTR [rbx+0x8],eax
-    0x2133f90: lea    rdi,[rbx+0x10]
-    0x2133f94: lea    rsi,[r13+0x10]
-    0x2133f98: mov    QWORD PTR [rsp+0x10],rdi
-    0x2133f9d: call   1ec7d30 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    0x2133fa2: lea    rbp,[rbx+0x30]
-    0x2133fa6: lea    rsi,[r13+0x30]
-    0x2133faa: mov    rdi,rbp
-    0x2133fad: call   1ec7d30 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    0x2133fb2: lea    r12,[rbx+0x50]
-    0x2133fb6: lea    rsi,[r13+0x50]
-    0x2133fba: mov    rdi,r12
-    0x2133fbd: mov    QWORD PTR [rsp+0x8],rbp
-    0x2133fc2: call   1ea7830 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void> const&)@plt>
-    0x2133fc7: mov    rax,QWORD PTR [r13+0x80]
-    0x2133fce: mov    QWORD PTR [rbx+0x80],rax
-    0x2133fd5: movups xmm0,XMMWORD PTR [r13+0x70]
-    0x2133fda: movups XMMWORD PTR [rbx+0x70],xmm0
-    0x2133fde: lea    rbp,[rbx+0x88]
-    0x2133fe5: lea    rsi,[r13+0x88]
-    0x2133fec: mov    rdi,rbp
-    0x2133fef: call   1eaacc0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2133ff4: lea    r14,[rbx+0xa0]
-    0x2133ffb: lea    rsi,[r13+0xa0]
-    0x2134002: mov    rdi,r14
-    0x2134005: call   1eaacc0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x213400a: lea    r15,[rbx+0xb8]
-    0x2134011: lea    rsi,[r13+0xb8]
-    0x2134018: mov    rdi,r15
-    0x213401b: call   1eaacc0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2134020: add    rbx,0xd0
-    0x2134027: add    r13,0xd0
-    0x213402e: mov    rdi,rbx
-    0x2134031: mov    rsi,r13
-    0x2134034: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2134039: add    rsp,0x18
-    0x213403d: pop    rbx
-    0x213403e: pop    r12
-    0x2134040: pop    r13
-    0x2134042: pop    r14
-    0x2134044: pop    r15
-    0x2134046: pop    rbp
-    0x2134047: ret
-    0x2134048: mov    rbx,rax
-    0x213404b: mov    rdi,r15
-    0x213404e: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2134053: jmp    2134058
-    0x2134055: mov    rbx,rax
-    0x2134058: mov    rdi,r14
-    0x213405b: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2134060: jmp    2134065
-    0x2134062: mov    rbx,rax
-    0x2134065: mov    rdi,rbp
-    0x2134068: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x213406d: jmp    2134072
-    0x213406f: mov    rbx,rax
-    0x2134072: mov    rdi,r12
-    0x2134075: call   1f9de40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>::~IndexList()@plt>
-    0x213407a: jmp    213407f
-    0x213407c: mov    rbx,rax
-    0x213407f: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2134084: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x2134089: mov    rdi,QWORD PTR [rsp+0x10]
-    0x213408e: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x2134093: mov    rdi,rbx
-    0x2134096: call   1f76d40 <_Unwind_Resume@plt>
-    0x213409b: mov    rbx,rax
-    0x213409e: jmp    2134089
-    */
-    xp2::unimplemented(0x2133f70);
-}
+// Linux XP2 RVA 0x2133f70
+PlotEvaluation::PlotEvaluation(const GameCore::AI::PlotEvaluation &) = default;
 
 // XP2 pending 0x21920b0
 AutoVariableString PlotEvaluation::toString() const {
@@ -315,168 +151,32 @@ AutoVariableString PlotEvaluation::toString() const {
     xp2::unimplemented(0x21920b0);
 }
 
-// XP2 pending 0x2192370
+// Linux XP2 RVA 0x2192370
 void PlotEvaluation::Initialize() {
-    /* XP2 assembly
-    0x2192370: push   rbp
-    0x2192371: push   r14
-    0x2192373: push   rbx
-    0x2192374: sub    rsp,0x10
-    0x2192378: mov    rbx,rdi
-    0x219237b: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x2192380: mov    rdi,rax
-    0x2192383: call   1f86790 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::GetCount() const@plt>
-    0x2192388: mov    ebp,eax
-    0x219238a: call   1e9cba0 <GameCore::Definitions::GetFeatureDefinitions()@plt>
-    0x219238f: mov    rdi,rax
-    0x2192392: call   1ea1ad0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::GetCount() const@plt>
-    0x2192397: mov    r14d,eax
-    0x219239a: lea    rdi,[rbx+0x88]
-    0x21923a1: mov    DWORD PTR [rsp+0xc],0x0
-    0x21923a9: lea    rdx,[rsp+0xc]
-    0x21923ae: mov    esi,ebp
-    0x21923b0: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21923b5: lea    rdi,[rbx+0xa0]
-    0x21923bc: mov    DWORD PTR [rsp+0x8],0x0
-    0x21923c4: lea    rdx,[rsp+0x8]
-    0x21923c9: mov    esi,ebp
-    0x21923cb: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21923d0: lea    rdi,[rbx+0xb8]
-    0x21923d7: mov    DWORD PTR [rsp+0x4],0x0
-    0x21923df: lea    rdx,[rsp+0x4]
-    0x21923e4: mov    esi,r14d
-    0x21923e7: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21923ec: mov    rdi,rbx
-    0x21923ef: call   1eed430 <GameCore::AI::PlotEvaluation::Reset()@plt>
-    0x21923f4: add    rsp,0x10
-    0x21923f8: pop    rbx
-    0x21923f9: pop    r14
-    0x21923fb: pop    rbp
-    0x21923fc: ret
-    */
-    xp2::unimplemented(0x2192370);
+    const auto resources = Definitions::GetResourceDefinitions().GetCount();
+    const auto features = Definitions::GetFeatureDefinitions().GetCount();
+    NumResourcesInnerRing.assign(resources, 0);
+    NumResources.assign(resources, 0);
+    NumFeatures.assign(features, 0);
+    Reset();
 }
 
-// XP2 pending 0x2192400
+// Linux XP2 RVA 0x2192400
 void PlotEvaluation::Reset() {
-    /* XP2 assembly
-    0x2192400: push   r15
-    0x2192402: push   r14
-    0x2192404: push   rbx
-    0x2192405: sub    rsp,0x10
-    0x2192409: mov    rbx,rdi
-    0x219240c: call   1e3dd70 <GameCore::PlotCoord::SetInvalid()@plt>
-    0x2192411: mov    DWORD PTR [rbx+0x8],0xffffffff
-    0x2192418: lea    rdi,[rbx+0x10]
-    0x219241c: mov    DWORD PTR [rsp+0xc],0x0
-    0x2192424: lea    rsi,[rsp+0xc]
-    0x2192429: call   1e72790 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::Reset(int const&)@plt>
-    0x219242e: lea    rdi,[rbx+0x30]
-    0x2192432: mov    DWORD PTR [rsp+0x8],0x0
-    0x219243a: lea    rsi,[rsp+0x8]
-    0x219243f: call   1e72790 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::Reset(int const&)@plt>
-    0x2192444: lea    rdi,[rbx+0x50]
-    0x2192448: mov    DWORD PTR [rsp+0x4],0x0
-    0x2192450: lea    rsi,[rsp+0x4]
-    0x2192455: call   1efab40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>::Reset(int const&)@plt>
-    0x219245a: mov    DWORD PTR [rbx+0x84],0x0
-    0x2192464: lea    r15,[rbx+0x88]
-    0x219246b: xorps  xmm0,xmm0
-    0x219246e: movups XMMWORD PTR [rbx+0x70],xmm0
-    0x2192472: mov    BYTE PTR [rbx+0x82],0x0
-    0x2192479: mov    WORD PTR [rbx+0x80],0x0
-    0x2192482: mov    rdi,r15
-    0x2192485: call   1ee5b30 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x219248a: mov    r14,rax
-    0x219248d: mov    rdi,r15
-    0x2192490: call   1f0e410 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2192495: sub    rax,r14
-    0x2192498: test   rax,rax
-    0x219249b: jle    21924aa
-    0x219249d: xor    esi,esi
-    0x219249f: mov    rdi,r14
-    0x21924a2: mov    rdx,rax
-    0x21924a5: call   1f59c70 <memset@plt>
-    0x21924aa: lea    r15,[rbx+0xa0]
-    0x21924b1: mov    rdi,r15
-    0x21924b4: call   1ee5b30 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21924b9: mov    r14,rax
-    0x21924bc: mov    rdi,r15
-    0x21924bf: call   1f0e410 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21924c4: sub    rax,r14
-    0x21924c7: test   rax,rax
-    0x21924ca: jle    21924d9
-    0x21924cc: xor    esi,esi
-    0x21924ce: mov    rdi,r14
-    0x21924d1: mov    rdx,rax
-    0x21924d4: call   1f59c70 <memset@plt>
-    0x21924d9: add    rbx,0xb8
-    0x21924e0: mov    rdi,rbx
-    0x21924e3: call   1ee5b30 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21924e8: mov    r14,rax
-    0x21924eb: mov    rdi,rbx
-    0x21924ee: call   1f0e410 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21924f3: sub    rax,r14
-    0x21924f6: test   rax,rax
-    0x21924f9: jle    2192508
-    0x21924fb: xor    esi,esi
-    0x21924fd: mov    rdi,r14
-    0x2192500: mov    rdx,rax
-    0x2192503: call   1f59c70 <memset@plt>
-    0x2192508: add    rsp,0x10
-    0x219250c: pop    rbx
-    0x219250d: pop    r14
-    0x219250f: pop    r15
-    0x2192511: ret
-    */
-    xp2::unimplemented(0x2192400);
+    Location.SetInvalid();
+    Continent = ContinentTypes{-1};
+    InnerRingYield.Reset(0);
+    FullCityYield.Reset(0);
+    NumTerrains.Reset(0);
+    NewResourcesInInnerRing = 0;
+    MyNearestCity = NearestEnemyCity = Danger = CulturalPressure = 0;
+    IsCoastal = HasFreshWater = IsValid = false;
+    std::ranges::fill(NumResourcesInnerRing, 0);
+    std::ranges::fill(NumResources, 0);
+    std::ranges::fill(NumFeatures, 0);
 }
 
-// XP2 pending 0x2195260
-GameCore::AI::PlotEvaluation & PlotEvaluation::operator=(GameCore::AI::PlotEvaluation &&) {
-    /* XP2 assembly
-    0x2195260: push   r14
-    0x2195262: push   rbx
-    0x2195263: push   rax
-    0x2195264: mov    rbx,rsi
-    0x2195267: mov    r14,rdi
-    0x219526a: mov    rax,QWORD PTR [rbx]
-    0x219526d: mov    QWORD PTR [r14],rax
-    0x2195270: mov    eax,DWORD PTR [rbx+0x8]
-    0x2195273: mov    DWORD PTR [r14+0x8],eax
-    0x2195277: lea    rdi,[r14+0x10]
-    0x219527b: lea    rsi,[rbx+0x10]
-    0x219527f: call   1ee6210 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>&&)@plt>
-    0x2195284: lea    rdi,[r14+0x30]
-    0x2195288: lea    rsi,[rbx+0x30]
-    0x219528c: call   1ee6210 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>&&)@plt>
-    0x2195291: lea    rdi,[r14+0x50]
-    0x2195295: lea    rsi,[rbx+0x50]
-    0x2195299: call   1e92820 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>, &GameCore::Definitions::GetTerrainDefinitions, void>&&)@plt>
-    0x219529e: movups xmm0,XMMWORD PTR [rbx+0x70]
-    0x21952a2: movups XMMWORD PTR [r14+0x70],xmm0
-    0x21952a7: mov    rax,QWORD PTR [rbx+0x80]
-    0x21952ae: mov    QWORD PTR [r14+0x80],rax
-    0x21952b5: lea    rdi,[r14+0x88]
-    0x21952bc: lea    rsi,[rbx+0x88]
-    0x21952c3: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x21952c8: lea    rdi,[r14+0xa0]
-    0x21952cf: lea    rsi,[rbx+0xa0]
-    0x21952d6: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x21952db: lea    rdi,[r14+0xb8]
-    0x21952e2: lea    rsi,[rbx+0xb8]
-    0x21952e9: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x21952ee: lea    rdi,[r14+0xd0]
-    0x21952f5: add    rbx,0xd0
-    0x21952fc: mov    rsi,rbx
-    0x21952ff: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2195304: mov    rax,r14
-    0x2195307: add    rsp,0x8
-    0x219530b: pop    rbx
-    0x219530c: pop    r14
-    0x219530e: ret
-    */
-    xp2::unimplemented(0x2195260);
-}
+// Linux XP2 RVA 0x2195260
+GameCore::AI::PlotEvaluation & PlotEvaluation::operator=(GameCore::AI::PlotEvaluation &&) = default;
 
 } // namespace GameCore::AI

@@ -11,7 +11,6 @@ namespace GameCore::AI {
 
 class VictoryStrategy : public Platform::Job {
 public:
-    // XP2 declaration 0x21279a0
     void BeginTurn();
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
@@ -46,7 +45,6 @@ private:
     // XP2 declaration 0x21d9740
     void LogVictories(bool startedExclusive) const;
 public:
-    // XP2 declaration 0x21d9960
     void Execute(const uint32_t nThreadID) override;
     // XP2 declaration 0x21d9e40
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);

@@ -32,6 +32,7 @@ public:
     }
     void AddSubValue(int value, const String::Basic & subType);
 private:
+    friend class CityPlanner;
     friend struct GlobalAi;
     friend struct Lists::HandlerTest;
     friend struct StrategicLifetimeTest;
