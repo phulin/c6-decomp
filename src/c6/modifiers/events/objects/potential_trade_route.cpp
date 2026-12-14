@@ -83,7 +83,7 @@ void PotentialTradeRouteObject::Destruct() {
 }
 
 // XP2 pending 0x23ee760
-::xp2::Type<"std::__1::string"> PotentialTradeRouteObject::GetTypeName() const {
+std::string PotentialTradeRouteObject::GetTypeName() const {
     /* XP2 assembly
     0x23ee760: push   r14
     0x23ee762: push   rbx
@@ -109,7 +109,7 @@ void PotentialTradeRouteObject::Destruct() {
 }
 
 // XP2 pending 0x23ee7a0
-::xp2::Type<"std::__1::string"> PotentialTradeRouteObject::GetName() const {
+std::string PotentialTradeRouteObject::GetName() const {
     /* XP2 assembly
     0x23ee7a0: push   r15
     0x23ee7a2: push   r14
@@ -217,7 +217,7 @@ void PotentialTradeRouteObject::Destruct() {
 }
 
 // XP2 pending 0x23eea30
-::xp2::Type<"std::__1::string"> PotentialTradeRouteObject::ToString() const {
+std::string PotentialTradeRouteObject::ToString() const {
     /* XP2 assembly
     0x23eea30: push   rbp
     0x23eea31: push   r15

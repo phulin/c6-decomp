@@ -8112,7 +8112,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d52e00
-::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypes(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const {
+std::vector<unsigned int> TagRepository::GetTaggedTypes(Id tagId) const {
     /* XP2 assembly
     0x2d52e00: push   r15
     0x2d52e02: push   r14
@@ -8173,7 +8173,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d52ec0
-::xp2::Type<"std::__1::tuple<std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *>, std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *> >"> TagRepository::GetTagTypeRange(::xp2::Type<"GameCore::Tag::Repository::ContainerIndex"> tag_index) const {
+std::tuple<TagRepository::IndexVector::const_iterator, TagRepository::IndexVector::const_iterator> TagRepository::GetTagTypeRange(Id tag_index) const {
     /* XP2 assembly
     0x2d52ec0: push   r15
     0x2d52ec2: push   r14
@@ -8205,7 +8205,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d52f10
-::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypes(const char * szTagName) const {
+std::vector<unsigned int> TagRepository::GetTaggedTypes(const char * szTagName) const {
     /* XP2 assembly
     0x2d52f10: push   r14
     0x2d52f12: push   rbx
@@ -8238,7 +8238,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d52f80
-::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypesByKind(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId, const char * szKindName) const {
+std::vector<unsigned int> TagRepository::GetTaggedTypesByKind(Id tagId, const char * szKindName) const {
     /* XP2 assembly
     0x2d52f80: push   rbp
     0x2d52f81: push   r15
@@ -8331,7 +8331,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d530b0
-::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTaggedTypesByKind(const char * szTagName, const char * szKindName) const {
+std::vector<unsigned int> TagRepository::GetTaggedTypesByKind(const char * szTagName, const char * szKindName) const {
     /* XP2 assembly
     0x2d530b0: push   r15
     0x2d530b2: push   r14
@@ -8368,7 +8368,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d53110
-::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTypeTags(::xp2::Type<"GameCore::Tag::Repository::TypeHash"> typeHash) const {
+std::vector<unsigned int> TagRepository::GetTypeTags(Id typeHash) const {
     /* XP2 assembly
     0x2d53110: push   r15
     0x2d53112: push   r14
@@ -8435,7 +8435,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d53280
-::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetTypeTags(const char * szTypeName) const {
+std::vector<unsigned int> TagRepository::GetTypeTags(const char * szTypeName) const {
     /* XP2 assembly
     0x2d53280: push   r15
     0x2d53282: push   r14
@@ -8503,7 +8503,7 @@ void TagRepository::Destruct() {
 }
 
 // XP2 pending 0x2d53350
-const char * TagRepository::GetTagName(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const {
+const char * TagRepository::GetTagName(Id tagId) const {
     /* XP2 assembly
     0x2d53350: mov    ecx,esi
     0x2d53352: mov    rax,QWORD PTR [rdi+0x50]
@@ -8527,7 +8527,7 @@ const char * TagRepository::GetTagName(::xp2::Type<"GameCore::Tag::Repository::T
 }
 
 // XP2 pending 0x2d53560
-::xp2::Type<"std::__1::vector<unsigned int, std::__1::allocator<unsigned int> >"> TagRepository::GetVocabularyTags(const char * szVocabularyName) const {
+std::vector<unsigned int> TagRepository::GetVocabularyTags(const char * szVocabularyName) const {
     /* XP2 assembly
     0x2d53560: push   rbp
     0x2d53561: push   r15
@@ -8613,7 +8613,7 @@ const char * TagRepository::GetTagName(::xp2::Type<"GameCore::Tag::Repository::T
 }
 
 // XP2 pending 0x2d53670
-const char * TagRepository::GetTagVocabulary(::xp2::Type<"GameCore::Tag::Repository::TagLookupId"> tagId) const {
+const char * TagRepository::GetTagVocabulary(Id tagId) const {
     /* XP2 assembly
     0x2d53670: push   rbx
     0x2d53671: sub    rsp,0x20

@@ -96,7 +96,7 @@ void EmergencyObject::Destruct() {
 }
 
 // XP2 pending 0x23eaca0
-::xp2::Type<"std::__1::string"> EmergencyObject::GetTypeName() const {
+std::string EmergencyObject::GetTypeName() const {
     /* XP2 assembly
     0x23eaca0: push   r14
     0x23eaca2: push   rbx
@@ -122,7 +122,7 @@ void EmergencyObject::Destruct() {
 }
 
 // XP2 pending 0x23eace0
-::xp2::Type<"std::__1::string"> EmergencyObject::GetName() const {
+std::string EmergencyObject::GetName() const {
     /* XP2 assembly
     0x23eace0: push   rbp
     0x23eace1: push   r15
@@ -226,7 +226,7 @@ void EmergencyObject::Destruct() {
 }
 
 // XP2 pending 0x23eafa0
-::xp2::Type<"std::__1::string"> EmergencyObject::ToString() const {
+std::string EmergencyObject::ToString() const {
     /* XP2 assembly
     0x23eafa0: push   rbp
     0x23eafa1: push   r15

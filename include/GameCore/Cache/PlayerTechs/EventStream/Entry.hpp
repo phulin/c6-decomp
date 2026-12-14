@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <vector>
+
 namespace GameCore::Cache::PlayerTechs::EventStream {
 
 class Entry {
@@ -13,7 +15,7 @@ public:
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
     xp2::Type<"GameCore::Cache::Player::Techs::Values"> m_kValues;  // 0x8
-    xp2::Type<"std::__1::vector<int, std::__1::allocator<int> >"> m_TurnsLeftForTech;  // 0x100
+    std::vector<int> m_TurnsLeftForTech;  // 0x100
 };
 
 } // namespace GameCore::Cache::PlayerTechs::EventStream

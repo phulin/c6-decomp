@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/WorldBuilder/Mod/CommonData.hpp"
 
+#include <list>
+
 namespace GameCore::WorldBuilder::Mod {
 
 class LocalizationStringTable : public GameCore::WorldBuilder::Mod::CommonData {
@@ -17,7 +19,7 @@ public:
 private:
     // XP2 declaration 0x2d67a80
     // DWARF: std::__1::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::iterator FindLocale(const char * pszLocale);
-    xp2::Type<"std::__1::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::iterator"> FindLocale(const char * pszLocale);
+    std::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable>::iterator FindLocale(const char * pszLocale);
 public:
     // XP2 declaration 0x2d67b00
     bool Remove(const char * pszLocale, const char * pszID);
@@ -27,7 +29,7 @@ public:
     const char * Find(const char * pszLocale, const char * pszID) const;
     // XP2 declaration 0x2d67ba0
     // DWARF: std::__1::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::const_iterator FindLocale(const char * pszLocale) const;
-    xp2::Type<"std::__1::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::const_iterator"> FindLocale(const char * pszLocale) const;
+    std::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable>::const_iterator FindLocale(const char * pszLocale) const;
     // XP2 declaration 0x2d67c20
     bool SetByIndex(int iIndex, const char * pszLocale, const char * pszID, const char * pszString);
     // XP2 declaration 0x2d683a0

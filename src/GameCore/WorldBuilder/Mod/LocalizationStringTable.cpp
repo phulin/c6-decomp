@@ -101,7 +101,7 @@ bool LocalizationStringTable::Add(const char * pszLocale, const char * pszID, co
 }
 
 // XP2 pending 0x2d67a80
-xp2::Type<"std::__1::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::iterator"> LocalizationStringTable::FindLocale(const char * pszLocale) {
+std::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable>::iterator LocalizationStringTable::FindLocale(const char * pszLocale) {
     /* XP2 assembly
     0x2d67a80: push   r15
     0x2d67a82: push   r14
@@ -216,7 +216,7 @@ const char * LocalizationStringTable::Find(const char * pszLocale, const char * 
 }
 
 // XP2 pending 0x2d67ba0
-xp2::Type<"std::__1::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::const_iterator"> LocalizationStringTable::FindLocale(const char * pszLocale) const {
+std::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable>::const_iterator LocalizationStringTable::FindLocale(const char * pszLocale) const {
     /* XP2 assembly
     0x2d67ba0: push   r15
     0x2d67ba2: push   r14

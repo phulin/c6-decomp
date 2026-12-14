@@ -1,6 +1,9 @@
 #pragma once
 
+#include "Database/interfaces.hpp"
 #include "xp2/types.hpp"
+
+#include <memory>
 
 namespace GameCore::WorldBuilder {
 
@@ -40,8 +43,8 @@ public:
     // XP2 declaration 0x2d73540
     static bool TableExists(GameCore::WorldBuilder::IDatabasePtr pkDatabase, const char * szTableName);
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseConnection1, std::__1::default_delete<Database::IDatabaseConnection1> >"> m_DatabaseConnection;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseConnection1, std::__1::default_delete<Database::IDatabaseConnection1> >"> m_BootstrapConnection;  // 0x10
+    std::unique_ptr<Database::IDatabaseConnection1> m_DatabaseConnection;  // 0x8
+    std::unique_ptr<Database::IDatabaseConnection1> m_BootstrapConnection;  // 0x10
 };
 
 } // namespace GameCore::WorldBuilder

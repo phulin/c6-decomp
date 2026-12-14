@@ -1,8 +1,9 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/modifiers/modifier_arguments.hpp"
+
+#include <string>
 
 namespace c6 { struct DistrictWork; }
 namespace c6::combat { class HealthEffects; }
@@ -36,10 +37,10 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
     // XP2 declaration 0x2327d50
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
     // XP2 declaration 0x2327d60
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
-    bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
     // XP2 declaration 0x2430a30
     // XP2 declaration 0x2431c70
     void Destruct();

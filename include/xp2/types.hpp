@@ -7684,7 +7684,7 @@ struct ModifierObjectReferenceList {};
 struct ModifierObjectTypeId {};
 struct ModifierReference {};
 struct ModifierReferenceList {};
-struct ModifierTypeId {};
+using ModifierTypeId = std::uint32_t;
 struct PlayerReference {};
 struct PlotIndex {};
 struct PlotReference {};

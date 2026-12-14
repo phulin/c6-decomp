@@ -472,7 +472,7 @@ void Techs::Fill(const GameCore::Player::Techs * pkTechs, xp2::Type<"GameCore::C
 }
 
 // XP2 pending 0x27ec950
-void Techs::GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, xp2::Type<"std::__1::vector<int, std::__1::allocator<int> >"> & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield) {
+void Techs::GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::vector<int> & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield) {
     /* XP2 assembly
     0x27ec950: push   rbp
     0x27ec951: push   r15
@@ -579,7 +579,7 @@ void Techs::Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & kEve
 }
 
 // XP2 pending 0x27eca90
-xp2::Type<"std::__1::string"> Techs::GetScienceYieldToolTip() const {
+std::string Techs::GetScienceYieldToolTip() const {
     /* XP2 assembly
     0x27eca90: push   rbx
     0x27eca91: mov    rbx,rdi

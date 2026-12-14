@@ -3,7 +3,7 @@
 namespace GameEffects::LexicalConversion {
 
 // XP2 pending 0x233d410
-bool Convert(const xp2::Type<"std::__1::string"> & from, int & to) {
+bool Convert(const std::string & from, int & to) {
     /* XP2 assembly
     0x233d410: push   rbx
     0x233d411: mov    rbx,rsi
@@ -19,7 +19,7 @@ bool Convert(const xp2::Type<"std::__1::string"> & from, int & to) {
 }
 
 // XP2 pending 0x233d430
-bool Convert(int from, xp2::Type<"std::__1::string"> & to) {
+bool Convert(int from, std::string & to) {
     /* XP2 assembly
     0x233d430: push   rbx
     0x233d431: sub    rsp,0x30
@@ -64,7 +64,7 @@ bool Convert(int from, xp2::Type<"std::__1::string"> & to) {
 }
 
 // XP2 pending 0x233d4d0
-bool Convert(float from, xp2::Type<"std::__1::string"> & to) {
+bool Convert(float from, std::string & to) {
     /* XP2 assembly
     0x233d4d0: push   rbx
     0x233d4d1: sub    rsp,0x30

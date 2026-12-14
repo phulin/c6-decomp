@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameEffects/IModifierEffect.hpp"
 
+#include <string>
+
 namespace GameEffects::Effects {
 
 class GrantStrengthPerAdjacentUnitType : public GameEffects::IModifierEffect {
@@ -27,10 +29,10 @@ public:
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
     // XP2 declaration 0x236d6e0
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    virtual bool GetMetaDataValue(const xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
     // XP2 declaration 0x236d6f0
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
-    virtual bool GetMetaDataValue(const xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, xp2::Type<"std::__1::string"> & value) const;
+    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
     // XP2 declaration 0x24348a0
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x24348b0

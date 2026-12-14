@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <list>
+
 namespace GameCore::WorldBuilder::Mod {
 
 class LocalizationPairs {
@@ -14,7 +16,7 @@ public:
 private:
     // XP2 declaration 0x2d67750
     // DWARF: std::__1::list<GameCore::WorldBuilder::Mod::LocalizationPair, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationPair> >::iterator Find(const char * pszID);
-    xp2::Type<"std::__1::list<GameCore::WorldBuilder::Mod::LocalizationPair, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationPair> >::iterator"> Find(const char * pszID);
+    std::list<GameCore::WorldBuilder::Mod::LocalizationPair>::iterator Find(const char * pszID);
 public:
     // XP2 declaration 0x2d677c0
     bool SetByIndex(int iIndex, const char * pszID, const char * pszString);

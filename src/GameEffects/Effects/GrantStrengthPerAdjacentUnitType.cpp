@@ -314,7 +314,7 @@ void GrantStrengthPerAdjacentUnitType::PushTextArguments(GameEffects::LocalizedS
 }
 
 // XP2 pending 0x236d6e0
-bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x236d6e0: xor    eax,eax
     0x236d6e2: ret
@@ -323,7 +323,7 @@ bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const xp2::Type<"std::__
 }
 
 // XP2 pending 0x236d6f0
-bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, xp2::Type<"std::__1::string"> & value) const {
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x236d6f0: xor    eax,eax
     0x236d6f2: ret

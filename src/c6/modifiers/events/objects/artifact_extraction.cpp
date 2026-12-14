@@ -92,7 +92,7 @@ void ArtifactExtractionObject::Destruct() {
 }
 
 // XP2 pending 0x23724e0
-::xp2::Type<"std::__1::string"> ArtifactExtractionObject::GetTypeName() const {
+std::string ArtifactExtractionObject::GetTypeName() const {
     /* XP2 assembly
     0x23724e0: push   r14
     0x23724e2: push   rbx
@@ -118,7 +118,7 @@ void ArtifactExtractionObject::Destruct() {
 }
 
 // XP2 pending 0x2372520
-::xp2::Type<"std::__1::string"> ArtifactExtractionObject::GetName() const {
+std::string ArtifactExtractionObject::GetName() const {
     /* XP2 assembly
     0x2372520: push   r14
     0x2372522: push   rbx
@@ -144,7 +144,7 @@ void ArtifactExtractionObject::Destruct() {
 }
 
 // XP2 pending 0x2372650
-::xp2::Type<"std::__1::string"> ArtifactExtractionObject::ToString() const {
+std::string ArtifactExtractionObject::ToString() const {
     /* XP2 assembly
     0x2372650: push   r15
     0x2372652: push   r14

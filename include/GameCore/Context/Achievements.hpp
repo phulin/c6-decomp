@@ -1,6 +1,9 @@
 #pragma once
 
+#include "c6/blocking.hpp"
 #include "xp2/types.hpp"
+
+#include <map>
 
 namespace GameCore::Context {
 
@@ -238,7 +241,7 @@ private:
     xp2::Type<"const int"> NOBELBITS_PHYSICS;
     xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> m_DidoMoveContinents;  // 0x170
     xp2::Type<"std::MSVC2012::unordered_set<int, std::MSVC2012::hash<int>, std::__1::equal_to<int>, std::__1::allocator<int> >"> m_CitiesWithFullHealthPerTurn;  // 0x188
-    xp2::Type<"std::__1::map<GameCore::Player::ComponentID, unsigned int, std::__1::less<GameCore::Player::ComponentID>, std::__1::allocator<std::__1::pair<const GameCore::Player::ComponentID, unsigned int> > >"> m_DistrictsPillagedByRandomEvents;  // 0x1d0
+    std::map<GameCore::Player::ComponentID, unsigned int> m_DistrictsPillagedByRandomEvents;  // 0x1d0
     xp2::Type<"GameCore::Message::Handle"> m_OnTeamVictoriousHandle;  // 0x1e8
     xp2::Type<"GameCore::Message::Handle"> m_PlayerDefeatedHandle;  // 0x1f8
     xp2::Type<"GameCore::Message::Handle"> m_OnCivicBoostTriggeredHandle;  // 0x208

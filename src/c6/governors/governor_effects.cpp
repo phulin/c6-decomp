@@ -288,7 +288,7 @@ void GovernorObject::Destruct() {
 }
 
 // XP2 pending 0x23ebc40
-::xp2::Type<"std::__1::string"> GovernorObject::GetTypeName() const {
+std::string GovernorObject::GetTypeName() const {
     /* XP2 assembly
     0x23ebc40: push   r14
     0x23ebc42: push   rbx
@@ -314,7 +314,7 @@ void GovernorObject::Destruct() {
 }
 
 // XP2 pending 0x23ebc80
-::xp2::Type<"std::__1::string"> GovernorObject::GetName() const {
+std::string GovernorObject::GetName() const {
     /* XP2 assembly
     0x23ebc80: push   r14
     0x23ebc82: push   rbx
@@ -349,7 +349,7 @@ void GovernorObject::Destruct() {
 }
 
 // XP2 pending 0x23ebeb0
-::xp2::Type<"std::__1::string"> GovernorObject::ToString() const {
+std::string GovernorObject::ToString() const {
     /* XP2 assembly
     0x23ebeb0: push   rbp
     0x23ebeb1: push   r15

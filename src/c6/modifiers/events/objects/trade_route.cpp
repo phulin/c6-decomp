@@ -86,7 +86,7 @@ void TradeRouteObject::Destruct() {
 }
 
 // XP2 pending 0x23f0190
-::xp2::Type<"std::__1::string"> TradeRouteObject::GetTypeName() const {
+std::string TradeRouteObject::GetTypeName() const {
     /* XP2 assembly
     0x23f0190: push   r14
     0x23f0192: push   rbx
@@ -112,7 +112,7 @@ void TradeRouteObject::Destruct() {
 }
 
 // XP2 pending 0x23f01d0
-::xp2::Type<"std::__1::string"> TradeRouteObject::GetName() const {
+std::string TradeRouteObject::GetName() const {
     /* XP2 assembly
     0x23f01d0: push   r15
     0x23f01d2: push   r14
@@ -220,7 +220,7 @@ void TradeRouteObject::Destruct() {
 }
 
 // XP2 pending 0x23f0460
-::xp2::Type<"std::__1::string"> TradeRouteObject::ToString() const {
+std::string TradeRouteObject::ToString() const {
     /* XP2 assembly
     0x23f0460: push   rbp
     0x23f0461: push   r15

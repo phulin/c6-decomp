@@ -1,9 +1,10 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/found_city/found_city.hpp"
 #include "c6/modifiers/events/effect_owners.hpp"
+
+#include <string>
 
 namespace c6::harvest { struct World; }
 
@@ -158,13 +159,13 @@ public:
     c6::modifiers::ObjectTypeId GetTypeId(::xp2::NativeCall) const;
     // XP2 declaration 0x23ede40
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23ede80
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23ee010
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
     // XP2 declaration 0x23ee150
     bool operator<(const GameEffects::IModifierObject & rhs) const;
     // XP2 declaration 0x2438c80

@@ -368,7 +368,7 @@ void AdjustCivicBoost::PushTextArguments(GameEffects::LocalizedString & str, int
 }
 
 // XP2 pending 0x2349b90
-bool AdjustCivicBoost::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x2349b90: xor    eax,eax
     0x2349b92: ret
@@ -377,7 +377,7 @@ bool AdjustCivicBoost::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & 
 }
 
 // XP2 pending 0x2349ba0
-bool AdjustCivicBoost::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const {
+bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x2349ba0: xor    eax,eax
     0x2349ba2: ret
@@ -551,7 +551,7 @@ void AdjustTechnologyBoost::PushTextArguments(GameEffects::LocalizedString & str
 }
 
 // XP2 pending 0x23547b0
-bool AdjustTechnologyBoost::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x23547b0: xor    eax,eax
     0x23547b2: ret
@@ -560,7 +560,7 @@ bool AdjustTechnologyBoost::GetMetaDataValue(const ::xp2::Type<"std::__1::string
 }
 
 // XP2 pending 0x23547c0
-bool AdjustTechnologyBoost::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const {
+bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x23547c0: xor    eax,eax
     0x23547c2: ret
@@ -832,7 +832,7 @@ void GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments(GameEffects::Loc
 }
 
 // XP2 pending 0x236c1d0
-bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x236c1d0: xor    eax,eax
     0x236c1d2: ret
@@ -841,7 +841,7 @@ bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const ::xp2::Type
 }
 
 // XP2 pending 0x236c1e0
-bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const {
+bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x236c1e0: xor    eax,eax
     0x236c1e2: ret

@@ -1,7 +1,10 @@
 #pragma once
 
+#include "Database/interfaces.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
+
+#include <memory>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -42,9 +45,9 @@ private:
     unsigned int ms_uiComponentID;
     GameCore::AI::BehaviorTree::BehaviorTree * m_protoypeBehaviorTrees;  // 0x18
     xp2::Type<"GameCore::AI::BehaviorTree::Manager"> m_prototypeManager;  // 0x20
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_treeCountQuery;  // 0x3c0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_treeNodesQuery;  // 0x3c8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_treeNodeDataQuery;  // 0x3d0
+    std::unique_ptr<Database::IDatabaseQuery1> m_treeCountQuery;  // 0x3c0
+    std::unique_ptr<Database::IDatabaseQuery1> m_treeNodesQuery;  // 0x3c8
+    std::unique_ptr<Database::IDatabaseQuery1> m_treeNodeDataQuery;  // 0x3d0
 };
 
 class Factory::FactoryNodeData {

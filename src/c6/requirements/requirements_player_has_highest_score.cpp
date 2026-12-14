@@ -336,7 +336,7 @@ GameEffects::RequirementState PlayerHasHighestScore::Test() {
 }
 
 // XP2 pending 0x2382ff0
-void PlayerHasHighestScore::FilterByHighestScore(::xp2::Type<"std::__1::vector<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> > > >"> & player_scores) {
+void PlayerHasHighestScore::FilterByHighestScore(std::vector<std::tuple<const GameCore::Player::Instance *, c6::FixedPointT<8>>> & player_scores) {
     /* XP2 assembly
     0x2382ff0: push   r15
     0x2382ff2: push   r14
@@ -390,7 +390,7 @@ void PlayerHasHighestScore::FilterByHighestScore(::xp2::Type<"std::__1::vector<s
 }
 
 // XP2 pending 0x2383080
-bool PlayerHasHighestScore::ContainsPlayer(::xp2::Type<"std::__1::vector<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> > > >"> & player_scores, GameCore::PlayerTypes player) const {
+bool PlayerHasHighestScore::ContainsPlayer(std::vector<std::tuple<const GameCore::Player::Instance *, c6::FixedPointT<8>>> & player_scores, GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x2383080: push   r15
     0x2383082: push   r14

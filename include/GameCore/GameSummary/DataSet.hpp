@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <deque>
+#include <utility>
+
 namespace GameCore::GameSummary {
 
 class DataSet {
@@ -24,7 +27,7 @@ private:
     xp2::Type<"GameCore::GameSummary::InternedString"> Id;  // 0x0
     int ObjectId;  // 0x8
     xp2::Type<"GameCore::GameSummary::InternedString"> Type;  // 0x10
-    xp2::Type<"std::__1::deque<std::__1::pair<int, int>, std::__1::allocator<std::__1::pair<int, int> > >"> Values;  // 0x18
+    std::deque<std::pair<int, int>> Values;  // 0x18
 };
 
 } // namespace GameCore::GameSummary

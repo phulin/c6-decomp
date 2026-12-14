@@ -249,7 +249,7 @@ GameCore::FixedPoint Religion::GetFaithYield() const {
 }
 
 // XP2 pending 0x27e58e0
-xp2::Type<"std::__1::string"> Religion::GetFaithYieldToolTip() const {
+std::string Religion::GetFaithYieldToolTip() const {
     /* XP2 assembly
     0x27e58e0: push   rbx
     0x27e58e1: mov    rbx,rdi

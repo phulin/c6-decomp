@@ -1,7 +1,6 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/initialization/configuration_map.hpp"
 #include "c6/geometry.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
@@ -16,6 +15,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace GameCore::AI { class Targets; }
@@ -445,10 +445,10 @@ public:
     ::xp2::Type<"Localization::String"> GetTeamName(GameCore::TeamTypes eTeam) const;
     // XP2 declaration 0x28e5650
     // DWARF: std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetRequiredMods() const;
-    ::xp2::Type<"std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > >"> GetRequiredMods() const;
+    std::vector<std::pair<const char *, const char *>> GetRequiredMods() const;
     // XP2 declaration 0x28e57e0
     // DWARF: std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetEnabledMods() const;
-    ::xp2::Type<"std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > >"> GetEnabledMods() const;
+    std::vector<std::pair<const char *, const char *>> GetEnabledMods() const;
     // XP2 declaration 0x2c7e600
     // DWARF: const GameCore::Configuration::Game::Instance::MapType & GetRootValues() const;
     const ::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> & GetRootValues() const;

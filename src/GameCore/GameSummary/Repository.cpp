@@ -68,7 +68,7 @@ Repository::Repository() {
 }
 
 // XP2 pending 0x2d35810
-const xp2::Type<"std::__1::deque<GameCore::GameSummary::RulesetType, std::__1::allocator<GameCore::GameSummary::RulesetType> >"> & Repository::GetRulesetTypes() const {
+const std::deque<GameCore::GameSummary::RulesetType> & Repository::GetRulesetTypes() const {
     /* XP2 assembly
     0x2d35810: lea    rax,[rdi+0x10]
     0x2d35814: ret
@@ -201,7 +201,7 @@ GameCore::GameSummary::InternedString Repository::PoolString(const char * szStri
 }
 
 // XP2 pending 0x2d359d0
-const xp2::Type<"std::__1::deque<GameCore::GameSummary::Object, std::__1::allocator<GameCore::GameSummary::Object> >"> & Repository::GetObjects() const {
+const std::deque<GameCore::GameSummary::Object> & Repository::GetObjects() const {
     /* XP2 assembly
     0x2d359d0: lea    rax,[rdi+0x40]
     0x2d359d4: ret
@@ -523,7 +523,7 @@ GameCore::GameSummary::Object * Repository::FindObject(int objectId) {
 }
 
 // XP2 pending 0x2d35d90
-const xp2::Type<"std::__1::deque<GameCore::Optional<GameCore::GameSummary::DataPoint>, std::__1::allocator<GameCore::Optional<GameCore::GameSummary::DataPoint> > >"> & Repository::GetDataPoints() const {
+const std::deque<GameCore::Optional<GameCore::GameSummary::DataPoint>> & Repository::GetDataPoints() const {
     /* XP2 assembly
     0x2d35d90: lea    rax,[rdi+0x70]
     0x2d35d94: ret
@@ -573,7 +573,7 @@ GameCore::GameSummary::DataPoint * Repository::GetDataPoint(int lookupId) {
 }
 
 // XP2 pending 0x2d35e10
-xp2::Type<"GameCore::Optional<std::__1::pair<int, GameCore::GameSummary::DataPoint *> >"> Repository::FindDataPoint(const char * szDataPoint, int objectId) {
+GameCore::Optional<std::pair<int, GameCore::GameSummary::DataPoint *>> Repository::FindDataPoint(const char * szDataPoint, int objectId) {
     /* XP2 assembly
     0x2d35e10: push   rbp
     0x2d35e11: push   r15
@@ -671,7 +671,7 @@ xp2::Type<"GameCore::Optional<std::__1::pair<int, GameCore::GameSummary::DataPoi
 }
 
 // XP2 pending 0x2d35f50
-xp2::Type<"GameCore::Optional<std::__1::pair<int, GameCore::GameSummary::DataPoint *> >"> Repository::FindDataPoint(const char * szDataPoint, int objectId, const char * szType) {
+GameCore::Optional<std::pair<int, GameCore::GameSummary::DataPoint *>> Repository::FindDataPoint(const char * szDataPoint, int objectId, const char * szType) {
     /* XP2 assembly
     0x2d35f50: push   rbp
     0x2d35f51: push   r15
@@ -789,7 +789,7 @@ xp2::Type<"GameCore::Optional<std::__1::pair<int, GameCore::GameSummary::DataPoi
 }
 
 // XP2 pending 0x2d360e0
-xp2::Type<"std::__1::pair<int, GameCore::GameSummary::DataPoint *>"> Repository::GetOrCreateDataPoint(const char * szDataPoint, int objectId) {
+std::pair<int, GameCore::GameSummary::DataPoint *> Repository::GetOrCreateDataPoint(const char * szDataPoint, int objectId) {
     /* XP2 assembly
     0x2d360e0: push   rbp
     0x2d360e1: push   r15
@@ -860,7 +860,7 @@ xp2::Type<"std::__1::pair<int, GameCore::GameSummary::DataPoint *>"> Repository:
 }
 
 // XP2 pending 0x2d361d0
-xp2::Type<"std::__1::pair<int, GameCore::GameSummary::DataPoint *>"> Repository::GetOrCreateDataPoint(const char * szDataPoint, int objectId, const char * szType) {
+std::pair<int, GameCore::GameSummary::DataPoint *> Repository::GetOrCreateDataPoint(const char * szDataPoint, int objectId, const char * szType) {
     /* XP2 assembly
     0x2d361d0: push   rbp
     0x2d361d1: push   r15
@@ -1096,7 +1096,7 @@ void Repository::SetDataPoint(const char * szDataPoint, const char * szValue) {
 }
 
 // XP2 pending 0x2d36430
-const xp2::Type<"std::__1::deque<GameCore::Optional<GameCore::GameSummary::DataSet>, std::__1::allocator<GameCore::Optional<GameCore::GameSummary::DataSet> > >"> & Repository::GetDataSets() const {
+const std::deque<GameCore::Optional<GameCore::GameSummary::DataSet>> & Repository::GetDataSets() const {
     /* XP2 assembly
     0x2d36430: lea    rax,[rdi+0xa0]
     0x2d36437: ret
@@ -1146,7 +1146,7 @@ GameCore::GameSummary::DataSet * Repository::GetDataSet(int lookupId) {
 }
 
 // XP2 pending 0x2d364b0
-xp2::Type<"GameCore::Optional<std::__1::pair<int, GameCore::GameSummary::DataSet *> >"> Repository::FindDataSet(const char * szDataSet, int objectId, const char * szType) {
+GameCore::Optional<std::pair<int, GameCore::GameSummary::DataSet *>> Repository::FindDataSet(const char * szDataSet, int objectId, const char * szType) {
     /* XP2 assembly
     0x2d364b0: push   rbp
     0x2d364b1: push   r15
@@ -1247,7 +1247,7 @@ xp2::Type<"GameCore::Optional<std::__1::pair<int, GameCore::GameSummary::DataSet
 }
 
 // XP2 pending 0x2d36600
-xp2::Type<"std::__1::pair<int, GameCore::GameSummary::DataSet *>"> Repository::GetOrCreateDataSet(const char * szDataSet, int objectId, const char * szType) {
+std::pair<int, GameCore::GameSummary::DataSet *> Repository::GetOrCreateDataSet(const char * szDataSet, int objectId, const char * szType) {
     /* XP2 assembly
     0x2d36600: push   rbp
     0x2d36601: push   r15

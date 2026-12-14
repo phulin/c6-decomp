@@ -872,7 +872,7 @@ const xp2::Type<"GameCore::City::Instance::BuildingYields"> * Instance::GetBuild
 }
 
 // XP2 pending 0x271af20
-xp2::Type<"std::__1::string"> Instance::GetYieldToolTip(unsigned int eYieldType) const {
+std::string Instance::GetYieldToolTip(unsigned int eYieldType) const {
     /* XP2 assembly
     0x271af20: push   rbp
     0x271af21: push   r14
@@ -915,7 +915,7 @@ xp2::Type<"std::__1::string"> Instance::GetYieldToolTip(unsigned int eYieldType)
 }
 
 // XP2 pending 0x271afa0
-xp2::Type<"std::__1::string"> Instance::GetAmenityAdvice() const {
+std::string Instance::GetAmenityAdvice() const {
     /* XP2 assembly
     0x271afa0: push   r14
     0x271afa2: push   rbx
@@ -952,7 +952,7 @@ xp2::Type<"std::__1::string"> Instance::GetAmenityAdvice() const {
 }
 
 // XP2 pending 0x271b010
-xp2::Type<"std::__1::string"> Instance::GetHousingAdvice() const {
+std::string Instance::GetHousingAdvice() const {
     /* XP2 assembly
     0x271b010: push   r14
     0x271b012: push   rbx
@@ -989,7 +989,7 @@ xp2::Type<"std::__1::string"> Instance::GetHousingAdvice() const {
 }
 
 // XP2 pending 0x271b080
-xp2::Type<"std::__1::string"> Instance::GetLoyaltyAdvice() const {
+std::string Instance::GetLoyaltyAdvice() const {
     /* XP2 assembly
     0x271b080: push   r14
     0x271b082: push   rbx
@@ -1026,7 +1026,7 @@ xp2::Type<"std::__1::string"> Instance::GetLoyaltyAdvice() const {
 }
 
 // XP2 pending 0x271b0f0
-xp2::Type<"std::__1::string"> Instance::GetPowerAdvice() const {
+std::string Instance::GetPowerAdvice() const {
     /* XP2 assembly
     0x271b0f0: push   r14
     0x271b0f2: push   rbx

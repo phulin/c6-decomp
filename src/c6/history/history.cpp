@@ -1008,7 +1008,7 @@ void EraDispatchers::Construct() {
 namespace c6::history {
 
 // XP2 pending 0x29eb750
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::Unit::Instance *, GameCore::HeroClassTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Unit::Instance *, GameCore::HeroClassTypes)>">) {
     /* XP2 assembly
     0x29eb750: push   r15
     0x29eb752: push   r14
@@ -1059,7 +1059,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::U
 }
 
 // XP2 pending 0x29eb890
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, GameCore::ResourceTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ResourceTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, GameCore::ResourceTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ResourceTypes)>">) {
     /* XP2 assembly
     0x29eb890: push   r15
     0x29eb892: push   r14
@@ -1110,7 +1110,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29eb980
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::Map::Plot::Instance *, GameCore::GreatWorkTypes)>">) {
     /* XP2 assembly
     0x29eb980: push   r15
     0x29eb982: push   r14
@@ -1170,7 +1170,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::U
 }
 
 // XP2 pending 0x29ebac0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)>">) {
     /* XP2 assembly
     0x29ebac0: push   r15
     0x29ebac2: push   r14
@@ -1221,7 +1221,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ebbe0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::City::Instance *, bool)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, bool)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::City::Instance *, bool)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::City::Instance *, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, bool)>">) {
     /* XP2 assembly
     0x29ebbe0: push   r15
     0x29ebbe2: push   r14
@@ -1281,7 +1281,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::C
 }
 
 // XP2 pending 0x29ebd00
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ReligionTypes, GameCore::ReligionTypes)>">) {
     /* XP2 assembly
     0x29ebd00: push   r15
     0x29ebd02: push   r14
@@ -1341,7 +1341,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::C
 }
 
 // XP2 pending 0x29ebe40
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::City::Instance *, int)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, int)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::City::Instance *, int)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance *, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, int)>">) {
     /* XP2 assembly
     0x29ebe40: push   r15
     0x29ebe42: push   r14
@@ -1392,7 +1392,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameC
 }
 
 // XP2 pending 0x29ebf30
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::City::Instance *, GameCore::ResourceTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ResourceTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::City::Instance *, GameCore::ResourceTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::ResourceTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::ResourceTypes)>">) {
     /* XP2 assembly
     0x29ebf30: push   r15
     0x29ebf32: push   r14
@@ -1443,7 +1443,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameC
 }
 
 // XP2 pending 0x29ec020
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance *, GameCore::PlayerTypes, GameCore::CityTransferTypes)>">) {
     /* XP2 assembly
     0x29ec020: push   r15
     0x29ec022: push   r14
@@ -1494,7 +1494,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameC
 }
 
 // XP2 pending 0x29ec110
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::Player::Instance *, GameCore::CivicTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::CivicTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::Player::Instance *, GameCore::CivicTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::CivicTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::CivicTypes)>">) {
     /* XP2 assembly
     0x29ec110: push   r15
     0x29ec112: push   r14
@@ -1545,7 +1545,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ec200
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::Player::CityID, GameCore::CoastalLowlandTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::CityID, GameCore::CoastalLowlandTypes)>">) {
     /* XP2 assembly
     0x29ec200: push   r15
     0x29ec202: push   r14
@@ -1596,7 +1596,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ec300
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, int, bool)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, int, bool)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, int, bool)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, int, bool)>">) {
     /* XP2 assembly
     0x29ec300: push   r15
     0x29ec302: push   r14
@@ -1647,7 +1647,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ec3f0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, const GameCore::City::Instance *)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, const GameCore::City::Instance *)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, const GameCore::City::Instance *)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, const GameCore::City::Instance *)>">) {
     /* XP2 assembly
     0x29ec3f0: push   r15
     0x29ec3f2: push   r14
@@ -1698,7 +1698,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ec4f0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, GameCore::EmergencyTypes, int)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::EmergencyTypes, int)>">) {
     /* XP2 assembly
     0x29ec4f0: push   r15
     0x29ec4f2: push   r14
@@ -1749,7 +1749,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ec5e0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::EraTypes, GameCore::EraTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)>">) {
     /* XP2 assembly
     0x29ec5e0: push   r15
     0x29ec5e2: push   r14
@@ -1800,7 +1800,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::E
 }
 
 // XP2 pending 0x29ec6e0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *, GameCore::GovernorPromotionTypes)>">) {
     /* XP2 assembly
     0x29ec6e0: push   r15
     0x29ec6e2: push   r14
@@ -1851,7 +1851,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameC
 }
 
 // XP2 pending 0x29ec7d0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::Governor::Instance *)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::Governor::Instance *)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::Governor::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Governor::Instance *)>">) {
     /* XP2 assembly
     0x29ec7d0: push   r15
     0x29ec7d2: push   r14
@@ -1902,7 +1902,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameC
 }
 
 // XP2 pending 0x29ec8f0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, GameCore::ReligionTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::ReligionTypes)>">) {
     /* XP2 assembly
     0x29ec8f0: push   r15
     0x29ec8f2: push   r14
@@ -1953,7 +1953,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ec9e0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, GameCore::PlotCoord)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::PlotCoord)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, GameCore::PlotCoord)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::PlotCoord)>">) {
     /* XP2 assembly
     0x29ec9e0: push   r15
     0x29ec9e2: push   r14
@@ -2004,7 +2004,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ecb00
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::RandomEventTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::RandomEventTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::RandomEventTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::RandomEventTypes)>">) {
     /* XP2 assembly
     0x29ecb00: push   r15
     0x29ecb02: push   r14
@@ -2055,7 +2055,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::R
 }
 
 // XP2 pending 0x29ecc50
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::PlayerTypes, GameCore::NamedRiverTypes, GameCore::RandomEventTypes)>">) {
     /* XP2 assembly
     0x29ecc50: push   r15
     0x29ecc52: push   r14
@@ -2106,7 +2106,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ecd50
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::Player::Instance *, GameCore::TechTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::TechTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::Player::Instance *, GameCore::TechTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Player::Instance *, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Player::Instance *, GameCore::TechTypes)>">) {
     /* XP2 assembly
     0x29ecd50: push   r15
     0x29ecd52: push   r14
@@ -2157,7 +2157,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::P
 }
 
 // XP2 pending 0x29ece40
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::City::Instance &, GameCore::PlayerTypes, bool)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::City::Instance &, GameCore::PlayerTypes, bool)>">) {
     /* XP2 assembly
     0x29ece40: push   r15
     0x29ece42: push   r14
@@ -2208,7 +2208,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameC
 }
 
 // XP2 pending 0x29ecf40
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::Unit::Instance *)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::Unit::Instance *)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (const GameCore::Unit::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *)>">) {
     /* XP2 assembly
     0x29ecf40: push   r15
     0x29ecf42: push   r14
@@ -2259,7 +2259,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (const GameC
 }
 
 // XP2 pending 0x29ed080
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::City::Instance *)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::City::Instance *)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::Unit::Instance *, const GameCore::City::Instance *)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::City::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::City::Instance *)>">) {
     /* XP2 assembly
     0x29ed080: push   r15
     0x29ed082: push   r14
@@ -2319,7 +2319,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::U
 }
 
 // XP2 pending 0x29ed1c0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (const GameCore::Unit::Instance *, const GameCore::PlotCoord &, int, GameCore::RockBandResultTypes)>">) {
     /* XP2 assembly
     0x29ed1c0: push   r15
     0x29ed1c2: push   r14
@@ -2379,7 +2379,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::U
 }
 
 // XP2 pending 0x29ed300
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &, GameCore::PlayerTypes)>">) {
     /* XP2 assembly
     0x29ed300: push   r15
     0x29ed302: push   r14
@@ -2430,7 +2430,7 @@ void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::C
 }
 
 // XP2 pending 0x29ed3f0
-void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, ::xp2::Type<"std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)>"> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)>">) {
+void Dispatcher::Listen(::xp2::Type<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> >"> & signal, std::function<void(GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)> slot, ::xp2::Specialization<"GameCore::Message::Signal<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::function<void (GameCore::Congress::Manager &, const GameCore::Congress::Resolution &)>">) {
     /* XP2 assembly
     0x29ed3f0: push   r15
     0x29ed3f2: push   r14

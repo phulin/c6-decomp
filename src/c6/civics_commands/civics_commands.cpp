@@ -708,7 +708,7 @@ void Cache::Fill(const GameCore::Player::Culture * pkCulture, ::xp2::Type<"GameC
 }
 
 // XP2 pending 0x27ca3f0
-void Cache::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, ::xp2::Type<"std::__1::vector<int, std::__1::allocator<int> >"> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield) {
+void Cache::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield) {
     /* XP2 assembly
     0x27ca3f0: push   rbp
     0x27ca3f1: push   r15
@@ -859,7 +859,7 @@ GameCore::FixedPoint Cache::GetCultureYield() const {
 }
 
 // XP2 pending 0x27ca5a0
-::xp2::Type<"std::__1::string"> Cache::GetCultureYieldToolTip() const {
+std::string Cache::GetCultureYieldToolTip() const {
     /* XP2 assembly
     0x27ca5a0: push   rbx
     0x27ca5a1: mov    rbx,rdi

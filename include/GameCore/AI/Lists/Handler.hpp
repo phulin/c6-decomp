@@ -1,6 +1,16 @@
 #pragma once
 
+#include "Database/interfaces.hpp"
+#include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
+
+#include <functional>
+#include <memory>
+
+namespace Types {
+namespace LinearAlloc { template<unsigned, unsigned> class Default; }
+template<class, class> class Vector;
+}
 
 namespace GameCore::AI::Lists {
 
@@ -36,16 +46,16 @@ public:
     // XP2 declaration 0x21dd620
     void AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue);
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
-    xp2::Type<"std::__1::function<FixedPointT<8> (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
-    xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, FixedPointT<8> &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
+    std::function<void(Types::Vector<c6::FixedPointT<8>, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<c6::FixedPointT<8>(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
+    std::function<void(Database::IDatabaseQuery1 *, c6::FixedPointT<8> &, bool)> m_modValueFcn;  // 0xe0
+    std::function<Types::Vector<c6::FixedPointT<8>, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"FixedPointT<8>"> m_defaultValue;  // 0x140
 };
 
@@ -66,16 +76,16 @@ public:
     // XP2 declaration 0x21139f0
     static int GetIndexRow(Database::IDatabaseQuery1 * query);
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
-    xp2::Type<"std::__1::function<GameCore::AI::BoostSupport (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
-    xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, GameCore::AI::BoostSupport &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
+    std::function<void(Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<GameCore::AI::BoostSupport(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
+    std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::BoostSupport &, bool)> m_modValueFcn;  // 0xe0
+    std::function<Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"GameCore::AI::BoostSupport"> m_defaultValue;  // 0x140
 };
 
@@ -94,16 +104,16 @@ public:
     // XP2 declaration 0x21dd7b0
     void AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue);
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
-    xp2::Type<"std::__1::function<GameCore::AI::CitySiteEvaluation (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
-    xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, GameCore::AI::CitySiteEvaluation &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
+    std::function<void(Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<GameCore::AI::CitySiteEvaluation(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
+    std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::CitySiteEvaluation &, bool)> m_modValueFcn;  // 0xe0
+    std::function<Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"GameCore::AI::CitySiteEvaluation"> m_defaultValue;  // 0x140
 };
 
@@ -120,16 +130,16 @@ public:
     // XP2 declaration 0x21015f0
     ~Handler();
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
-    xp2::Type<"std::__1::function<GameCore::AI::DiplomaticPreference (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
-    xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, GameCore::AI::DiplomaticPreference &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
+    std::function<void(Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<GameCore::AI::DiplomaticPreference(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
+    std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::DiplomaticPreference &, bool)> m_modValueFcn;  // 0xe0
+    std::function<Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     GameCore::AI::DiplomaticPreference m_defaultValue;  // 0x140
 };
 
@@ -152,16 +162,16 @@ public:
     // DWARF: void ExecuteAgendaQuery(GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::LIST & list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap);
     void ExecuteAgendaQuery(xp2::Type<"GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::LIST"> & list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap);
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
-    xp2::Type<"std::__1::function<GameCore::AI::TriggeredTreeInfo (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
-    xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, GameCore::AI::TriggeredTreeInfo &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
+    std::function<void(Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<GameCore::AI::TriggeredTreeInfo(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
+    std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::TriggeredTreeInfo &, bool)> m_modValueFcn;  // 0xe0
+    std::function<Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"GameCore::AI::TriggeredTreeInfo"> m_defaultValue;  // 0x140
 };
 
@@ -183,12 +193,12 @@ public:
     // XP2 declaration 0x2103e50
     void Uninitialize();
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
     xp2::Type<"std::__1::function<void (Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
     xp2::Type<"std::__1::function<String::BasicT<String::BasicStringAlloc, ASCII> (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
     xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, String::BasicT<String::BasicStringAlloc, ASCII> &, bool)>"> m_modValueFcn;  // 0xe0
@@ -222,16 +232,16 @@ public:
     // XP2 declaration 0x21dd940
     void AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue);
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
-    xp2::Type<"std::__1::function<bool (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
-    xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, bool &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
+    std::function<void(Types::Vector<bool, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<bool(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
+    std::function<void(Database::IDatabaseQuery1 *, bool &, bool)> m_modValueFcn;  // 0xe0
+    std::function<Types::Vector<bool, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     bool m_defaultValue;  // 0x140
 };
 
@@ -275,16 +285,16 @@ public:
     // XP2 declaration 0x21ddc70
     void AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue);
 private:
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_leaderQuery;  // 0x0
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_civilizationQuery;  // 0x8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_agendaQuery;  // 0x10
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_listQuery;  // 0x18
-    xp2::Type<"std::__1::function<int ()>"> m_countFcn;  // 0x20
-    xp2::Type<"std::__1::function<int (int)>"> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<int, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
-    xp2::Type<"std::__1::function<int (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
-    xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, int &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::unique_ptr<Database::IDatabaseQuery1> m_leaderQuery;  // 0x0
+    std::unique_ptr<Database::IDatabaseQuery1> m_civilizationQuery;  // 0x8
+    std::unique_ptr<Database::IDatabaseQuery1> m_agendaQuery;  // 0x10
+    std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
+    std::function<int()> m_countFcn;  // 0x20
+    std::function<int(int)> m_indexFcn;  // 0x50
+    std::function<void(Types::Vector<int, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<int(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
+    std::function<void(Database::IDatabaseQuery1 *, int &, bool)> m_modValueFcn;  // 0xe0
+    std::function<Types::Vector<int, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     int m_defaultValue;  // 0x140
 };
 

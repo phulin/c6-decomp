@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Database/interfaces.hpp"
 #include "xp2/types.hpp"
 
 #include <functional>
@@ -39,7 +40,7 @@ public:
     void WriteTypeInfo(const char * szType, const GameEffects::TypeInfo & info, bool * pSupportsRemove);
     // XP2 declaration 0x2327950
     // DWARF: void WriteNullOrString(std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> > & query, unsigned int index, const char * szValue);
-    void WriteNullOrString(::xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> & query, unsigned int index, const char * szValue);
+    void WriteNullOrString(std::unique_ptr<Database::IDatabaseQuery1> & query, unsigned int index, const char * szValue);
     // XP2 declaration 0x2327a60
     void WriteTypeInfoArgument(const char * szType, const GameEffects::TypeInfoArgument & arg);
     // XP2 declaration 0x290d8f0

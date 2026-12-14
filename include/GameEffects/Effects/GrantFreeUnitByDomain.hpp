@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
+#include <string>
+
 namespace GameEffects::Effects {
 
 class GrantFreeUnitByDomain : public GameEffects::Effects::UnitEffect {
@@ -25,7 +27,7 @@ public:
     // XP2 declaration 0x24e7b10
     static void Construct();
 private:
-    xp2::Type<"std::__1::string"> m_Domain;  // 0x8
+    std::string m_Domain;  // 0x8
 };
 
 } // namespace GameEffects::Effects

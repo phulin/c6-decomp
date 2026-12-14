@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <vector>
+
 namespace GameCore::WorldBuilder::Rivers {
 
 class RiverVisitedFlags {
@@ -19,7 +21,7 @@ public:
     // XP2 declaration 0x2d72560
     void ClearAllFlags();
 private:
-    xp2::Type<"std::__1::vector<unsigned char, std::__1::allocator<unsigned char> >"> m_Storage;  // 0x0
+    std::vector<unsigned char> m_Storage;  // 0x0
 };
 
 } // namespace GameCore::WorldBuilder::Rivers

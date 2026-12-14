@@ -1,7 +1,6 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/modifiers/argument_definition.hpp"
 
 #include <algorithm>
@@ -166,7 +165,7 @@ public:
     void Destruct();
     // XP2 declaration 0x233ae30
     // DWARF: virtual const std::__1::string & ToString() const;
-    const ::xp2::Type<"std::__1::string"> & ToString() const;
+    const std::string & ToString() const;
     // XP2 declaration 0x233b050
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
@@ -201,7 +200,7 @@ public:
 public:
     // XP2 declaration 0x233a7c0
     // DWARF: virtual const std::__1::string & ToString() const;
-    const ::xp2::Type<"std::__1::string"> & ToString() const;
+    const std::string & ToString() const;
     // XP2 declaration 0x233a9e0
     void PushTextArguments(GameEffects::LocalizedString & str) const;
     // XP2 declaration 0x2430ba0
@@ -282,7 +281,7 @@ public:
     void Destruct();
     // XP2 declaration 0x23372b0
     // DWARF: virtual const std::__1::string & ToString() const;
-    const ::xp2::Type<"std::__1::string"> & ToString() const;
+    const std::string & ToString() const;
     // XP2 declaration 0x23374e0
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };

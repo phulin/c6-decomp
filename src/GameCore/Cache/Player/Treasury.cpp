@@ -285,7 +285,7 @@ GameCore::FixedPoint Treasury::GetGoldYield() const {
 }
 
 // XP2 pending 0x27f0ef0
-xp2::Type<"std::__1::string"> Treasury::GetGoldYieldToolTip() const {
+std::string Treasury::GetGoldYieldToolTip() const {
     /* XP2 assembly
     0x27f0ef0: push   rbx
     0x27f0ef1: mov    rbx,rdi
@@ -331,7 +331,7 @@ int Treasury::GetTotalMaintenance() const {
 }
 
 // XP2 pending 0x27f0f60
-xp2::Type<"std::__1::string"> Treasury::GetTotalMaintenanceToolTip() const {
+std::string Treasury::GetTotalMaintenanceToolTip() const {
     /* XP2 assembly
     0x27f0f60: push   rbx
     0x27f0f61: mov    rbx,rdi

@@ -1,7 +1,10 @@
 #pragma once
 
+#include "c6/initialization/map_signal.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/GameSummary/IDataProvider.hpp"
+
+#include <vector>
 
 namespace GameCore::GameSummary {
 
@@ -54,7 +57,7 @@ protected:
     virtual void CollectPlayerTurnData(GameCore::Player::Instance & player, int iTurn);
 private:
     GameCore::GameSummary::Instance * m_GameSummary;  // 0x8
-    xp2::Type<"std::__1::vector<GameCore::Message::Handle, std::__1::allocator<GameCore::Message::Handle> >"> m_Handles;  // 0x10
+    std::vector<GameCore::Message::Handle> m_Handles;  // 0x10
 };
 
 } // namespace GameCore::GameSummary

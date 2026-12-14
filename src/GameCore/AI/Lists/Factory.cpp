@@ -3,7 +3,7 @@
 namespace GameCore::AI::Lists {
 
 // XP2 pending 0x21c2b80
-xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> Factory::MakeLeaderQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
+std::unique_ptr<Database::IDatabaseQuery1> Factory::MakeLeaderQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
     /* XP2 assembly
     0x21c2b80: push   r15
     0x21c2b82: push   r14
@@ -59,7 +59,7 @@ xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_del
 }
 
 // XP2 pending 0x21c2c30
-xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> Factory::MakeCivilizationQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
+std::unique_ptr<Database::IDatabaseQuery1> Factory::MakeCivilizationQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
     /* XP2 assembly
     0x21c2c30: push   r15
     0x21c2c32: push   r14
@@ -115,7 +115,7 @@ xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_del
 }
 
 // XP2 pending 0x21c2ce0
-xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> Factory::MakeAgendaQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
+std::unique_ptr<Database::IDatabaseQuery1> Factory::MakeAgendaQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
     /* XP2 assembly
     0x21c2ce0: push   r15
     0x21c2ce2: push   r14
@@ -171,7 +171,7 @@ xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_del
 }
 
 // XP2 pending 0x21c2d90
-xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> Factory::MakeListQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
+std::unique_ptr<Database::IDatabaseQuery1> Factory::MakeListQuery(const char * itemTable, const char * itemColumn, const char * systemName) {
     /* XP2 assembly
     0x21c2d90: push   r15
     0x21c2d92: push   r14

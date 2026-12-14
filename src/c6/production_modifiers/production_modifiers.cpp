@@ -2397,7 +2397,7 @@ void AdjustExtraUnitCopy::PushTextArguments(GameEffects::LocalizedString & str, 
 }
 
 // XP2 pending 0x234bb00
-bool AdjustExtraUnitCopy::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool AdjustExtraUnitCopy::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x234bb00: xor    eax,eax
     0x234bb02: ret
@@ -2406,7 +2406,7 @@ bool AdjustExtraUnitCopy::GetMetaDataValue(const ::xp2::Type<"std::__1::string">
 }
 
 // XP2 pending 0x234bb10
-bool AdjustExtraUnitCopy::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const {
+bool AdjustExtraUnitCopy::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x234bb10: xor    eax,eax
     0x234bb12: ret
@@ -2476,7 +2476,7 @@ void AdjustExtraUnitCopyTag::PushTextArguments(GameEffects::LocalizedString & st
 }
 
 // XP2 pending 0x234bf50
-bool AdjustExtraUnitCopyTag::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool AdjustExtraUnitCopyTag::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x234bf50: xor    eax,eax
     0x234bf52: ret
@@ -2485,7 +2485,7 @@ bool AdjustExtraUnitCopyTag::GetMetaDataValue(const ::xp2::Type<"std::__1::strin
 }
 
 // XP2 pending 0x234bf60
-bool AdjustExtraUnitCopyTag::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const {
+bool AdjustExtraUnitCopyTag::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x234bf60: xor    eax,eax
     0x234bf62: ret
@@ -3050,7 +3050,7 @@ void AdjustUnitProduction::PushTextArguments(GameEffects::LocalizedString & str,
 }
 
 // XP2 pending 0x235a820
-bool AdjustUnitProduction::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool AdjustUnitProduction::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x235a820: xor    eax,eax
     0x235a822: ret
@@ -3059,7 +3059,7 @@ bool AdjustUnitProduction::GetMetaDataValue(const ::xp2::Type<"std::__1::string"
 }
 
 // XP2 pending 0x235a830
-bool AdjustUnitProduction::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const {
+bool AdjustUnitProduction::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x235a830: xor    eax,eax
     0x235a832: ret

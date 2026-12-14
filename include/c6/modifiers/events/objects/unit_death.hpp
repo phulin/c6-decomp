@@ -1,9 +1,10 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/modifiers/events/interfaces_objects.hpp"
 #include "c6/ranged_operations/combat_results.hpp"
+
+#include <string>
 
 namespace c6::modifiers::events {
 
@@ -49,13 +50,13 @@ public:
     void Destruct();
     // XP2 declaration 0x23734b0
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23734f0
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x2373650
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
 };
 
 Object MakeObject(Objects& objects, const ranged_operations::Results* results, Id unique_id);

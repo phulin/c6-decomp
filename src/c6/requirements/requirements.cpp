@@ -587,7 +587,7 @@ void SimpleRequirementSet::Destruct() {
 }
 
 // XP2 pending 0x23372b0
-const ::xp2::Type<"std::__1::string"> & SimpleRequirementSet::ToString() const {
+const std::string & SimpleRequirementSet::ToString() const {
     /* XP2 assembly
     0x23372b0: push   rbp
     0x23372b1: push   r15
@@ -843,7 +843,7 @@ void TestAny::Construct() {
 namespace c6::requirements {
 
 // XP2 pending 0x233a7c0
-const ::xp2::Type<"std::__1::string"> & ConstRequirement::ToString() const {
+const std::string & ConstRequirement::ToString() const {
     /* XP2 assembly
     0x233a7c0: push   rbp
     0x233a7c1: push   r15
@@ -1029,7 +1029,7 @@ void SimpleRequirement::Destruct() {
 }
 
 // XP2 pending 0x233ae30
-const ::xp2::Type<"std::__1::string"> & SimpleRequirement::ToString() const {
+const std::string & SimpleRequirement::ToString() const {
     /* XP2 assembly
     0x233ae30: push   rbp
     0x233ae31: push   r15

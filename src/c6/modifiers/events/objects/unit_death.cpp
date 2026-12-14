@@ -143,7 +143,7 @@ void UnitDeathObject::Destruct() {
 }
 
 // XP2 pending 0x23734b0
-::xp2::Type<"std::__1::string"> UnitDeathObject::GetTypeName() const {
+std::string UnitDeathObject::GetTypeName() const {
     /* XP2 assembly
     0x23734b0: push   r14
     0x23734b2: push   rbx
@@ -169,7 +169,7 @@ void UnitDeathObject::Destruct() {
 }
 
 // XP2 pending 0x23734f0
-::xp2::Type<"std::__1::string"> UnitDeathObject::GetName() const {
+std::string UnitDeathObject::GetName() const {
     /* XP2 assembly
     0x23734f0: push   r14
     0x23734f2: push   rbx
@@ -195,7 +195,7 @@ void UnitDeathObject::Destruct() {
 }
 
 // XP2 pending 0x2373650
-::xp2::Type<"std::__1::string"> UnitDeathObject::ToString() const {
+std::string UnitDeathObject::ToString() const {
     /* XP2 assembly
     0x2373650: push   r15
     0x2373652: push   r14

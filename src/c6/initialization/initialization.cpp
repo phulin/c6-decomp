@@ -2414,7 +2414,7 @@ unsigned int Configuration::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const 
 }
 
 // XP2 pending 0x28e5650
-::xp2::Type<"std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > >"> Configuration::GetRequiredMods() const {
+std::vector<std::pair<const char *, const char *>> Configuration::GetRequiredMods() const {
     /* XP2 assembly
     0x28e5650: push   rbp
     0x28e5651: push   r15
@@ -2530,7 +2530,7 @@ unsigned int Configuration::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const 
 }
 
 // XP2 pending 0x28e57e0
-::xp2::Type<"std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > >"> Configuration::GetEnabledMods() const {
+std::vector<std::pair<const char *, const char *>> Configuration::GetEnabledMods() const {
     /* XP2 assembly
     0x28e57e0: push   rbp
     0x28e57e1: push   r15

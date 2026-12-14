@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <string>
+
 namespace GameCore::Cache::Player {
 
 class Stats {
@@ -38,7 +40,7 @@ public:
     GameCore::FixedPoint GetTourism() const;
     // XP2 declaration 0x27ea700
     // DWARF: std::__1::string GetTourismToolTip() const;
-    xp2::Type<"std::__1::string"> GetTourismToolTip() const;
+    std::string GetTourismToolTip() const;
     // XP2 declaration 0x27ea720
     int GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x27ea750

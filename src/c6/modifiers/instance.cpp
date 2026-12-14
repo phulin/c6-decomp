@@ -36,7 +36,7 @@ void Instance::Initialize() {
 namespace c6::modifiers {
 
 // XP2 pending 0x232eed0
-::xp2::Type<"std::__1::vector<GameEffects::DatabaseUtility::DynamicModifier, std::__1::allocator<GameEffects::DatabaseUtility::DynamicModifier> >"> DatabaseUtility::GetDynamicModifiers() {
+std::vector<GameEffects::DatabaseUtility::DynamicModifier> DatabaseUtility::GetDynamicModifiers() {
     /* XP2 assembly
     0x232eed0: push   r15
     0x232eed2: push   r14
@@ -1251,7 +1251,7 @@ void DatabaseUtility::PopulateRequirementSetDefinitions(Database::IDatabaseConne
 }
 
 // XP2 pending 0x23cbdc0
-::xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> DatabaseUtility::CreateModifierQuery(const char * szQuery) const {
+std::unique_ptr<Database::IDatabaseQuery1> DatabaseUtility::CreateModifierQuery(const char * szQuery) const {
     /* XP2 assembly
     0x23cbdc0: push   r14
     0x23cbdc2: push   rbx
@@ -2158,7 +2158,7 @@ const GameCore::Game::Signals & Instance::GetSignals() const {
 namespace c6::modifiers {
 
 // XP2 pending 0x232eac0
-bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const ::xp2::Type<"std::__1::string"> & fieldName, GameCore::FixedPoint & value) {
+bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, GameCore::FixedPoint & value) {
     /* XP2 assembly
     0x232eac0: push   rbx
     0x232eac1: sub    rsp,0x10
@@ -2188,7 +2188,7 @@ bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const
 }
 
 // XP2 pending 0x232eb10
-bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const ::xp2::Type<"std::__1::string"> & fieldName, ::xp2::Type<"std::__1::string"> & value) {
+bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, std::string & value) {
     /* XP2 assembly
     0x232eb10: push   rbx
     0x232eb11: sub    rsp,0x10
@@ -2218,7 +2218,7 @@ bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const
 }
 
 // XP2 pending 0x232eb60
-bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const ::xp2::Type<"std::__1::string"> & fieldName, const GameEffects::ModifierObjectReference & subject, GameCore::FixedPoint & value) {
+bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, const GameEffects::ModifierObjectReference & subject, GameCore::FixedPoint & value) {
     /* XP2 assembly
     0x232eb60: push   rbx
     0x232eb61: sub    rsp,0x10
@@ -2254,7 +2254,7 @@ bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const
 }
 
 // XP2 pending 0x232ebd0
-bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const ::xp2::Type<"std::__1::string"> & fieldName, const GameEffects::ModifierObjectReference & subject, ::xp2::Type<"std::__1::string"> & value) {
+bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, const GameEffects::ModifierObjectReference & subject, std::string & value) {
     /* XP2 assembly
     0x232ebd0: push   rbx
     0x232ebd1: sub    rsp,0x10
@@ -2380,7 +2380,7 @@ GameEffects::LocalizedString TextProvider::GetDescription(GameEffects::ModifierR
 }
 
 // XP2 pending 0x233ba90
-::xp2::Type<"std::__1::string"> TextProvider::GetTextKeyByContext(GameEffects::ModifierId modifierId, const ::xp2::Type<"std::__1::string"> & context) const {
+std::string TextProvider::GetTextKeyByContext(GameEffects::ModifierId modifierId, const std::string & context) const {
     /* XP2 assembly
     0x233ba90: push   r15
     0x233ba92: push   r14
@@ -2469,7 +2469,7 @@ GameEffects::LocalizedString TextProvider::GetDescription(GameEffects::ModifierR
 }
 
 // XP2 pending 0x233bbb0
-GameEffects::LocalizedString TextProvider::GetText(GameEffects::ModifierReference modifier, const ::xp2::Type<"std::__1::string"> & key, GameEffects::ModifierObjectReference subject) const {
+GameEffects::LocalizedString TextProvider::GetText(GameEffects::ModifierReference modifier, const std::string & key, GameEffects::ModifierObjectReference subject) const {
     /* XP2 assembly
     0x233bbb0: push   r15
     0x233bbb2: push   r14
@@ -2601,7 +2601,7 @@ GameEffects::LocalizedString TextProvider::GetSummary(GameEffects::ModifierId mo
 }
 
 // XP2 pending 0x233bd70
-GameEffects::LocalizedString TextProvider::GetText(GameEffects::ModifierId modifierId, const ::xp2::Type<"std::__1::string"> & key) const {
+GameEffects::LocalizedString TextProvider::GetText(GameEffects::ModifierId modifierId, const std::string & key) const {
     /* XP2 assembly
     0x233bd70: push   r15
     0x233bd72: push   r14
@@ -2738,7 +2738,7 @@ GameEffects::LocalizedString TextProvider::GetRequirementDescription(GameEffects
 }
 
 // XP2 pending 0x233bf40
-::xp2::Type<"std::__1::string"> TextProvider::GetRequirementTextKeyByContext(GameEffects::RequirementId requirementId, const ::xp2::Type<"std::__1::string"> & context) const {
+std::string TextProvider::GetRequirementTextKeyByContext(GameEffects::RequirementId requirementId, const std::string & context) const {
     /* XP2 assembly
     0x233bf40: push   r15
     0x233bf42: push   r14
@@ -2827,7 +2827,7 @@ GameEffects::LocalizedString TextProvider::GetRequirementDescription(GameEffects
 }
 
 // XP2 pending 0x233c060
-GameEffects::LocalizedString TextProvider::GetRequirementText(GameEffects::RequirementReference requirement, const ::xp2::Type<"std::__1::string"> & key) const {
+GameEffects::LocalizedString TextProvider::GetRequirementText(GameEffects::RequirementReference requirement, const std::string & key) const {
     /* XP2 assembly
     0x233c060: push   r15
     0x233c062: push   r14
@@ -2939,7 +2939,7 @@ GameEffects::LocalizedString TextProvider::GetRequirementSummary(GameEffects::Re
 }
 
 // XP2 pending 0x233c1d0
-GameEffects::LocalizedString TextProvider::GetRequirementText(GameEffects::RequirementId requirementId, const ::xp2::Type<"std::__1::string"> & key) const {
+GameEffects::LocalizedString TextProvider::GetRequirementText(GameEffects::RequirementId requirementId, const std::string & key) const {
     /* XP2 assembly
     0x233c1d0: push   r15
     0x233c1d2: push   r14
@@ -3333,7 +3333,7 @@ void TextProvider::PushKnownArguments(const GameEffects::RequirementDefinitionRe
 }
 
 // XP2 pending 0x233c700
-GameEffects::LocalizedString TextProvider::GetTextByContext(GameEffects::ModifierId modifierId, const ::xp2::Type<"std::__1::string"> & context) const {
+GameEffects::LocalizedString TextProvider::GetTextByContext(GameEffects::ModifierId modifierId, const std::string & context) const {
     /* XP2 assembly
     0x233c700: push   r15
     0x233c702: push   r14
@@ -3390,7 +3390,7 @@ GameEffects::LocalizedString TextProvider::GetTextByContext(GameEffects::Modifie
 }
 
 // XP2 pending 0x233c7b0
-GameEffects::LocalizedString TextProvider::GetTextByContext(GameEffects::ModifierReference modifier, const ::xp2::Type<"std::__1::string"> & context, GameEffects::ModifierObjectReference subject) const {
+GameEffects::LocalizedString TextProvider::GetTextByContext(GameEffects::ModifierReference modifier, const std::string & context, GameEffects::ModifierObjectReference subject) const {
     /* XP2 assembly
     0x233c7b0: push   r15
     0x233c7b2: push   r14
@@ -3469,7 +3469,7 @@ GameEffects::LocalizedString TextProvider::GetTextByContext(GameEffects::Modifie
 }
 
 // XP2 pending 0x233c8d0
-GameEffects::LocalizedString TextProvider::GetRequirementTextByContext(GameEffects::RequirementId requirementId, const ::xp2::Type<"std::__1::string"> & context) const {
+GameEffects::LocalizedString TextProvider::GetRequirementTextByContext(GameEffects::RequirementId requirementId, const std::string & context) const {
     /* XP2 assembly
     0x233c8d0: push   r15
     0x233c8d2: push   r14
@@ -3526,7 +3526,7 @@ GameEffects::LocalizedString TextProvider::GetRequirementTextByContext(GameEffec
 }
 
 // XP2 pending 0x233c980
-GameEffects::LocalizedString TextProvider::GetRequirementTextByContext(GameEffects::RequirementReference requirement, const ::xp2::Type<"std::__1::string"> & context) const {
+GameEffects::LocalizedString TextProvider::GetRequirementTextByContext(GameEffects::RequirementReference requirement, const std::string & context) const {
     /* XP2 assembly
     0x233c980: push   r15
     0x233c982: push   r14

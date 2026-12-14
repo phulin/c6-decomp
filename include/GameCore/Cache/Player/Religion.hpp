@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <string>
+
 namespace GameCore::Cache::Player {
 
 class Religion {
@@ -24,7 +26,7 @@ public:
     GameCore::FixedPoint GetFaithYield() const;
     // XP2 declaration 0x27e58e0
     // DWARF: std::__1::string GetFaithYieldToolTip() const;
-    xp2::Type<"std::__1::string"> GetFaithYieldToolTip() const;
+    std::string GetFaithYieldToolTip() const;
     // XP2 declaration 0x27e5900
     GameCore::FixedPoint GetFaithBalance() const;
     // XP2 declaration 0x27e5920

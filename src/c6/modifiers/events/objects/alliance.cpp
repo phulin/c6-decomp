@@ -59,7 +59,7 @@ void AllianceObject::Destruct() {
 }
 
 // XP2 pending 0x23e7f40
-::xp2::Type<"std::__1::string"> AllianceObject::GetTypeName() const {
+std::string AllianceObject::GetTypeName() const {
     /* XP2 assembly
     0x23e7f40: push   r14
     0x23e7f42: push   rbx
@@ -85,7 +85,7 @@ void AllianceObject::Destruct() {
 }
 
 // XP2 pending 0x23e7f80
-::xp2::Type<"std::__1::string"> AllianceObject::GetName() const {
+std::string AllianceObject::GetName() const {
     /* XP2 assembly
     0x23e7f80: push   r15
     0x23e7f82: push   r14
@@ -179,7 +179,7 @@ void AllianceObject::Destruct() {
 }
 
 // XP2 pending 0x23e81a0
-::xp2::Type<"std::__1::string"> AllianceObject::ToString() const {
+std::string AllianceObject::ToString() const {
     /* XP2 assembly
     0x23e81a0: push   rbp
     0x23e81a1: push   r15

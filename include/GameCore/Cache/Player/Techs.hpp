@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 
+#include <string>
+#include <vector>
+
 namespace GameCore::Cache::Player {
 
 class Techs {
@@ -44,12 +47,12 @@ public:
     static void Fill(const GameCore::Player::Techs * pkTechs, xp2::Type<"GameCore::Cache::Player::Techs::Values"> & kValues, bool bUpdateChildObjects);
     // XP2 declaration 0x27ec950
     // DWARF: static void GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield);
-    static void GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, xp2::Type<"std::__1::vector<int, std::__1::allocator<int> >"> & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield);
+    static void GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::vector<int> & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield);
     // XP2 declaration 0x27ec9d0
     void Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27eca90
     // DWARF: std::__1::string GetScienceYieldToolTip() const;
-    xp2::Type<"std::__1::string"> GetScienceYieldToolTip() const;
+    std::string GetScienceYieldToolTip() const;
     // XP2 declaration 0x27ecab0
     static void Fill(const GameCore::Player::Techs * pkTechs, GameCore::PlayerTechs::Reflection::Variants1 * pkBuffer);
     // XP2 declaration 0x27ecae0
@@ -63,7 +66,7 @@ public:
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
     xp2::Type<"GameCore::Cache::Player::Techs::Values"> m_kValues;  // 0x8
-    xp2::Type<"std::__1::vector<int, std::__1::allocator<int> >"> m_TurnsLeftForTech;  // 0x100
+    std::vector<int> m_TurnsLeftForTech;  // 0x100
 };
 
 class Techs::Values {

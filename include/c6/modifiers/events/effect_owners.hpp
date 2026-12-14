@@ -1,11 +1,11 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/modifiers/events/object_interfaces.hpp"
-
 #include "c6/modifiers/game_effect_events.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
+
+#include <string>
 
 namespace c6::builder { struct Parameters; }
 
@@ -108,15 +108,15 @@ public:
     void Destruct();
     // XP2 declaration 0x23ed5f0
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23ed630
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23ed780
     bool operator<(const GameEffects::IModifierObject & rhs) const;
     // XP2 declaration 0x23ed8c0
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
 };
 
 struct UnitObject final : ModifierObject, UnitInterface, GameInterface, TeamInterface, PlayerInterface, PlotInterface {
@@ -153,13 +153,13 @@ public:
     void Destruct();
     // XP2 declaration 0x23f0d30
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23f0d70
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23f0f20
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
     // XP2 declaration 0x23f1160
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
@@ -208,13 +208,13 @@ public:
     void Destruct();
     // XP2 declaration 0x23e8f50
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23e8f90
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23e9140
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
     // XP2 declaration 0x23e9310
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
@@ -257,13 +257,13 @@ public:
     void Destruct();
     // XP2 declaration 0x23ea030
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23ea070
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23ea250
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
     // XP2 declaration 0x23ea460
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
@@ -287,13 +287,13 @@ public:
     void Destruct();
     // XP2 declaration 0x23e86f0
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23e8730
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23e88a0
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
     // XP2 declaration 0x23e8a40
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
@@ -329,13 +329,13 @@ public:
     void Destruct();
     // XP2 declaration 0x23ec9c0
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23eca00
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23ecc60
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
     // XP2 declaration 0x23ece00
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
@@ -362,15 +362,15 @@ public:
     void Destruct();
     // XP2 declaration 0x23ef840
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23ef880
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23efa00
     bool operator<(const GameEffects::IModifierObject & rhs) const;
     // XP2 declaration 0x23efaf0
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
 };
 
 struct Objects {

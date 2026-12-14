@@ -1,10 +1,12 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/city_operation_requests.hpp"
 #include "c6/messages/messages.hpp"
 #include "c6/policies/policies.hpp"
+
+#include <string>
+#include <vector>
 
 namespace c6::civics_commands {
 
@@ -133,7 +135,7 @@ public:
     static void Fill(const GameCore::Player::Culture * pkCulture, ::xp2::Type<"GameCore::Cache::Player::Culture::Values"> & kValues);
     // XP2 declaration 0x27ca3f0
     // DWARF: static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
-    static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, ::xp2::Type<"std::__1::vector<int, std::__1::allocator<int> >"> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
+    static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
     // XP2 declaration 0x27ca470
     void Update(const GameCore::Cache::PlayerCulture::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27ca4d0
@@ -142,7 +144,7 @@ public:
     GameCore::FixedPoint GetCultureYield() const;
     // XP2 declaration 0x27ca5a0
     // DWARF: std::__1::string GetCultureYieldToolTip() const;
-    ::xp2::Type<"std::__1::string"> GetCultureYieldToolTip() const;
+    std::string GetCultureYieldToolTip() const;
     // XP2 declaration 0x27ca5c0
     GameCore::FixedPoint GetLifetimeCulture() const;
     // XP2 declaration 0x27ca5e0

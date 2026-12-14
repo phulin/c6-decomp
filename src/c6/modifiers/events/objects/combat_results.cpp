@@ -97,7 +97,7 @@ void CombatResultsObject::Destruct() {
 }
 
 // XP2 pending 0x2372c80
-::xp2::Type<"std::__1::string"> CombatResultsObject::GetTypeName() const {
+std::string CombatResultsObject::GetTypeName() const {
     /* XP2 assembly
     0x2372c80: push   r14
     0x2372c82: push   rbx
@@ -123,7 +123,7 @@ void CombatResultsObject::Destruct() {
 }
 
 // XP2 pending 0x2372cc0
-::xp2::Type<"std::__1::string"> CombatResultsObject::GetName() const {
+std::string CombatResultsObject::GetName() const {
     /* XP2 assembly
     0x2372cc0: push   r14
     0x2372cc2: push   rbx
@@ -149,7 +149,7 @@ void CombatResultsObject::Destruct() {
 }
 
 // XP2 pending 0x2372df0
-::xp2::Type<"std::__1::string"> CombatResultsObject::ToString() const {
+std::string CombatResultsObject::ToString() const {
     /* XP2 assembly
     0x2372df0: push   r15
     0x2372df2: push   r14

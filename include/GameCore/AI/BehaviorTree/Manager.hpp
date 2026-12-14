@@ -1,7 +1,10 @@
 #pragma once
 
 #include "c6/auto_archive.hpp"
+#include "Database/interfaces.hpp"
 #include "xp2/types.hpp"
+
+#include <memory>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -79,9 +82,9 @@ private:
     xp2::Type<"GameCore::Message::Handle"> m_aiEventSignal;  // 0xc8
     xp2::Type<"GameCore::Message::Handle"> m_connectionSignal;  // 0xd8
     xp2::Type<"GameCore::Message::Handle"> m_disconnectionSignal;  // 0xe8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_treeCountQuery;  // 0xf8
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_treeNodesQuery;  // 0x100
-    xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> m_treeNodeDataQuery;  // 0x108
+    std::unique_ptr<Database::IDatabaseQuery1> m_treeCountQuery;  // 0xf8
+    std::unique_ptr<Database::IDatabaseQuery1> m_treeNodesQuery;  // 0x100
+    std::unique_ptr<Database::IDatabaseQuery1> m_treeNodeDataQuery;  // 0x108
     xp2::Type<"FAutoVariable<GameCore::AI::BehaviorTree::Blackboard, GameCore::AI::BehaviorTree::Manager>"> m_blackboard;  // 0x110
     GameCore::Player::Instance * m_player;  // 0x338
     GameCore::AI::TriggeredTreeVector m_triggeredTrees;  // 0x340

@@ -200,7 +200,7 @@ void ProposalObject::Destruct() {
 }
 
 // XP2 pending 0x23ef400
-::xp2::Type<"std::__1::string"> ProposalObject::ToString() const {
+std::string ProposalObject::ToString() const {
     /* XP2 assembly
     0x23ef400: push   r15
     0x23ef402: push   r14

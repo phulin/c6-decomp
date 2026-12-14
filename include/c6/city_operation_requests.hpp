@@ -1,11 +1,11 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/production.hpp"
 
 #include <functional>
 #include <iosfwd>
+#include <string>
 #include <string_view>
 
 namespace c6 {
@@ -116,7 +116,7 @@ public:
     GameCore::FixedPoint GetFavorPerTurn() const;
     // XP2 declaration 0x27e3150
     // DWARF: std::__1::string GetFavorPerTurnToolTip() const;
-    ::xp2::Type<"std::__1::string"> GetFavorPerTurnToolTip() const;
+    std::string GetFavorPerTurnToolTip() const;
     // XP2 declaration 0x27e31f0
     int GetFavorEnteringCongress() const;
     // XP2 declaration 0x27e3220

@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <string>
+
 namespace GameCore::Cache::City {
 
 class Instance {
@@ -51,19 +53,19 @@ public:
     const xp2::Type<"GameCore::City::Instance::BuildingYields"> * GetBuildingPotentialYields(unsigned int uiBuildingType, bool bWithCityPower) const;
     // XP2 declaration 0x271af20
     // DWARF: std::__1::string GetYieldToolTip(uint eYieldType) const;
-    xp2::Type<"std::__1::string"> GetYieldToolTip(unsigned int eYieldType) const;
+    std::string GetYieldToolTip(unsigned int eYieldType) const;
     // XP2 declaration 0x271afa0
     // DWARF: std::__1::string GetAmenityAdvice() const;
-    xp2::Type<"std::__1::string"> GetAmenityAdvice() const;
+    std::string GetAmenityAdvice() const;
     // XP2 declaration 0x271b010
     // DWARF: std::__1::string GetHousingAdvice() const;
-    xp2::Type<"std::__1::string"> GetHousingAdvice() const;
+    std::string GetHousingAdvice() const;
     // XP2 declaration 0x271b080
     // DWARF: std::__1::string GetLoyaltyAdvice() const;
-    xp2::Type<"std::__1::string"> GetLoyaltyAdvice() const;
+    std::string GetLoyaltyAdvice() const;
     // XP2 declaration 0x271b0f0
     // DWARF: std::__1::string GetPowerAdvice() const;
-    xp2::Type<"std::__1::string"> GetPowerAdvice() const;
+    std::string GetPowerAdvice() const;
     // XP2 declaration 0x271b160
     bool CanRaze() const;
     // XP2 declaration 0x271b1b0

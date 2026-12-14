@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "c6/modifiers/world_effects.hpp"
 
+#include <string>
+
 namespace GameEffects::Effects {
 
 class AssignGameProperty : public GameEffects::Effects::GameEffect {
@@ -24,8 +26,8 @@ public:
     static void Construct();
 private:
     uint32_t m_Key;  // 0x8
-    xp2::Type<"std::__1::string"> m_Value;  // 0x10
-    xp2::Type<"std::__1::string"> m_RemoveValue;  // 0x28
+    std::string m_Value;  // 0x10
+    std::string m_RemoveValue;  // 0x28
 };
 
 } // namespace GameEffects::Effects

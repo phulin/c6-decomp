@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // XP2 pending 0x284a770
-xp2::Type<"std::__1::string"> Advisor::GetAmenityAdvice(const GameCore::City::Instance * pkCity) {
+std::string Advisor::GetAmenityAdvice(const GameCore::City::Instance * pkCity) {
     /* XP2 assembly
     0x284a770: push   r15
     0x284a772: push   r14
@@ -337,7 +337,7 @@ xp2::Type<"std::__1::string"> Advisor::GetAmenityAdvice(const GameCore::City::In
 }
 
 // XP2 pending 0x284ad20
-xp2::Type<"std::__1::string"> Advisor::GetHelpfulBuildings(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
+std::string Advisor::GetHelpfulBuildings(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
     /* XP2 assembly
     0x284ad20: push   rbp
     0x284ad21: push   r15
@@ -483,7 +483,7 @@ xp2::Type<"std::__1::string"> Advisor::GetHelpfulBuildings(const GameCore::City:
 }
 
 // XP2 pending 0x284af30
-xp2::Type<"std::__1::string"> Advisor::GetHelpfulDistricts(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
+std::string Advisor::GetHelpfulDistricts(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
     /* XP2 assembly
     0x284af30: push   rbp
     0x284af31: push   r15
@@ -617,7 +617,7 @@ xp2::Type<"std::__1::string"> Advisor::GetHelpfulDistricts(const GameCore::City:
 }
 
 // XP2 pending 0x284b110
-xp2::Type<"std::__1::string"> Advisor::GetHelpfulTechs(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
+std::string Advisor::GetHelpfulTechs(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
     /* XP2 assembly
     0x284b110: push   r14
     0x284b112: push   rbx
@@ -643,7 +643,7 @@ xp2::Type<"std::__1::string"> Advisor::GetHelpfulTechs(const GameCore::City::Ins
 }
 
 // XP2 pending 0x284b150
-xp2::Type<"std::__1::string"> Advisor::GetHelpfulCivics(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
+std::string Advisor::GetHelpfulCivics(const GameCore::City::Instance * pkCity, bool bHousing, bool bAmenities) {
     /* XP2 assembly
     0x284b150: push   r14
     0x284b152: push   rbx
@@ -669,7 +669,7 @@ xp2::Type<"std::__1::string"> Advisor::GetHelpfulCivics(const GameCore::City::In
 }
 
 // XP2 pending 0x284b190
-xp2::Type<"std::__1::string"> Advisor::GetHousingAdvice(const GameCore::City::Instance * pkCity) {
+std::string Advisor::GetHousingAdvice(const GameCore::City::Instance * pkCity) {
     /* XP2 assembly
     0x284b190: push   r15
     0x284b192: push   r14
@@ -1050,7 +1050,7 @@ xp2::Type<"std::__1::string"> Advisor::GetHousingAdvice(const GameCore::City::In
 }
 
 // XP2 pending 0x284b810
-xp2::Type<"std::__1::string"> Advisor::GetHelpfulImprovements(const GameCore::City::Instance * pkCity) {
+std::string Advisor::GetHelpfulImprovements(const GameCore::City::Instance * pkCity) {
     /* XP2 assembly
     0x284b810: push   rbp
     0x284b811: push   r15
@@ -1147,7 +1147,7 @@ xp2::Type<"std::__1::string"> Advisor::GetHelpfulImprovements(const GameCore::Ci
 }
 
 // XP2 pending 0x284b960
-xp2::Type<"std::__1::string"> Advisor::GetLoyaltyAdvice(const GameCore::City::Instance * pkCity) {
+std::string Advisor::GetLoyaltyAdvice(const GameCore::City::Instance * pkCity) {
     /* XP2 assembly
     0x284b960: push   r15
     0x284b962: push   r14
@@ -1433,7 +1433,7 @@ xp2::Type<"std::__1::string"> Advisor::GetLoyaltyAdvice(const GameCore::City::In
 }
 
 // XP2 pending 0x284bdb0
-xp2::Type<"std::__1::string"> Advisor::GetPowerAdvice(const GameCore::City::Instance * pkCity) {
+std::string Advisor::GetPowerAdvice(const GameCore::City::Instance * pkCity) {
     /* XP2 assembly
     0x284bdb0: push   r15
     0x284bdb2: push   r14

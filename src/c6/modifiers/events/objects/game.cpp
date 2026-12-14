@@ -64,7 +64,7 @@ void GameObject::Destruct() {
 }
 
 // XP2 pending 0x23eb6c0
-::xp2::Type<"std::__1::string"> GameObject::GetTypeName() const {
+std::string GameObject::GetTypeName() const {
     /* XP2 assembly
     0x23eb6c0: push   r14
     0x23eb6c2: push   rbx
@@ -90,7 +90,7 @@ void GameObject::Destruct() {
 }
 
 // XP2 pending 0x23eb700
-::xp2::Type<"std::__1::string"> GameObject::GetName() const {
+std::string GameObject::GetName() const {
     /* XP2 assembly
     0x23eb700: push   r14
     0x23eb702: push   rbx
@@ -116,7 +116,7 @@ void GameObject::Destruct() {
 }
 
 // XP2 pending 0x23eb7d0
-::xp2::Type<"std::__1::string"> GameObject::ToString() const {
+std::string GameObject::ToString() const {
     /* XP2 assembly
     0x23eb7d0: push   r14
     0x23eb7d2: push   rbx

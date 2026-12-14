@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 
+#include <string>
+
 namespace GameCore::Cache::Player {
 
 class Treasury {
@@ -24,14 +26,14 @@ public:
     GameCore::FixedPoint GetGoldYield() const;
     // XP2 declaration 0x27f0ef0
     // DWARF: std::__1::string GetGoldYieldToolTip() const;
-    xp2::Type<"std::__1::string"> GetGoldYieldToolTip() const;
+    std::string GetGoldYieldToolTip() const;
     // XP2 declaration 0x27f0f10
     GameCore::FixedPoint GetGoldBalance() const;
     // XP2 declaration 0x27f0f30
     int GetTotalMaintenance() const;
     // XP2 declaration 0x27f0f60
     // DWARF: std::__1::string GetTotalMaintenanceToolTip() const;
-    xp2::Type<"std::__1::string"> GetTotalMaintenanceToolTip() const;
+    std::string GetTotalMaintenanceToolTip() const;
     // XP2 declaration 0x27f0f80
     int GetBuildingMaintenance() const;
     // XP2 declaration 0x27f0f90

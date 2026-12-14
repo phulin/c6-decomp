@@ -1,8 +1,11 @@
 #pragma once
 
+#include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
-
 #include "c6/requirements/requirements.hpp"
+
+#include <tuple>
+#include <vector>
 
 namespace c6::requirements {
 
@@ -27,10 +30,10 @@ public:
     GameEffects::RequirementState Test();
     // XP2 declaration 0x2382ff0
     // DWARF: void FilterByHighestScore(std::__1::vector<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> > > > & player_scores);
-    void FilterByHighestScore(::xp2::Type<"std::__1::vector<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> > > >"> & player_scores);
+    void FilterByHighestScore(std::vector<std::tuple<const GameCore::Player::Instance *, c6::FixedPointT<8>>> & player_scores);
     // XP2 declaration 0x2383080
     // DWARF: bool ContainsPlayer(std::__1::vector<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> > > > & player_scores, GameCore::PlayerTypes player) const;
-    bool ContainsPlayer(::xp2::Type<"std::__1::vector<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> >, std::__1::allocator<std::__1::tuple<const GameCore::Player::Instance *, FixedPointT<8> > > >"> & player_scores, GameCore::PlayerTypes player) const;
+    bool ContainsPlayer(std::vector<std::tuple<const GameCore::Player::Instance *, c6::FixedPointT<8>>> & player_scores, GameCore::PlayerTypes player) const;
     // XP2 declaration 0x23830e0
     void OnGameTurnIncremented();
 };

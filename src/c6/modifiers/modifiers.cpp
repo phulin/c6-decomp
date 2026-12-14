@@ -601,7 +601,7 @@ void SimpleCollection::PushTextArguments(GameEffects::LocalizedString & str) con
 }
 
 // XP2 pending 0x2327220
-bool SimpleCollection::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
+bool SimpleCollection::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x2327220: xor    eax,eax
     0x2327222: ret
@@ -610,7 +610,7 @@ bool SimpleCollection::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & 
 }
 
 // XP2 pending 0x2327230
-bool SimpleCollection::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, ::xp2::Type<"std::__1::string"> & value) const {
+bool SimpleCollection::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
     /* XP2 assembly
     0x2327230: xor    eax,eax
     0x2327232: ret
@@ -1868,7 +1868,7 @@ void DynamicModifier::Construct(GameEffects::Instance & gameEffects, GameEffects
 }
 
 // XP2 pending 0x2333060
-const ::xp2::Type<"std::__1::string"> & DynamicModifier::ToString() const {
+const std::string & DynamicModifier::ToString() const {
     /* XP2 assembly
     0x2333060: push   rbp
     0x2333061: push   r15
@@ -2131,7 +2131,7 @@ void DynamicModifier::PushTextArguments(GameEffects::LocalizedString & str, Game
 }
 
 // XP2 pending 0x23343d0
-bool DynamicModifier::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const {
+bool DynamicModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, GameCore::FixedPoint & value) const {
     /* XP2 assembly
     0x23343d0: push   rbp
     0x23343d1: push   r15
@@ -2216,7 +2216,7 @@ bool DynamicModifier::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & f
 }
 
 // XP2 pending 0x23344e0
-bool DynamicModifier::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, ::xp2::Type<"std::__1::string"> & value) const {
+bool DynamicModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, std::string & value) const {
     /* XP2 assembly
     0x23344e0: push   rbp
     0x23344e1: push   r15
@@ -2338,7 +2338,7 @@ bool DynamicModifierComparator::operator()(const GameEffects::Modifiers::Tracked
 }
 
 // XP2 pending 0x23318f0
-bool DynamicModifierComparator::operator()(const GameEffects::ModifierObjectReference & objA, ::xp2::Type<"std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject>"> & objB) const {
+bool DynamicModifierComparator::operator()(const GameEffects::ModifierObjectReference & objA, std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objB) const {
     /* XP2 assembly
     0x23318f0: jmp    1e934c0 <GameEffects::Modifiers::DynamicModifierComparator::operator()(std::__1::shared_ptr<GameEffects::IModifierObject> const&, std::__1::shared_ptr<GameEffects::IModifierObject> const&) const@plt>
     */
@@ -2346,7 +2346,7 @@ bool DynamicModifierComparator::operator()(const GameEffects::ModifierObjectRefe
 }
 
 // XP2 pending 0x2331900
-bool DynamicModifierComparator::operator()(::xp2::Type<"std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject>"> & objA, const GameEffects::ModifierObjectReference & objB) const {
+bool DynamicModifierComparator::operator()(std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objA, const GameEffects::ModifierObjectReference & objB) const {
     /* XP2 assembly
     0x2331900: jmp    1e934c0 <GameEffects::Modifiers::DynamicModifierComparator::operator()(std::__1::shared_ptr<GameEffects::IModifierObject> const&, std::__1::shared_ptr<GameEffects::IModifierObject> const&) const@plt>
     */
@@ -2354,7 +2354,7 @@ bool DynamicModifierComparator::operator()(::xp2::Type<"std::__1::pair<const std
 }
 
 // XP2 pending 0x2331910
-bool DynamicModifierComparator::operator()(::xp2::Type<"std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject>"> & objA, ::xp2::Type<"std::__1::pair<const std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject>"> & objB) const {
+bool DynamicModifierComparator::operator()(std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objA, std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objB) const {
     /* XP2 assembly
     0x2331910: jmp    1e934c0 <GameEffects::Modifiers::DynamicModifierComparator::operator()(std::__1::shared_ptr<GameEffects::IModifierObject> const&, std::__1::shared_ptr<GameEffects::IModifierObject> const&) const@plt>
     */

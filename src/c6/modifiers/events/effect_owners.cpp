@@ -955,7 +955,7 @@ void BeliefObject::Destruct() {
 }
 
 // XP2 pending 0x23e86f0
-::xp2::Type<"std::__1::string"> BeliefObject::GetTypeName() const {
+std::string BeliefObject::GetTypeName() const {
     /* XP2 assembly
     0x23e86f0: push   r14
     0x23e86f2: push   rbx
@@ -981,7 +981,7 @@ void BeliefObject::Destruct() {
 }
 
 // XP2 pending 0x23e8730
-::xp2::Type<"std::__1::string"> BeliefObject::GetName() const {
+std::string BeliefObject::GetName() const {
     /* XP2 assembly
     0x23e8730: push   r14
     0x23e8732: push   rbx
@@ -1021,7 +1021,7 @@ void BeliefObject::Destruct() {
 }
 
 // XP2 pending 0x23e88a0
-::xp2::Type<"std::__1::string"> BeliefObject::ToString() const {
+std::string BeliefObject::ToString() const {
     /* XP2 assembly
     0x23e88a0: push   rbp
     0x23e88a1: push   r15
@@ -1197,7 +1197,7 @@ void CityObject::Destruct() {
 }
 
 // XP2 pending 0x23e8f50
-::xp2::Type<"std::__1::string"> CityObject::GetTypeName() const {
+std::string CityObject::GetTypeName() const {
     /* XP2 assembly
     0x23e8f50: push   r14
     0x23e8f52: push   rbx
@@ -1223,7 +1223,7 @@ void CityObject::Destruct() {
 }
 
 // XP2 pending 0x23e8f90
-::xp2::Type<"std::__1::string"> CityObject::GetName() const {
+std::string CityObject::GetName() const {
     /* XP2 assembly
     0x23e8f90: push   r14
     0x23e8f92: push   rbx
@@ -1258,7 +1258,7 @@ void CityObject::Destruct() {
 }
 
 // XP2 pending 0x23e9140
-::xp2::Type<"std::__1::string"> CityObject::ToString() const {
+std::string CityObject::ToString() const {
     /* XP2 assembly
     0x23e9140: push   rbp
     0x23e9141: push   r15
@@ -1461,7 +1461,7 @@ void DistrictObject::Destruct() {
 }
 
 // XP2 pending 0x23ea030
-::xp2::Type<"std::__1::string"> DistrictObject::GetTypeName() const {
+std::string DistrictObject::GetTypeName() const {
     /* XP2 assembly
     0x23ea030: push   r14
     0x23ea032: push   rbx
@@ -1487,7 +1487,7 @@ void DistrictObject::Destruct() {
 }
 
 // XP2 pending 0x23ea070
-::xp2::Type<"std::__1::string"> DistrictObject::GetName() const {
+std::string DistrictObject::GetName() const {
     /* XP2 assembly
     0x23ea070: push   r14
     0x23ea072: push   rbx
@@ -1521,7 +1521,7 @@ void DistrictObject::Destruct() {
 }
 
 // XP2 pending 0x23ea250
-::xp2::Type<"std::__1::string"> DistrictObject::ToString() const {
+std::string DistrictObject::ToString() const {
     /* XP2 assembly
     0x23ea250: push   rbp
     0x23ea251: push   r15
@@ -1740,7 +1740,7 @@ void ImprovementObject::Destruct() {
 }
 
 // XP2 pending 0x23ec9c0
-::xp2::Type<"std::__1::string"> ImprovementObject::GetTypeName() const {
+std::string ImprovementObject::GetTypeName() const {
     /* XP2 assembly
     0x23ec9c0: push   r14
     0x23ec9c2: push   rbx
@@ -1766,7 +1766,7 @@ void ImprovementObject::Destruct() {
 }
 
 // XP2 pending 0x23eca00
-::xp2::Type<"std::__1::string"> ImprovementObject::GetName() const {
+std::string ImprovementObject::GetName() const {
     /* XP2 assembly
     0x23eca00: push   r14
     0x23eca02: push   rbx
@@ -1806,7 +1806,7 @@ void ImprovementObject::Destruct() {
 }
 
 // XP2 pending 0x23ecc60
-::xp2::Type<"std::__1::string"> ImprovementObject::ToString() const {
+std::string ImprovementObject::ToString() const {
     /* XP2 assembly
     0x23ecc60: push   rbp
     0x23ecc61: push   r15
@@ -1967,7 +1967,7 @@ void PlayerObject::Destruct() {
 }
 
 // XP2 pending 0x23ed5f0
-::xp2::Type<"std::__1::string"> PlayerObject::GetTypeName() const {
+std::string PlayerObject::GetTypeName() const {
     /* XP2 assembly
     0x23ed5f0: push   r14
     0x23ed5f2: push   rbx
@@ -1993,7 +1993,7 @@ void PlayerObject::Destruct() {
 }
 
 // XP2 pending 0x23ed630
-::xp2::Type<"std::__1::string"> PlayerObject::GetName() const {
+std::string PlayerObject::GetName() const {
     /* XP2 assembly
     0x23ed630: push   r14
     0x23ed632: push   rbx
@@ -2099,7 +2099,7 @@ bool PlayerObject::operator<(const GameEffects::IModifierObject & rhs) const {
 }
 
 // XP2 pending 0x23ed8c0
-::xp2::Type<"std::__1::string"> PlayerObject::ToString() const {
+std::string PlayerObject::ToString() const {
     /* XP2 assembly
     0x23ed8c0: push   rbp
     0x23ed8c1: push   r15
@@ -2199,7 +2199,7 @@ void TeamObject::Destruct() {
 }
 
 // XP2 pending 0x23ef840
-::xp2::Type<"std::__1::string"> TeamObject::GetTypeName() const {
+std::string TeamObject::GetTypeName() const {
     /* XP2 assembly
     0x23ef840: push   r14
     0x23ef842: push   rbx
@@ -2225,7 +2225,7 @@ void TeamObject::Destruct() {
 }
 
 // XP2 pending 0x23ef880
-::xp2::Type<"std::__1::string"> TeamObject::GetName() const {
+std::string TeamObject::GetName() const {
     /* XP2 assembly
     0x23ef880: push   r14
     0x23ef882: push   rbx
@@ -2323,7 +2323,7 @@ bool TeamObject::operator<(const GameEffects::IModifierObject & rhs) const {
 }
 
 // XP2 pending 0x23efaf0
-::xp2::Type<"std::__1::string"> TeamObject::ToString() const {
+std::string TeamObject::ToString() const {
     /* XP2 assembly
     0x23efaf0: push   rbp
     0x23efaf1: push   r15
@@ -2423,7 +2423,7 @@ void UnitObject::Destruct() {
 }
 
 // XP2 pending 0x23f0d30
-::xp2::Type<"std::__1::string"> UnitObject::GetTypeName() const {
+std::string UnitObject::GetTypeName() const {
     /* XP2 assembly
     0x23f0d30: push   r14
     0x23f0d32: push   rbx
@@ -2449,7 +2449,7 @@ void UnitObject::Destruct() {
 }
 
 // XP2 pending 0x23f0d70
-::xp2::Type<"std::__1::string"> UnitObject::GetName() const {
+std::string UnitObject::GetName() const {
     /* XP2 assembly
     0x23f0d70: push   r14
     0x23f0d72: push   rbx
@@ -2484,7 +2484,7 @@ void UnitObject::Destruct() {
 }
 
 // XP2 pending 0x23f0f20
-::xp2::Type<"std::__1::string"> UnitObject::ToString() const {
+std::string UnitObject::ToString() const {
     /* XP2 assembly
     0x23f0f20: push   rbp
     0x23f0f21: push   r15

@@ -1,6 +1,10 @@
 #pragma once
 
+#include "c6/initialization/map_signal.hpp"
 #include "xp2/types.hpp"
+
+#include <string>
+#include <vector>
 
 namespace GameCore::GameSummary {
 
@@ -34,7 +38,7 @@ public:
     int GetReligionObjectId(const GameCore::ReligionTypes eReligion);
     // XP2 declaration 0x2a23da0
     // DWARF: void ResolveObjectName(const GameCore::GameSummary::Object & object, std::__1::string & name);
-    void ResolveObjectName(const GameCore::GameSummary::Object & object, xp2::Type<"std::__1::string"> & name);
+    void ResolveObjectName(const GameCore::GameSummary::Object & object, std::string & name);
     // XP2 declaration 0x2a23e70
     GameCore::FixedPoint SumTurnDataForPlayer(GameCore::PlayerTypes player, unsigned int turn, GameCore::GameSummary::DataSetType dataSet) const;
 protected:
@@ -140,7 +144,7 @@ private:
     GameCore::GameSummary::DataSetType m_EraScorePerTurnDataSet;  // 0x64
     GameCore::GameSummary::DataSetType m_TotalGovernorsDataSet;  // 0x68
     GameCore::GameSummary::DataSetType m_TotalGovernorTitlesDataSet;  // 0x6c
-    xp2::Type<"std::__1::vector<GameCore::Message::Handle, std::__1::allocator<GameCore::Message::Handle> >"> m_SignalHandles;  // 0x70
+    std::vector<GameCore::Message::Handle> m_SignalHandles;  // 0x70
     bool m_bTransferredData;  // 0x88
     xp2::Type<"GameCore::GameSummary::Repository"> m_Repository;  // 0x90
     xp2::Type<"GameCore::Shared::GameSummaryRepository"> m_OldRepository;  // 0x178

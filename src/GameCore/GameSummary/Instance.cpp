@@ -3759,7 +3759,7 @@ int Instance::GetReligionObjectId(const GameCore::ReligionTypes eReligion) {
 }
 
 // XP2 pending 0x2a23da0
-void Instance::ResolveObjectName(const GameCore::GameSummary::Object & object, xp2::Type<"std::__1::string"> & name) {
+void Instance::ResolveObjectName(const GameCore::GameSummary::Object & object, std::string & name) {
     /* XP2 assembly
     0x2a23da0: push   rbp
     0x2a23da1: push   r15

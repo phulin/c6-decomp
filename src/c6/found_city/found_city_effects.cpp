@@ -621,7 +621,7 @@ c6::modifiers::ObjectTypeId PlotYieldObject::GetTypeId(::xp2::NativeCall) const 
 }
 
 // XP2 pending 0x23ede40
-::xp2::Type<"std::__1::string"> PlotYieldObject::GetTypeName() const {
+std::string PlotYieldObject::GetTypeName() const {
     /* XP2 assembly
     0x23ede40: push   r14
     0x23ede42: push   rbx
@@ -647,7 +647,7 @@ c6::modifiers::ObjectTypeId PlotYieldObject::GetTypeId(::xp2::NativeCall) const 
 }
 
 // XP2 pending 0x23ede80
-::xp2::Type<"std::__1::string"> PlotYieldObject::GetName() const {
+std::string PlotYieldObject::GetName() const {
     /* XP2 assembly
     0x23ede80: push   r14
     0x23ede82: push   rbx
@@ -673,7 +673,7 @@ c6::modifiers::ObjectTypeId PlotYieldObject::GetTypeId(::xp2::NativeCall) const 
 }
 
 // XP2 pending 0x23ee010
-::xp2::Type<"std::__1::string"> PlotYieldObject::ToString() const {
+std::string PlotYieldObject::ToString() const {
     /* XP2 assembly
     0x23ee010: push   r15
     0x23ee012: push   r14

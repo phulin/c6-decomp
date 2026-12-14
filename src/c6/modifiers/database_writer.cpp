@@ -404,7 +404,7 @@ void DatabaseWriter::WriteTypeInfo(const char * szType, const GameEffects::TypeI
 }
 
 // XP2 pending 0x2327950
-void DatabaseWriter::WriteNullOrString(::xp2::Type<"std::__1::unique_ptr<Database::IDatabaseQuery1, std::__1::default_delete<Database::IDatabaseQuery1> >"> & query, unsigned int index, const char * szValue) {
+void DatabaseWriter::WriteNullOrString(std::unique_ptr<Database::IDatabaseQuery1> & query, unsigned int index, const char * szValue) {
     /* XP2 assembly
     0x2327950: push   rax
     0x2327951: mov    rax,rcx

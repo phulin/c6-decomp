@@ -164,7 +164,7 @@ unsigned int GameSummaryRepository::AddDataSet(const char * szName, const char *
 }
 
 // XP2 pending 0x2d3b780
-unsigned int GameSummaryRepository::AddDataSet(xp2::Type<"std::__1::string"> name, xp2::Type<"std::__1::string"> locName, xp2::Type<"std::__1::string"> locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType) {
+unsigned int GameSummaryRepository::AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType) {
     /* XP2 assembly
     0x2d3b780: push   rbp
     0x2d3b781: push   r15
@@ -277,7 +277,7 @@ unsigned int GameSummaryRepository::AddDataSet(xp2::Type<"std::__1::string"> nam
 }
 
 // XP2 pending 0x2d3b920
-bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, xp2::Type<"std::__1::string"> locName) {
+bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::string locName) {
     /* XP2 assembly
     0x2d3b920: push   rbp
     0x2d3b921: push   r15
@@ -361,7 +361,7 @@ bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, xp2::Ty
 }
 
 // XP2 pending 0x2d3ba40
-bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, xp2::Type<"std::__1::string"> locName, xp2::Type<"std::__1::string"> locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType) {
+bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription, bool visible, xp2::Type<"GameCore::Shared::GameSummaryRepository::CollectionType"> dataCollectionType) {
     /* XP2 assembly
     0x2d3ba40: push   rbp
     0x2d3ba41: push   r15
@@ -433,7 +433,7 @@ bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, xp2::Ty
 }
 
 // XP2 pending 0x2d3bb20
-bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, xp2::Type<"std::__1::string"> locName, xp2::Type<"std::__1::string"> locDescription) {
+bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription) {
     /* XP2 assembly
     0x2d3bb20: push   rbp
     0x2d3bb21: push   r15

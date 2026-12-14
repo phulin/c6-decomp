@@ -1,10 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/modifiers/events/object_interfaces.hpp"
 #include "c6/components/game_components.hpp"
-
 #include "c6/healing.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -12,6 +10,7 @@
 #include <map>
 #include <memory>
 #include <span>
+#include <string>
 
 namespace c6::policies { struct Rules; struct PlayerPolicies; }
 namespace c6::diplomacy { struct PlayerDiplomacy; }
@@ -190,7 +189,7 @@ public:
     void Destruct();
     // XP2 declaration 0x23ef400
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
 };
 
 struct CombatProposals {

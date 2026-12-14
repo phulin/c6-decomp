@@ -49,7 +49,7 @@ void CongressObject::Destruct() {
 }
 
 // XP2 pending 0x23e9a40
-::xp2::Type<"std::__1::string"> CongressObject::GetTypeName() const {
+std::string CongressObject::GetTypeName() const {
     /* XP2 assembly
     0x23e9a40: push   r14
     0x23e9a42: push   rbx
@@ -75,7 +75,7 @@ void CongressObject::Destruct() {
 }
 
 // XP2 pending 0x23e9a80
-::xp2::Type<"std::__1::string"> CongressObject::GetName() const {
+std::string CongressObject::GetName() const {
     /* XP2 assembly
     0x23e9a80: push   r14
     0x23e9a82: push   rbx
@@ -101,7 +101,7 @@ void CongressObject::Destruct() {
 }
 
 // XP2 pending 0x23e9b50
-::xp2::Type<"std::__1::string"> CongressObject::ToString() const {
+std::string CongressObject::ToString() const {
     /* XP2 assembly
     0x23e9b50: push   r15
     0x23e9b52: push   r14

@@ -279,7 +279,7 @@ GameCore::FixedPoint Stats::GetTourism() const {
 }
 
 // XP2 pending 0x27ea700
-xp2::Type<"std::__1::string"> Stats::GetTourismToolTip() const {
+std::string Stats::GetTourismToolTip() const {
     /* XP2 assembly
     0x27ea700: push   rbx
     0x27ea701: mov    rbx,rdi

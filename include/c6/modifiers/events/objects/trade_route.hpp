@@ -1,10 +1,11 @@
 #pragma once
 
 #include "xp2/types.hpp"
-
 #include "c6/modifiers/events/effect_owners.hpp"
 #include "c6/modifiers/events/interfaces_objects.hpp"
 #include "c6/trade/trade.hpp"
+
+#include <string>
 
 namespace c6::modifiers::events {
 
@@ -42,13 +43,13 @@ public:
     void Destruct();
     // XP2 declaration 0x23f0190
     // DWARF: virtual std::__1::string GetTypeName() const;
-    ::xp2::Type<"std::__1::string"> GetTypeName() const;
+    std::string GetTypeName() const;
     // XP2 declaration 0x23f01d0
     // DWARF: virtual std::__1::string GetName() const;
-    ::xp2::Type<"std::__1::string"> GetName() const;
+    std::string GetName() const;
     // XP2 declaration 0x23f0460
     // DWARF: virtual std::__1::string ToString() const;
-    ::xp2::Type<"std::__1::string"> ToString() const;
+    std::string ToString() const;
     // XP2 declaration 0x23f0650
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };

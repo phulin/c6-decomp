@@ -1739,7 +1739,7 @@ GameCore::FixedPoint CachedTurn::GetFavorPerTurn() const {
 }
 
 // XP2 pending 0x27e3150
-::xp2::Type<"std::__1::string"> CachedTurn::GetFavorPerTurnToolTip() const {
+std::string CachedTurn::GetFavorPerTurnToolTip() const {
     /* XP2 assembly
     0x27e3150: push   r14
     0x27e3152: push   rbx

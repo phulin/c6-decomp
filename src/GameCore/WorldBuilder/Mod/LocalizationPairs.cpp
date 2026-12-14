@@ -74,7 +74,7 @@ bool LocalizationPairs::Add(const char * pszID, const char * pszString) {
 }
 
 // XP2 pending 0x2d67750
-xp2::Type<"std::__1::list<GameCore::WorldBuilder::Mod::LocalizationPair, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationPair> >::iterator"> LocalizationPairs::Find(const char * pszID) {
+std::list<GameCore::WorldBuilder::Mod::LocalizationPair>::iterator LocalizationPairs::Find(const char * pszID) {
     /* XP2 assembly
     0x2d67750: push   r15
     0x2d67752: push   r14
