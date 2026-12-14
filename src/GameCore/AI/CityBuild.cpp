@@ -153,7 +153,9 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
     roster.city_manager = this;
     roster.manager.ai_control = &next;
     next.player = roster.player.owner;
-    next.owner = &roster.player.world.cities.grants.game.players.at(next.player);
+    auto& game = roster.player.world.cities.grants.game;
+    next.players = game.player_view.storage;
+    next.owner = &game.players.at(next.player);
     economy.m_player = next.owner;
     next.human = Simulation::AICities::owner(*this).human;
     std::weak_ptr<CityManager> self = std::shared_ptr<CityManager>(receiver_lifetime, this);

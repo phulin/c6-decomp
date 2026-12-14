@@ -19,7 +19,7 @@ rva	implementation	test	status	limits	assembly
 0x26db260	GameCore::AI::Control::Contract::TimeEstimate	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x2702bf0	GameCore::AI::Control::Contract::SetTimeLimit	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x20185c0	GameCore::AI::Control::Contract::Contract	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	partial	Logical archive fields only. Native synchronization and archive delegates pending.	inline
-0x2018960	GameCore::AI::Control::Contract::~Contract	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	partial	Logical archive lifetime. Simulator borrows the registered manager while alive.	inline
+0x2018960	GameCore::AI::Control::Contract::~Contract	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	partial	Logical archive lifetime. Uses the registered manager for removal. Native player lookup and validity gate pending.	inline
 0x2018ac0	GameCore::AI::Control::Contract::~Contract	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Deleting entry invokes partial complete destructor then scalar delete. See tools/city_requests.py.	-
 0x2018ae0	GameCore::AI::Control::Contract::InitializeBase	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x2018b80	GameCore::AI::Control::Contract::InitArchive	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
@@ -37,8 +37,12 @@ rva	implementation	test	status	limits	assembly
 0x2018410	GameCore::AI::Control::Handle::Handle	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x2018430	GameCore::AI::Control::Handle::Subscribe	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x2018470	GameCore::AI::Control::Handle::operator=	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
-0x2018310	GameCore::AI::Control::Handle::Release	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	partial	Live handles own references. Player shutdown and post-load validity gates pending.	inline
-0x2018510	GameCore::AI::Control::Handle::get	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	partial	Live and empty handles. Lazy post-load lookup pending.	inline
+0x2018310	GameCore::AI::Control::Handle::Release	tests/GameCore/AI/CityBuild.cpp contractLifetime, buildRequests	implemented	Player view, ID mapping, control initialization and registration gate the intrusive decrement. Simulator allocation ownership also retires unsubmitted temporaries and guards stale aliases after control shutdown.	-
+0x20184a0	GameCore::AI::Control::Handle::InitializePostLoad	tests/GameCore/AI/CityBuild.cpp contractLifetime, buildRequests	implemented	Retries only an unresolved key. Archive decoding is separate.	-
+0x20184c0	GameCore::AI::Control::Handle::Subscribe(PlayerTypes, IDType)	tests/GameCore/AI/CityBuild.cpp contractLifetime, buildRequests	implemented	Explicit game binding supplies the native current player context. An unresolved subscription retains the key.	-
+0x2018510	GameCore::AI::Control::Handle::get	tests/GameCore/AI/CityBuild.cpp contractLifetime, buildRequests	implemented	Mutable lookup resubscribes even on a miss, clearing the key. Const access reads only the cached pointer.	-
+0x201d810	GameCore::AI::Control::Manager::Uninitialize	tests/GameCore/AI/CityBuild.cpp contractLifetime, buildRequests	partial	Clears controller storage, resets control fields and destroys registered contracts in order. Archive ID, recycled controller teardown and native signal unsubscription pending.	inline
+0x201f0e0	GameCore::AI::Control::Manager::DirectlyAddContract	tests/GameCore/AI/CityBuild.cpp contractLifetime, buildRequests	implemented	Appends non-null requests without submitting or dispatching. Simulator allocation ownership is shared with the handle aliases until deletion.	-
 0x201f040	GameCore::AI::Control::Manager::SubmitContract	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Player signal OR collector. City receivers are bound on city AI creation.	-
 0x201f100	GameCore::AI::Control::Manager::RemoveContract	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x201f1e0	GameCore::AI::Control::Manager::FindContract	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-

@@ -21,6 +21,7 @@
 
 namespace GameCore::Game::Capabilities { class Manager; }
 namespace GameCore::Game { struct DiplomaticRelations; }
+namespace Simulation::AICities { struct ContractOwner; }
 namespace Simulation::Initialization { struct StartingGrants; struct GrantPlayer; }
 namespace GameCore::Unit { struct Instance; }
 
@@ -159,7 +160,13 @@ struct Manager {
 
 public:
     GameCore::Player::Instance* owner{};
-    std::vector<GameCore::AI::Control::Contract*> contracts{};
+    std::vector<std::shared_ptr<Simulation::AICities::ContractOwner>> contracts{};
+    std::weak_ptr<Simulation::Initialization::PlayerStorage> players;
+    Manager() = default;
+    Manager(const Manager&) = delete;
+    Manager& operator=(const Manager&) = delete;
+    ~Manager();
+    void clearContracts();
     bool IsInitialized() const;
     // XP2 declaration 0x201cf80
     void Write(Serialization::OStream & stream) const;
@@ -169,7 +176,6 @@ public:
     static void Construct();
     // XP2 declaration 0x201d690
     void Destruct();
-    // XP2 declaration 0x201d810
     void Uninitialize();
     // XP2 declaration 0x201d9a0
     void Initialize(GameCore::Player::Instance * player);
@@ -183,7 +189,6 @@ public:
     void InitializePostLoad();
     GameCore::AI::Control::Instance * CreateController(GameCore::AI::Control::Callbacks * functionoid);
     void SubmitContract(GameCore::AI::Control::Handle & contract);
-    // XP2 declaration 0x201f0e0
     void DirectlyAddContract(GameCore::AI::Control::Contract * contract);
 
     void RemoveContract(unsigned id);

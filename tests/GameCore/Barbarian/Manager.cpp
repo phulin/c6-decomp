@@ -1619,13 +1619,11 @@ int main() try {
 // XP2 test 0x201d0c0 Manager::Read
 // XP2 test 0x201d2b0 Manager::Manager
 // XP2 test 0x201d690 Manager::~Manager
-// XP2 test 0x201d810 Manager::Uninitialize
 // XP2 test 0x201d9a0 Manager::Initialize
 // XP2 test 0x201dbd0 Manager::InitArchive
 // XP2 test 0x201dc60 Manager::OnUnitCreated
 // XP2 test 0x201dd70 Manager::OnPlayerConnectionChange
 // XP2 test 0x201dde0 Manager::InitializePostLoad
-// XP2 test 0x201f0e0 Manager::DirectlyAddContract
 // XP2 test 0x201f930 Manager::AssignCity
 
 // XP2 test 0x2833270 CampLocation::toString

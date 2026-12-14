@@ -2394,7 +2394,28 @@ void Manager::Destruct() {
     ::xp2::unimplemented(0x201d690);
 }
 
-// XP2 pending 0x201d810
+// Simulator component storage runs the same contract cleanup even when
+// the host drops a control without an explicit Uninitialize call.
+Manager::~Manager() {
+    clearContracts();
+}
+
+void Manager::clearContracts() {
+    if (auto storage = players.lock(); storage && storage->view && owner && owner->ai_control == this)
+        owner->ai_control = nullptr;
+    owner = nullptr;
+    has_out_of_turn_processing = false;
+    initialized = false;
+    priority = -1;
+    removing = UINT32_MAX;
+    // The deleting destructor unregisters its own entry, invalidating iterators.
+    while (!contracts.empty()) {
+        auto allocation = contracts.front();
+        delete allocation->value.release();
+    }
+}
+
+// Linux XP2 RVA 0x201d810
 void Manager::Uninitialize() {
     /* XP2 assembly
     0x201d810: push   r15
@@ -2492,7 +2513,8 @@ void Manager::Uninitialize() {
     0x201d998: pop    r15
     0x201d99a: ret
     */
-    ::xp2::unimplemented(0x201d810);
+    controllers.clear();
+    clearContracts();
 }
 
 // XP2 pending 0x201d9a0
@@ -3263,46 +3285,41 @@ GameCore::AI::Control::Instance * Manager::CreateController(GameCore::AI::Contro
 void Manager::SubmitContract(GameCore::AI::Control::Handle & contract) {
     if (contract == nullptr || contract->GetProgress() > Simulation::AICities::Progress::claimed) return;
     contract->SubmitContract();
-    contracts.push_back(contract.get());
+    contracts.push_back(contract.get()->shareOwnership());
     contract->registered_control = std::shared_ptr<Manager>(signal_lifetime, this);
     if (owner->GetSignals().received_new_contract.Dispatch(contract))
         contract->MarkContractAccepted();
 }
 
-// XP2 pending 0x201f0e0
+// Linux XP2 RVA 0x201f0e0
 void Manager::DirectlyAddContract(GameCore::AI::Control::Contract * contract) {
-    /* XP2 assembly
-    0x201f0e0: push   rax
-    0x201f0e1: mov    QWORD PTR [rsp],rsi
-    0x201f0e5: test   rsi,rsi
-    0x201f0e8: je     201f0f9
-    0x201f0ea: add    rdi,0x178
-    0x201f0f1: mov    rsi,rsp
-    0x201f0f4: call   1f717a0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::Control::Contract* const&)@plt>
-    0x201f0f9: pop    rax
-    0x201f0fa: ret
-    */
-    ::xp2::unimplemented(0x201f0e0);
+    if (!contract) return;
+    contracts.push_back(contract->shareOwnership());
+    contract->registered_control = std::shared_ptr<Manager>(signal_lifetime, this);
 }
 
 // Linux XP2 RVA 0x201f100
 void Manager::RemoveContract(unsigned id) {
-    std::erase_if(contracts, [id](const auto* contract) {
-        return contract && contract->GetId() == id;
+    std::erase_if(contracts, [id](const auto& allocation) {
+        auto* contract = allocation->value.get();
+        if (!contract) return true; // Already in its deleting destructor.
+        if (contract->GetId() != id) return false;
+        contract->registered_control.reset();
+        return true;
     });
 }
 
 // Linux XP2 RVA 0x201f1e0
 GameCore::AI::Control::Contract * Manager::FindContract(unsigned id) {
-    for (auto* contract : contracts)
-        if (contract && contract->GetId() == id) return contract;
+    for (const auto& allocation : contracts)
+        if (auto* contract = allocation->value.get(); contract && contract->GetId() == id) return contract;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x201f250
 bool Manager::CheckContract(unsigned id) const {
-    for (auto* contract : contracts)
-        if (contract && contract->GetId() == id) return true;
+    for (const auto& allocation : contracts)
+        if (auto* contract = allocation->value.get(); contract && contract->GetId() == id) return true;
     return false;
 }
 

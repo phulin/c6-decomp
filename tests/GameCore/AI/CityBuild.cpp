@@ -999,6 +999,111 @@ void decodeTrigger() {
           "decode handles released in native order");
 }
 
+void contractLifetime() {
+    namespace control = GameCore::AI::Control;
+    constexpr GameCore::PlayerTypes playerId{0};
+    auto game = [] {
+        auto f = std::make_unique<Fixture>();
+        f->config.slots[0].level = Simulation::Religion::minor_level;
+        f->turns.players[0].major = false;
+        f->turns.players[0].valid = true;
+        f->game.player_to_index[0] = 0;
+        auto& player = f->game.players[0];
+        player.id = 0;
+        player.game = &f->game;
+        player.ai_control = &f->control;
+        f->control.initialized = true;
+        return f;
+    };
+    auto load = [](Fixture& f) {
+        control::Factory factory;
+        auto raw = factory.CreateContract(control::ContractType{0});
+        auto request = raw.As<control::UnitRequestContract>()->Initialize(
+            GameCore::BuildingTypes{0}, center, f.game.players[0], 15, control::ControlPriority{2}, 8, first);
+        f.control.DirectlyAddContract(request.get());
+        return request;
+    };
+
+    auto firstGame = game();
+    auto secondGame = game();
+    auto& f = *firstGame;
+    Handle delayed(f.game), restored(f.game), missed(f.game);
+    delayed.Subscribe(playerId, 1);
+    restored.Subscribe(playerId, 1);
+    missed.Subscribe(playerId, 1);
+    restored.InitializePostLoad();
+    check(!missed.get(), "mutable miss clears the saved key");
+    auto second = load(*secondGame);
+    check(!std::as_const(delayed).get() && second->handles == 1, "const lookup leaves the saved key alone");
+    f.control.DirectlyAddContract(nullptr);
+    check(f.control.contracts.empty(), "null registration ignored");
+    auto request = load(f);
+    restored.InitializePostLoad();
+    restored.InitializePostLoad();
+    check(restored == request.get() && request->handles == 2 && !missed.get(),
+          "post-load retries a miss and subscribes only once");
+    check(delayed.get() == request.get() && delayed.get() != second.get() && request->handles == 3 &&
+          second->handles == 1, "lazy lookup stays in its own game and caches the result");
+    {
+        Handle alias = request;
+        alias = restored;
+        auto& self = alias;
+        alias = self;
+        check(request->handles == 4, "alias assignment and self-assignment preserve counts");
+        alias = std::move(second);
+        check(second == request.get() && alias->handles == 1, "move assignment swaps both live bindings");
+        alias.Release();
+        check(secondGame->control.contracts.empty() && request->handles == 4, "move releases the right game");
+    }
+    second.Release();
+    restored.Release();
+    delayed.Release();
+    check(request->handles == 1, "each live alias removes one reference");
+    request.Release();
+    check(!f.control.CheckContract(1), "last owner unregisters the request");
+
+    auto stale = load(f);
+    auto invalid = stale;
+    f.game.player_to_index[0] = -1;
+    invalid.Release();
+    check(!invalid && stale->handles == 2, "invalid mapping suppresses decrement");
+    f.game.player_to_index[0] = 0;
+    invalid.Subscribe(playerId, 1);
+    f.control.initialized = false;
+    invalid.Release();
+    check(stale->handles == 3, "uninitialized control suppresses decrement");
+    f.control.initialized = true;
+    auto retired = stale->ownership.lock();
+    f.control.has_out_of_turn_processing = true;
+    f.control.Uninitialize();
+    check(!retired->value && !f.control.IsInitialized() && f.control.contracts.empty() &&
+          !f.control.has_out_of_turn_processing && f.control.priority == -1 && !f.game.players[0].ai_control,
+          "control shutdown deletes registered requests before aliases go away");
+    f.manager.Initialize(f.control);
+    f.game.players[0].ai_control = &f.control;
+    f.control.initialized = true;
+    auto replacement = load(f);
+    stale.Release();
+    check(replacement->handles == 1 && f.control.FindContract(1) == replacement.get(),
+          "an old alias cannot release a reused ID");
+    auto orphan = replacement;
+    f.control.RemoveContract(1);
+    orphan.Release();
+    check(replacement->handles == 2, "removed registration suppresses decrement");
+    replacement.Release();
+    Handle unclaimed(f.game);
+    unclaimed.Subscribe(new control::Contract);
+    auto original = unclaimed->ownership.lock();
+    auto survivor = load(f);
+    auto allocation = survivor->ownership.lock();
+    firstGame.reset();
+    check(!allocation->value, "game destruction retires remaining control contracts");
+    unclaimed.Release();
+    check(original->value && original->value->handles == 1, "shutdown skips even a playerless decrement");
+    survivor.Release();
+    check(!survivor, "release after game destruction clears the handle");
+}
+
 void buildRequests(bool naval) {
     namespace bt = GameCore::AI::BehaviorTree;
     namespace control = GameCore::AI::Control;
@@ -1008,6 +1113,7 @@ void buildRequests(bool naval) {
     Fixture f;
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
+    f.turns.players[0].valid = true;
     auto& player = f.game.players[0];
     player.id = 0;
     player.game = &f.game;
@@ -1379,6 +1485,7 @@ void requestPrototype() {
     Fixture f;
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
+    f.turns.players[0].valid = true;
     auto& player = f.game.players[0];
     player.id = 0;
     player.game = &f.game;
@@ -2394,6 +2501,7 @@ int main() {
     scoring();
     orders();
     contracts();
+    contractLifetime();
     structureRequests(false);
     structureRequests(true, true);
     structureRequests(true);

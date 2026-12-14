@@ -59,6 +59,12 @@ public:
 
 namespace Simulation::AICities {
 
+// Native handles count references, but control shutdown can destroy the
+// request first. All aliases observe the same allocation being retired.
+struct ContractOwner {
+    std::unique_ptr<GameCore::AI::Control::Contract> value;
+};
+
 using Status = OffTurnStatus;
 using CheckTime = std::function<Status()>;
 
@@ -86,6 +92,8 @@ struct Contract {
     // can precede the final city or tree handle.
     GameCore::Player::Instance* instance{};
     std::weak_ptr<Manager> registered_control;
+    std::weak_ptr<Simulation::AICities::ContractOwner> ownership;
+    std::shared_ptr<Simulation::AICities::ContractOwner> shareOwnership();
     std::optional<Simulation::ProductionItem> request{};
     void FailContract();
     void CancelContract();

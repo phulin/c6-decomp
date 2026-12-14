@@ -1,5 +1,7 @@
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::AI::Control {
 
@@ -36,6 +38,27 @@ template<class T> T* Handle::As() {
 template const UnitRequestContract* Handle::As<UnitRequestContract>() const;
 template UnitRequestContract* Handle::As<UnitRequestContract>();
 
+std::shared_ptr<Simulation::AICities::ContractOwner> Contract::shareOwnership() {
+    if (auto existing = ownership.lock()) return existing;
+    auto allocation = std::make_shared<Simulation::AICities::ContractOwner>(std::unique_ptr<Contract>(this));
+    ownership = allocation;
+    return allocation;
+}
+
+Handle::Handle(Simulation::Initialization::Initializer& game) : Handle() {
+    players = game.player_view.storage;
+}
+
+Manager* Handle::control(PlayerTypes player, bool requireMapping) const {
+    auto storage = players ? players->lock() : nullptr;
+    const auto id = static_cast<int>(player);
+    if (!storage || !storage->view || static_cast<unsigned>(id) >= storage->to_index.size()) return nullptr;
+    auto& game = *storage->view;
+    if (requireMapping && game.GetPlayerToIndex()[id] == -1) return nullptr;
+    auto* instance = game.GameGetPlayer(id);
+    return instance && instance->ai_control ? &instance->GetAiControlManager() : nullptr;
+}
+
 // Linux XP2 RVA 0x20182e0
 Handle::Handle() {
     m_contract = nullptr;
@@ -50,66 +73,19 @@ Handle::~Handle() {
 
 // Linux XP2 RVA 0x2018310
 void Handle::Release() {
-    /* XP2 assembly
-    0x2018310: push   rbp
-    0x2018311: push   r14
-    0x2018313: push   rbx
-    0x2018314: mov    rbx,rdi
-    0x2018317: call   1f32080 <GameCore::Player::Manager::HasInstance()@plt>
-    0x201831c: mov    ebp,eax
-    0x201831e: cmp    DWORD PTR [rbx+0x8],0xffffffff
-    0x2018322: je     201833d
-    0x2018324: test   bpl,bpl
-    0x2018327: je     20183a6
-    0x2018329: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x201832e: mov    esi,DWORD PTR [rbx+0x8]
-    0x2018331: mov    rdi,rax
-    0x2018334: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2018339: test   al,al
-    0x201833b: je     20183a6
-    0x201833d: mov    eax,ebp
-    0x201833f: xor    al,0x1
-    0x2018341: mov    edi,DWORD PTR [rbx+0x8]
-    0x2018344: cmp    edi,0xffffffff
-    0x2018347: sete   cl
-    0x201834a: or     cl,al
-    0x201834c: je     2018374
-    0x201834e: test   bpl,bpl
-    0x2018351: je     20183a6
-    0x2018353: mov    rdi,QWORD PTR [rbx]
-    0x2018356: test   rdi,rdi
-    0x2018359: je     20183a6
-    0x201835b: call   1e18d70 <GameCore::AI::Control::Contract::RemoveHandle()@plt>
-    0x2018360: test   al,al
-    0x2018362: je     20183a6
-    0x2018364: mov    rdi,QWORD PTR [rbx]
-    0x2018367: test   rdi,rdi
-    0x201836a: je     201839f
-    0x201836c: mov    rax,QWORD PTR [rdi]
-    0x201836f: call   QWORD PTR [rax+0x8]
-    0x2018372: jmp    201839f
-    0x2018374: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2018379: mov    rdi,rax
-    0x201837c: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x2018381: mov    r14,rax
-    0x2018384: mov    rdi,r14
-    0x2018387: call   1ec7150 <GameCore::AI::Control::Manager::IsInitialized() const@plt>
-    0x201838c: test   al,al
-    0x201838e: je     20183a6
-    0x2018390: mov    esi,DWORD PTR [rbx+0xc]
-    0x2018393: mov    rdi,r14
-    0x2018396: call   1f811c0 <GameCore::AI::Control::Manager::CheckContract(unsigned int) const@plt>
-    0x201839b: test   al,al
-    0x201839d: jne    201834e
-    0x201839f: mov    QWORD PTR [rbx],0x0
-    0x20183a6: mov    QWORD PTR [rbx],0x0
-    0x20183ad: mov    QWORD PTR [rbx+0x8],0xffffffffffffffff
-    0x20183b5: pop    rbx
-    0x20183b6: pop    r14
-    0x20183b8: pop    rbp
-    0x20183b9: ret
-    */
-    if (m_contract && m_contract->RemoveHandle()) delete m_contract;
+    // A factory handle predates player assignment. A player-bound handle
+    // may only decrement a request still registered with that live control.
+    bool valid = m_player == PlayerTypes{-1};
+    if (valid && players) {
+        auto storage = players->lock();
+        valid = storage && storage->view;
+    } else if (!valid) {
+        auto* manager = control(m_player, true);
+        valid = manager && manager->IsInitialized() && manager->CheckContract(m_id);
+    }
+    if (valid && m_contract && ownership->value && m_contract->RemoveHandle())
+        delete ownership->value.release();
+    ownership.reset();
     m_contract = nullptr;
     m_player = PlayerTypes{-1};
     m_id = UINT32_MAX;
@@ -125,18 +101,26 @@ GameCore::AI::Control::Handle & Handle::operator=(GameCore::AI::Control::Handle 
     std::swap(m_contract, rhs.m_contract);
     std::swap(m_player, rhs.m_player);
     std::swap(m_id, rhs.m_id);
+    players.swap(rhs.players);
+    ownership.swap(rhs.ownership);
     return *this;
 }
 
 // Linux XP2 RVA 0x2018410
 Handle::Handle(const Handle& other) : Handle() {
-    Subscribe(other.m_contract);
+    players = other.players;
+    m_player = other.m_player;
+    m_id = other.m_id;
+    Subscribe(other.ownership ? other.ownership->value.get() : nullptr);
 }
 
 // Linux XP2 RVA 0x2018430
 void Handle::Subscribe(GameCore::AI::Control::Contract * contract) {
     Release();
     if (!contract) return;
+    ownership = contract->shareOwnership();
+    if (contract->instance && contract->instance->game)
+        players = contract->instance->game->player_view.storage;
     contract->AddHandle();
     m_contract = contract;
     m_player = contract->GetPlayer();
@@ -145,84 +129,40 @@ void Handle::Subscribe(GameCore::AI::Control::Contract * contract) {
 
 // Linux XP2 RVA 0x2018470
 GameCore::AI::Control::Handle & Handle::operator=(const GameCore::AI::Control::Handle & rhs) {
-    if (this != &rhs) Subscribe(rhs.m_contract);
+    if (this != &rhs) {
+        m_player = rhs.m_player;
+        m_id = rhs.m_id;
+        Subscribe(rhs.ownership ? rhs.ownership->value.get() : nullptr);
+        players = rhs.players;
+    }
     return *this;
 }
 
-// XP2 pending 0x20184a0
+// Linux XP2 RVA 0x20184a0
 void Handle::InitializePostLoad() {
-    /* XP2 assembly
-    0x20184a0: cmp    QWORD PTR [rdi],0x0
-    0x20184a4: je     20184a7
-    0x20184a6: ret
-    0x20184a7: mov    esi,DWORD PTR [rdi+0x8]
-    0x20184aa: mov    edx,DWORD PTR [rdi+0xc]
-    0x20184ad: jmp    1eb1c60 <GameCore::AI::Control::Handle::Subscribe(GameCore::PlayerTypes, unsigned int)@plt>
-    */
-    xp2::unimplemented(0x20184a0);
+    if (!m_contract) Subscribe(m_player, m_id);
 }
 
-// XP2 pending 0x20184c0
+// Linux XP2 RVA 0x20184c0
 void Handle::Subscribe(GameCore::PlayerTypes player, GameCore::IDType id) {
-    /* XP2 assembly
-    0x20184c0: push   rbp
-    0x20184c1: push   r14
-    0x20184c3: push   rbx
-    0x20184c4: mov    r14d,edx
-    0x20184c7: mov    ebp,esi
-    0x20184c9: mov    rbx,rdi
-    0x20184cc: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x20184d1: cmp    ebp,0xffffffff
-    0x20184d4: je     2018504
-    0x20184d6: mov    edi,ebp
-    0x20184d8: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20184dd: mov    rdi,rax
-    0x20184e0: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x20184e5: mov    rdi,rax
-    0x20184e8: mov    esi,r14d
-    0x20184eb: call   1ed1d60 <GameCore::AI::Control::Manager::FindContract(unsigned int)@plt>
-    0x20184f0: test   rax,rax
-    0x20184f3: je     2018504
-    0x20184f5: mov    rdi,rbx
-    0x20184f8: mov    rsi,rax
-    0x20184fb: pop    rbx
-    0x20184fc: pop    r14
-    0x20184fe: pop    rbp
-    0x20184ff: jmp    1e06cc0 <GameCore::AI::Control::Handle::Subscribe(GameCore::AI::Control::Contract*)@plt>
-    0x2018504: mov    DWORD PTR [rbx+0x8],ebp
-    0x2018507: mov    DWORD PTR [rbx+0xc],r14d
-    0x201850b: pop    rbx
-    0x201850c: pop    r14
-    0x201850e: pop    rbp
-    0x201850f: ret
-    */
-    xp2::unimplemented(0x20184c0);
+    Release();
+    if (player != PlayerTypes{-1}) {
+        auto* manager = control(player, false);
+        if (auto* contract = manager ? manager->FindContract(id) : nullptr) {
+            Subscribe(contract);
+            return;
+        }
+    }
+    m_player = player;
+    m_id = id;
 }
 
 // Linux XP2 RVA 0x2018510
 GameCore::AI::Control::Contract * Handle::get() {
-    /* XP2 assembly
-    0x2018510: push   rbx
-    0x2018511: mov    rbx,rdi
-    0x2018514: cmp    QWORD PTR [rbx],0x0
-    0x2018518: jne    2018545
-    0x201851a: mov    edi,DWORD PTR [rbx+0x8]
-    0x201851d: cmp    edi,0xffffffff
-    0x2018520: je     2018545
-    0x2018522: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2018527: mov    rdi,rax
-    0x201852a: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x201852f: mov    esi,DWORD PTR [rbx+0xc]
-    0x2018532: mov    rdi,rax
-    0x2018535: call   1ed1d60 <GameCore::AI::Control::Manager::FindContract(unsigned int)@plt>
-    0x201853a: mov    rdi,rbx
-    0x201853d: mov    rsi,rax
-    0x2018540: call   1e06cc0 <GameCore::AI::Control::Handle::Subscribe(GameCore::AI::Control::Contract*)@plt>
-    0x2018545: mov    rax,QWORD PTR [rbx]
-    0x2018548: pop    rbx
-    0x2018549: ret
-    */
-    if (!m_contract && m_player != PlayerTypes{-1}) xp2::unimplemented(0x2018510);
+    if (!m_contract && m_player != PlayerTypes{-1}) {
+        auto* manager = control(m_player, false);
+        Subscribe(manager ? manager->FindContract(m_id) : nullptr);
+    }
     return m_contract;
 }
 

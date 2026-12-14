@@ -3,6 +3,12 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
+#include <memory>
+#include <optional>
+
+namespace Simulation::Initialization { struct Initializer; struct PlayerStorage; }
+namespace Simulation::AICities { struct ContractOwner; }
+
 namespace GameCore::AI::Control {
 
 class Handle {
@@ -14,6 +20,8 @@ public:
     template<class T> const T* As() const;
     template<class T> T* As();
     Handle();
+    // Supply the simulator game for a player/ID-only subscription.
+    explicit Handle(Simulation::Initialization::Initializer& game);
     explicit operator bool() const { return m_contract != nullptr; }
     ~Handle();
     void Release();
@@ -22,9 +30,7 @@ public:
     Handle(const GameCore::AI::Control::Handle & other);
     void Subscribe(GameCore::AI::Control::Contract * contract);
     GameCore::AI::Control::Handle & operator=(const GameCore::AI::Control::Handle & rhs);
-    // XP2 declaration 0x20184a0
     void InitializePostLoad();
-    // XP2 declaration 0x20184c0
     void Subscribe(GameCore::PlayerTypes player, GameCore::IDType id);
     GameCore::AI::Control::Contract * get();
     const GameCore::AI::Control::Contract * get() const;
@@ -34,7 +40,12 @@ public:
 private:
     GameCore::AI::Control::Contract * m_contract;  // 0x0
     GameCore::PlayerTypes m_player;  // 0x8
-    unsigned m_id;  // 0xc
+    GameCore::IDType m_id;  // 0xc
+    // A detached factory request has no game yet. Once bound, an expired
+    // player view means shutdown, even for a request with no player ID.
+    std::optional<std::weak_ptr<Simulation::Initialization::PlayerStorage>> players;
+    std::shared_ptr<Simulation::AICities::ContractOwner> ownership;
+    Manager* control(PlayerTypes player, bool requireMapping) const;
 };
 
 extern template const UnitRequestContract* Handle::As<UnitRequestContract>() const;
