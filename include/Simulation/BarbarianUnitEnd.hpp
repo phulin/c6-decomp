@@ -12,6 +12,7 @@ struct BarbarianUnitEnd final : UnitEndEffects {
     NpcPlayer& player;
     std::map<Id, NpcUnit> views;
     std::optional<TurnUnit> current;
+    std::function<void(Id)> removed;
 
     BarbarianUnitEnd(GameCore::Unit::Manager& manager, NpcPlayer& owner)
         : lifetime(manager), player(owner) {
@@ -28,6 +29,7 @@ struct BarbarianUnitEnd final : UnitEndEffects {
         auto& view = views.at(id);
         if (lifetime.DoDelayedDeath(*view.record)) {
             std::erase(player.units, &view);
+            if (removed) removed(id);
             views.erase(id);
         }
     }

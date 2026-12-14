@@ -361,6 +361,7 @@ set_source_files_properties(
     src/Serialization/UnitOperationStream.cpp
     src/Serialization/UnitStream.cpp
     src/Simulation/Hotseat.cpp
+    src/Simulation/Hotseat/Scouts.cpp
     src/Simulation/Hotseat/Units.cpp
     PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 

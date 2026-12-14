@@ -136,9 +136,10 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat-camps 9 6 1 3 
 
 `camp-units` prints a count, then ID, unit type name, tribe index, AI role
 and plot index for each unit in creation order. The first query precedes
-activation. The second includes a Spearman (role 4) on the camp and a Scout
-(role 2) on the first open neighbor. With `units 1 15` the missing technology
-blocks the Spearman and the Scout can occupy the camp itself. With
+activation. The second reports positions after Homeland moves. The Spearman
+(role 4) starts on the camp and the Scout (role 2) starts on the first open
+neighbor. With `units 1 15` the missing technology blocks the Spearman and
+the Scout starts on the camp. It can explore on its creation turn. With
 `units -1 1` the tribe also attempts a military spawn on its first turn.
 
 The pinned GNU listing for `Instance::Initialize` at 0x28256e0 checks the
@@ -160,16 +161,28 @@ rows with trainable flags, no civic gates and no bonus rows. The initial
 units take no additional draw. The new tribe advances its timer in the
 same activation. At the interval it draws once from gameplay RNG while
 below the military cap, choosing a Slinger below 25 out of 100 and a
-Warrior otherwise. This driver omits tactical orders, combat, promotions,
-full movement legality and behavior trees.
+Warrior otherwise.
+
+The unit scenario loads the four Base `Default Barbarian HL` favored items
+from a session-local SQLite database through the gameplay list handlers.
+After camp creation and target collection at priority 4, the
+[planning manager](functions/planner_movement.tsv) searches two turns at
+priority 3. At priority 0 Homeland checks for traders and danger, explores
+with role 2 and ends remaining turns. The explorer uses live visibility,
+influence, formation placement and Move To operations. Each move changes
+the occupant layer and unit sight. Completed priorities release control
+and player deactivation clears the planners. Neither exploration nor
+ending the turn draws from gameplay or map RNG. The scenario has no
+enemy units, trader routes, tactical orders, combat or promotions. The
+single land area and region use serial planning without behavior trees.
 
 `test_hotseat_camps` in `tests/GameCore/Game/Instance.cpp` checks the
 scheduler boundary, unavailable terrain, changes in sight and handicap,
 the gameplay and map streams, ownership and same-turn tribe activation
 across concurrent sessions. These checks use computed synthetic state.
 The unit cases also check the three configurations above, the first
-eligible hexes, role and signal ordering, the interval-one draw and the
-original tribe on the second round. The separate `live_camps` test in
+eligible hexes, role and signal ordering, the interval-one draw, controller
+and planner lifetime, and the original Scout moving on the second round. The separate `live_camps` test in
 `tests/GameCore/Barbarian/Instance.cpp` checks deferred cleanup with
 impassable placement inputs. There is no archived camp comparison.
 

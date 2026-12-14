@@ -1,6 +1,10 @@
 #include "GameCore/Game/Instance.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Transfer.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -395,15 +399,32 @@ void test_hotseat_camps() {
         const auto camp = map.GetPlotXY(index);
         const auto troop = interval == 1 ? (expected.Get(100) < 25 ? 3 : 2) : -1;
         std::vector<int> placed;
+        std::vector<Simulation::PlotCoord> origins;
+        auto& owner = units.game.players.at(63);
+        check(owner.unit_planning && owner.external_targets && owner.influence_map &&
+              manager.control->controllers.size() == 1 && owner.roster,
+              "camp scenario binds the player planner, targets, influence and Homeland controller");
+        unsigned processed = 0;
+        owner.roster->processed = [&](unsigned id) {
+            const auto& unit = roster.units.at(id);
+            const auto* planner = unit.GetAiPlanner();
+            check(planner && planner->GetUnit() == &unit && planner->size() &&
+                  unit.GetAiController() == manager.control->controllers.front().GetID() &&
+                  manager.control->priority == 0 && unit.HasProcessedTurn(),
+                  "priority zero finishes a planned unit under Homeland control");
+            ++processed;
+        };
         auto disconnect = units.game.GetSignals().unit_created.Subscribe([&](auto* unit, const auto* city) {
             if (!unit->GetLocation().IsValid()) return;
             check(!city && unit->owner == 63 && unit->GetBarbarianTribeIndex() == 0 &&
                   units.occupants.GetUnitCount(unit->GetLocation(), 0) == 1 && unit->ai_type == -1,
                   "post-placement signal precedes assignment of the role");
             placed.push_back(unit->type);
+            origins.push_back(unit->GetLocation());
         });
         run(game, "step");
         disconnect();
+        owner.roster->processed = {};
         const auto& tribe = manager.tribes.at(0);
         check(tribe.camp == camp && tribe.scouts == 1 && !tribe.turns_since_scout_death &&
               tribe.interval == interval && tribe.turns_since_spawn == (interval == 1 ? 0 : 1) &&
@@ -416,17 +437,33 @@ void test_hotseat_camps() {
         check(placed == types && player.units.size() == types.size() && roster.units.size() == types.size() &&
               manager.control->units == player.units && manager.CanTribeTrainUnitNow(0, 0) == defender,
               "trainable units enter the live rosters in spawn order");
+        check(processed == types.size() && manager.control->IsDoneTurn() &&
+              owner.GetInfluenceMap().NumCells() == map.GetPlotCount() &&
+              owner.GetTargets().GetReleaseTurn() == 1 && owner.GetTargets().GetTargetList().size(),
+              "barbarian activation builds targets and influence and finishes all orders");
         std::ostringstream listing;
         listing << types.size();
         for (std::size_t i = 0; i < types.size(); ++i) {
             const auto* view = player.units.at(i);
             const auto& record = *view->record;
             const int role = types[i] == 0 ? 4 : types[i] == 1 ? 2 : -1;
-            const auto at = i == 0 ? camp : map.GetAdjacentPlot(camp, i == 1 ? 0 : 4)->location;
+            const auto origin = origins.at(i);
+            check(origin == (i == 0 ? camp : map.GetAdjacentPlot(camp, i == 1 ? 0 : 4)->location),
+                  "spawn uses the first eligible open hex");
+            const auto at = record.GetLocation();
+            const auto& moving = roster.movement.units.at(record.id);
+            if (role == 2) {
+                check(at != origin && map.GetPlotDistance(at, origin) <= 3 && moving.HasMoved() &&
+                      units.occupants.GetUnitCount(origin, 0) == 0,
+                      "scout explores from its actual spawn, leaving its starting hex empty");
+            } else check(at == origin, "defender and military do not explore");
+            check(!record.GetAiPlanner() && record.GetAiController() == UINT32_MAX &&
+                  view->controller == UINT32_MAX && record.HasProcessedTurn(),
+                  "deactivation releases planners and Homeland ownership");
             const auto occupants = units.occupants.GetUnits(at, 0);
             check(record.owner == 63 && record.type == types[i] && &roster.units.at(record.id) == &record &&
                   record.GetBarbarianTribeIndex() == 0 && record.ai_type == role && view->GetAIType() == role &&
-                  record.GetLocation() == at && !record.operations.IsDelayedDeath() && !record.vision.plots.empty() &&
+                  view->location == at && !record.operations.IsDelayedDeath() && !record.vision.plots.empty() &&
                   occupants.size() == 1 && occupants.front() == Simulation::Initialization::Occupant{63, record.id} &&
                   units.game.visibility->GetVisibility(63).IsVisible(at), "live role, legal open hex and sight");
             listing << ' ' << record.id << ' ' << player.definitions.at(record.type).name
@@ -437,9 +474,15 @@ void test_hotseat_camps() {
               "initial units consume no draws, a due military spawn consumes one");
         if (!defender || interval != 2) return;
         const auto first = player.units.front()->record->id;
+        const auto scout = player.units.at(1)->record->id;
+        const auto last = roster.units.at(scout).GetLocation();
         for (auto line : {"step", "step", "step", "end 0", "step", "end 1", "step", "step"})
             run(game, line);
         const auto& original = manager.tribes.at(0);
+        const auto& explorer = roster.units.at(scout);
+        check(explorer.GetLocation() != last && map.GetPlotDistance(last, explorer.GetLocation()) <= 3 &&
+              explorer.HasProcessedTurn() && !explorer.GetAiPlanner() && explorer.GetAiController() == UINT32_MAX,
+              "existing scout regains movement and explores on the next activation");
         check(original.military == 1 && !original.turns_since_spawn && original.scouts == 1 &&
               roster.units.at(first).GetLocation() == camp && units.occupants.GetUnitCount(camp, 0) == 1 &&
               std::ranges::count_if(player.units, [](const auto* u) {

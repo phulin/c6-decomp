@@ -1,6 +1,7 @@
 #include "Simulation/Hotseat.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"
 #include "Simulation/Hotseat/Units.hpp"
+#include "Simulation/Hotseat/Scouts.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -323,6 +324,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     std::optional<BarbarianUnitEnd> barbarian_end;
     GameCore::FreeCities::Manager free_cities;
     GameCore::Barbarian::Manager barbarians;
+    std::optional<HotseatScouts> scouts;
 
     struct Capital {
         Hotseat& host;
@@ -650,8 +652,17 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
             if (auto it = capitals.find(order.owner); it != capitals.end()) order.Execute(it->second.cache);
         });
     context.broadcast = [this](std::string_view bytes) { context.QueueMessage(turns.local_player, bytes); };
+    if (barbarian_end) scouts.emplace(definitions, context, map, *camp_builder, *barbarian_end);
     global_ai.Initialize();
     source.global_ai = &global_ai;
+    try {
+        if (scouts) scouts->initialize();
+    } catch (...) {
+        scouts.reset();
+        global_ai.Uninitialize();
+        source.global_ai = nullptr;
+        throw;
+    }
     source.cities.clear();
 }
 
@@ -1052,6 +1063,7 @@ GameSession::~GameSession() {
     Hotseat::ActiveGame active(*live, game);
     for (auto& disconnect : live->barbarians.handles)
         if (disconnect) disconnect();
+    live->scouts.reset();
     live->game.GetSignals().build = nullptr;
     live->game.visibility = nullptr;
     live->global_ai.Uninitialize();
