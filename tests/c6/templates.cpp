@@ -1,11 +1,14 @@
 #include "GameCore/AI/region_evaluator.hpp"
+#include "GameCore/Definition/collections.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "GameCore/index_list.hpp"
 #include "GameEffects/factory_repository.hpp"
 #include "c6/Types/vector.hpp"
 #include "c6/auto_variable.hpp"
+#include "c6/diplomacy/relations.hpp"
 #include "c6/fixed_point.hpp"
 #include "c6/geometry.hpp"
+#include "c6/initialization/map_signal.hpp"
 #include "c6/recycled_id_container.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
 
@@ -17,6 +20,122 @@
 namespace {
 void check(bool result, const char* message) {
     if (!result) throw std::runtime_error(message);
+}
+
+void collections() {
+    struct Row {
+        int id;
+        unsigned hash;
+        int GetDatabaseRowId() const { return id; }
+        unsigned GetTypeHash() const { return hash; }
+        int GetCollectionIndex() const { return id + 100; }
+    };
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<Row> rows;
+    rows.reserve(4);
+    rows.push_back(nullptr);
+    rows.push_back(std::make_unique<Row>(1, UINT32_MAX));
+    rows.push_back(std::make_unique<Row>(2, 0));
+    rows.push_back(std::make_unique<Row>(3, UINT32_MAX));
+    check(rows.Find(0u) == rows.AtRow(1), "primary index wins over an equal hash");
+    check(rows.FindIndex(UINT32_MAX) == 103 && rows.FindIndex(10u) == -1,
+          "unsigned hash lookup takes the newest equal entry");
+    GameCore::Definition::DefinitionReferenceCollection<Row> view;
+    view.push_back(rows.At(2));
+    view.push_back(nullptr);
+    view.push_back(rows.At(2));
+    check(view.Contains(nullptr) && view.At(0) == view.At(2) && view.GetCount() == 3, "reference identity");
+    view = {};
+    check(rows.AtRow(3) == rows.At(2), "reference release leaves ownership unchanged");
+    rows.clear();
+    check(!rows.Find(UINT32_MAX) && rows.begin() == rows.end(), "clear both indexes");
+}
+
+struct Catalog {
+    unsigned size = 2;
+    unsigned GetCount() const { return size; }
+};
+Catalog catalog;
+const Catalog& get_catalog() { return catalog; }
+
+void indexes() {
+    GameCore::IndexList<bool, Catalog, get_catalog> flags(true);
+    flags[-1] = false;
+    check(flags[1] && !flags[9], "invalid writes share only the fallback");
+    flags.Reset();
+    check(!flags[1] && !flags[-1], "numeric reset clears fallback and values");
+    enum class Improvement { none, farm };
+    GameCore::IndexList<Improvement, Catalog, get_catalog> kinds(Improvement::farm);
+    kinds[0] = Improvement::none;
+    catalog.size = 3;
+    kinds.Reset();
+    check(kinds.IsValidIndex(2) && kinds[0] == Improvement::farm && kinds[2] == Improvement::farm,
+          "enum reset refills from fallback after catalog growth");
+    GameCore::IndexList<std::unique_ptr<int>, Catalog, get_catalog> owned;
+    owned.Reset();
+    owned[1] = std::make_unique<int>(10);
+    owned.Reset();
+    check(owned.IsValidIndex(1) && !owned[1], "move-only values replaced on reset");
+}
+
+void dispatch() {
+    using namespace c6::initialization;
+    struct Collect {
+        std::string result;
+        bool operator()(char value) {
+            result.push_back(value);
+            return value != '!';
+        }
+        const std::string& Result() const { return result; }
+    };
+    ProtoSignal<char(int), Collect> signal([](int) { return 'a'; });
+    MessageHandle first;
+    first = signal.Subscribe([&](int) {
+        first.Unsubscribe();
+        return 'b';
+    });
+    auto stop = signal.Subscribe([](int x) { return x ? '!' : 'c'; });
+    auto last = signal.Subscribe([](int) { return 'd'; });
+    check(signal.Dispatch(1) == "ab!" && signal.GetSubscriptionCount() == 2,
+          "self-removal and collector stop during dispatch");
+    check(signal.Dispatch(0) == "acd", "collector resets and sentinel remains subscribed");
+}
+
+void ordering() {
+    const int initial[] = {1, 2, 3};
+    GameCore::Utilities::Queue<int> queue(initial, 3);
+    queue.InsertAt(1, 4);
+    check(queue.Move(0, 3) && queue.Move(2, 1) && queue.Swap(0, 3), "both shift directions and swap");
+    check(!queue.Move(0, 0) && !queue.Swap(1, 4), "reject equal and invalid indices");
+    queue.RemoveAt(99);
+    check(queue.toString([](int n) { return std::to_string(n); }) == "{(1), (3), (2)}",
+          "past-end removal still pops the tail");
+    c6::weighted::WeightedVector<std::string, 1> choices;
+    choices.push_back("low", -1);
+    choices.push_back("first", 3);
+    auto i = choices.push_back("second", 0);
+    choices.SetWeight(i, 3);
+    choices.StableSortItems();
+    check(choices.GetElement(0) == "first" && choices.GetElement(1) == "second" &&
+          choices.GetElement(2) == "low", "stable descending signed weight");
+}
+
+void regions() {
+    struct Plot { unsigned region; int score; };
+    Plot other{0, 9}, first{1, 5}, second{1, 1};
+    const Plot* plots[] = {nullptr, &other, &first, &second, &first};
+    GameCore::AI::RegionEvaluator<int, int, Plot> state;
+    state.Initialize(3, 1, [](const Plot* plot, int& site, int& scratch) {
+        site = plot->score + scratch++;
+        return plot->score == 5;
+    }, [](unsigned) { return std::optional{2u}; }, [](int& s) { s = 2; });
+    state.Execute(plots, [](const Plot& plot) { return plot.region; });
+    check(state.IsReady() && state.HasLocation() && state.sites == std::vector{4, 7} &&
+          state.Scratchpad() == 4, "bounded scan of eligible plots retains earlier success");
+    state.Reset();
+    check(!state.IsReady() && state.HasLocation() && state.back() == 7, "reset only clears readiness");
+    state.InitializeFromLoad({});
+    state.Execute(plots, [](const Plot& plot) { return plot.region; });
+    check(state.IsReady() && !state.HasLocation() && state.back() == 0, "no callback clears stale results");
 }
 
 void queues() {
@@ -51,6 +170,12 @@ void numeric() {
     bool overflow = false;
     check(Q8::AddClamped(INT32_MAX, 1, &overflow) == INT32_MAX && overflow, "positive clamp");
     check(Q8::AddClamped(2, 3, &overflow) == 5 && overflow, "sticky overflow");
+    c6::TPlotCoord2<Q8> point{{512}, {128}};
+    Q8* first = point;
+    first->raw = -256;
+    check(point == c6::TPlotCoord2<Q8>{{-256}, {128}}, "coordinate conversion aliases x");
+    c6::diplomacy::DiplomaticRelationship<bool> relation;
+    check(!relation.value.has_value() && relation.alliance_turn == -1, "unset relationship before manager assignment");
     c6::TPlotCoord2<std::int16_t> p{INT16_MAX, 0};
     p += {1, -1};
     check(p.x == INT16_MIN && p.y == -1, "coordinate width");
@@ -100,8 +225,13 @@ void callbacks() {
     int observed = 0;
     c6::FAutoVariable<int>::Edit(value, [&](int prior) { observed = prior; }) = 4;
     check(observed == 3 && value == 4, "mark before edit");
+    GameEffects::FactoryRepository<unsigned, std::shared_ptr<int>> repo;
+    repo.Register(10, std::make_shared<int>(42));
+    auto retained = repo.Find(10);
+    repo.entries.clear();
+    check(!repo.Find(10) && *retained == 42, "factory lookup transfers shared ownership");
     std::map<unsigned, std::shared_ptr<int>> factories;
-    using Repo = GameEffects::FactoryRepository<int>;
+    using Repo = GameEffects::FactoryRepository<unsigned, std::shared_ptr<int>>;
     check(!Repo::Register(factories, 1, {}) && Repo::Register(factories, 1, std::make_shared<int>(2)),
           "reject null factory");
     check(!Repo::Register(factories, 1, std::make_shared<int>(3)) && *factories.at(1) == 2,
@@ -110,6 +240,11 @@ void callbacks() {
 } // namespace
 
 int main() {
+    collections();
+    indexes();
+    dispatch();
+    ordering();
+    regions();
     queues();
     numeric();
     slots();

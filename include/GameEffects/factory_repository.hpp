@@ -2,12 +2,26 @@
 
 #include <cstdint>
 #include <memory>
+#include <unordered_map>
 
 namespace GameEffects {
-template<class Factory>
+template<class Key, class Pointer>
+// Linux XP2 template FactoryRepository.FactoryRepository
+// Linux XP2 template FactoryRepository.~FactoryRepository
 struct FactoryRepository {
-    static bool Register(auto& factories, std::uint32_t type, const std::shared_ptr<Factory>& factory) {
-        return factory && factories.emplace(type, factory).second;
+    std::unordered_map<Key, Pointer> entries;
+
+    bool Register(Key type, const Pointer& factory) {
+        return Register(entries, type, factory);
+    }
+    // Linux XP2 template FactoryRepository.Find
+    [[nodiscard]] Pointer Find(Key type) const {
+        const auto it = entries.find(type);
+        return it == entries.end() ? Pointer{} : it->second;
+    }
+
+    static bool Register(auto& factories, Key type, const Pointer& factory) {
+        return factory && factories.try_emplace(type, factory).second;
     }
 };
 } // namespace GameEffects

@@ -15,10 +15,15 @@ namespace map { struct Instance; }
 namespace components { struct Map; }
 
 template<class Scalar>
+// Linux XP2 template TPlotCoord2.TPlotCoord2
+// Linux XP2 template TPlotCoord2.operator=
 struct TPlotCoord2 {
-    using Unsigned = std::make_unsigned_t<Scalar>;
     Scalar x;
     Scalar y;
+
+    // Linux XP2 template TPlotCoord2.data
+    constexpr operator Scalar*() { return &x; }
+    constexpr operator const Scalar*() const { return &x; }
 
     // Named constructors retain aggregate initialization for existing callers.
     // Linux XP2 RVA 0x1fcce90
@@ -52,6 +57,7 @@ struct TPlotCoord2 {
     [[nodiscard]] bool IsValid() const { return x > Default().x && y > Default().y; }
 
     // Linux XP2 RVA 0x1fe29c0
+    // Linux XP2 template TPlotCoord2.operator==
     bool operator==(const TPlotCoord2&) const = default;
 
     // Linux XP2 RVA 0x2127f00
@@ -59,6 +65,7 @@ struct TPlotCoord2 {
 
     // Linux XP2 RVA 0x2d027b0
     TPlotCoord2& operator+=(const TPlotCoord2& rhs) {
+        using Unsigned = std::make_unsigned_t<Scalar>;
         x = static_cast<Scalar>(Unsigned(x) + Unsigned(rhs.x));
         y = static_cast<Scalar>(Unsigned(y) + Unsigned(rhs.y));
         return *this;
@@ -66,6 +73,7 @@ struct TPlotCoord2 {
 
     // Linux XP2 RVA 0x2d03240
     [[nodiscard]] TPlotCoord2 operator-(TPlotCoord2 rhs) const {
+        using Unsigned = std::make_unsigned_t<Scalar>;
         return {static_cast<Scalar>(Unsigned(x) - Unsigned(rhs.x)),
                 static_cast<Scalar>(Unsigned(y) - Unsigned(rhs.y))};
     }

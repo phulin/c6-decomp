@@ -418,7 +418,7 @@ Index& YieldIndexList::operator[](Index index) {
 
 // Linux XP2 RVA 0x212a1d0
 const Index& YieldIndexList::operator[](Index index) const {
-    return GameCore::IndexList<const Index>::At(values, index, fallback);
+    return GameCore::IndexList<Index>::At(values, index, fallback);
 }
 
 // Linux XP2 RVA 0x2420ec0

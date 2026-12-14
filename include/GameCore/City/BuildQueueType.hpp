@@ -1,11 +1,12 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "GameCore/Utilities/specializations/Queue.hpp"
+#include "GameCore/Utilities/queue.hpp"
+#include "c6/production.hpp"
 
 namespace GameCore::City {
 
-class BuildQueueType : public GameCore::Utilities::Queue<xp2::Type<"GameCore::City::BuildQueueNode, 8">> {
+class BuildQueueType : public GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8> {
 public:
     // XP2 declaration 0x270bae0
     GameCore::City::BuildQueueType & operator=(const GameCore::City::BuildQueueType &);

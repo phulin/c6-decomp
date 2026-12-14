@@ -17,9 +17,9 @@ GameCore::Definition::CivicCollectionBuilder	GameCore/Definition/CivicCollection
 GameCore::Definition::CivicPrereqCollectionBuilder	GameCore/Definition/CivicPrereqCollectionBuilder	GameCore::Definition::CivicPrereqCollectionBuilder	Definition_CivicPrereq.h:64	c6/research/research_catalog
 GameCore::Definition::CivicRandomCostCollectionBuilder	GameCore/Definition/CivicRandomCostCollectionBuilder	GameCore::Definition::CivicRandomCostCollectionBuilder	Definition_CivicRandomCost.h:60	c6/research/research_catalog
 GameCore::Definition::Civic_XP2CollectionBuilder	GameCore/Definition/Civic_XP2CollectionBuilder	GameCore::Definition::Civic_XP2CollectionBuilder	Definition_Civic_XP2.h:66	c6/research/research_catalog
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/plot_yield/player
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Defeat>	GameCore/Definition/collections	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory>	GameCore/Definition/collections	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/victory/victory
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>	GameCore/Definition/collections	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/plot_yield/player
 GameCore::Definition::District	GameCore/Definition/district	GameCore::Definition::District	Definition_District.h:26	c6/appeal c6/spy_operations
 GameCore::Definition::Feature_UnitMovement	GameCore/Definition/Feature_UnitMovement	GameCore::Definition::Feature_UnitMovement	Definition_Feature_UnitMovement.h:25	c6/deploy_operations/deploy_operations
 GameCore::Definition::Improvement	GameCore/Definition/improvement	GameCore::Definition::Improvement	Definition_Improvement.h:26	c6/improvement_entry c6/growth c6/appeal c6/builder/builder_operations c6/improvement_capture
@@ -106,20 +106,20 @@ GameCore::Unit::Commands::RaidClan	c6/unit_commands/unit_commands	c6::unit_comma
 GameCore::Unit::Commands::XP2::Upgrade	c6/unit_commands/unit_commands	c6::unit_commands::XP2Upgrade	XP2_Unit_Commands_Upgrade.h:29	c6/unit_commands/unit_commands c6/unit_upgrade/unit_upgrade
 GameCore::Unit::GreatPerson	GameCore/Unit/GreatPerson	GameCore::Unit::GreatPerson	Unit_GreatPerson.h:32	c6/great_people/great_grants c6/great_people/great_activation
 GameCore::Unit::Operations::ProcessingData			Unit_Operations_BaseHandler.h:39	c6/fortify/fortify
-GameCore::Utilities::Queue<GameCore::CivicTypes, 4>	GameCore/Utilities/specializations/Queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/civics/civics
-GameCore::Utilities::Queue<GameCore::TechTypes, 4>	GameCore/Utilities/specializations/Queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/research/research
-GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>	GameCore/Utilities/specializations/Queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/skip_turn/skip_turn c6/spy_operations c6/unit_operations/unit_operations
-GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/research/research_init
-GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/civics/civics c6/research/research_init
-GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/great_people/great_people
-GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/rivers
-GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/initialization/discovery
-GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:38	c6/initialization/discovery
-GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/quests/quests
-GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/congress/congress
-GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/research/research c6/research/research_init
-GameCore::Utilities::WeightedVector<int, 1>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/turn c6/components/archaeology
-GameCore::Utilities::WeightedVector<int, 30>	GameCore/Utilities/WeightedVector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/relics/relics
+GameCore::Utilities::Queue<GameCore::CivicTypes, 4>	GameCore/Utilities/queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/civics/civics
+GameCore::Utilities::Queue<GameCore::TechTypes, 4>	GameCore/Utilities/queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/research/research
+GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>	GameCore/Utilities/queue	GameCore::Utilities::Queue	Utilities_Queue.h:26	c6/skip_turn/skip_turn c6/spy_operations c6/unit_operations/unit_operations
+GameCore::Utilities::WeightedVector<FixedPointT<8>, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/research/research_init
+GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/civics/civics c6/research/research_init
+GameCore::Utilities::WeightedVector<GameCore::GreatPersonIndividualTypes, 10>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/great_people/great_people
+GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/rivers
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/initialization/discovery
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:38	c6/initialization/discovery
+GameCore::Utilities::WeightedVector<GameCore::QuestTypes, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/quests/quests
+GameCore::Utilities::WeightedVector<GameCore::ResolutionTypes, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/congress/congress
+GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/research/research c6/research/research_init
+GameCore::Utilities::WeightedVector<int, 1>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/turn c6/components/archaeology
+GameCore::Utilities::WeightedVector<int, 30>	c6/weighted/utilities_weighted_vector	GameCore::Utilities::WeightedVector	Utilities_WeightedVector.h:33	c6/relics/relics
 GameCore::WorldBuilder::Manager	GameCore/WorldBuilder/Manager	GameCore::WorldBuilder::Manager	WorldBuilder_Manager.h:44	c6/messages/messages
 GameEffects::PlotYieldData	c6/plot_yield/plot_yield	c6::plot_yield::PlotYieldData	GameEffects_PlotYields.h:47	c6/found_city/found_city c6/found_city/found_city_effects c6/plot_yield/plot_yield
 GameEffects::PlotYields	c6/found_city/found_city_effects	c6::found_city::PlotYieldBindings	GameEffects_PlotYields.h:16	c6/found_city/found_city
@@ -162,7 +162,7 @@ GameCore::Configuration::Player::Instance	c6/initialization/initialization	c6::i
 GameCore::Congress::Manager	c6/congress/congress	c6::congress::Manager	World_Congress.h:116	c6/congress/congress c6/turn c6/components/world_turn
 GameCore::Context::Instance	c6/initialization/game_stream	c6::initialization::ContextStream	Context_Instance.h:75	c6/initialization/game_stream c6/autoplay c6/components/game_components c6/initialization/initialization
 GameCore::Definition::Civic	c6/civics/civics	c6::civics::Civic	Definition_Civic.h:26	c6/research/research_catalog
-GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>	GameCore/Definition/specializations/DefinitionCollectionWithTypeIndex	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/production
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>	GameCore/Definition/collections	GameCore::Definition::DefinitionCollectionWithTypeIndex	Definition_Infrastructure.h:240	c6/production
 GameCore::Definition::Feature	c6/plot_yield/plot_yield	c6::plot_yield::Feature	Definition_Feature.h:26	c6/appeal c6/movement/movement_effects c6/deploy_operations/deploy_operations c6/plot_yield/plot_views c6/resource_reveal/resource_reveal c6/unit_sight/unit_sight
 GameCore::Definition::Government	c6/influence/influence	c6::influence::Government	Definition_Government.h:26	c6/influence/influence c6/policies/policies
 GameCore::Definition::Improvement_XP2	c6/builder/builder	c6::builder::Improvement	Definition_Improvement_XP2.h:25	c6/builder/builder_operations
@@ -260,7 +260,7 @@ GameCore::Map::Terrain::Manager	c6/terrain/terrain	c6::terrain::Manager	XP2_Map_
 GameCore::Map::Territory::Container	c6/terrain/terrain	c6::terrain::Territories	Territory_Container.h:40	c6/terrain/terrain c6/map/instance
 GameCore::Map::UnitContainer	c6/initialization/starting_grants	c6::initialization::UnitContainer	Map_UnitContainer.h:88	c6/initialization/starting_grants c6/initialization/discovery c6/found_city/placement_rules c6/rebase
 GameCore::Message::Handle	c6/initialization/map_signal	c6::initialization::MessageHandle	Signals_Interface.h:28	c6/initialization/game_instance
-GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	GameCore/Message/SignalBase/ProtoSignal	GameCore::Message::SignalBase::ProtoSignal	Signals.h:72	c6/initialization/game_instance
+GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	c6/initialization/map_signal	GameCore::Message::SignalBase::ProtoSignal	Signals.h:72	c6/initialization/game_instance
 GameCore::Messages::GameTurnComplete	c6/turn	c6::GameTurnComplete	Messages_GameTurnComplete.h:19	c6/messages/messages c6/turn
 GameCore::Messages::Manager			Messages_Manager.h:34	c6/messages/messages c6/turn
 GameCore::Messages::PlayerTurnComplete	c6/turn	c6::PlayerTurnComplete	Messages_PlayerTurnComplete.h:20	c6/messages/messages c6/turn
@@ -403,7 +403,7 @@ GameEffects::Effects::NoCultureBorderExpansion	c6/found_city/found_city_effects	
 GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType	c6/congress/congress_effects	c6::congress::PlayerSendOutGoldToEmergenciesOfType	GameEffects_Effects_PlayerSendGoldToEmergenciesOfType.h:19	c6/congress/congress
 GameEffects::Effects::TooltippedTrackedValue	c6/congress/congress_effects	c6::congress::TooltippedTrackedValue	GameEffects_Effects_TooltippedTrackedValue.h:16	c6/congress/congress
 GameEffects::Factories::DynamicModifierFactory	c6/modifiers/modifiers	c6::modifiers::DynamicModifierFactory	GameEffects_Factories_DynamicModifierFactory.h:19	c6/modifiers/modifier_system
-GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >	GameEffects/specializations/FactoryRepository	GameEffects::FactoryRepository	GameEffects_FactoryRepository.h:18	c6/modifiers/modifier_system
+GameEffects::FactoryRepository<unsigned int, std::__1::shared_ptr<GameEffects::IModifierFactory> >	GameEffects/factory_repository	GameEffects::FactoryRepository	GameEffects_FactoryRepository.h:18	c6/modifiers/modifier_system
 GameEffects::GameEventHandler			GameEffects_GameEventHandler.h:19	c6/modifiers/events/gameplay_events c6/modifiers/game_effect_events c6/governors/governors c6/quests/quests c6/village/village
 GameEffects::ModifierFlags			GameEffects_SimpleModifierDefinition.h:14	c6/modifiers/modifier_system
 GameEffects::ModifierLibrary	c6/modifiers/modifiers	c6::modifiers::ModifierLibrary	GameEffects_ModifierLibrary.h:18	c6/modifiers/modifier_system

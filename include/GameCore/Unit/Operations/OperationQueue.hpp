@@ -1,11 +1,12 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "GameCore/Utilities/specializations/Queue.hpp"
+#include "GameCore/Utilities/queue.hpp"
+#include "c6/skip_turn/skip_turn.hpp"
 
 namespace GameCore::Unit::Operations {
 
-class OperationQueue : public GameCore::Utilities::Queue<xp2::Type<"GameCore::Unit::Operations::Node, 4">> {
+class OperationQueue : public GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4> {
 public:
     // XP2 declaration 0x2c3ec00
     GameCore::Unit::Operations::OperationQueue & operator=(GameCore::Unit::Operations::OperationQueue &&);

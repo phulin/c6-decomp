@@ -48,6 +48,12 @@ def main():
     parser.add_argument("--write", action="store_true", help="insert missing listings or refresh stale ones")
     args = parser.parse_args()
     listings = Listings(evidence())
+    # Deleted template copies are represented by operation digests, including
+    # every address and every normalized instruction, not by pending blocks.
+    import template_assembly
+    groups = template_assembly.group(evidence(), template_assembly.universe(ROOT), listings)
+    template_assembly.review(groups, write=False)
+    print(f"{sum(map(len, groups.values())):,} template listings verified")
     total = files = changed = 0
     for path in sorted((ROOT / "src").rglob("*.cpp")):
         before = path.read_text()

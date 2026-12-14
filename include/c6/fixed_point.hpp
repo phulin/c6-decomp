@@ -12,6 +12,18 @@ struct FixedPointT {
     using Raw = std::int32_t;
     static constexpr auto scale = std::uint32_t{1} << Bits;
 
+    Raw raw = 0;
+    constexpr bool operator==(const FixedPointT&) const = default;
+    constexpr Raw AsInt() const { return AsInt(raw); }
+    constexpr Raw Round() const { return Round(raw); }
+    FixedPointT& operator=(float value) {
+        raw = FromFloat(value);
+        return *this;
+    }
+    constexpr FixedPointT AddClamped(const FixedPointT& other, bool* overflow) const {
+        return {AddClamped(raw, other.raw, overflow)};
+    }
+
     static constexpr Raw AsInt(Raw value) { return value >> Bits; }
     static constexpr Raw Round(Raw value) { return AsInt(value) + ((value >> (Bits - 1)) & 1); }
     static Raw FromFloat(float value) {

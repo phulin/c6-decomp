@@ -15,15 +15,6 @@
 #include <stdexcept>
 #include <utility>
 
-namespace GameCore::Definition {
-// Linux XP2 RVA 0x203b930
-template const GreatWork* DefinitionCollectionWithTypeIndex<GreatWork>::At(std::uint32_t) const;
-// Linux XP2 RVA 0x22d8850
-template std::uint32_t DefinitionCollectionWithTypeIndex<GreatWork>::size() const;
-// Linux XP2 RVA 0x295c690
-template std::uint32_t DefinitionCollectionWithTypeIndex<GreatWork>::GetCount() const;
-} // namespace GameCore::Definition
-
 namespace c6::components {
 
 // Linux XP2 RVA 0x295ecb0

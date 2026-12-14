@@ -9,6 +9,7 @@
 #include "c6/movement/movement.hpp"
 #include "c6/research/research.hpp"
 
+#include <optional>
 #include <set>
 
 namespace c6::city_transfer { struct Diplomacy; }
@@ -53,13 +54,16 @@ public:
 };
 
 // The alliance type is stored in movement::Relations for shared lookups.
-template<class Turn>
+template<class Value>
 struct DiplomaticRelationship {
-    Turn alliance_turn;
+    // The native constructor stamps the turn only. The manager supplies the value.
+    std::optional<Value> value;
+    Int alliance_turn;
     // Linux XP2 RVA 0x2987dd0
+    // Linux XP2 template DiplomaticRelationship.DiplomaticRelationship
     DiplomaticRelationship() : alliance_turn(-1) {}
 };
-using AllianceRelationship = DiplomaticRelationship<Int>;
+using AllianceRelationship = DiplomaticRelationship<GameCore::AllianceTypes>;
 
 struct Relationship : AllianceRelationship {
     bool friendship = false, defensive_pact = false;

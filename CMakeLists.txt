@@ -16,7 +16,6 @@ add_library(c6 STATIC ${sources})
 # separate translation units so their anonymous namespaces remain private.
 file(GLOB_RECURSE simulator CONFIGURE_DEPENDS src/c6/*.cpp)
 set_source_files_properties(${simulator}
-    src/GameCore/Definition/collection_storage.cpp
     src/GameCore/Definition/converter.cpp
     src/GameCore/Definition/i_properties.cpp
     src/GameCore/Utilities/utilities.cpp

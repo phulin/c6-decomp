@@ -16,13 +16,6 @@
 #include <stdexcept>
 #include <utility>
 
-namespace GameCore::Definition {
-// Linux XP2 RVA 0x205b740
-template std::uint32_t DefinitionCollectionWithTypeIndex<GreatPersonIndividual>::size() const;
-// Linux XP2 RVA 0x205b730
-template std::uint32_t DefinitionCollectionWithTypeIndex<GreatPersonIndividual>::GetCount() const;
-} // namespace GameCore::Definition
-
 // Linux XP2 RVA 0x29ce2b0
 bool c6::plot_yield::TimelineEntry::IsValid() const {
     return individual != -1 && person_class != -1 && era != -1;

@@ -119,18 +119,31 @@ template<class T>
 struct DefinitionReferenceCollection {
     std::vector<const T*> m_Items;
 
-    DefinitionReferenceCollection() {}
+    // Linux XP2 template DefinitionReferenceCollection.DefinitionReferenceCollection
+    DefinitionReferenceCollection() = default;
+    // Linux XP2 template DefinitionReferenceCollection.~DefinitionReferenceCollection
+    ~DefinitionReferenceCollection() = default;
+    // Linux XP2 template DefinitionReferenceCollection.push_back
+    void push_back(const T* item) { m_Items.push_back(item); }
+    // Linux XP2 template DefinitionReferenceCollection.begin
+    auto begin() const { return m_Items.begin(); }
+    // Linux XP2 template DefinitionReferenceCollection.end
+    auto end() const { return m_Items.end(); }
     DefinitionReferenceCollection(const DefinitionReferenceCollection&) = default;
     DefinitionReferenceCollection(DefinitionReferenceCollection&&) noexcept = default;
     DefinitionReferenceCollection& operator=(const DefinitionReferenceCollection&) = default;
+    // Linux XP2 template DefinitionReferenceCollection.operator=
     DefinitionReferenceCollection& operator=(DefinitionReferenceCollection&& rhs) noexcept {
         if (this != &rhs) m_Items = std::move(rhs.m_Items);
         return *this;
     }
+    // Linux XP2 template DefinitionReferenceCollection.GetCount
     [[nodiscard]] std::uint32_t GetCount() const { return static_cast<std::uint32_t>(m_Items.size()); }
+    // Linux XP2 template DefinitionReferenceCollection.At
     [[nodiscard]] const T* At(std::uint32_t index) const {
         return index < m_Items.size() ? m_Items[index] : nullptr;
     }
+    // Linux XP2 template DefinitionReferenceCollection.Contains
     [[nodiscard]] bool Contains(const T* item) const {
         return std::find(m_Items.begin(), m_Items.end(), item) != m_Items.end();
     }

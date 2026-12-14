@@ -2161,12 +2161,10 @@ struct LocalizationString {};
 struct PlotCoord {};
 template<class> class AutoRegister;
 template<class> class CachedValue;
-template<class> class IndexList;
 template<class> class InitializeOnUse;
 template<class> class Optional;
 template<class> class ParentPtr;
 template<class> class StaticRegistry;
-template<class> class TPlotCoord2;
 }
 
 namespace GameCore::AI {
@@ -2641,7 +2639,6 @@ struct InfluenceVector {};
 struct ShouldContinueFunction {};
 struct TriggeredTreeVector {};
 struct UnitVector {};
-template<class> class RegionEvaluator;
 }
 
 namespace GameCore::AI::BehaviorTree {
@@ -5844,7 +5841,6 @@ struct ReligiousUnitList {};
 struct TechList {};
 struct TempArchaeologicalMap {};
 struct VictoryProgressVector {};
-template<class> class DiplomaticRelationship;
 }
 
 namespace GameCore::Game::Autoplay {
@@ -6491,7 +6487,6 @@ template<class> class Signal;
 namespace GameCore::Message::SignalBase {
 template<class> class CollectorDefault;
 template<class> class CollectorInvocation;
-template<class> class ProtoSignal;
 }
 
 namespace GameCore::Messages {
@@ -7359,11 +7354,6 @@ namespace GameCore::UnitTrade::Reflection {
 class Variants1;
 }
 
-namespace GameCore::Utilities {
-template<class> class Queue;
-template<class> class WeightedVector;
-}
-
 namespace GameCore::VariantDataTypes {
 enum class VariantTypes : int;
 }
@@ -7659,7 +7649,6 @@ struct TypeInfo;
 struct TypeInfoArgument;
 struct UnitReference {};
 template<class, class> class AutoRegister;
-template<class> class FactoryRepository;
 template<class> class Registry;
 }
 

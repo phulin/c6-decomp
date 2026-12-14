@@ -113,7 +113,8 @@ std::shared_ptr<DynamicModifierFactory> ModifierLibrary::GetModifierFactoryByTyp
 
 // Linux XP2 RVA 0x241b900
 bool ModifierLibrary::Register(std::uint32_t type, const std::shared_ptr<DynamicModifierFactory>& factory) {
-    return GameEffects::FactoryRepository<DynamicModifierFactory>::Register(factories, type, factory);
+    using Repository = GameEffects::FactoryRepository<std::uint32_t, std::shared_ptr<DynamicModifierFactory>>;
+    return Repository::Register(factories, type, factory);
 }
 
 // Linux XP2 RVA 0x232eca0
