@@ -957,6 +957,9 @@ GameSession::~GameSession() {
     Hotseat::ActiveGame active(*live, game);
     live->global_ai.Uninitialize();
     game.global_ai = nullptr;
+    // Destroy effects and the NPC managers while their owner lookups still
+    // use this session's stream. ActiveGame then restores the previous game.
+    live.reset();
 }
 const GameSession::Hotseat& GameSession::state() const {
     if (!live) throw std::logic_error("hotseat has not started");

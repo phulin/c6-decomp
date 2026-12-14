@@ -18,6 +18,8 @@
 #include "GameCore/Player/Stats.hpp"
 
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameEffects/Effects/CityOwner.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -4626,11 +4628,26 @@ void test_hotseat_contexts() {
             command(second, text);
             restored();
         }
+        const auto checkOwners = [](Simulation::GameSession& session) {
+            auto& players = session.units().game.players;
+            for (int id : {0, 1, 62, 63}) {
+                auto& owner = players.at(id);
+                check(&Simulation::Modifiers::CityEffectOwner(id) == &owner, "city effect resolved another session");
+                auto* manager = owner.GetCityManager();
+                check(id < 2 ? !manager : manager && manager->IsInitialized() && &manager->roster == owner.roster,
+                      "city AI belongs to the NPC roster");
+            }
+        };
         int visits = 0;
+        second.units().game.players.at(62).GetAiControlManager().update.emplace_back([&](Id priority) {
+            if (priority == 4) checkOwners(second);
+            return true;
+        });
         auto& control = first.units().game.players.at(62).GetAiControlManager();
         control.update.emplace_back([&](Id priority) {
             if (priority != 4) return true;
             auto* bound = Globals::GetContext();
+            checkOwners(first);
             check(Globals::GetGame() == &first.game && bound && Globals::GetDefinitions() &&
                   Globals::GetConfiguration() == &first.units().game.config &&
                   Globals::GetParameters() == &first.game.parameters &&
@@ -4643,6 +4660,7 @@ void test_hotseat_contexts() {
             check(Globals::GetGame() == &first.game && Globals::GetContext() == bound,
                   "failed nested command lost the active context");
             command(second, "step");
+            checkOwners(first);
             check(Globals::GetGame() == &first.game && Globals::GetContext() == bound &&
                   first.processing() && !second.processing(), "nested activation leaked work or definitions");
             ++visits;
