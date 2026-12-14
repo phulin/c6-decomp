@@ -1,149 +1,36 @@
 #include "GameCore/AI/DiplomaticDelegationEvaluator.hpp"
 
+#include "GameCore/AI/DiploActions/Functions.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/Processor.hpp"
+
+#include <algorithm>
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20881d0
+bool ms_bForceDelegationWithHuman = false;
+bool ms_bForceDelegationWithAI = false;
+
+// Linux XP2 RVA 0x20881d0
 GameCore::FixedPoint DiplomaticDelegationEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    /* XP2 assembly
-    0x20881d0: push   r15
-    0x20881d2: push   r14
-    0x20881d4: push   r12
-    0x20881d6: push   rbx
-    0x20881d7: sub    rsp,0x18
-    0x20881db: mov    r14,rcx
-    0x20881de: mov    r15,rdx
-    0x20881e1: mov    rbx,rdi
-    0x20881e4: mov    r12,QWORD PTR [rip+0x1a8ba25]        # 3b13c10 <GameCore::AI::INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION-0xecd78>
-    0x20881eb: mov    r8d,DWORD PTR [r12]
-    0x20881ef: call   1ec45b0 <GameCore::AI::DiploActions::GetActionCost(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions)@plt>
-    0x20881f4: mov    r8d,DWORD PTR [r12]
-    0x20881f8: mov    DWORD PTR [rsp],0x1
-    0x20881ff: lea    r12,[rsp+0x10]
-    0x2088204: xor    r9d,r9d
-    0x2088207: mov    rdi,r12
-    0x208820a: mov    rdx,r15
-    0x208820d: mov    rcx,r14
-    0x2088210: call   1f46f80 <GameCore::AI::DiploActions::GetThreatValue(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions, GameCore::AI::DiploActions::ActionScaling, bool)@plt>
-    0x2088215: mov    rdi,rbx
-    0x2088218: mov    rsi,r12
-    0x208821b: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x2088220: mov    rax,rbx
-    0x2088223: add    rsp,0x18
-    0x2088227: pop    rbx
-    0x2088228: pop    r12
-    0x208822a: pop    r14
-    0x208822c: pop    r15
-    0x208822e: ret
-    */
-    xp2::unimplemented(0x20881d0);
+    const auto action = GlobalAi::Get().indices.DIPLOACTION_DIPLOMATIC_DELEGATION;
+    auto value = DiploActions::GetActionCost(owner, other, diplo, action);
+    value -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MINOR, true);
+    return value;
 }
 
-// XP2 pending 0x2088230
+// Linux XP2 RVA 0x2088230
 GameCore::FixedPoint DiplomaticDelegationEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    /* XP2 assembly
-    0x2088230: push   rbp
-    0x2088231: push   r15
-    0x2088233: push   r14
-    0x2088235: push   r13
-    0x2088237: push   r12
-    0x2088239: push   rbx
-    0x208823a: sub    rsp,0x38
-    0x208823e: mov    r12,rcx
-    0x2088241: mov    rbx,rdx
-    0x2088244: mov    r13,rsi
-    0x2088247: mov    QWORD PTR [rsp+0x18],rdi
-    0x208824c: mov    rbp,QWORD PTR [rip+0x1a8b9bd]        # 3b13c10 <GameCore::AI::INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION-0xecd78>
-    0x2088253: mov    r8d,DWORD PTR [rbp+0x0]
-    0x2088257: lea    r14,[rsp+0x10]
-    0x208825c: mov    rdi,r14
-    0x208825f: call   1f69890 <GameCore::AI::DiploActions::GetActionWorth(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions)@plt>
-    0x2088264: mov    r8d,DWORD PTR [rbp+0x0]
-    0x2088268: mov    DWORD PTR [rsp],0x1
-    0x208826f: lea    r15,[rsp+0x30]
-    0x2088274: xor    r9d,r9d
-    0x2088277: mov    rdi,r15
-    0x208827a: mov    rdx,rbx
-    0x208827d: mov    rcx,r12
-    0x2088280: call   1f46f80 <GameCore::AI::DiploActions::GetThreatValue(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions, GameCore::AI::DiploActions::ActionScaling, bool)@plt>
-    0x2088285: mov    rdi,r14
-    0x2088288: mov    rsi,r15
-    0x208828b: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2088290: mov    rax,QWORD PTR [rip+0x1a92371]        # 3b1a608 <GameCore::AI::ms_bForceDelegationWithHuman-0xe6369>
-    0x2088297: cmp    BYTE PTR [rax],0x0
-    0x208829a: je     20882b4
-    0x208829c: mov    rdi,r13
-    0x208829f: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x20882a4: test   al,al
-    0x20882a6: jne    20882b4
-    0x20882a8: mov    rdi,rbx
-    0x20882ab: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x20882b0: test   al,al
-    0x20882b2: jne    2088325
-    0x20882b4: mov    rax,QWORD PTR [rip+0x1a86ffd]        # 3b0f2b8 <GameCore::AI::ms_bForceDelegationWithAI-0xf16ba>
-    0x20882bb: cmp    BYTE PTR [rax],0x0
-    0x20882be: je     20882d8
-    0x20882c0: mov    rdi,r13
-    0x20882c3: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x20882c8: test   al,al
-    0x20882ca: jne    20882d8
-    0x20882cc: mov    rdi,rbx
-    0x20882cf: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x20882d4: test   al,al
-    0x20882d6: je     2088325
-    0x20882d8: mov    rax,QWORD PTR [r12]
-    0x20882dc: mov    rbp,QWORD PTR [rax+0x38]
-    0x20882e0: mov    rdi,rbx
-    0x20882e3: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20882e8: mov    rdi,r12
-    0x20882eb: mov    esi,eax
-    0x20882ed: call   rbp
-    0x20882ef: xor    ecx,ecx
-    0x20882f1: test   al,al
-    0x20882f3: mov    esi,0x14
-    0x20882f8: cmove  esi,ecx
-    0x20882fb: lea    rbx,[rsp+0x30]
-    0x2088300: mov    rdi,rbx
-    0x2088303: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2088308: lea    rbp,[rsp+0x10]
-    0x208830d: mov    rdi,rbp
-    0x2088310: mov    rsi,rbx
-    0x2088313: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2088318: mov    rbx,QWORD PTR [rsp+0x18]
-    0x208831d: mov    rdi,rbx
-    0x2088320: mov    rsi,rbp
-    0x2088323: jmp    2088375
-    0x2088325: mov    esi,0x14
-    0x208832a: mov    rdi,r15
-    0x208832d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2088332: lea    rbx,[rsp+0x20]
-    0x2088337: mov    esi,0x14
-    0x208833c: mov    rdi,rbx
-    0x208833f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2088344: lea    rbp,[rsp+0x28]
-    0x2088349: lea    rsi,[rsp+0x10]
-    0x208834e: mov    rdi,rbp
-    0x2088351: mov    rdx,rbx
-    0x2088354: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2088359: mov    rdi,r15
-    0x208835c: mov    rsi,rbp
-    0x208835f: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x2088364: test   al,al
-    0x2088366: cmovne r15,rbp
-    0x208836a: mov    rbx,QWORD PTR [rsp+0x18]
-    0x208836f: mov    rdi,rbx
-    0x2088372: mov    rsi,r15
-    0x2088375: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x208837a: mov    rax,rbx
-    0x208837d: add    rsp,0x38
-    0x2088381: pop    rbx
-    0x2088382: pop    r12
-    0x2088384: pop    r13
-    0x2088386: pop    r14
-    0x2088388: pop    r15
-    0x208838a: pop    rbp
-    0x208838b: ret
-    */
-    xp2::unimplemented(0x2088230);
+    const auto action = GlobalAi::Get().indices.DIPLOACTION_DIPLOMATIC_DELEGATION;
+    auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
+    value += DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MINOR, true);
+    if ((ms_bForceDelegationWithHuman && !owner.game->IsHuman(owner.GetID()) && other.game->IsHuman(other.GetID())) ||
+        (ms_bForceDelegationWithAI && !owner.game->IsHuman(owner.GetID()) && !other.game->IsHuman(other.GetID()))) {
+        value += 20;
+        return std::max(FixedPoint{20}, value);
+    }
+    if (diplo->WantsToBefriend(PlayerTypes{other.GetID()})) value += 20;
+    return value;
 }
 
 // XP2 pending 0x2088390

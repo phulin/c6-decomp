@@ -6,9 +6,7 @@ namespace GameCore::AI {
 
 class DemandTributeEvaluator {
 public:
-    // XP2 declaration 0x2087ed0
     static GameCore::FixedPoint Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
-    // XP2 declaration 0x2087f40
     static GameCore::FixedPoint Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
     // XP2 declaration 0x20880b0
     static bool IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool);

@@ -4,11 +4,11 @@
 
 namespace GameCore::AI {
 
+extern bool ms_bForceOpenBordersWithHuman;
+
 class OpenBordersEvaluator {
 public:
-    // XP2 declaration 0x208a200
     static GameCore::FixedPoint Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
-    // XP2 declaration 0x208a2a0
     static GameCore::FixedPoint Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
     // XP2 declaration 0x208a570
     static bool IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool);

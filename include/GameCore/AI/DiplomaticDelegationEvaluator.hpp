@@ -4,11 +4,12 @@
 
 namespace GameCore::AI {
 
+extern bool ms_bForceDelegationWithHuman;
+extern bool ms_bForceDelegationWithAI;
+
 class DiplomaticDelegationEvaluator {
 public:
-    // XP2 declaration 0x20881d0
     static GameCore::FixedPoint Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
-    // XP2 declaration 0x2088230
     static GameCore::FixedPoint Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
     // XP2 declaration 0x2088390
     static bool IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool);

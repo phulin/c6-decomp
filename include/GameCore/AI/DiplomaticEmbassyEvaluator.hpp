@@ -6,9 +6,7 @@ namespace GameCore::AI {
 
 class DiplomaticEmbassyEvaluator {
 public:
-    // XP2 declaration 0x20885b0
     static GameCore::FixedPoint Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
-    // XP2 declaration 0x2088610
     static GameCore::FixedPoint Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
     // XP2 declaration 0x2088770
     static bool IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool);
