@@ -68,17 +68,19 @@ void check(const SimpleRequirement& leaf, std::string_view actual, std::string_v
 
 int main() {
     c6::test::ConstructionFixture game;
+    c6::modifiers::events::Objects objects{game.cities, game.yields};
+    c6::modifiers::events::SocietyBindings societies{objects, game.builder};
     c6::visibility::Manager sight{game.game};
     c6::harvest::World harvest{game.builder, sight};
     c6::terrain::Builder terrain{harvest, game.world};
     PlotConditions plots{terrain, {}};
     check(LeafProbe<CityHasAnyWonder>(), CityHasAnyWonder::GetTypeName(),
           "REQUIREMENT_CITY_HAS_ANY_WONDER");
-    check(LeafProbe<CityHasCounterspy>(), CityHasCounterspy::GetTypeName(),
+    check(CityHasCounterspy(societies), CityHasCounterspy::GetTypeName(),
           "REQUIREMENT_CITY_HAS_COUNTERSPY");
     check(LeafProbe<CityHasResourceTypeImproved>(), CityHasResourceTypeImproved::GetTypeName(),
           "REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED");
-    check(LeafProbe<CityIsProducingProject>(), CityIsProducingProject::GetTypeName(),
+    check(CityIsProducingProject(societies), CityIsProducingProject::GetTypeName(),
           "REQUIREMENT_CITY_IS_PRODUCING_PROJECT");
     check(LeafProbe<EraIs>(), EraIs::GetTypeName(),
           "REQUIREMENT_ERA_IS");
