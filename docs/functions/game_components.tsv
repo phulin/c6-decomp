@@ -49,6 +49,8 @@ rva	implementation	test	status	limits
 0x2be2dd0	c6::components::EconomicRules::Get	tests/c6/components/game_components.cpp rules	implemented	Game-scoped rule instance.
 0x2be2e50	c6::components::EconomicRules::Initialize	tests/c6/components/game_components.cpp rules	implemented	Reset the unsigned last read version.
 0x2be2e60	c6::components::EconomicRules::InitializePostLoad	tests/c6/components/game_components.cpp rules	implemented	Empty native body.
+0x2be36f0	c6::components::EconomicRules::IsPopulationDistrict	tests/c6/components/game_components.cpp economic_rules	implemented	Current repository index. Positive housing, aqueduct or city center, independent of RequiresPopulation.
+0x2be3930	c6::components::EconomicRules::AdjustForGameSpeedInverted(int)	tests/c6/components/game_components.cpp economic_rules	implemented	Valid configured speed index or hash. Nonpositive cost multiplier returns the original signed int. Separate from the fixed-point overload.
 0x2be51e0	c6::components::EconomicRules::GetGoldPerPlayerForEmergency	tests/c6/eras/eras.cpp TestEmergencyGold	implemented	Live world era and supplied whole gold rate. Returns signed Q8.
 0x2be52f0	c6::components::EconomicRules::GetFavorForEmergency	tests/c6/components/game_components.cpp emergency_favor	implemented	Requires loaded global parameters.
 0x2be5300	c6::components::EconomicRules::GetPlayerFavorForMemberSucceedEmergency	tests/c6/components/game_components.cpp emergency_favor	implemented	Bound Congress player required when a manager exists. No direct XP2 payout caller found.

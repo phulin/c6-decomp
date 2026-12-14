@@ -1,3 +1,4 @@
+#include "GameCore/Rules/Economic/Shared/Instance.hpp"
 #include "GameCore/Utilities/utilities.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/production.hpp"
@@ -7,6 +8,7 @@
 #include "c6/civics/civics.hpp"
 #include "c6/research/research.hpp"
 #include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/converter.hpp"
 #include "GameCore/Definition/district.hpp"
 #include "GameCore/Definition/project_prereq.hpp"
 #include "GameCore/Definition/project_yield_conversion.hpp"
@@ -2028,8 +2030,8 @@ bool OuterDefenseRepair::ApplyOuterDefenseHealing(std::int32_t amount_q8) const 
 
 // Linux XP2 RVA 0x26adb20
 std::uint32_t ProjectProduction::GetProjectCostGroup(std::int32_t index) const {
-    const auto& property = definitions[index].cost_group;
-    return property ? initialization::MakeHash(property->c_str()) : 0;
+    const auto& properties = definitions[index].definition_properties;
+    return properties ? GameCore::Rules::Economic::Shared::CostGroup(*properties) : 0;
 }
 
 namespace {
@@ -2071,10 +2073,11 @@ std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const 
         if (!work.repair) throw std::invalid_argument("missing city defenses");
         cost = work.repair->GetHighestOuterDefenseDamage();
         if (work.repair->heal > 0) cost /= work.repair->heal;
-    } else if (def.model == 1) {
+    } else if (const auto model = GameCore::Definition::Utility::NameToCostProgressionModel(
+                   def.GetCostProgressionModelHash()); model == 1) {
         cost = scaling.ComputeCostEscalation(1, cost, def.GetCostProgressionParam1(),
             std::max(scaling.tech_percent, scaling.civic_percent));
-    } else if (def.model == 8) {
+    } else if (model == 8) {
         const auto group = work.GetProjectCostGroup(index);
         const auto count = group ? project_group_count(production_owner(project_city(*this)), work, group) : 0;
         if (count > 0) cost = scaling.ComputeCostEscalation(8, cost, def.GetCostProgressionParam1(), count);

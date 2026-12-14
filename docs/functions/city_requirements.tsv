@@ -92,6 +92,7 @@ rva	implementation	test	status	limits
 0x241a1a0	c6::requirements::CityHasBuildingTier::OnInitialize construction callback	tests/c6/requirements/city.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x241a280	c6::requirements::CityHasBuildingTier::OnInitialize destruction callback	tests/c6/requirements/city.cpp buildings	implemented	Live city buildings and resolved player mapping and tier hashes.
 0x241a360	c6::requirements::CityIsPowered::OnInitialize callback	tests/c6/requirements/city.cpp powered	implemented	Live power, production and building context. Forward city power changes.
+0x26ad670	c6::requirements::DistrictRules::DistrictsMatch(district, district, exact)	tests/c6/requirements/city.cpp districts	implemented	Identity before live DistrictWork type reads. Null maps to -1 before calling the type overload.
 0x26ad6e0	c6::requirements::DistrictRules::DistrictsMatch(type, type, exact)	tests/c6/requirements/city.cpp districts	implemented	Live district roster and resolved definition rows. Reads live deletion flags and optional capture state.
 0x26ad710	c6::requirements::DistrictRules::DistrictsMatch(district, type, exact)	tests/c6/requirements/city.cpp districts	implemented	Live district roster and resolved definition rows. Reads live deletion flags and optional capture state.
 0x26ad750	c6::requirements::DistrictRules::GetGenericEquivalent(type)	tests/c6/requirements/city.cpp districts	implemented	Live district roster and resolved definition rows. Reads live deletion flags and optional capture state.

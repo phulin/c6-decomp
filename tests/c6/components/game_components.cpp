@@ -1,3 +1,11 @@
+#include "cost_group_fixture.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "GameCore/Utilities/functions.hpp"
+#include "c6/policies/policies.hpp"
 #include "definition_context.hpp"
 #include "c6/congress/congress.hpp"
 #include "c6/rules/rules_catalog.hpp"
@@ -48,6 +56,78 @@ struct Fixture {
         return [&, text = std::string(name)] { return std::make_unique<Recorder>(log,text); };
     };
 };
+
+void economic_rules() {
+    namespace defs = GameCore::Definitions;
+    namespace rows = GameCore::Definition;
+    using Shared = GameCore::Rules::Economic::Shared::Instance;
+    using GameCore::DistrictTypes;
+    using GameCore::UnitTypes;
+    using GameCore::BuildingTypes;
+    using GameCore::Utilities::ScaleByPercentageInvertedClamped;
+    c6::test::DefinitionContext fixture;
+    fixture.context.Initialize({}, {});
+    fixture.context.m_pkDefinitions = std::make_unique<rows::Repository>();
+    EconomicRules rules;
+    auto& districts = const_cast<rows::DistrictCollection&>(defs::GetDistrictDefinitions());
+    auto& buildings = const_cast<rows::BuildingCollection&>(defs::GetBuildingDefinitions());
+    auto& units = const_cast<rows::UnitCollection&>(defs::GetUnitDefinitions());
+    auto& speeds = const_cast<rows::GameSpeedCollection&>(defs::GetGameSpeedDefinitions());
+    auto district_row = std::make_unique<rows::District>();
+    auto building_row = std::make_unique<rows::Building>();
+    auto unit_row = std::make_unique<rows::Unit>();
+    auto& district = *district_row;
+    auto& building = *building_row;
+    auto& unit = *unit_row;
+    district.SetDistrictType("DISTRICT_TEST");
+    building.SetBuildingType("BUILDING_TEST");
+    unit.SetUnitType("UNIT_TEST");
+    districts.push_back(std::move(district_row));
+    buildings.push_back(std::move(building_row));
+    units.push_back(std::move(unit_row));
+    const auto type = DistrictTypes(0);
+    check(!Shared::GetDistrictCostGroup(type) && !Shared::GetBuildingCostGroup(BuildingTypes(0)) &&
+          !Shared::GetUnitCostGroup(UnitTypes(0)), "absent cost properties");
+    c6::test::ResolveCostGroup(district, "Alpha");
+    c6::test::ResolveCostGroup(building, "Beta");
+    c6::test::ResolveCostGroup(unit, "COST_GROUP_HERO_CLAIM_PROJECTS");
+    check(Shared::GetDistrictCostGroup(type) == 0xeedee991 &&
+          Shared::GetBuildingCostGroup(BuildingTypes(0)) == 0xd05c54a2 &&
+          Shared::GetUnitCostGroup(UnitTypes(0)) == 0xe044c835, "independent property lookups by collection");
+
+    district.SetIsRequiresPopulation(true);
+    check(!rules.IsPopulationDistrict(type) && !rules.IsPopulationDistrict(DistrictTypes(-1)) &&
+          !rules.IsPopulationDistrict(DistrictTypes(1)), "population requirement and missing rows");
+    district.SetHousing(1);
+    check(rules.IsPopulationDistrict(type), "positive housing");
+    district.SetHousing(-1);
+    check(!rules.IsPopulationDistrict(type), "negative housing");
+    district.SetIsAqueduct(true);
+    check(rules.IsPopulationDistrict(type), "aqueduct");
+    district.SetIsAqueduct(false);
+    district.SetIsCityCenter(true);
+    check(rules.IsPopulationDistrict(type), "city center");
+
+    speeds.push_back(std::make_unique<rows::GameSpeed>());
+    auto fast = std::make_unique<rows::GameSpeed>();
+    fast->SetGameSpeedType("GAMESPEED_TEST");
+    fast->SetCollectionIndex(1);
+    fast->cost_multiplier = 150;
+    fixture.config.EditGameValues().speed = fast->GetTypeHash();
+    speeds.push_back(std::move(fast));
+    check(rules.AdjustForGameSpeedInverted(-257) == -171 && rules.AdjustForGameSpeedInverted(257) == 171,
+          "configured speed hash resolves to index before signed truncation");
+    fixture.config.EditGameValues().speed = 1;
+    auto& multiplier = speeds.m_Definitions[1]->cost_multiplier;
+    multiplier = 1;
+    check(rules.AdjustForGameSpeedInverted(INT32_MIN) == -INT32_MAX &&
+          rules.AdjustForGameSpeedInverted(INT32_MAX) == INT32_MAX, "64-bit numerator and symmetric clamp");
+    multiplier = 0;
+    check(rules.AdjustForGameSpeedInverted(INT32_MIN) == INT32_MIN, "zero multiplier bypasses clamp");
+    multiplier = -50;
+    check(rules.AdjustForGameSpeedInverted(9) == 9 && ScaleByPercentageInvertedClamped(9,-50) == -18 &&
+          ScaleByPercentageInvertedClamped(INT32_MIN,0) == -INT32_MAX, "rule guard versus direct helper");
+}
 
 void emergency_favor() {
     using GameCore::Context::Globals;
@@ -546,6 +626,7 @@ void expansion() {
 
 int main() {
     try {
+        economic_rules();
         emergency_favor();
         registry_copies();
         rules();
@@ -580,8 +661,6 @@ int main() {
 // XP2 test 0x2be2e30 Instance::Read
 // XP2 test 0x2be2e40 Instance::Write
 // XP2 test 0x2be2e70 Instance::Uninitialize
-// XP2 test 0x2be36f0 Instance::IsPopulationDistrict
-// XP2 test 0x2be3930 Instance::AdjustForGameSpeedInverted
 // XP2 test 0x2be5c70 Instance::~Instance
 // XP2 test 0x2be5c90 Instance::GetID
 

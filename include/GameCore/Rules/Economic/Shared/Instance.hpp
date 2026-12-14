@@ -4,13 +4,12 @@
 
 namespace GameCore::Rules::Economic::Shared {
 
+[[nodiscard]] unsigned int CostGroup(const Definition::IProperties& row);
+
 class Instance {
 public:
-    // XP2 declaration 0x26ad940
     static unsigned int GetUnitCostGroup(GameCore::UnitTypes eUnit);
-    // XP2 declaration 0x26ad9e0
     static unsigned int GetBuildingCostGroup(GameCore::BuildingTypes eBuilding);
-    // XP2 declaration 0x26ada80
     static unsigned int GetDistrictCostGroup(GameCore::DistrictTypes eDistrict);
 };
 

@@ -1,3 +1,4 @@
+#include "cost_group_fixture.hpp"
 #include "c6/history/construction.hpp"
 
 #include "c6/capabilities/capabilities.hpp"
@@ -290,10 +291,12 @@ void project_queue_history() {
     const Hash satellite = init::MakeHash("PROJECT_LAUNCH_EARTH_SATELLITE");
     const Hash group = init::MakeHash("launches");
     const ProjectRequirement prerequisite[] = {{0, 1}};
-    const ProjectDefinition rows[] = {
-        {.hash = satellite, .cost_group = "launches", .cost = 2, .model = 8, .parameter = 3, .player_limit = 1},
+    ProjectDefinition rows[] = {
+        {.type = "PROJECT_LAUNCH_EARTH_SATELLITE", .hash = satellite, .cost = 2, .parameter = 3, .player_limit = 1},
         {.type = "PROJECT_LAUNCH_MOON_LANDING", .cost = 7, .prerequisites = prerequisite}
     };
+    rows[0].SetCostProgressionModel("COST_PROGRESSION_PREVIOUS_GROUP_COPIES");
+    c6::test::ResolveCostGroup(rows[0], "launches");
     f.people.projects = rows;
     f.define({0x29ef36a2, 0x1f577b4e, 0x8df27a48});
     city_transfer::World transfers{f.cities};

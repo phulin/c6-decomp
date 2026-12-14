@@ -1,3 +1,4 @@
+#include "cost_group_fixture.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/SharedParameters/shared_parameters.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
@@ -2178,19 +2179,33 @@ void CheckProjectCosts() {
     stats.ProjectAdvanced(3);
     Check(stats.GetNumProjectsAdvanced(0) == 2 && !stats.GetNumProjectsAdvanced(3) &&
           !stats.GetNumProjectsAdvanced(-1), "project advancement checks bounds");
-    def.model = 1;
+    def.SetCostProgressionModel("COST_PROGRESSION_GAME_PROGRESS");
     def.parameter = 176;
     f.work.scaling.civic_percent = 50;
     f.work.scaling.tech_percent = 25;
     f.work.scaling.economic = c6::Economic{150};
     Check(q.GetProjectProductionCost(-1) == -1 && q.GetCurrentBuildProgressRequired() == 19,
           "project cost uses higher progress and discards fractions before speed adjustment");
-    def.model = 8;
+    def.SetCostProgressionModel("COST_PROGRESSION_PREVIOUS_GROUP_COPIES");
     def.parameter = 7;
     Check(!f.work.GetProjectCostGroup(0), "missing project property");
-    def.cost_group = "";
+    auto& hero = f.types[1];
+    hero.SetProjectType("PROJECT_CREATE_HERO_ANANSI");
+    hero.SetCost(20);
+    hero.SetCostProgressionParam1(120);
+    hero.SetCostProgressionModel("COST_PROGRESSION_PREVIOUS_GROUP_COPIES");
+    c6::test::ResolveCostGroup(hero, "COST_GROUP_HERO_CLAIM_PROJECTS");
+    Check(f.work.GetProjectCostGroup(1) == 0xe044c835 && q.GetProjectProductionCost(1) == 30,
+          "stock hero claim group and base price at 150 percent speed");
+    stats.groups[0xe044c835] = 2;
+    Check(q.GetProjectProductionCost(1) == 390 && q.GetProjectProductionCost(0) == 15,
+          "stock hero price increases before speed adjustment and leaves ungrouped projects alone");
+    stats.groups.clear();
+    c6::test::ResolveCostGroup(def, "Alpha");
+    auto& group_property = const_cast<Data::TypedVariant&>(def.definition_properties->GetProperty(0x49a686f6));
+    group_property.SetValue(1, 1, std::string(1, '\0'), 0);
     Check(f.work.GetProjectCostGroup(0) == UINT32_MAX, "present empty group is hashed");
-    def.cost_group = std::string("Alpha\0Beta", 10);
+    group_property.SetValue(1, 11, std::string("Alpha\0Beta", 11), 0);
     const auto group = c6::initialization::MakeHash("Alpha");
     Check(f.work.GetProjectCostGroup(0) == group, "project group uses NUL-terminated text");
     Check(q.GetProjectProductionCost(0) == 15 && stats.groups.empty(), "absent group preserves base cost");
@@ -2474,7 +2489,7 @@ void CheckProjectCompletion() {
     def.consumed_buildings = consumed;
     def.visual_building = 0;
     def.create_building = 2;
-    def.cost_group = "shared";
+    c6::test::ResolveCostGroup(def, "shared");
     work.move_capital_project = 0;
     q.SetConstructionPlot(0, 502);
     f.buildings.entries[1] = {503, 2, true};

@@ -55,7 +55,10 @@ rva	implementation	test	status	limits
 0x243b490	c6::Treasury::SetUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
 0x243b960	c6::Treasury::SetMaintDiscountPerUnit	tests/c6/treasury.cpp CheckLifecycle	implemented	-
 0x243ce10	c6::Treasury::SetLeviedUnitUpgradeDiscountPercent	tests/c6/treasury.cpp CheckLifecycle	implemented	-
-0x26adb20	c6::ProjectProduction::GetProjectCostGroup	tests/c6/production.cpp CheckProjectCosts	implemented	Valid project and optional property 0x49a686f6 as a string.
+0x26ad940	GameCore::Rules::Economic::Shared::Instance::GetUnitCostGroup	tests/c6/components/game_components.cpp economic_rules	implemented	Valid unit index in current repository. Absent property returns zero, present COST_PROGRESSION_GROUP requires a string. No direct production call observed for this type.
+0x26ad9e0	GameCore::Rules::Economic::Shared::Instance::GetBuildingCostGroup	tests/c6/components/game_components.cpp economic_rules	implemented	Valid building index in current repository. Absent property returns zero, present COST_PROGRESSION_GROUP requires a string. No direct production call observed for this type.
+0x26ada80	GameCore::Rules::Economic::Shared::Instance::GetDistrictCostGroup	tests/c6/components/game_components.cpp economic_rules	implemented	Valid district index in current repository. Absent property returns zero, present COST_PROGRESSION_GROUP requires a string. No direct production call observed for this type.
+0x26adb20	c6::ProjectProduction::GetProjectCostGroup	tests/c6/production.cpp CheckProjectCosts	implemented	Valid borrowed project row. Cost at 0x2855738 and completion at 0x2859eaf read resolved COST_PROGRESSION_GROUP (0x49a686f6), absent or string. Owner-specific increments checked by tests/c6/history/construction.cpp project_queue_history.
 0x2705c70	c6::CityBuildQueue::CanIgnoreStrategicResourceRequirements	tests/c6/production.cpp CheckBuildingProgress	implemented	-
 0x2705c80	c6::PlayerUnitProduction::GetBannedProductionYield	tests/c6/purchase.cpp CheckUnits	implemented	Player field shared by Build and Purchase.
 0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/c6/purchase.cpp CheckUnits	implemented	Live city record or supplied modifier table. Missing rows default to zero.
@@ -174,7 +177,7 @@ rva	implementation	test	status	limits
 0x28552f0	c6::CityBuildQueue::GetTurnsLeft	tests/c6/production.cpp CheckModifierOrder, CheckProjectCosts	implemented	Project work optionally supplies cost and multiplier. Generic yield supplied.
 0x28553d0	c6::CityBuildQueue::GetUnitProductionCost	tests/c6/purchase.cpp CheckUnitPrices	implemented	Resolved type, player cost and city modifiers.
 0x2855510	c6::CityBuildQueue::GetDistrictProductionCost	tests/c6/production.cpp CheckProductionCosts	implemented	Builder cost and feature removal availability supplied.
-0x2855620	c6::CityBuildQueue::GetProjectProductionCost	tests/c6/production.cpp CheckProjectCosts, CheckProjectRepair, tests/c6/history/construction.cpp project_definitions, project_queue_history	implemented	Model 8 reads the owning player’s group property. Standalone queues use supplied counts. Model 1 progress supplied.
+0x2855620	c6::CityBuildQueue::GetProjectProductionCost	tests/c6/production.cpp CheckProjectCosts, CheckProjectRepair, tests/c6/history/construction.cpp project_definitions, project_queue_history	implemented	NameToCostProgressionModel maps the project definition hash. Model 8 reads the owning player’s group property. Standalone queues use supplied counts. Model 1 progress supplied.
 0x28557c0	c6::CityBuildQueue::GetUnitCorpsProductionCost	tests/c6/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
 0x2855860	c6::CityBuildQueue::GetUnitArmyProductionCost	tests/c6/purchase.cpp CheckUnitPrices	implemented	Resolved unit index.
 0x2855940	c6::CityBuildQueue::GetZoningPlot	tests/c6/production.cpp CheckDistrictProgress	implemented	-

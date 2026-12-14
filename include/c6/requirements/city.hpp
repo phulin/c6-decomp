@@ -37,8 +37,7 @@ struct DistrictRules {
 public:
     // XP2 declaration 0x26ad550
     static void Construct();
-    // XP2 declaration 0x26ad670
-    bool DistrictsMatch(const GameCore::District::Instance * district1, const GameCore::District::Instance * district2, bool bExactMatch);
+    [[nodiscard]] bool DistrictsMatch(const DistrictWork*, const DistrictWork*, bool exact) const;
 };
 
 struct GarrisonUnit {

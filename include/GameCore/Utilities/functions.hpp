@@ -19,7 +19,6 @@ unsigned int MakeChecksum(const void * pvData, unsigned int uiSize);
 float Range(float fNum, float fLow, float fHigh);
 // XP2 declaration 0x2d57910
 int ClampToPositveInt(int64_t iNum);
-// XP2 declaration 0x2d57970
 int ScaleByPercentageInvertedClamped(int iNum, int iDivisor);
 // XP2 declaration 0x2d57b40
 const ::Data::TypedVariant * FindVariant(const ::Data::TypedVariantKeyedContainer & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias);

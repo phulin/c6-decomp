@@ -106,6 +106,14 @@ void districts() {
     check(rules.DistrictsMatch(2,2,true) && rules.DistrictsMatch(2,3,false) &&
           !rules.DistrictsMatch(2,3,true) && rules.DistrictsMatch(&district,3,false) &&
           rules.DistrictsMatch(nullptr,-1,true), "sibling replacements and missing type");
+    plot_yield::DistrictState other_state{3};
+    DistrictWork other{other_state,2};
+    check(rules.DistrictsMatch(nullptr,nullptr,true) && rules.DistrictsMatch(&district,&district,true) &&
+          !rules.DistrictsMatch(nullptr,&district,false) && !rules.DistrictsMatch(&other,nullptr,true) &&
+          rules.DistrictsMatch(&district,&other,false) && !rules.DistrictsMatch(&district,&other,true),
+          "identity, absent districts and sibling replacements");
+    other_state.type = -1;
+    check(rules.DistrictsMatch(nullptr,&other,true), "missing district uses sentinel type");
     CityHasDistrict generic(f.queries,3), exact(f.queries,1,true), missing(f.queries,-1);
     CityHasDistrict complete(f.queries,2,true,false);
     check(!missing.Initialize(f.params) && generic.Initialize(f.params) &&
@@ -717,7 +725,6 @@ int main() {
 }
 
 // XP2 test 0x26ad550 Instance::Instance
-// XP2 test 0x26ad670 Instance::DistrictsMatch
 
 // XP2 test 0x2375620 CityHasBuilding::~CityHasBuilding
 // XP2 test 0x23756d0 CityHasBuilding::~CityHasBuilding

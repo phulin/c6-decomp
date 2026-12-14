@@ -1,3 +1,4 @@
+#include "c6/eras/eras.hpp"
 #include "GameCore/Utilities/functions.hpp"
 
 namespace GameCore::Utilities {
@@ -415,20 +416,10 @@ int ClampToPositveInt(int64_t iNum) {
     xp2::unimplemented(0x2d57910);
 }
 
-// XP2 pending 0x2d57970
+// Linux XP2 RVA 0x2d57970
 int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
-    /* XP2 assembly
-    0x2d57970: movsxd rdi,edi
-    0x2d57973: test   esi,esi
-    0x2d57975: je     2d57986
-    0x2d57977: imul   rax,rdi,0x64
-    0x2d5797b: movsxd rcx,esi
-    0x2d5797e: cqo
-    0x2d57980: idiv   rcx
-    0x2d57983: mov    rdi,rax
-    0x2d57986: jmp    1e22d30 <GameCore::Utilities::ClampToInt(long)@plt>
-    */
-    xp2::unimplemented(0x2d57970);
+    const std::int64_t value = iNum;
+    return c6::eras::ClampToInt(iDivisor ? value * 100 / iDivisor : value);
 }
 
 // XP2 pending 0x2d57b40

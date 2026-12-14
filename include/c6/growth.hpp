@@ -297,8 +297,7 @@ struct ProjectRequirement {
 struct ProjectAmenities {
     std::string type{};
     std::uint32_t hash = 0;
-    std::optional<std::string> cost_group{}; // Project property 0x49a686f6.
-    std::int32_t cost = 0, model = -1, parameter = 0;
+    std::int32_t cost = 0, parameter = 0;
     std::int32_t visual_building = -1, create_building = -1;
     std::span<const ProjectConversion> conversions{};
     std::span<const std::int32_t> consumed_buildings{};

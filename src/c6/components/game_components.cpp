@@ -1,3 +1,9 @@
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Types/functions.hpp"
+#include "GameCore/Utilities/functions.hpp"
+#include "c6/policies/policies.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "c6/initialization/game_stream.hpp"
 #include "c6/rules/rules_catalog.hpp"
@@ -864,78 +870,20 @@ void EconomicRules::Uninitialize(::xp2::NativeCall) {
     ::xp2::unimplemented(0x2be2e70);
 }
 
-// XP2 pending 0x2be36f0
+// Linux XP2 RVA 0x2be36f0
 bool EconomicRules::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
-    /* XP2 assembly
-    0x2be36f0: push   rbp
-    0x2be36f1: push   rbx
-    0x2be36f2: push   rax
-    0x2be36f3: mov    ebx,esi
-    0x2be36f5: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2be36fa: mov    rdi,rax
-    0x2be36fd: mov    esi,ebx
-    0x2be36ff: call   1ecc450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::At(unsigned int) const@plt>
-    0x2be3704: mov    rbx,rax
-    0x2be3707: test   rbx,rbx
-    0x2be370a: je     2be3735
-    0x2be370c: mov    rdi,rbx
-    0x2be370f: call   1f78540 <GameCore::Definition::District::GetHousing() const@plt>
-    0x2be3714: mov    bpl,0x1
-    0x2be3717: test   eax,eax
-    0x2be3719: jg     2be3737
-    0x2be371b: mov    rdi,rbx
-    0x2be371e: call   1ee50e0 <GameCore::Definition::District::IsAqueduct() const@plt>
-    0x2be3723: test   al,al
-    0x2be3725: jne    2be3737
-    0x2be3727: mov    rdi,rbx
-    0x2be372a: add    rsp,0x8
-    0x2be372e: pop    rbx
-    0x2be372f: pop    rbp
-    0x2be3730: jmp    1fa87a0 <GameCore::Definition::District::IsCityCenter() const@plt>
-    0x2be3735: xor    ebp,ebp
-    0x2be3737: mov    eax,ebp
-    0x2be3739: add    rsp,0x8
-    0x2be373d: pop    rbx
-    0x2be373e: pop    rbp
-    0x2be373f: ret
-    */
-    ::xp2::unimplemented(0x2be36f0);
+    const auto* row = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
+    return row && (row->GetHousing() > 0 || row->IsAqueduct() || row->IsCityCenter());
 }
 
-// XP2 pending 0x2be3930
+// Linux XP2 RVA 0x2be3930
 int EconomicRules::AdjustForGameSpeedInverted(int iStandardSpeedValue) {
-    /* XP2 assembly
-    0x2be3930: push   rbp
-    0x2be3931: push   rbx
-    0x2be3932: push   rax
-    0x2be3933: mov    ebx,esi
-    0x2be3935: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x2be393a: mov    rdi,rax
-    0x2be393d: call   1f6d910 <GameCore::Configuration::Game::Instance::GetGameSpeedType() const@plt>
-    0x2be3942: mov    edi,eax
-    0x2be3944: call   1f07ef0 <GameCore::Types::GetIndex(GameCore::GameSpeedTypes)@plt>
-    0x2be3949: mov    ebp,eax
-    0x2be394b: call   1ef32a0 <GameCore::Definitions::GetGameSpeedDefinitions()@plt>
-    0x2be3950: mov    rdi,rax
-    0x2be3953: mov    esi,ebp
-    0x2be3955: call   1f139f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed>::At(unsigned int) const@plt>
-    0x2be395a: mov    rdi,rax
-    0x2be395d: call   1e9aee0 <GameCore::Definition::GameSpeed::GetCostMultiplier() const@plt>
-    0x2be3962: test   eax,eax
-    0x2be3964: jle    2be3975
-    0x2be3966: mov    edi,ebx
-    0x2be3968: mov    esi,eax
-    0x2be396a: add    rsp,0x8
-    0x2be396e: pop    rbx
-    0x2be396f: pop    rbp
-    0x2be3970: jmp    1e91e00 <GameCore::Utilities::ScaleByPercentageInvertedClamped(int, int)@plt>
-    0x2be3975: mov    eax,ebx
-    0x2be3977: add    rsp,0x8
-    0x2be397b: pop    rbx
-    0x2be397c: pop    rbp
-    0x2be397d: ret
-    */
-    ::xp2::unimplemented(0x2be3930);
+    const auto speed = GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType();
+    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::GameSpeedTypes>(speed));
+    const auto* row = GameCore::Definitions::GetGameSpeedDefinitions().At(static_cast<unsigned>(index));
+    const auto multiplier = row->GetCostMultiplier();
+    return multiplier > 0 ? GameCore::Utilities::ScaleByPercentageInvertedClamped(iStandardSpeedValue, multiplier)
+                          : iStandardSpeedValue;
 }
 
 // Linux XP2 RVA 0x2be52f0

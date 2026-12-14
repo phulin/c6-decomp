@@ -172,9 +172,7 @@ public:
     using c6::components::Component::Uninitialize;
     // XP2 declaration 0x2be2e70
     void Uninitialize(::xp2::NativeCall);
-    // XP2 declaration 0x2be36f0
     bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
-    // XP2 declaration 0x2be3930
     int AdjustForGameSpeedInverted(int iStandardSpeedValue);
     int GetFavorForEmergency();
     int GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer);

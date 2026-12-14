@@ -12,5 +12,6 @@ rva	implementation	test	status	limits
 0x2d57820	GameCore::Utilities::GetChecksumSeed	tests/GameCore/Utilities/utilities.cpp main	implemented	-
 0x2d57830	GameCore::Utilities::MakeChecksum	tests/GameCore/Utilities/utilities.cpp main	implemented	Reflected CRC32 host operation modeled without final XOR.
 0x2d578c0	GameCore::Utilities::Range	tests/GameCore/Utilities/utilities.cpp main	implemented	-
+0x2d57970	GameCore::Utilities::ScaleByPercentageInvertedClamped	tests/c6/components/game_components.cpp economic_rules	implemented	Signed 64-bit numerator and symmetric ClampToInt even when the divisor is zero.
 0x2d57bf0	GameCore::Utilities::GetAliasArray	tests/GameCore/Utilities/utilities.cpp main	implemented	-
 0x2d98960	GameCore::HashID::IsValid	tests/GameCore/Utilities/utilities.cpp main	implemented	-
