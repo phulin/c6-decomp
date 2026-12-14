@@ -53,15 +53,15 @@ void properties() {
     Fixture f;
     auto& root = f.plot.EditDynamicProperties();
     check(&root == &f.plot.EditDynamicProperties() && root.empty(), "create plot map only once");
-    auto instance = f.plot.EditImprovement();
-    check(instance.plot == &f.plot && instance.IsValid(), "mutable improvement view");
-    auto* entries = instance.EditProperties();
+    const auto edit = [&] { return f.plot.EditDynamicProperties(improvement_properties); };
+    const auto mask = [&] { return f.plot.GetDynamicProperties(improvement_properties).at(directions).AsUnsigned(); };
+    auto* entries = edit();
     check(entries && entries->empty() && root.at(improvement_properties).type == 10
         && f.plot.EditDynamicProperties(improvement_properties) == entries, "create nested map once");
     root[improvement_properties].type = 22;
-    check(instance.EditProperties() == entries, "second keyed tag accepted");
+    check(edit() == entries, "second keyed tag accepted");
     root[improvement_properties].type = 2;
-    check(!instance.EditProperties() && root[improvement_properties].type == 2,
+    check(!edit() && root[improvement_properties].type == 2,
         "existing noncontainer is left untouched");
     root.erase(improvement_properties);
     check(f.plot.EditDynamicProperties(root_properties) != &root && root.contains(root_properties),
@@ -74,15 +74,15 @@ void properties() {
         && !effect.Apply({&f.rules, [] { return Simulation::PlotCoord::Default(); }})
         && !root.contains(improvement_properties), "rejected targets allocate nothing");
     f.plot.improvement = -1;
-    check(effect.Apply(f.target) && instance.GetDirections() == 0xffffffffu,
+    check(effect.Apply(f.target) && mask() == 0xffffffffu,
         "owner pointer is sufficient without an improvement type");
-    check(effect.Remove(f.target) && instance.GetDirections() == 0
-        && instance.GetProperties().contains(directions), "zero is written, key retained");
-    check(effect.Remove(f.target) && instance.GetDirections() == 1, "subtract from current value");
-    (*instance.EditProperties())[directions].Set(low);
-    check(effect.Apply(f.target) && instance.GetDirections() == high, "property addition wraps");
-    (*instance.EditProperties())[directions].flags = 0x20000000;
-    check(effect.Apply(f.target) && instance.GetDirections() == 0xffffffffu, "array read converts to zero");
+    check(effect.Remove(f.target) && mask() == 0
+        && f.plot.GetDynamicProperties(improvement_properties).contains(directions), "zero is written, key retained");
+    check(effect.Remove(f.target) && mask() == 1, "subtract from current value");
+    (*edit())[directions].Set(low);
+    check(effect.Apply(f.target) && mask() == high, "property addition wraps");
+    (*edit())[directions].flags = 0x20000000;
+    check(effect.Apply(f.target) && mask() == 0xffffffffu, "array read converts to zero");
     check(effect.Initialize({}) && effect.key == 0xffffffffu && effect.amount == 0, "key defaults");
 }
 
@@ -94,9 +94,9 @@ void adjacent_grant() {
         && !grant.Remove({&f.rules, [] { return Simulation::PlotCoord::Default(); }})
         && !f.plot.properties, "missing subject and invalid location");
     check(!grant.Apply({&f.rules, f.target.location, [] { return Property{}; }})
-        && f.plot.properties && f.plot.GetImprovement().GetProperties().empty(),
+        && f.plot.properties && f.plot.GetDynamicProperties(improvement_properties).empty(),
         "map factory failure follows nested map creation");
-    check(grant.Remove(f.target) && f.plot.GetImprovement().GetProperties().empty(),
+    check(grant.Remove(f.target) && f.plot.GetDynamicProperties(improvement_properties).empty(),
         "removal skips absent value");
 
     f.rules.features.changes[f.index(0)] = {3, -3, high};
@@ -109,8 +109,7 @@ void adjacent_grant() {
         "validate, resolve and enumerate all six directions");
     check(f.get(0) == 2 && f.get(1) == -2 && f.get(2) == high - 1,
         "64-bit product and signed truncation for each neighboring yield");
-    const auto instance = f.plot.GetImprovement();
-    const auto& properties = instance.GetProperties();
+    const auto& properties = f.plot.GetDynamicProperties(improvement_properties);
     check(properties.at(yield_changes).AsMap()->size() == 3, "one key per yield");
     f.rules.features.changes[f.index(0)][0] = 11;
     check(f.get(0) == 2, "stored grant does not track neighbor edits");
@@ -142,7 +141,7 @@ void adjacent_grant() {
     auto& plot = edge.rules.plots.at(location.index);
     plot.improvement = 0;
     check(grant.Apply({&edge.rules, [&] { return location.location; }})
-        && plot.GetImprovement().GetProperties().at(yield_changes).AsMap()->at(food).AsInt() == 12,
+        && plot.GetDynamicProperties(improvement_properties).at(yield_changes).AsMap()->at(food).AsInt() == 12,
         "edge skips two missing plots and accumulates duplicate definition hashes");
 }
 

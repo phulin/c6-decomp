@@ -110,16 +110,18 @@ void movement_damage() {
     f.place(f.p, 0, 1);
     f.place(f.neighbor(1), 0, 2);
     f.place(f.neighbor(2), 0, 1);
-    auto& counter = f.tile.visibility_count;
+    const auto counter = [&] {
+        return f.plot.GetDynamicProperties(PlotYield::improvement_properties).at(0xd4c291d2).AsInt();
+    };
     std::vector<Hash> changes;
     r.visibility_report = [&](const auto& plot, Hash event) {
         if (&plot == f.p) changes.push_back(event);
     };
     r.HandleImprovementVisUpdates(nullptr, 1);
     r.HandleImprovementVisUpdates(f.p, -1);
-    check(counter == 0 && changes == std::vector<Hash>{0x6461324a}, "negative sum fires before clamp");
+    check(counter() == 0 && changes == std::vector<Hash>{0x6461324a}, "negative sum fires before clamp");
     for (int change : {1, 1, -1, -1}) r.HandleImprovementVisUpdates(f.p, change);
-    check(counter == 0 && changes == std::vector<Hash>{0x6461324a, 0x6461324a, 0xb973bf06},
+    check(counter() == 0 && changes == std::vector<Hash>{0x6461324a, 0x6461324a, 0xb973bf06},
           "zero crossings only");
     Damage damage;
     f.other(1).pillaged = true;
@@ -132,7 +134,7 @@ void movement_damage() {
     check(!damage.total, "invalid, dead, pillaged and own improvements");
     r.ApplyDamageAt(damage, f.p, *f.p, 0, 1);
     r.ApplyDamageAt(damage, f.neighbor(2), *f.p, 0, 1);
-    check(damage.total == 10 && damage.by_owner[1] == 10 && counter == 1, "direct and adjacent properties");
+    check(damage.total == 10 && damage.by_owner[1] == 10 && counter() == 1, "direct and adjacent properties");
     f.other(1).pillaged = false;
     auto actor = f.view();
     check(!r.UnitTakeMovementDamage(nullptr, f.p->location) && !r.UnitTakeMovementDamage(&actor, f.p->location),
@@ -140,11 +142,11 @@ void movement_damage() {
     actor.location = f.p->location;
     check(!r.UnitTakeMovementDamage(&actor, init::invalid) && f.trace.empty(), "initial placement exempt");
     r.damage_signal = [&](const auto& unit, Id owner, Id points) {
-        check(unit.health.damage == 13 && counter == 2, "damage and first scan precede signals");
+        check(unit.health.damage == 13 && counter() == 2, "damage and first scan precede signals");
         f.trace.push_back(100 * owner + points);
     };
     check(r.UnitTakeMovementDamage(&actor, f.p->location) == 26 && f.trace == std::vector<Id>{13, 203, 110} &&
-          actor.movement_plot == f.p->index && counter == 1, "old scan adds to return but not health");
+          actor.movement_plot == f.p->index && counter() == 1, "old scan adds to return but not health");
     f.trace.clear();
     actor.movement_plot.reset();
     actor.location = {0, 0};

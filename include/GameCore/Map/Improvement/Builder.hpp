@@ -139,11 +139,8 @@ struct Tile {
     [[nodiscard]] Id GetResourceCount() const;
     void SetResourceCount(Id);
     void ChangeResourceCount(Id);
-    std::optional<Hash> directions{};
     bool fallout = false, national_park = false, flooded = false;
     bool mountain = false, canyon = false, coastal_land = false;
-    std::optional<Id> visibility_count{}; // Improvement property 0xd4c291d2
-    void SetDirection(Id direction, bool replace);
 };
 
 struct Area {
@@ -316,7 +313,6 @@ private:
 
 public:
     void SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer);
-    // XP2 declaration 0x2a3d000
     int GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
     // XP2 declaration 0x2a3d100
     bool RestoreVisualState();

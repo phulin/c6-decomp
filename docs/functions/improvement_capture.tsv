@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x2696c70	GameCore::ObjectPairing::Manager::GetChildren	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	The host supplies pairing event subscribers.
 0x2696d60	GameCore::ObjectPairing::Manager::GetNumChildren	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	The host supplies pairing event subscribers.
 0x269be70	Simulation::PlayerHeroes::DoTurn	tests/GameCore/ObjectPairing/Manager.cpp test_occupation	implemented	Empty native player hook.
-0x26b11b0	Simulation::CapturePlot::GetImprovementID	tests/GameCore/ObjectPairing/Manager.cpp test_air_slots	implemented	Plot index and current improvement owner.
+0x26b11b0	GameCore::Map::Plot::Instance::GetImprovementID	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Current improvement owner, type 0x46 and plot index. Capture hosts share the ID construction.
 0x2a5b250	Simulation::PlayerCities::DoTurnActivate	tests/GameCore/ObjectPairing/Manager.cpp test_occupation	implemented	Dispatches improvement visibility reset.
 0x2b1d1d0	Simulation::ImprovementCapture::IsOccupiedByEnemy	tests/GameCore/ObjectPairing/Manager.cpp test_occupation	implemented	Checks player list before the movement rule.
 0x2b1d270	Simulation::ImprovementCapture::GetOccupyingPlayer	tests/GameCore/ObjectPairing/Manager.cpp test_occupation, tests/GameCore/Rules/Placement/Instance.cpp activation	implemented	Live layer-zero lookup or supplied roster in native order.

@@ -1,6 +1,5 @@
 #include "GameCore/Map/Functions.hpp"
 
-// XP2 test 0x2a474d0 GetInstance
 // XP2 test 0x2a474f0 GetInstance
 // XP2 test 0x2a47510 Get
 // XP2 test 0x2a47530 GetInstance

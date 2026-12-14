@@ -44,6 +44,7 @@ namespace Localization { class String; }
 namespace Data {
 using VariantKey = std::uint32_t;
 struct TypedVariant;
+class TypedVariantManager;
 class TypedVariantKeyedContainer;
 class TypedVariantMap;
 class TypedVariantVectorMap;
@@ -3434,7 +3435,7 @@ using Project_XP1Collection = DefinitionCollectionWithTypeIndex<Project_XP1>;
 using Project_XP2Collection = DefinitionCollectionWithTypeIndex<Project_XP2>;
 using Project_YieldConversionCollection = DefinitionCollection<Project_YieldConversion>;
 using Project_YieldConversionReferenceCollection = DefinitionReferenceCollection<Project_YieldConversion>;
-struct PropertyManager;
+using PropertyManager = ::Data::TypedVariantManager;
 struct PropertyMap;
 using ProposalBlockerCollection = DefinitionCollectionWithTypeIndex<ProposalBlocker>;
 using ProposalTypeCollection = DefinitionCollectionWithTypeIndex<ProposalType>;

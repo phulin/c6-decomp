@@ -28,6 +28,14 @@ T& required(T* component) {
     return *component;
 }
 
+Int countImprovements(const GameCore::Map::Improvement::Yields& map, Int player, Int type) {
+    Int count = 0;
+    for (const auto& plot : map.plots) {
+        if (plot.GetOwner() == player && plot.GetImprovementType() == type && !plot.IsImprovementPillaged()) ++count;
+    }
+    return count;
+}
+
 Int sum_yields(const GameCore::Player::Stats& stats, auto query) {
     Int sum = 0;
     for (const auto* city : stats.cities) {
@@ -521,12 +529,17 @@ Simulation::Stats::Int Stats::GetNumImprovedTiles(const GameCore::Map::Improveme
 
 // Linux XP2 RVA 0x2b82640
 Simulation::Stats::Int Stats::GetNumImprovementsOfType(const GameCore::Map::Improvement::Yields& map, Simulation::Stats::Int type) const {
-    Simulation::Stats::Int count = 0;
-    for (const auto& plot : map.plots) {
-        if (plot.owner == congress.id && plot.improvement == type && !plot.pillaged) ++count;
-    }
-    return count;
+    return Simulation::Stats::countImprovements(map, congress.id, type);
 }
+
+} // namespace GameCore::Player
+
+// Builder hosts without a player stats component use the same player-specific scan.
+int GameCore::Map::Improvement::Builder::GetNumImprovementsOfType(int player, int type) const {
+    return Simulation::Stats::countImprovements(yields, player, type);
+}
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b80950
 Simulation::Stats::Int Stats::GetNumUnpillagedImprovements(const GameCore::Map::Improvement::Yields& map,

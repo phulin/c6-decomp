@@ -356,8 +356,8 @@ bool Instance::IsNearContinent(const IInstance::Plot* origin, Simulation::Map::I
 }
 
 // Linux XP2 RVA 0x2a459a0
-Simulation::VariantKeys& Instance::GetPropertyValueManager() const {
-    return variants ? *variants : local_property_keys;
+Data::TypedVariantManager* IInstance::GetPropertyValueManager() const {
+    return Data::TypedVariantManager::GetDefault();
 }
 
 // Linux XP2 RVA 0x2a47a70
@@ -377,7 +377,7 @@ void Instance::Uninitialize() {
 
 // Linux XP2 RVA 0x2a47b40
 void Instance::Initialize() {
-    GetPropertyValueManager().emplace_back(GameCore::Utilities::MakeHash("Feature"), std::nullopt);
+    grid.GetPropertyValueManager()->RegisterKey("Feature");
     if (register_key) register_key("Feature");
     Initialize({grid.GetGridWidth(), grid.GetGridHeight(), grid.GetTopLatitude(),
                 grid.GetBottomLatitude(), grid.IsWrapX(), grid.IsWrapY(), grid.GetMapSize()});

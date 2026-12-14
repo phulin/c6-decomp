@@ -158,10 +158,8 @@ bool Stream::ReadAttributes(std::istream& in, GameCore::Map::Plot::CityAttribute
 namespace {
 using Properties = PlotYield::PropertyMap;
 
-// The builders keep these keyed values in their own live views. Merge them
-// into a temporary map, without creating properties on the source plot.
-Properties plot_properties(const PlotYield::Plot& live, const Harvest::FeaturePlot& feature,
-                           const Builder::Tile& tile) {
+// Only the feature direction still lives outside the plot's property map.
+Properties plot_properties(const PlotYield::Plot& live, const Harvest::FeaturePlot& feature) {
     Properties result = live.GetDynamicProperties();
     auto group = [&](Hash key) -> Properties& {
         auto& value = result[key];
@@ -171,11 +169,6 @@ Properties plot_properties(const PlotYield::Plot& live, const Harvest::FeaturePl
         return *value.entries;
     };
     if (feature.direction) group(0x2f95b305)[0x4344acef].Set(*feature.direction);
-    if (tile.directions || tile.visibility_count) {
-        auto& improvement = group(PlotYield::improvement_properties);
-        if (tile.directions) improvement[PlotYield::directions] = {3, *tile.directions};
-        if (tile.visibility_count) improvement[0xd4c291d2].Set(*tile.visibility_count);
-    }
     return result;
 }
 
@@ -236,7 +229,7 @@ bool Stream::WritePlot(std::ostream& out, Id index) const {
         | bit(live.feature_volatile, 16);
     for (unsigned i = 0; i < 3; ++i) wire::Write(out, std::uint8_t(flags >> (8 * i)));
 
-    const auto properties = plot_properties(live, feature, tile);
+    const auto properties = plot_properties(live, feature);
     wire::Write(out, Hash(properties.size()));
     if (!properties.empty()) wire::WriteProperties(out, properties, wire::PropertyKeys::hashes);
     if (attributes) {
@@ -322,13 +315,6 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     if (read<Hash>(in)) {
         wire::ReadProperties(in, live.EditDynamicProperties());
         feature.direction.reset();
-        tile.directions.reset();
-        tile.visibility_count.reset();
-        const auto& improvement = live.GetDynamicProperties(PlotYield::improvement_properties);
-        if (auto it = improvement.find(PlotYield::directions); it != improvement.end())
-            tile.directions = it->second.AsUnsigned();
-        if (auto it = improvement.find(0xd4c291d2); it != improvement.end())
-            tile.visibility_count = it->second.AsInt();
         const auto& properties = live.GetDynamicProperties(0x2f95b305);
         if (auto it = properties.find(0x4344acef); it != properties.end())
             feature.direction = it->second.AsInt();

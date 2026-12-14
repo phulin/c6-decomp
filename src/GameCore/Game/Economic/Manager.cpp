@@ -331,10 +331,9 @@ bool Manager::CityHasResourceCorporation(const GameCore::City::Instance* city, S
     for (Simulation::Monopolies::Int index : plots) {
         if (!world->yields.map.GetPlot(index)) continue;
         const auto& plot = world->yields.plots.at(index);
-        const auto improvement = plot.GetImprovement();
-        if (improvement.GetType() != corporation_improvement || resource == -1 || plot.resource != resource)
+        if (plot.GetImprovementType() != corporation_improvement || resource == -1 || plot.resource != resource)
             continue;
-        if (!final_check || !improvement.IsPillaged()) return true;
+        if (!final_check || !plot.IsImprovementPillaged()) return true;
         if (diagnostics) diagnostics->AddString(Simulation::ProductionDiagnostics::failure,
                                                 {"LOC_PROJECT_FAILED_PRODUCT_CORPORATION_PILLAGED"});
         return false;

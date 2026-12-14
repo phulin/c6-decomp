@@ -989,12 +989,9 @@ void placement() {
     area.ChangeImprovementCount(1, 1);
     check(area.counts[1] == INT32_MIN, "area count wraps");
     area.counts[1] = 0;
-    f.tile.SetDirection(0, true);
-    f.tile.SetDirection(2, false);
-    f.tile.SetDirection(-1, false);
-    check(f.tile.directions == 5, "direction union");
-    f.tile.SetDirection(-1, true);
-    check(!f.tile.directions, "clear directions");
+    const auto directions = [&] {
+        return f.plot.GetDynamicProperties(py::improvement_properties).FindVariant(py::directions);
+    };
     std::vector<Id> changes;
     w.visibility = [&](Id owner, Id index, Id delta) {
         check(owner == 0 && f.cities.plots[f.p.index].improvement_owner == 0, "visibility owner");
@@ -1026,11 +1023,39 @@ void placement() {
     w.SetImprovementType(&f.p, params);
     f.plot.pillaged = true;
     w.SetImprovementType(&f.p, farm, -1, -1, false);
-    check(f.plot.pillaged && f.tile.directions == 8, "same type is a no-op");
+    check(f.plot.pillaged && directions() && directions()->AsUnsigned() == 8, "same type is a no-op");
     w.SetImprovementType(f.p.location.x, f.p.location.y, plantation, 0, -1, false);
-    check(!f.tile.directions && f.cities.plots[f.p.index].improvement == plantation, "replacement");
+    check(!directions() && f.cities.plots[f.p.index].improvement == plantation, "replacement");
     w.SetImprovementType(&f.p, -1, -1, -1, false);
     check(order == std::vector<Id>{farm, 8, -1, plantation, 8, -1}, "signal and monopoly order");
+}
+
+void improvement_counts() {
+    Fixture f(hills);
+    const auto count = [&](int type, int player, int resource) {
+        return f.w.GetNumImprovements(GameCore::ImprovementTypes{type}, GameCore::PlayerTypes{player},
+                                      GameCore::ResourceTypes{resource});
+    };
+    const auto* other = f.map.GetPlot(0);
+    auto& tile = f.yields.plots.at(other->index);
+    tile.resource = iron;
+    f.w.SetImprovementType(&f.p, mine, -1, -1, false);
+    f.w.SetImprovementType(other, mine, 0, -1, false);
+    f.plot.pillaged = true;
+    check(count(mine, -1, -1) == 2 && count(mine, 0, -1) == 1 &&
+          count(mine, 1, iron) == 0 && count(mine, -1, iron) == 2 &&
+          count(-1, -1, -1) == int(f.map.GetPlotCount()) - 2,
+          "plot ownership precedes resource visibility and improvement -1 matches only empty plots");
+    check(count(mine, 0, iron) == 0 && count(mine, 0, tobacco) == 0,
+          "local reveal does not unlock a hidden strategic resource");
+    f.viewer.unlocked[iron] = true;
+    check(count(mine, 0, iron) == 1 && f.w.GetNumImprovementsOfType(0, mine) == 0,
+          "builder includes pillaged improvements after unlock");
+    f.w.SetImprovementType(&f.p, farm, -1, -1, false);
+    check(count(mine, 0, iron) == 0 && count(farm, 0, iron) == 1, "replacement immediately visible");
+    f.w.SetImprovementType(&f.p, -1, -1, -1, false);
+    check(count(-1, 0, iron) == 1 && count(farm, -1, -1) == 0 && f.gameplay.calls == 601,
+          "removal and filtered queries consume no gameplay draws");
 }
 
 void revealed_improvements() {
@@ -1581,6 +1606,7 @@ int main() {
         visibility_changes();
         adjacency();
         placement();
+        improvement_counts();
         revealed_improvements();
         resources();
         charges();
@@ -1604,7 +1630,6 @@ int main() {
 
 // XP2 test 0x28bcf70 ImprovementInitializationParameters::ImprovementInitializationParameters
 
-// XP2 test 0x2a3d000 Builder::GetNumImprovements
 // XP2 test 0x2a3d100 Builder::RestoreVisualState
 
 // XP2 test 0x2b1cf00 Improvements::~Improvements

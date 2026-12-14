@@ -1,5 +1,6 @@
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Unit/Movement.hpp"
 
@@ -318,8 +319,8 @@ std::unique_ptr<Manager> Manager::CreateComponent(GameCore::Map::Instance* paren
 }
 
 // Linux XP2 RVA 0x2bd0070
-Simulation::VariantKeys* Manager::GetPropertyValueManager(const Simulation::Initialization::Initializer& game) {
-    return &Simulation::Map::Get(game).GetPropertyValueManager();
+Data::TypedVariantManager* Manager::GetPropertyValueManager() {
+    return Map::GetInstance().grid.GetPropertyValueManager();
 }
 
 // Linux XP2 RVA 0x2bd1180, 0x2bd11b0
@@ -331,7 +332,7 @@ std::uint32_t Manager::GetPortalCount() const { return table_.GetInstanceCount()
 void Manager::Initialize() {
     if (!parent_) throw std::logic_error("route component needs a map instance");
     Initialize(parent_->grid, [this](std::string_view name) {
-        GetPropertyValueManager(parent_->game)->emplace_back(GameCore::Utilities::MakeHash(name.data()), std::nullopt);
+        parent_->grid.GetPropertyValueManager()->RegisterKey(name.data());
         if (parent_->register_key) parent_->register_key(name);
     });
 }

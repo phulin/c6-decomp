@@ -3,6 +3,10 @@
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "Fixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Improvement/Manager.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/Stats.hpp"
 
 #include <cstddef>
@@ -381,6 +385,80 @@ void city_manager() {
           !cities.GetCityAt(Core::cached, {2, 1}), "missing cache yields no city");
 }
 
+void improvement_properties() {
+    using namespace GameCore::Map::Improvement;
+    using GameCore::DirectionTypes;
+    Fixture f;
+    f.game.visibility = nullptr;
+    py::Player player;
+    f.yields.players.slots[1] = {1, &player};
+    auto view = f.world.View(6);
+    auto instance = view.EditImprovement();
+    const auto read = view.GetImprovement();
+    auto& tile = f.yields.plots[6];
+    tile.owner = 0;
+    instance.SetDirection(DirectionTypes{-1}, false);
+    check(!GameCore::Map::Improvement::Instance(nullptr).IsValid() && read.IsValid() &&
+          int(read.GetType()) == -1 && int(read.GetOwner()) == -1 && read.GetProperties().GetSize() == 0 &&
+          !tile.properties, "empty improvement reads and nonexclusive sentinel do not allocate");
+    instance.SetDirection(DirectionTypes{0}, true);
+    instance.SetDirection(DirectionTypes{34}, false);
+    instance.SetDirection(DirectionTypes{31}, false);
+    check(read.GetDirections() == 0x80000005u && read.HasDirection(DirectionTypes{-1}) &&
+          read.HasDirection(DirectionTypes{2}) && !read.HasDirection(DirectionTypes{3}),
+          "masked direction union on borrowed plot");
+    auto& properties = instance.EditProperties();
+    properties.SetVariant(0xd4c291d2, 3);
+    view.EditRoute().EditProperties().SetVariant(py::directions, 5u);
+    auto set = [&](int type, int owner, int direction) {
+        f.build.SetImprovementType(&view.plot, type, owner, direction, false);
+    };
+    set(0, 1, 3);
+    const auto id = read.GetID();
+    check(&read.GetProperties() == &properties && int(read.GetOwner()) == 1 && tile.GetOwner() == 0 &&
+          id.owner == 1 && id.type == 0x46 && id.id == 6 && read.GetDirections() == 8 &&
+          properties.FindVariant(py::directions)->type == 3 && tile.IsForcedWorkedState(),
+          "construction uses improvement owner, unsigned directions and existing properties");
+    Simulation::Movement::Relations relations{2, {0, 0}};
+    ImprovementEntry::Rules rules{f.build, relations, f};
+    rules.HandleImprovementVisUpdates(&view.plot, -3);
+    check(tile.IsForcedWorkedState(), "tracking is gated by the live improvement definition");
+    f.build.definitions[0].track_visibility = 1;
+    rules.HandleImprovementVisUpdates(&view.plot, -3);
+    check(!tile.IsForcedWorkedState() && read.GetProperties().FindVariant(0xd4c291d2)->AsInt() == 0,
+          "visibility writes immediately affect forced work");
+    rules.HandleImprovementVisUpdates(&view.plot, 3);
+    const auto copy = view;
+    tile.pillaged = true;
+    auto count = [&](int player) {
+        return f.build.GetNumImprovements(GameCore::ImprovementTypes{0}, GameCore::PlayerTypes{player},
+                                          GameCore::ResourceTypes{-1});
+    };
+    check(count(0) == 1 && count(1) == 0, "live count uses political owner even for pillaged improvements");
+    set(0, -1, 4);
+    check(read.IsPillaged() && int(read.GetOwner()) == 1 && read.GetDirections() == 8,
+          "same type skips owner and direction edits");
+    int destroyed = 0;
+    f.build.destroyed = [&](const auto&, int owner, int type, bool pillaged) {
+        check(int(read.GetOwner()) == -1 && int(read.GetType()) == -1 && !read.IsPillaged() &&
+              read.GetDirections() == (type == 0 ? 8u : 2u) && owner == (type == 0 ? 1 : -1) &&
+              pillaged == (type == 0), "destruction precedes new direction and owner");
+        ++destroyed;
+    };
+    set(1, -1, 1);
+    check(read.GetDirections() == 2 && int(read.GetType()) == 1 && int(read.GetOwner()) == -1 &&
+          int(copy.GetImprovement().GetOwner()) == 1 && int(copy.GetImprovement().GetType()) == 0,
+          "replacement follows live plot and copied owner stays independent");
+    set(-1, -1, -1);
+    check(destroyed == 2 && count(-1) == 0 && read.GetID().owner == -1 && read.GetID().id == 6 &&
+          read.GetDirections() == 2 && !tile.IsForcedWorkedState() &&
+          properties.FindVariant(0xd4c291d2)->AsInt() == 3, "removal retains plot properties");
+    set(2, -1, -1);
+    check(!properties.FindVariant(py::directions) && tile.IsForcedWorkedState() &&
+          view.GetRoute().GetProperties().FindVariant(py::directions)->AsUnsigned() == 5 &&
+          !f.gameplay.calls && !f.map_rng.calls, "exclusive sentinel clears just improvement directions");
+}
+
 void map_queries() {
     Fixture f(5, 4, true);
     auto& w = f.world;
@@ -417,15 +495,14 @@ void map_queries() {
     check(w.AreSameArea({0, 2}, {-1, 2}), "same live area over seam");
     f.build.tiles[14].area = 4;
     check(!w.AreSameArea({0, 2}, {-1, 2}), "area change visible");
-    check(w.GetPropertyValueManager() == VariantKeys{{GameCore::Utilities::MakeHash("Feature"), std::nullopt}},
-          "default initialization registers a name-only key");
-    Diplomacy::MessageRegistry local;
-    w.variants = &local.GetVariantManager();
-    local.GetVariantManager().emplace_back(15, 2);
+    auto* manager = f.map.GetPropertyValueManager();
+    const auto feature = GameCore::Utilities::MakeHash("Feature");
+    check(manager == Data::TypedVariantManager::GetDefault() && manager->names.at(feature) == "Feature",
+          "map initialization registers Feature in the shared typed manager");
+    const auto size = manager->names.size();
     w.Initialize();
-    check(&w.GetPropertyValueManager() == &local.keys && w.GetPropertyValueManager().size() == 2 &&
-          local.keys.front().first == 15 && local.keys.back().first == GameCore::Utilities::MakeHash("Feature"),
-          "bound property registry is shared");
+    check(f.map.GetPropertyValueManager() == manager && manager->names.size() == size,
+          "repeated map registration reuses the key");
 
     f.map_rng.Initialize(5);
     f.gameplay.Initialize(99);
@@ -907,10 +984,23 @@ void route_component() {
     check(routes && Routes::Edit(registry) == routes && Routes::Edit(&registry) == routes &&
           Routes::Get(f.game) == routes && Routes::Get(registry) == routes &&
           Routes::Get(&registry) == routes && !routes->GetPortalCount(), "same live route manager");
-    auto* keys = Routes::GetPropertyValueManager(f.game);
-    check(keys == &f.world.GetPropertyValueManager() && keys->empty(), "shared map properties");
+    struct Restore {
+        GameCore::Context::Instance* prior = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~Restore() { GameCore::Context::Globals::ms_pkCurrentContext = prior; }
+    } restore;
+    Test::DefinitionContext liveContext(f.game);
+    using Improvements = GameCore::Map::Improvement::Manager;
+    auto* keys = Routes::GetPropertyValueManager();
+    check(&GameCore::Map::GetInstance() == &f.world && keys == f.map.GetPropertyValueManager() &&
+          keys == Improvements::GetPropertyValueManager(), "live map property manager identity");
     f.world.InitializeComponents();
-    check(*keys == VariantKeys{{GameCore::Utilities::MakeHash("Route"), std::nullopt}}, "route property at init");
+    Improvements::Initialize();
+    const auto size = keys->names.size();
+    Improvements::Initialize();
+    check(keys->names.size() == size &&
+          keys->names.at(static_cast<Hash>(GameCore::Map::Properties::Types::Route)) == "Route" &&
+          keys->names.at(static_cast<Hash>(GameCore::Map::Properties::Types::Improvement)) == "Improvement",
+          "distinct shared property names and idempotent improvement registration");
 
     auto* mountain = f.world.EditAreas().Add();
     mountain->SetMountains(true);
@@ -1845,6 +1935,7 @@ int main(int argc, char** argv) try {
     restore_yields();
     teardown();
     city_manager();
+    improvement_properties();
     map_queries();
     storage();
     observer();

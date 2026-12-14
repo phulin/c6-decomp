@@ -1,4 +1,5 @@
 #include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/Barbarian/Manager.hpp"
@@ -11,7 +12,6 @@
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x1fe2430
 std::int32_t PlotYield::Plot::GetImprovementType() const {
     return improvement;
 }
@@ -20,7 +20,6 @@ std::int32_t PlotYield::Plot::GetImprovementType() const {
 
 namespace GameCore::Map::Plot {
 
-// Linux XP2 RVA 0x242e6d0
 std::int32_t CityAttributes::GetImprovementOwner() const {
     return improvement_owner;
 }
@@ -29,7 +28,6 @@ std::int32_t CityAttributes::GetImprovementOwner() const {
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x1fe2440
 bool PlotYield::Plot::IsImprovementPillaged() const {
     return pillaged;
 }
@@ -141,10 +139,18 @@ void Rules::HandleImprovementVisUpdates(const Plot* plot, Id change) {
     if (type < 0 || type >= std::ssize(build.definitions) || build.definitions[type].track_visibility <= 0) return;
     const auto* current = build.yields.map.GetPlot(plot->location);
     if (!current) return;
-    auto& count = build.tiles.at(current->index).visibility_count;
-    const auto previous = count.value_or(0);
+    auto& tile = build.yields.plots.at(current->index);
+    std::optional<GameCore::Map::Plot::Instance> view;
+    if (const auto* map = build.game.grants.game.GetMap()) view.emplace(map->terrain, *current);
+    constexpr auto key = static_cast<Data::VariantKey>(GameCore::Map::Improvement::Properties::Types::VisibilityState);
+    const auto* state = view ? view->GetImprovement().GetProperties().FindVariant(key)
+                             : tile.GetDynamicProperties(PlotYield::improvement_properties).FindVariant(key);
+    const auto previous = state ? state->AsInt() : 0;
     const auto sum = add(previous, change);
-    count = std::max(0, sum);
+    auto* edit = view ? &view->EditImprovement().EditProperties()
+                      : tile.EditDynamicProperties(PlotYield::improvement_properties);
+    if (!edit) throw std::logic_error("invalid improvement properties");
+    edit->SetVariant(key, std::max(0, sum));
     // Branches at 0x2bebe1d and 0x2bebe56 test the sum before saturation.
     if (visibility_report && !previous != !sum)
         visibility_report(*current, previous ? 0xb973bf06u : 0x6461324au);

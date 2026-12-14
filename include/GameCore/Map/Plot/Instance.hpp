@@ -5,6 +5,7 @@
 
 #include "GameCore/Map/Plot/RiverInfo.hpp"
 #include "GameCore/Map/Route/Instance.hpp"
+#include "GameCore/Map/Improvement/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
@@ -168,6 +169,12 @@ public:
     // XP2 declaration 0x2bc8d20
     // XP2 declaration 0x2bc8d50
     void Destruct();
+    [[nodiscard]] const Improvement::Instance GetImprovement() const;
+    [[nodiscard]] Improvement::Instance EditImprovement();
+    [[nodiscard]] ImprovementTypes GetImprovementType() const;
+    [[nodiscard]] PlayerTypes GetImprovementOwner() const;
+    [[nodiscard]] GameCore::Player::ComponentID GetImprovementID() const;
+    [[nodiscard]] bool IsImprovementPillaged() const;
     [[nodiscard]] const GameCore::Map::Route::Instance GetRoute() const;
     [[nodiscard]] GameCore::Map::Route::Instance EditRoute();
     [[nodiscard]] Simulation::PlotViews::Id GetAdjacencyYield(Simulation::PlotViews::Id player, Simulation::PlotViews::Hash city, Simulation::PlotViews::Id district, Simulation::PlotViews::Id yield) const;

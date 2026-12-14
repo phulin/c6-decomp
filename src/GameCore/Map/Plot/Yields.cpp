@@ -703,18 +703,6 @@ const PropertyMap& Plot::GetDynamicProperties(Hash key) const {
     return empty_properties;
 }
 
-// Linux XP2 RVA 0x2bca6d0
-GameCore::Map::Improvement::Instance Plot::GetImprovement() const {
-    return GameCore::Map::Improvement::Instance(this);
-}
-
-// Linux XP2 RVA 0x2bcaa30
-GameCore::Map::Improvement::Instance Plot::EditImprovement() {
-    GameCore::Map::Improvement::Instance result(this);
-    result.editable = this;
-    return result;
-}
-
 // Linux XP2 RVA 0x2bca850
 PropertyMap& Plot::EditDynamicProperties() {
     if (!properties) properties = std::make_shared<PropertyMap>();
@@ -731,55 +719,6 @@ PropertyMap* Plot::EditDynamicProperties(Hash key) {
     }
     return value.type == 10 || value.type == 22 ? value.entries.get() : nullptr;
 }
-
-}
-
-namespace GameCore::Map::Improvement {
-
-// Linux XP2 RVA 0x2bcae70
-Instance::Instance(const Simulation::PlotYield::Plot* owner) : plot(owner) {}
-
-// Linux XP2 RVA 0x2421440
-bool Instance::IsValid() const {
-    return plot != nullptr;
-}
-
-// Linux XP2 RVA 0x2a3e750
-Simulation::PlotYield::Index Instance::GetType() const {
-    return Simulation::PlotYield::required(plot).GetImprovementType();
-}
-
-// Linux XP2 RVA 0x2a3e790
-bool Instance::IsPillaged() const {
-    return Simulation::PlotYield::required(plot).IsImprovementPillaged();
-}
-
-// Linux XP2 RVA 0x2a3e7d0
-const Simulation::PlotYield::PropertyMap& Instance::GetProperties() const {
-    return Simulation::PlotYield::required(plot).GetDynamicProperties(Simulation::PlotYield::improvement_properties);
-}
-
-// Linux XP2 RVA 0x2a3e8c0
-Simulation::PlotYield::PropertyMap* Instance::EditProperties() {
-    if (!editable) throw std::invalid_argument("improvement is read-only");
-    return editable->EditDynamicProperties(Simulation::PlotYield::improvement_properties);
-}
-
-// Linux XP2 RVA 0x2a3e7f0
-Simulation::PlotYield::Hash Instance::GetDirections() const {
-    const auto* value = Simulation::PlotYield::find_property(GetProperties(), Simulation::PlotYield::directions);
-    return value ? value->AsUnsigned() : 0;
-}
-
-// Linux XP2 RVA 0x2a3e7a0
-bool Instance::HasDirection(Simulation::PlotYield::Index direction) const {
-    const auto* value = Simulation::PlotYield::find_property(GetProperties(), Simulation::PlotYield::directions);
-    return value && (value->AsUnsigned() & (1u << (direction & 31)));
-}
-
-} // namespace GameCore::Map::Improvement
-
-namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2bc81b0
 Index Plot::GetDistrictType() const {
@@ -1414,9 +1353,9 @@ Simulation::PlotYield::Index Yields::GetYield(Simulation::PlotYield::PlotInput i
                 const auto value = Simulation::PlotYield::multiply(GetAppeal(plot), type.appeal_percent) / 100;
                 total = Simulation::PlotYield::add(total, Simulation::PlotYield::q8(value) >> 8);
             }
-            const auto instance = data.GetImprovement();
-            if (instance.IsValid() && Simulation::PlotYield::in_range(defs.yields, yield)) {
-                const auto* changes = Simulation::PlotYield::find_property(instance.GetProperties(), Simulation::PlotYield::yield_changes);
+            if (Simulation::PlotYield::in_range(defs.yields, yield)) {
+                const auto& properties = data.GetDynamicProperties(Simulation::PlotYield::improvement_properties);
+                const auto* changes = properties.FindVariant(Simulation::PlotYield::yield_changes);
                 if (const auto* values = changes ? changes->AsMap() : nullptr) {
                     if (const auto* property = Simulation::PlotYield::find_property(*values, defs.yields[yield].hash)) {
                         total = Simulation::PlotYield::add(total, property->AsInt());
@@ -18399,29 +18338,6 @@ const char* Terrain::GetName() const {
 } // namespace GameCore::Definition
 
 namespace GameCore::Map::Improvement {
-
-// XP2 pending 0x2a3e760
-GameCore::PlayerTypes Instance::GetOwner() const {
-    /* XP2 assembly
-    0x2a3e760: mov    rdi,QWORD PTR [rdi]
-    0x2a3e763: jmp    1fb9340 <GameCore::Map::Plot::Instance::GetImprovementOwner() const@plt>
-    */
-    ::xp2::unimplemented(0x2a3e760);
-}
-
-// XP2 pending 0x2a3e770
-GameCore::Map::Improvement::IDType Instance::GetID() const {
-    /* XP2 assembly
-    0x2a3e770: push   rbx
-    0x2a3e771: mov    rbx,rdi
-    0x2a3e774: mov    rsi,QWORD PTR [rsi]
-    0x2a3e777: call   1e62dd0 <GameCore::Map::Plot::Instance::GetImprovementID() const@plt>
-    0x2a3e77c: mov    rax,rbx
-    0x2a3e77f: pop    rbx
-    0x2a3e780: ret
-    */
-    ::xp2::unimplemented(0x2a3e770);
-}
 
 // Linux XP2 RVA 0x2a3e910
 Simulation::PlotYield::Index Yields::GetDistrictYieldFrom(Simulation::PlotYield::Index district, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index x, Simulation::PlotYield::Index y,

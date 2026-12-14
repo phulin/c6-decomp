@@ -4,6 +4,7 @@
 #include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 #include "Data/TypedVariant.hpp"
+#include "GameCore/Map/Improvement/Instance.hpp"
 
 #include "GameCore/Player/Culture.hpp"
 #include "FixedPointT.hpp"
@@ -804,38 +805,12 @@ namespace Simulation::PlotYield {
 struct Plot;
 
 inline constexpr Hash root_properties = 0x7be9ccd7, improvement_properties = 0xd9a34c75,
-    yield_changes = 0x877b95f0, directions = 0xf9fa9bc3;
+    yield_changes = 0x877b95f0, directions = static_cast<Hash>(GameCore::Map::Improvement::Properties::Types::Directions);
 
 using Property = ::Data::TypedVariant;
 using PropertyMap = ::Data::TypedVariantMap;
 
 }
-
-namespace GameCore::Map::Improvement {
-
-struct Instance {
-    explicit Instance(const Simulation::PlotYield::Plot* owner);
-    const Simulation::PlotYield::Plot* plot;
-    [[nodiscard]] bool IsValid() const;
-    [[nodiscard]] Simulation::PlotYield::Index GetType() const;
-    [[nodiscard]] bool IsPillaged() const;
-    [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetProperties() const;
-    [[nodiscard]] Simulation::PlotYield::Hash GetDirections() const;
-    [[nodiscard]] bool HasDirection(Simulation::PlotYield::Index direction) const;
-    [[nodiscard]] Simulation::PlotYield::PropertyMap* EditProperties();
-
-private:
-    friend struct Simulation::PlotYield::Plot;
-    Simulation::PlotYield::Plot* editable = nullptr;
-
-public:
-    // XP2 declaration 0x2a3e760
-    GameCore::PlayerTypes GetOwner() const;
-    // XP2 declaration 0x2a3e770
-    GameCore::Map::Improvement::IDType GetID() const;
-};
-
-} // namespace GameCore::Map::Improvement
 
 namespace Simulation::PlotYield {
 
@@ -871,8 +846,6 @@ struct Plot {
     [[nodiscard]] static bool IsFinalKindOf(Hash type);
     [[nodiscard]] const PropertyMap& GetDynamicProperties() const;
     [[nodiscard]] const PropertyMap& GetDynamicProperties(Hash key) const;
-    [[nodiscard]] GameCore::Map::Improvement::Instance GetImprovement() const;
-    [[nodiscard]] GameCore::Map::Improvement::Instance EditImprovement();
     [[nodiscard]] PropertyMap& EditDynamicProperties();
     [[nodiscard]] PropertyMap* EditDynamicProperties(Hash key);
 

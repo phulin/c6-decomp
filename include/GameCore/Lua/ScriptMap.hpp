@@ -31,7 +31,7 @@ struct ScriptMapBindings {
     std::map<int, GameCore::Map::Plot::Instance> plots{};
 
     const Simulation::MapTurn::FloodSettings* flood_settings = nullptr;
-    Definition::PropertyManager propertyNames{};
+    Data::TypedVariantManager& propertyNames = *map.world.grid.GetPropertyValueManager();
     Simulation::CleanupOrders::World* playerProperties = nullptr;
     // Borrow the placement roster and game effects object cache for this world.
     Simulation::DistrictConstruction::World* districts = nullptr;

@@ -1,5 +1,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Game/Components.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
@@ -9,6 +10,16 @@
 
 #include <algorithm>
 #include <stdexcept>
+
+namespace {
+GameCore::Player::ComponentID improvementID(int owner, int index) noexcept {
+    return {static_cast<std::int16_t>(owner), 0x46, static_cast<unsigned>(index)};
+}
+}
+
+GameCore::Player::ComponentID Simulation::CapturePlot::GetImprovementID(std::int32_t index) const noexcept {
+    return improvementID(improvement_owner, index);
+}
 
 namespace GameCore::Map::Plot {
 
@@ -186,10 +197,10 @@ bool Plot::IsRoughGround(const GameCore::AI::ValueManager& defs) const {
 // Linux XP2 RVA 0x2bca670
 bool Plot::IsForcedWorkedState() const {
     if (GetImprovementType() == -1) return false;
-    const auto instance = GetImprovement();
-    const auto& properties = instance.GetProperties();
-    const auto value = properties.find(0xd4c291d2);
-    return value != properties.end() && value->second.AsInt() != 0;
+    const auto& properties = GetDynamicProperties(improvement_properties);
+    const auto* value = properties.FindVariant(static_cast<Data::VariantKey>(
+        GameCore::Map::Improvement::Properties::Types::VisibilityState));
+    return value && value->AsInt() != 0;
 }
 
 // Linux XP2 RVA 0x2bc8d70
@@ -440,8 +451,6 @@ GameCore::Map::IInstance::Plot Instance::Initialize(GameCore::Map::Terrain::Buil
     city.water = city.impassable = false;
     world.feature_plots.erase(index);
     tile.SetResourceCount(0);
-    tile.directions.reset();
-    tile.visibility_count.reset();
     tile.mountain = tile.canyon = tile.coastal_land = false;
     terrain.edges.erase(index);
     build.game.grants.layer_zero_counts.erase(index);
@@ -822,6 +831,37 @@ Data::TypedVariantKeyedContainer& Instance::EditDynamicProperties(Properties::Ty
     auto* group = owner.EditDynamicProperties(static_cast<Data::VariantKey>(type));
     if (!group) throw std::logic_error("plot property group is not a keyed container");
     return *group;
+}
+
+// Linux XP2 RVA 0x2bca6d0
+const Improvement::Instance Instance::GetImprovement() const {
+    return Improvement::Instance(const_cast<Instance*>(this));
+}
+
+// Linux XP2 RVA 0x2bcaa30
+Improvement::Instance Instance::EditImprovement() {
+    return Improvement::Instance(this);
+}
+
+// Linux XP2 RVA 0x1fe2430
+ImprovementTypes Instance::GetImprovementType() const {
+    return ImprovementTypes{tile().GetImprovementType()};
+}
+
+// Linux XP2 RVA 0x242e6d0
+PlayerTypes Instance::GetImprovementOwner() const {
+    return PlayerTypes{copy ? copy->improvement_owner :
+        terrain.world.build.game.plots.at(plot.index).GetImprovementOwner()};
+}
+
+// Linux XP2 RVA 0x26b11b0
+GameCore::Player::ComponentID Instance::GetImprovementID() const {
+    return improvementID(int(GetImprovementOwner()), plot.index);
+}
+
+// Linux XP2 RVA 0x1fe2440
+bool Instance::IsImprovementPillaged() const {
+    return tile().IsImprovementPillaged();
 }
 
 // Linux XP2 RVA 0x2bcaa50

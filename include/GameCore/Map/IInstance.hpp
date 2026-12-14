@@ -71,6 +71,7 @@ struct IInstance {
     IInstance& operator=(const IInstance&) = default;
     IInstance& operator=(IInstance&&) = default;
 
+    [[nodiscard]] Data::TypedVariantManager* GetPropertyValueManager() const;
     [[nodiscard]] bool IsWrapX() const;
     [[nodiscard]] bool IsWrapY() const;
     [[nodiscard]] std::int32_t GetGridWidth() const;

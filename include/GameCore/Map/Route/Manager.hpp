@@ -2,7 +2,7 @@
 
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Route/Connections.hpp"
-#include "Data/VariantKeys.hpp"
+#include "Data/TypedVariantManager.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include <span>
 #include <string_view>
@@ -211,7 +211,7 @@ public:
     static Manager* Edit(Simulation::Components::Map&);
     static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
     static std::unique_ptr<Manager> CreateComponent(GameCore::Map::Instance*);
-    static Simulation::VariantKeys* GetPropertyValueManager(const Simulation::Initialization::Initializer&);
+    static Data::TypedVariantManager* GetPropertyValueManager();
 
     ~Manager() override;
     void Initialize() override;

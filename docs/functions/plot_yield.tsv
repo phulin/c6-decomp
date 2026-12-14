@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x1fcd1c0	GameCore::Definition::Resource::GetCollectionIndex	tests/GameCore/Map/Plot/Yields.cpp CheckResourceIndex	implemented	Supplied collection index.
 0x2003940	Simulation::PlotYield::Players::GetValidPlayer	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
 0x2004fc0	Simulation::PlotYield::Players::IsValid	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Supplied player slot mapping
 0x2005000	Simulation::PlotYield::Players::IsValidRange	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
@@ -8,7 +9,7 @@ rva	implementation	test	status	limits
 0x21c4950	GameCore::AI::ValueManager::NormalizeYields	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Native Q8 overload reads the current definition and live GrandStrategic::YieldBonus, capped at +9. Missing host AI contributes zero. See CheckLiveTrade in tests/GameCore/AI/TradeKnowledge.cpp. Local plot views retain their supplied weights and optional bonus.
 0x21f1070	Simulation::PlotYield::YieldTypes::NameToYieldType	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Supplied global yield indices
 0x23f1cb0	GameEffects::PlotYieldData::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
-0x2421440	GameCore::Map::Improvement::Instance::IsValid	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2421440	GameCore::Map::Improvement::Instance::IsValid	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Only checks the borrowed plot pointer.
 0x24295b0	Data::TypedVariant::Clear	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
 0x26ad560	GameCore::AI::ValueManager::AreSameOrReplacement	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	-
 0x27f7e80	GameCore::Cache::Map::Plot::Instance::IsFinalKindOf	tests/GameCore/Map/Plot/Yields.cpp CheckCachedPlot	implemented	-
@@ -22,12 +23,14 @@ rva	implementation	test	status	limits
 0x28e3e40	Data::TypedVariant::AsMap	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	Resolved map pointer for type tag 10.
 0x2969e40	Simulation::PlotYield::Climate::GetActiveDroughtTypeAtPlot	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	Supplied drought ID resolutions and plot lists
 0x29cec50	Simulation::PlotYield::GreatPeople::CountPeopleReceivedByPlayer	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Class overload
-0x2a3e750	GameCore::Map::Improvement::Instance::GetType	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e790	GameCore::Map::Improvement::Instance::IsPillaged	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e7a0	GameCore::Map::Improvement::Instance::HasDirection	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e7d0	GameCore::Map::Improvement::Instance::GetProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e7f0	GameCore::Map::Improvement::Instance::GetDirections	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e8c0	GameCore::Map::Improvement::Instance::EditProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	Requires a mutable improvement handle.
+0x2a3e750	GameCore::Map::Improvement::Instance::GetType	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Reads live or copied plot type.
+0x2a3e760	GameCore::Map::Improvement::Instance::GetOwner	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Reads improvement ownership independently of the political plot owner. Requires a valid plot.
+0x2a3e770	GameCore::Map::Improvement::Instance::GetID	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Delegates to the plot ID query even when the owner is -1.
+0x2a3e790	GameCore::Map::Improvement::Instance::IsPillaged	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Reads live or copied plot pillage state.
+0x2a3e7a0	GameCore::Map::Improvement::Instance::HasDirection	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Masks the shift count to five bits.
+0x2a3e7d0	GameCore::Map::Improvement::Instance::GetProperties	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Borrows the keyed Improvement group. Missing groups read as empty.
+0x2a3e7f0	GameCore::Map::Improvement::Instance::GetDirections	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Missing key reads as zero.
+0x2a3e8c0	GameCore::Map::Improvement::Instance::EditProperties	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Requires a mutable plot with an absent or compatible keyed group. Malformed groups throw as for routes.
 0x2a3ed30	GameCore::Map::Improvement::Yields::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement XY lookup without contribution output.
 0x2a3ed90	GameCore::Map::Improvement::Yields::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Uses political owner
 0x2a3edf0	GameCore::Map::Improvement::Yields::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement PlotCoord lookup without contribution output.
@@ -56,17 +59,16 @@ rva	implementation	test	status	limits
 0x2bc96c0	GameCore::Map::Improvement::Yields::GetAppeal	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Use GameCore::Rules::Appeal::Instance::BindMap or supply unowned calculation.
 0x2bc97d0	Simulation::PlotYield::Plot::IsWater	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
 0x2bca640	Simulation::PlotYield::Plot::IsNaturalWonder	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
-0x2bca6d0	Simulation::PlotYield::Plot::GetImprovement	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2bca6d0	GameCore::Map::Plot::Instance::GetImprovement	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Borrows the plot. The plot must outlive the handle.
 0x2bca7f0	Simulation::PlotYield::Plot::GetDynamicProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
 0x2bca810	Simulation::PlotYield::Plot::GetDynamicProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	Keyed containers supplied as resolved maps. Host accepts type tags 10 and 22.
 0x2bca850	Simulation::PlotYield::Plot::EditDynamicProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
 0x2bca8d0	Simulation::PlotYield::Plot::EditDynamicProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	Standard mutable keyed containers. Existing incompatible values return null.
-0x2bcaa30	Simulation::PlotYield::Plot::EditImprovement	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
-0x2bcae70	GameCore::Map::Improvement::Instance::Instance	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2bcaa30	GameCore::Map::Plot::Instance::EditImprovement	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Borrows the plot without creating properties.
+0x2bcae70	GameCore::Map::Improvement::Instance::Instance	tests/GameCore/Map/Instance.cpp improvement_properties	implemented	Single borrowed plot pointer.
 0x2bcba20	GameCore::Map::Improvement::Yields::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player index and observer bypass
 0x2bcba50	GameCore::Map::Improvement::Yields::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player reference overload
 0x2bf5ad0	GameCore::Map::Improvement::Yields::GetYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase, CheckDistricts, CheckLateBonuses, CheckDrought, CheckBonuses, CheckCachedPlot, CheckProperties	implemented	Live and cached plots with valid map coordinates. Initialized rule data and standard typed properties.
 0x2bf6b70	Simulation::PlotYield::CityState::GetYieldPerFlood	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
 0x2dd39b0	Simulation::PlotYield::FeatureManager::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	Initialized sparse data and default list
 0x2de4080	GameCore::Map::River::Instance::GetFloods	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Supplied flood history
-0x1fcd1c0	GameCore::Definition::Resource::GetCollectionIndex	tests/GameCore/Map/Plot/Yields.cpp CheckResourceIndex	implemented	Supplied collection index.

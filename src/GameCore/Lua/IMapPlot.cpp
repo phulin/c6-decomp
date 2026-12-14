@@ -1602,21 +1602,21 @@ int32_t IMapPlot::lHasFeatureBeenAdded(lua_State* L) {
 // Linux XP2 RVA 0x2cc9800
 int32_t IMapPlot::lGetImprovementType(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    Args::pushValue(L, view->tile().GetImprovementType());
+    Args::pushValue(L, int(view->GetImprovement().GetType()));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc9810
 int32_t IMapPlot::lIsImprovementPillaged(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    Args::pushValue(L, view->tile().IsImprovementPillaged());
+    Args::pushValue(L, view->GetImprovement().IsPillaged());
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc9820
 int32_t IMapPlot::lGetImprovementOwner(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    Args::pushValue(L, view->terrain.world.build.game.plots.at(view->plot.index).GetImprovementOwner());
+    Args::pushValue(L, int(view->GetImprovement().GetOwner()));
     return 1;
 }
 

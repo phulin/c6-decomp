@@ -107,11 +107,6 @@ std::int32_t CaptureDefinition::GetAirSlots() const noexcept {
     return air_slots;
 }
 
-// Linux XP2 RVA 0x26b11b0
-GameCore::Player::ComponentID CapturePlot::GetImprovementID(std::int32_t index) const noexcept {
-    return {static_cast<std::int16_t>(improvement_owner), 0x46, static_cast<std::uint32_t>(index)};
-}
-
 // Linux XP2 RVA 0x20e0990
 std::span<const ImprovementCapture::Id> ImprovementCapture::GetImprovementPlots() const noexcept {
     return improvements ? improvements->improved : improvement_plots;

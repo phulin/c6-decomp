@@ -1,17 +1,13 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-
-namespace Data { class TypedVariantManager; }
+#include "Data/TypedVariantManager.hpp"
 
 namespace GameCore::Map::Improvement {
 
 class Manager {
 public:
-    // XP2 declaration 0x2a3e8e0
     static void Initialize();
-    // XP2 declaration 0x2a3e900
-    static Data::TypedVariantManager * GetPropertyValueManager();
+    static Data::TypedVariantManager* GetPropertyValueManager();
 };
 
 } // namespace GameCore::Map::Improvement

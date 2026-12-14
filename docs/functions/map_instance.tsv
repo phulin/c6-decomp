@@ -22,14 +22,15 @@ rva	implementation	test	status	limits
 0x2a457a0	GameCore::Map::Instance::FindSecondContinent	tests/GameCore/Map/Instance.cpp map_queries	implemented	Land with an unassigned continent can count as a different target.
 0x2a45890	GameCore::Map::Instance::AreSameArea	tests/GameCore/Map/Instance.cpp map_queries	implemented	Requires two resolved plot areas.
 0x2a458f0	GameCore::Map::Instance::IsNearContinent	tests/GameCore/Map/Instance.cpp map_queries	implemented	-
-0x2a459a0	GameCore::Map::Instance::GetPropertyValueManager	tests/GameCore/Map/Instance.cpp map_queries	implemented	Ordered variant key declarations. Bind shared keys or use a map-local default.
+0x2a459a0	GameCore::Map::IInstance::GetPropertyValueManager	tests/GameCore/Map/Instance.cpp map_queries	implemented	Host TypedVariantManager::GetDefault represented by one process-wide key name registry. No host change listeners.
 0x2a460f0	GameCore::Map::IInstance::GetTopLatitude	tests/GameCore/Map/IInstance.cpp lookup	implemented	-
 0x2a46100	GameCore::Map::IInstance::GetBottomLatitude	tests/GameCore/Map/IInstance.cpp lookup	implemented	-
+0x2a474d0	GameCore::Map::GetInstance	tests/GameCore/Map/Instance.cpp route_component	implemented	Requires Context::Globals::GetMap to return a live map.
 0x2a474e0	Simulation::Map::Get	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
 0x2a47570	Simulation::Map::EditInstance	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
 0x2a47580	Simulation::Map::Edit	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
 0x2a47590	GameCore::Map::Instance::Instance	tests/GameCore/Map/Instance.cpp access	implemented	The supplied grid, builders and unit container hold the map state. No synchronization archive or allocator metadata.
-0x2a47b40	GameCore::Map::Instance::Initialize()	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Registers the Feature name in the bound or map-local variant keys and reports to the host.
+0x2a47b40	GameCore::Map::Instance::Initialize()	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Registers Feature in the shared default typed manager and reports to the host.
 0x2a47c00	GameCore::Map::Instance::Initialize(const MapParameters&)	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Movement and signal subscribers are supplied. Requires a configured positive grid.
 0x2a47ca0	GameCore::Map::Instance::Reset	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Positive pathfinder dimensions up to 32768 per axis. The host supplies formation and trade movement.
 0x2a47f40	GameCore::Map::Instance::InitPlots	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Dense geometry and live plot tables. Zero-sized setup is unsupported.

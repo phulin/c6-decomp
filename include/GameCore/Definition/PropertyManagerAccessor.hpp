@@ -1,17 +1,8 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-
-#include <map>
-#include <string>
+#include "Data/TypedVariantManager.hpp"
 
 namespace GameCore::Definition {
-
-// Name registration for the default Data::TypedVariantManager.
-struct PropertyManager {
-    std::map<Data::VariantKey, std::string> names;
-    Data::VariantKey RegisterKey(const char* name);
-};
 
 class PropertyManagerAccessor {
 public:

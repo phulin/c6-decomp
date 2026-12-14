@@ -1,16 +1,11 @@
 #include "GameCore/Map/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 namespace GameCore::Map {
 
-// XP2 pending 0x2a474d0
-const GameCore::Map::Instance & GetInstance() {
-    /* XP2 assembly
-    0x2a474d0: push   rax
-    0x2a474d1: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2a474d6: pop    rcx
-    0x2a474d7: ret
-    */
-    xp2::unimplemented(0x2a474d0);
+// Linux XP2 RVA 0x2a474d0
+const Instance& GetInstance() {
+    return *Context::Globals::GetMap();
 }
 
 // XP2 pending 0x2a474f0

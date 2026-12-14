@@ -5,6 +5,7 @@
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -655,15 +656,6 @@ void Builder::OnImprovementDestroyed(Simulation::Builder::Id player, const Simul
     HandleResourceChangeOnTile(player, p, before, after);
 }
 
-// Linux XP2 RVA 0x2b82640
-Simulation::Builder::Id Builder::GetNumImprovementsOfType(Simulation::Builder::Id player, Simulation::Builder::Id type) const {
-    Simulation::Builder::Id count = 0;
-    for (const auto& plot : yields.plots) {
-        if (plot.owner == player && plot.improvement == type && !plot.pillaged) ++count;
-    }
-    return count;
-}
-
 // Linux XP2 RVA 0x28448f0
 void Builder::OnImprovementConstructed(const Simulation::Builder::Plot& p, Simulation::Builder::Id type, const Simulation::Builder::Boost& boost) {
     const Simulation::Builder::Id owner = yields.plots.at(p.index).owner;
@@ -690,16 +682,6 @@ ImprovementInitializationParameters::ImprovementInitializationParameters(Simulat
 } // namespace GameCore
 
 namespace Simulation::Builder {
-
-// Linux XP2 RVA 0x2a3e820
-void Tile::SetDirection(Id direction, bool replace) {
-    if (direction == -1) {
-        if (replace) directions.reset();
-        return;
-    }
-    const Hash bit = 1u << (static_cast<Hash>(direction) & 31u);
-    directions = replace ? bit : (directions.value_or(0) | bit);
-}
 
 // Linux XP2 RVA 0x2d01570
 void Area::ChangeImprovementCount(Id type, Id delta) {
@@ -1051,24 +1033,42 @@ bool Builder::RestoreVisualState(const Simulation::Builder::Plot& p) {
     return true;
 }
 
+namespace {
+void writeDirection(Data::TypedVariantKeyedContainer& properties, DirectionTypes direction, unsigned prior) {
+    constexpr auto key = static_cast<Data::VariantKey>(Properties::Types::Directions);
+    if (direction == DirectionTypes{-1}) properties.RemoveVariant(key);
+    else properties.SetVariant(key, prior | (1u << (unsigned(direction) & 31)));
+}
+}
+
+// Linux XP2 RVA 0x2a3e820
+void Instance::SetDirection(DirectionTypes eDirection, bool bExclusive) {
+    if (!bExclusive && eDirection == DirectionTypes{-1}) return;
+    auto& properties = EditProperties();
+    writeDirection(properties, eDirection, bExclusive ? 0 : GetDirections());
+}
+
 // Linux XP2 RVA 0x2a391d0
 void Builder::SetImprovementType(const Simulation::Builder::Plot* p, const GameCore::ImprovementInitializationParameters& params) {
     if (!p) return;
     auto& plot = yields.plots.at(p->index);
-    const Simulation::Builder::Id old = plot.improvement;
+    const auto* map = game.grants.game.GetMap();
+    std::optional<Plot::Instance> owner;
+    if (map) owner.emplace(map->terrain, *p, map->regions.owners);
+    auto improvement = owner ? owner->EditImprovement() : Instance(nullptr);
+    const auto old = improvement.IsValid() ? int(improvement.GetType()) : plot.GetImprovementType();
     if (old == params.type) return;
     auto& city_plot = game.plots.at(p->index);
     auto& tile = tiles.at(p->index);
     const auto area = areas.find(tile.area);
     const auto write = [&](Simulation::Builder::Id type) {
-        tile.visibility_count.reset();
         city_plot.improvement = plot.improvement = static_cast<std::int16_t>(type);
         plot.pillaged = false;
     };
     if (old != -1) {
-        const bool pillaged = plot.pillaged;
+        const bool pillaged = improvement.IsValid() ? improvement.IsPillaged() : plot.IsImprovementPillaged();
         if (area != areas.end()) area->second.ChangeImprovementCount(old, -1);
-        const Simulation::Builder::Id previous = city_plot.improvement_owner;
+        const auto previous = improvement.IsValid() ? int(improvement.GetOwner()) : city_plot.GetImprovementOwner();
         SetImprovementOwner(*p, -1);
         write(-1);
         auto& signals = game.grants.game.GetSignals();
@@ -1081,7 +1081,14 @@ void Builder::SetImprovementType(const Simulation::Builder::Plot* p, const GameC
     }
     write(params.type);
     if (params.type == -1) return;
-    tile.SetDirection(params.direction, true);
+    if (improvement.IsValid()) {
+        improvement.SetDirection(DirectionTypes{params.direction}, true);
+    } else {
+        // Isolated builder worlds have the plot storage but no terrain view.
+        auto* properties = plot.EditDynamicProperties(Simulation::PlotYield::improvement_properties);
+        if (!properties) throw std::logic_error("invalid improvement properties");
+        writeDirection(*properties, DirectionTypes{params.direction}, 0);
+    }
     if (area != areas.end()) area->second.ChangeImprovementCount(params.type, 1);
     if (city_plot.improvement_owner != params.owner) SetImprovementOwner(*p, params.owner);
     auto& signals = game.grants.game.GetSignals();
@@ -1655,70 +1662,18 @@ void Builder::SetImprovementPillaged(int x, int y, bool value, GameCore::PlayerT
     pillage->SetImprovementPillaged(plot, value, Simulation::Builder::Id(actor));
 }
 
-// XP2 pending 0x2a3d000
-int Builder::GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const {
-    /* XP2 assembly
-    0x2a3d000: push   rbp
-    0x2a3d001: push   r15
-    0x2a3d003: push   r14
-    0x2a3d005: push   r13
-    0x2a3d007: push   r12
-    0x2a3d009: push   rbx
-    0x2a3d00a: push   rax
-    0x2a3d00b: mov    r15d,ecx
-    0x2a3d00e: mov    r13d,edx
-    0x2a3d011: mov    DWORD PTR [rsp+0x4],esi
-    0x2a3d015: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2a3d01a: mov    rbx,rax
-    0x2a3d01d: mov    rdi,rbx
-    0x2a3d020: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x2a3d025: xor    r12d,r12d
-    0x2a3d028: test   eax,eax
-    0x2a3d02a: jle    2a3d091
-    0x2a3d02c: xor    ebp,ebp
-    0x2a3d02e: xchg   ax,ax
-    0x2a3d030: mov    rax,QWORD PTR [rbx]
-    0x2a3d033: mov    rdi,rbx
-    0x2a3d036: mov    esi,ebp
-    0x2a3d038: call   QWORD PTR [rax+0x58]
-    0x2a3d03b: mov    r14,rax
-    0x2a3d03e: cmp    r13d,0xffffffff
-    0x2a3d042: je     2a3d051
-    0x2a3d044: mov    rdi,r14
-    0x2a3d047: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x2a3d04c: cmp    eax,r13d
-    0x2a3d04f: jne    2a3d082
-    0x2a3d051: cmp    r15d,0xffffffff
-    0x2a3d055: je     2a3d06e
-    0x2a3d057: mov    rdi,r14
-    0x2a3d05a: call   1e21ae0 <GameCore::Map::Plot::Instance::GetResourceType() const@plt>
-    0x2a3d05f: mov    edi,r13d
-    0x2a3d062: mov    esi,eax
-    0x2a3d064: call   1fb8520 <GameCore::Map::Resource::Manager::GetVisibleResource(GameCore::PlayerTypes, GameCore::ResourceTypes)@plt>
-    0x2a3d069: cmp    eax,r15d
-    0x2a3d06c: jne    2a3d082
-    0x2a3d06e: mov    rdi,r14
-    0x2a3d071: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x2a3d076: xor    ecx,ecx
-    0x2a3d078: cmp    eax,DWORD PTR [rsp+0x4]
-    0x2a3d07c: sete   cl
-    0x2a3d07f: add    r12d,ecx
-    0x2a3d082: add    ebp,0x1
-    0x2a3d085: mov    rdi,rbx
-    0x2a3d088: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x2a3d08d: cmp    ebp,eax
-    0x2a3d08f: jl     2a3d030
-    0x2a3d091: mov    eax,r12d
-    0x2a3d094: add    rsp,0x8
-    0x2a3d098: pop    rbx
-    0x2a3d099: pop    r12
-    0x2a3d09b: pop    r13
-    0x2a3d09d: pop    r14
-    0x2a3d09f: pop    r15
-    0x2a3d0a1: pop    rbp
-    0x2a3d0a2: ret
-    */
-    ::xp2::unimplemented(0x2a3d000);
+// Linux XP2 RVA 0x2a3d000
+int Builder::GetNumImprovements(ImprovementTypes eImprovement, PlayerTypes ePlayer, ResourceTypes eResource) const {
+    const auto& map = yields.map;
+    int count = 0;
+    for (int index = 0; index < static_cast<int>(map.GetPlotCount()); ++index) {
+        const auto& plot = yields.plots.at(map.GetPlot(index)->index);
+        if (ePlayer != PlayerTypes{-1} && plot.GetOwner() != int(ePlayer)) continue;
+        if (eResource != ResourceTypes{-1} && yields.GetVisibleResource(int(ePlayer), plot.resource) != int(eResource))
+            continue;
+        if (plot.GetImprovementType() == int(eImprovement)) ++count;
+    }
+    return count;
 }
 
 // XP2 pending 0x2a3d100

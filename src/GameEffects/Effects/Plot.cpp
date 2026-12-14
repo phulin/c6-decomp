@@ -112,22 +112,21 @@ void Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
 namespace PlotEffects {
 namespace {
 
-GameCore::Map::Improvement::Instance resolve(const PlotTarget& target) {
+PlotYield::Plot* resolve(const PlotTarget& target) {
     if (target.rules && target.location && target.location().IsValid()) {
         if (const auto* plot = target.rules->map.GetPlot(target.location())) {
-            return target.rules->plots.at(plot->index).EditImprovement();
+            return &target.rules->plots.at(plot->index);
         }
     }
-    return GameCore::Map::Improvement::Instance(nullptr);
+    return nullptr;
 }
 
 bool adjust(const PlotTarget& target, Hash key, Index amount) {
-    auto instance = resolve(target);
-    if (!instance.IsValid()) return false;
-    const auto& properties = instance.GetProperties();
-    const auto found = properties.find(key);
-    const auto previous = found == properties.end() ? 0 : found->second.AsInt();
-    auto* values = instance.EditProperties();
+    auto* plot = resolve(target);
+    if (!plot) return false;
+    const auto* value = plot->GetDynamicProperties(PlotYield::improvement_properties).FindVariant(key);
+    const auto previous = value ? value->AsInt() : 0;
+    auto* values = plot->EditDynamicProperties(PlotYield::improvement_properties);
     if (!values) return false;
     (*values)[key].Set(static_cast<Index>(static_cast<Hash>(previous) + amount));
     return true;
@@ -165,8 +164,8 @@ bool GrantImprovementAdjacentYields::Initialize(const Simulation::PlotEffects::A
 
 // Linux XP2 RVA 0x23ae2a0
 bool GrantImprovementAdjacentYields::Apply(const Simulation::PlotEffects::PlotTarget& target) const {
-    auto instance = Simulation::PlotEffects::resolve(target);
-    if (!instance.IsValid() || !instance.EditProperties()) return false;
+    auto* plot = Simulation::PlotEffects::resolve(target);
+    if (!plot || !plot->EditDynamicProperties(Simulation::PlotYield::improvement_properties)) return false;
     Simulation::PlotEffects::Property changes = target.create_map ? target.create_map()
         : Simulation::PlotEffects::Property{.type = 10, .entries = std::make_shared<Simulation::PlotYield::PropertyMap>()};
     if ((changes.type != 10 && changes.type != 22) || !changes.entries) return false;
@@ -184,7 +183,7 @@ bool GrantImprovementAdjacentYields::Apply(const Simulation::PlotEffects::PlotTa
         }
     }
     // Commit only after the entire scan. Neighbor queries can still see the old grant.
-    auto* properties = instance.EditProperties();
+    auto* properties = plot->EditDynamicProperties(Simulation::PlotYield::improvement_properties);
     if (!properties) return false;
     (*properties)[Simulation::PlotYield::yield_changes] = std::move(changes);
     return true;
@@ -192,9 +191,9 @@ bool GrantImprovementAdjacentYields::Apply(const Simulation::PlotEffects::PlotTa
 
 // Linux XP2 RVA 0x23ae500
 bool GrantImprovementAdjacentYields::Remove(const Simulation::PlotEffects::PlotTarget& target) const {
-    auto instance = Simulation::PlotEffects::resolve(target);
-    if (!instance.IsValid()) return false;
-    auto* properties = instance.EditProperties();
+    auto* plot = Simulation::PlotEffects::resolve(target);
+    if (!plot) return false;
+    auto* properties = plot->EditDynamicProperties(Simulation::PlotYield::improvement_properties);
     if (!properties) return false;
     const auto found = properties->find(Simulation::PlotYield::yield_changes);
     if (found != properties->end()) found->second.Clear();

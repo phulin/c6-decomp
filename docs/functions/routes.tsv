@@ -47,8 +47,8 @@ rva	implementation	test	status	limits
 0x2bcff10	GameCore::Map::Route::Manager::CreateComponent	tests/GameCore/Map/Instance.cpp route_component	implemented	Map and attached area identities must outlive the component. Uses standard allocation.
 0x2bcff90	GameCore::Map::Route::Manager::Manager	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
 0x2bcffd0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::SparseAttributeTable	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0020	GameCore::Map::Route::Manager::Initialize	tests/GameCore/Map/Route/Manager.cpp links	implemented	External property key registration.
-0x2bd0070	GameCore::Map::Route::Manager::GetPropertyValueManager	tests/GameCore/Map/Instance.cpp route_component	implemented	Explicit initializer replaces global lookup.
+0x2bd0020	GameCore::Map::Route::Manager::Initialize	tests/GameCore/Map/Route/Manager.cpp links, tests/GameCore/Map/Instance.cpp route_component	implemented	Component initialization registers Route through the parent grid. Standalone portal tests supply registration.
+0x2bd0070	GameCore::Map::Route::Manager::GetPropertyValueManager	tests/GameCore/Map/Instance.cpp route_component	implemented	Current game context and map required. Shares the default typed registry with improvements.
 0x2bd0080	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::Initialize	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
 0x2bd00d0	GameCore::Map::Route::Manager::Uninitialize	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
 0x2bd00e0	GameCore::Map::Route::Manager::Reset	tests/GameCore/Map/Route/Manager.cpp links	implemented	-

@@ -4,7 +4,6 @@
 
 namespace GameCore::Map {
 
-// XP2 declaration 0x2a474d0
 const GameCore::Map::Instance & GetInstance();
 // XP2 declaration 0x2a474f0
 const GameCore::Map::IInstance & GetInstance(const GameCore::Interfaces::ICore * pkParent);

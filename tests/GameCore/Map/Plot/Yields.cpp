@@ -641,14 +641,9 @@ void CheckProperties() {
         Check(value.AsInt() == 0 && value.AsUnsigned() == 0, "array conversions return zero");
     }
     auto& plot = f.plot;
-    const auto instance = plot.GetImprovement();
-    Check(!GameCore::Map::Improvement::Instance(nullptr).IsValid() && instance.IsValid() && instance.plot == &plot
-        && instance.GetType() == -1, "improvement validity only needs an owner plot");
     plot.improvement = 1;
-    Check(instance.GetType() == 1 && !instance.IsPillaged() && !instance.HasDirection(0)
-        && instance.GetDirections() == 0, "improvement reads current plot");
     Check(plot.GetDynamicProperties().empty() && plot.GetDynamicProperties(99).empty()
-        && instance.GetProperties().empty() && !plot.properties, "empty lookup has no allocation");
+        && plot.GetDynamicProperties(improvement_properties).empty() && !plot.properties, "empty lookup has no allocation");
     auto root = std::make_shared<PropertyMap>();
     plot.properties = root;
     auto improvement = std::make_shared<PropertyMap>();
@@ -658,15 +653,11 @@ void CheckProperties() {
         && result() == 0 && root->empty(), "root key and missing improvement");
     auto& outer = (*root)[improvement_properties];
     outer = {.type = 5, .entries = improvement};
-    Check(instance.GetProperties().empty() && &instance.GetProperties() != improvement.get(),
+    Check(plot.GetDynamicProperties(improvement_properties).empty() && &plot.GetDynamicProperties(improvement_properties) != improvement.get(),
         "noncontainer improvement tag");
     outer.type = 10;
-    Check(&instance.GetProperties() == improvement.get() && result() == 0 && improvement->empty(),
+    Check(&plot.GetDynamicProperties(improvement_properties) == improvement.get() && result() == 0 && improvement->empty(),
         "empty improvement stays empty");
-    (*improvement)[directions] = {3, 0x80000004u};
-    Check(instance.GetDirections() == 0x80000004u && instance.HasDirection(2)
-        && !instance.HasDirection(3) && instance.HasDirection(-1) && instance.HasDirection(34),
-        "direction bit test masks the shift count");
     auto& changes = (*improvement)[yield_changes];
     changes.type = 10;
     Check(!changes.AsMap() && result() == 0, "null map payload");
@@ -688,7 +679,7 @@ void CheckProperties() {
     f.rules.features.changes[f.center.index] = {0, 0, low};
     Check(result() == limit, "signed property addition wraps");
     plot.pillaged = true;
-    Check(instance.IsPillaged() && result() == low, "pillage suppresses property lookup");
+    Check(plot.IsImprovementPillaged() && result() == low, "pillage suppresses property lookup");
 }
 
 void CheckVisibility() {
@@ -1299,9 +1290,6 @@ int main() {
 // XP2 test 0x2271ee0 Terrain::Terrain
 // XP2 test 0x2280d00 Terrain::~Terrain
 // XP2 test 0x2280d70 Terrain::~Terrain
-
-// XP2 test 0x2a3e760 Instance::GetOwner
-// XP2 test 0x2a3e770 Instance::GetID
 
 // XP2 test 0x2a409a0 Yields::GetAdjacencyBonusTooltip
 // XP2 test 0x2a412e0 YieldContributions::YieldContributions

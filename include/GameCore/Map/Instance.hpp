@@ -6,7 +6,7 @@
 #include "GameCore/Map/Territory/Builder.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
-#include "Data/VariantKeys.hpp"
+#include "Data/TypedVariantManager.hpp"
 #include <unordered_map>
 
 namespace GameCore::Game::Fallout { struct Manager; }
@@ -446,10 +446,6 @@ struct Instance : InstanceValues {
     [[nodiscard]] bool FindSecondContinent(const IInstance::Plot*, Simulation::Map::Id range) const;
     [[nodiscard]] bool IsNearContinent(const IInstance::Plot*, Simulation::Map::Id continent, Simulation::Map::Id range) const;
     [[nodiscard]] bool AreSameArea(Simulation::PlotCoord, Simulation::PlotCoord) const;
-    // Bind the shared game registry when available. Standalone maps own their declarations.
-    mutable Simulation::VariantKeys local_property_keys{};
-    Simulation::VariantKeys* variants = nullptr;
-    [[nodiscard]] Simulation::VariantKeys& GetPropertyValueManager() const;
 
 public:
     // XP2 declaration 0x2a47950

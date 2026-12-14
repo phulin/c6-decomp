@@ -362,7 +362,8 @@ void builders() {
     f.sight.Initialize(5, 4, false, false);
     py::Player viewer;
     f.yields.players.slots[0] = {0, &viewer};
-    f.build.tiles.at(6).directions = 4;
+    auto site = f.world.View(6);
+    site.EditImprovement().SetDirection(GameCore::DirectionTypes{2}, true);
     GameCore::Map::River::Manager rivers{f.yields};
     rivers.Reset();
     rivers.floodplain_features = {72};
@@ -384,6 +385,7 @@ void builders() {
     std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
     auto* L = state.get();
     check(L, "builder Lua state");
+    check(&host.propertyNames == f.map.GetPropertyValueManager(), "Lua uses the live map key registry");
     luaL_openlibs(L);
     lua::IMap::Register(L);
     lua::IMapTerrainBuilder::Register(L);
@@ -425,7 +427,7 @@ void builders() {
           f.terrain.GetContinentInUse(7)->GetBoundaries().west == 1,
           "northwest cliff and continent on live plot");
     check(f.yields.plots[6].improvement == 1 && f.cities.plots[6].improvement_owner == 0 &&
-          f.build.players.at(0).improved == std::vector<int>{6} && !f.build.tiles.at(6).directions,
+          f.build.players.at(0).improved == std::vector<int>{6} && !site.GetImprovement().GetDirections(),
           "owner and default direction survive invalid replacement");
     check(climate.ice.empty() && terrain.GetCoastalLowlands().GetList().empty() && river->floodplains.empty() &&
           river->periods_q8.empty(), "invalid arguments precede component edits");
