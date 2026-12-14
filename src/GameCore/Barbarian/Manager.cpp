@@ -264,7 +264,7 @@ void NpcPlayer::BindUnits(GameCore::Unit::Manager& lifetime, std::map<UInt, NpcU
         auto* live = grants.InitUnit(id, type, location);
         if (!live) return nullptr;
         auto& view = views[live->GetID()];
-        view = {none, live->GetBarbarianTribeIndex(), live->build_charges, -1, live->GetLocation(), live};
+        view = {none, live->GetBarbarianTribeIndex(), live->build_charges, live->ai_type, live->GetLocation(), live};
         units.push_back(&view);
         return &view;
     };

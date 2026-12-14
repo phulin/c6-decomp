@@ -539,8 +539,10 @@ void test_hotseat_camps() {
               manager.control->controllers.size() == 2 && owner.roster && owner.tactical_ai &&
               owner.tactical_ai->IsInitialized() && units.barbarians == &manager,
               "camp scenario binds both unit controllers and the live tribe manager");
-        int unseen = -1, fog = -1;
         const auto& targets = owner.GetTargets();
+        // Scouts already have their role when placement grants sight, before priority 4 collects targets.
+        int unseen = targets.NumUnrevealedTiles(), fog = targets.NumNotVisibleTiles();
+        bool collected = false;
         const auto& visibility = units.game.visibility->GetVisibility(63);
         unsigned patrol = UINT32_MAX;
         Simulation::PlotCoord departure, destination;
@@ -566,6 +568,7 @@ void test_hotseat_camps() {
                 destination = open.at(patrol_rng.Get(open.size()));
             }
             if (priority != 4 || !first) return;
+            collected = true;
             unseen = fog = 0;
             for (unsigned i = 0; i < map.GetPlotCount(); ++i) {
                 unseen += !visibility.IsRevealed(i);
@@ -578,7 +581,7 @@ void test_hotseat_camps() {
             if (unit->GetOwner() != 63 || unit->ai_type != 2) return;
             check(visibility.IsVisible(plot->index) && targets.NumUnrevealedTiles() == unseen &&
                   targets.NumNotVisibleTiles() == fog, "scout sight precedes the next collection");
-            ++scoutReveals;
+            if (unit->GetAiController() == manager.control->controllers.front().GetID()) ++scoutReveals;
         });
         unsigned processed = 0;
         owner.roster->processed = [&](unsigned id) {
@@ -623,15 +626,24 @@ void test_hotseat_camps() {
                     GameCore::AI::MoveListType::HOMELAND_MOVE_LIST, GameCore::HandicapTypes{owner.difficulty});
                 moves.Update();
                 const auto& names = GameCore::Definitions::GetAllowedMoveDefinitions();
-                std::vector<std::string> order;
-                for (const auto& move : moves)
-                    order.emplace_back(names.At(unsigned(move.GetType()))->GetTypeName());
-                check(order == std::vector<std::string>{"Plunder Trader", "Move to Safety", "Explore Land", "End Turn"},
+                const auto moveNames = [&](const GameCore::AI::MoveList& priorities) {
+                    std::vector<std::string> order;
+                    // MoveList::Update sorts unused catalog slots after the selected moves.
+                    bool unused = false;
+                    for (const auto& move : priorities) {
+                        if (move.GetType() == GameCore::AI::MoveType{-1}) {
+                            unused = true;
+                            continue;
+                        }
+                        const auto* definition = names.At(unsigned(move.GetType()));
+                        check(!unused && definition, "selected moves precede unused catalog slots");
+                        order.emplace_back(definition->GetTypeName());
+                    }
+                    return order;
+                };
+                check(moveNames(moves) == std::vector<std::string>{"Plunder Trader", "Move to Safety", "Explore Land", "End Turn"},
                       "scenario loads all Default Barbarian HL priorities in favored-item order");
-                order.clear();
-                for (const auto& move : owner.GetTacticalAI().priorities())
-                    order.emplace_back(names.At(unsigned(move.GetType()))->GetTypeName());
-                check(order == std::vector<std::string>{"Barbarian Rampage", "Attack High Priority", "Defend Camps",
+                check(moveNames(owner.GetTacticalAI().priorities()) == std::vector<std::string>{"Barbarian Rampage", "Attack High Priority", "Defend Camps",
                       "Attack Civilians", "Plunder Trader", "Coastal Raid", "Pillage District", "Pillage Improvement",
                       "Attack Medium Priority", "Move to Safety", "Attack Low Priority", "Chase Target", "Wander Near Camp"},
                       "Tactical loads the complete Default Barbarian list in stock order");
@@ -657,7 +669,7 @@ void test_hotseat_camps() {
               owner.GetInfluenceMap().NumCells() == map.GetPlotCount() &&
               owner.GetTargets().GetReleaseTurn() == 1 && owner.GetTargets().GetTargetList().size(),
               "barbarian activation builds targets and influence and finishes all orders");
-        check(unseen >= 0 && targets.NumUnrevealedTiles() == unseen && targets.NumNotVisibleTiles() == fog,
+        check(collected && targets.NumUnrevealedTiles() == unseen && targets.NumNotVisibleTiles() == fog,
               "deactivation preserves the activation counters");
         std::ostringstream listing;
         listing << types.size();
