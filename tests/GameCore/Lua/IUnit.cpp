@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IUnit.hpp"
 
-// XP2 test 0x2ce1d90 IUnit::lGetLocation
 // XP2 test 0x2ce1df0 IUnit::lGetOriginalOwner
-// XP2 test 0x2ce1f30 IUnit::lGetComponentID
 // XP2 test 0x2ce2050 IUnit::lGetName
 // XP2 test 0x2ce2080 IUnit::lGetDomain
 // XP2 test 0x2ce20e0 IUnit::lSetFortifyTurns

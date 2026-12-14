@@ -5,6 +5,42 @@
 #include "GameCore/Lua/ScriptMap.hpp"
 
 namespace Lua::Details {
+// Linux XP2 RVA 0x27a1990
+template<> int Get<int>(lua_State* L, int index) {
+    return DecodeS32(lua_tonumber(L, index));
+}
+
+// Linux XP2 RVA 0x2ce89d0
+template<> double Get<double>(lua_State* L, int index) {
+    return lua_tonumber(L, index);
+}
+
+// Linux XP2 RVA 0x2ce8aa0
+template<> const char* Get<const char*>(lua_State* L, int index) {
+    return lua_tolstring(L, index, nullptr);
+}
+
+// Linux XP2 RVA 0x2ce7760
+template<> GameCore::Player::ComponentID Get<GameCore::Player::ComponentID>(lua_State* L, int index) {
+    GameCore::Player::ComponentID key{-1, 0, UINT32_MAX}; // Native default at 0x1fe21f0.
+    Get(L, &key, index);
+    return key;
+}
+
+// Linux XP2 RVA 0x2ce74f0
+template<> c6::PlotCoord Get<c6::PlotCoord>(lua_State* L, int index) {
+    if (lua_type(L, index) != GameCore::Lua::detail::table)
+        return c6::PlotCoord::FromXY(0, 0);
+    auto field = [&](const char* name) {
+        lua_getfield(L, index, name);
+        const int result = Get<int>(L, -1);
+        lua_settop(L, -2);
+        return result;
+    };
+    const int x = field("x");
+    return c6::PlotCoord::FromXY(x, field("y"));
+}
+
 
 // Linux XP2 RVA 0x2ce7790
 bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index) {

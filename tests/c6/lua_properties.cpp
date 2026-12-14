@@ -20,6 +20,8 @@
 #include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "c6/rivers.hpp"
 
+#include <limits>
+
 extern "C" {
 lua_State* luaL_newstate();
 void lua_close(lua_State*);
@@ -40,6 +42,88 @@ void run(lua_State* L, const char* source) {
     if (luaL_loadstring(L, source) || lua_pcall(L, 0, 0, 0))
         throw std::runtime_error(lua_tolstring(L, -1, nullptr));
     check(lua_gettop(L) == 0, "stack balance");
+}
+
+void analogs() {
+    using namespace ::Lua::Details;
+    auto identity = []<class T>(T value) {
+        check(&ToLuaAnalog<T>::Convert(value) == &value, "analog returns original argument");
+    };
+    identity("abc");
+    identity(1);
+    identity(1.25f);
+    identity(true);
+    identity(short(-2));
+    identity(GameCore::PlayerTypes(1));
+    identity(GameCore::EmergencyTypes(2));
+    identity(GameCore::CivicTypes(3));
+    identity(GameCore::TechTypes(4));
+    identity(GameCore::ResolutionTypes(5));
+    identity(GameCore::DiscussionTypes(6));
+    identity(GameCore::DirectionTypes(7));
+    unsigned bits = UINT32_MAX;
+    check(&ToLuaAnalog<double>::Convert(bits) == &bits, "unsigned reference before widening");
+
+    for (bool initial : {false, true}) {
+        bool valid = initial;
+        int i = -7;
+        ArgValidator<int>::Validate(i, valid, nullptr);
+        check(valid == initial && i == -7 && &FromLuaAnalog<int>::Convert(i) == &i, "int validator");
+        const char* s = nullptr;
+        ArgValidator<const char*>::Validate(s, valid, nullptr);
+        check(valid == initial && !s && &FromLuaAnalog<const char*>::Convert(s) == &s, "null validator");
+        double n = -2.75;
+        ArgValidator<unsigned>::Validate(n, valid, nullptr);
+        check(valid == initial && n == -2.75 && FromLuaAnalog<unsigned>::Convert(n) == UINT32_MAX - 1,
+              "unsigned validator and conversion");
+    }
+}
+
+void stackValues(lua_State* L) {
+    using namespace ::Lua::Details;
+    using Key = GameCore::Player::ComponentID;
+    Push(L, "keep");
+    Push(L, true);
+    Push(L, false);
+    Push(L, INT32_MIN);
+    Push(L, 0.1f);
+    Push(L, 0.1);
+    Push(L, static_cast<const char*>(nullptr));
+    Push(L, std::string("ab\0cd", 5));
+    check(lua_gettop(L) == 8 && lua_type(L, 2) == 1 && lua_toboolean(L, 2) &&
+          lua_type(L, 3) == 1 && !lua_toboolean(L, 3) &&
+          lua_type(L, 4) == 3 && Get<int>(L, 4) == INT32_MIN &&
+          Get<double>(L, 5) == double(0.1f) && Get<double>(L, 6) == 0.1 &&
+          lua_type(L, 7) == lua::detail::nil && !Get<const char*>(L, 7) &&
+          lua_type(L, 8) == 4 && std::string_view(Get<const char*>(L, 8)) == "ab", "scalar tags and values");
+    check(Get<Key>(L, 7).GetBits() == 0xffffffff0000ffffULL &&
+          Get<c6::PlotCoord>(L, 1) == c6::PlotCoord{0, 0}, "invalid table defaults");
+    lua_settop(L, 1);
+
+    constexpr double inf = std::numeric_limits<double>::infinity();
+    struct Number { double input; int s; unsigned u; };
+    for (Number n : {Number{2147483647.75, INT32_MAX, INT32_MAX},
+                     Number{4294967295., -1, UINT32_MAX}, Number{4294967298.75, 2, 2},
+                     Number{-2.75, -2, UINT32_MAX - 1}, Number{-2147483649., INT32_MIN, 0x80000000u},
+                     Number{0x1p63, 0, 0}, Number{inf, 0, 0}, Number{-inf, INT32_MIN, 0x80000000u},
+                     Number{std::numeric_limits<double>::quiet_NaN(), INT32_MIN, 0}}) {
+        Push(L, n.input);
+        check(Get<int>(L, -1) == n.s && DecodeU32(Get<double>(L, -1)) == n.u, "conversion widths");
+        lua_settop(L, 1);
+    }
+    const Key key{-3, 2, 0xfedcba98};
+    Push(L, key);
+    lua_getfield(L, -1, "id");
+    check(lua_tonumber(L, -1) == -19088744, "signed component id");
+    lua_settop(L, 2);
+    check(Get<Key>(L, -1).GetBits() == key.GetBits(), "component round trip");
+    Push(L, c6::PlotCoord{13, -5});
+    check(Get<c6::PlotCoord>(L, -1) == c6::PlotCoord{13, -5}, "coordinate round trip");
+    Push(L, "4294967295");
+    lua_setfield(L, -2, "x");
+    check(Get<c6::PlotCoord>(L, 3) == c6::PlotCoord{-1, -5} && lua_gettop(L) == 3 &&
+          std::string_view(Get<const char*>(L, 1)) == "keep", "coordinate decode and stack balance");
+    lua_settop(L, 0);
 }
 
 struct GameQueries : lua::IGameConfiguration {
@@ -232,6 +316,7 @@ void exercise() {
     check(L, "Lua state");
     luaL_openlibs(L);
     host.Bind(L);
+    stackValues(L);
     run(L, "GameCoreState = true");
 
     Data::TypedVariantMap props;
@@ -318,11 +403,18 @@ void exercise() {
     values.SetOwnedBuffer(105, dvt_Coord2DInt32, points, 8, 2);
     lua::ICity::Push(L, &city);
     lua_setfield(L, lua::detail::globals, "city");
+    unit.operations.location = {3, 1};
     lua::IUnit::Push(L, &unit);
     lua_setfield(L, lua::detail::globals, "unit");
     lua::IDistrict::Push(L, &district);
     lua_setfield(L, lua::detail::globals, "district");
     run(L, R"(
+        local key = unit:GetComponentID()
+        assert(key.player == 0 and key.type == 1 and key.id == 7)
+        key.id = 99
+        assert(unit:GetComponentID().id == 7 and select('#', unit:GetComponentID()) == 1)
+        local pos = unit:GetLocation()
+        assert(pos.x == 3 and pos.y == 1 and select('#', unit:GetLocation()) == 1)
         local list = unit:GetProperties()
         assert(list[101][1] == -1 and list[101][2] == 42)
         assert(list[102][1] == false and list[102][2] == true)
@@ -415,6 +507,7 @@ void exercise() {
 
 int main() {
     try {
+        analogs();
         configuration();
         exercise();
     } catch (const std::exception& error) {

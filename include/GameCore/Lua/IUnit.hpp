@@ -16,7 +16,6 @@ protected:
     static int32_t lGetY(lua_State * L);
     static int32_t lGetType(lua_State * L);
     static int32_t lGetTypeHash(lua_State * L);
-    // XP2 declaration 0x2ce1d90
     static int32_t lGetLocation(lua_State * L);
     static int32_t lGetOwner(lua_State * L);
     // XP2 declaration 0x2ce1df0
@@ -26,7 +25,6 @@ protected:
     static int32_t lSetDamage(lua_State * L);
     static int32_t lGetMaxDamage(lua_State * L);
     static int32_t lGetMaxMoves(lua_State * L);
-    // XP2 declaration 0x2ce1f30
     static int32_t lGetComponentID(lua_State * L);
     static int32_t lGetExtraMoves(lua_State * L);
     static int32_t lChangeExtraMoves(lua_State * L);

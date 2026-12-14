@@ -4,7 +4,60 @@
 #include "GameCore/Lua/api.hpp"
 #include "c6/geometry.hpp"
 
+#include <string>
+
 namespace Lua::Details {
+void Push(lua_State*, const char*);
+void Push(lua_State*, int);
+void Push(lua_State*, bool);
+void Push(lua_State*, float);
+void Push(lua_State*, double);
+void Push(lua_State*, const std::string&);
+void Push(lua_State*, const GameCore::Player::ComponentID&);
+
+int DecodeS32(double);
+unsigned DecodeU32(double);
+
+template<class T> T Get(lua_State*, int);
+template<> int Get<int>(lua_State*, int);
+template<> double Get<double>(lua_State*, int);
+template<> const char* Get<const char*>(lua_State*, int);
+template<> GameCore::Player::ComponentID Get<GameCore::Player::ComponentID>(lua_State*, int);
+template<> c6::PlotCoord Get<c6::PlotCoord>(lua_State*, int);
+
+// The analog conversions return references. SetField widens unsigned
+// arguments to double only after the reference has been read.
+template<class T>
+struct ToLuaAnalog {
+    // Linux XP2 RVA 0x2775860, 0x2775970, 0x2779c50, 0x277ef50, 0x27862b0, 0x27865b0, 0x27866b0, 0x278b9e0, 0x2796f10, 0x27acd80, 0x27babd0, 0x27bacd0, 0x2cbec70
+    template<class U> static U& Convert(U& value) { return value; }
+};
+
+template<class T>
+struct FromLuaAnalog {
+    // Linux XP2 RVA 0x27a19b0, 0x2ce8ac0
+    template<class U> static U& Convert(U& value) { return value; }
+};
+
+template<>
+struct FromLuaAnalog<unsigned> {
+    // Linux XP2 RVA 0x2ce89f0
+    static unsigned Convert(double value) { return DecodeU32(value); }
+};
+
+// Each of these validators is a bare ret, preserving even a false flag.
+template<class T>
+struct ArgValidator {
+    // Linux XP2 RVA 0x27a19a0, 0x2ce8ab0
+    template<class U> static void Validate(U&, bool&, lua_State*) {}
+};
+
+template<>
+struct ArgValidator<unsigned> {
+    // Linux XP2 RVA 0x2ce89e0
+    static void Validate(double&, bool&, lua_State*) {}
+};
+
 void Push(lua_State* L, const c6::PlotCoord& location);
 bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index);
 }

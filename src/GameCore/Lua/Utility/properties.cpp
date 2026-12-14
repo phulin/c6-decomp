@@ -6,24 +6,91 @@
 #include <cstring>
 
 namespace Lua::Details {
+namespace {
+// XP2 uses cvttsd2si. An unrepresentable conversion produces the minimum
+// signed value of the destination width, including for unordered inputs.
+int truncate32(double n) {
+    n = std::trunc(n);
+    return n >= INT32_MIN && n <= INT32_MAX ? static_cast<int>(n) : INT32_MIN;
+}
+
+unsigned lowWord64(double n) {
+    if (!(n >= -0x1p63 && n < 0x1p63)) return 0;
+    return static_cast<unsigned>(static_cast<std::int64_t>(n));
+}
+} // namespace
+
+// Linux XP2 RVA 0x27a0be0, 0x27b39c0, 0x27bb200, 0x2cbeae0, 0x2cce5f0, 0x2ce8850
+int DecodeS32(double n) {
+    return n > INT32_MAX ? static_cast<int>(lowWord64(n)) : truncate32(n);
+}
+
+// Linux XP2 RVA 0x2ce8880
+unsigned DecodeU32(double n) {
+    return n < 0 ? static_cast<unsigned>(truncate32(n)) : lowWord64(n);
+}
+
+
+// Linux XP2 RVA 0x2775380, 0x2779360, 0x277e6e0, 0x2785d70, 0x278b710, 0x278e750, 0x2791f80, 0x2795f10, 0x2796d00, 0x27b39f0, 0x27ba6b0, 0x27bb1f0, 0x28121a0, 0x2812610, 0x2812f30, 0x2cb72d0, 0x2cbead0, 0x2cc69a0, 0x2ccc380, 0x2cd6e60, 0x2ce7750, 0x2ceb070, 0x2ceb6a0, 0x2d408e0
+void Push(lua_State* L, const char* value) {
+    lua_pushstring(L, value);
+}
+
+// Linux XP2 RVA 0x2775390, 0x2785d80, 0x278b700, 0x278e760, 0x2791f70, 0x2795f20, 0x2796cf0, 0x27ac590, 0x27b39e0, 0x27ba6d0, 0x280ebe0, 0x2812620, 0x2812f40, 0x2cb72e0, 0x2cbeac0, 0x2cc69b0, 0x2ccc390, 0x2cd6e70, 0x2ce8870, 0x2ceb080, 0x2ceb6b0, 0x2d408f0
+void Push(lua_State* L, int value) {
+    lua_pushinteger(L, value);
+}
+
+// Linux XP2 RVA 0x277e810, 0x2785d90, 0x2791f90, 0x27ba6e0, 0x2d40900
+void Push(lua_State* L, bool value) {
+    lua_pushboolean(L, value);
+}
+
+// Linux XP2 RVA 0x2779370, 0x277e6f0, 0x28121b0
+void Push(lua_State* L, float value) {
+    lua_pushnumber(L, value);
+}
+
+// Linux XP2 RVA 0x2785d60, 0x2795f00, 0x27ba6c0, 0x2812f20, 0x2ceb690
+void Push(lua_State* L, double value) {
+    lua_pushnumber(L, value);
+}
+
+// Linux XP2 RVA 0x2ce7730
+void Push(lua_State* L, const std::string& value) {
+    Push(L, value.c_str());
+}
+
+// Linux XP2 RVA 0x2ce76a0
+void Push(lua_State* L, const GameCore::Player::ComponentID& key) {
+    lua_createtable(L, 0, 3);
+    lua_pushinteger(L, key.GetPlayer());
+    lua_setfield(L, -2, "player");
+    lua_pushinteger(L, key.GetType());
+    lua_setfield(L, -2, "type");
+    lua_pushinteger(L, static_cast<int>(key.GetID()));
+    lua_setfield(L, -2, "id");
+}
+
 // Linux XP2 RVA 0x2ce75d0
 void Push(lua_State* L, const c6::PlotCoord& location) {
     lua_createtable(L, 0, 2);
-    lua_pushinteger(L, location.x);
+    Push(L, location.x);
     lua_setfield(L, -2, "x");
-    lua_pushinteger(L, location.y);
+    Push(L, location.y);
     lua_setfield(L, -2, "y");
 }
 } // namespace Lua::Details
 
 namespace GameCore::Lua::Utility {
+using ::Lua::Details::Push;
+
 namespace {
 
 // Civ6 hksi_lua_tointeger 0x2f85d50 truncates to signed 32 bits. LuaJIT
 // uses a wider lua_Integer. Match cvttsd2si on overflow and unordered input.
 int propertyInteger(lua_State* L, int index) {
-    const double n = std::trunc(lua_tonumber(L, index));
-    return n >= INT32_MIN && n <= INT32_MAX ? static_cast<int>(n) : INT32_MIN;
+    return ::Lua::Details::truncate32(lua_tonumber(L, index));
 }
 
 // Civ6 Lua::Details::ToVariantValue 0x3bf41c0 and TableToTypedVariantMap
@@ -53,7 +120,7 @@ void readProperty(lua_State* L, int idx, Data::TypedVariant& value, int depth = 
         value.Clear();
         value.Set(lua_toboolean(L, idx) != 0);
     } else if (depth ? type == 3 : lua_isnumber(L, idx)) {
-        const double number = lua_tonumber(L, idx);
+        const double number = ::Lua::Details::Get<double>(L, idx);
         value.Clear();
         if (number >= INT32_MIN && number <= INT32_MAX && number == std::trunc(number))
             value.Set(static_cast<std::int32_t>(number));
@@ -61,7 +128,7 @@ void readProperty(lua_State* L, int idx, Data::TypedVariant& value, int depth = 
             value.Set(static_cast<float>(number));
     } else if (type == 4) {
         value.Clear();
-        value.Set(lua_tolstring(L, idx, nullptr));
+        value.Set(::Lua::Details::Get<const char*>(L, idx));
     }
 }
 
@@ -74,12 +141,12 @@ void pushArray(lua_State* L, const Data::TypedVariant& value) {
     const bool point = type == dvt_Coord2DInt32;
     const unsigned width = point ? 8 : type == dvt_Bool ? 1 : 4;
     if (type == dvt_char8) {
-        lua_pushstring(L, value.AsString());
+        Push(L, value.AsString());
         return;
     }
     if ((!point && type != dvt_Bool && type != dvt_Int32 && type != dvt_UInt32 && type != dvt_Float)
         || value.bytes.size() < width * count) {
-        lua_pushinteger(L, 0);
+        Push(L, 0);
         return;
     }
     const bool single = point && count == 1;
@@ -89,21 +156,17 @@ void pushArray(lua_State* L, const Data::TypedVariant& value) {
         if (point) {
             std::int32_t xy[2];
             std::memcpy(xy, data, sizeof xy);
-            lua_createtable(L, 0, 2);
-            lua_pushinteger(L, xy[0]);
-            lua_setfield(L, -2, "x");
-            lua_pushinteger(L, xy[1]);
-            lua_setfield(L, -2, "y");
+            Push(L, c6::PlotCoord::FromXY(xy[0], xy[1]));
         } else if (type == dvt_Bool) {
-            lua_pushboolean(L, *data != 0);
+            Push(L, *data != 0);
         } else if (type == dvt_Float) {
             float scalar;
             std::memcpy(&scalar, data, sizeof scalar);
-            lua_pushnumber(L, scalar);
+            Push(L, scalar);
         } else {
             std::int32_t scalar;
             std::memcpy(&scalar, data, sizeof scalar);
-            lua_pushinteger(L, scalar);
+            Push(L, scalar);
         }
         if (!single) lua_rawseti(L, -2, i + 1);
     }
@@ -120,14 +183,14 @@ int PushProperty(lua_State* L, const Data::TypedVariant* value) {
     }
     using enum Data::VariantValueType;
     switch (value->GetType()) {
-    case dvt_Bool: lua_pushboolean(L, bool(*value)); break;
+    case dvt_Bool: Push(L, bool(*value)); break;
     case dvt_Int32:
-    case dvt_UInt32: lua_pushinteger(L, static_cast<std::int32_t>(value->bits)); break;
-    case dvt_Float: lua_pushnumber(L, float(*value)); break;
+    case dvt_UInt32: Push(L, static_cast<std::int32_t>(value->bits)); break;
+    case dvt_Float: Push(L, float(*value)); break;
     case dvt_TypedVariantMap:
         if (value->entries) PushProperties(L, *value->entries);
         break;
-    default: lua_pushinteger(L, 0); break;
+    default: Push(L, 0); break;
     }
     return 1;
 }
@@ -140,8 +203,8 @@ void PushProperties(lua_State* L, const Data::TypedVariantMap& properties) {
     for (const auto& [key, value] : properties) {
         if (key == 0x22ce766e) continue; // reserved vector entry
         auto it = names.find(key);
-        if (it != names.end()) lua_pushstring(L, it->second.c_str());
-        else lua_pushinteger(L, static_cast<std::int32_t>(key));
+        if (it != names.end()) Push(L, it->second);
+        else Push(L, static_cast<std::int32_t>(key));
         if (value.GetType() == Data::VariantValueType::dvt_TypedVariantMap && !value.entries)
             lua_pushnil(L);
         else
@@ -156,7 +219,7 @@ int GetProperty(lua_State* L, int idx, const PropertyMap& properties) {
     if (lua_isnumber(L, idx)) {
         key = static_cast<Data::VariantKey>(propertyInteger(L, idx));
     } else if (lua_isstring(L, idx)) {
-        const char* name = lua_tolstring(L, idx, nullptr);
+        const char* name = ::Lua::Details::Get<const char*>(L, idx);
         if (!*name) return 0;
         key = c6::initialization::MakeHash(name);
     }
@@ -169,7 +232,7 @@ PropertyResult SetProperty(lua_State* L, int idx, PropertyMap& properties, unsig
     if (lua_isnumber(L, idx)) {
         key = static_cast<Data::VariantKey>(propertyInteger(L, idx));
     } else if (lua_isstring(L, idx)) {
-        const char* name = lua_tolstring(L, idx, nullptr);
+        const char* name = ::Lua::Details::Get<const char*>(L, idx);
         if (!*name) return PropertyResult::MissingKey;
         key = ScriptMapBindings::Get(L).propertyNames.RegisterKey(name);
     } else {

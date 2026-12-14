@@ -118,24 +118,10 @@ int32_t IUnit::lGetTypeHash(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce1d90
-int32_t IUnit::lGetLocation(lua_State * L) {
-    /* XP2 assembly
-    0x2ce1d90: push   rbx
-    0x2ce1d91: mov    rbx,rdi
-    0x2ce1d94: mov    esi,0x1
-    0x2ce1d99: mov    edx,0x1
-    0x2ce1d9e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce1da3: mov    rdi,rax
-    0x2ce1da6: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2ce1dab: mov    rdi,rbx
-    0x2ce1dae: mov    rsi,rax
-    0x2ce1db1: call   1f65ab0 <Lua::Details::Push(lua_State*, GameCore::PlotCoord const&)@plt>
-    0x2ce1db6: mov    eax,0x1
-    0x2ce1dbb: pop    rbx
-    0x2ce1dbc: ret
-    */
-    xp2::unimplemented(0x2ce1d90);
+// Linux XP2 RVA 0x2ce1d90
+int32_t IUnit::lGetLocation(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1)->GetLocation());
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce1dc0
@@ -203,30 +189,10 @@ int32_t IUnit::lGetMaxMoves(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce1f30
-int32_t IUnit::lGetComponentID(lua_State * L) {
-    /* XP2 assembly
-    0x2ce1f30: push   r14
-    0x2ce1f32: push   rbx
-    0x2ce1f33: push   rax
-    0x2ce1f34: mov    rbx,rdi
-    0x2ce1f37: mov    esi,0x1
-    0x2ce1f3c: mov    edx,0x1
-    0x2ce1f41: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce1f46: mov    r14,rsp
-    0x2ce1f49: mov    rdi,r14
-    0x2ce1f4c: mov    rsi,rax
-    0x2ce1f4f: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2ce1f54: mov    rdi,rbx
-    0x2ce1f57: mov    rsi,r14
-    0x2ce1f5a: call   1e220b0 <Lua::Details::Push(lua_State*, GameCore::Player::ComponentID const&)@plt>
-    0x2ce1f5f: mov    eax,0x1
-    0x2ce1f64: add    rsp,0x8
-    0x2ce1f68: pop    rbx
-    0x2ce1f69: pop    r14
-    0x2ce1f6b: ret
-    */
-    xp2::unimplemented(0x2ce1f30);
+// Linux XP2 RVA 0x2ce1f30
+int32_t IUnit::lGetComponentID(lua_State* L) {
+    ::Lua::Details::Push(L, c6::unit_lifetime::GetComponentID(*GetInstance(L, 1)));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce1f70

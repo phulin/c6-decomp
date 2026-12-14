@@ -1,0 +1,95 @@
+rva	implementation	test	status	limits
+0x2775380	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2775390	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2775860	Lua::Details::ToLuaAnalog<char const*>::Convert<char const*>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:573. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x2775970	Lua::Details::ToLuaAnalog<int>::Convert<int>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x2779360	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2779370	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:451. cvtss2sd then tail call to lua_pushnumber.
+0x2779c50	Lua::Details::ToLuaAnalog<float>::Convert<float>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x277e6e0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x277e6f0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:451. cvtss2sd then tail call to lua_pushnumber.
+0x277e810	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:445. Boolean tail call to lua_pushboolean.
+0x277ef50	Lua::Details::ToLuaAnalog<bool>::Convert<bool>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x2785d60	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:449. Double tail call to lua_pushnumber. Caller includes unsigned values widened at field construction.
+0x2785d70	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2785d80	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2785d90	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:445. Boolean tail call to lua_pushboolean.
+0x27862b0	Lua::Details::ToLuaAnalog<double>::Convert<unsigned int>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion. The caller at 0x27861f0 widens the unsigned value to double.
+0x27865b0	Lua::Details::ToLuaAnalog<GameCore::PlayerTypes>::Convert<GameCore::PlayerTypes>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x27866b0	Lua::Details::ToLuaAnalog<GameCore::EmergencyTypes>::Convert<GameCore::EmergencyTypes>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x278b700	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x278b710	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x278b9e0	Lua::Details::ToLuaAnalog<GameCore::CivicTypes>::Convert<GameCore::CivicTypes>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x278e750	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x278e760	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2791f70	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2791f80	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2791f90	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:445. Boolean tail call to lua_pushboolean.
+0x2795f00	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:449. Double tail call to lua_pushnumber. Caller includes unsigned values widened at field construction.
+0x2795f10	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2795f20	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2796cf0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2796d00	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2796f10	Lua::Details::ToLuaAnalog<GameCore::TechTypes>::Convert<GameCore::TechTypes>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x27a0be0	Lua::Details::DecodeS32	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:379. Above 2147483647.0 (0x2f105a8) select the low word of signed 64-bit truncation. Otherwise signed 32-bit, including unordered. FP flags excluded.
+0x27a1990	Lua::Details::Get<int>	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:406. lua_tonumber then DecodeS32. Different from property key lua_tointeger overflow.
+0x27a19a0	Lua::Details::ArgValidator<int>::Validate<int>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:458. Bare ret preserves both argument and validity flag, including false.
+0x27a19b0	Lua::Details::FromLuaAnalog<int>::Convert<int>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:514. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x27ac590	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x27acd80	Lua::Details::ToLuaAnalog<short>::Convert<short>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x27b39c0	Lua::Details::DecodeS32	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:379. Above 2147483647.0 (0x2f105a8) select the low word of signed 64-bit truncation. Otherwise signed 32-bit, including unordered. FP flags excluded.
+0x27b39e0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x27b39f0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x27ba6b0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x27ba6c0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:449. Double tail call to lua_pushnumber. Caller includes unsigned values widened at field construction.
+0x27ba6d0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x27ba6e0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:445. Boolean tail call to lua_pushboolean.
+0x27babd0	Lua::Details::ToLuaAnalog<GameCore::ResolutionTypes>::Convert<GameCore::ResolutionTypes>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x27bacd0	Lua::Details::ToLuaAnalog<GameCore::DiscussionTypes>::Convert<GameCore::DiscussionTypes>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x27bb1f0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x27bb200	Lua::Details::DecodeS32	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:379. Above 2147483647.0 (0x2f105a8) select the low word of signed 64-bit truncation. Otherwise signed 32-bit, including unordered. FP flags excluded.
+0x280ebe0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x28121a0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x28121b0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:451. cvtss2sd then tail call to lua_pushnumber.
+0x2812610	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2812620	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2812f20	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:449. Double tail call to lua_pushnumber. Caller includes unsigned values widened at field construction.
+0x2812f30	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2812f40	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2cb72d0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2cb72e0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2cbeac0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2cbead0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2cbeae0	Lua::Details::DecodeS32	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:379. Above 2147483647.0 (0x2f105a8) select the low word of signed 64-bit truncation. Otherwise signed 32-bit, including unordered. FP flags excluded.
+0x2cbec70	Lua::Details::ToLuaAnalog<GameCore::DirectionTypes>::Convert<GameCore::DirectionTypes>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:555. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x2cc69a0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2cc69b0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2ccc380	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2ccc390	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2cce5f0	Lua::Details::DecodeS32	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:379. Above 2147483647.0 (0x2f105a8) select the low word of signed 64-bit truncation. Otherwise signed 32-bit, including unordered. FP flags excluded.
+0x2cd6e60	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2cd6e70	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2ce1d90	GameCore::Lua::IUnit::lGetLocation	tests/c6/lua_properties.cpp exercise	implemented	Scoped receiver at 1, push the current location, one result.
+0x2ce1f30	GameCore::Lua::IUnit::lGetComponentID	tests/c6/lua_properties.cpp exercise	implemented	Scoped receiver at 1, use unit_lifetime::GetComponentID and push a fresh record, one result.
+0x2ce74f0	Lua::Details::Get<GameCore::PlotCoord>	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Utility.cpp:49. Read x then y via integer conversion (0x27b3cb0, 0x27a0fc0, 0x27a1910). Invalid table gives (0,0). Ordinary LuaJIT tables stand in for external Table::Valid and GetField. Metatable behavior and host locking unverified.
+0x2ce76a0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Utility.cpp:71. Three signed integers in player, type, id order (0x2f51c96, 0x2ea2a67, 0x2dfece3). GetID bits interpreted as signed.
+0x2ce7730	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Utility.cpp:93. String::BasicT narrow c_str() then tail call to 0x2ce7750. Simulator property keys use std::string, no allocator or storage ABI.
+0x2ce7750	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2ce7760	Lua::Details::Get<GameCore::Player::ComponentID>	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Utility.cpp:99. Start with default bits 0xffffffff0000ffff (0x1fe21f0), then call the existing out-parameter overload even on non-tables.
+0x2ce8850	Lua::Details::DecodeS32	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:379. Above 2147483647.0 (0x2f105a8) select the low word of signed 64-bit truncation. Otherwise signed 32-bit, including unordered. FP flags excluded.
+0x2ce8870	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2ce8880	Lua::Details::DecodeU32	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:393. Negative inputs use signed 32-bit truncation. All others use low 32 bits of signed 64-bit truncation, including unordered. FP flags excluded.
+0x2ce89d0	Lua::Details::Get<double>	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:411. Tail call to lua_tonumber.
+0x2ce89e0	Lua::Details::ArgValidator<unsigned int>::Validate	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:486. Bare ret preserves both argument and validity flag, including false.
+0x2ce89f0	Lua::Details::FromLuaAnalog<unsigned int>::Convert	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:546. Tail call to DecodeU32 after validation in Value::GetAs<unsigned>.
+0x2ce8aa0	Lua::Details::Get<char const*>	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:415. Tail call to lua_tostring, LuaJIT lua_tolstring with null length.
+0x2ce8ab0	Lua::Details::ArgValidator<char const*>::Validate<char const*>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:458. Bare ret preserves both argument and validity flag, including false.
+0x2ce8ac0	Lua::Details::FromLuaAnalog<char const*>::Convert<char const*>	tests/c6/lua_properties.cpp analogs	implemented	Lua_Common.h:514. Returns the original reference (rax = rdi). No pointee access or conversion.
+0x2ceb070	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2ceb080	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2ceb690	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:449. Double tail call to lua_pushnumber. Caller includes unsigned values widened at field construction.
+0x2ceb6a0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2ceb6b0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2d408e0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
+0x2d408f0	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
+0x2d40900	Lua::Details::Push	tests/c6/lua_properties.cpp stackValues	implemented	Lua_Common.h:445. Boolean tail call to lua_pushboolean.
