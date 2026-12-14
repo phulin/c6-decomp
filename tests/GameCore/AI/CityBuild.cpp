@@ -3511,11 +3511,11 @@ void recommendationOrder(Fixture& f) {
 void plotContracts() {
     using namespace GameCore::AI::Control;
     using GameCore::FixedPoint;
+    Fixture f;
     struct RestoreContext {
         GameCore::Context::Instance* saved = GameCore::Context::Globals::ms_pkCurrentContext;
         ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = saved; }
     } restore;
-    Fixture f;
     f.config.slots[0].level = Religion::minor_level;
     f.turns.players[0].major = false;
     auto& player = f.game.players[0];
@@ -3555,9 +3555,18 @@ void plotContracts() {
     check(handle->GetOwner() == 19 && handle->GetPriority() == 4 && handle->GetProgress() == Progress::claimed &&
           handle->Update(economy) && handle->Validate(economy), "plot contract validates without consulting savings");
 
+    GameCore::Game::GreatPeople people;
+    economy.bindSavings({3, 4, 1, 1}, GameCore::YieldTypes{2}, people);
+    check(economy.Initialize(&player), "initialize the minor plot receiver");
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    f.control.SubmitContract(handle);
+    check(handle->GetProgress() == Progress::accepted && economy.contracts().size() == 1,
+          "valid plot is registered before the level check");
     const int quarter = cost * gold / 4;
     economy.balance() = 600;
     economy.setSavings({FixedPoint::FromRaw(3 * quarter), 600 - cost, FixedPoint::FromRaw(quarter)});
+    player.GetSignals().turn_activate.Emit(3, true);
     check(!handle->Execute(economy) && economy.balance() == 600 && f.purchase.treasury.GetGoldBalance() == 600 * gold,
           "the stock minor level cannot annex with gold even with sufficient savings");
     f.cities.annex_with_gold.insert(Religion::minor_level);
@@ -3575,12 +3584,16 @@ void plotContracts() {
               f.purchase.treasury.GetGoldBalance() == (600 - cost) * gold,
               "first equal quote wins and treasury is debited before AI accounting");
     };
-    check(handle->Execute(economy) && reports == 1 && economy.balance() == 600 - cost &&
+    player.GetSignals().turn_activate.Emit(3, true);
+    check(reports == 1 && economy.balance() == 600 - cost &&
           economy.savings()[2] == 0 && economy.savings()[0] == 0 &&
           f.cities.GetCityAttributes(*f.map.GetPlot(target)).purchased == f.record.key &&
           !handle->Update(economy) && !handle->Validate(economy) && !handle->Execute(economy) &&
-          handle->GetProgress() == Progress::claimed && !f.gameplay.calls && !f.map_random.calls,
+          handle->GetProgress() == Progress::accepted && !f.gameplay.calls && !f.map_random.calls,
           "inclusive contract limits buy once without changing progress or drawing RNG");
+    player.GetSignals().turn_activate.Emit(3, true);
+    check(economy.contracts().empty(), "the next activation retires the owned location");
+    economy.Uninitialize();
 }
 
 void plotEvaluations() {
@@ -5476,6 +5489,109 @@ void trees() {
           f.gameplay.calls == 4 && f.gameplay.seed == 3596950572u, "district trigger draws once per tie");
 }
 
+void economicContracts() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    Fixture f;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.ai_control = &f.control;
+    f.game.player_to_index[0] = 0;
+    f.game.grants = &f.grants;
+    f.control.initialized = true;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& city = f.ai();
+    UnitDefinitions definitions;
+    auto& buildingRow = definitions.append(GetBuildingDefinitions());
+    buildingRow.SetPurchaseYield("YIELD_GOLD");
+    buildingRow.SetCost(30);
+    f.completion.definition_cost = f.building_defs[0].rules.cost = 30;
+    auto& economy = f.manager.economy;
+    GameCore::Game::GreatPeople people;
+    economy.bindSavings({3, 4, 1, 1}, GameCore::YieldTypes{2}, people);
+    check(economy.Initialize(&player), "economic receiver initialized");
+    auto& signal = player.GetSignals().turn_activate;
+    const auto subscribers = player.GetSignals().received_new_contract.GetSubscriptionCount();
+    Control::Factory factory;
+    auto raw = factory.CreateContract(Control::ContractType::CreateUnit);
+    auto buildingRequest = raw.As<Control::UnitRequestContract>()->Initialize(
+        GameCore::BuildingTypes{0}, center, player, 17, Control::ControlPriority{1}, 0, first);
+    buildingRow.SetIsRequiresPlacement(true);
+    check(!economy.ReceiveContract(buildingRequest) && !buildingRequest->Execute(economy),
+          "placement requirement blocks both validation and direct purchase");
+    buildingRow.SetIsRequiresPlacement(false);
+    buildingRow.SetPurchaseYield("YIELD_FAITH");
+    check(!buildingRequest->Validate(economy), "faith production is not a gold contract");
+    buildingRow.SetPurchaseYield("YIELD_GOLD");
+    f.control.SubmitContract(buildingRequest);
+    check(buildingRequest->GetProgress() == Progress::accepted && economy.contracts().size() == 1 &&
+          !economy.TryPurchaseBuilding(nullptr, GameCore::BuildingTypes{0}),
+          "the economic listener takes a gold building request that needs a city");
+    // The gold yield has weight 0.5. A 120-gold building needs a bid of at least 15.
+    scores(city.buildingValues(), {15 * gold - 1});
+    economy.balance() = 600;
+    economy.setSavings({241, 0, 0, 359});
+    check(!buildingRequest->Execute(economy), "below a quarter of normalized cost");
+    ++city.buildingValues()[0].raw;
+    economy.setSavings({240, 60, 0, 300});
+    check(!buildingRequest->Execute(economy), "both secondary limits are strict");
+    economy.setSavings({0, 120, 0, 480});
+    check(!buildingRequest->Execute(economy), "combined savings must exceed the quote");
+    economy.setSavings({241, 0, 0, 359});
+    f.turns.players[0].active = false;
+    check(!buildingRequest->Execute(economy) && economy.balance() == 600, "inactive command preserves the budget");
+    f.turns.players[0].active = true;
+    check(buildingRequest->Execute(economy) && buildingRequest->GetProgress() == Progress::completed &&
+          f.record.buildings.HasBuilding(0) && economy.balance() == 480 && economy.savings()[0] == 121 &&
+          f.purchase.treasury.GetGoldBalance() == 480 * gold, "normalized equality buys out of excess slush");
+
+    Military military;
+    GrandStrategic strategy;
+    player.military_ai = &military;
+    strategy.bind(player);
+    strategy.unitPriorityBoosts() = {0, 0, 0};
+    auto submit = [&](int type, int priority, unsigned required) {
+        auto& row = definitions.append(GetUnitDefinitions());
+        row.SetPurchaseYield("YIELD_GOLD");
+        row.SetIsStackable(true);
+        row.SetCost(30);
+        auto unit = factory.CreateContract(Control::ContractType::CreateUnit);
+        auto handle = unit.As<Control::UnitRequestContract>()->Initialize(GameCore::UnitTypes{type}, player, 19,
+            Control::ControlPriority{priority}, 0, required, false);
+        f.control.SubmitContract(handle);
+        check(handle->GetProgress() == Progress::accepted, "unit admitted through the shared control signal");
+        return handle;
+    };
+    auto low = submit(0, 1, first);
+    auto early = submit(1, 3, first + 1);
+    auto late = submit(2, 3, first);
+    f.purchase.treasury.SetGoldBalance(240 * gold);
+    economy.balance() = 240;
+    economy.setSavings({0, 240, 0, 0});
+    signal.Emit(2, true);
+    signal.Emit(3, false);
+    check(f.purchased.empty() && economy.contracts().size() == 4,
+          "priority mismatch and repeat activation leave the queue alone");
+    signal.Emit(3, true);
+    check(f.purchased == std::vector<int>{1} && early->GetProgress() == Progress::completed &&
+          late->GetProgress() == Progress::accepted && low->GetProgress() == Progress::accepted &&
+          economy.contracts().size() == 3 && economy.balance() == 120 &&
+          f.purchase.treasury.GetGoldBalance() == 120 * gold,
+          "stable priority order buys the first tied unit from any city when its required city is gone");
+    low->CancelContract();
+    signal.Emit(3, true);
+    check(economy.contracts().size() == 1 && economy.contracts()[0] == late.get() &&
+          f.purchased.size() == 1 && !f.gameplay.calls && !f.map_random.calls,
+          "next pass drops completed and cancelled requests and retries only affordable orders");
+    economy.Uninitialize();
+    check(economy.contracts().empty() && player.GetSignals().received_new_contract.GetSubscriptionCount() + 1 == subscribers,
+          "uninitialization releases the pending handle and receipt signal");
+    player.grand_strategic_ai = nullptr;
+    player.military_ai = nullptr;
+}
+
 void purchases() {
     Fixture f;
     auto& a = f.ai();
@@ -5484,21 +5600,21 @@ void purchases() {
     auto& treasury = f.purchase.treasury;
     e.balance() = 600;
     e.setSavings({60, 60, 180});
-    check(!e.TryPurchaseUnit(m, nullptr, 0, 0), "strict savings threshold");
+    check(!e.TryPurchaseUnit(nullptr, GameCore::UnitTypes{0}, GameCore::MilitaryFormationTypes{0}), "strict savings threshold");
     e.savings()[0].raw = 240 * gold;
-    check(!e.TryPurchaseUnit(m, &f.record, 0, 0) && treasury.GetGoldBalance() == 600 * gold,
+    check(!e.TryPurchaseUnit(&f.record, GameCore::UnitTypes{0}, GameCore::MilitaryFormationTypes{0}) && treasury.GetGoldBalance() == 600 * gold,
           "both strict secondary thresholds equal");
     ++e.savings()[1].raw;
-    check(e.TryPurchaseUnit(m, nullptr, 0, 0) && e.savings()[0].raw == 180 * gold + 1 &&
+    check(e.TryPurchaseUnit(nullptr, GameCore::UnitTypes{0}, GameCore::MilitaryFormationTypes{0}) && e.savings()[0].raw == 180 * gold + 1 &&
           e.savings()[1].raw == 0 && e.balance().raw == 480 * gold && treasury.GetGoldBalance() == 480 * gold,
           "normal purchase spends military first");
     a.setThreatState(GameCore::AI::Control::ControlPriority{1}, false);
     e.setSavings({40, 20, 100});
     e.balance() = 120;
     f.turns.players[0].active = false;
-    check(!e.TryPurchaseUnit(m, &f.record, 0, 0) && e.savings()[0].raw == 40 * gold, "paused by command gate");
+    check(!e.TryPurchaseUnit(&f.record, GameCore::UnitTypes{0}, GameCore::MilitaryFormationTypes{0}) && e.savings()[0].raw == 40 * gold, "paused by command gate");
     f.turns.players[0].active = true;
-    check(e.TryPurchaseUnit(m, &f.record, 0, 0) && e.balance().raw == 0 &&
+    check(e.TryPurchaseUnit(&f.record, GameCore::UnitTypes{0}, GameCore::MilitaryFormationTypes{0}) && e.balance().raw == 0 &&
           std::ranges::equal(e.savings(), std::array<GameCore::FixedPoint, 4>{0, 0, 40, 0}), "threat uses balance equality and savings in order");
     e.balance() = 240;
     f.purchased.clear();
@@ -7484,6 +7600,7 @@ int main() {
     archivedOpeningProduction();
     decisions();
     trees();
+    economicContracts();
     purchases();
     captureValues();
     threats();
@@ -7528,7 +7645,5 @@ int main() {
 // XP2 test 0x20a3f70 Economic::InitArchive
 // XP2 test 0x20a4280 Economic::InitializePostLoad
 // XP2 test 0x20a42d0 Economic::AddPlayerAgenda
-// XP2 test 0x20a5050 Economic::TryPurchaseBuilding
 // XP2 test 0x20a6470 Economic::PurchaseGreatPeople
 // XP2 test 0x20a6d80 Economic::PayOffTribes
-// XP2 test 0x20a7470 Economic::ReceiveContract

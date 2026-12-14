@@ -32,10 +32,8 @@ public:
     bool Execute(GameCore::AI::CityBuild & controller) override;
     bool Update(const GameCore::AI::CityBuild & controller) override;
     bool Validate(const GameCore::AI::CityBuild & controller) const override;
-    // XP2 declaration 0x200b480
     bool Execute(GameCore::AI::Economic & controller) override;
     bool Update(const GameCore::AI::Economic & controller) override;
-    // XP2 declaration 0x200b800
     bool Validate(const GameCore::AI::Economic & controller) const override;
     // XP2 declaration 0x200b8d0
     bool Execute(GameCore::AI::Religious & controller) override;

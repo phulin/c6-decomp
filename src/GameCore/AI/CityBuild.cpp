@@ -730,7 +730,7 @@ bool CityBuild::DoTurn(Simulation::AICities::Int at_priority) {
     if (GetCityThreat() != -1) {
         Simulation::AICities::Int unit = GetBestUnitToBuild(-1);
         if (!Simulation::AICities::owner(manager()).human) {
-            while (unit != -1 && manager().economy.TryPurchaseUnit(manager(), &city(), unit, 0))
+            while (unit != -1 && manager().economy.TryPurchaseUnit(&city(), UnitTypes{unit}, MilitaryFormationTypes{0}))
                 unit = GetBestUnitToBuild(-1);
         }
     }
@@ -1188,14 +1188,17 @@ void CityBuild::CheckForWonder() {
 }
 
 // Linux XP2 RVA 0x20a4af0
-bool Economic::TryPurchaseUnit(CityManager& manager, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation) {
+bool Economic::TryPurchaseUnit(GameCore::City::Instance* limit, UnitTypes unit, MilitaryFormationTypes formation) {
+    auto* cities = m_player->GetCityManager();
+    if (!cities) return false;
+    auto& manager = *cities;
     const auto& military = savings().at(1).raw;
     const auto& general = savings().at(0).raw;
     for (auto* build : manager.ordered()) {
         if (limit && &build->city() != limit) continue;
         const auto* purchase = build->purchase;
         if (!purchase) throw std::logic_error("missing AI city purchase binding");
-        const auto quote = purchase->GetUnitPurchaseCost(Simulation::PurchaseYield::gold, unit, formation);
+        const auto quote = purchase->GetUnitPurchaseCost(Simulation::PurchaseYield::gold, int(unit), int(formation));
         Simulation::AICities::Int cost = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(quote) << 8);
         bool threat = build->IsUnderThreat();
         if (cost < 0) continue;
@@ -1205,7 +1208,7 @@ bool Economic::TryPurchaseUnit(CityManager& manager, const GameCore::City::Insta
             !(threat && balance().raw >= cost)) continue;
         Simulation::CityCommandManager commands{manager.operations.Turns(), purchase, manager.roster.player.world.paused};
         Simulation::PurchaseRequest request;
-        if (!commands.MakeUnit(unit, formation, purchase->center, Simulation::PurchaseYield::gold, request) ||
+        if (!commands.MakeUnit(int(unit), int(formation), purchase->center, Simulation::PurchaseYield::gold, request) ||
             !commands.CanStart(request)) continue;
         commands.Start(request);
         if (threat) {
@@ -7008,161 +7011,6 @@ void Economic::InitArchive() {
 
 // Linux XP2 RVA 0x20a3fe0
 void Economic::InitializeSignals() {
-    /* XP2 assembly
-    0x20a3fe0: push   r15
-    0x20a3fe2: push   r14
-    0x20a3fe4: push   rbx
-    0x20a3fe5: sub    rsp,0x100
-    0x20a3fec: mov    rbx,rdi
-    0x20a3fef: mov    BYTE PTR [rbx+0x110],0x0
-    0x20a3ff6: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a3ffd: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x20a4002: lea    r14,[rax+0x1f8]
-    0x20a4009: mov    rdx,QWORD PTR [rip+0x1a69c50]        # 3b0dc60 <GameCore::AI::Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)+0x1a681d0>
-    0x20a4010: lea    r15,[rsp+0xd0]
-    0x20a4018: xor    ecx,ecx
-    0x20a401a: mov    rdi,r15
-    0x20a401d: mov    rsi,rbx
-    0x20a4020: call   1f3e950 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)> GameCore::Message::Slot<GameCore::AI::Economic, void, GameCore::AI::Control::ControlPriority, bool>(GameCore::AI::Economic*, void (GameCore::AI::Economic::*)(GameCore::AI::Control::ControlPriority, bool))@plt>
-    0x20a4025: mov    rdi,rsp
-    0x20a4028: mov    rsi,r14
-    0x20a402b: mov    rdx,r15
-    0x20a402e: call   1e24950 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>)@plt>
-    0x20a4033: lea    rdi,[rbx+0xc0]
-    0x20a403a: mov    rsi,rsp
-    0x20a403d: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x20a4042: mov    rdi,rsp
-    0x20a4045: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a404a: lea    rdi,[rsp+0xd0]
-    0x20a4052: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x20a4057: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a405e: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x20a4063: lea    r14,[rax+0x1e0]
-    0x20a406a: lea    r15,[rsp+0xa0]
-    0x20a4072: mov    rdi,r15
-    0x20a4075: mov    rsi,rbx
-    0x20a4078: call   20a74f0 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::function<GameCore::AI::Economic::InitializeSignals()::$_2, void>(GameCore::AI::Economic::InitializeSignals()::$_2)>
-    0x20a407d: mov    rdi,rsp
-    0x20a4080: mov    rsi,r14
-    0x20a4083: mov    rdx,r15
-    0x20a4086: call   1e488c0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorOr<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x20a408b: lea    rdi,[rbx+0xd0]
-    0x20a4092: mov    rsi,rsp
-    0x20a4095: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x20a409a: mov    rdi,rsp
-    0x20a409d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a40a2: lea    rdi,[rsp+0xa0]
-    0x20a40aa: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x20a40af: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a40b6: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x20a40bb: lea    r14,[rax+0x258]
-    0x20a40c2: mov    rdx,QWORD PTR [rip+0x1a76b17]        # 3b1abe0 <GameCore::AI::Economic::DoOffTurn(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)+0x1a737a0>
-    0x20a40c9: lea    r15,[rsp+0x70]
-    0x20a40ce: xor    ecx,ecx
-    0x20a40d0: mov    rdi,r15
-    0x20a40d3: mov    rsi,rbx
-    0x20a40d6: call   1f91100 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)> GameCore::Message::Slot<GameCore::AI::Economic, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::Economic*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::Economic::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))@plt>
-    0x20a40db: mov    rdi,rsp
-    0x20a40de: mov    rsi,r14
-    0x20a40e1: mov    rdx,r15
-    0x20a40e4: call   1e1e000 <GameCore::Message::SignalBase::ProtoSignal<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>), GameCore::Player::Signals::CollectorOne>::Subscribe(std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>)@plt>
-    0x20a40e9: lea    rdi,[rbx+0xe0]
-    0x20a40f0: mov    rsi,rsp
-    0x20a40f3: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x20a40f8: mov    rdi,rsp
-    0x20a40fb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a4100: lea    rdi,[rsp+0x70]
-    0x20a4105: call   1e862c0 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>::~function()@plt>
-    0x20a410a: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a4111: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x20a4116: lea    r14,[rax+0x270]
-    0x20a411d: mov    rdx,QWORD PTR [rip+0x1a7b75c]        # 3b1f880 <GameCore::AI::Economic::ReceiveContract(GameCore::AI::Control::Handle&)+0x1a78410>
-    0x20a4124: lea    r15,[rsp+0x40]
-    0x20a4129: xor    ecx,ecx
-    0x20a412b: mov    rdi,r15
-    0x20a412e: mov    rsi,rbx
-    0x20a4131: call   1eb5bd0 <std::__1::function<bool (GameCore::AI::Control::Handle&)> GameCore::Message::Slot<GameCore::AI::Economic, bool, GameCore::AI::Control::Handle&>(GameCore::AI::Economic*, bool (GameCore::AI::Economic::*)(GameCore::AI::Control::Handle&))@plt>
-    0x20a4136: mov    rdi,rsp
-    0x20a4139: mov    rsi,r14
-    0x20a413c: mov    rdx,r15
-    0x20a413f: call   1e33b80 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::Handle&), GameCore::Message::CollectorOr<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::Handle&)>)@plt>
-    0x20a4144: lea    rdi,[rbx+0xf0]
-    0x20a414b: mov    rsi,rsp
-    0x20a414e: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x20a4153: mov    rdi,rsp
-    0x20a4156: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a415b: lea    rdi,[rsp+0x40]
-    0x20a4160: call   1f332e0 <std::__1::function<bool (GameCore::AI::Control::Handle&)>::~function()@plt>
-    0x20a4165: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a416c: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x20a4171: lea    r14,[rax+0x60]
-    0x20a4175: lea    r15,[rsp+0x10]
-    0x20a417a: mov    rdi,r15
-    0x20a417d: mov    rsi,rbx
-    0x20a4180: call   20a7510 <std::__1::function<void (GameCore::Unit::Instance*)>::function<GameCore::AI::Economic::InitializeSignals()::$_3, void>(GameCore::AI::Economic::InitializeSignals()::$_3)>
-    0x20a4185: mov    rdi,rsp
-    0x20a4188: mov    rsi,r14
-    0x20a418b: mov    rdx,r15
-    0x20a418e: call   1ea2e20 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*)>)@plt>
-    0x20a4193: add    rbx,0x100
-    0x20a419a: mov    rsi,rsp
-    0x20a419d: mov    rdi,rbx
-    0x20a41a0: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x20a41a5: mov    rdi,rsp
-    0x20a41a8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a41ad: lea    rdi,[rsp+0x10]
-    0x20a41b2: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x20a41b7: add    rsp,0x100
-    0x20a41be: pop    rbx
-    0x20a41bf: pop    r14
-    0x20a41c1: pop    r15
-    0x20a41c3: ret
-    0x20a41c4: mov    rbx,rax
-    0x20a41c7: mov    rdi,rsp
-    0x20a41ca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a41cf: jmp    20a41d4
-    0x20a41d1: mov    rbx,rax
-    0x20a41d4: lea    rdi,[rsp+0x10]
-    0x20a41d9: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x20a41de: mov    rdi,rbx
-    0x20a41e1: call   1f76d40 <_Unwind_Resume@plt>
-    0x20a41e6: mov    rbx,rax
-    0x20a41e9: mov    rdi,rsp
-    0x20a41ec: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a41f1: jmp    20a41f6
-    0x20a41f3: mov    rbx,rax
-    0x20a41f6: lea    rdi,[rsp+0x40]
-    0x20a41fb: call   1f332e0 <std::__1::function<bool (GameCore::AI::Control::Handle&)>::~function()@plt>
-    0x20a4200: mov    rdi,rbx
-    0x20a4203: call   1f76d40 <_Unwind_Resume@plt>
-    0x20a4208: mov    rbx,rax
-    0x20a420b: mov    rdi,rsp
-    0x20a420e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a4213: jmp    20a4218
-    0x20a4215: mov    rbx,rax
-    0x20a4218: lea    rdi,[rsp+0x70]
-    0x20a421d: call   1e862c0 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>::~function()@plt>
-    0x20a4222: mov    rdi,rbx
-    0x20a4225: call   1f76d40 <_Unwind_Resume@plt>
-    0x20a422a: mov    rbx,rax
-    0x20a422d: mov    rdi,rsp
-    0x20a4230: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a4235: jmp    20a423a
-    0x20a4237: mov    rbx,rax
-    0x20a423a: lea    rdi,[rsp+0xa0]
-    0x20a4242: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x20a4247: mov    rdi,rbx
-    0x20a424a: call   1f76d40 <_Unwind_Resume@plt>
-    0x20a424f: mov    rbx,rax
-    0x20a4252: mov    rdi,rsp
-    0x20a4255: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20a425a: jmp    20a425f
-    0x20a425c: mov    rbx,rax
-    0x20a425f: lea    rdi,[rsp+0xd0]
-    0x20a4267: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x20a426c: mov    rdi,rbx
-    0x20a426f: call   1f76d40 <_Unwind_Resume@plt>
-    */
     if (!m_player->player_signals) m_player->player_signals = std::make_unique<Player::Signals>();
     auto& signals = m_player->GetSignals();
     m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
@@ -7174,6 +7022,7 @@ void Economic::InitializeSignals() {
         return true;
     });
     m_offTurnSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &Economic::DoOffTurn));
+    m_receivedContractSignal = signals.received_new_contract.Subscribe(Message::Slot(this, &Economic::ReceiveContract));
     m_newUnitCallback = signals.unit_created.SubscribeHandle([this](Unit::Instance* unit) {
         tradeManager().AddNewTradeUnit(unit);
     });
@@ -7331,9 +7180,11 @@ void Economic::Uninitialize() {
     */
     if (!IsInitialized()) return;
     m_Initialized = false;
+    m_managedContracts.edit().clear();
     m_turnActivatedSignal.Unsubscribe();
     m_startTurnSignal.Unsubscribe();
     m_offTurnSignal.Unsubscribe();
+    m_receivedContractSignal.Unsubscribe();
     m_newUnitCallback.Unsubscribe();
     m_savingWeights.m_value.clear();
     yieldPriorityBoosts().clear();
@@ -7589,269 +7440,39 @@ bool Economic::TryPurchasePlot(const GameCore::PlotCoord & location) {
     return startPlotPurchase(*this, *best, location, cost);
 }
 
-// XP2 pending 0x20a5050
+// Linux XP2 RVA 0x20a5050
 bool Economic::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building) {
-    /* XP2 assembly
-    0x20a5050: push   rbp
-    0x20a5051: push   r15
-    0x20a5053: push   r14
-    0x20a5055: push   r13
-    0x20a5057: push   r12
-    0x20a5059: push   rbx
-    0x20a505a: sub    rsp,0x98
-    0x20a5061: mov    ebp,edx
-    0x20a5063: mov    r13,rsi
-    0x20a5066: mov    r12,rdi
-    0x20a5069: xor    ebx,ebx
-    0x20a506b: test   r13,r13
-    0x20a506e: je     20a5418
-    0x20a5074: cmp    ebp,0xffffffff
-    0x20a5077: je     20a5418
-    0x20a507d: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x20a5082: mov    rdi,rax
-    0x20a5085: mov    esi,ebp
-    0x20a5087: call   1e931b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::At(unsigned int) const@plt>
-    0x20a508c: mov    rdi,rax
-    0x20a508f: call   1eb3090 <GameCore::Definition::Building::IsRequiresPlacement() const@plt>
-    0x20a5094: test   al,al
-    0x20a5096: je     20a509f
-    0x20a5098: xor    ebx,ebx
-    0x20a509a: jmp    20a5418
-    0x20a509f: lea    rbx,[r12+0x228]
-    0x20a50a7: mov    rdi,rbx
-    0x20a50aa: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a50af: mov    esi,0x1
-    0x20a50b4: mov    rdi,rax
-    0x20a50b7: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a50bc: mov    QWORD PTR [rsp+0x20],rax
-    0x20a50c1: mov    rdi,rbx
-    0x20a50c4: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a50c9: xor    ebx,ebx
-    0x20a50cb: xor    esi,esi
-    0x20a50cd: mov    rdi,rax
-    0x20a50d0: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a50d5: mov    QWORD PTR [rsp+0x28],rax
-    0x20a50da: lea    rdi,[rsp+0x48]
-    0x20a50df: movss  xmm0,DWORD PTR [rip+0xd5726d]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x20a50e7: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x20a50ec: mov    rdi,r13
-    0x20a50ef: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x20a50f4: mov    r14,rax
-    0x20a50f7: lea    r15,[rsp+0x58]
-    0x20a50fc: mov    rdi,r15
-    0x20a50ff: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x20a5104: xor    edx,edx
-    0x20a5106: xor    r8d,r8d
-    0x20a5109: xor    r9d,r9d
-    0x20a510c: mov    rdi,r14
-    0x20a510f: mov    esi,ebp
-    0x20a5111: mov    rcx,r15
-    0x20a5114: push   0x0
-    0x20a5116: push   0x0
-    0x20a5118: push   0x0
-    0x20a511a: push   0x0
-    0x20a511c: call   1e6fea0 <GameCore::City::BuildQueue::CanConstruct(GameCore::BuildingTypes, bool, GameCore::PlotCoord const&, Data::TypedVariantMap*, bool, bool, bool, bool, bool) const@plt>
-    0x20a5121: add    rsp,0x20
-    0x20a5125: test   al,al
-    0x20a5127: je     20a5418
-    0x20a512d: mov    rdi,r13
-    0x20a5130: call   1e8c9b0 <GameCore::City::Instance::GetGold() const@plt>
-    0x20a5135: mov    r14,QWORD PTR [rip+0x1a678c4]        # 3b0ca00 <GameCore::YIELD_GOLD-0xfaefc>
-    0x20a513c: mov    esi,DWORD PTR [r14]
-    0x20a513f: mov    rdi,rax
-    0x20a5142: mov    edx,ebp
-    0x20a5144: call   1ebc680 <GameCore::City::Gold::GetBuildingPurchaseCost(GameCore::YieldTypes, GameCore::BuildingTypes) const@plt>
-    0x20a5149: lea    r15,[rsp+0x8]
-    0x20a514e: mov    rdi,r15
-    0x20a5151: mov    esi,eax
-    0x20a5153: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a5158: mov    rdi,r13
-    0x20a515b: call   1fb6920 <GameCore::City::Instance::GetCityBuildAI() const@plt>
-    0x20a5160: lea    rdi,[rsp+0x40]
-    0x20a5165: xor    ecx,ecx
-    0x20a5167: mov    rsi,rax
-    0x20a516a: mov    edx,ebp
-    0x20a516c: call   1e52ca0 <GameCore::AI::CityBuild::PresentValueOf(GameCore::BuildingTypes, GameCore::Map::Plot::Instance const*) const@plt>
-    0x20a5171: lea    rbx,[rsp+0x90]
-    0x20a5179: mov    rdi,rbx
-    0x20a517c: mov    rsi,r15
-    0x20a517f: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20a5184: mov    edx,DWORD PTR [r14]
-    0x20a5187: mov    QWORD PTR [rsp+0x50],r12
-    0x20a518c: mov    rcx,QWORD PTR [r12+0xa0]
-    0x20a5194: lea    r15,[rsp+0x88]
-    0x20a519c: mov    rdi,r15
-    0x20a519f: mov    rsi,rbx
-    0x20a51a2: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x20a51a7: lea    rbx,[rsp+0x10]
-    0x20a51ac: movss  xmm0,DWORD PTR [rip+0xd55ab0]        # 2dfac64 <_fini+0xc90>
-    0x20a51b4: mov    rdi,rbx
-    0x20a51b7: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x20a51bc: lea    r12,[rsp+0x58]
-    0x20a51c1: mov    rdi,r12
-    0x20a51c4: mov    rsi,r15
-    0x20a51c7: mov    rdx,rbx
-    0x20a51ca: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x20a51cf: lea    rdi,[rsp+0x40]
-    0x20a51d4: mov    rsi,r12
-    0x20a51d7: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x20a51dc: test   al,al
-    0x20a51de: jne    20a5098
-    0x20a51e4: lea    rbx,[rsp+0x58]
-    0x20a51e9: xor    esi,esi
-    0x20a51eb: mov    rdi,rbx
-    0x20a51ee: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a51f3: lea    rdi,[rsp+0x8]
-    0x20a51f8: mov    rsi,rbx
-    0x20a51fb: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x20a5200: test   al,al
-    0x20a5202: je     20a5098
-    0x20a5208: lea    rbx,[rsp+0x80]
-    0x20a5210: mov    rdi,rbx
-    0x20a5213: mov    rsi,QWORD PTR [rsp+0x20]
-    0x20a5218: mov    rdx,QWORD PTR [rsp+0x28]
-    0x20a521d: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x20a5222: lea    rsi,[rsp+0x8]
-    0x20a5227: mov    rdi,rbx
-    0x20a522a: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a522f: test   al,al
-    0x20a5231: je     20a5098
-    0x20a5237: lea    rbx,[rsp+0x10]
-    0x20a523c: lea    rsi,[rsp+0x48]
-    0x20a5241: lea    rdx,[rsp+0x8]
-    0x20a5246: mov    rdi,rbx
-    0x20a5249: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x20a524e: mov    rdi,QWORD PTR [rsp+0x20]
-    0x20a5253: mov    rsi,rbx
-    0x20a5256: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a525b: test   al,al
-    0x20a525d: je     20a5266
-    0x20a525f: mov    rbx,QWORD PTR [rsp+0x50]
-    0x20a5264: jmp    20a52a7
-    0x20a5266: lea    r14,[rsp+0x78]
-    0x20a526b: mov    esi,0x2
-    0x20a5270: mov    rdi,r14
-    0x20a5273: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a5278: lea    rbx,[rsp+0x18]
-    0x20a527d: lea    rsi,[rsp+0x8]
-    0x20a5282: mov    rdi,rbx
-    0x20a5285: mov    rdx,r14
-    0x20a5288: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x20a528d: mov    rdi,QWORD PTR [rsp+0x28]
-    0x20a5292: mov    rsi,rbx
-    0x20a5295: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a529a: test   al,al
-    0x20a529c: mov    rbx,QWORD PTR [rsp+0x50]
-    0x20a52a1: je     20a5098
-    0x20a52a7: lea    rdi,[rsp+0x58]
-    0x20a52ac: call   1eeea20 <GameCore::City::Commands::Request::Request()@plt>
-    0x20a52b1: mov    rdi,r13
-    0x20a52b4: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x20a52b9: mov    rcx,QWORD PTR [rip+0x1a67740]        # 3b0ca00 <GameCore::YIELD_GOLD-0xfaefc>
-    0x20a52c0: mov    edx,DWORD PTR [rcx]
-    0x20a52c2: lea    rcx,[rsp+0x58]
-    0x20a52c7: mov    edi,ebp
-    0x20a52c9: mov    rsi,rax
-    0x20a52cc: call   1e9d8a0 <GameCore::City::Commands::Purchase::MakeRequest(GameCore::BuildingTypes, GameCore::PlotCoord const&, GameCore::YieldTypes, GameCore::City::Commands::Request*)@plt>
-    0x20a52d1: test   al,al
-    0x20a52d3: je     20a535c
-    0x20a52d9: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x20a52de: mov    rbp,QWORD PTR [rax]
-    0x20a52e1: lea    rcx,[rsp+0x58]
-    0x20a52e6: xor    edx,edx
-    0x20a52e8: xor    r8d,r8d
-    0x20a52eb: xor    r9d,r9d
-    0x20a52ee: mov    rdi,rax
-    0x20a52f1: mov    rsi,r13
-    0x20a52f4: call   QWORD PTR [rbp+0x50]
-    0x20a52f7: test   al,al
-    0x20a52f9: je     20a535c
-    0x20a52fb: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x20a5300: mov    rbp,QWORD PTR [rax]
-    0x20a5303: lea    rcx,[rsp+0x58]
-    0x20a5308: xor    edx,edx
-    0x20a530a: mov    rdi,rax
-    0x20a530d: mov    rsi,r13
-    0x20a5310: call   QWORD PTR [rbp+0x58]
-    0x20a5313: lea    rdi,[rsp+0x38]
-    0x20a5318: lea    rsi,[rsp+0x8]
-    0x20a531d: mov    rdx,QWORD PTR [rsp+0x20]
-    0x20a5322: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a5327: lea    rdi,[rsp+0x18]
-    0x20a532c: xor    esi,esi
-    0x20a532e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a5333: lea    rdi,[rsp+0x38]
-    0x20a5338: lea    rsi,[rsp+0x18]
-    0x20a533d: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a5342: test   al,al
-    0x20a5344: je     20a5363
-    0x20a5346: lea    rdi,[rsp+0x10]
-    0x20a534b: lea    rsi,[rsp+0x8]
-    0x20a5350: mov    rdx,QWORD PTR [rsp+0x20]
-    0x20a5355: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a535a: jmp    20a536f
-    0x20a535c: xor    ebx,ebx
-    0x20a535e: jmp    20a540e
-    0x20a5363: lea    rdi,[rsp+0x10]
-    0x20a5368: xor    esi,esi
-    0x20a536a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a536f: lea    rsi,[rsp+0x10]
-    0x20a5374: mov    rdi,QWORD PTR [rsp+0x28]
-    0x20a5379: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a537e: lea    rdi,[rsp+0x30]
-    0x20a5383: lea    rdx,[rsp+0x8]
-    0x20a5388: mov    rsi,QWORD PTR [rsp+0x20]
-    0x20a538d: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a5392: lea    rdi,[rsp+0x18]
-    0x20a5397: xor    esi,esi
-    0x20a5399: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a539e: lea    rdi,[rsp+0x30]
-    0x20a53a3: lea    rsi,[rsp+0x18]
-    0x20a53a8: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a53ad: test   al,al
-    0x20a53af: je     20a53c7
-    0x20a53b1: lea    rdi,[rsp+0x10]
-    0x20a53b6: lea    rdx,[rsp+0x8]
-    0x20a53bb: mov    rsi,QWORD PTR [rsp+0x20]
-    0x20a53c0: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a53c5: jmp    20a53d3
-    0x20a53c7: lea    rdi,[rsp+0x10]
-    0x20a53cc: xor    esi,esi
-    0x20a53ce: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a53d3: lea    rsi,[rsp+0x10]
-    0x20a53d8: mov    rdi,QWORD PTR [rsp+0x20]
-    0x20a53dd: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20a53e2: lea    rsi,[rbx+0x128]
-    0x20a53e9: lea    rdi,[rsp+0x10]
-    0x20a53ee: lea    rdx,[rsp+0x8]
-    0x20a53f3: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a53f8: add    rbx,0x118
-    0x20a53ff: lea    rsi,[rsp+0x10]
-    0x20a5404: mov    rdi,rbx
-    0x20a5407: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a540c: mov    bl,0x1
-    0x20a540e: lea    rdi,[rsp+0x58]
-    0x20a5413: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x20a5418: mov    eax,ebx
-    0x20a541a: add    rsp,0x98
-    0x20a5421: pop    rbx
-    0x20a5422: pop    r12
-    0x20a5424: pop    r13
-    0x20a5426: pop    r14
-    0x20a5428: pop    r15
-    0x20a542a: pop    rbp
-    0x20a542b: ret
-    0x20a542c: jmp    20a5434
-    0x20a542e: jmp    20a5434
-    0x20a5430: jmp    20a5434
-    0x20a5432: jmp    20a5434
-    0x20a5434: mov    rbx,rax
-    0x20a5437: lea    rdi,[rsp+0x58]
-    0x20a543c: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x20a5441: mov    rdi,rbx
-    0x20a5444: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x20a5050);
+    if (!city || building == BuildingTypes{-1}) return false;
+    const auto* definition = Definitions::GetBuildingDefinitions().At(unsigned(building));
+    if (!definition || definition->IsRequiresPlacement() || !city->HasCityBuildAI()) return false;
+    const auto& build = city->GetCityBuildAI();
+    const auto* purchase = build.purchase;
+    if (!purchase || !city->queue.CanConstruct(int(building), -1)) return false;
+    const FixedPoint cost{purchase->GetBuildingPurchaseCost(Simulation::PurchaseYield::gold, int(building))};
+    const auto value = FixedPoint::FromRaw(build.BuildingValue(int(building), nullptr));
+    auto threshold = ValueManager::NormalizeYields(cost, goldYield, m_player);
+    threshold *= FixedPoint{0.25f};
+    if (value < threshold || cost.raw < 0) return false;
+
+    const auto& account = savings()[unsigned(SAVINGS_TYPE::PURCHASE_SAVING)];
+    const auto& slush = savings()[unsigned(SAVINGS_TYPE::SLUSH_FUND)];
+    auto available = account;
+    available += slush;
+    if (!(cost < available)) return false;
+    auto half = FixedPoint{0.5f};
+    half *= cost;
+    auto twice = cost;
+    twice *= FixedPoint{2};
+    if (!(half < account) && !(twice < slush)) return false;
+
+    auto& manager = build.manager();
+    Simulation::CityCommandManager commands{manager.operations.Turns(), purchase, manager.roster.player.world.paused};
+    Simulation::PurchaseRequest request;
+    if (!commands.MakeBuilding(int(building), purchase->center, Simulation::PurchaseYield::gold, request) ||
+        !commands.CanStart(request)) return false;
+    commands.Start(request);
+    Spend(cost, SAVINGS_TYPE::PURCHASE_SAVING);
+    return true;
 }
 
 // Linux XP2 RVA 0x20a5450
@@ -8599,7 +8220,21 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     }
     balance() = FixedPoint::FromRaw(treasury.GetGoldBalance());
 
-    if (!config.IsHuman()) PurchasePlots();
+    auto& contracts = m_managedContracts.edit();
+    auto* tail = std::remove_if(contracts.begin(), contracts.end(), [this](const Control::Handle& contract) {
+        return !contract || contract->GetProgress() != Simulation::AICities::Progress::accepted ||
+               !contract->Validate(*this);
+    });
+    while (contracts.end() != tail) contracts.erase(contracts.end() - 1);
+    if (contracts.size() > 1)
+        std::stable_sort(contracts.begin(), contracts.end(), [](const Control::Handle& a, const Control::Handle& b) {
+            return a->GetPriority() > b->GetPriority();
+        });
+    if (!config.IsHuman()) {
+        for (auto& contract : contracts)
+            if (contract && contract->Update(*this)) contract->Execute(*this);
+        PurchasePlots();
+    }
     if (!config.IsHuman() && delta.raw < 0) {
         FixedPoint needed;
         auto threshold = delta;
@@ -9195,48 +8830,11 @@ GameCore::AI::OffTurnProcessingStatus Economic::DoOffTurn(GameCore::AI::ShouldCo
     return shouldContinue();
 }
 
-// XP2 pending 0x20a7470
+// Linux XP2 RVA 0x20a7470
 bool Economic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    /* XP2 assembly
-    0x20a7470: push   r14
-    0x20a7472: push   rbx
-    0x20a7473: push   rax
-    0x20a7474: mov    rbx,rsi
-    0x20a7477: mov    r14,rdi
-    0x20a747a: mov    rdi,rbx
-    0x20a747d: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x20a7482: mov    rcx,QWORD PTR [rax]
-    0x20a7485: mov    rdi,rax
-    0x20a7488: mov    rsi,r14
-    0x20a748b: call   QWORD PTR [rcx+0x90]
-    0x20a7491: test   al,al
-    0x20a7493: je     20a74dc
-    0x20a7495: lea    rdi,[r14+0x270]
-    0x20a749c: call   1ebc1f0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a74a1: mov    rdi,rax
-    0x20a74a4: mov    rsi,rbx
-    0x20a74a7: call   1e06740 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::Control::Handle const&)@plt>
-    0x20a74ac: mov    rdi,rbx
-    0x20a74af: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x20a74b4: mov    rbx,rax
-    0x20a74b7: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20a74bc: mov    rcx,QWORD PTR [rax]
-    0x20a74bf: mov    esi,0xcbf885ac
-    0x20a74c4: mov    rdi,rax
-    0x20a74c7: call   QWORD PTR [rcx+0x48]
-    0x20a74ca: mov    rdi,rbx
-    0x20a74cd: mov    rsi,rax
-    0x20a74d0: mov    rdx,r14
-    0x20a74d3: call   1ece770 <void GameCore::AI::Control::Contract::LogContract<GameCore::AI::Economic>(GameCore::Interfaces::ILogFile1*, GameCore::AI::Economic const&) const@plt>
-    0x20a74d8: mov    al,0x1
-    0x20a74da: jmp    20a74de
-    0x20a74dc: xor    eax,eax
-    0x20a74de: add    rsp,0x8
-    0x20a74e2: pop    rbx
-    0x20a74e3: pop    r14
-    0x20a74e5: ret
-    */
-    ::xp2::unimplemented(0x20a7470);
+    if (!contract->Validate(*this)) return false;
+    m_managedContracts.edit().push_back(contract);
+    return true;
 }
 
 // Linux XP2 RVA 0x2127f70

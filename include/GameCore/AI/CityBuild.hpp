@@ -483,7 +483,7 @@ struct Economic {
     bool m_Initialized = false;
     GameCore::Player::Instance* m_player = nullptr;
     FAutoVariable<Control::ControlPriority, Economic> m_priority{};
-    Message::Handle m_turnActivatedSignal{}, m_startTurnSignal{}, m_offTurnSignal{}, m_newUnitCallback{};
+    Message::Handle m_turnActivatedSignal{}, m_startTurnSignal{}, m_offTurnSignal{}, m_receivedContractSignal{}, m_newUnitCallback{};
     bool m_doneOffTurn = false;
     FAutoVariable<FixedPoint, Economic> m_currentBalance{};
     FAutoVariable<FixedPoint, Economic> m_cityIncome{}, m_religiousIncome{}, m_diplomaticIncome{};
@@ -493,12 +493,14 @@ struct Economic {
     FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, Economic> m_savingWeights{};
     FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, Economic> m_yieldPriorityBoost{};  // 0x200
     FAutoVariable<::Types::InlineVector<FixedPoint, 4>, Economic> m_savings{};
+    FAutoVariable<::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>, Economic> m_managedContracts{};
     FAutoVariable<Trade::Player, Economic> m_tradeManager{};
 
     // Standalone bindings for the resolved leader list and game definitions.
     const GameCore::Game::GreatPeople* people = nullptr;
     YieldTypes goldYield{-1};
     void bindSavings(std::array<int, 4> weights, YieldTypes gold, const GameCore::Game::GreatPeople& timeline);
+    const auto& contracts() const { return m_managedContracts.m_value; }
     auto& savings() { return m_savings.m_value; }
     void setSavings(std::array<FixedPoint, 4> values) { std::copy(values.begin(), values.end(), savings().begin()); }
     auto& balance() { return m_currentBalance.m_value; }
@@ -509,7 +511,7 @@ struct Economic {
     int deficitTurns() const { return m_turnsWithNegativeIncome.m_value; }
     auto& tradeManager() { return m_tradeManager.m_value; }
     auto& yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
-    bool TryPurchaseUnit(CityManager&, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation);
+    bool TryPurchaseUnit(GameCore::City::Instance* city, UnitTypes unit, MilitaryFormationTypes formation);
 
 public:
     // XP2 declaration 0x20a3110
@@ -530,7 +532,6 @@ public:
     void Uninitialize();
     void AnalyzeIncome();
     bool TryPurchasePlot(const GameCore::PlotCoord & location);
-    // XP2 declaration 0x20a5050
     bool TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building);
     bool TryUpgradeUnit(GameCore::Unit::Instance * unit);
     bool CanPurchasePlot(const GameCore::PlotCoord & location) const;
@@ -548,7 +549,6 @@ public:
     void PayOffTribes();
     void DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded);
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
-    // XP2 declaration 0x20a7470
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
 };
