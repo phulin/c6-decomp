@@ -1372,13 +1372,20 @@ struct UnitDefinitions {
         return ref;
     }
 
-    template<class T>
-    static T& append(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) {
+    template<class T, class Initialize>
+    static T& append(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows, Initialize initialize) {
         auto row = std::make_unique<T>();
         auto& ref = *row;
         row->SetCollectionIndex(rows.GetCount());
+        // push_back orders the secondary lookup by the row's current type hash.
+        initialize(ref);
         const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
         return ref;
+    }
+
+    template<class T>
+    static T& append(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) {
+        return append(rows, [](T&) {});
     }
 };
 
@@ -4981,9 +4988,10 @@ void archivedOpeningProduction() {
     const auto combat = GameCore::PseudoYieldTypes(defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1).GetCollectionIndex());
     const auto explorer = GameCore::PseudoYieldTypes(defs.addWeight("PSEUDOYIELD_UNIT_EXPLORER", 1).GetCollectionIndex());
     for (const char* name : {"YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
-        auto& yield = defs.append(GetYieldDefinitions());
-        yield.SetYieldType(name);
-        yield.SetDefaultValue(1);
+        defs.append(GetYieldDefinitions(), [&](auto& yield) {
+            yield.SetYieldType(name);
+            yield.SetDefaultValue(1);
+        });
     }
     GameCore::Definition::Building_YieldChange culture;
     culture.SetYieldReference(GetYieldDefinitions().At(4));
@@ -6557,9 +6565,10 @@ struct StrategicLifetimeTest {
         for (auto name : {"Nearest Enemy City", "Nearest Friendly City", "New Resources", "Inner Ring Yield",
                           "Total Yield", "Coastal", "Fresh Water", "Specific Resource", "Specific Feature",
                           "Resource Class", "Foreign Continent", "Cultural Pressure"}) {
-            auto& condition = defs.append(GetPlotEvalConditionDefinitions());
-            condition.SetDatabaseRowId(condition.GetCollectionIndex() + 1);
-            condition.SetConditionType(name);
+            defs.append(GetPlotEvalConditionDefinitions(), [&](auto& condition) {
+                condition.SetDatabaseRowId(condition.GetCollectionIndex() + 1);
+                condition.SetConditionType(name);
+            });
         }
         auto& global = defs.catalog.global_ai;
         global.Initialize();
