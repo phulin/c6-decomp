@@ -11,9 +11,9 @@ rva	implementation	test	status	limits
 0x2344c20	GameEffects::Effects::AdjustAllProjectsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x2344ca0	GameEffects::Effects::AdjustAllProjectsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
 0x2344d30	GameEffects::Effects::AdjustAllProjectsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
-0x2344fa0	GameEffects::Effects::AdjustBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2345150	GameEffects::Effects::AdjustBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
-0x23452a0	GameEffects::Effects::AdjustBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
+0x2344fa0	GameEffects::Effects::AdjustBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Current BuildingType and DistrictType collections, independent 32-entry buffers and signed Q8 Amount.
+0x2345150	GameEffects::Effects::AdjustBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Current context stream supplies the player. District matches use collection indices before explicit owner replacements. Requires linked district references.
+0x23452a0	GameEffects::Effects::AdjustBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Repeats both scans against current definitions and player replacements. Negates each percent before Q8 conversion.
 0x23459f0	GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x2345ba0	GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
 0x2345de0	GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
@@ -229,3 +229,4 @@ rva	implementation	test	status	limits
 0x2d53560	GameCore::Tag::Repository::GetVocabularyTags	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	First matching vocabulary, then all tag indices in table order.
 0x2d53670	GameCore::Tag::Repository::GetTagVocabulary	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Borrowed vocabulary or null for an invalid tag or UINT32_MAX vocabulary.
 0x2d536f0	GameCore::Tag::Repository::GetTagVocabulary	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Named lookup returns null on a miss.
+0x246e630	GameEffects::Effects::AdjustBuildingProduction::AdjustBuildingProduction	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	DWARF size 64. CityEffect at +0. Building vector at +8, scalar at +32 untouched until Initialize, district vector at +40. Host allocation. Reverse cleanup checked by tools/effect_lifetimes.py.

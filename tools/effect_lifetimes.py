@@ -19,7 +19,13 @@ RESTORE = ("mov rdi,rbx", "pop rbx")
 GRANT = "GrantPlayerSpecificTechBoostGreatPerson"
 TRACKED = "TooltippedTrackedValue"
 BASE = "BaseEffect"
-CITY_YIELDS = ("AdjustCityYieldChange", "AdjustCityYieldModifier")
+# First and second element type, then second vector offset in the XP2 layout.
+CITY_VECTORS = {
+    "AdjustCityYieldChange": ("YieldTypes", "int", 32),
+    "AdjustCityYieldModifier": ("YieldTypes", "int", 32),
+    "AdjustBuildingProduction": ("BuildingTypes", "DistrictTypes", 40),
+    "AdjustUnitPurchaseCost": ("UnitTypes", "int", 32),
+}
 DIPLO = "DiplomacyBaseEffect"
 SIMPLE = "DiplomacySimpleEffect"
 COMBAT = {"AdjustPlayerStrengthModifier", "AdjustUnitCombatUnitCapture", "AdjustUnitStrengthFromCulturalIdentity"}
@@ -138,6 +144,15 @@ def verify_native(native, records):
     abstract = set()
     for name, entries in owners.items():
         layout = layouts[name]
+        if name in CITY_VECTORS:
+            first, second, offset = CITY_VECTORS[name]
+            def vector_type(t):
+                value = "int" if t == "int" else "GameCore::" + t
+                return f"Types::Vector<{value}, Types::LinearAlloc::Default<1, 0> >"
+            members = [(m["offset"], m["type"]) for m in layout["members"] if "offset" in m]
+            scalar = [(32, "int")] if name == "AdjustBuildingProduction" else []
+            require(layout["bases"][0]["name"] == NS + "CityEffect" and layout["size"] == offset + 24 and
+                    members == [(8, vector_type(first)), *scalar, (offset, vector_type(second))], name)
         cleanup[name] = complete_body(native, entries["D2"], layout, got) if "D2" in entries else []
         if name == TRACKED:
             require(name not in tables and "D0" not in entries, name)
@@ -271,14 +286,17 @@ def verify_host(records, cleanup, abstract):
             kinds.append("ResourceEffects")
         if name == SIMPLE or end == code["end_" + SIMPLE]:
             kinds = [library[k] for k in cleanup[SIMPLE]] + [DIPLO]
-        elif name in CITY_YIELDS:
+        elif name in CITY_VECTORS:
+            first, second, offset = CITY_VECTORS[name]
             # Clang appends the requires-clause to the Vector destructor symbol.
+            def vector_destructor(t):
+                element = "i" if t == "int" else f"N8GameCore{len(t)}{t}E"
+                return f"_ZN5Types6VectorI{element}NS_11LinearAlloc7DefaultILj1ELj0EEEED2Ev"
             require(release == virtual and members == ["Vector", "Vector"] and len(calls) == 3 and
-                    calls[0].startswith("_ZN5Types6VectorIiNS_11LinearAlloc7DefaultILj1ELj0EEEED2Ev") and
-                    calls[1].startswith("_ZN5Types6VectorIN8GameCore10YieldTypesENS_11LinearAlloc7DefaultILj1ELj0EEEED2Ev") and
+                    calls[0].startswith(vector_destructor(second)) and calls[1].startswith(vector_destructor(first)) and
                     calls[2] == symbol(NS + BASE, "D2"), f"{name}: wrong vector lifetimes")
             body = code[end[0][4:]]
-            require(body[5:9] == ("add rdi,0x20", "call " + calls[0], "lea rdi,[rbx+0x8]", "call " + calls[1])
+            require(body[5:9] == (f"add rdi,{offset:#x}", "call " + calls[0], "lea rdi,[rbx+0x8]", "call " + calls[1])
                     and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
             continue
         elif end[0][4:] in contexts:

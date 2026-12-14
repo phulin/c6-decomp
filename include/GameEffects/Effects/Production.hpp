@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
+#include "Types/Vector.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
 #include <string>
@@ -330,18 +332,21 @@ public:
 };
 
 // Linux XP2 RVA 0x2431050 0x2431080
-struct AdjustBuildingProduction {
-    Simulation::ProductionModifiers::Index amount = 0;
-    std::vector<Simulation::ProductionModifiers::Index> buildings{}, districts{};
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
+struct AdjustBuildingProduction : CityEffect {
+    AdjustBuildingProduction();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246e630
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0>> m_Buildings;
+    int m_ProductionModifier;
+    Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1, 0>> m_Districts;
 };
 
 // Linux XP2 RVA 0x24338c0

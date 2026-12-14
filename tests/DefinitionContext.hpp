@@ -53,6 +53,9 @@ struct DefinitionContext : Initialization::Effects, TurnEffects {
     Initialization::GameStream stream{game, *this, pause, deals};
     GameCore::Context::Instance context{stream};
 
+    explicit DefinitionContext(Initialization::Initializer& live) : stream{live, *this, pause, deals} {
+        GameCore::Context::Globals::ms_pkCurrentContext = &context;
+    }
     DefinitionContext() { GameCore::Context::Globals::ms_pkCurrentContext = &context; }
 };
 

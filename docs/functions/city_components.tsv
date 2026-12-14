@@ -6,9 +6,9 @@ rva	implementation	test	status	limits
 0x2352e10	GameEffects::Effects::AdjustPlotPurchaseCost::Initialize	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
 0x2352e90	GameEffects::Effects::AdjustPlotPurchaseCost::Apply	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
 0x2352eb0	GameEffects::Effects::AdjustPlotPurchaseCost::Remove	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
-0x235ab00	GameEffects::Effects::AdjustUnitPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp units	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x235ac60	GameEffects::Effects::AdjustUnitPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp units	implemented	Bind the owner replacement list.
-0x235ad50	GameEffects::Effects::AdjustUnitPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp units	implemented	Bind the owner replacement list.
+0x235ab00	GameEffects::Effects::AdjustUnitPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	Current UnitType collection and signed Q8 Amount list use independent 32-entry buffers.
+0x235ac60	GameEffects::Effects::AdjustUnitPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	Empty amounts fail before owner lookup. Current context stream supplies the player roster. Missing amounts reuse the first value.
+0x235ad50	GameEffects::Effects::AdjustUnitPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	Re-resolves the current owner roster and negates the selected amount before each gold edit.
 0x2369510	GameEffects::Effects::EnableBuildingFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Decoded tag or definition index.
 0x2369590	GameEffects::Effects::EnableBuildingFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
 0x23695b0	GameEffects::Effects::EnableBuildingFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
@@ -68,3 +68,4 @@ rva	implementation	test	status	limits
 0x28bcf50	GameCore::City::Buildings::SetEraCreated	tests/GameCore/City/Transfer.cpp building_components	implemented	Signed low 16 bits.
 0x2869290	GameCore::City::Buildings::EditCity	tests/GameCore/City/Transfer.cpp building_components	implemented	Requires an initialized parent.
 0x2864660	GameCore::City::Buildings::GetNumBuildings	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords	implemented	Supplied definitions in collection index order.
+0x24c6a70	GameEffects::Effects::AdjustUnitPurchaseCost::AdjustUnitPurchaseCost	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	DWARF size 56. CityEffect at +0. Unit and amount vectors at +8 and +32. Host allocation. Reverse cleanup checked by tools/effect_lifetimes.py.

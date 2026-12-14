@@ -1,6 +1,7 @@
 #include "GameEffects/Effects/Purchase.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "ConstructionFixture.hpp"
+#include "CityProductionFixture.hpp"
+#include "GameCore/Definition/Unit.hpp"
 
 #include <array>
 #include <iostream>
@@ -206,23 +207,54 @@ void faith() {
           "missing definition defaults");
 }
 
+void unit_purchase_cost() {
+    using Effect = GameEffects::Effects::AdjustUnitPurchaseCost;
+    static_assert(sizeof(Effect) == 56 && std::is_base_of_v<GameEffects::Effects::CityEffect, Effect>);
+    Effect fresh;
+    check(!fresh.Apply(nullptr) && !fresh.Remove(nullptr), "empty amounts fail before city lookup");
+    Test::CityProductionFixture f;
+    auto& rows = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    for (int index : {2, 0, 3, 1}) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetUnitType(("U" + std::to_string(index)).c_str());
+        row->SetCollectionIndex(index);
+        rows.push_back(std::move(row));
+    }
+    auto& g = f.city.EditGold();
+    g.Initialize(f.city, {4, 3, 2, 5});
+    f.roster.grants.build_units = {1, -1, 3, 1};
+    f.definition->arguments = {{"UnitType", "U0, U1, unknown, U2, U3"}, {"Amount", "2.5, invalid, 7, -0.25"}};
+    GameEffects::Factories::EffectFactory<Effect> factory;
+    auto effect = factory.Create(f.params);
+    check(effect && f.owner.use_count() == 2 && f.ref.use_count() == 2 && !effect->Remove(f.owner, 0),
+          "unit effect borrows arguments and rejects a non-city");
+    check(effect->Apply(f.subject, 0) && g.unit_discount == std::vector<Int>{0, 4, 0, -1},
+          "duplicate replacements use the first amount as fallback and skip unavailable units");
+    f.roster.grants.build_units[3] = 0;
+    check(effect->Remove(f.subject, 0) && g.unit_discount == std::vector<Int>{-2, 2, 0, 0},
+          "removal resolves the current unit replacements");
+    auto copy = dynamic_cast<const Effect&>(*effect);
+    f.definition->arguments = {{"Amount", "5"}};
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) && effect->Remove(f.subject, 0),
+          "empty unit list succeeds with amounts");
+    std::string units = "U0", amounts = "1";
+    for (int i = 1; i < 35; ++i) { units += ",U0"; amounts += ",1"; }
+    f.definition->arguments = {{"UnitType", units}, {"Amount", amounts}};
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) &&
+          g.unit_discount == std::vector<Int>{-2, 34, 0, 0} && effect->Remove(f.subject, 0),
+          "bounded argument arrays");
+    f.definition->arguments.clear();
+    check(effect->Initialize(f.params) && !effect->Apply(f.subject, 0) && !effect->Remove(f.subject, 0),
+          "reinitialization clears amount storage");
+    std::weak_ptr<GameEffects::IModifierEffect> weak = effect;
+    effect.reset();
+    check(weak.expired() && copy.Apply(&f.city) && g.unit_discount == std::vector<Int>{0, 4, 0, -1} &&
+          copy.Remove(&f.city), "independent unit and amount storage outlives factory product");
+}
+
 void units() {
     Fixture f;
     auto& g = f.gold;
-    GameEffects::Effects::AdjustUnitPurchaseCost effect;
-    f.owner.build_units = {1, -1, 3, 1};
-    const Int types[]{0, 1, 2, 3}, amounts[]{513, 7 * 256, -1};
-    check(effect.Initialize(types, {}) && !effect.Apply(g, f.owner) && !effect.Remove(g, f.owner),
-          "empty amount list fails before lookup");
-    check(effect.Initialize(types, amounts) && effect.Apply(g, f.owner) &&
-          g.unit_discount == std::vector<Int>{0, 4, 0, -1}, "duplicate replacement and amount zero fallback");
-    check(effect.Remove(g, f.owner) && g.unit_discount == std::vector<Int>(4), "reverse unit list");
-    std::array<Int, 35> many{};
-    check(effect.Initialize(many, many) && effect.units.size() == 32 && effect.amounts.size() == 32,
-          "two bounded argument arrays");
-    check(effect.Initialize({}, amounts) && effect.Apply(g, f.owner) && effect.Remove(g, f.owner),
-          "empty unit list succeeds with amounts");
-
     GameEffects::Effects::AdjustAllUnitsPurchaseCost all;
     check(all.Initialize(-257, "LAND") && all.Apply(g, f.units) &&
           g.unit_discount == std::vector<Int>{-2, 0, 0, 0} && all.Remove(g, f.units), "land non-civilians");
@@ -276,6 +308,7 @@ int main() {
         gold_founding();
         gold_state();
         faith();
+        unit_purchase_cost();
         units();
         buildings();
         citizen_yield();
@@ -298,8 +331,6 @@ int main() {
 // XP2 test 0x24a6b90 AdjustPlotPurchaseCost::AdjustPlotPurchaseCost
 
 // XP2 test 0x2608ca0 AdjustPlotPurchaseCostTerrain::AdjustPlotPurchaseCostTerrain
-
-// XP2 test 0x24c6a70 AdjustUnitPurchaseCost::AdjustUnitPurchaseCost
 
 // XP2 test 0x24e0430 EnableBuildingFaithPurchase::EnableBuildingFaithPurchase
 

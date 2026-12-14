@@ -1,4 +1,10 @@
 #include "GameEffects/Effects/Production.hpp"
+#include "GameEffects/Effects/CityOwner.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -26,19 +32,26 @@ T& Bound(T* value) {
     return *value;
 }
 
-void ChangeBuildings(GameCore::City::BuildQueue& queue, const GameEffects::Effects::AdjustBuildingProduction& effect, Index amount) {
-    const auto& work = Bound(queue.effects.buildings);
-    for (const auto district : effect.districts) {
-        if (district == -1) continue;
-        for (std::size_t i = 0; i < work.definitions.size(); ++i) {
-            if (work.definitions[i].rules.prerequisite_district == district)
-                queue.ChangeBuildingProductionModifier(static_cast<Index>(i), amount);
+void ChangeBuildings(GameCore::City::Instance& city, std::span<const GameCore::DistrictTypes> districts,
+                     std::span<const GameCore::BuildingTypes> buildings, const int& modifier, bool remove) {
+    auto& queue = city.EditBuildQueue();
+    const auto& player = Modifiers::CityEffectOwner(city.GetOwner());
+    // Construction leaves the scalar untouched. XP2 reads it only for an actual write.
+    const auto amount = [&] {
+        return remove ? static_cast<int>(0u - static_cast<unsigned>(modifier)) : modifier;
+    };
+    for (const auto district : districts) {
+        if (static_cast<int>(district) == -1) continue;
+        for (const auto& row : GameCore::Definitions::GetBuildingDefinitions()) {
+            if (row->GetPrereqDistrict() &&
+                row->GetPrereqDistrictReference()->GetCollectionIndex() == static_cast<unsigned>(district))
+                queue.ChangeBuildingProductionModifier(row->GetCollectionIndex(), amount());
         }
     }
-    for (const auto type : effect.buildings) {
-        const auto index = work.player ? work.player->GetBuildBuilding(type)
-            : work.build_building ? work.build_building(type) : type;
-        if (index != -1) queue.ChangeBuildingProductionModifier(index, amount);
+    for (const auto type : buildings) {
+        const auto& production = Bound(Bound(player.GetCities()).production);
+        const auto index = production.GetBuildBuilding(static_cast<int>(type));
+        if (index != -1) queue.ChangeBuildingProductionModifier(index, amount());
     }
 }
 
@@ -534,23 +547,39 @@ bool AdjustAllDistrictsProduction::Remove(GameCore::City::BuildQueue& queue) con
     return true;
 }
 
+// Linux XP2 RVA 0x246e630
+AdjustBuildingProduction::AdjustBuildingProduction() = default;
+
 // Linux XP2 RVA 0x2344fa0
-bool AdjustBuildingProduction::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    buildings = Simulation::ProductionModifiers::CopyArguments(args.buildings);
-    districts = Simulation::ProductionModifiers::CopyArguments(args.districts);
+bool AdjustBuildingProduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+
+    ArgumentProcessor::ArgumentIndexList buildings;
+    const auto end = args.GetDefinitionIndices("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), buildings);
+    m_Buildings.clear();
+    m_Buildings.reserve(buildings.size());
+    for (auto it = buildings.begin(); it != end; ++it)
+        m_Buildings.push_back(GameCore::BuildingTypes(*it));
+
+    ArgumentProcessor::ArgumentIndexList districts;
+    const auto last = args.GetDefinitionIndices("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), districts);
+    m_Districts.clear();
+    m_Districts.reserve(districts.size());
+    for (auto it = districts.begin(); it != last; ++it)
+        m_Districts.push_back(GameCore::DistrictTypes(*it));
     return true;
 }
 
 // Linux XP2 RVA 0x2345150
-bool AdjustBuildingProduction::Apply(GameCore::City::BuildQueue& queue) const {
-    Simulation::ProductionModifiers::ChangeBuildings(queue, *this, amount);
+bool AdjustBuildingProduction::Apply(CityReference city) {
+    Simulation::ProductionModifiers::ChangeBuildings(*city, m_Districts, m_Buildings, m_ProductionModifier, false);
     return true;
 }
 
 // Linux XP2 RVA 0x23452a0
-bool AdjustBuildingProduction::Remove(GameCore::City::BuildQueue& queue) const {
-    Simulation::ProductionModifiers::ChangeBuildings(queue, *this, -amount);
+bool AdjustBuildingProduction::Remove(CityReference city) {
+    Simulation::ProductionModifiers::ChangeBuildings(*city, m_Districts, m_Buildings, m_ProductionModifier, true);
     return true;
 }
 
@@ -1523,39 +1552,6 @@ const char* AdjustBuildingProduction::GetTypeName() { return "EFFECT_ADJUST_BUIL
 
 // Linux XP2 RVA 0x2344f90
 void AdjustBuildingProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246e630
-void AdjustBuildingProduction::Construct() {
-    /* XP2 assembly
-    0x246e630: push   r15
-    0x246e632: push   r14
-    0x246e634: push   rbx
-    0x246e635: mov    rbx,rdi
-    0x246e638: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x246e63d: mov    rax,QWORD PTR [rip+0x16b138c]        # 3b1f9d0 <vtable for GameEffects::Effects::AdjustBuildingProduction+0xe5618>
-    0x246e644: add    rax,0x10
-    0x246e648: mov    QWORD PTR [rbx],rax
-    0x246e64b: lea    r14,[rbx+0x8]
-    0x246e64f: mov    rdi,r14
-    0x246e652: call   1e32900 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x246e657: lea    rdi,[rbx+0x28]
-    0x246e65b: call   1f46780 <Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x246e660: pop    rbx
-    0x246e661: pop    r14
-    0x246e663: pop    r15
-    0x246e665: ret
-    0x246e666: mov    r15,rax
-    0x246e669: mov    rdi,r14
-    0x246e66c: call   1fb9150 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x246e671: jmp    246e676
-    0x246e673: mov    r15,rax
-    0x246e676: mov    rdi,rbx
-    0x246e679: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x246e67e: mov    rdi,r15
-    0x246e681: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x246e630);
-}
 
 // Linux XP2 RVA 0x23459d0
 const char* AdjustCityAllMilitaryUnitsProduction::GetTypeName() { return "EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"; }

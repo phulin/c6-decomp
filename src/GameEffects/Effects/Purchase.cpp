@@ -1,4 +1,9 @@
 #include "GameEffects/Effects/Purchase.hpp"
+#include "GameEffects/Effects/CityOwner.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include <algorithm>
@@ -14,14 +19,17 @@ void change_building(GameCore::City::Gold& gold, const PlayerBuildingProduction&
     if (index != -1) gold.ChangeBuildingCostModifier(index, amount);
 }
 
-bool change_units(GameCore::City::Gold& gold, const Initialization::GrantPlayer& owner,
-    const GameEffects::Effects::AdjustUnitPurchaseCost& effect, bool remove) {
-    if (effect.amounts.empty()) return false;
-    for (std::size_t i = 0; i < effect.units.size(); ++i) {
-        const auto index = owner.GetBuildUnit(effect.units[i]);
+bool change_units(GameEffects::CityReference city, std::span<const GameCore::UnitTypes> units,
+                  std::span<const int> amounts, bool remove) {
+    if (amounts.empty()) return false;
+    const auto& owner = Modifiers::CityEffectOwner(city->GetOwner());
+    for (std::size_t i = 0; i < units.size(); ++i) {
+        const auto* replacements = owner.GetUnits();
+        if (!replacements) throw std::logic_error("missing unit purchase roster");
+        const auto index = replacements->GetBuildUnit(static_cast<int>(units[i]));
         if (index == -1) continue;
-        const auto amount = effect.amounts[i < effect.amounts.size() ? i : 0];
-        gold.ChangeUnitCostModifier(index, remove ? negate(amount) : amount);
+        const auto amount = amounts[i < amounts.size() ? i : 0];
+        city->EditGold().ChangeUnitCostModifier(index, remove ? negate(amount) : amount);
     }
     return true;
 }
@@ -63,24 +71,36 @@ bool AdjustBuildingPurchaseCost::Remove(GameCore::City::Gold& gold, const Simula
     return true;
 }
 
+// Linux XP2 RVA 0x24c6a70
+AdjustUnitPurchaseCost::AdjustUnitPurchaseCost() = default;
+
 // Linux XP2 RVA 0x235ab00
-bool AdjustUnitPurchaseCost::Initialize(std::span<const Simulation::PurchaseEffects::Int> types, std::span<const Simulation::PurchaseEffects::Int> amounts_q8) {
-    types = types.first(std::min<std::size_t>(32, types.size()));
-    units.assign(types.begin(), types.end());
-    amounts.clear();
-    for (auto value : amounts_q8.first(std::min<std::size_t>(32, amounts_q8.size())))
-        amounts.push_back(value >> 8);
+bool AdjustUnitPurchaseCost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    ArgumentProcessor::ArgumentIndexList units;
+    const auto end = args.GetDefinitionIndices("UnitType", GameCore::Definitions::GetUnitDefinitions(), units);
+    m_Units.clear();
+    m_Units.reserve(units.size());
+    for (auto it = units.begin(); it != end; ++it)
+        m_Units.push_back(GameCore::UnitTypes(*it));
+
+    std::array<int, 32> amounts;
+    const auto last = args.GetNumericValues("Amount", amounts);
+    m_Amounts.clear();
+    m_Amounts.reserve(amounts.size());
+    for (auto it = amounts.begin(); it != last; ++it)
+        m_Amounts.push_back(GameCore::FixedPoint::AsInt(*it));
     return true;
 }
 
 // Linux XP2 RVA 0x235ac60
-bool AdjustUnitPurchaseCost::Apply(GameCore::City::Gold& gold, const Simulation::Initialization::GrantPlayer& owner) const {
-    return Simulation::PurchaseEffects::change_units(gold, owner, *this, false);
+bool AdjustUnitPurchaseCost::Apply(CityReference city) {
+    return Simulation::PurchaseEffects::change_units(city, m_Units, m_Amounts, false);
 }
 
 // Linux XP2 RVA 0x235ad50
-bool AdjustUnitPurchaseCost::Remove(GameCore::City::Gold& gold, const Simulation::Initialization::GrantPlayer& owner) const {
-    return Simulation::PurchaseEffects::change_units(gold, owner, *this, true);
+bool AdjustUnitPurchaseCost::Remove(CityReference city) {
+    return Simulation::PurchaseEffects::change_units(city, m_Units, m_Amounts, true);
 }
 
 // Linux XP2 RVA 0x23cd4b0
@@ -409,39 +429,6 @@ const char* AdjustUnitPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_UNIT_P
 
 // Linux XP2 RVA 0x235aaf0
 void AdjustUnitPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c6a70
-void AdjustUnitPurchaseCost::Construct() {
-    /* XP2 assembly
-    0x24c6a70: push   r15
-    0x24c6a72: push   r14
-    0x24c6a74: push   rbx
-    0x24c6a75: mov    rbx,rdi
-    0x24c6a78: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24c6a7d: mov    rax,QWORD PTR [rip+0x164674c]        # 3b0d1d0 <vtable for GameEffects::Effects::AdjustUnitPurchaseCost+0xc8c68>
-    0x24c6a84: add    rax,0x10
-    0x24c6a88: mov    QWORD PTR [rbx],rax
-    0x24c6a8b: lea    r14,[rbx+0x8]
-    0x24c6a8f: mov    rdi,r14
-    0x24c6a92: call   1e66a70 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x24c6a97: lea    rdi,[rbx+0x20]
-    0x24c6a9b: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x24c6aa0: pop    rbx
-    0x24c6aa1: pop    r14
-    0x24c6aa3: pop    r15
-    0x24c6aa5: ret
-    0x24c6aa6: mov    r15,rax
-    0x24c6aa9: mov    rdi,r14
-    0x24c6aac: call   1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24c6ab1: jmp    24c6ab6
-    0x24c6ab3: mov    r15,rax
-    0x24c6ab6: mov    rdi,rbx
-    0x24c6ab9: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24c6abe: mov    rdi,r15
-    0x24c6ac1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x24c6a70);
-}
 
 // Linux XP2 RVA 0x23694f0
 const char* EnableBuildingFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_BUILDING_FAITH_PURCHASE"; }

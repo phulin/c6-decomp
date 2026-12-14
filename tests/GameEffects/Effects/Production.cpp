@@ -5,7 +5,9 @@
 #include "GameCore/Unit/Commands/Production.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
-#include "ConstructionFixture.hpp"
+#include "CityProductionFixture.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
 
 #include <iostream>
 #include <limits>
@@ -239,15 +241,44 @@ void CheckRecordedGranaryFactors() {
         "all 62 archived feature multipliers");
 }
 
+struct BuildingEffectFixture : Test::CityProductionFixture {
+    PlayerBuildingProduction replacements;
+
+    BuildingEffectFixture() {
+        using namespace GameCore::Definition;
+        auto& districts = const_cast<DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions());
+        auto district = std::make_unique<District>();
+        district->SetDistrictType("ZONE");
+        district->SetCollectionIndex(1);
+        auto& rows = const_cast<BuildingCollection&>(GameCore::Definitions::GetBuildingDefinitions());
+        for (int index : {2, 0, 3, 1}) {
+            auto row = std::make_unique<Building>();
+            row->SetBuildingType(("B" + std::to_string(index)).c_str());
+            row->SetCollectionIndex(index);
+            if (index == 2 || index == 0) {
+                row->SetPrereqDistrict("ZONE");
+                row->SetPrereqDistrictReference(district.get());
+            }
+            rows.push_back(std::move(row));
+        }
+        districts.push_back(std::move(district));
+        replacements.build_buildings = {2, 1, 2, -1};
+        cities.players.at(0).production = &replacements;
+        queue.building_multipliers_q8.assign(4, 256);
+        queue.buildings_q8.resize(4);
+    }
+};
+
 void CheckActivation() {
+    BuildingEffectFixture live;
+    auto& q = live.queue;
     Fixture f;
-    auto& q = f.queue;
-    auto& y = f.yields;
-    const std::array types{1};
+    CityYields y{f.city, f.citizens, q, f.world, f.state};
+    live.definition->arguments = {{"Amount", "25"}, {"BuildingType", "B1"}};
     GameEffects::Effects::AdjustBuildingProduction indexed;
     GameEffects::Effects::AdjustCityProductionBuilding flat;
     GameEffects::Effects::AdjustAllBuildingProductionModifier category;
-    Check(indexed.Initialize({.amount_q8 = 25 * 256, .buildings = types}) && indexed.Apply(q) &&
+    Check(indexed.Initialize(live.params) && indexed.Apply(&live.city) &&
         flat.Initialize({.amount_q8 = 2 * 256}) && flat.Apply(&y) &&
         category.Initialize({.amount_q8 = 50 * 256}) && category.Apply(q), "install three production effects");
     q.effects.buildings = nullptr; // Prevalidated order with a resolved cost.
@@ -257,10 +288,8 @@ void CheckActivation() {
     Check(y.GetProductionYield(0) == 512 && y.GetProductionYield() == 1536 &&
         !q.DoTurnActivate({30}, rates) && q.GetCurrentBuildProgress() == 1920 && q.overflow_q8 == 0,
         "category modifies selected yield once, building factor scales queue progress");
-    q.effects.buildings = &f.construction;
-    Check(indexed.Remove(q) && flat.Remove(&y) && category.Remove(q),
+    Check(indexed.Remove(&live.city) && flat.Remove(&y) && category.Remove(q),
         "remove the three effects");
-    q.effects.buildings = nullptr;
     Check(!q.DoTurnActivate({30}, rates) && q.GetCurrentBuildProgress() == 2432,
         "unmodified second activation preserves prior progress");
 }
@@ -329,21 +358,35 @@ void CheckProjects() {
 }
 
 void CheckBuildings() {
-    Fixture f;
+    using Effect = GameEffects::Effects::AdjustBuildingProduction;
+    static_assert(sizeof(Effect) == 64 && std::is_base_of_v<GameEffects::Effects::CityEffect, Effect>);
+    BuildingEffectFixture f;
     auto& q = f.queue;
-    f.buildings[0].rules.prerequisite_district = f.buildings[2].rules.prerequisite_district = 1;
-    const std::array types{0, 1, 3, -1};
-    const std::array zones{1, -1, 1};
-    GameEffects::Effects::AdjustBuildingProduction effect;
-    Check(effect.Initialize({.amount_q8 = 25 * 256, .buildings = types, .districts = zones}) &&
-        effect.Apply(q) && q.building_multipliers_q8 == std::vector{384, 320, 448, 256},
-        "district scans retain duplicates, only explicit building types use replacements");
-    f.building_player.build_buildings[0] = 0;
-    Check(effect.Remove(q) && q.building_multipliers_q8 == std::vector{192, 256, 320, 256},
+    Effect fresh;
+    Check(fresh.Apply(&f.city) && fresh.Remove(&f.city) && q.building_multipliers_q8 == std::vector<int>(4, 256),
+        "fresh building and district lists make no changes before initialization");
+    f.definition->arguments = {{"Amount", "25.75"}, {"BuildingType", "B0, B1, missing, B3"},
+                               {"DistrictType", "ZONE, missing, ZONE"}};
+    GameEffects::Factories::EffectFactory<Effect> factory;
+    auto effect = factory.Create(f.params);
+    Check(effect && f.owner.use_count() == 2 && f.ref.use_count() == 2 && !effect->Apply(f.owner, 0),
+        "building effect borrows arguments and rejects a non-city");
+    Check(effect->Apply(f.subject, 0) && q.building_multipliers_q8 == std::vector{384, 320, 448, 256},
+        "district scans retain duplicates and collection indices, only explicit buildings use replacements");
+    f.replacements.build_buildings[0] = 0;
+    Check(effect->Remove(f.subject, 0) && q.building_multipliers_q8 == std::vector{192, 256, 320, 256},
         "removal repeats scans with current replacements");
-    const std::array<int, 34> many{};
-    Check(effect.Initialize({.buildings = many}) && effect.buildings.size() == 32 && effect.districts.empty(),
-        "initialization replaces both lists and bounds each at 32");
+    auto copy = dynamic_cast<const Effect&>(*effect);
+    std::string many = "B1";
+    for (int i = 1; i < 34; ++i) many += ",B1";
+    f.definition->arguments = {{"Amount", "25"}, {"BuildingType", many}};
+    Check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) &&
+        q.building_multipliers_q8 == std::vector{192, 2304, 320, 256} && effect->Remove(f.subject, 0),
+        "reinitialization clears districts and caps explicit buildings at 32");
+    std::weak_ptr<GameEffects::IModifierEffect> weak = effect;
+    effect.reset();
+    Check(weak.expired() && copy.Apply(&f.city) && q.building_multipliers_q8 == std::vector{384, 320, 448, 256}
+        && copy.Remove(&f.city), "independent building lists outlive factory product");
     GameEffects::Effects::AdjustDistrictBuildingProduction modifier;
     Check(modifier.Initialize({}) && modifier.Apply(q) && modifier.Remove(q) &&
         modifier.Initialize({.amount_q8 = 10 * 256, .district = 1}) && modifier.Apply(q) && modifier.Apply(q) &&
@@ -1120,8 +1163,6 @@ int main() {
 // XP2 test 0x246d5d0 AdjustAllProjectsProduction::AdjustAllProjectsProduction
 
 // XP2 test 0x25746d0 AdjustAllUnitProductionModifier::AdjustAllUnitProductionModifier
-
-// XP2 test 0x246e630 AdjustBuildingProduction::AdjustBuildingProduction
 
 // XP2 test 0x2470710 AdjustCityAllMilitaryUnitsProduction::AdjustCityAllMilitaryUnitsProduction
 

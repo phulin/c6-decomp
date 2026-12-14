@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
+#include "Types/Vector.hpp"
 
 #include "GameCore/City/Gold.hpp"
 
@@ -30,17 +32,20 @@ public:
 };
 
 // Linux XP2 RVA 0x24335b0 0x24335e0
-struct AdjustUnitPurchaseCost {
-    std::vector<Simulation::PurchaseEffects::Int> units{}, amounts{};
-    bool Initialize(std::span<const Simulation::PurchaseEffects::Int> types, std::span<const Simulation::PurchaseEffects::Int> amounts_q8);
-    bool Apply(GameCore::City::Gold& gold, const Simulation::Initialization::GrantPlayer& owner) const;
-    bool Remove(GameCore::City::Gold& gold, const Simulation::Initialization::GrantPlayer& owner) const;
+struct AdjustUnitPurchaseCost : CityEffect {
+    AdjustUnitPurchaseCost();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c6a70
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0>> m_Units;
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0>> m_Amounts;
 };
 
 // Linux XP2 RVA 0x24373e0 0x2437410
