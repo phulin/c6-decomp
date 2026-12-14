@@ -35,15 +35,12 @@
 // XP2 test 0x2cc8960 IMapPlot::lGetAdjacencyBonusTooltip
 // XP2 test 0x2cc8db0 IMapPlot::lIsNationalPark
 // XP2 test 0x2cc8e60 IMapPlot::lGetNationalParkName
-// XP2 test 0x2cc8fc0 IMapPlot::lSetOwner
 // XP2 test 0x2cc92b0 IMapPlot::GetPlotInstance
 // XP2 test 0x2cc9470 IMapPlot::EditPlotInstance
 // XP2 test 0x2cc9540 IMapPlot::lGetX
 // XP2 test 0x2cc9550 IMapPlot::lGetY
 // XP2 test 0x2cc9560 IMapPlot::lIsAt
 // XP2 test 0x2cc9570 IMapPlot::lGetIndex
-// XP2 test 0x2cc9580 IMapPlot::lGetOwner
-// XP2 test 0x2cc9590 IMapPlot::lIsOwned
 // XP2 test 0x2cc95a0 IMapPlot::lIsFlatlands
 // XP2 test 0x2cc95b0 IMapPlot::lIsHills
 // XP2 test 0x2cc95c0 IMapPlot::lIsOpenGround

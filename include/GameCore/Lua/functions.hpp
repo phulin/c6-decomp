@@ -5,9 +5,7 @@
 
 namespace GameCore::Lua {
 
-// XP2 declaration 0x2cb2040
 int GetFractalFlags(lua_State * L, int idx);
-// XP2 declaration 0x2cb2310
 bool HasFlag(lua_State * L, int idx, const char * flag);
 namespace climate {
 // XP2 declaration 0x2cb6e20

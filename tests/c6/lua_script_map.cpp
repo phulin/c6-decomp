@@ -1,4 +1,6 @@
 #include "map/fixture.hpp"
+#include "GameCore/Lua/IFractal.hpp"
+#include "GameCore/Lua/IMapStartPositioner.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IMap.hpp"
 #include "GameCore/Lua/IMapAreaBuilder.hpp"
@@ -30,6 +32,130 @@ void run(lua_State* L, const char* source) {
     if (luaL_loadstring(L, source) || lua_pcall(L, 0, 0, 0))
         throw std::runtime_error(lua_tolstring(L, -1, nullptr));
     check(lua_gettop(L) == 0, "stack balance");
+}
+
+void generation() {
+    Fixture f;
+    f.world.Initialize();
+    f.sight.Initialize(5, 4, false, false);
+    f.grants.State(0);
+    f.map_rng.Reset(789);
+    Random expected;
+    expected.Reset(789);
+    map_turn::RiverManager rivers{f.yields};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    auto* L = state.get();
+    check(L, "generation Lua state");
+    luaL_openlibs(L);
+    lua::IFractal::Register(L);
+    lua::IMap::Register(L);
+    lua::IMapStartPositioner::Register(L);
+    run(L, R"(
+        S = StartPositioner
+        assert(select('#', S.PlaceOceanStartCivs(true, 0)) == 0)
+        assert(select('#', S.PlaceOceanStartCivs(true, -1)) == 0)
+        assert(not pcall(S.PlaceOceanStartCivs, true, 1))
+        assert(not pcall(Fractal.Create, 5, 4, 2, {}, 5, 4))
+    )");
+    host.Bind(L);
+    run(L, R"(
+        GameCoreState = true
+        p = Map.GetPlotByIndex(6)
+        assert(not p:IsOwned() and p:GetOwner() == -1)
+        assert(not pcall(p.SetOwner, {}, 0, 3))
+        assert(select('#', p:SetOwner('0', -2)) == 0)
+        assert(p:IsOwned() and p:GetOwner() == 0)
+    )");
+    check(f.cities.plots[6].owner == 0 && f.cities.plots[6].purchased &&
+          f.cities.plots[6].purchased->id == 0xfffffffeu &&
+          f.yields.plots[6].city_id == 0xfffffffeu, "scoped plot ownership and unsigned city");
+    run(L, R"(
+        p:SetOwner({}, nil)
+        assert(p:IsOwned())
+    )");
+    check(f.cities.plots[6].purchased->id == 0, "unchecked owner and city conversions");
+    run(L, R"(
+        p:SetOwner(65)
+        assert(not p:IsOwned() and p:GetOwner() == -1)
+        assert(not pcall(S.PlaceOceanStartCivs, true, {}))
+        assert(not pcall(S.GetOceanStartTile, -1))
+        assert(S.PlaceOceanStartCivs(false, 1) == 0)
+    )");
+    check(!f.cities.plots[6].purchased && f.world.starts.ocean.empty(), "owner cleared and no ocean");
+    for (auto& plot : f.yields.plots) plot.terrain = 16;
+    run(L, R"(
+        assert(S.GetTotalOceanStartCandidates(false) == 14 and S.GetTotalOceanStartCandidates(0) == 16)
+        assert(S.PlaceOceanStartCivs(0, '1', {'0', false, ignored=18}) == 1)
+        assert(S.GetOceanStartTile('0') == 9)
+        assert(S.PlaceOceanStartCivs(false, 1, 'ignored') == 1)
+        assert(not pcall(S.GetOceanStartTile, 2))
+        assert(not pcall(Fractal.Create, 5, 4, 2, nil))
+        assert(not pcall(Fractal.Create, 0, 4, 2, {}, 5, 4))
+        assert(not pcall(Fractal.CreateRifts, 5, 4, 2, {}, nil, {}, 4))
+    )");
+    check(f.world.starts.ocean.size() == 2 && !f.map_rng.calls && !f.gameplay.calls,
+          "start appends and invalid calls draw nothing");
+    run(L, R"(
+        local seen = {}
+        local flags = setmetatable({}, {__index=function(_, key)
+            seen[#seen+1] = key
+            return false
+        end})
+        r = Fractal.Create('5', 4, '2', flags, 5, 4)
+        assert(table.concat(seen, ',') ==
+            'FRAC_WRAP_X,FRAC_WRAP_Y,FRAC_PERCENT,FRAC_POLAR,FRAC_CENTER_RIFT,FRAC_INVERT_HEIGHTS')
+        assert(type(r) == 'userdata' and r:GetHeight(-1, 0) == 0)
+        assert(not pcall(r.GetHeight, r) and not pcall(r.GetHeight, r, 1, 2, 3))
+        assert(not pcall(r.GetHeight, {}) and not pcall(r.BuildRidges, r, 4, 0))
+        h = r:GetHeight('2', 1)
+        percentile = r:GetHeight(60)
+    )");
+    auto compare = [&](const fractal::Instance& value) {
+        lua_getfield(L, lua::detail::globals, "h");
+        lua_getfield(L, lua::detail::globals, "percentile");
+        check(lua_tointeger(L, -2) == value.GetHeight(2, 1) &&
+              lua_tointeger(L, -1) == value.GetHeightFromPercent(60), "Lua fractal samples");
+        lua_settop(L, 0);
+        check(f.map_rng.seed == expected.seed && f.map_rng.calls == expected.calls && !f.gameplay.calls,
+              "fractal map RNG draw order");
+    };
+    fractal::Instance rift, result;
+    rift.Initialize(5, 4, 2, expected, 63, nullptr, 5, 4);
+    compare(rift);
+    run(L, R"(
+        m = Fractal.CreateRifts(5, 4, 1, {FRAC_WRAP_X=0}, r, '5', 4)
+        h, percentile = r.GetHeight(m, 2, 1), m:GetHeight(60)
+    )");
+    result.Initialize(5, 4, 1, expected, fractal::wrap_x, &rift, 5, 4);
+    compare(result);
+    run(L, R"(
+        assert(select('#', m:BuildRidges('4', {FRAC_POLAR=false}, 2, 3)) == 0)
+        h, percentile = m:GetHeight(2, 1), m:GetHeight(60)
+        r, m = nil, nil
+        collectgarbage()
+        collectgarbage()
+    )");
+    result.RidgeBuilder(expected, 4, fractal::polar, 2, 3);
+    compare(result);
+    run(L, R"(
+        local m = Fractal.Create(5, 4, 1, {}, nil, nil)
+        h, percentile = m:GetHeight(2, 1), m:GetHeight(60)
+    )");
+    result.Initialize(5, 4, 1, expected, 0);
+    compare(result);
+    run(L, R"(
+        local m = Fractal.CreateRifts(5, 4, 1, {}, false, nil, nil)
+        h, percentile = m:GetHeight(2, 1), m:GetHeight(60)
+    )");
+    result.Initialize(5, 4, 1, expected, 0);
+    compare(result);
+    run(L, R"(
+        local m = Fractal.Create(5, 4, 1, {})
+        h, percentile = m:GetHeight(2, 1), m:GetHeight(60)
+    )");
+    result.Initialize(5, 4, 1, expected, 0, nullptr, 0, 0);
+    compare(result);
 }
 
 void builders() {
@@ -297,6 +423,7 @@ void exercise() {
 
 int main() {
     try {
+        generation();
         builders();
         exercise();
     } catch (const std::exception& error) {

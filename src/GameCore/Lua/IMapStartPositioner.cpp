@@ -1,18 +1,11 @@
 #include "GameCore/Lua/IMapStartPositioner.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ccca40
-GameCore::Map::StartPositioner * IMapStartPositioner::GetInstance(lua_State *, int) {
-    /* XP2 assembly
-    0x2ccca40: push   rax
-    0x2ccca41: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2ccca46: mov    rdi,rax
-    0x2ccca49: call   1e7dfc0 <GameCore::Map::Instance::GetStartPositioner()@plt>
-    0x2ccca4e: pop    rcx
-    0x2ccca4f: ret
-    */
-    xp2::unimplemented(0x2ccca40);
+// Linux XP2 RVA 0x2ccca40
+GameCore::Map::StartPositioner* IMapStartPositioner::GetInstance(lua_State* L, int) {
+    return &ScriptMapBindings::Get(L).map.world.starts;
 }
 
 // Linux XP2 RVA 0x2ccca50
@@ -726,155 +719,40 @@ int32_t IMapStartPositioner::lGetPlotFertility(lua_State * L) {
     xp2::unimplemented(0x2ccd410);
 }
 
-// XP2 pending 0x2ccd490
-int32_t IMapStartPositioner::lGetTotalOceanStartCandidates(lua_State * L) {
-    /* XP2 assembly
-    0x2ccd490: push   rbp
-    0x2ccd491: push   rbx
-    0x2ccd492: push   rax
-    0x2ccd493: mov    rbx,rdi
-    0x2ccd496: mov    esi,0x1
-    0x2ccd49b: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ccd4a0: mov    ebp,eax
-    0x2ccd4a2: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2ccd4a7: mov    rdi,rax
-    0x2ccd4aa: call   1e7dfc0 <GameCore::Map::Instance::GetStartPositioner()@plt>
-    0x2ccd4af: movzx  esi,bpl
-    0x2ccd4b3: mov    rdi,rax
-    0x2ccd4b6: call   1f84360 <GameCore::Map::StartPositioner::GetTotalOceanStartCandidates(bool) const@plt>
-    0x2ccd4bb: mov    rdi,rbx
-    0x2ccd4be: mov    esi,eax
-    0x2ccd4c0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ccd4c5: mov    eax,0x1
-    0x2ccd4ca: add    rsp,0x8
-    0x2ccd4ce: pop    rbx
-    0x2ccd4cf: pop    rbp
-    0x2ccd4d0: ret
-    */
-    xp2::unimplemented(0x2ccd490);
+// Linux XP2 RVA 0x2ccd490
+int32_t IMapStartPositioner::lGetTotalOceanStartCandidates(lua_State* L) {
+    const bool reduced = lua_toboolean(L, 1);
+    lua_pushinteger(L, GetInstance(L, 1)->GetTotalOceanStartCandidates(reduced));
+    return 1;
 }
 
-// XP2 pending 0x2ccd4e0
-int32_t IMapStartPositioner::lPlaceOceanStartCivs(lua_State * L) {
-    /* XP2 assembly
-    0x2ccd4e0: push   rbp
-    0x2ccd4e1: push   r15
-    0x2ccd4e3: push   r14
-    0x2ccd4e5: push   r13
-    0x2ccd4e7: push   r12
-    0x2ccd4e9: push   rbx
-    0x2ccd4ea: sub    rsp,0x28
-    0x2ccd4ee: mov    rbx,rdi
-    0x2ccd4f1: lea    rdi,[rsp+0x8]
-    0x2ccd4f6: call   1f57a50 <eastl::vector<int, eastl::allocator>::vector()@plt>
-    0x2ccd4fb: mov    esi,0x1
-    0x2ccd500: mov    rdi,rbx
-    0x2ccd503: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ccd508: mov    ebp,eax
-    0x2ccd50a: mov    esi,0x2
-    0x2ccd50f: mov    rdi,rbx
-    0x2ccd512: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2ccd517: mov    r15d,eax
-    0x2ccd51a: test   r15d,r15d
-    0x2ccd51d: jle    2ccd5d3
-    0x2ccd523: mov    esi,0x3
-    0x2ccd528: mov    rdi,rbx
-    0x2ccd52b: call   1f84f20 <lua_istable(lua_State*, int)@plt>
-    0x2ccd530: mov    BYTE PTR [rsp+0x3],bpl
-    0x2ccd535: test   eax,eax
-    0x2ccd537: je     2ccd5a0
-    0x2ccd539: mov    esi,0x3
-    0x2ccd53e: mov    rdi,rbx
-    0x2ccd541: call   1f72400 <lua_objlen(lua_State*, int)@plt>
-    0x2ccd546: mov    r12,rax
-    0x2ccd549: test   r12,r12
-    0x2ccd54c: je     2ccd5a0
-    0x2ccd54e: mov    ebp,0x1
-    0x2ccd553: lea    r13,[rsp+0x8]
-    0x2ccd558: lea    r14,[rsp+0x4]
-    0x2ccd55d: nop    DWORD PTR [rax]
-    0x2ccd560: mov    esi,0x3
-    0x2ccd565: mov    rdi,rbx
-    0x2ccd568: mov    edx,ebp
-    0x2ccd56a: call   1efc9c0 <lua_rawgeti(lua_State*, int, int)@plt>
-    0x2ccd56f: mov    esi,0xffffffff
-    0x2ccd574: mov    rdi,rbx
-    0x2ccd577: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ccd57c: mov    DWORD PTR [rsp+0x4],eax
-    0x2ccd580: mov    rdi,r13
-    0x2ccd583: mov    rsi,r14
-    0x2ccd586: call   1f79c30 <eastl::vector<int, eastl::allocator>::push_back(int const&)@plt>
-    0x2ccd58b: mov    esi,0x1
-    0x2ccd590: mov    rdi,rbx
-    0x2ccd593: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x2ccd598: add    ebp,0x1
-    0x2ccd59b: cmp    r12,rbp
-    0x2ccd59e: jae    2ccd560
-    0x2ccd5a0: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2ccd5a5: mov    rdi,rax
-    0x2ccd5a8: call   1e7dfc0 <GameCore::Map::Instance::GetStartPositioner()@plt>
-    0x2ccd5ad: movzx  esi,BYTE PTR [rsp+0x3]
-    0x2ccd5b2: lea    rcx,[rsp+0x8]
-    0x2ccd5b7: mov    rdi,rax
-    0x2ccd5ba: mov    edx,r15d
-    0x2ccd5bd: call   1e3b5c0 <GameCore::Map::StartPositioner::PlaceOceanStartCivs(bool, int, eastl::vector<int, eastl::allocator>&)@plt>
-    0x2ccd5c2: mov    ebp,0x1
-    0x2ccd5c7: mov    rdi,rbx
-    0x2ccd5ca: mov    esi,eax
-    0x2ccd5cc: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ccd5d1: jmp    2ccd5d5
-    0x2ccd5d3: xor    ebp,ebp
-    0x2ccd5d5: lea    rdi,[rsp+0x8]
-    0x2ccd5da: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2ccd5df: mov    eax,ebp
-    0x2ccd5e1: add    rsp,0x28
-    0x2ccd5e5: pop    rbx
-    0x2ccd5e6: pop    r12
-    0x2ccd5e8: pop    r13
-    0x2ccd5ea: pop    r14
-    0x2ccd5ec: pop    r15
-    0x2ccd5ee: pop    rbp
-    0x2ccd5ef: ret
-    0x2ccd5f0: jmp    2ccd5fa
-    0x2ccd5f2: jmp    2ccd5fa
-    0x2ccd5f4: jmp    2ccd5fa
-    0x2ccd5f6: jmp    2ccd5fa
-    0x2ccd5f8: jmp    2ccd5fa
-    0x2ccd5fa: mov    rbx,rax
-    0x2ccd5fd: lea    rdi,[rsp+0x8]
-    0x2ccd602: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2ccd607: mov    rdi,rbx
-    0x2ccd60a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2ccd4e0);
+// Linux XP2 RVA 0x2ccd4e0
+int32_t IMapStartPositioner::lPlaceOceanStartCivs(lua_State* L) {
+    const bool reduced = lua_toboolean(L, 1);
+    const int count = int(luaL_checkinteger(L, 2));
+    if (count <= 0) return 0;
+
+    std::vector<int> land;
+    if (lua_type(L, 3) == detail::table) {
+        const auto length = lua_objlen(L, 3);
+        for (std::size_t i = 1; i <= length; ++i) {
+            lua_rawgeti(L, 3, int(i));
+            land.push_back(int(lua_tointeger(L, -1)));
+            lua_settop(L, -2);
+        }
+    }
+    lua_pushinteger(L, GetInstance(L, 1)->PlaceOceanStartCivs(reduced, count, land));
+    return 1;
 }
 
-// XP2 pending 0x2ccd610
-int32_t IMapStartPositioner::lGetOceanStartTile(lua_State * L) {
-    /* XP2 assembly
-    0x2ccd610: push   rbp
-    0x2ccd611: push   rbx
-    0x2ccd612: push   rax
-    0x2ccd613: mov    rbx,rdi
-    0x2ccd616: mov    esi,0x1
-    0x2ccd61b: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2ccd620: mov    ebp,eax
-    0x2ccd622: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2ccd627: mov    rdi,rax
-    0x2ccd62a: call   1e7dfc0 <GameCore::Map::Instance::GetStartPositioner()@plt>
-    0x2ccd62f: mov    rdi,rax
-    0x2ccd632: mov    esi,ebp
-    0x2ccd634: call   1f339f0 <GameCore::Map::StartPositioner::GetOceanStartTile(int) const@plt>
-    0x2ccd639: mov    rdi,rbx
-    0x2ccd63c: mov    esi,eax
-    0x2ccd63e: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ccd643: mov    eax,0x1
-    0x2ccd648: add    rsp,0x8
-    0x2ccd64c: pop    rbx
-    0x2ccd64d: pop    rbp
-    0x2ccd64e: ret
-    */
-    xp2::unimplemented(0x2ccd610);
+// Linux XP2 RVA 0x2ccd610
+int32_t IMapStartPositioner::lGetOceanStartTile(lua_State* L) {
+    const int index = int(luaL_checkinteger(L, 1));
+    auto* starts = GetInstance(L, 1);
+    if (std::size_t(index) >= starts->ocean.size())
+        return luaL_error(L, "Invalid ocean start index.");
+    lua_pushinteger(L, starts->GetOceanStartTile(index));
+    return 1;
 }
 
 } // namespace GameCore::Lua

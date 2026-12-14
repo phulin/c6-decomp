@@ -1,100 +1,30 @@
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "GameCore/Lua/functions.hpp"
+#include "c6/fractal/fractal.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb2040
-int GetFractalFlags(lua_State * L, int idx) {
-    /* XP2 assembly
-    0x2cb2040: push   rbp
-    0x2cb2041: push   r15
-    0x2cb2043: push   r14
-    0x2cb2045: push   r13
-    0x2cb2047: push   r12
-    0x2cb2049: push   rbx
-    0x2cb204a: push   rax
-    0x2cb204b: mov    r15d,esi
-    0x2cb204e: mov    r13,rdi
-    0x2cb2051: mov    edx,0x5
-    0x2cb2056: call   1f76280 <luaL_checktype(lua_State*, int, int)@plt>
-    0x2cb205b: mov    rdi,r13
-    0x2cb205e: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cb2063: mov    r14d,eax
-    0x2cb2066: lea    rdx,[rip+0x2ccd67]        # 2f7edd4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xb4>
-    0x2cb206d: mov    rdi,r13
-    0x2cb2070: mov    esi,r15d
-    0x2cb2073: call   2cb2310 <GameCore::Lua::HasFlag(lua_State*, int, char const*)>
-    0x2cb2078: movzx  r12d,al
-    0x2cb207c: lea    rdx,[rip+0x2ccd5d]        # 2f7ede0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xc0>
-    0x2cb2083: mov    rdi,r13
-    0x2cb2086: mov    esi,r15d
-    0x2cb2089: call   2cb2310 <GameCore::Lua::HasFlag(lua_State*, int, char const*)>
-    0x2cb208e: lea    ebp,[r12+0x2]
-    0x2cb2093: test   al,al
-    0x2cb2095: cmove  ebp,r12d
-    0x2cb2099: lea    rdx,[rip+0x2ccd4c]        # 2f7edec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xcc>
-    0x2cb20a0: mov    rdi,r13
-    0x2cb20a3: mov    esi,r15d
-    0x2cb20a6: call   2cb2310 <GameCore::Lua::HasFlag(lua_State*, int, char const*)>
-    0x2cb20ab: lea    ebx,[rbp+0x4]
-    0x2cb20ae: test   al,al
-    0x2cb20b0: cmove  ebx,ebp
-    0x2cb20b3: lea    rdx,[rip+0x2ccd3f]        # 2f7edf9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xd9>
-    0x2cb20ba: mov    rdi,r13
-    0x2cb20bd: mov    esi,r15d
-    0x2cb20c0: call   2cb2310 <GameCore::Lua::HasFlag(lua_State*, int, char const*)>
-    0x2cb20c5: lea    ebp,[rbx+0x8]
-    0x2cb20c8: test   al,al
-    0x2cb20ca: cmove  ebp,ebx
-    0x2cb20cd: lea    rdx,[rip+0x2ccd30]        # 2f7ee04 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xe4>
-    0x2cb20d4: mov    rdi,r13
-    0x2cb20d7: mov    esi,r15d
-    0x2cb20da: call   2cb2310 <GameCore::Lua::HasFlag(lua_State*, int, char const*)>
-    0x2cb20df: mov    ebx,ebp
-    0x2cb20e1: or     ebx,0x10
-    0x2cb20e4: test   al,al
-    0x2cb20e6: cmove  ebx,ebp
-    0x2cb20e9: lea    rdx,[rip+0x2ccd25]        # 2f7ee15 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xf5>
-    0x2cb20f0: mov    rdi,r13
-    0x2cb20f3: mov    esi,r15d
-    0x2cb20f6: call   2cb2310 <GameCore::Lua::HasFlag(lua_State*, int, char const*)>
-    0x2cb20fb: mov    ebp,ebx
-    0x2cb20fd: or     ebp,0x20
-    0x2cb2100: test   al,al
-    0x2cb2102: cmove  ebp,ebx
-    0x2cb2105: mov    rdi,r13
-    0x2cb2108: mov    esi,r14d
-    0x2cb210b: call   1fb0580 <lua_settop(lua_State*, int)@plt>
-    0x2cb2110: mov    eax,ebp
-    0x2cb2112: add    rsp,0x8
-    0x2cb2116: pop    rbx
-    0x2cb2117: pop    r12
-    0x2cb2119: pop    r13
-    0x2cb211b: pop    r14
-    0x2cb211d: pop    r15
-    0x2cb211f: pop    rbp
-    0x2cb2120: ret
-    */
-    xp2::unimplemented(0x2cb2040);
+// Linux XP2 RVA 0x2cb2040
+int GetFractalFlags(lua_State* L, int idx) {
+    luaL_checktype(L, idx, detail::table);
+    const int top = lua_gettop(L);
+    int flags = 0;
+    if (HasFlag(L, idx, "FRAC_WRAP_X")) flags |= c6::fractal::wrap_x;
+    if (HasFlag(L, idx, "FRAC_WRAP_Y")) flags |= c6::fractal::wrap_y;
+    if (HasFlag(L, idx, "FRAC_PERCENT")) flags |= c6::fractal::percent;
+    if (HasFlag(L, idx, "FRAC_POLAR")) flags |= c6::fractal::polar;
+    if (HasFlag(L, idx, "FRAC_CENTER_RIFT")) flags |= c6::fractal::center_rift;
+    if (HasFlag(L, idx, "FRAC_INVERT_HEIGHTS")) flags |= c6::fractal::invert;
+    lua_settop(L, top);
+    return flags;
 }
 
-// XP2 pending 0x2cb2310
-bool HasFlag(lua_State * L, int idx, const char * flag) {
-    /* XP2 assembly
-    0x2cb2310: push   rbx
-    0x2cb2311: mov    rbx,rdi
-    0x2cb2314: call   1e6a1c0 <lua_getfield(lua_State*, int, char const*)@plt>
-    0x2cb2319: mov    esi,0xffffffff
-    0x2cb231e: mov    rdi,rbx
-    0x2cb2321: call   1f263c0 <lua_isnil(lua_State*, int)@plt>
-    0x2cb2326: test   eax,eax
-    0x2cb2328: sete   al
-    0x2cb232b: pop    rbx
-    0x2cb232c: ret
-    */
-    xp2::unimplemented(0x2cb2310);
+// Linux XP2 RVA 0x2cb2310
+bool HasFlag(lua_State* L, int idx, const char* flag) {
+    lua_getfield(L, idx, flag);
+    return lua_type(L, -1) != detail::nil;
 }
 
 // XP2 pending 0x2cb6e20

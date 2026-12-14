@@ -1757,14 +1757,13 @@ int32_t IMapPlot::lGetProperty(lua_State* L) {
     return Utility::GetProperty(L, 2, owner->GetDynamicProperties());
 }
 
-// XP2 pending 0x2cc8fc0
-int32_t IMapPlot::lSetOwner(lua_State * L) {
-    /* XP2 assembly
-    0x2cc8fc0: mov    rsi,QWORD PTR [rip+0xe4a5a9]        # 3b13570 <GameCore::Map::Plot::Instance::SetOwner(GameCore::PlayerTypes, unsigned int)+0xf4a7c0>
-    0x2cc8fc7: xor    edx,edx
-    0x2cc8fc9: jmp    1f3caf0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::PlayerTypes, unsigned int>(lua_State*, void (GameCore::Map::Plot::Instance::*)(GameCore::PlayerTypes, unsigned int))@plt>
-    */
-    xp2::unimplemented(0x2cc8fc0);
+// Linux XP2 RVA 0x2cc8fc0
+int32_t IMapPlot::lSetOwner(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    const auto player = Args::toValue<PlayerTypes>(L, 2);
+    const auto city = Args::toValue<unsigned>(L, 3);
+    view->terrain.world.build.game.SetOwner(view->plot, int(player), city);
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cc8fd0
@@ -1998,24 +1997,18 @@ int32_t IMapPlot::lGetIndex(lua_State * L) {
     xp2::unimplemented(0x2cc9570);
 }
 
-// XP2 pending 0x2cc9580
-int32_t IMapPlot::lGetOwner(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9580: mov    rsi,QWORD PTR [rip+0xe53f91]        # 3b1d518 <GameCore::Map::Plot::Instance::GetOwner() const+0x1b3b148>
-    0x2cc9587: xor    edx,edx
-    0x2cc9589: jmp    1f332d0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<GameCore::PlayerTypes>(lua_State*, GameCore::PlayerTypes (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9580);
+// Linux XP2 RVA 0x2cc9580
+int32_t IMapPlot::lGetOwner(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.world.build.yields.plots.at(view->plot.index).GetOwner());
+    return 1;
 }
 
-// XP2 pending 0x2cc9590
-int32_t IMapPlot::lIsOwned(lua_State * L) {
-    /* XP2 assembly
-    0x2cc9590: mov    rsi,QWORD PTR [rip+0xe58809]        # 3b21da0 <GameCore::Map::Plot::Instance::IsOwned() const+0x19e4bb0>
-    0x2cc9597: xor    edx,edx
-    0x2cc9599: jmp    1ea58a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Map::Plot::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cc9590);
+// Linux XP2 RVA 0x2cc9590
+int32_t IMapPlot::lIsOwned(lua_State* L) {
+    auto* view = GetInstance(L, 1);
+    Args::pushValue(L, view->terrain.world.build.yields.plots.at(view->plot.index).IsOwned());
+    return 1;
 }
 
 // XP2 pending 0x2cc95a0

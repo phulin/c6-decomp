@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IMapStartPositioner : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner> {
 public:
-    // XP2 declaration 0x2ccca40
     static GameCore::Map::StartPositioner * GetInstance(lua_State *, int);
     static void RegisterMembers(lua_State * L);
 protected:
@@ -31,11 +30,8 @@ protected:
     static int32_t lGetMinorCivStartPlots(lua_State * L);
     // XP2 declaration 0x2ccd410
     static int32_t lGetPlotFertility(lua_State * L);
-    // XP2 declaration 0x2ccd490
     static int32_t lGetTotalOceanStartCandidates(lua_State * L);
-    // XP2 declaration 0x2ccd4e0
     static int32_t lPlaceOceanStartCivs(lua_State * L);
-    // XP2 declaration 0x2ccd610
     static int32_t lGetOceanStartTile(lua_State * L);
 public:
     // Linux XP2 RVA 0x2ce93e0

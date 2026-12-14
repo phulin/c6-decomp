@@ -23,6 +23,10 @@ void lua_pushnumber(lua_State*, double);
 void lua_pushstring(lua_State*, const char*);
 void lua_pushlightuserdata(lua_State*, void*);
 int lua_type(lua_State*, int);
+void luaL_checktype(lua_State*, int, int);
+void* lua_newuserdata(lua_State*, std::size_t);
+int lua_getmetatable(lua_State*, int);
+lua_CFunction lua_tocfunction(lua_State*, int);
 int lua_isnumber(lua_State*, int);
 int lua_next(lua_State*, int);
 void lua_rawgeti(lua_State*, int, int);
@@ -51,6 +55,7 @@ inline constexpr int globals = -10002;
 inline constexpr int nil = 0;
 inline constexpr int lightUserdata = 2;
 inline constexpr int table = 5;
+inline constexpr int userdata = 7;
 
 // CCallWithErrorHandling is a host boundary. Keep the call protected and
 // restore the stack before reporting an error to the embedding application.

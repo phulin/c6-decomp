@@ -80,7 +80,6 @@ protected:
     // XP2 declaration 0x2cc8e60
     static int32_t lGetNationalParkName(lua_State * L);
     static int32_t lGetProperty(lua_State * L);
-    // XP2 declaration 0x2cc8fc0
     static int32_t lSetOwner(lua_State * L);
     static int32_t lSetProperty(lua_State * L);
 public:
@@ -102,9 +101,7 @@ protected:
     static int32_t lIsAt(lua_State * L);
     // XP2 declaration 0x2cc9570
     static int32_t lGetIndex(lua_State * L);
-    // XP2 declaration 0x2cc9580
     static int32_t lGetOwner(lua_State * L);
-    // XP2 declaration 0x2cc9590
     static int32_t lIsOwned(lua_State * L);
     // XP2 declaration 0x2cc95a0
     static int32_t lIsFlatlands(lua_State * L);

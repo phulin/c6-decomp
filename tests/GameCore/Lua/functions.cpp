@@ -1,7 +1,5 @@
 #include "GameCore/Lua/functions.hpp"
 
-// XP2 test 0x2cb2040 GetFractalFlags
-// XP2 test 0x2cb2310 HasFlag
 // XP2 test 0x2cb6e20 GetSharedData
 // XP2 test 0x2cb6e60 PushStorm
 // XP2 test 0x2cb6ff0 PushDrought
