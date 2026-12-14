@@ -1034,6 +1034,8 @@ void influenceModifiers() {
         CREATE TABLE LeaderTraits(LeaderType, TraitType);
         CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
         CREATE TABLE TraitModifiers(TraitType, ModifierId);
+        CREATE TABLE Types(Type PRIMARY KEY, Hash);
+        CREATE TABLE DynamicModifiers(ModifierType, CollectionType, EffectType);
         CREATE TABLE AgendaTraits(AgendaType, TraitType);
         CREATE TABLE Difficulties(DifficultyType);
         CREATE TABLE AllowedMoves(AllowedMoveType);
@@ -1113,7 +1115,16 @@ void influenceModifiers() {
         auto e = std::make_shared<Modifiers::EffectFactory>();
         e->type = MakeHash(effect);
         bindings.modifiers.effects.push_back(e);
-        bindings.modifiers.rows.push_back({c->type, e->type, MakeHash(type)});
+        auto& connection = context.context.m_pGameplayDatabase;
+        for (auto name : {type, collection, effect}) {
+            std::unique_ptr<Database::IDatabaseQuery1> insert(connection->Query("INSERT INTO Types VALUES (?, ?)", -1));
+            check(insert && insert->Bind(1, name, false) && insert->Bind(2, int(MakeHash(name))), "bind influence type");
+            insert->Step();
+        }
+        std::unique_ptr<Database::IDatabaseQuery1> insert(connection->Query("INSERT INTO DynamicModifiers VALUES (?, ?, ?)", -1));
+        check(insert && insert->Bind(1, type, false) && insert->Bind(2, collection, false) && insert->Bind(3, effect, false),
+              "bind dynamic influence modifier");
+        insert->Step();
     };
     dynamic(attach, "COLLECTION_ALL_PLAYERS", "EFFECT_ATTACH_MODIFIER");
     dynamic(capitalYield, "COLLECTION_PLAYER_CAPITAL_CITY", "EFFECT_ADJUST_CITY_YIELD_CHANGE");
