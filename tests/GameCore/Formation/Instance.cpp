@@ -785,7 +785,8 @@ GameCore::AI::Operation::OperationDef campOperation(GameCore::Definition::Reposi
     return def;
 }
 
-void campOrders(bool disperse, bool active = true, const GameCore::AI::Operation::OperationDef* recruit = nullptr) {
+void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active = true,
+                const GameCore::AI::Operation::OperationDef* recruit = nullptr) {
     namespace AI = GameCore::AI;
     namespace BT = AI::BehaviorTree;
     using enum BT::ACTION_STATE;
@@ -881,16 +882,17 @@ void campOrders(bool disperse, bool active = true, const GameCore::AI::Operation
     CityRangeAttack::DistrictStrength strength{f.grants, rules};
     GameCore::Game::GlobalParameters parameters;
     f.processor.players[0].active = active;
+    auto* previousMap = definitions.game.map_instance;
     if (recruit) {
         f.cities.BindPlotYields(f.yields);
         f.game.player_to_index[0] = 0;
-        f.game.map_instance = &map;
+        definitions.game.map_instance = f.game.map_instance = &map;
         f.game.visibility = &sight;
         sight.Initialize(16, 12, true, false);
         sight.InitializePlayer(0);
         sight.EditVisibility(0).SetGroupRevealed(Visibility::combined, site->index, true);
-        f.builder.areas.try_emplace(4);
-        for (auto at : {f.city.GetLocation(), target})
+        f.builder.areas[4].counts = {0, 1};
+        for (auto at : {f.city.GetLocation(), origin, target})
             f.builder.tiles.at(f.map.GetPlotIndex(at)).area = 4;
         f.stats.player = &f.player;
         f.player.statistics = &f.stats;
@@ -974,12 +976,16 @@ void campOrders(bool disperse, bool active = true, const GameCore::AI::Operation
           f.stats.GetBarbarianCampsCleared() == int(active) &&
           f.player.treasury.GetGoldBalance() == (disperse ? 0 : 10 * 256) &&
           !f.gameplay.calls && f.gameplay.seed == 123, "entry pays gold, clan command disperses without gold or RNG");
+    if (recruit) check(f.builder.areas.at(4).counts.at(1) == 0, "entry removes the only camp in the area");
     if (!disperse) check(!f.grants.occupants.GetUnitCount(origin, 0), "entry vacates the origin");
     roster.manager.SetProcessedTurn(unit.GetID(), false);
     BT::OperationAttackTarget::Execute(tree->m_definitions[21].Data, *tree, manager, player);
     check(!unit.HasProcessedTurn() && !f.gameplay.calls, "exhausted units skipped on every pass");
     manager.DestroyTree(tree->GetTreeId(), recruit ? tree->m_operationId : UINT32_MAX);
+    military.Uninitialize();
+    manager.Uninitialize();
     unit.SetAiPlanner(nullptr);
+    definitions.game.map_instance = previousMap;
 }
 
 void protectUnitNode() {
@@ -3105,10 +3111,10 @@ int main() {
         rows.emplace();
         GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions();
         GameCore::AI::BehaviorTree::Factory::Edit().Initialize();
-        campOrders(false);
-        campOrders(true, false);
-        campOrders(true);
-        campOrders(false, true, &attack);
+        campOrders(definitions, false);
+        campOrders(definitions, true, false);
+        campOrders(definitions, true);
+        campOrders(definitions, false, true, &attack);
     }
 }
 
