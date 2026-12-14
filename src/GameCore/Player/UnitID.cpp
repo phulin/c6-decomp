@@ -6,52 +6,22 @@ namespace GameCore::Player {
 UnitID::UnitID(GameCore::PlayerTypes playerID, unsigned int objectID)
     : ComponentID{static_cast<std::int16_t>(playerID), 1, objectID} {}
 
-// XP2 pending 0x21a3ba0
-GameCore::Player::UnitID & UnitID::operator=(GameCore::Player::UnitID &&) {
-    /* XP2 assembly
-    0x21a3ba0: push   rbx
-    0x21a3ba1: mov    rbx,rdi
-    0x21a3ba4: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a3ba9: mov    rax,rbx
-    0x21a3bac: pop    rbx
-    0x21a3bad: ret
-    */
-    xp2::unimplemented(0x21a3ba0);
-}
+// Linux XP2 RVA 0x21a3ba0
+UnitID& UnitID::operator=(UnitID&&) = default;
 
-// XP2 pending 0x21a7440
-UnitID::UnitID(GameCore::Player::UnitID &&) {
-    /* XP2 assembly
-    0x21a7440: jmp    1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    */
-    xp2::unimplemented(0x21a7440);
-}
+// Linux XP2 RVA 0x21a7440
+UnitID::UnitID(UnitID&&) = default;
 
 // Linux XP2 RVA 0x21a7450
 UnitID::UnitID() {
     SetType(1);
 }
 
-// XP2 pending 0x21a7630
-UnitID::UnitID(const GameCore::Player::UnitID &) {
-    /* XP2 assembly
-    0x21a7630: jmp    1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    */
-    xp2::unimplemented(0x21a7630);
-}
+// Linux XP2 RVA 0x21a7630
+UnitID::UnitID(const UnitID&) = default;
 
-// XP2 pending 0x21a7700
-GameCore::Player::UnitID & UnitID::operator=(const GameCore::Player::UnitID &) {
-    /* XP2 assembly
-    0x21a7700: push   rbx
-    0x21a7701: mov    rbx,rdi
-    0x21a7704: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x21a7709: mov    rax,rbx
-    0x21a770c: pop    rbx
-    0x21a770d: ret
-    */
-    xp2::unimplemented(0x21a7700);
-}
+// Linux XP2 RVA 0x21a7700
+UnitID& UnitID::operator=(const UnitID&) = default;
 
 // Linux XP2 RVA 0x2d48240
 void UnitID::Set(const GameCore::Player::ComponentID& source) {

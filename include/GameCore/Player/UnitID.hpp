@@ -8,14 +8,10 @@ namespace GameCore::Player {
 class UnitID : public GameCore::Player::ComponentID {
 public:
     UnitID(GameCore::PlayerTypes playerID, unsigned int objectID);
-    // XP2 declaration 0x21a3ba0
     GameCore::Player::UnitID & operator=(GameCore::Player::UnitID &&);
-    // XP2 declaration 0x21a7440
     UnitID(GameCore::Player::UnitID &&);
     UnitID();
-    // XP2 declaration 0x21a7630
     UnitID(const GameCore::Player::UnitID &);
-    // XP2 declaration 0x21a7700
     GameCore::Player::UnitID & operator=(const GameCore::Player::UnitID &);
     void Set(const GameCore::Player::ComponentID & kSource);
 };

@@ -3,7 +3,7 @@
 #include "xp2/types.hpp"
 #include "GameAttribute.hpp"
 #include "c6/found_city/building_yield_row.hpp"
-#include <vector>
+
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/Cache/City/BuildQueue.hpp"
 #include "GameCore/Cache/City/Buildings.hpp"
@@ -21,6 +21,7 @@
 #include "Data/typed_variant.hpp"
 
 #include <string>
+#include <vector>
 
 namespace GameCore::Cache::City {
 

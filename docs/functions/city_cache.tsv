@@ -1,4 +1,8 @@
 rva	implementation	test	status	limits
+0x21a3ba0	GameCore::Player::UnitID::operator=	tests/GameCore/Cache/city_snapshots.cpp snapshots	implemented	ComponentID base copy on both copy and move, including trader IDs.
+0x21a7440	GameCore::Player::UnitID::UnitID	tests/GameCore/Cache/city_snapshots.cpp snapshots	implemented	ComponentID base copy on both copy and move, including trader IDs.
+0x21a7630	GameCore::Player::UnitID::UnitID	tests/GameCore/Cache/city_snapshots.cpp snapshots	implemented	ComponentID base copy on both copy and move, including trader IDs.
+0x21a7700	GameCore::Player::UnitID::operator=	tests/GameCore/Cache/city_snapshots.cpp snapshots	implemented	ComponentID base copy on both copy and move, including trader IDs.
 0x2705d70	GameCore::Cache::AI::CityBuild::CityBuild	tests/GameCore/Cache/city_snapshots.cpp snapshots	implemented	Passive recommendations only. Host Types::Vector storage.
 0x2705d80	GameCore::Cache::AI::CityBuild::~CityBuild	tests/GameCore/Cache/city_snapshots.cpp snapshots	implemented	Passive recommendations only. Host Types::Vector storage.
 0x2705db0	GameCore::Cache::AI::CityBuild::Uninitialize	tests/GameCore/Cache/city_snapshots.cpp snapshots	implemented	Passive recommendations only. Host Types::Vector storage.

@@ -31,6 +31,7 @@ cpp_checks!(plot_events);
 cpp_checks!(building_name, cached_gossip_string);
 cpp_checks!(cache_accessors);
 cpp_checks!(cache_snapshots);
+cpp_checks!(city_snapshots);
 cpp_checks!(cache_containers);
 cpp_checks!(eastl);
 cpp_checks!(core_auto_register, core_optional, core_parent_ptr, core_static_registry);
