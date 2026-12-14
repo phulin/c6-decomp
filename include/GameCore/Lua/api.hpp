@@ -28,6 +28,7 @@ int lua_next(lua_State*, int);
 void lua_rawgeti(lua_State*, int, int);
 std::size_t lua_objlen(lua_State*, int);
 void lua_rawseti(lua_State*, int, int);
+std::ptrdiff_t luaL_optinteger(lua_State*, int, std::ptrdiff_t);
 std::ptrdiff_t luaL_checkinteger(lua_State*, int);
 const char* luaL_checklstring(lua_State*, int, std::size_t*);
 int lua_isstring(lua_State*, int);

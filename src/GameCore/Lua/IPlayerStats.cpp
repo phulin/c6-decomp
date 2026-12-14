@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IPlayerStats.hpp"
+#include "c6/stats/stats.hpp"
+#include "c6/initialization/starting_grants.hpp"
 
 namespace GameCore::Lua {
 
@@ -181,34 +183,25 @@ int32_t IPlayerStats::lGetNumBeliefsInReligion(lua_State * L) {
     xp2::unimplemented(0x2cdc9e0);
 }
 
-// XP2 pending 0x2cdc9f0
-int32_t IPlayerStats::lUpdateMaxMeleeStrengthTrained(lua_State * L) {
-    /* XP2 assembly
-    0x2cdc9f0: mov    rsi,QWORD PTR [rip+0xe2e631]        # 3b0b028 <GameCore::Player::Stats::UpdateMaxMeleeStrengthTrained(int)+0xf89438>
-    0x2cdc9f7: xor    edx,edx
-    0x2cdc9f9: jmp    1f2cf40 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerStats, GameCore::Player::Stats>::BasicLuaMethod<int>(lua_State*, void (GameCore::Player::Stats::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2cdc9f0);
+// Linux XP2 RVA 0x2cdc9f0
+int32_t IPlayerStats::lUpdateMaxMeleeStrengthTrained(lua_State* L) {
+    auto* stats = GetInstance(L, 1);
+    if (!stats->player) return luaL_error(L, "Missing stats owner.");
+    stats->player->UpdateMaxMeleeStrengthTrained(Args::toValue<int>(L, 2));
+    return 0;
 }
 
-// XP2 pending 0x2cdca00
-int32_t IPlayerStats::lUpdateMaxRangedStrengthTrained(lua_State * L) {
-    /* XP2 assembly
-    0x2cdca00: mov    rsi,QWORD PTR [rip+0xe2b779]        # 3b08180 <GameCore::Player::Stats::UpdateMaxRangedStrengthTrained(int)+0xf86570>
-    0x2cdca07: xor    edx,edx
-    0x2cdca09: jmp    1f2cf40 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerStats, GameCore::Player::Stats>::BasicLuaMethod<int>(lua_State*, void (GameCore::Player::Stats::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2cdca00);
+// Linux XP2 RVA 0x2cdca00
+int32_t IPlayerStats::lUpdateMaxRangedStrengthTrained(lua_State* L) {
+    auto* stats = GetInstance(L, 1);
+    if (!stats->player) return luaL_error(L, "Missing stats owner.");
+    stats->player->UpdateMaxRangedStrengthTrained(Args::toValue<int>(L, 2));
+    return 0;
 }
 
-// XP2 pending 0x2cdca10
-int32_t IPlayerStats::lUpdateMaxBombardStrengthTrained(lua_State * L) {
-    /* XP2 assembly
-    0x2cdca10: mov    rsi,QWORD PTR [rip+0xe34c29]        # 3b11640 <GameCore::Player::Stats::UpdateMaxBombardStrengthTrained(int)+0xf8fa10>
-    0x2cdca17: xor    edx,edx
-    0x2cdca19: jmp    1f2cf40 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerStats, GameCore::Player::Stats>::BasicLuaMethod<int>(lua_State*, void (GameCore::Player::Stats::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2cdca10);
+// Linux XP2 RVA 0x2cdca10
+int32_t IPlayerStats::lUpdateMaxBombardStrengthTrained(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Stats::UpdateMaxBombardStrengthTrained);
 }
 
 } // namespace GameCore::Lua

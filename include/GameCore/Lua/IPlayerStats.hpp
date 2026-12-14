@@ -33,11 +33,8 @@ protected:
     static int32_t lGetNumMyCitiesFollowingSpecificReligion(lua_State * L);
     // XP2 declaration 0x2cdc9e0
     static int32_t lGetNumBeliefsInReligion(lua_State * L);
-    // XP2 declaration 0x2cdc9f0
     static int32_t lUpdateMaxMeleeStrengthTrained(lua_State * L);
-    // XP2 declaration 0x2cdca00
     static int32_t lUpdateMaxRangedStrengthTrained(lua_State * L);
-    // XP2 declaration 0x2cdca10
     static int32_t lUpdateMaxBombardStrengthTrained(lua_State * L);
 };
 

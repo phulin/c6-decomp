@@ -56,6 +56,7 @@ fn lua_templates() {
     run(&mut Command::new(build().join("check_lua_properties")));
     run(&mut Command::new(build().join("check_lua_city")));
     run(&mut Command::new(build().join("check_lua_unit")));
+    run(&mut Command::new(build().join("check_lua_roster")));
     run(&mut Command::new(build().join("check_lua_progression")));
     run(&mut Command::new(build().join("check_lua_global_rules")));
 }

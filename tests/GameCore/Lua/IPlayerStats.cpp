@@ -8,6 +8,3 @@
 // XP2 test 0x2cdc970 IPlayerStats::lGetNumCitiesFollowingReligionWithWonder
 // XP2 test 0x2cdc9d0 IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion
 // XP2 test 0x2cdc9e0 IPlayerStats::lGetNumBeliefsInReligion
-// XP2 test 0x2cdc9f0 IPlayerStats::lUpdateMaxMeleeStrengthTrained
-// XP2 test 0x2cdca00 IPlayerStats::lUpdateMaxRangedStrengthTrained
-// XP2 test 0x2cdca10 IPlayerStats::lUpdateMaxBombardStrengthTrained

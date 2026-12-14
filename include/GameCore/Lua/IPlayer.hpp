@@ -21,16 +21,13 @@ protected:
     // XP2 declaration 0x2cd2560
     static int32_t lGetComponentID(lua_State * L);
     static int32_t lGetTeam(lua_State * L);
-    // XP2 declaration 0x2cd25d0
     static int32_t lGetCities(lua_State * L);
     // XP2 declaration 0x2cd2600
     static int32_t lGetDistricts(lua_State * L);
-    // XP2 declaration 0x2cd2630
     static int32_t lGetUnits(lua_State * L);
     static int32_t lGetTechs(lua_State * L);
     // XP2 declaration 0x2cd2690
     static int32_t lGetTrade(lua_State * L);
-    // XP2 declaration 0x2cd26c0
     static int32_t lGetStats(lua_State * L);
     static int32_t lGetTreasury(lua_State * L);
     static int32_t lGetCulture(lua_State * L);
@@ -76,27 +73,17 @@ protected:
     static int32_t lGrantWMDs(lua_State * L);
     // XP2 declaration 0x2cd2c60
     static int32_t lGetWMDs(lua_State * L);
-    // XP2 declaration 0x2cd2c90
     static int32_t lGetScoringScenario1(lua_State * L);
-    // XP2 declaration 0x2cd2cc0
     static int32_t lGetScoringScenario2(lua_State * L);
-    // XP2 declaration 0x2cd2cf0
     static int32_t lGetScoringScenario3(lua_State * L);
-    // XP2 declaration 0x2cd2d20
     static int32_t lChangeScoringScenario1(lua_State * L);
-    // XP2 declaration 0x2cd2d60
     static int32_t lChangeScoringScenario2(lua_State * L);
-    // XP2 declaration 0x2cd2da0
     static int32_t lChangeScoringScenario3(lua_State * L);
-    // XP2 declaration 0x2cd2de0
     static int32_t lSetScoringScenario1(lua_State * L);
-    // XP2 declaration 0x2cd2e30
     static int32_t lSetScoringScenario2(lua_State * L);
-    // XP2 declaration 0x2cd2e80
     static int32_t lSetScoringScenario3(lua_State * L);
     static int32_t lGetProperty(lua_State * L);
     static int32_t lSetProperty(lua_State * L);
-    // XP2 declaration 0x2cd2fd0
     static int32_t lAttachModifierByID(lua_State * L);
 public:
     static void PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer);

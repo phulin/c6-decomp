@@ -1,11 +1,8 @@
 #include "GameCore/Lua/IPlayer.hpp"
 
 // XP2 test 0x2cd2560 IPlayer::lGetComponentID
-// XP2 test 0x2cd25d0 IPlayer::lGetCities
 // XP2 test 0x2cd2600 IPlayer::lGetDistricts
-// XP2 test 0x2cd2630 IPlayer::lGetUnits
 // XP2 test 0x2cd2690 IPlayer::lGetTrade
-// XP2 test 0x2cd26c0 IPlayer::lGetStats
 // XP2 test 0x2cd2750 IPlayer::lGetDiplomacy
 // XP2 test 0x2cd27b0 IPlayer::lGetResources
 // XP2 test 0x2cd27e0 IPlayer::lGetGreatPeoplePoints
@@ -26,13 +23,3 @@
 // XP2 test 0x2cd2b80 IPlayer::lGetEra
 // XP2 test 0x2cd2c10 IPlayer::lGrantWMDs
 // XP2 test 0x2cd2c60 IPlayer::lGetWMDs
-// XP2 test 0x2cd2c90 IPlayer::lGetScoringScenario1
-// XP2 test 0x2cd2cc0 IPlayer::lGetScoringScenario2
-// XP2 test 0x2cd2cf0 IPlayer::lGetScoringScenario3
-// XP2 test 0x2cd2d20 IPlayer::lChangeScoringScenario1
-// XP2 test 0x2cd2d60 IPlayer::lChangeScoringScenario2
-// XP2 test 0x2cd2da0 IPlayer::lChangeScoringScenario3
-// XP2 test 0x2cd2de0 IPlayer::lSetScoringScenario1
-// XP2 test 0x2cd2e30 IPlayer::lSetScoringScenario2
-// XP2 test 0x2cd2e80 IPlayer::lSetScoringScenario3
-// XP2 test 0x2cd2fd0 IPlayer::lAttachModifierByID

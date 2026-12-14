@@ -7,8 +7,30 @@
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
+#include "GameCore/Lua/IPlayerUnits.hpp"
+#include "GameCore/Lua/IPlayerCities.hpp"
+#include "GameCore/Lua/IPlayerStats.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
+#include "c6/stats/stats.hpp"
+#include "c6/score/score.hpp"
 
 namespace GameCore::Lua {
+
+namespace {
+Player::Stats* playerStats(lua_State* L, Player::Instance& player) {
+    if (auto* stats = player.EditStats()) return stats;
+    auto& players = ScriptMapBindings::Get(L).map.world.build.game.grants.players;
+    const auto it = players.find(player.GetID());
+    return it == players.end() ? nullptr : it->second.statistics;
+}
+
+c6::score::Player* scenarioScore(lua_State* L, Player::Instance* player) {
+    if (!player) return nullptr;
+    auto* stats = playerStats(L, *player);
+    if (!stats || !stats->score) luaL_error(L, "Missing player score.");
+    return stats->score;
+}
+} // namespace
 
 // Linux XP2 RVA 0x2cd1aa0
 void IPlayer::Register(lua_State* L) {
@@ -146,27 +168,18 @@ int32_t IPlayer::lGetTeam(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2cd25d0
-int32_t IPlayer::lGetCities(lua_State * L) {
-    /* XP2 assembly
-    0x2cd25d0: push   rbx
-    0x2cd25d1: mov    rbx,rdi
-    0x2cd25d4: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd25d9: test   rax,rax
-    0x2cd25dc: je     2cd25f8
-    0x2cd25de: mov    rdi,rax
-    0x2cd25e1: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x2cd25e6: mov    rdi,rbx
-    0x2cd25e9: mov    rsi,rax
-    0x2cd25ec: call   1e14030 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerCities, GameCore::Player::Cities>::Push(lua_State*, GameCore::Player::Cities*)@plt>
-    0x2cd25f1: mov    eax,0x1
-    0x2cd25f6: pop    rbx
-    0x2cd25f7: ret
-    0x2cd25f8: xor    eax,eax
-    0x2cd25fa: pop    rbx
-    0x2cd25fb: ret
-    */
-    xp2::unimplemented(0x2cd25d0);
+// Linux XP2 RVA 0x2cd25d0
+int32_t IPlayer::lGetCities(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    auto* cities = player->EditCities();
+    if (!cities) {
+        auto& owners = ScriptMapBindings::Get(L).map.world.build.game.players;
+        cities = &owners.try_emplace(player->GetID(), player).first->second;
+        cities->owner = player;
+    }
+    IPlayerCities::Push(L, cities);
+    return 1;
 }
 
 // XP2 pending 0x2cd2600
@@ -192,27 +205,14 @@ int32_t IPlayer::lGetDistricts(lua_State * L) {
     xp2::unimplemented(0x2cd2600);
 }
 
-// XP2 pending 0x2cd2630
-int32_t IPlayer::lGetUnits(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2630: push   rbx
-    0x2cd2631: mov    rbx,rdi
-    0x2cd2634: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2639: test   rax,rax
-    0x2cd263c: je     2cd2658
-    0x2cd263e: mov    rdi,rax
-    0x2cd2641: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
-    0x2cd2646: mov    rdi,rbx
-    0x2cd2649: mov    rsi,rax
-    0x2cd264c: call   1f5fc70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerUnits, GameCore::Player::Units>::Push(lua_State*, GameCore::Player::Units*)@plt>
-    0x2cd2651: mov    eax,0x1
-    0x2cd2656: pop    rbx
-    0x2cd2657: ret
-    0x2cd2658: xor    eax,eax
-    0x2cd265a: pop    rbx
-    0x2cd265b: ret
-    */
-    xp2::unimplemented(0x2cd2630);
+// Linux XP2 RVA 0x2cd2630
+int32_t IPlayer::lGetUnits(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    auto* units = player->EditUnits();
+    if (!units) units = &ScriptMapBindings::Get(L).map.world.build.game.grants.State(player->GetID());
+    IPlayerUnits::Push(L, units);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd2660
@@ -246,27 +246,12 @@ int32_t IPlayer::lGetTrade(lua_State * L) {
     xp2::unimplemented(0x2cd2690);
 }
 
-// XP2 pending 0x2cd26c0
-int32_t IPlayer::lGetStats(lua_State * L) {
-    /* XP2 assembly
-    0x2cd26c0: push   rbx
-    0x2cd26c1: mov    rbx,rdi
-    0x2cd26c4: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd26c9: test   rax,rax
-    0x2cd26cc: je     2cd26e8
-    0x2cd26ce: mov    rdi,rax
-    0x2cd26d1: call   1ee2e50 <GameCore::Player::Instance::EditStats()@plt>
-    0x2cd26d6: mov    rdi,rbx
-    0x2cd26d9: mov    rsi,rax
-    0x2cd26dc: call   1f4fc40 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerStats, GameCore::Player::Stats>::Push(lua_State*, GameCore::Player::Stats*)@plt>
-    0x2cd26e1: mov    eax,0x1
-    0x2cd26e6: pop    rbx
-    0x2cd26e7: ret
-    0x2cd26e8: xor    eax,eax
-    0x2cd26ea: pop    rbx
-    0x2cd26eb: ret
-    */
-    xp2::unimplemented(0x2cd26c0);
+// Linux XP2 RVA 0x2cd26c0
+int32_t IPlayer::lGetStats(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerStats::Push(L, playerStats(L, *player));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd26f0
@@ -768,238 +753,79 @@ int32_t IPlayer::lGetWMDs(lua_State * L) {
     xp2::unimplemented(0x2cd2c60);
 }
 
-// XP2 pending 0x2cd2c90
-int32_t IPlayer::lGetScoringScenario1(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2c90: push   rbx
-    0x2cd2c91: mov    rbx,rdi
-    0x2cd2c94: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2c99: test   rax,rax
-    0x2cd2c9c: je     2cd2caa
-    0x2cd2c9e: mov    rdi,rax
-    0x2cd2ca1: call   1f8a280 <GameCore::Player::Instance::GetScoringScenario1() const@plt>
-    0x2cd2ca6: mov    esi,eax
-    0x2cd2ca8: jmp    2cd2cac
-    0x2cd2caa: xor    esi,esi
-    0x2cd2cac: mov    rdi,rbx
-    0x2cd2caf: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cd2cb4: mov    eax,0x1
-    0x2cd2cb9: pop    rbx
-    0x2cd2cba: ret
-    */
-    xp2::unimplemented(0x2cd2c90);
+// Linux XP2 RVA 0x2cd2c90
+int32_t IPlayer::lGetScoringScenario1(lua_State* L) {
+    const auto* score = scenarioScore(L, GetPlayerInstance(L));
+    lua_pushinteger(L, score ? score->GetScoringScenario1() : 0);
+    return 1;
 }
 
-// XP2 pending 0x2cd2cc0
-int32_t IPlayer::lGetScoringScenario2(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2cc0: push   rbx
-    0x2cd2cc1: mov    rbx,rdi
-    0x2cd2cc4: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2cc9: test   rax,rax
-    0x2cd2ccc: je     2cd2cda
-    0x2cd2cce: mov    rdi,rax
-    0x2cd2cd1: call   1ecefb0 <GameCore::Player::Instance::GetScoringScenario2() const@plt>
-    0x2cd2cd6: mov    esi,eax
-    0x2cd2cd8: jmp    2cd2cdc
-    0x2cd2cda: xor    esi,esi
-    0x2cd2cdc: mov    rdi,rbx
-    0x2cd2cdf: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cd2ce4: mov    eax,0x1
-    0x2cd2ce9: pop    rbx
-    0x2cd2cea: ret
-    */
-    xp2::unimplemented(0x2cd2cc0);
+// Linux XP2 RVA 0x2cd2cc0
+int32_t IPlayer::lGetScoringScenario2(lua_State* L) {
+    const auto* score = scenarioScore(L, GetPlayerInstance(L));
+    lua_pushinteger(L, score ? score->GetScoringScenario2() : 0);
+    return 1;
 }
 
-// XP2 pending 0x2cd2cf0
-int32_t IPlayer::lGetScoringScenario3(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2cf0: push   rbx
-    0x2cd2cf1: mov    rbx,rdi
-    0x2cd2cf4: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2cf9: test   rax,rax
-    0x2cd2cfc: je     2cd2d0a
-    0x2cd2cfe: mov    rdi,rax
-    0x2cd2d01: call   1f0fd90 <GameCore::Player::Instance::GetScoringScenario3() const@plt>
-    0x2cd2d06: mov    esi,eax
-    0x2cd2d08: jmp    2cd2d0c
-    0x2cd2d0a: xor    esi,esi
-    0x2cd2d0c: mov    rdi,rbx
-    0x2cd2d0f: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cd2d14: mov    eax,0x1
-    0x2cd2d19: pop    rbx
-    0x2cd2d1a: ret
-    */
-    xp2::unimplemented(0x2cd2cf0);
+// Linux XP2 RVA 0x2cd2cf0
+int32_t IPlayer::lGetScoringScenario3(lua_State* L) {
+    const auto* score = scenarioScore(L, GetPlayerInstance(L));
+    lua_pushinteger(L, score ? score->GetScoringScenario3() : 0);
+    return 1;
 }
 
-// XP2 pending 0x2cd2d20
-int32_t IPlayer::lChangeScoringScenario1(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2d20: push   r14
-    0x2cd2d22: push   rbx
-    0x2cd2d23: push   rax
-    0x2cd2d24: mov    rbx,rdi
-    0x2cd2d27: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2d2c: mov    r14,rax
-    0x2cd2d2f: mov    esi,0x2
-    0x2cd2d34: xor    edx,edx
-    0x2cd2d36: mov    rdi,rbx
-    0x2cd2d39: call   1e0f070 <luaL_optinteger(lua_State*, int, int)@plt>
-    0x2cd2d3e: mov    rdi,r14
-    0x2cd2d41: mov    esi,eax
-    0x2cd2d43: call   1f0d490 <GameCore::Player::Instance::ChangeScoringScenario1(int)@plt>
-    0x2cd2d48: mov    eax,0x1
-    0x2cd2d4d: add    rsp,0x8
-    0x2cd2d51: pop    rbx
-    0x2cd2d52: pop    r14
-    0x2cd2d54: ret
-    */
-    xp2::unimplemented(0x2cd2d20);
+// Linux XP2 RVA 0x2cd2d20
+int32_t IPlayer::lChangeScoringScenario1(lua_State* L) {
+    auto* score = scenarioScore(L, GetPlayerInstance(L));
+    const int delta = luaL_optinteger(L, 2, 0);
+    if (!score) return luaL_error(L, "Missing player.");
+    score->ChangeScoringScenario1(delta);
+    return 1;
 }
 
-// XP2 pending 0x2cd2d60
-int32_t IPlayer::lChangeScoringScenario2(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2d60: push   r14
-    0x2cd2d62: push   rbx
-    0x2cd2d63: push   rax
-    0x2cd2d64: mov    rbx,rdi
-    0x2cd2d67: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2d6c: mov    r14,rax
-    0x2cd2d6f: mov    esi,0x2
-    0x2cd2d74: xor    edx,edx
-    0x2cd2d76: mov    rdi,rbx
-    0x2cd2d79: call   1e0f070 <luaL_optinteger(lua_State*, int, int)@plt>
-    0x2cd2d7e: mov    rdi,r14
-    0x2cd2d81: mov    esi,eax
-    0x2cd2d83: call   1f61630 <GameCore::Player::Instance::ChangeScoringScenario2(int)@plt>
-    0x2cd2d88: mov    eax,0x1
-    0x2cd2d8d: add    rsp,0x8
-    0x2cd2d91: pop    rbx
-    0x2cd2d92: pop    r14
-    0x2cd2d94: ret
-    */
-    xp2::unimplemented(0x2cd2d60);
+// Linux XP2 RVA 0x2cd2d60
+int32_t IPlayer::lChangeScoringScenario2(lua_State* L) {
+    auto* score = scenarioScore(L, GetPlayerInstance(L));
+    const int delta = luaL_optinteger(L, 2, 0);
+    if (!score) return luaL_error(L, "Missing player.");
+    score->ChangeScoringScenario2(delta);
+    return 1;
 }
 
-// XP2 pending 0x2cd2da0
-int32_t IPlayer::lChangeScoringScenario3(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2da0: push   r14
-    0x2cd2da2: push   rbx
-    0x2cd2da3: push   rax
-    0x2cd2da4: mov    rbx,rdi
-    0x2cd2da7: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2dac: mov    r14,rax
-    0x2cd2daf: mov    esi,0x2
-    0x2cd2db4: xor    edx,edx
-    0x2cd2db6: mov    rdi,rbx
-    0x2cd2db9: call   1e0f070 <luaL_optinteger(lua_State*, int, int)@plt>
-    0x2cd2dbe: mov    rdi,r14
-    0x2cd2dc1: mov    esi,eax
-    0x2cd2dc3: call   1ec3400 <GameCore::Player::Instance::ChangeScoringScenario3(int)@plt>
-    0x2cd2dc8: mov    eax,0x1
-    0x2cd2dcd: add    rsp,0x8
-    0x2cd2dd1: pop    rbx
-    0x2cd2dd2: pop    r14
-    0x2cd2dd4: ret
-    */
-    xp2::unimplemented(0x2cd2da0);
+// Linux XP2 RVA 0x2cd2da0
+int32_t IPlayer::lChangeScoringScenario3(lua_State* L) {
+    auto* score = scenarioScore(L, GetPlayerInstance(L));
+    const int delta = luaL_optinteger(L, 2, 0);
+    if (!score) return luaL_error(L, "Missing player.");
+    score->ChangeScoringScenario3(delta);
+    return 1;
 }
 
-// XP2 pending 0x2cd2de0
-int32_t IPlayer::lSetScoringScenario1(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2de0: push   rbp
-    0x2cd2de1: push   r14
-    0x2cd2de3: push   rbx
-    0x2cd2de4: mov    r14,rdi
-    0x2cd2de7: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2dec: mov    rbx,rax
-    0x2cd2def: test   rbx,rbx
-    0x2cd2df2: je     2cd2e19
-    0x2cd2df4: mov    esi,0x2
-    0x2cd2df9: xor    edx,edx
-    0x2cd2dfb: mov    rdi,r14
-    0x2cd2dfe: call   1e0f070 <luaL_optinteger(lua_State*, int, int)@plt>
-    0x2cd2e03: mov    ebp,eax
-    0x2cd2e05: mov    rdi,rbx
-    0x2cd2e08: call   1f8a280 <GameCore::Player::Instance::GetScoringScenario1() const@plt>
-    0x2cd2e0d: sub    ebp,eax
-    0x2cd2e0f: mov    rdi,rbx
-    0x2cd2e12: mov    esi,ebp
-    0x2cd2e14: call   1f0d490 <GameCore::Player::Instance::ChangeScoringScenario1(int)@plt>
-    0x2cd2e19: mov    eax,0x1
-    0x2cd2e1e: pop    rbx
-    0x2cd2e1f: pop    r14
-    0x2cd2e21: pop    rbp
-    0x2cd2e22: ret
-    */
-    xp2::unimplemented(0x2cd2de0);
+// Linux XP2 RVA 0x2cd2de0
+int32_t IPlayer::lSetScoringScenario1(lua_State* L) {
+    if (auto* score = scenarioScore(L, GetPlayerInstance(L))) {
+        const uint32_t value = luaL_optinteger(L, 2, 0);
+        score->ChangeScoringScenario1(int32_t(value - score->GetScoringScenario1()));
+    }
+    return 1;
 }
 
-// XP2 pending 0x2cd2e30
-int32_t IPlayer::lSetScoringScenario2(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2e30: push   rbp
-    0x2cd2e31: push   r14
-    0x2cd2e33: push   rbx
-    0x2cd2e34: mov    r14,rdi
-    0x2cd2e37: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2e3c: mov    rbx,rax
-    0x2cd2e3f: test   rbx,rbx
-    0x2cd2e42: je     2cd2e69
-    0x2cd2e44: mov    esi,0x2
-    0x2cd2e49: xor    edx,edx
-    0x2cd2e4b: mov    rdi,r14
-    0x2cd2e4e: call   1e0f070 <luaL_optinteger(lua_State*, int, int)@plt>
-    0x2cd2e53: mov    ebp,eax
-    0x2cd2e55: mov    rdi,rbx
-    0x2cd2e58: call   1ecefb0 <GameCore::Player::Instance::GetScoringScenario2() const@plt>
-    0x2cd2e5d: sub    ebp,eax
-    0x2cd2e5f: mov    rdi,rbx
-    0x2cd2e62: mov    esi,ebp
-    0x2cd2e64: call   1f61630 <GameCore::Player::Instance::ChangeScoringScenario2(int)@plt>
-    0x2cd2e69: mov    eax,0x1
-    0x2cd2e6e: pop    rbx
-    0x2cd2e6f: pop    r14
-    0x2cd2e71: pop    rbp
-    0x2cd2e72: ret
-    */
-    xp2::unimplemented(0x2cd2e30);
+// Linux XP2 RVA 0x2cd2e30
+int32_t IPlayer::lSetScoringScenario2(lua_State* L) {
+    if (auto* score = scenarioScore(L, GetPlayerInstance(L))) {
+        const uint32_t value = luaL_optinteger(L, 2, 0);
+        score->ChangeScoringScenario2(int32_t(value - score->GetScoringScenario2()));
+    }
+    return 1;
 }
 
-// XP2 pending 0x2cd2e80
-int32_t IPlayer::lSetScoringScenario3(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2e80: push   rbp
-    0x2cd2e81: push   r14
-    0x2cd2e83: push   rbx
-    0x2cd2e84: mov    r14,rdi
-    0x2cd2e87: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2e8c: mov    rbx,rax
-    0x2cd2e8f: test   rbx,rbx
-    0x2cd2e92: je     2cd2eb9
-    0x2cd2e94: mov    esi,0x2
-    0x2cd2e99: xor    edx,edx
-    0x2cd2e9b: mov    rdi,r14
-    0x2cd2e9e: call   1e0f070 <luaL_optinteger(lua_State*, int, int)@plt>
-    0x2cd2ea3: mov    ebp,eax
-    0x2cd2ea5: mov    rdi,rbx
-    0x2cd2ea8: call   1f0fd90 <GameCore::Player::Instance::GetScoringScenario3() const@plt>
-    0x2cd2ead: sub    ebp,eax
-    0x2cd2eaf: mov    rdi,rbx
-    0x2cd2eb2: mov    esi,ebp
-    0x2cd2eb4: call   1ec3400 <GameCore::Player::Instance::ChangeScoringScenario3(int)@plt>
-    0x2cd2eb9: mov    eax,0x1
-    0x2cd2ebe: pop    rbx
-    0x2cd2ebf: pop    r14
-    0x2cd2ec1: pop    rbp
-    0x2cd2ec2: ret
-    */
-    xp2::unimplemented(0x2cd2e80);
+// Linux XP2 RVA 0x2cd2e80
+int32_t IPlayer::lSetScoringScenario3(lua_State* L) {
+    if (auto* score = scenarioScore(L, GetPlayerInstance(L))) {
+        const uint32_t value = luaL_optinteger(L, 2, 0);
+        score->ChangeScoringScenario3(int32_t(value - score->GetScoringScenario3()));
+    }
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd2ed0
@@ -1024,94 +850,24 @@ int32_t IPlayer::lSetProperty(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2cd2fd0
-int32_t IPlayer::lAttachModifierByID(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2fd0: push   r15
-    0x2cd2fd2: push   r14
-    0x2cd2fd4: push   rbx
-    0x2cd2fd5: sub    rsp,0x40
-    0x2cd2fd9: mov    r14,rdi
-    0x2cd2fdc: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2fe1: mov    r15,rax
-    0x2cd2fe4: test   r15,r15
-    0x2cd2fe7: je     2cd308c
-    0x2cd2fed: mov    esi,0x2
-    0x2cd2ff2: mov    rdi,r14
-    0x2cd2ff5: call   1ebce50 <lua_tostring(lua_State*, int)@plt>
-    0x2cd2ffa: mov    rbx,rax
-    0x2cd2ffd: xorps  xmm0,xmm0
-    0x2cd3000: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2cd3005: mov    QWORD PTR [rsp+0x20],0x0
-    0x2cd300e: mov    rdi,rbx
-    0x2cd3011: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2cd3016: lea    rdi,[rsp+0x10]
-    0x2cd301b: mov    rsi,rbx
-    0x2cd301e: mov    rdx,rax
-    0x2cd3021: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2cd3026: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2cd302b: mov    rdi,rax
-    0x2cd302e: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x2cd3033: mov    rbx,rax
-    0x2cd3036: test   rbx,rbx
-    0x2cd3039: je     2cd3082
-    0x2cd303b: mov    rdi,rsp
-    0x2cd303e: mov    rsi,r15
-    0x2cd3041: call   1f24290 <GameEffects::MakeObject(GameCore::Player::Instance const*)@plt>
-    0x2cd3046: mov    rdi,rbx
-    0x2cd3049: call   1f027c0 <GameEffects::Instance::GetModifierSystem()@plt>
-    0x2cd304e: lea    rdi,[rsp+0x28]
-    0x2cd3053: mov    rdx,rsp
-    0x2cd3056: lea    rcx,[rsp+0x10]
-    0x2cd305b: mov    r8d,0x1
-    0x2cd3061: mov    rsi,rax
-    0x2cd3064: call   1e18610 <GameEffects::ModifierSystem::AttachModifier(std::__1::shared_ptr<GameEffects::IModifierObject> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, bool)@plt>
-    0x2cd3069: cmp    DWORD PTR [rsp+0x28],0x0
-    0x2cd306e: je     2cd30a8
-    0x2cd3070: lea    rdi,[rsp+0x28]
-    0x2cd3075: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x2cd307a: mov    rdi,rsp
-    0x2cd307d: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2cd3082: lea    rdi,[rsp+0x10]
-    0x2cd3087: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2cd308c: mov    esi,0xffffffff
-    0x2cd3091: mov    rdi,r14
-    0x2cd3094: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cd3099: mov    eax,0x1
-    0x2cd309e: add    rsp,0x40
-    0x2cd30a2: pop    rbx
-    0x2cd30a3: pop    r14
-    0x2cd30a5: pop    r15
-    0x2cd30a7: ret
-    0x2cd30a8: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2cd30ad: mov    rax,QWORD PTR [rdi]
-    0x2cd30b0: call   QWORD PTR [rax+0x10]
-    0x2cd30b3: mov    rdi,r14
-    0x2cd30b6: mov    esi,eax
-    0x2cd30b8: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cd30bd: lea    rdi,[rsp+0x28]
-    0x2cd30c2: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x2cd30c7: mov    rdi,rsp
-    0x2cd30ca: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2cd30cf: lea    rdi,[rsp+0x10]
-    0x2cd30d4: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2cd30d9: jmp    2cd3099
-    0x2cd30db: mov    rbx,rax
-    0x2cd30de: lea    rdi,[rsp+0x28]
-    0x2cd30e3: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x2cd30e8: jmp    2cd30f4
-    0x2cd30ea: jmp    2cd30ec
-    0x2cd30ec: mov    rbx,rax
-    0x2cd30ef: jmp    2cd30fc
-    0x2cd30f1: mov    rbx,rax
-    0x2cd30f4: mov    rdi,rsp
-    0x2cd30f7: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2cd30fc: lea    rdi,[rsp+0x10]
-    0x2cd3101: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2cd3106: mov    rdi,rbx
-    0x2cd3109: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2cd2fd0);
+// Linux XP2 RVA 0x2cd2fd0
+int32_t IPlayer::lAttachModifierByID(lua_State* L) {
+    if (const auto* player = GetPlayerInstance(L)) {
+        const auto* name = lua_tolstring(L, 2, nullptr);
+        if (!name) return luaL_error(L, "Missing modifier ID.");
+        auto& host = ScriptMapBindings::Get(L);
+        if (auto* system = host.map.world.game.GetGameEffects()) {
+            if (!host.objects) return luaL_error(L, "Missing modifier object cache.");
+            auto owner = host.objects->MakeObject(player);
+            auto result = system->AttachModifier(owner, name, true);
+            if (result.code == 0) {
+                lua_pushinteger(L, result.modifier->GetInstanceId());
+                return 1;
+            }
+        }
+    }
+    lua_pushinteger(L, -1);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd3110

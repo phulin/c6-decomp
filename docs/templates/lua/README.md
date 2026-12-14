@@ -108,3 +108,19 @@ The tests check Q8 and whole moves, placement, health and ability reports,
 formation changes, both death modes and promotion selection with two gameplay
 RNG draws. They use synthetic definitions. See the [function records](../../functions/lua_unit.tsv)
 for the native addresses and limits. No live engine comparison was run.
+
+## Player rosters
+
+The [roster checks](../../../tests/c6/lua_roster.cpp) start from registered
+Players in LuaJIT. City placement uses the map's founding world with worker
+inputs and a city center. Bind its transfer world for destruction. Unit
+creation uses the map's unit lifetime manager. The grant owner's unit manager
+supplies training and cost inputs. The stats component links to its grant
+owner and a mutable score view. Drop references to destroyed objects before
+their addresses can be reused.
+
+The checks cover sparse iteration, failed placement, capital selection,
+placement with and without coordinates, training restrictions, strength
+maxima, scenario score arithmetic and modifier attachment. These synthetic
+cases consume no gameplay RNG. See the [function records](../../functions/lua_roster.tsv)
+for limits. No live engine comparison was run.
