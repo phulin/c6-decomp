@@ -34,6 +34,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <stdexcept>
 
@@ -1948,7 +1949,7 @@ const found_city::Record* project_city(const CityBuildQueue& queue) {
     return completion ? completion->buildings.parent : nullptr;
 }
 
-initialization::Player* project_owner(const found_city::Record* city) {
+initialization::Player* production_owner(const found_city::Record* city) {
     if (!city || !city->districts.world) return nullptr;
     return city->districts.world->grants.game.GameGetPlayer(city->GetOwner());
 }
@@ -1982,7 +1983,7 @@ std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const 
             std::max(scaling.tech_percent, scaling.civic_percent));
     } else if (def.model == 8) {
         const auto group = work.GetProjectCostGroup(index);
-        const auto count = group ? project_group_count(project_owner(project_city(*this)), work, group) : 0;
+        const auto count = group ? project_group_count(production_owner(project_city(*this)), work, group) : 0;
         if (count > 0) cost = scaling.ComputeCostEscalation(8, cost, def.GetCostProgressionParam1(), count);
     }
     return AdjustWholeForGameSpeed(scaling.economic, cost);
@@ -2030,7 +2031,7 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     };
     if (def.simultaneous_limit && count_others(0) >= *def.simultaneous_limit) return false;
     const auto* city = project_city(*this);
-    const auto* owner = project_owner(city);
+    const auto* owner = production_owner(city);
     const initialization::GrantPlayer* live = nullptr;
     const found_city::World* game = city ? city->districts.world : nullptr;
     if (city && game) {
@@ -2279,7 +2280,7 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
     auto& work = *effects.projects;
     const auto& def = work.definitions[index];
     const auto* city = project_city(*this);
-    auto* owner = project_owner(city);
+    auto* owner = production_owner(city);
     auto* stats = owner ? owner->EditStats() : nullptr;
     (stats ? stats->projects : work.stats).ProjectAdvanced(index);
     if (const auto group = work.GetProjectCostGroup(index)) {
@@ -5387,13 +5388,8 @@ void CityBuildQueue::RestoreVisualState() {
     ::xp2::unimplemented(0x285ce10);
 }
 
-// XP2 pending 0x285ce20
-void CityBuildQueue::RestoreVisibility() {
-    /* XP2 assembly
-    0x285ce20: ret
-    */
-    ::xp2::unimplemented(0x285ce20);
-}
+// Linux XP2 RVA 0x285ce20
+void CityBuildQueue::RestoreVisibility() {}
 
 // XP2 pending 0x285ce30
 AutoVariableString CityBuildQueue::toString() const {
@@ -5647,627 +5643,132 @@ AutoVariableString CityBuildQueue::toString() const {
     ::xp2::unimplemented(0x285ce30);
 }
 
-// XP2 pending 0x285d290
+namespace {
+template<class Query>
+void FillProductionList(const std::vector<std::int32_t>& progress, int* buffer, unsigned capacity, Query query) {
+    if (!buffer) return;
+    for (unsigned i = 0; i < capacity && i < progress.size(); ++i)
+        buffer[i] = query(static_cast<std::int32_t>(i));
+}
+
+void FillResourceCosts(const CityBuildQueue& queue, int* buffer, unsigned capacity, int formation) {
+    if (!buffer) return;
+    // XP2 resolves the roster before testing capacity, then queries the queue for each cost.
+    const auto* owner = production_owner(&queue.GetCity());
+    if (!owner) throw std::logic_error("Unit resource costs require the city owner");
+    (void)owner->GetUnits();
+    FillProductionList(queue.units_q8, buffer, capacity,
+        [&](int index) { return queue.GetUnitResourceCost(index, formation); });
+}
+} // namespace
+
+// Linux XP2 RVA 0x285d290
 unsigned int CityBuildQueue::GetConstructionLocationListSize() const {
-    /* XP2 assembly
-    0x285d290: add    rdi,0x290
-    0x285d297: jmp    1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    ::xp2::unimplemented(0x285d290);
+    return static_cast<unsigned>(construction_plots.size());
 }
 
-// XP2 pending 0x285d2a0
-unsigned int CityBuildQueue::GetConstructionLocationList(short * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d2a0: push   rbp
-    0x285d2a1: push   r14
-    0x285d2a3: push   rbx
-    0x285d2a4: mov    ebp,edx
-    0x285d2a6: mov    r14,rsi
-    0x285d2a9: mov    rbx,rdi
-    0x285d2ac: add    rbx,0x290
-    0x285d2b3: mov    rdi,rbx
-    0x285d2b6: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d2bb: test   r14,r14
-    0x285d2be: je     285d2ec
-    0x285d2c0: cmp    eax,ebp
-    0x285d2c2: ja     285d2ce
-    0x285d2c4: mov    rdi,rbx
-    0x285d2c7: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d2cc: mov    ebp,eax
-    0x285d2ce: test   ebp,ebp
-    0x285d2d0: je     285d2f0
-    0x285d2d2: mov    rdi,rbx
-    0x285d2d5: call   1eee6f0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x285d2da: mov    edx,ebp
-    0x285d2dc: add    rdx,rdx
-    0x285d2df: mov    rdi,r14
-    0x285d2e2: mov    rsi,rax
-    0x285d2e5: call   1e25e30 <memcpy@plt>
-    0x285d2ea: jmp    285d2f2
-    0x285d2ec: mov    ebp,eax
-    0x285d2ee: jmp    285d2f2
-    0x285d2f0: xor    ebp,ebp
-    0x285d2f2: mov    eax,ebp
-    0x285d2f4: pop    rbx
-    0x285d2f5: pop    r14
-    0x285d2f7: pop    rbp
-    0x285d2f8: ret
-    */
-    ::xp2::unimplemented(0x285d2a0);
+// Linux XP2 RVA 0x285d2a0
+unsigned int CityBuildQueue::GetConstructionLocationList(short* buffer, unsigned capacity) const {
+    const auto size = static_cast<unsigned>(construction_plots.size());
+    if (!buffer) return size;
+    const auto count = std::min(size, capacity);
+    if (count) std::memcpy(buffer, construction_plots.data(), count * sizeof(short));
+    return count;
 }
 
-// XP2 pending 0x285d300
+// Linux XP2 RVA 0x285d300
 unsigned int CityBuildQueue::GetUnitListSize() const {
-    /* XP2 assembly
-    0x285d300: add    rdi,0x230
-    0x285d307: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    ::xp2::unimplemented(0x285d300);
+    return static_cast<unsigned>(units_q8.size());
 }
 
-// XP2 pending 0x285d310
-void CityBuildQueue::GetUnitsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d310: push   rbp
-    0x285d311: push   r15
-    0x285d313: push   r14
-    0x285d315: push   r12
-    0x285d317: push   rbx
-    0x285d318: mov    r14d,edx
-    0x285d31b: mov    rbx,rsi
-    0x285d31e: mov    r15,rdi
-    0x285d321: test   rbx,rbx
-    0x285d324: je     285d362
-    0x285d326: test   r14d,r14d
-    0x285d329: je     285d362
-    0x285d32b: lea    r12,[r15+0x230]
-    0x285d332: xor    ebp,ebp
-    0x285d334: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d340: mov    rdi,r12
-    0x285d343: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d348: cmp    ebp,eax
-    0x285d34a: jae    285d362
-    0x285d34c: mov    rdi,r15
-    0x285d34f: mov    esi,ebp
-    0x285d351: call   1e98480 <GameCore::City::BuildQueue::GetProgress(GameCore::UnitTypes) const@plt>
-    0x285d356: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d359: add    rbp,0x1
-    0x285d35d: cmp    ebp,r14d
-    0x285d360: jb     285d340
-    0x285d362: pop    rbx
-    0x285d363: pop    r12
-    0x285d365: pop    r14
-    0x285d367: pop    r15
-    0x285d369: pop    rbp
-    0x285d36a: ret
-    */
-    ::xp2::unimplemented(0x285d310);
+// Linux XP2 RVA 0x285d310
+void CityBuildQueue::GetUnitsProgress(int* buffer, unsigned capacity) const {
+    FillProductionList(units_q8, buffer, capacity,
+        [&](int index) { return GetProgress({ProductionKind::unit, index}); });
 }
 
-// XP2 pending 0x285d370
-void CityBuildQueue::GetUnitsCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d370: push   rbp
-    0x285d371: push   r15
-    0x285d373: push   r14
-    0x285d375: push   r12
-    0x285d377: push   rbx
-    0x285d378: mov    r14d,edx
-    0x285d37b: mov    rbx,rsi
-    0x285d37e: mov    r15,rdi
-    0x285d381: test   rbx,rbx
-    0x285d384: je     285d3c4
-    0x285d386: test   r14d,r14d
-    0x285d389: je     285d3c4
-    0x285d38b: lea    r12,[r15+0x230]
-    0x285d392: xor    ebp,ebp
-    0x285d394: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d3a0: mov    rdi,r12
-    0x285d3a3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d3a8: cmp    ebp,eax
-    0x285d3aa: jae    285d3c4
-    0x285d3ac: xor    edx,edx
-    0x285d3ae: mov    rdi,r15
-    0x285d3b1: mov    esi,ebp
-    0x285d3b3: call   1f8f450 <GameCore::City::BuildQueue::GetUnitProductionCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
-    0x285d3b8: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d3bb: add    rbp,0x1
-    0x285d3bf: cmp    ebp,r14d
-    0x285d3c2: jb     285d3a0
-    0x285d3c4: pop    rbx
-    0x285d3c5: pop    r12
-    0x285d3c7: pop    r14
-    0x285d3c9: pop    r15
-    0x285d3cb: pop    rbp
-    0x285d3cc: ret
-    */
-    ::xp2::unimplemented(0x285d370);
+// Linux XP2 RVA 0x285d370
+void CityBuildQueue::GetUnitsCost(int* buffer, unsigned capacity) const {
+    FillProductionList(units_q8, buffer, capacity,
+        [&](int index) { return GetUnitProductionCost(index, 0); });
 }
 
-// XP2 pending 0x285d3d0
-void CityBuildQueue::GetUnitsCorpsCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d3d0: push   rbp
-    0x285d3d1: push   r15
-    0x285d3d3: push   r14
-    0x285d3d5: push   r12
-    0x285d3d7: push   rbx
-    0x285d3d8: mov    r14d,edx
-    0x285d3db: mov    rbx,rsi
-    0x285d3de: mov    r15,rdi
-    0x285d3e1: test   rbx,rbx
-    0x285d3e4: je     285d422
-    0x285d3e6: test   r14d,r14d
-    0x285d3e9: je     285d422
-    0x285d3eb: lea    r12,[r15+0x230]
-    0x285d3f2: xor    ebp,ebp
-    0x285d3f4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d400: mov    rdi,r12
-    0x285d403: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d408: cmp    ebp,eax
-    0x285d40a: jae    285d422
-    0x285d40c: mov    rdi,r15
-    0x285d40f: mov    esi,ebp
-    0x285d411: call   1f2c2b0 <GameCore::City::BuildQueue::GetUnitCorpsProductionCost(GameCore::UnitTypes) const@plt>
-    0x285d416: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d419: add    rbp,0x1
-    0x285d41d: cmp    ebp,r14d
-    0x285d420: jb     285d400
-    0x285d422: pop    rbx
-    0x285d423: pop    r12
-    0x285d425: pop    r14
-    0x285d427: pop    r15
-    0x285d429: pop    rbp
-    0x285d42a: ret
-    */
-    ::xp2::unimplemented(0x285d3d0);
+// Linux XP2 RVA 0x285d3d0
+void CityBuildQueue::GetUnitsCorpsCost(int* buffer, unsigned capacity) const {
+    FillProductionList(units_q8, buffer, capacity,
+        [&](int index) { return GetUnitCorpsProductionCost(index); });
 }
 
-// XP2 pending 0x285d430
-void CityBuildQueue::GetUnitsArmyCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d430: push   rbp
-    0x285d431: push   r15
-    0x285d433: push   r14
-    0x285d435: push   r12
-    0x285d437: push   rbx
-    0x285d438: mov    r14d,edx
-    0x285d43b: mov    rbx,rsi
-    0x285d43e: mov    r15,rdi
-    0x285d441: test   rbx,rbx
-    0x285d444: je     285d482
-    0x285d446: test   r14d,r14d
-    0x285d449: je     285d482
-    0x285d44b: lea    r12,[r15+0x230]
-    0x285d452: xor    ebp,ebp
-    0x285d454: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d460: mov    rdi,r12
-    0x285d463: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d468: cmp    ebp,eax
-    0x285d46a: jae    285d482
-    0x285d46c: mov    rdi,r15
-    0x285d46f: mov    esi,ebp
-    0x285d471: call   1f4bd80 <GameCore::City::BuildQueue::GetUnitArmyProductionCost(GameCore::UnitTypes) const@plt>
-    0x285d476: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d479: add    rbp,0x1
-    0x285d47d: cmp    ebp,r14d
-    0x285d480: jb     285d460
-    0x285d482: pop    rbx
-    0x285d483: pop    r12
-    0x285d485: pop    r14
-    0x285d487: pop    r15
-    0x285d489: pop    rbp
-    0x285d48a: ret
-    */
-    ::xp2::unimplemented(0x285d430);
+// Linux XP2 RVA 0x285d430
+void CityBuildQueue::GetUnitsArmyCost(int* buffer, unsigned capacity) const {
+    FillProductionList(units_q8, buffer, capacity,
+        [&](int index) { return GetUnitArmyProductionCost(index); });
 }
 
-// XP2 pending 0x285d490
-void CityBuildQueue::GetUnitsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d490: push   rbp
-    0x285d491: push   r15
-    0x285d493: push   r14
-    0x285d495: push   r12
-    0x285d497: push   rbx
-    0x285d498: mov    r14d,edx
-    0x285d49b: mov    r15,rsi
-    0x285d49e: mov    r12,rdi
-    0x285d4a1: test   r15,r15
-    0x285d4a4: je     285d505
-    0x285d4a6: mov    rdi,r12
-    0x285d4a9: call   1e0ee10 <GameCore::City::BuildQueue::GetCity() const@plt>
-    0x285d4ae: mov    rdi,rax
-    0x285d4b1: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x285d4b6: mov    edi,eax
-    0x285d4b8: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x285d4bd: mov    rdi,rax
-    0x285d4c0: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x285d4c5: test   r14d,r14d
-    0x285d4c8: je     285d505
-    0x285d4ca: lea    rbx,[r12+0x230]
-    0x285d4d2: xor    ebp,ebp
-    0x285d4d4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d4e0: mov    rdi,rbx
-    0x285d4e3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d4e8: cmp    ebp,eax
-    0x285d4ea: jae    285d505
-    0x285d4ec: xor    edx,edx
-    0x285d4ee: mov    rdi,r12
-    0x285d4f1: mov    esi,ebp
-    0x285d4f3: call   1e09480 <GameCore::City::BuildQueue::GetUnitResourceCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
-    0x285d4f8: mov    DWORD PTR [r15+rbp*4],eax
-    0x285d4fc: add    rbp,0x1
-    0x285d500: cmp    ebp,r14d
-    0x285d503: jb     285d4e0
-    0x285d505: pop    rbx
-    0x285d506: pop    r12
-    0x285d508: pop    r14
-    0x285d50a: pop    r15
-    0x285d50c: pop    rbp
-    0x285d50d: ret
-    */
-    ::xp2::unimplemented(0x285d490);
+// Linux XP2 RVA 0x285d490
+void CityBuildQueue::GetUnitsResourceCost(int* buffer, unsigned capacity) const {
+    FillResourceCosts(*this, buffer, capacity, 0);
 }
 
-// XP2 pending 0x285d510
-void CityBuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d510: push   rbp
-    0x285d511: push   r15
-    0x285d513: push   r14
-    0x285d515: push   r12
-    0x285d517: push   rbx
-    0x285d518: mov    r14d,edx
-    0x285d51b: mov    r15,rsi
-    0x285d51e: mov    r12,rdi
-    0x285d521: test   r15,r15
-    0x285d524: je     285d588
-    0x285d526: mov    rdi,r12
-    0x285d529: call   1e0ee10 <GameCore::City::BuildQueue::GetCity() const@plt>
-    0x285d52e: mov    rdi,rax
-    0x285d531: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x285d536: mov    edi,eax
-    0x285d538: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x285d53d: mov    rdi,rax
-    0x285d540: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x285d545: test   r14d,r14d
-    0x285d548: je     285d588
-    0x285d54a: lea    rbx,[r12+0x230]
-    0x285d552: xor    ebp,ebp
-    0x285d554: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d560: mov    rdi,rbx
-    0x285d563: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d568: cmp    ebp,eax
-    0x285d56a: jae    285d588
-    0x285d56c: mov    edx,0x1
-    0x285d571: mov    rdi,r12
-    0x285d574: mov    esi,ebp
-    0x285d576: call   1e09480 <GameCore::City::BuildQueue::GetUnitResourceCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
-    0x285d57b: mov    DWORD PTR [r15+rbp*4],eax
-    0x285d57f: add    rbp,0x1
-    0x285d583: cmp    ebp,r14d
-    0x285d586: jb     285d560
-    0x285d588: pop    rbx
-    0x285d589: pop    r12
-    0x285d58b: pop    r14
-    0x285d58d: pop    r15
-    0x285d58f: pop    rbp
-    0x285d590: ret
-    */
-    ::xp2::unimplemented(0x285d510);
+// Linux XP2 RVA 0x285d510
+void CityBuildQueue::GetUnitsCorpsResourceCost(int* buffer, unsigned capacity) const {
+    FillResourceCosts(*this, buffer, capacity, 1);
 }
 
-// XP2 pending 0x285d5a0
-void CityBuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d5a0: push   rbp
-    0x285d5a1: push   r15
-    0x285d5a3: push   r14
-    0x285d5a5: push   r12
-    0x285d5a7: push   rbx
-    0x285d5a8: mov    r14d,edx
-    0x285d5ab: mov    r15,rsi
-    0x285d5ae: mov    r12,rdi
-    0x285d5b1: test   r15,r15
-    0x285d5b4: je     285d618
-    0x285d5b6: mov    rdi,r12
-    0x285d5b9: call   1e0ee10 <GameCore::City::BuildQueue::GetCity() const@plt>
-    0x285d5be: mov    rdi,rax
-    0x285d5c1: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x285d5c6: mov    edi,eax
-    0x285d5c8: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x285d5cd: mov    rdi,rax
-    0x285d5d0: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x285d5d5: test   r14d,r14d
-    0x285d5d8: je     285d618
-    0x285d5da: lea    rbx,[r12+0x230]
-    0x285d5e2: xor    ebp,ebp
-    0x285d5e4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d5f0: mov    rdi,rbx
-    0x285d5f3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d5f8: cmp    ebp,eax
-    0x285d5fa: jae    285d618
-    0x285d5fc: mov    edx,0x2
-    0x285d601: mov    rdi,r12
-    0x285d604: mov    esi,ebp
-    0x285d606: call   1e09480 <GameCore::City::BuildQueue::GetUnitResourceCost(GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
-    0x285d60b: mov    DWORD PTR [r15+rbp*4],eax
-    0x285d60f: add    rbp,0x1
-    0x285d613: cmp    ebp,r14d
-    0x285d616: jb     285d5f0
-    0x285d618: pop    rbx
-    0x285d619: pop    r12
-    0x285d61b: pop    r14
-    0x285d61d: pop    r15
-    0x285d61f: pop    rbp
-    0x285d620: ret
-    */
-    ::xp2::unimplemented(0x285d5a0);
+// Linux XP2 RVA 0x285d5a0
+void CityBuildQueue::GetUnitsArmyResourceCost(int* buffer, unsigned capacity) const {
+    FillResourceCosts(*this, buffer, capacity, 2);
 }
 
-// XP2 pending 0x285d630
+// Linux XP2 RVA 0x285d630
 unsigned int CityBuildQueue::GetBuildingListSize() const {
-    /* XP2 assembly
-    0x285d630: add    rdi,0x218
-    0x285d637: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    ::xp2::unimplemented(0x285d630);
+    return static_cast<unsigned>(buildings_q8.size());
 }
 
-// XP2 pending 0x285d640
-void CityBuildQueue::GetBuildingsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d640: push   rbp
-    0x285d641: push   r15
-    0x285d643: push   r14
-    0x285d645: push   r12
-    0x285d647: push   rbx
-    0x285d648: mov    r14d,edx
-    0x285d64b: mov    rbx,rsi
-    0x285d64e: mov    r15,rdi
-    0x285d651: test   rbx,rbx
-    0x285d654: je     285d692
-    0x285d656: test   r14d,r14d
-    0x285d659: je     285d692
-    0x285d65b: lea    r12,[r15+0x218]
-    0x285d662: xor    ebp,ebp
-    0x285d664: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d670: mov    rdi,r12
-    0x285d673: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d678: cmp    ebp,eax
-    0x285d67a: jae    285d692
-    0x285d67c: mov    rdi,r15
-    0x285d67f: mov    esi,ebp
-    0x285d681: call   1ec2b10 <GameCore::City::BuildQueue::GetProgress(GameCore::BuildingTypes) const@plt>
-    0x285d686: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d689: add    rbp,0x1
-    0x285d68d: cmp    ebp,r14d
-    0x285d690: jb     285d670
-    0x285d692: pop    rbx
-    0x285d693: pop    r12
-    0x285d695: pop    r14
-    0x285d697: pop    r15
-    0x285d699: pop    rbp
-    0x285d69a: ret
-    */
-    ::xp2::unimplemented(0x285d640);
+// Linux XP2 RVA 0x285d640
+void CityBuildQueue::GetBuildingsProgress(int* buffer, unsigned capacity) const {
+    FillProductionList(buildings_q8, buffer, capacity,
+        [&](int index) { return GetProgress({ProductionKind::building, index}); });
 }
 
-// XP2 pending 0x285d6a0
-void CityBuildQueue::GetBuildingsCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d6a0: push   rbp
-    0x285d6a1: push   r15
-    0x285d6a3: push   r14
-    0x285d6a5: push   r12
-    0x285d6a7: push   rbx
-    0x285d6a8: mov    r14d,edx
-    0x285d6ab: mov    rbx,rsi
-    0x285d6ae: mov    r15,rdi
-    0x285d6b1: test   rbx,rbx
-    0x285d6b4: je     285d6f7
-    0x285d6b6: test   r14d,r14d
-    0x285d6b9: je     285d6f7
-    0x285d6bb: lea    r12,[r15+0x218]
-    0x285d6c2: xor    ebp,ebp
-    0x285d6c4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d6d0: mov    rdi,r12
-    0x285d6d3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d6d8: cmp    ebp,eax
-    0x285d6da: jae    285d6f7
-    0x285d6dc: mov    edx,0xffffffff
-    0x285d6e1: mov    rdi,r15
-    0x285d6e4: mov    esi,ebp
-    0x285d6e6: call   1f0c740 <GameCore::City::BuildQueue::GetBuildingProductionCost(GameCore::BuildingTypes, GameCore::FeatureTypes, GameCore::ResourceTypes) const@plt>
-    0x285d6eb: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d6ee: add    rbp,0x1
-    0x285d6f2: cmp    ebp,r14d
-    0x285d6f5: jb     285d6d0
-    0x285d6f7: pop    rbx
-    0x285d6f8: pop    r12
-    0x285d6fa: pop    r14
-    0x285d6fc: pop    r15
-    0x285d6fe: pop    rbp
-    0x285d6ff: ret
-    */
-    ::xp2::unimplemented(0x285d6a0);
+// Linux XP2 RVA 0x285d6a0
+void CityBuildQueue::GetBuildingsCost(int* buffer, unsigned capacity) const {
+    FillProductionList(buildings_q8, buffer, capacity,
+        [&](int index) { return GetBuildingProductionCost(index, -1); });
 }
 
-// XP2 pending 0x285d700
+// Linux XP2 RVA 0x285d700
 unsigned int CityBuildQueue::GetDistrictListSize() const {
-    /* XP2 assembly
-    0x285d700: add    rdi,0x248
-    0x285d707: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    ::xp2::unimplemented(0x285d700);
+    return static_cast<unsigned>(districts_q8.size());
 }
 
-// XP2 pending 0x285d710
-void CityBuildQueue::GetDistrictsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d710: push   rbp
-    0x285d711: push   r15
-    0x285d713: push   r14
-    0x285d715: push   r12
-    0x285d717: push   rbx
-    0x285d718: mov    r14d,edx
-    0x285d71b: mov    rbx,rsi
-    0x285d71e: mov    r15,rdi
-    0x285d721: test   rbx,rbx
-    0x285d724: je     285d762
-    0x285d726: test   r14d,r14d
-    0x285d729: je     285d762
-    0x285d72b: lea    r12,[r15+0x248]
-    0x285d732: xor    ebp,ebp
-    0x285d734: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d740: mov    rdi,r12
-    0x285d743: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d748: cmp    ebp,eax
-    0x285d74a: jae    285d762
-    0x285d74c: mov    rdi,r15
-    0x285d74f: mov    esi,ebp
-    0x285d751: call   1e80870 <GameCore::City::BuildQueue::GetProgress(GameCore::DistrictTypes) const@plt>
-    0x285d756: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d759: add    rbp,0x1
-    0x285d75d: cmp    ebp,r14d
-    0x285d760: jb     285d740
-    0x285d762: pop    rbx
-    0x285d763: pop    r12
-    0x285d765: pop    r14
-    0x285d767: pop    r15
-    0x285d769: pop    rbp
-    0x285d76a: ret
-    */
-    ::xp2::unimplemented(0x285d710);
+// Linux XP2 RVA 0x285d710
+void CityBuildQueue::GetDistrictsProgress(int* buffer, unsigned capacity) const {
+    FillProductionList(districts_q8, buffer, capacity,
+        [&](int index) { return GetProgress({ProductionKind::district, index}); });
 }
 
-// XP2 pending 0x285d770
-void CityBuildQueue::GetDistrictsCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d770: push   rbp
-    0x285d771: push   r15
-    0x285d773: push   r14
-    0x285d775: push   r12
-    0x285d777: push   rbx
-    0x285d778: mov    r14d,edx
-    0x285d77b: mov    rbx,rsi
-    0x285d77e: mov    r15,rdi
-    0x285d781: test   rbx,rbx
-    0x285d784: je     285d7c7
-    0x285d786: test   r14d,r14d
-    0x285d789: je     285d7c7
-    0x285d78b: lea    r12,[r15+0x248]
-    0x285d792: xor    ebp,ebp
-    0x285d794: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d7a0: mov    rdi,r12
-    0x285d7a3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d7a8: cmp    ebp,eax
-    0x285d7aa: jae    285d7c7
-    0x285d7ac: mov    edx,0xffffffff
-    0x285d7b1: mov    rdi,r15
-    0x285d7b4: mov    esi,ebp
-    0x285d7b6: call   1e84030 <GameCore::City::BuildQueue::GetDistrictProductionCost(GameCore::DistrictTypes, GameCore::FeatureTypes, GameCore::ResourceTypes) const@plt>
-    0x285d7bb: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d7be: add    rbp,0x1
-    0x285d7c2: cmp    ebp,r14d
-    0x285d7c5: jb     285d7a0
-    0x285d7c7: pop    rbx
-    0x285d7c8: pop    r12
-    0x285d7ca: pop    r14
-    0x285d7cc: pop    r15
-    0x285d7ce: pop    rbp
-    0x285d7cf: ret
-    */
-    ::xp2::unimplemented(0x285d770);
+// Linux XP2 RVA 0x285d770
+void CityBuildQueue::GetDistrictsCost(int* buffer, unsigned capacity) const {
+    FillProductionList(districts_q8, buffer, capacity,
+        [&](int index) { return GetDistrictProductionCost(index, -1); });
 }
 
-// XP2 pending 0x285d7d0
+// Linux XP2 RVA 0x285d7d0
 unsigned int CityBuildQueue::GetProjectListSize() const {
-    /* XP2 assembly
-    0x285d7d0: add    rdi,0x260
-    0x285d7d7: jmp    1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    ::xp2::unimplemented(0x285d7d0);
+    return static_cast<unsigned>(projects_q8.size());
 }
 
-// XP2 pending 0x285d7e0
-void CityBuildQueue::GetProjectsProgress(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d7e0: push   rbp
-    0x285d7e1: push   r15
-    0x285d7e3: push   r14
-    0x285d7e5: push   r12
-    0x285d7e7: push   rbx
-    0x285d7e8: mov    r14d,edx
-    0x285d7eb: mov    rbx,rsi
-    0x285d7ee: mov    r15,rdi
-    0x285d7f1: test   rbx,rbx
-    0x285d7f4: je     285d832
-    0x285d7f6: test   r14d,r14d
-    0x285d7f9: je     285d832
-    0x285d7fb: lea    r12,[r15+0x260]
-    0x285d802: xor    ebp,ebp
-    0x285d804: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d810: mov    rdi,r12
-    0x285d813: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d818: cmp    ebp,eax
-    0x285d81a: jae    285d832
-    0x285d81c: mov    rdi,r15
-    0x285d81f: mov    esi,ebp
-    0x285d821: call   1f1b860 <GameCore::City::BuildQueue::GetProgress(GameCore::ProjectTypes) const@plt>
-    0x285d826: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d829: add    rbp,0x1
-    0x285d82d: cmp    ebp,r14d
-    0x285d830: jb     285d810
-    0x285d832: pop    rbx
-    0x285d833: pop    r12
-    0x285d835: pop    r14
-    0x285d837: pop    r15
-    0x285d839: pop    rbp
-    0x285d83a: ret
-    */
-    ::xp2::unimplemented(0x285d7e0);
+// Linux XP2 RVA 0x285d7e0
+void CityBuildQueue::GetProjectsProgress(int* buffer, unsigned capacity) const {
+    FillProductionList(projects_q8, buffer, capacity,
+        [&](int index) { return GetProgress({ProductionKind::project, index}); });
 }
 
-// XP2 pending 0x285d840
-void CityBuildQueue::GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) const {
-    /* XP2 assembly
-    0x285d840: push   rbp
-    0x285d841: push   r15
-    0x285d843: push   r14
-    0x285d845: push   r12
-    0x285d847: push   rbx
-    0x285d848: mov    r14d,edx
-    0x285d84b: mov    rbx,rsi
-    0x285d84e: mov    r15,rdi
-    0x285d851: test   rbx,rbx
-    0x285d854: je     285d892
-    0x285d856: test   r14d,r14d
-    0x285d859: je     285d892
-    0x285d85b: lea    r12,[r15+0x260]
-    0x285d862: xor    ebp,ebp
-    0x285d864: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x285d870: mov    rdi,r12
-    0x285d873: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x285d878: cmp    ebp,eax
-    0x285d87a: jae    285d892
-    0x285d87c: mov    rdi,r15
-    0x285d87f: mov    esi,ebp
-    0x285d881: call   1e8bcb0 <GameCore::City::BuildQueue::GetProjectProductionCost(GameCore::ProjectTypes) const@plt>
-    0x285d886: mov    DWORD PTR [rbx+rbp*4],eax
-    0x285d889: add    rbp,0x1
-    0x285d88d: cmp    ebp,r14d
-    0x285d890: jb     285d870
-    0x285d892: pop    rbx
-    0x285d893: pop    r12
-    0x285d895: pop    r14
-    0x285d897: pop    r15
-    0x285d899: pop    rbp
-    0x285d89a: ret
-    */
-    ::xp2::unimplemented(0x285d840);
+// Linux XP2 RVA 0x285d840
+void CityBuildQueue::GetProjectsCost(int* buffer, unsigned capacity) const {
+    FillProductionList(projects_q8, buffer, capacity,
+        [&](int index) { return GetProjectProductionCost(index); });
 }
 
 // XP2 pending 0x285f5d0

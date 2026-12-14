@@ -15,6 +15,7 @@
 #include "c6/pillage.hpp"
 #include "c6/player_effects/player_grants.hpp"
 #include "construction_fixture.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
 
 #include <array>
 #include <cstdint>
@@ -1442,6 +1443,116 @@ struct QueryFixture : DistrictFixture {
     }
 };
 
+void CheckProductionLists() {
+    QueryFixture f;
+    auto& q = f.q;
+    q.units_q8 = {INT32_MIN, INT32_MAX};
+    q.buildings_q8 = {511, -257, 256};
+    q.projects_q8 = {-255, 0, 255, 512};
+    q.construction_plots = {-1, INT16_MAX, INT16_MIN, 503};
+    q.overflow_q8 = INT32_MAX;
+    q.salvage_q8 = 256;
+    const auto orders = q.entries;
+    q.RestoreVisibility();
+    Check(q.entries == orders && q.GetUnitListSize() == 2 && q.GetBuildingListSize() == 3 &&
+          q.GetDistrictListSize() == 3 && q.GetProjectListSize() == 4 &&
+          q.GetConstructionLocationListSize() == 4, "catalog lengths are independent of active orders");
+    std::array<short, 5> locations{9, 9, 9, 9, 9};
+    Check(q.GetConstructionLocationList(nullptr, 1) == 4 &&
+          q.GetConstructionLocationList(locations.data(), 0) == 0 && locations.front() == 9 &&
+          q.GetConstructionLocationList(locations.data(), 2) == 2 &&
+          locations == std::array<short, 5>{-1, INT16_MAX, 9, 9, 9} &&
+          q.GetConstructionLocationList(locations.data(), UINT32_MAX) == 4 &&
+          locations == std::array<short, 5>{-1, INT16_MAX, INT16_MIN, 503, 9},
+          "construction locations preserve signed bits, copied counts and unused tail");
+
+    const auto check = [&](auto query, std::array<int, 5> expected, unsigned capacity = UINT32_MAX) {
+        std::array<int, 5> result{99, 99, 99, 99, 99};
+        (q.*query)(result.data(), capacity);
+        Check(result == expected, "bounded production list values and untouched tail");
+    };
+    check(&CityBuildQueue::GetUnitsProgress, {-8388608, 8388607, 99, 99, 99});
+    check(&CityBuildQueue::GetBuildingsProgress, {1, -2, 99, 99, 99}, 2);
+    check(&CityBuildQueue::GetDistrictsProgress, {-1, 0, 0, 99, 99});
+    check(&CityBuildQueue::GetProjectsProgress, {-1, 0, 0, 2, 99});
+    f.owner.SetFavoredProductionYield(c6::PurchaseYield::production);
+    f.owner.ChangeFavoredProductionYieldModifier(50);
+    q.ChangeCorpsArmiesProductionDiscount(0, 25);
+    check(&CityBuildQueue::GetUnitsCost, {6, 0, 99, 99, 99});
+    check(&CityBuildQueue::GetUnitsCorpsCost, {18, -1, 99, 99, 99});
+    check(&CityBuildQueue::GetUnitsArmyCost, {27, -1, 99, 99, 99});
+    q.ChangeCorpsArmiesProductionDiscount(0, -25);
+    f.owner.entries[0].cost = INT32_MAX;
+    check(&CityBuildQueue::GetUnitsCorpsCost, {-2, -1, 99, 99, 99});
+    check(&CityBuildQueue::GetUnitsArmyCost, {INT32_MAX - 2, -1, 99, 99, 99});
+    f.instance.SetCost(37);
+    check(&CityBuildQueue::GetDistrictsCost, {37, 12, 63, 99, 99});
+    check(&CityBuildQueue::GetProjectsCost, {18, -1, -1, -1, 99});
+    Check(q.overflow_q8 == INT32_MAX && q.salvage_q8 == 256 && q.entries == orders,
+          "list queries leave progress carry and orders intact");
+
+    CityBuildQueue detached;
+    detached.Reset({1, 1, 1, 1, 0});
+    for (auto query : {&CityBuildQueue::GetUnitsProgress, &CityBuildQueue::GetUnitsCost,
+            &CityBuildQueue::GetUnitsCorpsCost, &CityBuildQueue::GetUnitsArmyCost,
+            &CityBuildQueue::GetBuildingsProgress, &CityBuildQueue::GetBuildingsCost,
+            &CityBuildQueue::GetDistrictsProgress, &CityBuildQueue::GetDistrictsCost,
+            &CityBuildQueue::GetProjectsProgress, &CityBuildQueue::GetProjectsCost}) {
+        int untouched = 17;
+        (detached.*query)(nullptr, 1);
+        (detached.*query)(&untouched, 0);
+        detached.Reset({});
+        (detached.*query)(&untouched, 1);
+        Check(untouched == 17, "null, zero capacity and empty lists skip per-index queries");
+        detached.Reset({1, 1, 1, 1, 0});
+    }
+}
+
+void CheckResourceLists() {
+    c6::test::ConstructionFixture live;
+    c6::city_transfer::World transfers{live.cities};
+    c6::city_transfer::Player owner{transfers, 0};
+    c6::city_transfer::Roster roster{owner};
+    live.city.districts.world = &live.cities;
+    auto& queue = live.queue;
+    queue.Initialize(live.city, c6::PurchaseYield::production, {0, 2, 0, 0, 0});
+    std::array<c6::TrainingDefinition, 2> definitions{};
+    definitions[1].strategic_resource = 0;
+    definitions[1].resource_cost = 15;
+    c6::PlayerUnitProduction player;
+    player.entries.resize(2);
+    c6::UnitTraining training{definitions, player, &live.city.city};
+    queue.effects.units = &training;
+    player.RecomputeResourceCost(1, definitions[1], c6::Economic{50});
+    queue.ChangeCorpsArmiesProductionDiscount(1, 25);
+    queue.ChangeStrategicResourceRequirementModifier(50);
+
+    std::array<int, 3> costs{7, 7, 7};
+    live.processor.players[0].valid = false;
+    for (auto query : {&CityBuildQueue::GetUnitsResourceCost, &CityBuildQueue::GetUnitsCorpsResourceCost,
+                       &CityBuildQueue::GetUnitsArmyResourceCost}) {
+        (queue.*query)(nullptr, 2);
+        CheckThrows<std::logic_error>([&] { (queue.*query)(costs.data(), 0); },
+            "non-null resource queries resolve owner before testing capacity");
+    }
+    live.processor.players[0].valid = true;
+    Check(live.game.GameGetPlayer(queue.GetCity().GetOwner())->GetUnits() == &roster.grants,
+          "resource lists use the city owner's live roster");
+    queue.GetUnitsResourceCost(costs.data(), 1);
+    Check(costs == std::array{0, 7, 7}, "missing strategic requirement and limited capacity");
+    queue.GetUnitsResourceCost(costs.data(), UINT32_MAX);
+    Check(costs == std::array{0, 3, 7}, "single unit rounded strategic cost");
+    queue.GetUnitsCorpsResourceCost(costs.data(), 3);
+    Check(costs == std::array{0, 5, 7}, "corps discount before city reduction");
+    queue.GetUnitsArmyResourceCost(costs.data(), 3);
+    Check(costs == std::array{0, 8, 7}, "army discount before city reduction");
+    definitions[1].resource_cost = 1;
+    player.RecomputeResourceCost(1, definitions[1], c6::Economic{50});
+    queue.GetUnitsArmyResourceCost(costs.data(), 3);
+    Check(costs == std::array{0, 1, 7} && !live.gameplay.calls && !live.map_rng.calls,
+          "changed owner resource cost, minimum charge and no RNG");
+}
+
 void CheckRequiredProgress() {
     QueryFixture f;
     auto& queue = f.q;
@@ -1558,6 +1669,10 @@ void CheckBuildingCosts() {
     Check(q.GetBuildingProductionCost(-1) == -1 && q.GetBuildingProductionCost(1) == -1 &&
           q.GetBuildingProductionCost(0) == 28 && q.GetBuildingProductionCost(0, 1) == 28,
           "whole speed adjustment precedes Q8 rate and missing Builder adds nothing");
+    q.buildings_q8.resize(2);
+    std::array<int, 3> values{0, 0, 17};
+    q.GetBuildingsCost(values.data(), values.size());
+    Check(values == std::array{28, -1, 17}, "building list uses era and speed with no feature");
     f.unit_row.hash = c6::initialization::MakeHash("UNIT_BUILDER");
     f.owner.entries[0].cost = 51;
     Check(q.GetBuildingProductionCost(0, 0, 3) == 28 && q.GetBuildingProductionCost(0, 1, 3) == 53 &&
@@ -3356,6 +3471,8 @@ int main() {
         CheckTurns();
         CheckPercent();
         CheckQueries();
+        CheckProductionLists();
+        CheckResourceLists();
         CheckRequiredProgress();
         CheckPercentSetters();
         CheckDistrictModifiers();
@@ -3405,27 +3522,7 @@ int main() {
 }
 
 // XP2 test 0x285ce10 BuildQueue::RestoreVisualState
-// XP2 test 0x285ce20 BuildQueue::RestoreVisibility
 // XP2 test 0x285ce30 BuildQueue::toString
-// XP2 test 0x285d290 BuildQueue::GetConstructionLocationListSize
-// XP2 test 0x285d2a0 BuildQueue::GetConstructionLocationList
-// XP2 test 0x285d300 BuildQueue::GetUnitListSize
-// XP2 test 0x285d310 BuildQueue::GetUnitsProgress
-// XP2 test 0x285d370 BuildQueue::GetUnitsCost
-// XP2 test 0x285d3d0 BuildQueue::GetUnitsCorpsCost
-// XP2 test 0x285d430 BuildQueue::GetUnitsArmyCost
-// XP2 test 0x285d490 BuildQueue::GetUnitsResourceCost
-// XP2 test 0x285d510 BuildQueue::GetUnitsCorpsResourceCost
-// XP2 test 0x285d5a0 BuildQueue::GetUnitsArmyResourceCost
-// XP2 test 0x285d630 BuildQueue::GetBuildingListSize
-// XP2 test 0x285d640 BuildQueue::GetBuildingsProgress
-// XP2 test 0x285d6a0 BuildQueue::GetBuildingsCost
-// XP2 test 0x285d700 BuildQueue::GetDistrictListSize
-// XP2 test 0x285d710 BuildQueue::GetDistrictsProgress
-// XP2 test 0x285d770 BuildQueue::GetDistrictsCost
-// XP2 test 0x285d7d0 BuildQueue::GetProjectListSize
-// XP2 test 0x285d7e0 BuildQueue::GetProjectsProgress
-// XP2 test 0x285d840 BuildQueue::GetProjectsCost
 // XP2 test 0x285f5d0 ProgressUpdateParameters::~ProgressUpdateParameters
 
 // XP2 test 0x28608a0 BuildQueueNode::~BuildQueueNode

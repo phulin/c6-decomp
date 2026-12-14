@@ -10,6 +10,26 @@ rva	implementation	test	status	limits
 0x2855a10	c6::CityBuildQueue::GetPercentComplete	tests/c6/production.cpp CheckProductionEstimates, CheckRecordedGranary	implemented	Hash-only overload. Uses loaded catalogs and bound costs.
 0x2855b80	c6::CityBuildQueue::GetProgress	tests/c6/production.cpp CheckProductionLookup, CheckRecordedGranary	implemented	HashID overload. Uses loaded catalogs.
 0x285a6b0	c6::CityBuildQueue::NumEntries	tests/c6/production.cpp CheckProductionLookup, CheckRecordedGranary	implemented	Hash-only overload. Uses loaded catalogs.
+0x285ce20	c6::CityBuildQueue::RestoreVisibility	tests/c6/production.cpp CheckProductionLists	implemented	Single ret in the city RestoreVisibility chain at 0x28986e9.
+0x285d290	c6::CityBuildQueue::GetConstructionLocationListSize	tests/c6/production.cpp CheckProductionLists	implemented	Count of construction_plots entries, independent of queue order count. Cache Check (0x2709730) and Fill (0x2709a90) consume the list family.
+0x285d2a0	c6::CityBuildQueue::GetConstructionLocationList	tests/c6/production.cpp CheckProductionLists	implemented	Null queries full length. Copies signed shorts including absent locations, returns copied count.
+0x285d300	c6::CityBuildQueue::GetUnitListSize	tests/c6/production.cpp CheckProductionLists	implemented	Count of units_q8 entries, independent of queue order count.
+0x285d310	c6::CityBuildQueue::GetUnitsProgress	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by units_q8 and buffer count. Whole progress excludes carry.
+0x285d370	c6::CityBuildQueue::GetUnitsCost	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by units_q8 and buffer count. Calls GetUnitProductionCost(index, 0) on bound production state.
+0x285d3d0	c6::CityBuildQueue::GetUnitsCorpsCost	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by units_q8 and buffer count. Calls GetUnitCorpsProductionCost(index) on bound production state.
+0x285d430	c6::CityBuildQueue::GetUnitsArmyCost	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by units_q8 and buffer count. Calls GetUnitArmyProductionCost(index) on bound production state.
+0x285d490	c6::CityBuildQueue::GetUnitsResourceCost	tests/c6/production.cpp CheckResourceLists	implemented	Non-null buffer resolves city owner and GetUnits even at zero capacity. Queue queries formation 0 via bound unit production. Missing city or owner raises a simulator binding error.
+0x285d510	c6::CityBuildQueue::GetUnitsCorpsResourceCost	tests/c6/production.cpp CheckResourceLists	implemented	Non-null buffer resolves city owner and GetUnits even at zero capacity. Queue queries formation 1 via bound unit production. Both cache methods call this directly without an export wrapper.
+0x285d5a0	c6::CityBuildQueue::GetUnitsArmyResourceCost	tests/c6/production.cpp CheckResourceLists	implemented	Non-null buffer resolves city owner and GetUnits even at zero capacity. Queue queries formation 2 via bound unit production.
+0x285d630	c6::CityBuildQueue::GetBuildingListSize	tests/c6/production.cpp CheckProductionLists	implemented	Count of buildings_q8 entries, independent of queue order count.
+0x285d640	c6::CityBuildQueue::GetBuildingsProgress	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by buildings_q8 and buffer count. Whole progress excludes carry.
+0x285d6a0	c6::CityBuildQueue::GetBuildingsCost	tests/c6/production.cpp CheckBuildingCosts	implemented	Bounded by buildings_q8 and buffer count. Calls GetBuildingProductionCost(index, -1) on bound production state.
+0x285d700	c6::CityBuildQueue::GetDistrictListSize	tests/c6/production.cpp CheckProductionLists	implemented	Count of districts_q8 entries, independent of queue order count.
+0x285d710	c6::CityBuildQueue::GetDistrictsProgress	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by districts_q8 and buffer count. Whole progress excludes carry.
+0x285d770	c6::CityBuildQueue::GetDistrictsCost	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by districts_q8 and buffer count. Calls GetDistrictProductionCost(index, -1) on bound production state.
+0x285d7d0	c6::CityBuildQueue::GetProjectListSize	tests/c6/production.cpp CheckProductionLists	implemented	Count of projects_q8 entries, independent of queue order count.
+0x285d7e0	c6::CityBuildQueue::GetProjectsProgress	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by projects_q8 and buffer count. Whole progress excludes carry.
+0x285d840	c6::CityBuildQueue::GetProjectsCost	tests/c6/production.cpp CheckProductionLists	implemented	Bounded by projects_q8 and buffer count. Calls GetProjectProductionCost(index) on bound production state.
 0x285dc00	c6::CityBuildQueue::GetTurnsLeft	tests/c6/production.cpp CheckProductionEstimates	implemented	HashID and formation overload. Requires matching city yield and production bindings.
 0x285dd60	c6::CityBuildQueue::HasProductionProgress	tests/c6/production.cpp CheckProductionLookup	implemented	HashID overload. Uses loaded catalogs.
 0x285de50	c6::CityBuildQueue::ProductionHashToOrderType	tests/c6/production.cpp CheckProductionLookup	implemented	Uses loaded catalogs.

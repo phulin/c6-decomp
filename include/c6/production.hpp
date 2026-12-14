@@ -1613,49 +1613,29 @@ struct CityBuildQueue {
 public:
     // XP2 declaration 0x285ce10
     void RestoreVisualState();
-    // XP2 declaration 0x285ce20
     void RestoreVisibility();
     // XP2 declaration 0x285ce30
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x285d290
     unsigned int GetConstructionLocationListSize() const;
-    // XP2 declaration 0x285d2a0
-    unsigned int GetConstructionLocationList(short * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d300
+    unsigned int GetConstructionLocationList(short* buffer, unsigned capacity) const;
     unsigned int GetUnitListSize() const;
-    // XP2 declaration 0x285d310
-    void GetUnitsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d370
-    void GetUnitsCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d3d0
-    void GetUnitsCorpsCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d430
-    void GetUnitsArmyCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d490
-    void GetUnitsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d510
-    void GetUnitsCorpsResourceCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d5a0
-    void GetUnitsArmyResourceCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d630
+    void GetUnitsProgress(int* buffer, unsigned capacity) const;
+    void GetUnitsCost(int* buffer, unsigned capacity) const;
+    void GetUnitsCorpsCost(int* buffer, unsigned capacity) const;
+    void GetUnitsArmyCost(int* buffer, unsigned capacity) const;
+    void GetUnitsResourceCost(int* buffer, unsigned capacity) const;
+    void GetUnitsCorpsResourceCost(int* buffer, unsigned capacity) const;
+    void GetUnitsArmyResourceCost(int* buffer, unsigned capacity) const;
     unsigned int GetBuildingListSize() const;
-    // XP2 declaration 0x285d640
-    void GetBuildingsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d6a0
-    void GetBuildingsCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d700
+    void GetBuildingsProgress(int* buffer, unsigned capacity) const;
+    void GetBuildingsCost(int* buffer, unsigned capacity) const;
     unsigned int GetDistrictListSize() const;
-    // XP2 declaration 0x285d710
-    void GetDistrictsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d770
-    void GetDistrictsCost(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d7d0
+    void GetDistrictsProgress(int* buffer, unsigned capacity) const;
+    void GetDistrictsCost(int* buffer, unsigned capacity) const;
     unsigned int GetProjectListSize() const;
-    // XP2 declaration 0x285d7e0
-    void GetProjectsProgress(int * pkBuffer, unsigned int uiBufferSize) const;
-    // XP2 declaration 0x285d840
-    void GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) const;
+    void GetProjectsProgress(int* buffer, unsigned capacity) const;
+    void GetProjectsCost(int* buffer, unsigned capacity) const;
 };
 
 }  // namespace c6
