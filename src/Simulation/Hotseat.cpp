@@ -3,7 +3,9 @@
 #include "Simulation/Hotseat/Units.hpp"
 #include "Simulation/Hotseat/Scouts.hpp"
 
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "Serialization/GameStream.hpp"
@@ -195,6 +197,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     GameCore::Diplomacy::Deal::Manager deals{deal_context};
     init::GameStream stream{game, *this, pause, deals};
     GameCore::Context::Instance definitions{stream};
+    Components::Context component_context;
+    Components::Game components{component_context, {}};
 
     // Current game and definition accessors in XP2 are process-wide. Scope
     // these bindings to one synchronous call, including nested sessions.
@@ -655,10 +659,19 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     if (barbarian_end) scouts.emplace(definitions, context, map, *camp_builder, *barbarian_end);
     global_ai.Initialize();
     source.global_ai = &global_ai;
+    source.components = &components;
     try {
+        using Factory = GameCore::AI::BehaviorTree::Factory;
+        Factory::RegisterComponent("BehaviorTreeFactory", &Factory::CreateComponent);
+        for (auto& entry : components.factories)
+            components.AddComponent(entry.create(), entry.name.c_str());
+        // The synthetic scenario has no SQL behavior tree prototypes.
+        Factory::Edit().configure(GameCore::Definitions::GetBehaviorTreeDefinitions());
         if (scouts) scouts->initialize();
     } catch (...) {
         scouts.reset();
+        components.UninitializeComponents();
+        source.components = nullptr;
         global_ai.Uninitialize();
         source.global_ai = nullptr;
         throw;
@@ -1066,6 +1079,8 @@ GameSession::~GameSession() {
     live->scouts.reset();
     live->game.GetSignals().build = nullptr;
     live->game.visibility = nullptr;
+    live->components.UninitializeComponents();
+    game.components = nullptr;
     live->global_ai.Uninitialize();
     game.global_ai = nullptr;
     // Destroy effects and the NPC managers while their owner lookups still

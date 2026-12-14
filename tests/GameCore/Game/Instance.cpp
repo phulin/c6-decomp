@@ -3,6 +3,7 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/MoveList.hpp"
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -425,6 +426,10 @@ void test_hotseat_camps() {
                   units.occupants.GetUnitCount(unit->GetLocation(), 0) == 1 && unit->ai_type == -1,
                   "post-placement signal precedes assignment of the role");
             if (placed.empty()) {
+                using Factory = GameCore::AI::BehaviorTree::Factory;
+                check(&Factory::Get() == &Factory::Edit() &&
+                      &Factory::Get() == game.game.components->GetComponentByName("BehaviorTreeFactory"),
+                      "active game resolves its own behavior tree factory");
                 // Query this session's actual catalog while its context is active.
                 const auto leader = GameCore::AI::GlobalAi::GetLeaderType(&owner);
                 check(leader != GameCore::LeaderTypes{-1}, "barbarian leader resolved from scenario catalog");
@@ -525,9 +530,12 @@ void test_hotseat_camps() {
     check(sight.GetVisibility(0).IsVisible(first) && sight.GetVisibility(1).IsVisible(second),
           "starting territory grants sight");
 
+    const auto* factory = session.game.components->GetComponentByName("BehaviorTreeFactory");
     {
         Simulation::GameSession blocked;
         start(blocked, "hotseat-camps 9 6 0 0");
+        const auto* inner = blocked.game.components->GetComponentByName("BehaviorTreeFactory");
+        check(factory && inner && factory != inner, "nested hotseat games own separate factories");
         const auto before = blocked.game.gameplay;
         run(blocked, "step");
         const auto& other = blocked.barbarians();
@@ -535,6 +543,9 @@ void test_hotseat_camps() {
               other.previous_camps.empty() && run(blocked, "camps") == "0\n" &&
               same_random(before, blocked.game.gameplay), "only occupied centers match the terrain rule");
     }
+
+    check(session.game.components->GetComponentByName("BehaviorTreeFactory") == factory,
+          "destroying the nested game preserves the outer factory");
 
     // The first camp's best score is the outer ring of the city search.
     // Give one capital sight over that whole ring just before the update.
