@@ -8,7 +8,6 @@
 // XP2 test 0x215d1d0 Operation::FillInList
 // XP2 test 0x215d580 Operation::ModifyDefinitionList
 // XP2 test 0x215d5b0 Operation::GetNeededUnit
-// XP2 test 0x215de60 Operation::SyncTeamDefs
 // XP2 test 0x2163c80 Operation::ClearBackupTarget
 // XP2 test 0x2163cf0 Operation::LogStatus
 // XP2 test 0x2163db0 Operation::ChooseForRecruiting
@@ -32,6 +31,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -152,6 +152,12 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
           op.GetTreeManagerId() == UINT32_MAX && !op.m_player);
     auto& variables = op.GetAutoArchive().variables;
     check(variables.size() == 16 && variables[2].value == &op.m_teams && !variables[2].dirty);
+    check(op.GetAutoArchive().owner == &op && op.GetAutoArchive().header.m_typeName == "AI::Operation");
+    check(!op.m_blockedTurns && !op.m_forceTargetSwitch && !op.m_forceReady && !op.m_warReady &&
+          !op.m_isEmergency && !op.m_rallyPoint.IsValid() && op.m_knownEnemies.empty() &&
+          op.m_knownEnemyDistricts.empty());
+    for (unsigned i = 0; i < variables.size(); ++i)
+        check(!variables[i].dirty && bool(variables[i].onDeltaDesync) == (i == 2));
     check(int(op.m_target.Enemy) == -1 && int(op.m_target.TargetType) == -1);
     check(!op.m_target.Location.IsValid() && !op.m_backupTarget.Rally.IsValid() &&
           op.m_target.TargetId.id == UINT32_MAX);
@@ -314,6 +320,121 @@ void Startup(Simulation::Test::ConstructionFixture& world, Player& player, GameC
     op.SetBackupTarget(evaluator);
     check(op.m_blockedTurns == 1 && op.m_backupTarget.Location == first);
     targets.targetTypes = nullptr;
+}
+
+void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& player, GameCore::AI::GlobalAi& ai) {
+    using Globals = GameCore::Context::Globals;
+    GameCore::Game::Instance active;
+    active.global_ai = &ai;
+    auto* prior = std::exchange(Globals::ms_pkCurrentGame, &active);
+    auto& game = world.game;
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Simulation::Harvest::World harvest{world.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
+    GameCore::Map::Instance map{world.map, terrain};
+    auto& context = Globals::GetContext()->stream.game;
+    auto* priorMap = std::exchange(context.map_instance, &map);
+    const auto draws = world.gameplay.GetCallCount();
+    const auto coastal = GameCore::Utilities::MakeHash("IsCoastalTarget");
+    const Coord target{6, 6}, rally{2, 4};
+    auto& neighbor = world.cities.plots.at(world.neighbor(0)->index);
+    neighbor.water = true;
+    neighbor.landmass = 42;
+    world.cities.landmass_sizes[42] = 10;
+    Operation probe;
+    probe.m_target.Location = target;
+    auto& conditions = ai.GetOperationsSupport();
+    check(&conditions == &ai.m_operationsSupport && !conditions.MeetsCondition(coastal, &probe));
+    ai.Initialize();
+    check(ai.IsInitialized() && conditions.MeetsCondition(coastal, &probe));
+    check(!conditions.MeetsCondition(coastal, nullptr) && !conditions.MeetsCondition(coastal ^ 1, &probe));
+    {
+        OperationConditionFunctions separate;
+        check(!separate.MeetsCondition(coastal, &probe));
+        separate.Initialize();
+        check(separate.MeetsCondition(coastal, &probe));
+    }
+    probe.m_target.Location = Coord::Default();
+    check(!conditions.MeetsCondition(coastal, &probe));
+    probe.m_target.Location = world.neighbor(0)->location;
+    check(!conditions.MeetsCondition(coastal, &probe));
+    probe.m_target.Location = target;
+    neighbor.impassable = true;
+    check(!conditions.MeetsCondition(coastal, &probe));
+    neighbor.impassable = false;
+    world.cities.landmass_sizes[42] = 9;
+    check(!conditions.MeetsCondition(coastal, &probe));
+    world.cities.landmass_sizes[42] = 10;
+
+    GameCore::AI::GrandStrategic strategy;
+    strategy.bind(player);
+    GameCore::AI::Military military;
+    player.military_ai = &military;
+    game.turn_state(0).valid = true;
+    constexpr unsigned id = 0x80010003;
+    auto& op = military.install(id, player);
+    OperationDef def;
+    def.UpdateTeamPoints = false;
+    def.Teams.resize(5);
+    def.Teams[0].ConditionHash = coastal;
+    def.Teams[1].ConditionHash = coastal ^ 1;
+    def.Teams[3].ConditionHash = coastal;
+    def.Teams[4].ConditionHash = coastal ^ 1;
+    def.Teams[3].Requirements.emplace_back().MinUnits = 1;
+    check(op.Initialize(&player, id, def, Enemy{-1}, target, rally));
+    def.Teams.clear();
+    auto& archive = op.GetAutoArchive();
+    check(archive.GetID() == 0x8001000300380000ULL && op.GetTargetPoint() == target);
+    check(op.m_teams.size() == 3 && op.m_teams.capacity() >= 5);
+    const auto& definitions = op.GetOpDef().Teams;
+    check(op.m_teams[0].m_teamDef == &definitions[0] && op.m_teams[1].m_teamDef == &definitions[2] &&
+          op.m_teams[2].m_teamDef == &definitions[3]);
+    for (const auto& team : op.m_teams)
+        check(team.m_player == &player && team.m_opPositions[0] == rally && team.m_opPositions[1] == target);
+    check(op.m_teams[0].m_isReady && !op.m_teams[2].m_isReady &&
+          op.m_teams[2].m_perRequirement.size() == 1 && !op.m_teams[2].m_perRequirement[0]);
+
+    context.map_instance = nullptr;
+    check(conditions.MeetsCondition(coastal, &op));
+    context.map_instance = &map;
+    world.cities.landmass_sizes[42] = 9;
+    archive.variables[2].dirty = false;
+    archive.NotifyDeltaDesync(1);
+    check(!archive.variables[2].dirty && op.m_teams.size() == 3);
+    const auto saved = archive.GetID();
+    archive.SetID(saved ^ (1ULL << 48));
+    bool stale = false;
+    try {
+        archive.NotifyDeltaDesync(2);
+    } catch (const std::logic_error&) {
+        stale = true;
+    }
+    check(stale && !archive.variables[2].dirty && op.m_teams.size() == 3);
+    archive.SetID(saved);
+    archive.NotifyDeltaDesync(2);
+    check(archive.variables[2].dirty && op.m_teams.size() == 1 && op.m_teams[0].m_teamDef == &definitions[2]);
+    check(!op.m_teams[0].m_opPositions[0].IsValid() && !op.m_teams[0].m_isReady);
+    world.cities.landmass_sizes[42] = 10;
+    op.InitializeTeamDefs();
+    check(op.m_teams.size() == 3 && op.m_teams.back().m_teamDef == &definitions[3]);
+    ai.Uninitialize();
+    check(!conditions.MeetsCondition(coastal, &probe));
+    op.InitializeTeamDefs();
+    check(op.m_teams.size() == 1 && op.m_teams[0].m_teamDef == &definitions[2]);
+    conditions.Initialize();
+    conditions.Initialize();
+    check(conditions.MeetsCondition(coastal, &probe));
+    conditions.Uninitialize();
+    check(!conditions.MeetsCondition(coastal, &probe) && world.gameplay.GetCallCount() == draws);
+    military.Uninitialize();
+    game.turn_state(0).valid = false;
+    player.military_ai = nullptr;
+    player.grand_strategic_ai = nullptr;
+    neighbor.water = false;
+    neighbor.landmass = -1;
+    world.cities.landmass_sizes.erase(42);
+    context.map_instance = priorMap;
+    Globals::ms_pkCurrentGame = prior;
 }
 
 void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, GameCore::AI::Targets& targets) {
@@ -1100,6 +1221,7 @@ int main() {
     GameCore::AI::Targets targets;
     player.external_targets = &targets;
     Startup(world, player, targets);
+    ConditionalTeams(world, player, definitions.global_ai);
     Knowledge(world, player, targets);
     CityOrder(world, player);
     player.external_targets = nullptr;

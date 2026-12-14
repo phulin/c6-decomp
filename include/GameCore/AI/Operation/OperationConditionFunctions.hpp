@@ -9,21 +9,18 @@ namespace GameCore::AI::Operation {
 
 class OperationConditionFunctions {
 public:
-    // XP2 declaration 0x21018b0
-    ~OperationConditionFunctions();
-    // XP2 declaration 0x215dfc0
-    bool MeetsCondition(unsigned int conditionHash, const GameCore::AI::Operation::Operation * operation);
-    // XP2 declaration 0x215e070
     OperationConditionFunctions();
-    // XP2 declaration 0x215e0a0
+    ~OperationConditionFunctions();
+    // Registered slots borrow this instance.
+    OperationConditionFunctions(const OperationConditionFunctions&) = delete;
+    OperationConditionFunctions& operator=(const OperationConditionFunctions&) = delete;
+
     void Initialize();
-private:
-    // XP2 declaration 0x215e110
-    bool IsCoastalTarget(const GameCore::AI::Operation::Operation * op);
-public:
-    // XP2 declaration 0x215e170
     void Uninitialize();
+    bool MeetsCondition(unsigned conditionHash, const Operation* operation);
+
 private:
+    bool IsCoastalTarget(const Operation* op);
     eastl::hash_map<unsigned int, std::function<bool(const GameCore::AI::Operation::Operation *)>> m_operationConditionFunctions;  // 0x0
 };
 

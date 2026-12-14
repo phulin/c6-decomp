@@ -5005,7 +5005,10 @@ void GlobalAi::Initialize() {
         // TurnEffects may predate the active game and its definition repository.
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
         m_unitEfficiencies.Initialize();
+        m_operationsSupport.Initialize();
     } catch (...) {
+        m_unitEfficiencies.Uninitialize();
+        m_operationsSupport.Uninitialize();
         m_eState = InitializationState::UNINITIALIZED;
         throw;
     }
@@ -6101,6 +6104,7 @@ void GlobalAi::Uninitialize() {
         failure = std::current_exception();
     }
     m_unitEfficiencies.Uninitialize();
+    m_operationsSupport.Uninitialize();
     job_list.clear();
     // XP2 resets only this subset, leaving list queries alive until destruction.
     m_favoredCivicQuery.Uninitialize();
@@ -6836,13 +6840,9 @@ Lists::Handler<int>& GlobalAi::GetHomelandMoveHandler() {
     return m_homelandMoveQuery;
 }
 
-// XP2 pending 0x21664a0
-GameCore::AI::Operation::OperationConditionFunctions & GlobalAi::GetOperationsSupport() {
-    /* XP2 assembly
-    0x21664a0: lea    rax,[rdi+0x390]
-    0x21664a7: ret
-    */
-    ::xp2::unimplemented(0x21664a0);
+// Linux XP2 RVA 0x21664a0
+Operation::OperationConditionFunctions& GlobalAi::GetOperationsSupport() {
+    return m_operationsSupport;
 }
 
 // XP2 pending 0x2183450

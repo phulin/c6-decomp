@@ -58,7 +58,6 @@ public:
     bool MatchUnitsForFormation(int teamIndex, unsigned int combatTag, unsigned int civilianTag, unsigned int supportTag, unsigned int navalTag);
     bool DoesUnitNeedFormation(unsigned unit, unsigned& partner, GameCore::PlotCoord & location) const;
 private:
-    // XP2 declaration 0x215de60
     // DWARF: static void SyncTeamDefs(FAutoVariableBase * teams);
     static void SyncTeamDefs(::FAutoVariableBase * teams);
 public:

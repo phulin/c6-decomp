@@ -9,6 +9,7 @@
 #include "GameCore/AI/Lists/Handler.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
+#include "GameCore/AI/Operation/OperationConditionFunctions.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -605,6 +606,7 @@ enum class InitializationState : int { UNINITIALIZED, INITIALIZING, INITIALIZED,
 
 struct GlobalAi {
     UnitEfficiencyManager m_unitEfficiencies;
+    Operation::OperationConditionFunctions m_operationsSupport;
     GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
     std::atomic<InitializationState> m_eState{InitializationState::UNINITIALIZED};
@@ -776,7 +778,6 @@ public:
     Lists::Handler<FixedPointT<8>>& GetScoutUseHandler();
     Lists::Handler<int>& GetTacticsMoveHandler();
     Lists::Handler<int>& GetHomelandMoveHandler();
-    // XP2 declaration 0x21664a0
     GameCore::AI::Operation::OperationConditionFunctions & GetOperationsSupport();
     // XP2 declaration 0x2183450
     GameCore::AI::ReligiousManager & GetReligiousManager();

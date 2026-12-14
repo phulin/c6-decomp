@@ -4936,7 +4936,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2118e40 GlobalAi::GetGovernorModifierAnalyzers
 // XP2 test 0x2118f90 GlobalAi::GetGovernorPromotionModifierAnalyzers
 // XP2 test 0x2127d20 GlobalAi::GetCommemorationModifierAnalyzers
-// XP2 test 0x21664a0 GlobalAi::GetOperationsSupport
 // XP2 test 0x2183450 GlobalAi::GetReligiousManager
 // XP2 test 0x21d6210 GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers
 // XP2 test 0x21d6220 GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers

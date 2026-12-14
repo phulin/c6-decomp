@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "FAutoVariable.hpp"
 
 #include <cstdint>
 #include <string_view>
@@ -29,7 +30,24 @@ struct FAutoArchive {
         std::string_view name;
         const void* value;
         bool dirty = false;
+        void (*onDeltaDesync)(FAutoVariableBase*) = nullptr;
     };
+
+    // Logical fields keep their values on the component. A desync handler
+    // borrows the field and its current archive only for the call.
+    struct DeltaVariable final : FAutoVariableBase {
+        FAutoArchive& archive;
+        Variable& field;
+        DeltaVariable(FAutoArchive& archive, Variable& field) : archive(archive), field(field) {}
+    };
+
+    void NotifyDeltaDesync(std::size_t index) {
+        auto& field = variables.at(index);
+        if (field.onDeltaDesync) {
+            DeltaVariable bound(*this, field);
+            field.onDeltaDesync(&bound);
+        }
+    }
 
     void* owner;
     Simulation::ArchiveSync* sync;
