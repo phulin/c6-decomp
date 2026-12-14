@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Event/functions.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -993,82 +994,19 @@ int32_t IPlayerManager::lGetDefaultProperty(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdb990
 int32_t IPlayerManager::lSetProperty(lua_State* L) {
-    /* XP2 assembly
-    0x2cdb990: push   rbp
-    0x2cdb991: push   r14
-    0x2cdb993: push   rbx
-    0x2cdb994: sub    rsp,0x50
-    0x2cdb998: mov    rbx,rdi
-    0x2cdb99b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb9a0: mov    r14,rax
-    0x2cdb9a3: mov    rdi,rbx
-    0x2cdb9a6: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdb9ab: mov    ebp,eax
-    0x2cdb9ad: cmp    ebp,0x2
-    0x2cdb9b0: jl     2cdba61
-    0x2cdb9b6: mov    esi,0x1
-    0x2cdb9bb: mov    rdi,rbx
-    0x2cdb9be: call   1f91d30 <GameCore::Lua::IPlayer::GetPlayerID(lua_State*, int)@plt>
-    0x2cdb9c3: mov    rdi,r14
-    0x2cdb9c6: mov    esi,eax
-    0x2cdb9c8: call   1f767c0 <GameCore::Player::Manager::EditValidPlayer(GameCore::PlayerTypes)@plt>
-    0x2cdb9cd: mov    r14,rax
-    0x2cdb9d0: cmp    ebp,0x3
-    0x2cdb9d3: jg     2cdba61
-    0x2cdb9d9: mov    rdi,r14
-    0x2cdb9dc: call   1e35260 <GameCore::Player::Instance::EditDynamicProperties()@plt>
-    0x2cdb9e1: lea    rcx,[rsp+0x4]
-    0x2cdb9e6: mov    esi,0x2
-    0x2cdb9eb: mov    rdi,rbx
-    0x2cdb9ee: mov    rdx,rax
-    0x2cdb9f1: call   1f2b0c0 <GameCore::Lua::Utility::SetProperty(lua_State*, int, Data::TypedVariantKeyedContainer&, unsigned int*)@plt>
-    0x2cdb9f6: add    eax,0xfffffffd
-    0x2cdb9f9: cmp    eax,0x1
-    0x2cdb9fc: ja     2cdba61
-    0x2cdb9fe: lea    rdi,[rsp+0x8]
-    0x2cdba03: mov    esi,0x153e72c2
-    0x2cdba08: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2cdba0d: mov    rdi,r14
-    0x2cdba10: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cdba15: lea    rdi,[rsp+0x30]
-    0x2cdba1a: mov    esi,0xf06a2af2
-    0x2cdba1f: mov    edx,eax
-    0x2cdba21: call   1fa60b0 <GameCore::Reporting::Value::Value(unsigned int, int)@plt>
-    0x2cdba26: mov    edx,DWORD PTR [rsp+0x4]
-    0x2cdba2a: lea    rdi,[rsp+0x10]
-    0x2cdba2f: mov    esi,0xd6fcf3e4
-    0x2cdba34: call   1f0fc70 <GameCore::Reporting::Value::Value(unsigned int, unsigned int)@plt>
-    0x2cdba39: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2cdba3e: lea    rsi,[rsp+0x30]
-    0x2cdba43: lea    rdx,[rsp+0x10]
-    0x2cdba48: call   1e578a0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)@plt>
-    0x2cdba4d: lea    rdi,[rsp+0x10]
-    0x2cdba52: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cdba57: lea    rdi,[rsp+0x30]
-    0x2cdba5c: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cdba61: xor    eax,eax
-    0x2cdba63: add    rsp,0x50
-    0x2cdba67: pop    rbx
-    0x2cdba68: pop    r14
-    0x2cdba6a: pop    rbp
-    0x2cdba6b: ret
-    0x2cdba6c: mov    rbx,rax
-    0x2cdba6f: lea    rdi,[rsp+0x10]
-    0x2cdba74: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cdba79: jmp    2cdba7e
-    0x2cdba7b: mov    rbx,rax
-    0x2cdba7e: lea    rdi,[rsp+0x30]
-    0x2cdba83: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cdba88: mov    rdi,rbx
-    0x2cdba8b: call   1f76d40 <_Unwind_Resume@plt>
-    */
     auto& game = ScriptMapBindings::Get(L).map.world.game;
     const int n = lua_gettop(L);
     if (n < 2) return 0;
     auto* player = game.EditValidPlayer(int(IPlayer::GetPlayerID(L, 1)));
     if (n > 3 || !player) return 0;
     unsigned key;
-    Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);
+    const auto result = Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        const Reporting::Event::Type event(0x153e72c2);
+        const Reporting::Value id(0xf06a2af2, player->GetID());
+        const Reporting::Value property(0xd6fcf3e4, key);
+        Reporting::Event::Send(event, id, property);
+    }
     return 0;
 }
 

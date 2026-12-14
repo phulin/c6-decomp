@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Event/functions.hpp"
+#include "c6/unit_lifetime/unit_lifetime.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "GameCore/Lua/IUnit.hpp"
@@ -1496,45 +1498,12 @@ int32_t IUnit::lGetProperties(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce2b20
 int32_t IUnit::lSetProperty(lua_State* L) {
-    /* XP2 assembly
-    0x2ce2b20: push   r14
-    0x2ce2b22: push   rbx
-    0x2ce2b23: sub    rsp,0x18
-    0x2ce2b27: mov    rbx,rdi
-    0x2ce2b2a: mov    esi,0x1
-    0x2ce2b2f: mov    edx,0x1
-    0x2ce2b34: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2b39: mov    r14,rax
-    0x2ce2b3c: mov    rdi,r14
-    0x2ce2b3f: call   1ed45b0 <GameCore::Unit::Instance::EditDynamicProperties()@plt>
-    0x2ce2b44: lea    rcx,[rsp+0x4]
-    0x2ce2b49: mov    esi,0x2
-    0x2ce2b4e: mov    rdi,rbx
-    0x2ce2b51: mov    rdx,rax
-    0x2ce2b54: call   1f2b0c0 <GameCore::Lua::Utility::SetProperty(lua_State*, int, Data::TypedVariantKeyedContainer&, unsigned int*)@plt>
-    0x2ce2b59: add    eax,0xfffffffd
-    0x2ce2b5c: cmp    eax,0x1
-    0x2ce2b5f: ja     2ce2b91
-    0x2ce2b61: lea    rdi,[rsp+0x8]
-    0x2ce2b66: mov    esi,0xbba42db5
-    0x2ce2b6b: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2ce2b70: lea    rbx,[rsp+0x10]
-    0x2ce2b75: mov    rdi,rbx
-    0x2ce2b78: mov    rsi,r14
-    0x2ce2b7b: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2ce2b80: mov    edx,DWORD PTR [rsp+0x4]
-    0x2ce2b84: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2ce2b89: mov    rsi,rbx
-    0x2ce2b8c: call   1fb5910 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, int)@plt>
-    0x2ce2b91: xor    eax,eax
-    0x2ce2b93: add    rsp,0x18
-    0x2ce2b97: pop    rbx
-    0x2ce2b98: pop    r14
-    0x2ce2b9a: ret
-    */
     auto* owner = GetInstance(L, 1);
     unsigned key;
-    Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        Reporting::Event::Send(Reporting::Event::Type(0xbba42db5), c6::unit_lifetime::GetComponentID(*owner), int(key));
+    }
     return 0;
 }
 

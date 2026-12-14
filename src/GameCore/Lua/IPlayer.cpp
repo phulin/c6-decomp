@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Event/functions.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
@@ -1088,63 +1089,16 @@ int32_t IPlayer::lGetProperty(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd2f00
 int32_t IPlayer::lSetProperty(lua_State* L) {
-    /* XP2 assembly
-    0x2cd2f00: push   r14
-    0x2cd2f02: push   rbx
-    0x2cd2f03: sub    rsp,0x58
-    0x2cd2f07: mov    rbx,rdi
-    0x2cd2f0a: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2f0f: mov    r14,rax
-    0x2cd2f12: mov    rdi,r14
-    0x2cd2f15: call   1e35260 <GameCore::Player::Instance::EditDynamicProperties()@plt>
-    0x2cd2f1a: lea    rcx,[rsp+0xc]
-    0x2cd2f1f: mov    esi,0x2
-    0x2cd2f24: mov    rdi,rbx
-    0x2cd2f27: mov    rdx,rax
-    0x2cd2f2a: call   1f2b0c0 <GameCore::Lua::Utility::SetProperty(lua_State*, int, Data::TypedVariantKeyedContainer&, unsigned int*)@plt>
-    0x2cd2f2f: add    eax,0xfffffffd
-    0x2cd2f32: cmp    eax,0x1
-    0x2cd2f35: ja     2cd2f9a
-    0x2cd2f37: lea    rdi,[rsp+0x10]
-    0x2cd2f3c: mov    esi,0x153e72c2
-    0x2cd2f41: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2cd2f46: mov    rdi,r14
-    0x2cd2f49: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cd2f4e: lea    rdi,[rsp+0x38]
-    0x2cd2f53: mov    esi,0xf06a2af2
-    0x2cd2f58: mov    edx,eax
-    0x2cd2f5a: call   1fa60b0 <GameCore::Reporting::Value::Value(unsigned int, int)@plt>
-    0x2cd2f5f: mov    edx,DWORD PTR [rsp+0xc]
-    0x2cd2f63: lea    rdi,[rsp+0x18]
-    0x2cd2f68: mov    esi,0xd6fcf3e4
-    0x2cd2f6d: call   1f0fc70 <GameCore::Reporting::Value::Value(unsigned int, unsigned int)@plt>
-    0x2cd2f72: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2cd2f77: lea    rsi,[rsp+0x38]
-    0x2cd2f7c: lea    rdx,[rsp+0x18]
-    0x2cd2f81: call   1e578a0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)@plt>
-    0x2cd2f86: lea    rdi,[rsp+0x18]
-    0x2cd2f8b: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cd2f90: lea    rdi,[rsp+0x38]
-    0x2cd2f95: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cd2f9a: xor    eax,eax
-    0x2cd2f9c: add    rsp,0x58
-    0x2cd2fa0: pop    rbx
-    0x2cd2fa1: pop    r14
-    0x2cd2fa3: ret
-    0x2cd2fa4: mov    rbx,rax
-    0x2cd2fa7: lea    rdi,[rsp+0x18]
-    0x2cd2fac: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cd2fb1: jmp    2cd2fb6
-    0x2cd2fb3: mov    rbx,rax
-    0x2cd2fb6: lea    rdi,[rsp+0x38]
-    0x2cd2fbb: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2cd2fc0: mov    rdi,rbx
-    0x2cd2fc3: call   1f76d40 <_Unwind_Resume@plt>
-    */
     auto* owner = const_cast<GameCore::Player::Instance*>(GetPlayerInstance(L));
     if (!owner) return 0;
     unsigned key;
-    Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        const Reporting::Event::Type event(0x153e72c2);
+        const Reporting::Value id(0xf06a2af2, owner->GetID());
+        const Reporting::Value property(0xd6fcf3e4, key);
+        Reporting::Event::Send(event, id, property);
+    }
     return 0;
 }
 

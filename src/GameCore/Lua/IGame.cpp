@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Event/functions.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IGame.hpp"
@@ -1270,47 +1271,14 @@ int32_t IGame::lGetProperty(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb3ae0
 int32_t IGame::lSetProperty(lua_State* L) {
-    /* XP2 assembly
-    0x2cb3ae0: push   r14
-    0x2cb3ae2: push   rbx
-    0x2cb3ae3: sub    rsp,0x18
-    0x2cb3ae7: mov    rbx,rdi
-    0x2cb3aea: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cb3aef: mov    rdi,rax
-    0x2cb3af2: call   1f21da0 <GameCore::Game::Instance::EditDynamicProperties()@plt>
-    0x2cb3af7: mov    r14,rax
-    0x2cb3afa: mov    rdi,rbx
-    0x2cb3afd: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cb3b02: cmp    eax,0x2
-    0x2cb3b05: jl     2cb3b49
-    0x2cb3b07: sete   al
-    0x2cb3b0a: movzx  eax,al
-    0x2cb3b0d: mov    esi,0x2
-    0x2cb3b12: sub    esi,eax
-    0x2cb3b14: lea    rcx,[rsp+0xc]
-    0x2cb3b19: mov    rdi,rbx
-    0x2cb3b1c: mov    rdx,r14
-    0x2cb3b1f: call   1f2b0c0 <GameCore::Lua::Utility::SetProperty(lua_State*, int, Data::TypedVariantKeyedContainer&, unsigned int*)@plt>
-    0x2cb3b24: add    eax,0xfffffffd
-    0x2cb3b27: cmp    eax,0x1
-    0x2cb3b2a: ja     2cb3b49
-    0x2cb3b2c: lea    rdi,[rsp+0x10]
-    0x2cb3b31: mov    esi,0x4082a91e
-    0x2cb3b36: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2cb3b3b: mov    esi,DWORD PTR [rsp+0xc]
-    0x2cb3b3f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2cb3b44: call   1ef4490 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, int)@plt>
-    0x2cb3b49: xor    eax,eax
-    0x2cb3b4b: add    rsp,0x18
-    0x2cb3b4f: pop    rbx
-    0x2cb3b50: pop    r14
-    0x2cb3b52: ret
-    */
     auto& properties = GetInstance(L, 1)->EditDynamicProperties();
     const int n = lua_gettop(L);
     if (n < 2) return 0;
     unsigned key;
-    Utility::SetProperty(L, n == 2 ? 1 : 2, properties, &key);
+    const auto result = Utility::SetProperty(L, n == 2 ? 1 : 2, properties, &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        Reporting::Event::Send(Reporting::Event::Type(0x4082a91e), int(key));
+    }
     return 0;
 }
 

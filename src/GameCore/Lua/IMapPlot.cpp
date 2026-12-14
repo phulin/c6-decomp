@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Event/functions.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -1768,66 +1769,11 @@ int32_t IMapPlot::lSetOwner(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc8fd0
 int32_t IMapPlot::lSetProperty(lua_State* L) {
-    /* XP2 assembly
-    0x2cc8fd0: push   r15
-    0x2cc8fd2: push   r14
-    0x2cc8fd4: push   r12
-    0x2cc8fd6: push   rbx
-    0x2cc8fd7: sub    rsp,0x28
-    0x2cc8fdb: mov    rbx,rdi
-    0x2cc8fde: mov    esi,0x1
-    0x2cc8fe3: mov    edx,0x1
-    0x2cc8fe8: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc8fed: mov    r15,rax
-    0x2cc8ff0: mov    rax,QWORD PTR [r15]
-    0x2cc8ff3: mov    rdi,r15
-    0x2cc8ff6: call   QWORD PTR [rax+0x60]
-    0x2cc8ff9: lea    rcx,[rsp+0xc]
-    0x2cc8ffe: mov    esi,0x2
-    0x2cc9003: mov    rdi,rbx
-    0x2cc9006: mov    rdx,rax
-    0x2cc9009: call   1f2b0c0 <GameCore::Lua::Utility::SetProperty(lua_State*, int, Data::TypedVariantKeyedContainer&, unsigned int*)@plt>
-    0x2cc900e: mov    r14d,eax
-    0x2cc9011: lea    eax,[r14-0x3]
-    0x2cc9015: cmp    eax,0x1
-    0x2cc9018: ja     2cc9080
-    0x2cc901a: lea    rdi,[rsp+0x10]
-    0x2cc901f: mov    esi,0x6195d70f
-    0x2cc9024: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2cc9029: lea    rbx,[rsp+0x20]
-    0x2cc902e: mov    rdi,rbx
-    0x2cc9031: mov    rsi,r15
-    0x2cc9034: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2cc9039: mov    edx,DWORD PTR [rsp+0xc]
-    0x2cc903d: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2cc9042: mov    rsi,rbx
-    0x2cc9045: call   1e09b60 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::PlotCoord const&, int)@plt>
-    0x2cc904a: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x2cc904f: mov    rdi,rax
-    0x2cc9052: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2cc9057: lea    rbx,[rax+0x1140]
-    0x2cc905e: lea    r12,[rsp+0x18]
-    0x2cc9063: mov    rdi,r12
-    0x2cc9066: mov    rsi,r15
-    0x2cc9069: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2cc906e: mov    edx,DWORD PTR [rsp+0xc]
-    0x2cc9072: mov    rdi,rbx
-    0x2cc9075: mov    rsi,r12
-    0x2cc9078: mov    ecx,r14d
-    0x2cc907b: call   1f99cc0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlotCoord, unsigned int, int), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::PlotCoord, unsigned int, int)@plt>
-    0x2cc9080: xor    eax,eax
-    0x2cc9082: add    rsp,0x28
-    0x2cc9086: pop    rbx
-    0x2cc9087: pop    r12
-    0x2cc9089: pop    r14
-    0x2cc908b: pop    r15
-    0x2cc908d: ret
-    */
     auto* owner = GetInstance(L, 1);
     unsigned key;
     const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
-        // XP2 sends the reporting event before dispatching the gameplay signal.
+        Reporting::Event::Send(Reporting::Event::Type(0x6195d70f), owner->plot.GetLocation(), int(key));
         auto& signals = ScriptMapBindings::Get(L).map.world.game.GetSignals();
         signals.plot_property_changed.Emit(owner->plot.GetLocation(), key, int(result));
     }

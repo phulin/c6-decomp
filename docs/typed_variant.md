@@ -92,11 +92,18 @@ terminated char8 and recursively owned map values. Numeric strings are
 coerced at the outer level. Table keys and values use their exact Lua tags
 at 0x3bf4380. A top-level unsupported value leaves the created or previous
 entry intact. Map conversion uses the names registered in the current
-ScriptMapBindings. Manager-specific name tables, preloaded name recovery,
-host extension types, non-string arrays and vector conversion (including
+ScriptMapBindings. Numeric and Boolean arrays use one-based indexing.
+A single int32 coordinate becomes a table with x and y fields.
+Manager-specific name tables, preloaded name recovery,
+host extension types, UTF-16 and vector conversion (including
 reserved key 0x22ce766e) remain outside this adapter. Numeric parsing uses
 Lua 5.1. The adapter rejects nesting past 256 levels for stack safety.
 
 The LuaJIT checks use synthetic owners and the registered methods.
 They verify stack arity, changed storage, conversion, player defaults,
-plot signals and unchanged RNG without running the original host.
+reporting payloads, plot signals and unchanged RNG without running the
+original host. Changes (including repeated values) and successful deletions
+report to the cache dispatcher. For plots, reporting precedes the gameplay
+signal. Player records carry the unsigned key alongside the signed player ID.
+Component, game and plot reports carry a signed key. Default writes omit
+the report and take their key from slot two even with only two arguments.

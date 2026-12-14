@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Event/functions.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "c6/production.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
@@ -143,45 +145,13 @@ int32_t IDistrict::lGetProperty(lua_State* L) {
 
 // Linux XP2 RVA 0x2cabeb0
 int32_t IDistrict::lSetProperty(lua_State* L) {
-    /* XP2 assembly
-    0x2cabeb0: push   r14
-    0x2cabeb2: push   rbx
-    0x2cabeb3: sub    rsp,0x18
-    0x2cabeb7: mov    rbx,rdi
-    0x2cabeba: mov    esi,0x1
-    0x2cabebf: mov    edx,0x1
-    0x2cabec4: call   1e71be0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cabec9: mov    r14,rax
-    0x2cabecc: mov    rdi,r14
-    0x2cabecf: call   1e77e20 <GameCore::District::Instance::EditDynamicProperties()@plt>
-    0x2cabed4: lea    rcx,[rsp+0x4]
-    0x2cabed9: mov    esi,0x2
-    0x2cabede: mov    rdi,rbx
-    0x2cabee1: mov    rdx,rax
-    0x2cabee4: call   1f2b0c0 <GameCore::Lua::Utility::SetProperty(lua_State*, int, Data::TypedVariantKeyedContainer&, unsigned int*)@plt>
-    0x2cabee9: add    eax,0xfffffffd
-    0x2cabeec: cmp    eax,0x1
-    0x2cabeef: ja     2cabf21
-    0x2cabef1: lea    rdi,[rsp+0x8]
-    0x2cabef6: mov    esi,0x9ef8f3e7
-    0x2cabefb: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2cabf00: lea    rbx,[rsp+0x10]
-    0x2cabf05: mov    rdi,rbx
-    0x2cabf08: mov    rsi,r14
-    0x2cabf0b: call   1eb1070 <GameCore::District::Instance::GetComponentID() const@plt>
-    0x2cabf10: mov    edx,DWORD PTR [rsp+0x4]
-    0x2cabf14: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2cabf19: mov    rsi,rbx
-    0x2cabf1c: call   1fb5910 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, int)@plt>
-    0x2cabf21: xor    eax,eax
-    0x2cabf23: add    rsp,0x18
-    0x2cabf27: pop    rbx
-    0x2cabf28: pop    r14
-    0x2cabf2a: ret
-    */
     auto* owner = GetInstance(L, 1);
     unsigned key;
-    Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        const auto& rules = ScriptMapBindings::Get(L).map.world.terrain.world.build.yields;
+        Reporting::Event::Send(Reporting::Event::Type(0x9ef8f3e7), owner->GetComponentID(rules), int(key));
+    }
     return 0;
 }
 

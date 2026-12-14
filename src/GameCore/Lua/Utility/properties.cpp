@@ -3,6 +3,7 @@
 #include "c6/initialization/make_hash.hpp"
 
 #include <cmath>
+#include <cstring>
 
 namespace GameCore::Lua::Utility {
 namespace {
@@ -31,7 +32,9 @@ void readProperty(lua_State* L, int idx, Data::TypedVariant& value, int depth = 
                 ? names.RegisterKey(lua_tolstring(L, -2, nullptr))
                 : static_cast<Data::VariantKey>(propertyInteger(L, -2));
             const int tag = lua_type(L, -1);
-            if (tag == 1 || tag == 3 || tag == 4 || tag == detail::table)
+            if (tag == 4)
+                value.entries->SetVariant(key, lua_tolstring(L, -1, nullptr));
+            else if (tag == 1 || tag == 3 || tag == detail::table)
                 readProperty(L, lua_gettop(L), (*value.entries)[key], depth + 1);
             lua_settop(L, -2);
         }
@@ -51,18 +54,65 @@ void readProperty(lua_State* L, int idx, Data::TypedVariant& value, int depth = 
     }
 }
 
+// Civ6 0x3bf38ea through 0x3bf3d16. Coordinates use a single record
+// for one element, otherwise the ordinary one-based array representation.
+void pushArray(lua_State* L, const Data::TypedVariant& value) {
+    using enum Data::VariantValueType;
+    const auto type = value.GetType();
+    const auto count = value.GetElementCount();
+    const bool point = type == dvt_Coord2DInt32;
+    const unsigned width = point ? 8 : type == dvt_Bool ? 1 : 4;
+    if (type == dvt_char8) {
+        lua_pushstring(L, value.AsString());
+        return;
+    }
+    if ((!point && type != dvt_Bool && type != dvt_Int32 && type != dvt_UInt32 && type != dvt_Float)
+        || value.bytes.size() < width * count) {
+        lua_pushinteger(L, 0);
+        return;
+    }
+    const bool single = point && count == 1;
+    if (!single) lua_createtable(L, count, 0);
+    for (unsigned i = 0; i < count; ++i) {
+        const char* data = value.bytes.data() + width * i;
+        if (point) {
+            std::int32_t xy[2];
+            std::memcpy(xy, data, sizeof xy);
+            lua_createtable(L, 0, 2);
+            lua_pushinteger(L, xy[0]);
+            lua_setfield(L, -2, "x");
+            lua_pushinteger(L, xy[1]);
+            lua_setfield(L, -2, "y");
+        } else if (type == dvt_Bool) {
+            lua_pushboolean(L, *data != 0);
+        } else if (type == dvt_Float) {
+            float scalar;
+            std::memcpy(&scalar, data, sizeof scalar);
+            lua_pushnumber(L, scalar);
+        } else {
+            std::int32_t scalar;
+            std::memcpy(&scalar, data, sizeof scalar);
+            lua_pushinteger(L, scalar);
+        }
+        if (!single) lua_rawseti(L, -2, i + 1);
+    }
+}
+
 } // namespace
 
 // Civ6 Lua::Details::PushDataVariantValue 0x3bf3870, scalar and map subset.
 int PushProperty(lua_State* L, const Data::TypedVariant* value) {
     if (!value) return 0;
+    if (value->IsArray()) {
+        pushArray(L, *value);
+        return 1;
+    }
     using enum Data::VariantValueType;
     switch (value->GetType()) {
     case dvt_Bool: lua_pushboolean(L, bool(*value)); break;
     case dvt_Int32:
     case dvt_UInt32: lua_pushinteger(L, static_cast<std::int32_t>(value->bits)); break;
     case dvt_Float: lua_pushnumber(L, float(*value)); break;
-    case dvt_char8: lua_pushstring(L, value->AsString()); break;
     case dvt_TypedVariantMap:
         if (value->entries) PushProperties(L, *value->entries);
         break;

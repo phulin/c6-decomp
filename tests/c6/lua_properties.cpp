@@ -1,4 +1,5 @@
 #include "map/fixture.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/Lua/IGame.hpp"
@@ -51,6 +52,8 @@ void exercise() {
     init::StartingUnit unit{0, 1, 7};
     py::DistrictState state{};
     DistrictWork district{state, 1};
+    district.id = 19;
+    f.yields.plots.at(1).owner = 0;
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
     auto* L = vm.get();
     check(L, "Lua state");
@@ -86,12 +89,42 @@ void exercise() {
     check(util::SetProperty(L, 1, props, &out) == Removed && !props.contains(42), "missing value");
     lua_settop(L, 0);
 
+    // Dispatcher handlers live until process shutdown. Store only copied
+    // payload fields so that no callback borrows the test fixture.
+    static std::map<unsigned, std::vector<unsigned>> reports;
+    for (auto hash : {0x30fbf8d2u, 0xbba42db5u, 0x9ef8f3e7u, 0x153e72c2u, 0x6195d70fu, 0x4082a91eu}) {
+        GameCore::Cache::Dispatcher::Register(hash, [](unsigned event, const GameCore::Events::EventData1* data,
+                                                       const Data::TypedVariantMap* args) {
+            check(data && args, "property report data");
+            const auto& key = args->at(0xd6fcf3e4);
+            check(key.type == (event == 0x153e72c2 ? 3 : 2), "reported property key signedness");
+            switch (event) {
+            case 0x30fbf8d2:
+                check(args->contains(0x23739f42) && data->kCity1.GetOwner() == 0 &&
+                      data->kCity1.GetID() == 65537, "city component");
+                break;
+            case 0xbba42db5:
+                check(args->contains(0xf0548bb7) && data->kUnit1.GetOwner() == 0 &&
+                      data->kUnit1.GetID() == 7, "unit component");
+                break;
+            case 0x9ef8f3e7:
+                check(args->contains(0xf343dc5a) && data->kDistrict1.GetOwner() == 0 &&
+                      data->kDistrict1.GetID() == 19, "district component");
+                break;
+            case 0x153e72c2: check(args->at(0xf06a2af2).AsInt() == 0, "player ID"); break;
+            case 0x6195d70f: check(data->kLocation == PlotCoord{2, 0}, "report location"); break;
+            }
+            reports[event].push_back(key.AsUnsigned());
+        }, {});
+    }
     std::vector<std::pair<unsigned, int>> changes;
     auto disconnect = f.game.GetSignals().plot_property_changed.Subscribe(
         [&](PlotCoord plot, unsigned key, int change) {
             check(plot == PlotCoord{2, 0}, "property signal coordinate");
             check(f.yields.plots.at(2).GetDynamicProperties().contains(key) == (change == 3),
                   "property signal follows mutation");
+            check(reports[0x6195d70f].size() == changes.size() + 1 &&
+                  reports[0x6195d70f].back() == key, "plot report precedes the signal");
             changes.emplace_back(key, change);
         });
     lua::IGame::Register(L);
@@ -99,6 +132,17 @@ void exercise() {
     lua::IMap::Register(L);
     lua::IPlayer::Register(L);
     lua::IPlayerManager::Register(L);
+    using enum Data::VariantValueType;
+    const unsigned numbers[]{UINT32_MAX, 42};
+    const unsigned char flags[]{0, 1};
+    const float weights[]{-1.25f, 2.5f};
+    const int points[]{2, -3, 4, 5};
+    auto& values = unit.EditDynamicProperties();
+    values.SetOwnedBuffer(101, dvt_UInt32, numbers, 4, 2);
+    values.SetOwnedBuffer(102, dvt_Bool, flags, 1, 2);
+    values.SetOwnedBuffer(103, dvt_Float, weights, 4, 2);
+    values.SetOwnedBuffer(104, dvt_Coord2DInt32, points, 8, 1);
+    values.SetOwnedBuffer(105, dvt_Coord2DInt32, points, 8, 2);
     lua::ICity::Push(L, &city);
     lua_setfield(L, lua::detail::globals, "city");
     lua::IUnit::Push(L, &unit);
@@ -106,9 +150,21 @@ void exercise() {
     lua::IDistrict::Push(L, &district);
     lua_setfield(L, lua::detail::globals, "district");
     run(L, R"(
+        local list = unit:GetProperties()
+        assert(list[101][1] == -1 and list[101][2] == 42)
+        assert(list[102][1] == false and list[102][2] == true)
+        assert(list[103][1] == -1.25 and list[103][2] == 2.5)
+        assert(list[104].x == 2 and list[104].y == -3)
+        assert(unit:GetProperty(105)[2].x == 4 and list[105][1].y == -3)
+    )");
+    values.clear();
+    run(L, R"(
         local function count(...) return select('#',...) end
         assert(count(Game.GetProperty()) == 0 and count(Game.SetProperty(1)) == 0)
         assert(next(Game.GetProperties()) == nil)
+        Game.SetProperty(8, "")
+        assert(Game.GetProperty(8) == 0)
+        Game.SetProperty(8, nil)
         Game.SetProperty("name", "99")
         assert(Game:GetProperty("name") == 99)
         Game:SetProperty("flags", {["7"]="42", [9]=false, nested={n=-12.5}, skip=print})
@@ -164,6 +220,15 @@ void exercise() {
     auto key = init::MakeHash("test");
     check(changes == decltype(changes){{key, 3}, {key, 3}, {21, 3}, {21, 4}},
           "plot sends repeated updates, successful deletion and no rejected writes");
+    const std::vector<unsigned> updates{key, key, 21, 21};
+    for (auto hash : {0x30fbf8d2u, 0xbba42db5u, 0x9ef8f3e7u, 0x6195d70fu})
+        check(reports[hash] == updates, "only updates and successful removals reported");
+    auto other = init::MakeHash("other");
+    check(reports[0x153e72c2] == std::vector<unsigned>{key, key, 21, 21, other, other},
+          "player and manager report on the same channel");
+    auto name = init::MakeHash("name");
+    check(reports[0x4082a91e] == std::vector<unsigned>{8, 8, name, init::MakeHash("flags"), name,
+          UINT32_MAX - 1, UINT32_MAX - 1, 9, 9}, "game reports");
     int expected = 0;
     for (auto* properties : {&city.GetDynamicProperties(), &unit.GetDynamicProperties(),
                              &district.GetDynamicProperties(), &f.game.GetPlayer(0)->GetDynamicProperties(),
