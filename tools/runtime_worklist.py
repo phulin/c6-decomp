@@ -103,6 +103,31 @@ NPC_DIAGNOSTICS = {
     "0x20605d0", "0x2117660", "0x21b9040", "0x2163cf0", "0x2160330", "0x21760c0",
     "0x2186410", "0x200c7a0", "0x21d9740",
 }
+# Map each reviewed move to its dispatcher in the pinned image. Remove
+# the named owners, never the rest of the graph below a disabled move.
+# See docs/runtime_worklist.md for the leader, agenda and registration checks.
+MOVE_EDGES = {
+    **dict.fromkeys((
+        "0x21358a0", "0x2136af0", "0x2136de0", "0x2137110", "0x2138010",
+        "0x21385c0", "0x2138af0", "0x21391d0", "0x21394e0", "0x2139860",
+    ), "0x2135640"),  # Homeland::AssignMoves
+    **dict.fromkeys((
+        "0x2196920", "0x21977f0", "0x21987b0", "0x21998f0",
+        "0x2199cf0", "0x219a1e0", "0x219a540", "0x219aba0",
+    ), "0x2196510"),  # Tactical::AssignMoves
+}
+# Immediate callers of the four exclusive helpers. Other overloads and
+# ExecuteLeaderFormationMoves (also used by Support Formation) stay eligible.
+MOVE_HELPERS = {
+    "0x213d030": {"0x2138af0"}, "0x213d040": {"0x2138af0"},
+    "0x21738b0": {"0x2137110"}, "0x219c9d0": {"0x2196920", "0x21977f0"},
+}
+MOVE_AGENDA = {"0x2135460", "0x2196310", "0x215a6f0"}
+# The manager at 0x2d2f690 can also call ProcessAutoActivate.
+LUA_PRESENTATION = {
+    "0x2985c20", "0x2a409a0", "0x2cd0320", "0x2cd0490", "0x2cd04f0",
+    "0x2cd0650", "0x2d2e500", "0x2d2e550", "0x2d312b0",
+}
 NPC = ("direct", "virtual", "callback", "stack")
 LUA = ("current", "selected", "non-ui", "registered", "all")
 ORDER = ("stock", "class-stock-path", "sample", "npc-direct", "npc-virtual", "npc-callback", "npc-stack",
@@ -140,6 +165,34 @@ def split_method(symbol):
     if separator < start:
         return "", head[start:]
     return head[start:separator], head[separator + 2:]
+
+
+def exclusion(a, policy, paths, script, draws, review):
+    """A separate gameplay witness takes precedence over a reviewed route."""
+    if a in NPC_DIAGNOSTICS:
+        return "npc-diagnostic"
+    if draws or review:
+        return None
+    if script:
+        if a in LUA_PRESENTATION and script["mode"] == "registered" and not policy and not paths:
+            return "lua-presentation"
+        return None
+    if not policy or any(r["confidence"] == "stock-path" for r in paths):
+        return None
+    if a in MOVE_AGENDA:
+        routes = [("0x29f7180", "0x2b318a0", "0x2b30de0")]
+        reason = "major-agenda"
+    elif a in MOVE_EDGES or a in MOVE_HELPERS:
+        routes = [(MOVE_EDGES[m], m) for m in MOVE_HELPERS.get(a, {a})]
+        reason = "unconfigured-npc-move"
+    else:
+        return None
+    # A folded lambda can follow the reviewed call. Match whole RVAs.
+    for row in policy + paths:
+        chain = tuple(row["path"].split())
+        if not any(chain[i:i + len(route)] == route for route in routes for i in range(len(chain))):
+            return None
+    return reason
 
 
 def expand(work, scope, done):
@@ -180,7 +233,8 @@ def expand(work, scope, done):
         unvisited = [unseen[x] for x in sorted(raw) if x in unseen]
         review = [r for r in unvisited if r["category"] not in ("archive", "bindings-output")
                   and sample.get(r["rva"], {}).get("skip") != "1"]
-        if a not in done and a not in work and a not in NPC_DIAGNOSTICS:
+        skip = exclusion(a, policy, paths, script, draws, review)
+        if a not in done and a not in work and not skip:
             owner, method = split_method(scope[a]["symbol"])
             batch = owner.partition("<")[0].rpartition("::")[2]
             if specific or general:
@@ -220,8 +274,7 @@ def expand(work, scope, done):
                       root_kind(root) if root else "")
         for x in sorted(raw):
             result = ("implemented" if a in done else work[a][0] if a in work else
-                      "npc-diagnostic" if a in NPC_DIAGNOSTICS else
-                      "sample-excluded" if x in sample else unseen[x]["category"])
+                      skip or ("sample-excluded" if x in sample else unseen[x]["category"]))
             audit.append((x, a, result, int(any(r["scenario"] == "combined" for r in npc.get(x, ()))),
                           int(x in npc), int(x in lua), int(x in unseen), int(x in sample), int(x in expansion)))
     table("runtime_accounting", "rva owner_rva disposition combined listeners lua unvisited sample expansion", audit)

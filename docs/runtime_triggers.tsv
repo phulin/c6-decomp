@@ -77,3 +77,8 @@ scenario	piratesscenario	0x2aa7920	GameCore::Player::Diplomacy::NeverMakePeaceWi
 scenario	piratesscenario	0x2c295b0	GameCore::Unit::Instance::GetAbilityCount	piratesscenario_startscript.lua:93 and civroyalescenario_startscript.lua:940 query unit abilities.
 scenario	blackdeathscenario	0x2886660	GameCore::City::Districts::GetNext	blackdeathscenario.lua:276 requests harbor location via GetDistrictLocation.
 scenario	blackdeathscenario	0x2cead50	GameCore::FreeCities::Manager::GetPlayer	blackdeathscenario.lua:46 calls PlayerManager.GetFreeCitiesPlayerID.
+npc-direct	GlobalAi	0x20f6b10	GameCore::AI::GlobalAi::Initialize	Game startup at 0x2661329. Allowed move collection at 0x20f7950, Homeland and Tactics handler setup at 0x20f7994 and 0x20f79e2.
+npc-direct	GlobalAi	0x1fc84a0	GameCore::AI::InitializeIndices	GlobalAi::Initialize at 0x20f6b3a. Resolve MOVE globals by name at 0x1fc8d99 through 0x1fc91a3 before NPC dispatch.
+npc-direct	Instance	0x2b30cd0	GameCore::Player::Instance::InitializeAiSystems	InitializePlayer at 0x29f707c and clan conversion at 0x2637ca1. Bind NPC control before Homeland and Tactical.
+npc-direct	Homeland	0x2134f20	GameCore::AI::Homeland::Initialize	InitializeAiSystems at 0x2b30d8c. Resolve Homeland at 0x2134fb8 and register DoTurn at 0x2135086.
+npc-direct	Tactical	0x2195b70	GameCore::AI::Tactical::Initialize	InitializeAiSystems at 0x2b30db9. Resolve Tactics at 0x2195c1e and register DoTurn at 0x2195cf5 and OnTurnDeactivate at 0x2195dab.

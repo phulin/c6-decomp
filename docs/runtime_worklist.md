@@ -42,6 +42,76 @@ for the limits of each signal. Runtime reachability, rule data, registrations
 and address classification answer different questions; none alone proves
 gameplay equivalence.
 
+## NPC move and Lua review
+
+[Startup triggers](runtime_triggers.tsv) cover the move indices, list setup
+and controller registrations that a walk starting at turn callbacks misses.
+Check `GlobalAi::Initialize` at `0x20f6b10` and `InitializeAiSystems` at
+`0x2b30cd0`, including clan conversion at `0x2637ca1`. Homeland and Tactical
+register `DoTurn` at `0x2135086` and `0x2195cf5`. The post-load references
+in `npc_roots.tsv` point to the same functions.
+
+To reproduce the list check, open the pinned `gameplay.sqlite` under
+`c6-re/artifacts/linux-rules/mod-activation-xp2-constructor-final-1` or
+`c6-re/artifacts/stock-city-state-opening-yields.VhPUEu/rules`. Both give
+the following memberships. Follow `CivilizationLeaders` through
+`Leaders.InheritFrom` and `LeaderTraits` as in the
+[query factory](../src/GameCore/AI/Lists/Factory.cpp). All 30 city-state
+leaders inherit the minor lists. Free Cities has its own pair. At `0x20fb0d0`
+and `0x20fb0f0` barbarians always use the first marked leader, other
+ever-alive players use the configured leader ID. Neither the civilization
+trait query nor the agenda query adds any moves.
+
+~~~sql
+SELECT l.LeaderType, l.AgendaType, l.System, l.ListType, i.Item
+FROM AiLists l JOIN AiFavoredItems i USING (ListType)
+JOIN AllowedMoves m ON m.AllowedMoveType = i.Item
+WHERE l.System IN ('Tactics', 'Homeland') ORDER BY l.ListType, i.rowid;
+~~~
+
+| Owner | Homeland | Tactics |
+| --- | --- | --- |
+| City-state | First Turn Settler, Move to Safety, Promotion, Builder Outside Ring, End Turn | Support Formation, three attack priorities, Move to Safety, Attack Civilians, Promotion, Make Military Formation, Heal, Chase Target, Wander Near City |
+| Barbarian | Plunder Trader, Move to Safety, Explore Land, End Turn | Barbarian Rampage, three attack priorities, Defend Camps, Attack Civilians, Plunder Trader, Coastal Raid, both pillages, Move to Safety, Chase Target, Wander Near Camp |
+| Free Cities | End Turn | Three attack priorities, Move to Safety, Wander Near Camp |
+
+Compare base `tactics.xml`, both expansions' `expansion1_leaders.xml` and
+`expansion2_ai.xml` (Rock Band Move for Default Homeland). Pirates and
+Red Death (`civroyalescenario`) assign their alternate lists to full civs.
+`portugal_units_mode.xml` adds Zombie Horde Attack for barbarians. Keep
+that handler even when checking a catalog without the mode. A missing
+index and a disabled move can both be −1 at `0x21967a0`. The handler
+checks the zombie unit AI index at `0x219bdf4`.
+
+For the exact exclusions in [runtime_worklist.py](../tools/runtime_worklist.py),
+compare `InitializeIndices` at `0x1fc8d99` with the two `AssignMoves` bodies
+at `0x2135640` and `0x2196510`. Both handlers start at −1 and use
+[the favored item callbacks](functions/ai_move_lists.tsv). The query ignores
+the Homeland and Tactical flags, so Make Military Formation remains a minor
+tactic. Cross-check `direct.tsv`, `references.tsv`, `callbacks.tsv`, `members.tsv`,
+`pointers.tsv`, `slots.tsv` and `virtual.tsv` before dropping a helper.
+For example, support formation also calls `0x219fa50` at `0x219b848`.
+Only the two-argument move-to-plot overload at `0x219c9d0` is exclusive
+to the camp attack and hut branches.
+
+`runtime_accounting.tsv` retains the reviewed owners and folded addresses.
+`unconfigured-npc-move` requires the reviewed dispatcher edge on every
+candidate path. `major-agenda` covers only the two move listeners and
+`MoveList::Modify`. Historical and random agenda assignment iterate alive
+majors at `0x29f6d1c` and `0x29f7480`. Even the civic event's player ID
+only filters this loop at `0x29f74ca`. Recheck these decisions for custom
+leader assignments, changed rules or additional callers.
+
+`lua-presentation` covers registered-only notification summary, expiry sum,
+group, coordinate validity, visibility and icon queries, the grievance and
+adjacency text builders, and visual replay at `0x2d312b0`. Check the
+bindings in `lua_review.tsv` against the Base and DLC Lua files. These
+getters have no identified gameplay script consumers. Notification expiry
+checks and yield and grievance calculations remain separate. Keep the
+manager's `RestoreVisualState` at `0x2d2f690`. For the local Play By Cloud
+player its tail jump at `0x2d2f6e9` resolves through slot `+0x118` to
+[`ProcessAutoActivate`](functions/decisions.tsv) at `0x2d2f5a0`.
+
 ## Regenerate
 
 Refresh the graph and runtime evidence inputs first. With the matching local

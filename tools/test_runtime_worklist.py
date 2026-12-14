@@ -4,7 +4,7 @@ from unittest.mock import patch
 from tempfile import TemporaryDirectory
 
 from effect_coverage import xml_rules
-from runtime_worklist import behavior, enclosing, expand, homes, split_method, tier, TIERS
+from runtime_worklist import behavior, enclosing, exclusion, expand, homes, split_method, tier, TIERS
 
 
 class RuntimeWorklist(unittest.TestCase):
@@ -100,6 +100,57 @@ class RuntimeWorklist(unittest.TestCase):
             expand(work, scope, set())
         self.assertEqual(set(work), {"0x20f5870"})
         self.assertEqual(audit.call_args.args[-1][0][2], "npc-diagnostic")
+
+    def test_move_dispatch_scope(self):
+        def check(a, path, *others):
+            return exclusion(a, [dict(path=p) for p in (path, *others)], [], None, [], [])
+
+        hut = "0x2195f60 0x2196510 0x21977f0"
+        self.assertEqual(check("0x21977f0", hut), "unconfigured-npc-move")
+        self.assertEqual(check("0x219c9d0", hut + " 0x219c9d0"), "unconfigured-npc-move")
+        self.assertIsNone(check("0x21977f0", hut, "other 0x21977f0"))
+        self.assertIsNone(check("0x21977f0", hut + "0 0x21977f0"))
+        self.assertIsNone(check("0x219fa50", "0x2196510 0x219aba0 0x219fa50"))
+        self.assertIsNone(check("0x219bdc0", "0x2196510 0x219bdc0"))
+        self.assertIsNone(check("0x2139dd0", "0x2135640 0x2139dd0"))
+        agenda = "0x29f7180 0x2b318a0 0x2b30de0 0x2135460"
+        self.assertEqual(check("0x215a6f0", agenda + " 0x215a6f0"), "major-agenda")
+        self.assertIsNone(check("0x2135460", agenda, "0x2b30de0 0x2135460"))
+
+    def test_move_filter_retains_audit_and_stronger_witnesses(self):
+        a, b = "0x2138010", "0x213c570"
+        name = "GameCore::AI::Homeland::PlotReligiousCombatMoves()"
+        scope = {a: dict(symbol=name), b: dict(symbol=name + "::$_3::operator()()")}
+        def edge(x, path):
+            return dict(rva=x, scenario="combined", tier="direct", screened="1",
+                        role="other-body", root="0x2135640", path=path, depth="1")
+        path = "0x2135640 " + a
+        inputs = {
+            "symbols": [dict(rva=a, symbol=name)],
+            "npc_roots": [dict(rva="0x2135640", scenario="combined", evidence="root")],
+            "npc_policy": [edge(a, path), edge(b, path + " " + b)],
+            "sampling_expansion": [dict(rva=a, root="0x2135640", depth="1", path=path,
+                                        role="other-body", family="npc", confidence="conditional")],
+        }
+        work = {}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            expand(work, scope, set())
+            self.assertFalse(work)
+            self.assertEqual([r[:3] for r in audit.call_args.args[-1]],
+                             [(a, a, "unconfigured-npc-move"), (b, a, "unconfigured-npc-move")])
+            inputs["sampling_expansion"][0]["confidence"] = "stock-path"
+            expand(work, scope, set())
+            self.assertEqual(work[a][0], "npc-direct")
+
+    def test_lua_visual_review(self):
+        def check(a, mode="registered", policy=None):
+            return exclusion(a, policy or [], [], dict(mode=mode), [], [])
+        self.assertEqual(check("0x2d312b0"), "lua-presentation")
+        self.assertEqual(check("0x2cd0490"), "lua-presentation")
+        self.assertIsNone(check("0x2d2f690"))  # Manager can auto-activate notifications.
+        self.assertIsNone(check("0x2cd0490", "non-ui"))
+        self.assertIsNone(check("0x2cd0490", policy=[dict(path="r 0x2cd0490")]))
 
     def test_template_names(self):
         self.assertEqual(split_method("unsigned long A::B::Get<T::Container<T::Item> >(int) const"),
