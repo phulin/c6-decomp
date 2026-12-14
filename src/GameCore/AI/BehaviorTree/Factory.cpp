@@ -731,6 +731,16 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.IntervalDuration);
         } else if constexpr (std::is_same_v<T, NotifyOwnerData>) {
             visit(d.ExtraData);
+        } else if constexpr (std::is_same_v<T, BuildFromCityData>) {
+            visit(d.DesiredUnits);
+            visit(d.DesiredBuildings);
+            visit(d.RequiredCity);
+            visit(d.ReleaseUnitWhenBuilt);
+            visit(d.ContractId);
+            visit(d.ContractPriority);
+            visit(d.DesiredDistricts);
+            visit(d.DesiredLocation);
+            visit(d.PresentValue);
         } else if constexpr (std::is_same_v<T, BarbarianRecruitData>) {
             visit(d.TribeNumber);
             visit(d.NumMelee);
