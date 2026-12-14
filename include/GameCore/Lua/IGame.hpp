@@ -30,7 +30,6 @@ protected:
     // XP2 declaration 0x2cb2ce0
     static int32_t lGetPhaseName(lua_State * L);
     static int32_t lGetReligion(lua_State * L);
-    // XP2 declaration 0x2cb2d40
     static int32_t lGetGameDiplomacy(lua_State * L);
     // XP2 declaration 0x2cb2d70
     static int32_t lRetirePlayer(lua_State * L);

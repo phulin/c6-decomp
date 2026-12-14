@@ -14,7 +14,6 @@
 // XP2 test 0x2ce7ef0 GetDistrictID
 // XP2 test 0x2ce80e0 GetCityID
 // XP2 test 0x2ce8210 GetPlayerInstance
-// XP2 test 0x2ce8290 GetPlayerID
 // XP2 test 0x2ce8360 GetNumberOrHash
 // XP2 test 0x2ce84c0 TableToTypedVariantMap
 // XP2 test 0x2ce84f0 TableToTypedVariantMap

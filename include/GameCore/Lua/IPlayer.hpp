@@ -31,7 +31,6 @@ protected:
     static int32_t lGetStats(lua_State * L);
     static int32_t lGetTreasury(lua_State * L);
     static int32_t lGetCulture(lua_State * L);
-    // XP2 declaration 0x2cd2750
     static int32_t lGetDiplomacy(lua_State * L);
     static int32_t lGetReligion(lua_State * L);
     // XP2 declaration 0x2cd27b0

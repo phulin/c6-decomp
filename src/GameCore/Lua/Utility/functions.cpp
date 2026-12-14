@@ -1,3 +1,4 @@
+#include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
@@ -838,45 +839,9 @@ GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iParamIndex) {
     xp2::unimplemented(0x2ce8210);
 }
 
-// XP2 pending 0x2ce8290
-GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
-    /* XP2 assembly
-    0x2ce8290: push   rbp
-    0x2ce8291: push   rbx
-    0x2ce8292: push   rax
-    0x2ce8293: mov    ebp,esi
-    0x2ce8295: mov    rbx,rdi
-    0x2ce8298: call   1f71f60 <GameCore::Lua::IPlayer::GetTypeName()@plt>
-    0x2ce829d: mov    rdi,rbx
-    0x2ce82a0: mov    esi,ebp
-    0x2ce82a2: mov    rdx,rax
-    0x2ce82a5: call   1eba530 <GameCore::Lua::CheckScopedInstanceType(lua_State*, int, char const*)@plt>
-    0x2ce82aa: test   al,al
-    0x2ce82ac: je     2ce82c1
-    0x2ce82ae: mov    edx,0x1
-    0x2ce82b3: mov    rdi,rbx
-    0x2ce82b6: mov    esi,ebp
-    0x2ce82b8: call   1f853f0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce82bd: mov    eax,DWORD PTR [rax]
-    0x2ce82bf: jmp    2ce82e4
-    0x2ce82c1: mov    rdi,rbx
-    0x2ce82c4: mov    esi,ebp
-    0x2ce82c6: call   1eb9780 <lua_isnumber(lua_State*, int)@plt>
-    0x2ce82cb: test   eax,eax
-    0x2ce82cd: je     2ce82df
-    0x2ce82cf: mov    rdi,rbx
-    0x2ce82d2: mov    esi,ebp
-    0x2ce82d4: add    rsp,0x8
-    0x2ce82d8: pop    rbx
-    0x2ce82d9: pop    rbp
-    0x2ce82da: jmp    1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce82df: mov    eax,0xffffffff
-    0x2ce82e4: add    rsp,0x8
-    0x2ce82e8: pop    rbx
-    0x2ce82e9: pop    rbp
-    0x2ce82ea: ret
-    */
-    xp2::unimplemented(0x2ce8290);
+// Linux XP2 RVA 0x2ce8290
+GameCore::PlayerTypes GetPlayerID(lua_State* L, int iParamIndex) {
+    return IPlayer::GetPlayerID(L, iParamIndex);
 }
 
 // XP2 pending 0x2ce8360

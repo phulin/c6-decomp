@@ -35,8 +35,7 @@ namespace coastal_lowland {
 // XP2 declaration 0x2ccea00
 const GameCore::Map::Terrain::CoastalLowlandDataModel & GetSharedData(lua_State * L);
 }
-// XP2 declaration 0x2cdeee0
-const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(GameCore::PlayerTypes ePlayer);
+const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(lua_State* L, GameCore::PlayerTypes ePlayer);
 // XP2 declaration 0x2ce0e40
 bool GetOriginAndDestination(lua_State * L, int iFromIndex, GameCore::Player::CityID & kOrigin, GameCore::Player::CityID & kDestination);
 // XP2 declaration 0x2ce0ec0

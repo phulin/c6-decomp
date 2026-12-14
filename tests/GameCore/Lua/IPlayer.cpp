@@ -3,7 +3,6 @@
 // XP2 test 0x2cd2560 IPlayer::lGetComponentID
 // XP2 test 0x2cd2600 IPlayer::lGetDistricts
 // XP2 test 0x2cd2690 IPlayer::lGetTrade
-// XP2 test 0x2cd2750 IPlayer::lGetDiplomacy
 // XP2 test 0x2cd27b0 IPlayer::lGetResources
 // XP2 test 0x2cd27e0 IPlayer::lGetGreatPeoplePoints
 // XP2 test 0x2cd2810 IPlayer::lGetInfluence

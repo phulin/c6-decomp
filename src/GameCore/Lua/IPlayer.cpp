@@ -1,3 +1,4 @@
+#include "GameCore/Lua/IPlayerDiplomacy.hpp"
 #include "GameCore/Reporting/Event/functions.hpp"
 #include "GameCore/Lua/IPlayerTechs.hpp"
 #include "GameCore/Lua/IPlayerTreasury.hpp"
@@ -270,27 +271,12 @@ int32_t IPlayer::lGetCulture(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2cd2750
-int32_t IPlayer::lGetDiplomacy(lua_State * L) {
-    /* XP2 assembly
-    0x2cd2750: push   rbx
-    0x2cd2751: mov    rbx,rdi
-    0x2cd2754: call   1ea63c0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*)@plt>
-    0x2cd2759: test   rax,rax
-    0x2cd275c: je     2cd2778
-    0x2cd275e: mov    rdi,rax
-    0x2cd2761: call   1e9d610 <GameCore::Player::Instance::EditDiplomacy()@plt>
-    0x2cd2766: mov    rdi,rbx
-    0x2cd2769: mov    rsi,rax
-    0x2cd276c: call   1e49350 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerDiplomacy, GameCore::Player::Diplomacy>::Push(lua_State*, GameCore::Player::Diplomacy*)@plt>
-    0x2cd2771: mov    eax,0x1
-    0x2cd2776: pop    rbx
-    0x2cd2777: ret
-    0x2cd2778: xor    eax,eax
-    0x2cd277a: pop    rbx
-    0x2cd277b: ret
-    */
-    xp2::unimplemented(0x2cd2750);
+// Linux XP2 RVA 0x2cd2750
+int32_t IPlayer::lGetDiplomacy(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    IPlayerDiplomacy::Push(L, player->EditDiplomacy());
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd2780

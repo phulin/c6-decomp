@@ -1,3 +1,5 @@
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/visibility/visibility.hpp"
 #include "GameCore/Lua/functions.hpp"
 #include "GameCore/Player/CityID.hpp"
 
@@ -1112,30 +1114,12 @@ const GameCore::Map::Terrain::CoastalLowlandDataModel & coastal_lowland::GetShar
     xp2::unimplemented(0x2ccea00);
 }
 
-// XP2 pending 0x2cdeee0
-const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2cdeee0: push   rbx
-    0x2cdeee1: mov    ebx,edi
-    0x2cdeee3: call   1f83ce0 <GameCore::Map::Player::Visibility::Manager::GetInstance()@plt>
-    0x2cdeee8: mov    rdi,rax
-    0x2cdeeeb: mov    esi,ebx
-    0x2cdeeed: call   1ea8270 <GameCore::Map::Player::Visibility::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2cdeef2: cmp    ebx,0x3e8
-    0x2cdeef8: je     2cdef02
-    0x2cdeefa: test   al,al
-    0x2cdeefc: jne    2cdef02
-    0x2cdeefe: xor    eax,eax
-    0x2cdef00: pop    rbx
-    0x2cdef01: ret
-    0x2cdef02: call   1f83ce0 <GameCore::Map::Player::Visibility::Manager::GetInstance()@plt>
-    0x2cdef07: mov    rdi,rax
-    0x2cdef0a: mov    esi,ebx
-    0x2cdef0c: call   1fa8930 <GameCore::Map::Player::Visibility::Manager::GetVisibility(GameCore::PlayerTypes) const@plt>
-    0x2cdef11: pop    rbx
-    0x2cdef12: ret
-    */
-    xp2::unimplemented(0x2cdeee0);
+// Linux XP2 RVA 0x2cdeee0
+const GameCore::Map::Player::Visibility::Instance* GetVisibilityInstance(
+    lua_State* L, GameCore::PlayerTypes ePlayer) {
+    const auto* manager = ScriptMapBindings::Get(L).map.world.game.visibility;
+    if (!manager || (!manager->IsValid(int(ePlayer)) && int(ePlayer) != 1000)) return nullptr;
+    return &manager->GetVisibility(int(ePlayer));
 }
 
 // XP2 pending 0x2ce0e40

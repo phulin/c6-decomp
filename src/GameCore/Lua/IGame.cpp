@@ -1,3 +1,5 @@
+#include "GameCore/Lua/IGameDiplomacy.hpp"
+#include "c6/diplomacy/state.hpp"
 #include "GameCore/Reporting/Event/functions.hpp"
 #include "GameCore/Lua/IGameGreatPeople.hpp"
 #include "GameCore/Lua/IGameFalloutManager.hpp"
@@ -265,26 +267,13 @@ int32_t IGame::lGetReligion(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2cb2d40
-int32_t IGame::lGetGameDiplomacy(lua_State * L) {
-    /* XP2 assembly
-    0x2cb2d40: push   rbx
-    0x2cb2d41: mov    rbx,rdi
-    0x2cb2d44: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cb2d49: test   rax,rax
-    0x2cb2d4c: je     2cb2d65
-    0x2cb2d4e: call   1ed7040 <GameCore::Game::DiplomaticRelations::Edit()@plt>
-    0x2cb2d53: mov    rdi,rbx
-    0x2cb2d56: mov    rsi,rax
-    0x2cb2d59: call   1f8ad70 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameDiplomacy, GameCore::Game::DiplomaticRelations>::Push(lua_State*, GameCore::Game::DiplomaticRelations*)@plt>
-    0x2cb2d5e: mov    eax,0x1
-    0x2cb2d63: pop    rbx
-    0x2cb2d64: ret
-    0x2cb2d65: xor    eax,eax
-    0x2cb2d67: pop    rbx
-    0x2cb2d68: ret
-    */
-    xp2::unimplemented(0x2cb2d40);
+// Linux XP2 RVA 0x2cb2d40
+int32_t IGame::lGetGameDiplomacy(lua_State* L) {
+    auto* game = GetInstance(L, 1);
+    if (!game) return 0;
+    auto* state = game->player_lifecycle.diplomacy;
+    IGameDiplomacy::Push(L, state ? &state->contacts.relations : nullptr);
+    return 1;
 }
 
 // XP2 pending 0x2cb2d70

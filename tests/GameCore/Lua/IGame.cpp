@@ -7,7 +7,6 @@
 // XP2 test 0x2cb2c50 IGame::lGetHeroesManager
 // XP2 test 0x2cb2c80 IGame::lGetRandNum
 // XP2 test 0x2cb2ce0 IGame::lGetPhaseName
-// XP2 test 0x2cb2d40 IGame::lGetGameDiplomacy
 // XP2 test 0x2cb2d70 IGame::lRetirePlayer
 // XP2 test 0x2cb2dc0 IGame::lIsVictoryEnabled
 // XP2 test 0x2cb2e50 IGame::lIsDefeatEnabled

@@ -15,7 +15,6 @@ public:
     virtual void PushMethods(lua_State * L, int t);
     IGameDiplomacy();
 protected:
-    // XP2 declaration 0x2cb79b0
     static int32_t lSetAlliesShareVisFlag(lua_State * L);
 };
 
