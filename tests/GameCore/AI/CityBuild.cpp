@@ -1449,6 +1449,7 @@ void unitValues() {
 
     Fixture f;
     MinorCityCenter city(f);
+    f.turns.players[0].valid = true;
     auto& owner = f.game.players[0];
     Military military;
     owner.military_ai = &military;
