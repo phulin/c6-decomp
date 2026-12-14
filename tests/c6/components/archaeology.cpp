@@ -905,10 +905,6 @@ void museum() {
     f.w.AddArtifactToBuilding(f.unit());
     check(museum.GetFreeSlot(0) == 0, "invalid work");
     f.w.AddArtifactToArchaeologist(f.unit(), true, 2);
-    f.w.try_hero_artifact = [](StartingUnit&) { return true; };
-    f.w.AddArtifactToBuilding(f.unit());
-    check(museum.GetFreeSlot(0) == 0, "hero path handles work");
-    f.w.try_hero_artifact = [](StartingUnit&) { return false; };
     f.culture.report = [&](relics::Report r) {
         check(r.unit == actor && r.player == 0 && r.city == identity.location && r.building == 0 &&
               r.work == 0 && museum.GetGreatWorkInSlot(0, 0) == 0, "report after insertion");

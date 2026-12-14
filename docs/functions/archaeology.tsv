@@ -53,7 +53,7 @@ rva	implementation	test	status	limits
 0x29614a0	c6::archaeology::World::GetPlayerCount	tests/c6/components/archaeology.cpp site_history	implemented	-
 0x2962670	c6::archaeology::Record::Record	tests/c6/components/archaeology.cpp records	implemented	Move preserves scalar fields in the source.
 0x29790f0	c6::archaeology::World::AddArtifactToArchaeologist	tests/c6/components/archaeology.cpp create_work	implemented	Unit name supplied. Uses live game turn.
-0x2979270	c6::archaeology::World::AddArtifactToBuilding	tests/c6/components/archaeology.cpp museum	implemented	Supplied city buildings and hero diversion.
+0x2979270	c6::archaeology::World::AddArtifactToBuilding	tests/c6/components/archaeology.cpp museum	implemented	Supplied city buildings, live hero slot diversion checked by tests/c6/heroes.cpp test_rewards.
 0x2979530	c6::archaeology::World::SetGreatWorkPlayer	tests/c6/components/archaeology.cpp create_work	implemented	Requires a valid Great Work list index.
 0x297aba0	c6::player_operations::Archaeology::SetArtifactIndex	tests/c6/components/archaeology.cpp unit_state	implemented	-
 0x297abb0	c6::player_operations::Archaeology::SetGreatWorkIndex	tests/c6/components/archaeology.cpp unit_state	implemented	-

@@ -1,4 +1,8 @@
 #include "c6/heroes.hpp"
+#include "c6/diplomacy/relations.hpp"
+#include "c6/dismissal_commands/dismissal_commands.hpp"
+#include "c6/influence/envoy_orders.hpp"
+#include "c6/initialization/player_events.hpp"
 #include "c6/turn.hpp"
 #include "c6/components/archaeology.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
@@ -126,6 +130,7 @@ struct Fixture : test::ConstructionFixture {
         game.lists.majors = {1, 0};
         game.lists.minors = {2};
         for (int id : game.lists.majors) {
+            game.players[id].id = id;
             config.slots[id] = {3, 1, 2, initialization::major};
             processor.players[id].valid = true;
             game.players[id].allowed_projects.resize(5);
@@ -177,11 +182,147 @@ struct Fixture : test::ConstructionFixture {
         rival.queue.projects_q8.resize(5);
         cities.plots[map.GetPlotIndex(city.GetLocation())].purchased = city.key;
         gameplay.Initialize(1);
-        m.Reset(-5);
+        cities.yield_rules = &yields;
+        m.Initialize(transfer);
         owner.Reset();
         other_player.Reset();
     }
 };
+
+void test_lifecycle() {
+    Fixture f;
+    auto& m = f.m;
+    auto& p = f.owner;
+    auto& player = f.game.players[0];
+    auto& s = f.game.GetSignals();
+    player.ever_alive = true;
+    std::array<ProjectDefinition, 5> projects{};
+    projects[4].type = "PROJECT_DISCOVER_NEXT_HERO";
+    projects[4].required_building = 1;
+    m.projects = projects;
+    p.Initialize(player);
+    p.SubscribeToSignals();
+    m.SubscribeToSignals();
+    check(m.archive_id == NotificationTarget{-1,90,0}.GetBits() &&
+          p.archive_id == NotificationTarget{0,91,0}.GetBits() && p.discovery_project == 4,
+          "component archive ownership and project resolution");
+    s.player_initialized.Emit(&f.game.players[1]);
+    check(p.order.empty(), "foreign initialization");
+    s.player_initialized.Emit(&player);
+    s.player_initialized.Emit(&player);
+    check(p.order.size() == 4 && f.gameplay.calls == 4, "one initialization rebuild");
+    s.building_constructed.Emit(&f.city, 0, 0, true);
+    s.building_constructed.Emit(&f.rival, 1, 0, true);
+    check(!f.projects.GetSpecialAllowedProject(4), "foreign or unrelated building");
+    s.building_constructed.Emit(&f.city, 1, 0, false);
+    check(f.projects.GetSpecialAllowedProject(4), "discovery project refreshed");
+    m.SetHeroClaimPlayer(0, 0);
+    f.city.properties[0x64a77ab9].Set(0);
+    auto& unit = *f.grants.State(0).CreateAt(2);
+    unit.type = unit.hero_class = 0;
+    unit.properties[0xb16c65f9].Set(10);
+    int expirations = 0;
+    s.hero_expired.Subscribe([&](auto* u, int hero) {
+        check(u == &unit && hero == 0 && u->lifespan == 0, "expiration after lifespan write");
+        ++expirations;
+    });
+    s.player_property_changed.Emit(&player, 0x625f6199, 15);
+    s.city_property_changed.Emit(&f.rival, 0xabe36d13, 90);
+    check(unit.lifespan == 11, "truncated base lifespan and foreign city rejection");
+    s.city_property_changed.Emit(&f.city, 0xabe36d13, -15);
+    check(unit.lifespan == 9, "negative fixed point floor");
+    s.player_property_changed.Emit(&player, 0x625f6199, -90);
+    s.player_property_changed.Emit(&player, 0x625f6199, 10);
+    check(expirations == 1 && unit.lifespan == 0, "already expired unit skipped");
+    p.hut_chance = 9;
+    p.Uninitialize();
+    m.Uninitialize();
+    check(p.hut_chance == 9 && p.claims.empty() && p.order.empty() && p.discovered.empty() &&
+          p.influence_chance.empty() && p.suzerain_count.empty() && m.valid.empty() && m.claimants.empty() &&
+          s.player_property_changed.Empty() && s.city_property_changed.Empty() && s.building_constructed.Empty() &&
+          s.unit_property_changed.Empty() && s.gave_influence_token.Empty() && s.combat_occurred.Empty(),
+          "teardown clears arrays and releases subscriptions");
+    m.enabled = false;
+    m.Initialize(f.transfer);
+    p.Initialize(player);
+    check(!p.hut_chance && p.discovered.size() == 4 && s.player_initialized.Empty() &&
+          s.find_wonder.Empty(), "disabled initialization still resets");
+    m.enabled = true;
+    m.Initialize(f.transfer);
+    p.Initialize(player);
+    check(!s.player_initialized.Empty() && !s.find_wonder.Empty(), "reconnect");
+    m.players.erase(0);
+    check(s.player_initialized.Empty(), "player destruction releases listeners");
+}
+
+void test_influence() {
+    Fixture f;
+    auto& p = f.owner;
+    auto& s = f.game.GetSignals();
+    diplomacy::DiplomaticRelations diplomacy{3};
+    influence::EnvoyOrders orders{diplomacy};
+    influence::PlayerInfluence influence;
+    dismissal_commands::Player levy;
+    orders.players.emplace(2, influence::EnvoyPlayer{influence, levy, influence::Kind::minor});
+    s.envoys = &orders;
+    f.game.players[2].id = 2;
+    f.processor.players[2].valid = true;
+    f.config.slots[0].SetAsHuman();
+    p.order = {{1,0}, {2,0}, {3,0}, {0,0}};
+    std::vector<heroes::Source> sources;
+    f.m.discovered_report = [&](int, int, auto source) { sources.push_back(source); };
+    s.gave_influence_token.Emit(0, 2, 0, -1, false);
+    check(!f.gameplay.calls && p.InfluenceCityStateAttemptDiscoverHero(nullptr, true) == -1,
+          "reject absent target or no tokens");
+    s.gave_influence_token.Emit(0, 2, 3, -1, false);
+    check(f.gameplay.calls == 1 && p.influence_chance[2] == 10 && sources.empty(),
+          "one failed roll per grant, independent of count");
+    levy.suzerain = 0;
+    s.gave_influence_token.Emit(0, 2, 1, -1, false);
+    check(p.suzerain_count[2] == 1 && p.influence_chance[2] == 10 && p.IsHeroDiscovered(1) &&
+          sources == std::vector<heroes::Source>{{4,2}} && f.gameplay.calls == 1,
+          "first suzerain uses separate chance");
+    check(p.InfluenceCityStateAttemptDiscoverHero(&f.game.players[2], true) == 2 &&
+          p.influence_chance[2] == 10 && p.suzerain_count[2] == 2 && f.gameplay.calls == 1,
+          "forced success preserves accumulation");
+    f.m.influence_percent = 48;
+    s.gave_influence_token.Emit(0, 2, 1, -1, false);
+    check(p.suzerain_count[2] == 3 && p.influence_chance[2] == 0 && p.IsHeroDiscovered(3) &&
+          sources.back() == heroes::Source{3,2} && f.gameplay.calls == 2,
+          "equal roll succeeds and clears accumulated ordinary progress");
+    f.config.slots[0].SetAsAI();
+    s.gave_influence_token.Emit(0, 2, 1, -1, false);
+    check(f.gameplay.calls == 2 && p.suzerain_count[2] == 3, "AI choice remains external");
+}
+
+void test_resurrection() {
+    Fixture f;
+    auto& m = f.m;
+    auto& roster = f.grants.State(0);
+    auto& other = f.grants.State(1);
+    auto& hero = *roster.CreateAt(2);
+    auto& victim = *other.CreateAt(3);
+    hero.type = hero.hero_class = 0;
+    victim.type = 1;
+    m.classes[1].unit = -1;
+    check(!m.CanResurrectKill(nullptr, &victim) && m.CanResurrectKill(&hero, &victim), "ordinary victim");
+    victim.hero_class = 2;
+    check(!m.CanResurrectKill(&hero, &victim), "hero victim excluded");
+    victim.hero_class = -1;
+    other.movement.units.at(victim.id).domain = 1;
+    roster.movement.units.at(hero.id).domain = 2;
+    check(!m.CanResurrectKill(&hero, &victim), "domain mismatch");
+    other.movement.units.at(victim.id).domain = 2;
+    m.ResurrectKill(&hero, &victim, f.p->location, 83);
+    check(roster.units.size() == 1, "ability required");
+    hero.properties[0xf989c41b].Set(1);
+    m.ResurrectKill(&hero, &victim, f.p->location, 83);
+    check(roster.units.size() == 2 && f.stats.GetNumUnitsConstructed(1) == 1, "new unit and construction stat");
+    for (auto& [id, unit] : roster.units) if (&unit != &hero)
+        check(unit.type == 1 && unit.owner == 0 && unit.GetLocation() == f.p->location &&
+              !unit.health.damage && roster.movement.units.at(id).remaining_q8 == 512,
+              "ordinary victim starts undamaged with restored movement");
+}
 
 void test_order() {
     Fixture f;
@@ -345,6 +486,15 @@ void test_discovery_signals() {
     view.type = unit.type;
     rules.ViewUnit(0, view);
     rules.ViewUnit(0, view);
+    unit.hero_class = 3;
+    unit.properties[0x78610348].Set(13);
+    unit.properties[0x3f3a5b90].Set(9);
+    auto& signals = f.game.GetSignals();
+    signals.unit_find_new_continent.Emit(&unit, 1);
+    signals.unit_find_wonder.Emit(&unit, 1, f.p->location);
+    unit.hero_class = -1;
+    signals.unit_find_wonder.Emit(&unit, 1, f.p->location);
+    check(f.grants.State(0).treasury.GetGoldBalance() == 22*256, "only a hero receives exploration gold");
     village::GoodyHut hut{f.grants};
     hut.plots = &f.yields;
     hut.types = {{1, -1, {{1, 1}}}};
@@ -530,6 +680,15 @@ void test_rewards() {
     harvest::World harvest{f.builder, sight};
     archaeology::World archaeology{harvest, f.works, 7};
     m.archaeology = &archaeology;
+    unit.archaeology.SetGreatWorkIndex(0);
+    CityTraining::SetHomeCityID(unit, 42);
+    int reports = 0;
+    f.works.report = [&](relics::Report r) {
+        check(r.unit == unit.id && r.work == 0 && slots.GetGreatWorkInSlot(1,1) == 0, "artifact actor after slot");
+        ++reports;
+    };
+    archaeology.AddArtifactToBuilding(unit);
+    check(reports == 1 && !m.TryAddHeroArtifactToBuilding(&unit), "hero artifact before ordinary museum");
     m.classes[0].artifact_hash = 0xdeadbeef;
     f.game.local_observer = 0;
     f.game.allocation = {0};
@@ -558,6 +717,9 @@ int main() {
     try {
         test_allowance();
         test_hero();
+        test_lifecycle();
+        test_influence();
+        test_resurrection();
         test_order();
         test_discovery();
         test_rolls();
@@ -576,28 +738,18 @@ int main() {
 // XP2 test 0x2654c90 HeroesManager::HeroesManager
 // XP2 test 0x26550c0 HeroesManager::~HeroesManager
 // XP2 test 0x26551e0 HeroesManager::~HeroesManager
-// XP2 test 0x2655220 HeroesManager::Initialize
-// XP2 test 0x2655360 HeroesManager::SubscribeToSignals
 // XP2 test 0x2655c50 HeroesManager::InitializeLogging
-// XP2 test 0x2655da0 HeroesManager::Uninitialize
-// XP2 test 0x2655df0 HeroesManager::UnsubscribeFromSignals
 // XP2 test 0x2656090 HeroesManager::GetParent
 // XP2 test 0x26560a0 HeroesManager::EditParent
 // XP2 test 0x2657370 HeroesManager::OnArtifactExtracted
-// XP2 test 0x2657600 HeroesManager::OnUnitFindWonder
-// XP2 test 0x2657720 HeroesManager::OnUnitFindNewContinent
 // XP2 test 0x2657840 HeroesManager::OnCheckNewFaithPurchases
 // XP2 test 0x2657a00 HeroesManager::LogEvent
 // XP2 test 0x2657c60 HeroesManager::SendHeroClaimedByPlayerNotifications
 // XP2 test 0x2658210 HeroesManager::SendHeroExpiredNotifications
 // XP2 test 0x2658530 HeroesManager::OnMetPlayer
-// XP2 test 0x26585d0 HeroesManager::OnPlayerGaveInfluenceToken
-// XP2 test 0x2658660 HeroesManager::CanResurrectKill
-// XP2 test 0x26586f0 HeroesManager::ResurrectKill
 // XP2 test 0x2658840 HeroesManager::SendCanFaithPurchaseHeroNotification
 // XP2 test 0x2658930 HeroesManager::SendHeroRecalledByPlayerNotifications
 // XP2 test 0x2658c00 HeroesManager::IsHeroUnitSpawnAtHolySite
-// XP2 test 0x2659750 HeroesManager::TryAddHeroArtifactToBuilding
 // XP2 test 0x2659c60 HeroesManager::CanStartCommand
 // XP2 test 0x265a680 HeroTrackingData::HeroTrackingData
 // XP2 test 0x265a700 HeroTrackingData::~HeroTrackingData
@@ -609,18 +761,9 @@ int main() {
 // XP2 test 0x265b010 Heroes::GetDiscoveryOrder
 // XP2 test 0x269b610 Heroes::Heroes
 // XP2 test 0x269b910 Heroes::~Heroes
-// XP2 test 0x269b9a0 Heroes::Initialize
-// XP2 test 0x269bb90 Heroes::SubscribeToSignals
-// XP2 test 0x269bdb0 Heroes::Uninitialize
-// XP2 test 0x269be30 Heroes::UnsubscribeFromSignals
 // XP2 test 0x269c3c0 Heroes::DiscoveryOrderToString
 // XP2 test 0x269cad0 Heroes::AIAttemptDiscoverHero
-// XP2 test 0x269cf90 Heroes::InfluenceCityStateAttemptDiscoverHero
 // XP2 test 0x269d7f0 Heroes::CanAIClaimHeroNow
-// XP2 test 0x269da30 Heroes::OnPlayerInitialized
-// XP2 test 0x269da70 Heroes::OnPlayerPropertyChanged
-// XP2 test 0x269dc40 Heroes::OnCityPropertyChanged
-// XP2 test 0x269de80 Heroes::OnBuildingConstructed
 
 // XP2 test 0x265af40 Hero::Hero
 // XP2 test 0x265afb0 Hero::~Hero

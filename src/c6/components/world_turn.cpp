@@ -1,4 +1,5 @@
 #include "c6/components/world_turn.hpp"
+#include "c6/heroes.hpp"
 #include "c6/eras/eras.hpp"
 
 #include "c6/initialization/game_instance.hpp"
@@ -9,6 +10,16 @@
 #include <stdexcept>
 
 namespace c6::components {
+
+void HeroesComponent::Initialize() {
+    if (manager.world) manager.Initialize(*manager.world);
+}
+
+void HeroesComponent::InitializePostLoad() {
+    if (manager.world) manager.InitializePostLoad();
+}
+
+void HeroesComponent::Uninitialize() { manager.Uninitialize(); }
 
 // Linux XP2 RVA 0x2c051d0
 const trade::Manager* TradeComponent::Get(const Game& game) {

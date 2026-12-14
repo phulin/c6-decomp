@@ -1,6 +1,5 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "c6/found_city/found_city.hpp"
-#include "c6/heroes.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/influence/envoy_orders.hpp"
@@ -383,8 +382,7 @@ const Map& World::Geometry() const {
 }
 
 void World::Signal(Step step, Record* city, StartingUnit* unit, Id plot) {
-    if (step == Step::delayed_death && grants.hero_manager && grants.hero_manager->IsActive())
-        grants.hero_manager->OnUnitDestroyed(unit);
+    if (step == Step::delayed_death) grants.game.GetSignals().unit_destroyed.Emit(unit);
     if (dispatch) dispatch(step, city, unit, plot);
 }
 

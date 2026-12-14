@@ -1037,6 +1037,10 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
                 envoys->Initialize(id, static_cast<Hash>(envoys->yield_per_given_token.size()));
             }
             break;
+        case Kind::heroes:
+            if (auto* manager = grants ? grants->hero_manager : nullptr; manager && manager->players.contains(id))
+                manager->players.at(id).Initialize(player);
+            break;
         case Kind::quests:
             if (auto* quests = player.EditQuests(); quests && quests->parent)
                 quests->Initialize(*quests->parent, player.IsParticipant());
@@ -1129,6 +1133,10 @@ void Initializer::UninitializePlayerInstance(Id id) {
             break;
         case Kind::influence:
             if (auto* envoys = envoys_for(player)) envoys->Uninitialize();
+            break;
+        case Kind::heroes:
+            if (auto* manager = grants ? grants->hero_manager : nullptr; manager && manager->players.contains(id))
+                manager->players.at(id).Uninitialize();
             break;
         case Kind::quests:
             if (auto* quests = player.EditQuests()) quests->Uninitialize();

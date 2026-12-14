@@ -874,6 +874,7 @@ void conquest_decisions() {
         heroes.classes[0] = {};
         heroes.valid = {false};
         f.grants.hero_manager = &heroes;
+        heroes.SubscribeToSignals();
         f.config.slots[0].team = kind == 3 ? 7 : 0;
         f.game.player_to_index[0] = 0;
         modifiers::events::Objects objects{f.cities, f.tiles, {}};

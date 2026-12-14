@@ -8,7 +8,6 @@
 #include "c6/great_people/great_people.hpp"
 #include "c6/harvest/harvest.hpp"
 #include "c6/healing.hpp"
-#include "c6/heroes.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/player_effects/player_bonuses.hpp"
 #include "c6/diplomacy/relations.hpp"
@@ -368,8 +367,6 @@ void GoodyHut::ApplyGoodyHut(Unit* unit, const Plot* plot, Int improvement) {
         auto& effect = grants.game.GetSignals().unit_hut_effect;
         if (effect.Empty()) OnUnitGoodyHutTriggered_AttachGameEffects(unit, row);
         else effect.Emit(*this, unit, row);
-        if (auto* heroes = grants.hero_manager; heroes && heroes->IsActive())
-            heroes->OnUnitTriggerGoodyHut(unit, row->index, required(plots));
         grants.game.GetSignals().unit_trigger_goody_hut.Emit(unit, row->index);
         if (unit_triggered) unit_triggered(*unit, *row);
         if (grants.game.IsHuman(unit->owner)) {

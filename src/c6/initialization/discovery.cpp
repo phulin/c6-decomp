@@ -1,4 +1,3 @@
-#include "c6/heroes.hpp"
 #include "c6/initialization/discovery.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/contact/contact.hpp"
@@ -256,8 +255,7 @@ void Discovery::ViewUnit(Id viewer, const TurnUnit& unit) {
     auto& player = game.players[viewer];
     if (player.HasEncountered(unit.type)) return;
     player.SetHasEncountered(unit.type, true);
-    if (units.hero_manager && units.hero_manager->IsActive())
-        units.hero_manager->OnEncounterUnit(viewer, unit.type);
+    game.GetSignals().encounter_unit.Emit(viewer, unit.type);
     if (encountered) encountered(viewer, unit.type);
 }
 
@@ -335,10 +333,10 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
         const auto continent = tile.GetContinentType();
         if (continent != -1 && !player.HasFoundContinent(continent)) {
             player.SetHasFoundContinent(continent, true);
-            if (auto* heroes = rules.units.hero_manager; heroes && heroes->IsActive())
-                heroes->OnFindNewContinent(id, continent);
             game_.GetSignals().find_new_continent.Emit(id, continent);
             if (rules.found_continent) rules.found_continent(id, continent);
+            if (scout) game_.GetSignals().unit_find_new_continent.Emit(
+                rules.units.players.at(source.owner).FindByID(source.id), tile.GetContinentType());
             if (scout && rules.unit_continent) rules.unit_continent(*scout, tile.GetContinentType());
             if (rules.notify) rules.notify(id, 0x342afde6, plot->location);
         }
@@ -349,10 +347,10 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
         if (tile.IsGoodyNotify(defs) && rules.notify) rules.notify(id, 0xe5cc5a74, plot->location);
         if (tile.IsNaturalWonder(defs) && !player.GetRevealedFeature(tile.feature)) {
             player.SetRevealedFeature(tile.feature, true);
-            if (auto* heroes = rules.units.hero_manager; heroes && heroes->IsActive())
-                heroes->OnFindWonder(id, tile.feature);
             game_.GetSignals().find_wonder.Emit(id, tile.feature, plot->location);
             if (rules.found_wonder) rules.found_wonder(id, tile.feature, plot->location);
+            if (scout) game_.GetSignals().unit_find_wonder.Emit(
+                rules.units.players.at(source.owner).FindByID(source.id), tile.feature, plot->location);
             if (scout && rules.unit_wonder) rules.unit_wonder(*scout, tile.feature, plot->location);
             if (rules.notify) rules.notify(id, 0xb1c06f51, plot->location);
             const auto& faith = rules.units.State(id).religion;

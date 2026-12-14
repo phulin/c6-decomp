@@ -1,4 +1,6 @@
 #include "c6/heroes.hpp"
+#include "c6/project_definitions.hpp"
+#include "c6/influence/envoy_orders.hpp"
 #include "c6/components/archaeology.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/city_transfer/building_overrides.hpp"
@@ -302,6 +304,7 @@ void Player::SetHeroDiscovered(Int hero, bool value, Source source) {
     }
     grants.AddSpecialAllowedProject(project);
     RefreshHeroDiscoveryProject();
+    game(manager).GetSignals().player_discovered_hero.Emit(&grants.player, hero);
     if (manager.discovered_signal) manager.discovered_signal(id, hero);
     if (manager.discovered_report) manager.discovered_report(id, hero, source);
     if (manager.discovered_notice) manager.discovered_notice(id, hero, source);
@@ -666,9 +669,9 @@ void Manager::OnUnitInitialized(Unit* unit, CityRecord* city) {
     if (initialized_report) initialized_report(*unit, hero);
 }
 
-// Linux XP2 RVA 0x26594f0
-bool Manager::TryPlaceHeroEpic(const Unit* unit, Int work) {
-    if (!unit || !world->culture) return false;
+static bool place_work(Manager& manager, const Unit* unit, Int work, std::uint32_t home, std::uint32_t actor) {
+    auto* world = manager.world;
+    if (!world || !world->culture) return false;
     auto& culture = *world->culture;
     const auto roster = world->cities.players.find(unit->owner);
     if (roster == world->cities.players.end()) return false;
@@ -677,14 +680,14 @@ bool Manager::TryPlaceHeroEpic(const Unit* unit, Int work) {
     for (auto& [id, city] : roster->second.cities) {
         auto& slots = world->GreatWorks(city);
         if (!slots.CanAddGreatWork(work, culture, &building)) continue;
-        const auto slot = slots.GetFreeSlotOfType(building, hero_slot);
+        const auto slot = slots.GetFreeSlotOfType(building, manager.hero_slot);
         if (slot < 0) continue;
-        if (id == unit->hero_origin.id) {
+        if (id == home) {
             best = &city;
             best_slot = slot;
             break;
         }
-        const auto distance = game(*this).map->GetPlotDistance(city.GetLocation(), unit->operations.location);
+        const auto distance = game(manager).map->GetPlotDistance(city.GetLocation(), unit->operations.location);
         if (!best || distance < best_distance) {
             best = &city;
             best_slot = slot;
@@ -694,8 +697,20 @@ bool Manager::TryPlaceHeroEpic(const Unit* unit, Int work) {
     if (!best) return false;
     // XP2 retains the best city and slot, but reuses the last building output.
     world->GreatWorks(*best).AddGreatWorkToSlot(work, building, best_slot, culture);
-    if (culture.report) culture.report({unit->owner, UINT32_MAX, best->GetLocation(), building, work});
+    if (culture.report) culture.report({unit->owner, actor, best->GetLocation(), building, work});
     return true;
+}
+
+// Linux XP2 RVA 0x26594f0
+bool Manager::TryPlaceHeroEpic(const Unit* unit, Int work) {
+    return unit && place_work(*this, unit, work, unit->hero_origin.id, UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2659750
+bool Manager::TryAddHeroArtifactToBuilding(const Unit* unit) {
+    if (!unit) return false;
+    const auto& data = unit->GetArchaeology();
+    return place_work(*this, unit, data.GetGreatWorkIndex(), data.GetHomeCityID(), unit->id);
 }
 
 // Linux XP2 RVA 0x2657f80
@@ -771,11 +786,8 @@ void Manager::OnCombatOcurred(const ranged_operations::Results& result) const {
         if (ability == properties.end()) return;
         const auto& value = ability->second;
         if (!value) return;
-        if (!can_resurrect) throw std::logic_error("missing hero resurrection query");
-        if (can_resurrect(*hero, *other)) {
-            if (!resurrect) throw std::logic_error("missing hero resurrection handler");
-            resurrect(*hero, *other, result.GetLocation(), final_damage - damage);
-        }
+        if (CanResurrectKill(hero, other))
+            ResurrectKill(hero, other, result.GetLocation(), final_damage - damage);
     } else if (hero->health.IsDead()) {
         game(*this).GetSignals().hero_expired.Emit(hero, hero->hero_class);
     }
@@ -863,6 +875,257 @@ bool Manager::CreateHero(Int player, Int hero, PlotCoord location, Int building)
 } // namespace c6
 
 namespace c6::heroes {
+
+// Linux XP2 RVA 0x2655220
+void Manager::Initialize(city_transfer::World& parent) {
+    auto& roster = parent.cities.grants;
+    if (roster.hero_manager && roster.hero_manager != this)
+        throw std::logic_error("another hero manager owns the roster");
+    world = &parent;
+    roster.hero_manager = this;
+    archive_id = NotificationTarget{-1, 0x5a, 0}.GetBits();
+    Reset(threshold);
+    SubscribeToSignals();
+}
+
+// Linux XP2 RVA 0x2655da0
+void Manager::Uninitialize() {
+    archive_id = UINT32_MAX;
+    claimants.clear();
+    valid.clear();
+    UnsubscribeFromSignals();
+    if (world && world->cities.grants.hero_manager == this)
+        world->cities.grants.hero_manager = nullptr;
+}
+
+// Linux XP2 RVA 0x2655360
+void Manager::SubscribeToSignals() {
+    if (!world || !IsActive()) return;
+    auto& s = game(*this).GetSignals();
+    UnsubscribeFromSignals();
+    auto listen = [this](auto& signal, auto fn) { handles.emplace_back(signal.Subscribe(fn)); };
+    listen(s.game_started, [this] { OnGameStarted(); });
+    listen(s.unit_initialized, [this](Unit* unit, const CityRecord* city) {
+        OnUnitInitialized(unit, city ? FindCity(city->GetOwner(), city->key.id) : nullptr);
+    });
+    listen(s.unit_destroyed, [this](const Unit* unit) {
+        if (unit) OnUnitDestroyed(world->cities.grants.players.at(unit->owner).FindByID(unit->id));
+    });
+    listen(s.unit_trigger_goody_hut, [this](const Unit* unit, Int hut) {
+        if (const auto* rules = world->cities.yield_rules) OnUnitTriggerGoodyHut(unit, hut, *rules);
+    });
+    listen(s.unit_property_changed, [this](Unit* unit, auto key) { OnUnitPropertyChanged(unit, key); });
+    listen(s.encounter_unit, [this](Int player, Int type) { OnEncounterUnit(player, type); });
+    listen(s.gave_influence_token, [this](Int from, Int to, Int count, Int, bool) {
+        auto& state = game(*this);
+        if (contains(state.players, from) && contains(state.players, to))
+            OnPlayerGaveInfluenceToken(state.GetPlayer(from), state.GetPlayer(to), count);
+    });
+    listen(s.city_conquered, [this](Int, const CityRecord* city) {
+        if (city) OnCityConquered(FindCity(city->GetOwner(), city->key.id));
+    });
+    listen(s.combat_occurred, [this](const auto& results) { OnCombatOcurred(results); });
+    listen(s.player_era_changed, [this](Int id, Int, Int) { OnPlayerChangedEra(id); });
+    listen(s.tech_researched, [this](Int id, Int) {
+        if (players.contains(id)) OnTechnologyResearched(&players.at(id));
+    });
+    listen(s.district_constructed, [this](const DistrictWork* district, bool) {
+        if (!district) return;
+        if (district->state.owner) OnDistrictConstructed(*district->state.owner);
+        else if (const auto* rules = world->cities.yield_rules) OnDistrictConstructed(district->GetOwner(*rules));
+    });
+    // Artifact extraction only logs. The faith-purchase listener only sends notices.
+    listen(s.find_wonder, [this](Int id, Int feature, PlotCoord) { OnFindWonder(id, feature); });
+    listen(s.find_new_continent, [this](Int id, Int continent) { OnFindNewContinent(id, continent); });
+    listen(s.unit_find_wonder, [this](const Unit* unit, Int feature, PlotCoord p) { OnUnitFindWonder(unit, feature, p); });
+    listen(s.unit_find_new_continent, [this](const Unit* unit, Int continent) { OnUnitFindNewContinent(unit, continent); });
+}
+
+// Linux XP2 RVA 0x2655df0
+void Manager::UnsubscribeFromSignals() {
+    for (auto& release : handles) release();
+    handles.clear();
+}
+
+// Linux XP2 RVA 0x269b9a0
+void Player::Initialize(initialization::Player& parent) {
+    if (&parent != &grants.player || &game(manager).players.at(id) != &parent)
+        throw std::invalid_argument("heroes require their owning player");
+    archive_id = parent.IsParticipant()
+        ? NotificationTarget{static_cast<std::int16_t>(id), 0x5b, 0}.GetBits() : UINT32_MAX;
+    Reset();
+    if (!IsAllowedToUse()) return;
+    SubscribeToSignals();
+    const Int index = ProjectDefinitions{manager.projects}.FindIndex("PROJECT_DISCOVER_NEXT_HERO");
+    if (index != -1) discovery_project = index;
+}
+
+// Linux XP2 RVA 0x269bb90
+void Player::SubscribeToSignals() {
+    if (!manager.world || !IsAllowedToUse()) return;
+    auto& s = game(manager).GetSignals();
+    UnsubscribeFromSignals();
+    handles.emplace_back(s.player_initialized.Subscribe([this](auto* player) { OnPlayerInitialized(player); }));
+    handles.emplace_back(s.player_property_changed.Subscribe(
+        [this](auto* player, auto key, Int delta) { OnPlayerPropertyChanged(player, key, delta); }));
+    handles.emplace_back(s.city_property_changed.Subscribe(
+        [this](auto* city, auto key, Int delta) { OnCityPropertyChanged(city, key, delta); }));
+    handles.emplace_back(s.building_constructed.Subscribe(
+        [this](auto* city, Int type, Int plot, bool original) { OnBuildingConstructed(city, type, plot, original); }));
+}
+
+// Linux XP2 RVA 0x269bdb0
+void Player::Uninitialize() {
+    archive_id = UINT32_MAX;
+    discovered.clear();
+    influence_chance.clear();
+    suzerain_count.clear();
+    order.clear();
+    claims.clear();
+    UnsubscribeFromSignals();
+}
+
+// Linux XP2 RVA 0x269be30
+void Player::UnsubscribeFromSignals() {
+    for (auto& release : handles) release();
+    handles.clear();
+}
+
+// Linux XP2 RVA 0x269da30
+void Player::OnPlayerInitialized(initialization::Player* player) {
+    if (player == &grants.player && IsAllowedToUse() && order.empty()) RebuildHeroDiscoveryOrder();
+}
+
+// Linux XP2 RVA 0x269de80
+void Player::OnBuildingConstructed(CityRecord* city, Int building, Int, bool) {
+    if (!city || city->GetOwner() != id || building == -1 || discovery_project == -1) return;
+    const auto* def = ProjectDefinitions::At(manager.projects, discovery_project);
+    if (def && def->required_building == building) RefreshHeroDiscoveryProject();
+}
+
+static void change_lifespan(Player& player, Int delta, const CityRecord* city) {
+    auto& manager = player.manager;
+    auto& roster = manager.world->cities.grants;
+    if (!roster.players.contains(player.id)) return;
+    for (auto& [key, unit] : roster.players.at(player.id).units) {
+        if (!RosterHero{&unit}.IsHero()) continue;
+        if (city) {
+            const auto hero = manager.GetUnitHeroClassType(unit.type);
+            if (hero == -1 || manager.GetHeroOriginCityID(hero) != city->GetComponentID()) continue;
+        }
+        const auto base = whole(roster.GetUnitBaseLifespan(unit.type));
+        const auto amount = static_cast<Int>(std::int64_t{base} * whole(delta) / whole(100));
+        const auto turns = property(unit.properties, lifespan);
+        if (!turns) continue;
+        unit.lifespan = add_strength(turns, amount >> 8);
+        unit.EditDynamicProperties()[lifespan].Set(*unit.lifespan);
+        roster.game.GetSignals().unit_property_changed.Emit(&unit, lifespan);
+    }
+}
+
+// Linux XP2 RVA 0x269da70
+void Player::OnPlayerPropertyChanged(const initialization::Player* player, std::uint32_t key, Int delta) {
+    if (player && player->GetID() == id && key == 0x625f6199) change_lifespan(*this, delta, nullptr);
+}
+
+// Linux XP2 RVA 0x269dc40
+void Player::OnCityPropertyChanged(const CityRecord* city, std::uint32_t key, Int delta) {
+    if (city && city->GetOwner() == id && key == 0xabe36d13) change_lifespan(*this, delta, city);
+}
+
+// Linux XP2 RVA 0x26585d0
+void Manager::OnPlayerGaveInfluenceToken(const initialization::Player* from,
+                                         const initialization::Player* to, Int count) {
+    if (!from || !to || count <= 0 || !game(*this).IsMajor(from->GetID())) return;
+    if (auto it = players.find(from->GetID()); it != players.end())
+        it->second.InfluenceCityStateAttemptDiscoverHero(to, false);
+}
+
+// Linux XP2 RVA 0x269cf90
+Int Player::InfluenceCityStateAttemptDiscoverHero(const initialization::Player* to, bool force) {
+    if (!to || std::uint32_t(to->GetID()) >= 64 || !CanDiscoverHeroes()) return -1;
+    auto& state = game(manager);
+    if (grants.player.IsAI(state.config) && (!manager.attempt || !manager.attempt(id))) return -1;
+    const auto target = to->GetID();
+    const auto* orders = state.GetSignals().envoys;
+    if (!orders) throw std::logic_error("hero discovery requires live influence");
+    bool first = false;
+    if (orders->GetSuzerain(target) == id && contains(suzerain_count, target)) {
+        auto& count = suzerain_count[target];
+        count = add_strength(count, 1);
+        first = count == 1;
+    }
+    if (!force) {
+        Int roll = chance(*this, first ? manager.suzerain_percent : manager.influence_percent);
+        if (!first) {
+            auto& progress = influence_chance.at(target);
+            roll = add_strength(whole(progress), roll);
+            progress = roll >> 8;
+        }
+        if (roll < whole(100) && (roll >> 8) < state.gameplay.Get(100)) return -1;
+    }
+    const auto hero = discover_next(*this, {first ? 4 : 3, target});
+    if (hero != -1 && !first && !force) influence_chance.at(target) = 0;
+    return hero;
+}
+
+static void discovery_gold(Manager& manager, const Unit* unit, std::uint32_t key) {
+    if (!unit || unit->hero_class == -1) return;
+    const auto amount = property(unit->GetDynamicProperties(), key);
+    if (amount <= 0) return;
+    auto& cities = manager.world->cities;
+    const auto* rules = cities.yield_rules;
+    if (!rules) throw std::logic_error("hero discovery requires yield definitions");
+    const auto& types = rules->defs.types;
+    cities.grants.GrantYield(unit->owner, types.gold, whole(amount), types);
+}
+
+// Linux XP2 RVA 0x2657600
+void Manager::OnUnitFindWonder(const Unit* unit, Int, PlotCoord) {
+    discovery_gold(*this, unit, 0x78610348);
+}
+
+// Linux XP2 RVA 0x2657720
+void Manager::OnUnitFindNewContinent(const Unit* unit, Int) {
+    discovery_gold(*this, unit, 0x3f3a5b90);
+}
+
+// Linux XP2 RVA 0x2658660
+bool Manager::CanResurrectKill(const Unit* hero, const Unit* victim) const {
+    if (!hero || !victim) return false;
+    const auto& grants = world->cities.grants;
+    if (grants.players.at(hero->owner).movement.units.at(hero->id).GetDomain() !=
+        grants.players.at(victim->owner).movement.units.at(victim->id).GetDomain() ||
+        victim->hero_class != -1 || victim->IsGreatPerson()) return false;
+    const auto* def = victim->GetDefinition(grants);
+    if (!def || def->promotion_class.empty()) return true;
+    const auto hash = initialization::MakeHash(def->promotion_class.c_str());
+    return hash != 0xf3d8b4e2 && hash != 0x0d3ca786;
+}
+
+// Linux XP2 RVA 0x26586f0
+void Manager::ResurrectKill(const Unit* hero, const Unit* victim, PlotCoord location, Int damage) const {
+    if (!hero || !victim || hero->hero_class == -1) return;
+    const auto& props = hero->GetDynamicProperties();
+    const auto found = props.find(0xf989c41b);
+    if (found == props.end() || !found->second) return;
+    const auto owner = hero->owner, type = victim->type;
+    auto& grants = world->cities.grants;
+    auto* unit = grants.InitUnit(owner, type, initialization::invalid);
+    const auto zombie = grants.FindIndex("UNIT_MODE_ZOMBIE");
+    if (!unit) return;
+    grants.Set(*unit, location, 0, 0);
+    if (type == zombie && damage >= 0) {
+        auto* roster = grants.game.players.at(owner).roster;
+        if (!roster || !roster->manager.unit_end) throw std::logic_error("zombie requires health effects");
+        unit->health.SetDamage(damage, *roster->manager.unit_end);
+    }
+    auto& player = grants.players.at(owner);
+    player.movement.RestoreUnitMovement(unit->id, grants.reports);
+    const auto& moving = player.movement.units.at(unit->id);
+    players.at(owner).stats.UnitConstructed({unit->health, type, moving.domain, moving.ranged_combat,
+        moving.bombard_combat, unit->hero_ranged_modifier, 0, unit->levied, unit->military_formation == -1});
+}
 
 // XP2 pending 0x2654b60
 const GameCore::Game::HeroesManager & Manager::Get() {
@@ -1214,566 +1477,6 @@ void Manager::Destruct() {
     ::xp2::unimplemented(0x26550c0);
 }
 
-// XP2 pending 0x2655220
-void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2655220: push   r15
-    0x2655222: push   r14
-    0x2655224: push   rbx
-    0x2655225: sub    rsp,0x10
-    0x2655229: mov    rbx,rdi
-    0x265522c: mov    QWORD PTR [rbx+0x8],rsi
-    0x2655230: lea    r14,[rbx+0x18]
-    0x2655234: lea    r15,[rsp+0x8]
-    0x2655239: mov    esi,0xffffffff
-    0x265523e: xor    edx,edx
-    0x2655240: mov    ecx,0x5a
-    0x2655245: mov    rdi,r15
-    0x2655248: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x265524d: mov    rdi,r15
-    0x2655250: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2655255: mov    rdi,r14
-    0x2655258: mov    rsi,rax
-    0x265525b: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2655260: mov    rdi,rbx
-    0x2655263: call   1ea2fb0 <GameCore::Game::HeroesManager::Reset()@plt>
-    0x2655268: mov    rdi,rbx
-    0x265526b: call   1f9b4b0 <GameCore::Game::HeroesManager::SubscribeToSignals()@plt>
-    0x2655270: call   1e4b860 <GameCore::Game::HeroesManager::InitializeLogging()@plt>
-    0x2655275: add    rsp,0x10
-    0x2655279: pop    rbx
-    0x265527a: pop    r14
-    0x265527c: pop    r15
-    0x265527e: ret
-    */
-    ::xp2::unimplemented(0x2655220);
-}
-
-// XP2 pending 0x2655360
-void Manager::SubscribeToSignals() {
-    /* XP2 assembly
-    0x2655360: push   r15
-    0x2655362: push   r14
-    0x2655364: push   r13
-    0x2655366: push   r12
-    0x2655368: push   rbx
-    0x2655369: sub    rsp,0x3a0
-    0x2655370: mov    r13,rdi
-    0x2655373: call   1e2b3b0 <GameCore::Game::HeroesManager::GetParent() const@plt>
-    0x2655378: test   rax,rax
-    0x265537b: je     265599c
-    0x2655381: call   1e87a90 <GameCore::Game::HeroesManager::IsActive()@plt>
-    0x2655386: test   al,al
-    0x2655388: je     265599c
-    0x265538e: mov    rdi,r13
-    0x2655391: call   1fac4a0 <GameCore::Game::HeroesManager::EditParent()@plt>
-    0x2655396: mov    rdi,rax
-    0x2655399: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x265539e: mov    r14,rax
-    0x26553a1: lea    r15,[r14+0x6f0]
-    0x26553a8: mov    rdx,QWORD PTR [rip+0x14c4c59]        # 3b1a008 <GameCore::Game::HeroesManager::OnGameStarted()+0x14c3858>
-    0x26553af: lea    r12,[rsp+0x370]
-    0x26553b7: xor    ecx,ecx
-    0x26553b9: mov    rdi,r12
-    0x26553bc: mov    rsi,r13
-    0x26553bf: call   1eaa320 <std::__1::function<void ()> GameCore::Message::Slot<GameCore::Game::HeroesManager, void>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)())@plt>
-    0x26553c4: mov    rdi,rsp
-    0x26553c7: mov    rsi,r15
-    0x26553ca: mov    rdx,r12
-    0x26553cd: call   1e95040 <GameCore::Message::SignalBase::ProtoSignal<void (), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void ()>)@plt>
-    0x26553d2: lea    rdi,[r13+0x110]
-    0x26553d9: mov    rsi,rsp
-    0x26553dc: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x26553e1: mov    rdi,rsp
-    0x26553e4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26553e9: lea    rdi,[rsp+0x370]
-    0x26553f1: call   1f17ae0 <std::__1::function<void ()>::~function()@plt>
-    0x26553f6: lea    r15,[r14+0x1440]
-    0x26553fd: mov    rdx,QWORD PTR [rip+0x14c939c]        # 3b1e7a0 <GameCore::Game::HeroesManager::OnUnitInitialized(GameCore::Unit::Instance*, GameCore::City::Instance const*)+0x14c7fe0>
-    0x2655404: lea    r12,[rsp+0x340]
-    0x265540c: xor    ecx,ecx
-    0x265540e: mov    rdi,r12
-    0x2655411: mov    rsi,r13
-    0x2655414: call   1ea4e30 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::City::Instance const*)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Unit::Instance*, GameCore::City::Instance const*>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Unit::Instance*, GameCore::City::Instance const*))@plt>
-    0x2655419: mov    rdi,rsp
-    0x265541c: mov    rsi,r15
-    0x265541f: mov    rdx,r12
-    0x2655422: call   1f05340 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, GameCore::City::Instance const*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*, GameCore::City::Instance const*)>)@plt>
-    0x2655427: lea    rdi,[r13+0x120]
-    0x265542e: mov    rsi,rsp
-    0x2655431: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2655436: mov    rdi,rsp
-    0x2655439: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x265543e: lea    rdi,[rsp+0x340]
-    0x2655446: call   1f96ee0 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::City::Instance const*)>::~function()@plt>
-    0x265544b: lea    r15,[r14+0x1470]
-    0x2655452: mov    rdx,QWORD PTR [rip+0x14c264f]        # 3b17aa8 <GameCore::Game::HeroesManager::OnUnitDestroyed(GameCore::Unit::Instance*)+0x14c0ef8>
-    0x2655459: lea    r12,[rsp+0x310]
-    0x2655461: xor    ecx,ecx
-    0x2655463: mov    rdi,r12
-    0x2655466: mov    rsi,r13
-    0x2655469: call   1f02440 <std::__1::function<void (GameCore::Unit::Instance*)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Unit::Instance*>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Unit::Instance*))@plt>
-    0x265546e: mov    rdi,rsp
-    0x2655471: mov    rsi,r15
-    0x2655474: mov    rdx,r12
-    0x2655477: call   1ea2e20 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*)>)@plt>
-    0x265547c: lea    rdi,[r13+0x130]
-    0x2655483: mov    rsi,rsp
-    0x2655486: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x265548b: mov    rdi,rsp
-    0x265548e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655493: lea    rdi,[rsp+0x310]
-    0x265549b: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x26554a0: mov    rdx,QWORD PTR [rip+0x14b8ef1]        # 3b0e398 <GameCore::Game::HeroesManager::OnUnitTriggerGoodyHut(GameCore::Unit::Instance const*, GameCore::GoodyHutTypes)+0x14b76a8>
-    0x26554a7: lea    r15,[rsp+0x2e0]
-    0x26554af: xor    ecx,ecx
-    0x26554b1: mov    rdi,r15
-    0x26554b4: mov    rsi,r13
-    0x26554b7: call   1f335d0 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::GoodyHutTypes)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Unit::Instance const*, GameCore::GoodyHutTypes>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Unit::Instance const*, GameCore::GoodyHutTypes))@plt>
-    0x26554bc: lea    rdi,[rsp+0x10]
-    0x26554c1: mov    rsi,r15
-    0x26554c4: call   1f30cb0 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>::function<std::__1::function<void (GameCore::Unit::Instance const*, GameCore::GoodyHutTypes)>, void>(std::__1::function<void (GameCore::Unit::Instance const*, GameCore::GoodyHutTypes)>)@plt>
-    0x26554c9: lea    rsi,[r14+0x14e8]
-    0x26554d0: mov    rdi,rsp
-    0x26554d3: lea    rdx,[rsp+0x10]
-    0x26554d8: call   1e5f2f0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, GameCore::GoodyHutTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>)@plt>
-    0x26554dd: lea    rdi,[r13+0x1d0]
-    0x26554e4: mov    rsi,rsp
-    0x26554e7: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x26554ec: mov    rdi,rsp
-    0x26554ef: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26554f4: lea    rdi,[rsp+0x10]
-    0x26554f9: call   1ec54e0 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>::~function()@plt>
-    0x26554fe: lea    rdi,[rsp+0x2e0]
-    0x2655506: call   1e816e0 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::GoodyHutTypes)>::~function()@plt>
-    0x265550b: lea    r15,[r14+0x1620]
-    0x2655512: mov    rdx,QWORD PTR [rip+0x14c21a7]        # 3b176c0 <GameCore::Game::HeroesManager::OnUnitPropertyChanged(GameCore::Unit::Instance*, unsigned int)+0x14c0940>
-    0x2655519: lea    r12,[rsp+0x2b0]
-    0x2655521: xor    ecx,ecx
-    0x2655523: mov    rdi,r12
-    0x2655526: mov    rsi,r13
-    0x2655529: call   1ee84b0 <std::__1::function<void (GameCore::Unit::Instance*, unsigned int)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Unit::Instance*, unsigned int>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Unit::Instance*, unsigned int))@plt>
-    0x265552e: mov    rdi,rsp
-    0x2655531: mov    rsi,r15
-    0x2655534: mov    rdx,r12
-    0x2655537: call   1e761f0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*, unsigned int)>)@plt>
-    0x265553c: lea    rdi,[r13+0x140]
-    0x2655543: mov    rsi,rsp
-    0x2655546: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x265554b: mov    rdi,rsp
-    0x265554e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655553: lea    rdi,[rsp+0x2b0]
-    0x265555b: call   1fa8710 <std::__1::function<void (GameCore::Unit::Instance*, unsigned int)>::~function()@plt>
-    0x2655560: lea    r15,[r14+0x5e8]
-    0x2655567: mov    rdx,QWORD PTR [rip+0x14ba622]        # 3b0fb90 <GameCore::Game::HeroesManager::OnEncounterUnit(GameCore::PlayerTypes, GameCore::UnitTypes)+0x14b8c20>
-    0x265556e: lea    r12,[rsp+0x280]
-    0x2655576: xor    ecx,ecx
-    0x2655578: mov    rdi,r12
-    0x265557b: mov    rsi,r13
-    0x265557e: call   1eca1f0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::UnitTypes)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::PlayerTypes, GameCore::UnitTypes>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::PlayerTypes, GameCore::UnitTypes))@plt>
-    0x2655583: mov    rdi,rsp
-    0x2655586: mov    rsi,r15
-    0x2655589: mov    rdx,r12
-    0x265558c: call   1f7cad0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes, GameCore::UnitTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes, GameCore::UnitTypes)>)@plt>
-    0x2655591: lea    rdi,[r13+0x180]
-    0x2655598: mov    rsi,rsp
-    0x265559b: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x26555a0: mov    rdi,rsp
-    0x26555a3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26555a8: lea    rdi,[rsp+0x280]
-    0x26555b0: call   1f4c240 <std::__1::function<void (GameCore::PlayerTypes, GameCore::UnitTypes)>::~function()@plt>
-    0x26555b5: lea    rbx,[r14+0xc90]
-    0x26555bc: lea    r15,[rsp+0x250]
-    0x26555c4: mov    rdi,r15
-    0x26555c7: mov    rsi,r13
-    0x26555ca: call   2656ff0 <std::__1::function<void (GameCore::Player::Instance*, GameCore::Player::Instance*, int, GameCore::PlayerTypes, bool)>::function<GameCore::Game::HeroesManager::SubscribeToSignals()::$_0, void>(GameCore::Game::HeroesManager::SubscribeToSignals()::$_0)>
-    0x26555cf: mov    rdi,rsp
-    0x26555d2: mov    rsi,rbx
-    0x26555d5: mov    rdx,r15
-    0x26555d8: call   1ec0b60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance*, GameCore::Player::Instance*, int, GameCore::PlayerTypes, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Player::Instance*, GameCore::Player::Instance*, int, GameCore::PlayerTypes, bool)>)@plt>
-    0x26555dd: lea    rdi,[r13+0x1a0]
-    0x26555e4: mov    rsi,rsp
-    0x26555e7: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x26555ec: mov    rdi,rsp
-    0x26555ef: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26555f4: lea    rdi,[rsp+0x250]
-    0x26555fc: call   1e15de0 <std::__1::function<void (GameCore::Player::Instance*, GameCore::Player::Instance*, int, GameCore::PlayerTypes, bool)>::~function()@plt>
-    0x2655601: lea    rbx,[r14+0x2d0]
-    0x2655608: mov    rdx,QWORD PTR [rip+0x14bb379]        # 3b10988 <GameCore::Game::HeroesManager::OnCityConquered(GameCore::PlayerTypes, GameCore::City::Instance const*)+0x14b9978>
-    0x265560f: lea    r15,[rsp+0x220]
-    0x2655617: xor    ecx,ecx
-    0x2655619: mov    rdi,r15
-    0x265561c: mov    rsi,r13
-    0x265561f: call   1fa58d0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::City::Instance const*)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::PlayerTypes, GameCore::City::Instance const*>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::PlayerTypes, GameCore::City::Instance const*))@plt>
-    0x2655624: mov    rdi,rsp
-    0x2655627: mov    rsi,rbx
-    0x265562a: mov    rdx,r15
-    0x265562d: call   1f79220 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes, GameCore::City::Instance const*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes, GameCore::City::Instance const*)>)@plt>
-    0x2655632: lea    rdi,[r13+0x150]
-    0x2655639: mov    rsi,rsp
-    0x265563c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2655641: mov    rdi,rsp
-    0x2655644: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655649: lea    rdi,[rsp+0x220]
-    0x2655651: call   1f964a0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::City::Instance const*)>::~function()@plt>
-    0x2655656: lea    rbx,[r14+0x4c8]
-    0x265565d: mov    rdx,QWORD PTR [rip+0x14c9ad4]        # 3b1f138 <GameCore::Game::HeroesManager::OnCombatOcurred(GameCore::Combat::Results const&)+0x14c8038>
-    0x2655664: lea    r15,[rsp+0x1f0]
-    0x265566c: xor    ecx,ecx
-    0x265566e: mov    rdi,r15
-    0x2655671: mov    rsi,r13
-    0x2655674: call   1f51cf0 <std::__1::function<void (GameCore::Combat::Results const&)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Combat::Results const&>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Combat::Results const&))@plt>
-    0x2655679: mov    rdi,rsp
-    0x265567c: mov    rsi,rbx
-    0x265567f: mov    rdx,r15
-    0x2655682: call   1ef0b00 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Combat::Results const&), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Combat::Results const&)>)@plt>
-    0x2655687: lea    rdi,[r13+0x160]
-    0x265568e: mov    rsi,rsp
-    0x2655691: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2655696: mov    rdi,rsp
-    0x2655699: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x265569e: lea    rdi,[rsp+0x1f0]
-    0x26556a6: call   1e22240 <std::__1::function<void (GameCore::Combat::Results const&)>::~function()@plt>
-    0x26556ab: lea    rbx,[r14+0x978]
-    0x26556b2: mov    rdx,QWORD PTR [rip+0x14b4347]        # 3b09a00 <GameCore::Game::HeroesManager::OnPlayerChangedEra(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes)+0x14b2730>
-    0x26556b9: lea    r15,[rsp+0x1c0]
-    0x26556c1: xor    ecx,ecx
-    0x26556c3: mov    rdi,r15
-    0x26556c6: mov    rsi,r13
-    0x26556c9: call   1eb1f20 <std::__1::function<void (GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes))@plt>
-    0x26556ce: mov    rdi,rsp
-    0x26556d1: mov    rsi,rbx
-    0x26556d4: mov    rdx,r15
-    0x26556d7: call   1e767d0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes)>)@plt>
-    0x26556dc: lea    rdi,[r13+0x190]
-    0x26556e3: mov    rsi,rsp
-    0x26556e6: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x26556eb: mov    rdi,rsp
-    0x26556ee: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26556f3: lea    rdi,[rsp+0x1c0]
-    0x26556fb: call   1f7de70 <std::__1::function<void (GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes)>::~function()@plt>
-    0x2655700: lea    rbx,[r14+0x12f0]
-    0x2655707: mov    rdx,QWORD PTR [rip+0x14bd93a]        # 3b13048 <GameCore::Game::HeroesManager::OnTechnologyResearched(GameCore::Player::Instance*, GameCore::TechTypes)+0x14bbd48>
-    0x265570e: lea    r15,[rsp+0x190]
-    0x2655716: xor    ecx,ecx
-    0x2655718: mov    rdi,r15
-    0x265571b: mov    rsi,r13
-    0x265571e: call   1e55550 <std::__1::function<void (GameCore::Player::Instance*, GameCore::TechTypes)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Player::Instance*, GameCore::TechTypes>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Player::Instance*, GameCore::TechTypes))@plt>
-    0x2655723: mov    rdi,rsp
-    0x2655726: mov    rsi,rbx
-    0x2655729: mov    rdx,r15
-    0x265572c: call   1f10490 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance*, GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Player::Instance*, GameCore::TechTypes)>)@plt>
-    0x2655731: lea    rdi,[r13+0x1b0]
-    0x2655738: mov    rsi,rsp
-    0x265573b: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2655740: mov    rdi,rsp
-    0x2655743: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655748: lea    rdi,[rsp+0x190]
-    0x2655750: call   1edb730 <std::__1::function<void (GameCore::Player::Instance*, GameCore::TechTypes)>::~function()@plt>
-    0x2655755: lea    rbx,[r14+0x528]
-    0x265575c: mov    rdx,QWORD PTR [rip+0x14c428d]        # 3b199f0 <GameCore::Game::HeroesManager::OnDistrictConstructed(GameCore::District::Instance*, bool)+0x14c26d0>
-    0x2655763: lea    r15,[rsp+0x160]
-    0x265576b: xor    ecx,ecx
-    0x265576d: mov    rdi,r15
-    0x2655770: mov    rsi,r13
-    0x2655773: call   1f5ee70 <std::__1::function<void (GameCore::District::Instance*, bool)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::District::Instance*, bool>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::District::Instance*, bool))@plt>
-    0x2655778: mov    rdi,rsp
-    0x265577b: mov    rsi,rbx
-    0x265577e: mov    rdx,r15
-    0x2655781: call   1ecd9d0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::District::Instance*, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::District::Instance*, bool)>)@plt>
-    0x2655786: lea    rdi,[r13+0x1c0]
-    0x265578d: mov    rsi,rsp
-    0x2655790: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2655795: mov    rdi,rsp
-    0x2655798: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x265579d: lea    rdi,[rsp+0x160]
-    0x26557a5: call   1f19840 <std::__1::function<void (GameCore::District::Instance*, bool)>::~function()@plt>
-    0x26557aa: lea    rbx,[r14+0x18]
-    0x26557ae: mov    rdx,QWORD PTR [rip+0x14c6993]        # 3b1c148 <GameCore::Game::HeroesManager::OnArtifactExtracted(GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes)+0x14c4dd8>
-    0x26557b5: lea    r15,[rsp+0x130]
-    0x26557bd: xor    ecx,ecx
-    0x26557bf: mov    rdi,r15
-    0x26557c2: mov    rsi,r13
-    0x26557c5: call   1ea7e60 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes))@plt>
-    0x26557ca: mov    rdi,rsp
-    0x26557cd: mov    rsi,rbx
-    0x26557d0: mov    rdx,r15
-    0x26557d3: call   1ec18e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes)>)@plt>
-    0x26557d8: lea    rdi,[r13+0x1e0]
-    0x26557df: mov    rsi,rsp
-    0x26557e2: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x26557e7: mov    rdi,rsp
-    0x26557ea: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26557ef: lea    rdi,[rsp+0x130]
-    0x26557f7: call   1f65070 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes)>::~function()@plt>
-    0x26557fc: lea    rbx,[r14+0x678]
-    0x2655803: mov    rdx,QWORD PTR [rip+0x14b2a7e]        # 3b08288 <GameCore::Game::HeroesManager::OnFindWonder(GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord)+0x14b0d28>
-    0x265580a: lea    r15,[rsp+0x100]
-    0x2655812: xor    ecx,ecx
-    0x2655814: mov    rdi,r15
-    0x2655817: mov    rsi,r13
-    0x265581a: call   1f71550 <std::__1::function<void (GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord))@plt>
-    0x265581f: mov    rdi,rsp
-    0x2655822: mov    rsi,rbx
-    0x2655825: mov    rdx,r15
-    0x2655828: call   1ed14c0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord)>)@plt>
-    0x265582d: lea    rdi,[r13+0x1f0]
-    0x2655834: mov    rsi,rsp
-    0x2655837: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x265583c: mov    rdi,rsp
-    0x265583f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655844: lea    rdi,[rsp+0x100]
-    0x265584c: call   1f454b0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord)>::~function()@plt>
-    0x2655851: lea    rbx,[r14+0x660]
-    0x2655858: mov    rdx,QWORD PTR [rip+0x14c2e89]        # 3b186e8 <GameCore::Game::HeroesManager::OnFindNewContinent(GameCore::PlayerTypes, GameCore::ContinentTypes)+0x14c1138>
-    0x265585f: lea    r15,[rsp+0xd0]
-    0x2655867: xor    ecx,ecx
-    0x2655869: mov    rdi,r15
-    0x265586c: mov    rsi,r13
-    0x265586f: call   1eb83c0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::ContinentTypes)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::PlayerTypes, GameCore::ContinentTypes>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::PlayerTypes, GameCore::ContinentTypes))@plt>
-    0x2655874: mov    rdi,rsp
-    0x2655877: mov    rsi,rbx
-    0x265587a: mov    rdx,r15
-    0x265587d: call   1f90c50 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes, GameCore::ContinentTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes, GameCore::ContinentTypes)>)@plt>
-    0x2655882: lea    rdi,[r13+0x200]
-    0x2655889: mov    rsi,rsp
-    0x265588c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2655891: mov    rdi,rsp
-    0x2655894: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655899: lea    rdi,[rsp+0xd0]
-    0x26558a1: call   1ed9ba0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::ContinentTypes)>::~function()@plt>
-    0x26558a6: lea    rbx,[r14+0x6a8]
-    0x26558ad: mov    rdx,QWORD PTR [rip+0x14b8584]        # 3b0de38 <GameCore::Game::HeroesManager::OnUnitFindWonder(GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord)+0x14b6838>
-    0x26558b4: lea    r15,[rsp+0xa0]
-    0x26558bc: xor    ecx,ecx
-    0x26558be: mov    rdi,r15
-    0x26558c1: mov    rsi,r13
-    0x26558c4: call   1f24310 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord))@plt>
-    0x26558c9: mov    rdi,rsp
-    0x26558cc: mov    rsi,rbx
-    0x26558cf: mov    rdx,r15
-    0x26558d2: call   1e83460 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord)>)@plt>
-    0x26558d7: lea    rdi,[r13+0x210]
-    0x26558de: mov    rsi,rsp
-    0x26558e1: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x26558e6: mov    rdi,rsp
-    0x26558e9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26558ee: lea    rdi,[rsp+0xa0]
-    0x26558f6: call   1eb9b80 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord)>::~function()@plt>
-    0x26558fb: lea    rbx,[r14+0x690]
-    0x2655902: mov    rdx,QWORD PTR [rip+0x14b1c3f]        # 3b07548 <GameCore::Game::HeroesManager::OnUnitFindNewContinent(GameCore::Unit::Instance const*, GameCore::ContinentTypes)+0x14afe28>
-    0x2655909: lea    r15,[rsp+0x70]
-    0x265590e: xor    ecx,ecx
-    0x2655910: mov    rdi,r15
-    0x2655913: mov    rsi,r13
-    0x2655916: call   1ed3f10 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::ContinentTypes)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::Unit::Instance const*, GameCore::ContinentTypes>(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::Unit::Instance const*, GameCore::ContinentTypes))@plt>
-    0x265591b: mov    rdi,rsp
-    0x265591e: mov    rsi,rbx
-    0x2655921: mov    rdx,r15
-    0x2655924: call   1f9adc0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance const*, GameCore::ContinentTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance const*, GameCore::ContinentTypes)>)@plt>
-    0x2655929: lea    rdi,[r13+0x220]
-    0x2655930: mov    rsi,rsp
-    0x2655933: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2655938: mov    rdi,rsp
-    0x265593b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655940: lea    rdi,[rsp+0x70]
-    0x2655945: call   1e6c8f0 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::ContinentTypes)>::~function()@plt>
-    0x265594a: add    r14,0x618
-    0x2655951: mov    rdx,QWORD PTR [rip+0x14c44e8]        # 3b19e40 <GameCore::Game::HeroesManager::OnCheckNewFaithPurchases(GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u>)+0x14c2600>
-    0x2655958: lea    rbx,[rsp+0x40]
-    0x265595d: xor    ecx,ecx
-    0x265595f: mov    rdi,rbx
-    0x2655962: mov    rsi,r13
-    0x2655965: call   1e73ff0 <std::__1::function<void (GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u>)> GameCore::Message::Slot<GameCore::Game::HeroesManager, void, GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u> >(GameCore::Game::HeroesManager*, void (GameCore::Game::HeroesManager::*)(GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u>))@plt>
-    0x265596a: mov    rdi,rsp
-    0x265596d: mov    rsi,r14
-    0x2655970: mov    rdx,rbx
-    0x2655973: call   1e57610 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u>), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u>)>)@plt>
-    0x2655978: add    r13,0x230
-    0x265597f: mov    rsi,rsp
-    0x2655982: mov    rdi,r13
-    0x2655985: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x265598a: mov    rdi,rsp
-    0x265598d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655992: lea    rdi,[rsp+0x40]
-    0x2655997: call   1f06600 <std::__1::function<void (GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u>)>::~function()@plt>
-    0x265599c: add    rsp,0x3a0
-    0x26559a3: pop    rbx
-    0x26559a4: pop    r12
-    0x26559a6: pop    r13
-    0x26559a8: pop    r14
-    0x26559aa: pop    r15
-    0x26559ac: ret
-    0x26559ad: mov    rbx,rax
-    0x26559b0: mov    rdi,rsp
-    0x26559b3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26559b8: jmp    26559bd
-    0x26559ba: mov    rbx,rax
-    0x26559bd: lea    rdi,[rsp+0x40]
-    0x26559c2: call   1f06600 <std::__1::function<void (GameCore::PlayerTypes, FixedPointT<8u>, FixedPointT<8u>)>::~function()@plt>
-    0x26559c7: mov    rdi,rbx
-    0x26559ca: call   1f76d40 <_Unwind_Resume@plt>
-    0x26559cf: mov    rbx,rax
-    0x26559d2: mov    rdi,rsp
-    0x26559d5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26559da: jmp    26559df
-    0x26559dc: mov    rbx,rax
-    0x26559df: lea    rdi,[rsp+0x70]
-    0x26559e4: call   1e6c8f0 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::ContinentTypes)>::~function()@plt>
-    0x26559e9: mov    rdi,rbx
-    0x26559ec: call   1f76d40 <_Unwind_Resume@plt>
-    0x26559f1: mov    rbx,rax
-    0x26559f4: mov    rdi,rsp
-    0x26559f7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26559fc: jmp    2655a01
-    0x26559fe: mov    rbx,rax
-    0x2655a01: lea    rdi,[rsp+0xa0]
-    0x2655a09: call   1eb9b80 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::FeatureTypes, GameCore::PlotCoord)>::~function()@plt>
-    0x2655a0e: mov    rdi,rbx
-    0x2655a11: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655a16: mov    rbx,rax
-    0x2655a19: mov    rdi,rsp
-    0x2655a1c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655a21: jmp    2655a26
-    0x2655a23: mov    rbx,rax
-    0x2655a26: lea    rdi,[rsp+0xd0]
-    0x2655a2e: call   1ed9ba0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::ContinentTypes)>::~function()@plt>
-    0x2655a33: mov    rdi,rbx
-    0x2655a36: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655a3b: mov    rbx,rax
-    0x2655a3e: mov    rdi,rsp
-    0x2655a41: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655a46: jmp    2655a4b
-    0x2655a48: mov    rbx,rax
-    0x2655a4b: lea    rdi,[rsp+0x100]
-    0x2655a53: call   1f454b0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::FeatureTypes, GameCore::PlotCoord)>::~function()@plt>
-    0x2655a58: mov    rdi,rbx
-    0x2655a5b: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655a60: mov    rbx,rax
-    0x2655a63: mov    rdi,rsp
-    0x2655a66: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655a6b: jmp    2655a70
-    0x2655a6d: mov    rbx,rax
-    0x2655a70: lea    rdi,[rsp+0x130]
-    0x2655a78: call   1f65070 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes)>::~function()@plt>
-    0x2655a7d: mov    rdi,rbx
-    0x2655a80: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655a85: mov    rbx,rax
-    0x2655a88: mov    rdi,rsp
-    0x2655a8b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655a90: jmp    2655a95
-    0x2655a92: mov    rbx,rax
-    0x2655a95: lea    rdi,[rsp+0x160]
-    0x2655a9d: call   1f19840 <std::__1::function<void (GameCore::District::Instance*, bool)>::~function()@plt>
-    0x2655aa2: mov    rdi,rbx
-    0x2655aa5: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655aaa: mov    rbx,rax
-    0x2655aad: mov    rdi,rsp
-    0x2655ab0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655ab5: jmp    2655aba
-    0x2655ab7: mov    rbx,rax
-    0x2655aba: lea    rdi,[rsp+0x190]
-    0x2655ac2: call   1edb730 <std::__1::function<void (GameCore::Player::Instance*, GameCore::TechTypes)>::~function()@plt>
-    0x2655ac7: mov    rdi,rbx
-    0x2655aca: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655acf: mov    rbx,rax
-    0x2655ad2: mov    rdi,rsp
-    0x2655ad5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655ada: jmp    2655adf
-    0x2655adc: mov    rbx,rax
-    0x2655adf: lea    rdi,[rsp+0x1c0]
-    0x2655ae7: call   1f7de70 <std::__1::function<void (GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes)>::~function()@plt>
-    0x2655aec: mov    rdi,rbx
-    0x2655aef: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655af4: mov    rbx,rax
-    0x2655af7: mov    rdi,rsp
-    0x2655afa: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655aff: jmp    2655b04
-    0x2655b01: mov    rbx,rax
-    0x2655b04: lea    rdi,[rsp+0x1f0]
-    0x2655b0c: call   1e22240 <std::__1::function<void (GameCore::Combat::Results const&)>::~function()@plt>
-    0x2655b11: mov    rdi,rbx
-    0x2655b14: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655b19: mov    rbx,rax
-    0x2655b1c: mov    rdi,rsp
-    0x2655b1f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655b24: jmp    2655b29
-    0x2655b26: mov    rbx,rax
-    0x2655b29: lea    rdi,[rsp+0x220]
-    0x2655b31: call   1f964a0 <std::__1::function<void (GameCore::PlayerTypes, GameCore::City::Instance const*)>::~function()@plt>
-    0x2655b36: mov    rdi,rbx
-    0x2655b39: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655b3e: mov    rbx,rax
-    0x2655b41: mov    rdi,rsp
-    0x2655b44: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655b49: jmp    2655b4e
-    0x2655b4b: mov    rbx,rax
-    0x2655b4e: lea    rdi,[rsp+0x250]
-    0x2655b56: call   1e15de0 <std::__1::function<void (GameCore::Player::Instance*, GameCore::Player::Instance*, int, GameCore::PlayerTypes, bool)>::~function()@plt>
-    0x2655b5b: mov    rdi,rbx
-    0x2655b5e: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655b63: mov    rbx,rax
-    0x2655b66: mov    rdi,rsp
-    0x2655b69: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655b6e: jmp    2655b73
-    0x2655b70: mov    rbx,rax
-    0x2655b73: lea    rdi,[rsp+0x280]
-    0x2655b7b: call   1f4c240 <std::__1::function<void (GameCore::PlayerTypes, GameCore::UnitTypes)>::~function()@plt>
-    0x2655b80: mov    rdi,rbx
-    0x2655b83: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655b88: mov    rbx,rax
-    0x2655b8b: mov    rdi,rsp
-    0x2655b8e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655b93: jmp    2655b98
-    0x2655b95: mov    rbx,rax
-    0x2655b98: lea    rdi,[rsp+0x2b0]
-    0x2655ba0: call   1fa8710 <std::__1::function<void (GameCore::Unit::Instance*, unsigned int)>::~function()@plt>
-    0x2655ba5: mov    rdi,rbx
-    0x2655ba8: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655bad: mov    rbx,rax
-    0x2655bb0: mov    rdi,rsp
-    0x2655bb3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655bb8: jmp    2655bbd
-    0x2655bba: mov    rbx,rax
-    0x2655bbd: lea    rdi,[rsp+0x10]
-    0x2655bc2: call   1ec54e0 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>::~function()@plt>
-    0x2655bc7: jmp    2655bcc
-    0x2655bc9: mov    rbx,rax
-    0x2655bcc: lea    rdi,[rsp+0x2e0]
-    0x2655bd4: call   1e816e0 <std::__1::function<void (GameCore::Unit::Instance const*, GameCore::GoodyHutTypes)>::~function()@plt>
-    0x2655bd9: mov    rdi,rbx
-    0x2655bdc: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655be1: mov    rbx,rax
-    0x2655be4: mov    rdi,rsp
-    0x2655be7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655bec: jmp    2655bf1
-    0x2655bee: mov    rbx,rax
-    0x2655bf1: lea    rdi,[rsp+0x310]
-    0x2655bf9: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x2655bfe: mov    rdi,rbx
-    0x2655c01: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655c06: mov    rbx,rax
-    0x2655c09: mov    rdi,rsp
-    0x2655c0c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655c11: jmp    2655c16
-    0x2655c13: mov    rbx,rax
-    0x2655c16: lea    rdi,[rsp+0x340]
-    0x2655c1e: call   1f96ee0 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::City::Instance const*)>::~function()@plt>
-    0x2655c23: mov    rdi,rbx
-    0x2655c26: call   1f76d40 <_Unwind_Resume@plt>
-    0x2655c2b: mov    rbx,rax
-    0x2655c2e: mov    rdi,rsp
-    0x2655c31: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2655c36: jmp    2655c3b
-    0x2655c38: mov    rbx,rax
-    0x2655c3b: lea    rdi,[rsp+0x370]
-    0x2655c43: call   1f17ae0 <std::__1::function<void ()>::~function()@plt>
-    0x2655c48: mov    rdi,rbx
-    0x2655c4b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2655360);
-}
-
 // XP2 pending 0x2655c50
 void Manager::InitializeLogging() {
     /* XP2 assembly
@@ -1866,76 +1569,6 @@ void Manager::InitializeLogging() {
     0x2655d9a: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2655c50);
-}
-
-// XP2 pending 0x2655da0
-void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2655da0: push   rbx
-    0x2655da1: mov    rbx,rdi
-    0x2655da4: lea    rdi,[rbx+0x18]
-    0x2655da8: mov    esi,0xffffffff
-    0x2655dad: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2655db2: lea    rdi,[rbx+0xb0]
-    0x2655db9: call   1ee1790 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Game::HeroesManager>::edit()@plt>
-    0x2655dbe: mov    rdi,rax
-    0x2655dc1: call   1e47a60 <eastl::vector<int, eastl::allocator>::clear()@plt>
-    0x2655dc6: lea    rdi,[rbx+0xe0]
-    0x2655dcd: call   1eb3ad0 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Game::HeroesManager>::edit()@plt>
-    0x2655dd2: mov    rdi,rax
-    0x2655dd5: call   1fa7bd0 <eastl::vector<bool, eastl::allocator>::clear()@plt>
-    0x2655dda: mov    rdi,rbx
-    0x2655ddd: pop    rbx
-    0x2655dde: jmp    1fb0bc0 <GameCore::Game::HeroesManager::UnsubscribeFromSignals()@plt>
-    */
-    ::xp2::unimplemented(0x2655da0);
-}
-
-// XP2 pending 0x2655df0
-void Manager::UnsubscribeFromSignals() {
-    /* XP2 assembly
-    0x2655df0: push   rbx
-    0x2655df1: mov    rbx,rdi
-    0x2655df4: lea    rdi,[rbx+0x110]
-    0x2655dfb: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e00: lea    rdi,[rbx+0x120]
-    0x2655e07: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e0c: lea    rdi,[rbx+0x130]
-    0x2655e13: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e18: lea    rdi,[rbx+0x1d0]
-    0x2655e1f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e24: lea    rdi,[rbx+0x140]
-    0x2655e2b: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e30: lea    rdi,[rbx+0x180]
-    0x2655e37: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e3c: lea    rdi,[rbx+0x1a0]
-    0x2655e43: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e48: lea    rdi,[rbx+0x150]
-    0x2655e4f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e54: lea    rdi,[rbx+0x160]
-    0x2655e5b: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e60: lea    rdi,[rbx+0x190]
-    0x2655e67: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e6c: lea    rdi,[rbx+0x1b0]
-    0x2655e73: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e78: lea    rdi,[rbx+0x1c0]
-    0x2655e7f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e84: lea    rdi,[rbx+0x1e0]
-    0x2655e8b: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e90: lea    rdi,[rbx+0x1f0]
-    0x2655e97: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655e9c: lea    rdi,[rbx+0x200]
-    0x2655ea3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655ea8: lea    rdi,[rbx+0x210]
-    0x2655eaf: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655eb4: lea    rdi,[rbx+0x220]
-    0x2655ebb: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2655ec0: add    rbx,0x230
-    0x2655ec7: mov    rdi,rbx
-    0x2655eca: pop    rbx
-    0x2655ecb: jmp    1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    */
-    ::xp2::unimplemented(0x2655df0);
 }
 
 // XP2 pending 0x2656090
@@ -2094,170 +1727,6 @@ void Manager::OnArtifactExtracted(GameCore::Unit::Instance * pkUnit, GameCore::M
     0x265755b: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2657370);
-}
-
-// XP2 pending 0x2657600
-void Manager::OnUnitFindWonder(const GameCore::Unit::Instance * pkViewingUnit, GameCore::FeatureTypes eNaturalWonderFeature, GameCore::PlotCoord kLocation) {
-    /* XP2 assembly
-    0x2657600: push   rbp
-    0x2657601: push   r15
-    0x2657603: push   r14
-    0x2657605: push   r12
-    0x2657607: push   rbx
-    0x2657608: sub    rsp,0xa0
-    0x265760f: mov    rbx,rsi
-    0x2657612: test   rbx,rbx
-    0x2657615: je     26576f1
-    0x265761b: mov    rdi,rbx
-    0x265761e: call   1fb8fd0 <GameCore::Unit::Instance::IsHero() const@plt>
-    0x2657623: test   al,al
-    0x2657625: je     26576f1
-    0x265762b: mov    rdi,rbx
-    0x265762e: call   1f16310 <GameCore::Unit::IInstance::GetDynamicProperties() const@plt>
-    0x2657633: mov    rcx,QWORD PTR [rax]
-    0x2657636: mov    esi,0x78610348
-    0x265763b: mov    rdi,rax
-    0x265763e: call   QWORD PTR [rcx+0x70]
-    0x2657641: mov    rdi,rax
-    0x2657644: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2657649: mov    ebp,eax
-    0x265764b: test   ebp,ebp
-    0x265764d: jle    26576f1
-    0x2657653: mov    rdi,rbx
-    0x2657656: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x265765b: mov    edi,eax
-    0x265765d: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2657662: mov    r14,rax
-    0x2657665: mov    rax,QWORD PTR [rip+0x14b5394]        # 3b0ca00 <GameCore::YIELD_GOLD-0xfaefc>
-    0x265766c: mov    r15d,DWORD PTR [rax]
-    0x265766f: lea    r12,[rsp+0x18]
-    0x2657674: mov    rdi,r12
-    0x2657677: mov    esi,ebp
-    0x2657679: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x265767e: mov    rdi,r14
-    0x2657681: mov    esi,r15d
-    0x2657684: mov    rdx,r12
-    0x2657687: call   1e4a930 <GameCore::Player::Instance::GrantYield(GameCore::YieldTypes, FixedPointT<8u>)@plt>
-    0x265768c: lea    rsi,[rip+0x899e28]        # 2ef14bb <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x29b>
-    0x2657693: lea    r14,[rsp+0x20]
-    0x2657698: mov    rdi,r14
-    0x265769b: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x26576a0: mov    rdi,r14
-    0x26576a3: mov    esi,ebp
-    0x26576a5: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x26576aa: lea    rdi,[rsp+0x10]
-    0x26576af: mov    esi,0x45b517d6
-    0x26576b4: xor    edx,edx
-    0x26576b6: call   1ee2720 <GameCore::Reporting::Event::Type::Type(unsigned int, unsigned int)@plt>
-    0x26576bb: lea    rdi,[rsp+0x8]
-    0x26576c0: mov    rsi,rbx
-    0x26576c3: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x26576c8: mov    rdi,rbx
-    0x26576cb: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x26576d0: mov    rdi,QWORD PTR [rsp+0x10]
-    0x26576d5: lea    rsi,[rsp+0x8]
-    0x26576da: lea    rcx,[rsp+0x20]
-    0x26576df: mov    rdx,rax
-    0x26576e2: call   1efeeb0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, GameCore::PlotCoord const&, Localization::String&)@plt>
-    0x26576e7: lea    rdi,[rsp+0x20]
-    0x26576ec: call   1e2f960 <Localization::String::~String()@plt>
-    0x26576f1: add    rsp,0xa0
-    0x26576f8: pop    rbx
-    0x26576f9: pop    r12
-    0x26576fb: pop    r14
-    0x26576fd: pop    r15
-    0x26576ff: pop    rbp
-    0x2657700: ret
-    0x2657701: jmp    2657703
-    0x2657703: mov    rbx,rax
-    0x2657706: lea    rdi,[rsp+0x20]
-    0x265770b: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657710: mov    rdi,rbx
-    0x2657713: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2657600);
-}
-
-// XP2 pending 0x2657720
-void Manager::OnUnitFindNewContinent(const GameCore::Unit::Instance * pkViewingUnit, GameCore::ContinentTypes eContinent) {
-    /* XP2 assembly
-    0x2657720: push   rbp
-    0x2657721: push   r15
-    0x2657723: push   r14
-    0x2657725: push   r12
-    0x2657727: push   rbx
-    0x2657728: sub    rsp,0xa0
-    0x265772f: mov    rbx,rsi
-    0x2657732: test   rbx,rbx
-    0x2657735: je     2657811
-    0x265773b: mov    rdi,rbx
-    0x265773e: call   1fb8fd0 <GameCore::Unit::Instance::IsHero() const@plt>
-    0x2657743: test   al,al
-    0x2657745: je     2657811
-    0x265774b: mov    rdi,rbx
-    0x265774e: call   1f16310 <GameCore::Unit::IInstance::GetDynamicProperties() const@plt>
-    0x2657753: mov    rcx,QWORD PTR [rax]
-    0x2657756: mov    esi,0x3f3a5b90
-    0x265775b: mov    rdi,rax
-    0x265775e: call   QWORD PTR [rcx+0x70]
-    0x2657761: mov    rdi,rax
-    0x2657764: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2657769: mov    ebp,eax
-    0x265776b: test   ebp,ebp
-    0x265776d: jle    2657811
-    0x2657773: mov    rdi,rbx
-    0x2657776: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x265777b: mov    edi,eax
-    0x265777d: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2657782: mov    r14,rax
-    0x2657785: mov    rax,QWORD PTR [rip+0x14b5274]        # 3b0ca00 <GameCore::YIELD_GOLD-0xfaefc>
-    0x265778c: mov    r15d,DWORD PTR [rax]
-    0x265778f: lea    r12,[rsp+0x18]
-    0x2657794: mov    rdi,r12
-    0x2657797: mov    esi,ebp
-    0x2657799: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x265779e: mov    rdi,r14
-    0x26577a1: mov    esi,r15d
-    0x26577a4: mov    rdx,r12
-    0x26577a7: call   1e4a930 <GameCore::Player::Instance::GrantYield(GameCore::YieldTypes, FixedPointT<8u>)@plt>
-    0x26577ac: lea    rsi,[rip+0x899d08]        # 2ef14bb <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x29b>
-    0x26577b3: lea    r14,[rsp+0x20]
-    0x26577b8: mov    rdi,r14
-    0x26577bb: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x26577c0: mov    rdi,r14
-    0x26577c3: mov    esi,ebp
-    0x26577c5: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x26577ca: lea    rdi,[rsp+0x10]
-    0x26577cf: mov    esi,0x45b517d6
-    0x26577d4: xor    edx,edx
-    0x26577d6: call   1ee2720 <GameCore::Reporting::Event::Type::Type(unsigned int, unsigned int)@plt>
-    0x26577db: lea    rdi,[rsp+0x8]
-    0x26577e0: mov    rsi,rbx
-    0x26577e3: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x26577e8: mov    rdi,rbx
-    0x26577eb: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x26577f0: mov    rdi,QWORD PTR [rsp+0x10]
-    0x26577f5: lea    rsi,[rsp+0x8]
-    0x26577fa: lea    rcx,[rsp+0x20]
-    0x26577ff: mov    rdx,rax
-    0x2657802: call   1efeeb0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, GameCore::PlotCoord const&, Localization::String&)@plt>
-    0x2657807: lea    rdi,[rsp+0x20]
-    0x265780c: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657811: add    rsp,0xa0
-    0x2657818: pop    rbx
-    0x2657819: pop    r12
-    0x265781b: pop    r14
-    0x265781d: pop    r15
-    0x265781f: pop    rbp
-    0x2657820: ret
-    0x2657821: jmp    2657823
-    0x2657823: mov    rbx,rax
-    0x2657826: lea    rdi,[rsp+0x20]
-    0x265782b: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657830: mov    rdi,rbx
-    0x2657833: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2657720);
 }
 
 // XP2 pending 0x2657840
@@ -2884,204 +2353,6 @@ void Manager::OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::
     ::xp2::unimplemented(0x2658530);
 }
 
-// XP2 pending 0x26585d0
-void Manager::OnPlayerGaveInfluenceToken(GameCore::Player::Instance * pkFromPlayer, GameCore::Player::Instance * pkToPlayer, int iTokensReceived) {
-    /* XP2 assembly
-    0x26585d0: push   r14
-    0x26585d2: push   rbx
-    0x26585d3: push   rax
-    0x26585d4: mov    r14,rdx
-    0x26585d7: mov    rbx,rsi
-    0x26585da: test   rbx,rbx
-    0x26585dd: je     2658610
-    0x26585df: test   r14,r14
-    0x26585e2: je     2658610
-    0x26585e4: test   ecx,ecx
-    0x26585e6: jle    2658610
-    0x26585e8: mov    rdi,rbx
-    0x26585eb: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x26585f0: test   al,al
-    0x26585f2: je     2658610
-    0x26585f4: mov    rdi,rbx
-    0x26585f7: call   1f002d0 <GameCore::Player::Instance::EditHeroes()@plt>
-    0x26585fc: xor    edx,edx
-    0x26585fe: mov    rdi,rax
-    0x2658601: mov    rsi,r14
-    0x2658604: add    rsp,0x8
-    0x2658608: pop    rbx
-    0x2658609: pop    r14
-    0x265860b: jmp    1ed5190 <GameCore::Player::Heroes::InfluenceCityStateAttemptDiscoverHero(GameCore::Player::Instance*, bool)@plt>
-    0x2658610: add    rsp,0x8
-    0x2658614: pop    rbx
-    0x2658615: pop    r14
-    0x2658617: ret
-    */
-    ::xp2::unimplemented(0x26585d0);
-}
-
-// XP2 pending 0x2658660
-bool Manager::CanResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit) {
-    /* XP2 assembly
-    0x2658660: push   rbp
-    0x2658661: push   rbx
-    0x2658662: push   rax
-    0x2658663: mov    rbx,rsi
-    0x2658666: xor    eax,eax
-    0x2658668: test   rdi,rdi
-    0x265866b: je     265869f
-    0x265866d: test   rbx,rbx
-    0x2658670: je     265869f
-    0x2658672: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x2658677: mov    ebp,eax
-    0x2658679: mov    rdi,rbx
-    0x265867c: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x2658681: cmp    ebp,eax
-    0x2658683: jne    265869d
-    0x2658685: mov    rdi,rbx
-    0x2658688: call   1fb8fd0 <GameCore::Unit::Instance::IsHero() const@plt>
-    0x265868d: test   al,al
-    0x265868f: jne    265869d
-    0x2658691: mov    rdi,rbx
-    0x2658694: call   1f06700 <GameCore::Unit::Instance::IsGreatPerson() const@plt>
-    0x2658699: test   al,al
-    0x265869b: je     26586a6
-    0x265869d: xor    eax,eax
-    0x265869f: add    rsp,0x8
-    0x26586a3: pop    rbx
-    0x26586a4: pop    rbp
-    0x26586a5: ret
-    0x26586a6: mov    rdi,rbx
-    0x26586a9: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x26586ae: mov    rcx,rax
-    0x26586b1: mov    al,0x1
-    0x26586b3: test   rcx,rcx
-    0x26586b6: je     265869f
-    0x26586b8: mov    rdi,rcx
-    0x26586bb: call   1e14460 <GameCore::Definition::Unit::GetPromotionClassReference() const@plt>
-    0x26586c0: test   rax,rax
-    0x26586c3: je     26586e1
-    0x26586c5: mov    rdi,rax
-    0x26586c8: call   1f92d60 <GameCore::Definition::UnitPromotionClass::GetTypeHash() const@plt>
-    0x26586cd: mov    ecx,eax
-    0x26586cf: xor    eax,eax
-    0x26586d1: cmp    ecx,0xf3d8b4e2
-    0x26586d7: je     265869f
-    0x26586d9: cmp    ecx,0xd3ca786
-    0x26586df: je     265869f
-    0x26586e1: mov    al,0x1
-    0x26586e3: jmp    265869f
-    */
-    ::xp2::unimplemented(0x2658660);
-}
-
-// XP2 pending 0x26586f0
-void Manager::ResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit, const GameCore::PlotCoord & kLocation, int iPreCombatDamage) {
-    /* XP2 assembly
-    0x26586f0: push   rbp
-    0x26586f1: push   r15
-    0x26586f3: push   r14
-    0x26586f5: push   r13
-    0x26586f7: push   r12
-    0x26586f9: push   rbx
-    0x26586fa: sub    rsp,0x38
-    0x26586fe: mov    r12d,ecx
-    0x2658701: mov    r13,rdx
-    0x2658704: mov    rbp,rsi
-    0x2658707: mov    rbx,rdi
-    0x265870a: test   rbx,rbx
-    0x265870d: je     2658831
-    0x2658713: mov    rdi,rbx
-    0x2658716: call   1fb8fd0 <GameCore::Unit::Instance::IsHero() const@plt>
-    0x265871b: test   rbp,rbp
-    0x265871e: je     2658831
-    0x2658724: test   al,al
-    0x2658726: je     2658831
-    0x265872c: mov    rdi,rbx
-    0x265872f: call   1f16310 <GameCore::Unit::IInstance::GetDynamicProperties() const@plt>
-    0x2658734: mov    rcx,QWORD PTR [rax]
-    0x2658737: mov    esi,0xf989c41b
-    0x265873c: mov    rdi,rax
-    0x265873f: call   QWORD PTR [rcx+0x70]
-    0x2658742: mov    rdi,rax
-    0x2658745: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x265874a: test   al,al
-    0x265874c: je     2658831
-    0x2658752: mov    rdi,rbx
-    0x2658755: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x265875a: mov    edi,eax
-    0x265875c: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2658761: mov    QWORD PTR [rsp+0x8],rax
-    0x2658766: lea    rdi,[rsp+0x18]
-    0x265876b: call   1e193e0 <GameCore::Unit::InitializationParameters::InitializationParameters()@plt>
-    0x2658770: mov    rdi,rbp
-    0x2658773: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x2658778: mov    r14d,eax
-    0x265877b: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2658780: mov    rbp,rax
-    0x2658783: mov    rax,QWORD PTR [rbp+0x0]
-    0x2658787: mov    rbx,QWORD PTR [rax+0x58]
-    0x265878b: lea    r15,[rsp+0x10]
-    0x2658790: mov    rdi,r15
-    0x2658793: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2658798: mov    rdi,rbp
-    0x265879b: mov    rsi,QWORD PTR [rsp+0x8]
-    0x26587a0: mov    ebp,r14d
-    0x26587a3: mov    r14,rsi
-    0x26587a6: mov    edx,ebp
-    0x26587a8: mov    rcx,r15
-    0x26587ab: call   rbx
-    0x26587ad: mov    r15,rax
-    0x26587b0: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x26587b5: lea    rsi,[rip+0x898ffc]        # 2ef17b8 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x598>
-    0x26587bc: mov    rdi,rax
-    0x26587bf: call   1efecf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(char const*) const@plt>
-    0x26587c4: test   rax,rax
-    0x26587c7: je     26587dd
-    0x26587c9: mov    rdi,rax
-    0x26587cc: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
-    0x26587d1: cmp    eax,ebp
-    0x26587d3: sete   bl
-    0x26587d6: test   r15,r15
-    0x26587d9: jne    26587e4
-    0x26587db: jmp    2658831
-    0x26587dd: xor    ebx,ebx
-    0x26587df: test   r15,r15
-    0x26587e2: je     2658831
-    0x26587e4: xor    edx,edx
-    0x26587e6: xor    ecx,ecx
-    0x26587e8: mov    rdi,r15
-    0x26587eb: mov    rsi,r13
-    0x26587ee: call   1e820d0 <GameCore::Unit::Placement::Set(GameCore::Unit::Instance*, GameCore::PlotCoord const&, unsigned int, unsigned int)@plt>
-    0x26587f3: test   r12d,r12d
-    0x26587f6: setns  al
-    0x26587f9: and    al,bl
-    0x26587fb: cmp    al,0x1
-    0x26587fd: jne    265880a
-    0x26587ff: mov    rdi,r15
-    0x2658802: mov    esi,r12d
-    0x2658805: call   1f4c960 <GameCore::Unit::Instance::SetDamage(int)@plt>
-    0x265880a: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x265880f: mov    rcx,QWORD PTR [rax]
-    0x2658812: mov    rdi,rax
-    0x2658815: mov    rsi,r15
-    0x2658818: call   QWORD PTR [rcx+0x98]
-    0x265881e: mov    rdi,r14
-    0x2658821: call   1ee2e50 <GameCore::Player::Instance::EditStats()@plt>
-    0x2658826: mov    rdi,rax
-    0x2658829: mov    rsi,r15
-    0x265882c: call   1e40a80 <GameCore::Player::Stats::UnitConstructed(GameCore::Unit::Instance*)@plt>
-    0x2658831: add    rsp,0x38
-    0x2658835: pop    rbx
-    0x2658836: pop    r12
-    0x2658838: pop    r13
-    0x265883a: pop    r14
-    0x265883c: pop    r15
-    0x265883e: pop    rbp
-    0x265883f: ret
-    */
-    ::xp2::unimplemented(0x26586f0);
-}
-
 // XP2 pending 0x2658840
 void Manager::SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const {
     /* XP2 assembly
@@ -3329,158 +2600,6 @@ bool Manager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const {
     0x2658c02: ret
     */
     ::xp2::unimplemented(0x2658c00);
-}
-
-// XP2 pending 0x2659750
-bool Manager::TryAddHeroArtifactToBuilding(GameCore::Unit::Instance * pkUnit) {
-    /* XP2 assembly
-    0x2659750: push   rbp
-    0x2659751: push   r15
-    0x2659753: push   r14
-    0x2659755: push   r13
-    0x2659757: push   r12
-    0x2659759: push   rbx
-    0x265975a: sub    rsp,0x48
-    0x265975e: mov    rbp,rsi
-    0x2659761: mov    rdi,rbp
-    0x2659764: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x2659769: mov    edi,eax
-    0x265976b: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2659770: mov    r14,rax
-    0x2659773: mov    rdi,rbp
-    0x2659776: call   1ee1ba0 <GameCore::Unit::Instance::GetArchaeology() const@plt>
-    0x265977b: mov    rdi,rax
-    0x265977e: call   1eac610 <GameCore::Unit::Archaeology::GetGreatWorkIndex() const@plt>
-    0x2659783: mov    r12d,eax
-    0x2659786: mov    QWORD PTR [rsp+0x28],rbp
-    0x265978b: mov    rdi,rbp
-    0x265978e: call   1ee1ba0 <GameCore::Unit::Instance::GetArchaeology() const@plt>
-    0x2659793: mov    rdi,rax
-    0x2659796: call   1f225c0 <GameCore::Unit::Archaeology::GetHomeCityID() const@plt>
-    0x265979b: mov    DWORD PTR [rsp+0x24],eax
-    0x265979f: call   1e99ca0 <GameCore::Map::Get()@plt>
-    0x26597a4: mov    QWORD PTR [rsp+0x38],rax
-    0x26597a9: mov    DWORD PTR [rsp],0xffffffff
-    0x26597b0: mov    rdi,r14
-    0x26597b3: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x26597b8: mov    rbp,rax
-    0x26597bb: mov    rdi,rbp
-    0x26597be: call   1f11760 <GameCore::Player::Cities::begin()@plt>
-    0x26597c3: mov    QWORD PTR [rsp+0x8],rax
-    0x26597c8: mov    rdi,rbp
-    0x26597cb: call   1e8e6c0 <GameCore::Player::Cities::end()@plt>
-    0x26597d0: mov    QWORD PTR [rsp+0x30],rax
-    0x26597d5: lea    rdi,[rsp+0x8]
-    0x26597da: lea    rsi,[rsp+0x30]
-    0x26597df: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x26597e4: test   al,al
-    0x26597e6: je     2659908
-    0x26597ec: xor    eax,eax
-    0x26597ee: mov    QWORD PTR [rsp+0x18],rax
-    0x26597f3: mov    DWORD PTR [rsp+0x14],0x7fffffff
-    0x26597fb: lea    rbp,[rsp+0x8]
-    0x2659800: mov    r15,rsp
-    0x2659803: lea    rbx,[rsp+0x30]
-    0x2659808: mov    DWORD PTR [rsp+0x4],0x0
-    0x2659810: mov    DWORD PTR [rsp+0x20],r12d
-    0x2659815: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2659820: mov    rdi,rbp
-    0x2659823: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x2659828: mov    r13,rax
-    0x265982b: mov    rdi,r13
-    0x265982e: call   1f64d60 <GameCore::City::Instance::GetBuildings() const@plt>
-    0x2659833: mov    rdi,rax
-    0x2659836: mov    esi,r12d
-    0x2659839: mov    rdx,r15
-    0x265983c: call   1e336b0 <GameCore::City::Buildings::CanAddGreatWork(GameCore::GreatWorkListIndex, GameCore::BuildingTypes*) const@plt>
-    0x2659841: test   al,al
-    0x2659843: je     26598de
-    0x2659849: mov    rdi,r13
-    0x265984c: call   1f64d60 <GameCore::City::Instance::GetBuildings() const@plt>
-    0x2659851: mov    esi,DWORD PTR [rsp]
-    0x2659854: mov    rcx,QWORD PTR [rip+0x14b366d]        # 3b0cec8 <GameCore::GREATWORKSLOT_HERO-0xf8600>
-    0x265985b: mov    edx,DWORD PTR [rcx]
-    0x265985d: mov    rdi,rax
-    0x2659860: call   1f205a0 <GameCore::City::Buildings::GetFreeSlotOfType(GameCore::BuildingTypes, GameCore::GreatWorkSlotTypes) const@plt>
-    0x2659865: mov    r14d,eax
-    0x2659868: test   r14d,r14d
-    0x265986b: js     26598d9
-    0x265986d: mov    rdi,r13
-    0x2659870: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x2659875: cmp    eax,DWORD PTR [rsp+0x24]
-    0x2659879: je     265990c
-    0x265987f: mov    rdi,r13
-    0x2659882: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x2659887: mov    r12,rax
-    0x265988a: mov    rdi,QWORD PTR [rsp+0x28]
-    0x265988f: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2659894: mov    rdi,QWORD PTR [rsp+0x38]
-    0x2659899: mov    rsi,r12
-    0x265989c: mov    rbp,QWORD PTR [rsp+0x18]
-    0x26598a1: mov    rdx,rax
-    0x26598a4: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x26598a9: test   rbp,rbp
-    0x26598ac: sete   cl
-    0x26598af: mov    esi,DWORD PTR [rsp+0x14]
-    0x26598b3: cmp    eax,esi
-    0x26598b5: setl   dl
-    0x26598b8: or     dl,cl
-    0x26598ba: jne    26598c6
-    0x26598bc: mov    r14d,DWORD PTR [rsp+0x4]
-    0x26598c1: mov    eax,esi
-    0x26598c3: mov    r13,rbp
-    0x26598c6: mov    DWORD PTR [rsp+0x4],r14d
-    0x26598cb: mov    DWORD PTR [rsp+0x14],eax
-    0x26598cf: mov    QWORD PTR [rsp+0x18],r13
-    0x26598d4: mov    r12d,DWORD PTR [rsp+0x20]
-    0x26598d9: lea    rbp,[rsp+0x8]
-    0x26598de: mov    rdi,rbp
-    0x26598e1: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x26598e6: mov    rdi,rbp
-    0x26598e9: mov    rsi,rbx
-    0x26598ec: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x26598f1: test   al,al
-    0x26598f3: jne    2659820
-    0x26598f9: mov    rbx,QWORD PTR [rsp+0x18]
-    0x26598fe: test   rbx,rbx
-    0x2659901: mov    r14d,DWORD PTR [rsp+0x4]
-    0x2659906: jne    265990f
-    0x2659908: xor    eax,eax
-    0x265990a: jmp    2659969
-    0x265990c: mov    rbx,r13
-    0x265990f: mov    rdi,rbx
-    0x2659912: call   1e85bc0 <GameCore::City::Instance::EditBuildings()@plt>
-    0x2659917: mov    edx,DWORD PTR [rsp]
-    0x265991a: mov    rdi,rax
-    0x265991d: mov    esi,r12d
-    0x2659920: mov    ecx,r14d
-    0x2659923: call   1f110f0 <GameCore::City::Buildings::AddGreatWorkToSlot(GameCore::GreatWorkListIndex, GameCore::BuildingTypes, int)@plt>
-    0x2659928: lea    rdi,[rsp+0x40]
-    0x265992d: mov    esi,0x1a71e9f0
-    0x2659932: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2659937: lea    r14,[rsp+0x8]
-    0x265993c: mov    rdi,r14
-    0x265993f: mov    rsi,QWORD PTR [rsp+0x28]
-    0x2659944: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2659949: mov    rdi,rbx
-    0x265994c: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x2659951: mov    ecx,DWORD PTR [rsp]
-    0x2659954: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2659959: mov    rsi,r14
-    0x265995c: mov    rdx,rax
-    0x265995f: mov    r8d,r12d
-    0x2659962: call   1f23160 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, GameCore::PlotCoord const&, int, int)@plt>
-    0x2659967: mov    al,0x1
-    0x2659969: add    rsp,0x48
-    0x265996d: pop    rbx
-    0x265996e: pop    r12
-    0x2659970: pop    r13
-    0x2659972: pop    r14
-    0x2659974: pop    r15
-    0x2659976: pop    rbp
-    0x2659977: ret
-    */
-    ::xp2::unimplemented(0x2659750);
 }
 
 // XP2 pending 0x2659c60
@@ -3882,254 +3001,6 @@ void Player::Destruct() {
     ::xp2::unimplemented(0x269b910);
 }
 
-// XP2 pending 0x269b9a0
-void Player::Initialize(GameCore::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x269b9a0: push   r14
-    0x269b9a2: push   rbx
-    0x269b9a3: push   rax
-    0x269b9a4: mov    rbx,rsi
-    0x269b9a7: mov    r14,rdi
-    0x269b9aa: mov    QWORD PTR [r14+0x98],rbx
-    0x269b9b1: mov    rdi,rbx
-    0x269b9b4: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x269b9b9: test   al,al
-    0x269b9bb: je     269b9e9
-    0x269b9bd: mov    rdi,rbx
-    0x269b9c0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269b9c5: mov    rbx,rsp
-    0x269b9c8: xor    edx,edx
-    0x269b9ca: mov    ecx,0x5b
-    0x269b9cf: mov    rdi,rbx
-    0x269b9d2: mov    esi,eax
-    0x269b9d4: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x269b9d9: mov    rdi,rbx
-    0x269b9dc: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x269b9e1: mov    rdi,r14
-    0x269b9e4: mov    rsi,rax
-    0x269b9e7: jmp    269b9f1
-    0x269b9e9: mov    esi,0xffffffff
-    0x269b9ee: mov    rdi,r14
-    0x269b9f1: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x269b9f6: mov    rdi,r14
-    0x269b9f9: call   1eb6f80 <GameCore::Player::Heroes::Reset()@plt>
-    0x269b9fe: mov    rdi,r14
-    0x269ba01: call   1f5aab0 <GameCore::Player::Heroes::IsAllowedToUse() const@plt>
-    0x269ba06: test   al,al
-    0x269ba08: je     269ba44
-    0x269ba0a: mov    rdi,r14
-    0x269ba0d: call   1e459c0 <GameCore::Player::Heroes::SubscribeToSignals()@plt>
-    0x269ba12: call   1fa6760 <GameCore::Definitions::GetProjectDefinitions()@plt>
-    0x269ba17: mov    rbx,rax
-    0x269ba1a: lea    rdi,[rip+0x866a18]        # 2f02439 <Serialization::CurrentVersion+0x8d>
-    0x269ba21: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x269ba26: mov    rdi,rbx
-    0x269ba29: mov    esi,eax
-    0x269ba2b: call   1e7cb60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::Find(unsigned int) const@plt>
-    0x269ba30: test   rax,rax
-    0x269ba33: je     269ba44
-    0x269ba35: mov    rdi,rax
-    0x269ba38: call   1e54a70 <GameCore::Definition::Project::GetCollectionIndex() const@plt>
-    0x269ba3d: mov    DWORD PTR [r14+0x1e8],eax
-    0x269ba44: add    rsp,0x8
-    0x269ba48: pop    rbx
-    0x269ba49: pop    r14
-    0x269ba4b: ret
-    */
-    ::xp2::unimplemented(0x269b9a0);
-}
-
-// XP2 pending 0x269bb90
-void Player::SubscribeToSignals() {
-    /* XP2 assembly
-    0x269bb90: push   r15
-    0x269bb92: push   r14
-    0x269bb94: push   r12
-    0x269bb96: push   rbx
-    0x269bb97: sub    rsp,0xd8
-    0x269bb9e: mov    rbx,rdi
-    0x269bba1: cmp    QWORD PTR [rbx+0x98],0x0
-    0x269bba9: je     269bd14
-    0x269bbaf: mov    rdi,rbx
-    0x269bbb2: call   1f5aab0 <GameCore::Player::Heroes::IsAllowedToUse() const@plt>
-    0x269bbb7: test   al,al
-    0x269bbb9: je     269bd14
-    0x269bbbf: call   1e3c9f0 <GameCore::Context::Globals::EditGame()@plt>
-    0x269bbc4: mov    rdi,rax
-    0x269bbc7: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x269bbcc: mov    r14,rax
-    0x269bbcf: lea    r15,[r14+0x8e8]
-    0x269bbd6: mov    rdx,QWORD PTR [rip+0x146a193]        # 3b05d70 <GameCore::Player::Heroes::OnPlayerInitialized(GameCore::Player::Instance*)+0x1468340>
-    0x269bbdd: lea    r12,[rsp+0xa0]
-    0x269bbe5: xor    ecx,ecx
-    0x269bbe7: mov    rdi,r12
-    0x269bbea: mov    rsi,rbx
-    0x269bbed: call   1e42910 <std::__1::function<void (GameCore::Player::Instance*)> GameCore::Message::Slot<GameCore::Player::Heroes, void, GameCore::Player::Instance*>(GameCore::Player::Heroes*, void (GameCore::Player::Heroes::*)(GameCore::Player::Instance*))@plt>
-    0x269bbf2: mov    rdi,rsp
-    0x269bbf5: mov    rsi,r15
-    0x269bbf8: mov    rdx,r12
-    0x269bbfb: call   1f5dc00 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Player::Instance*)>)@plt>
-    0x269bc00: lea    rdi,[rbx+0x1a8]
-    0x269bc07: mov    rsi,rsp
-    0x269bc0a: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x269bc0f: mov    rdi,rsp
-    0x269bc12: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bc17: lea    rdi,[rsp+0xa0]
-    0x269bc1f: call   1e855e0 <std::__1::function<void (GameCore::Player::Instance*)>::~function()@plt>
-    0x269bc24: lea    r15,[r14+0x960]
-    0x269bc2b: mov    rdx,QWORD PTR [rip+0x1476056]        # 3b11c88 <GameCore::Player::Heroes::OnPlayerPropertyChanged(GameCore::Player::Instance const*, unsigned int, int)+0x1474218>
-    0x269bc32: lea    r12,[rsp+0x70]
-    0x269bc37: xor    ecx,ecx
-    0x269bc39: mov    rdi,r12
-    0x269bc3c: mov    rsi,rbx
-    0x269bc3f: call   1fad280 <std::__1::function<void (GameCore::Player::Instance const*, unsigned int, int)> GameCore::Message::Slot<GameCore::Player::Heroes, void, GameCore::Player::Instance const*, unsigned int, int>(GameCore::Player::Heroes*, void (GameCore::Player::Heroes::*)(GameCore::Player::Instance const*, unsigned int, int))@plt>
-    0x269bc44: mov    rdi,rsp
-    0x269bc47: mov    rsi,r15
-    0x269bc4a: mov    rdx,r12
-    0x269bc4d: call   1e57480 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance const*, unsigned int, int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Player::Instance const*, unsigned int, int)>)@plt>
-    0x269bc52: lea    rdi,[rbx+0x1b8]
-    0x269bc59: mov    rsi,rsp
-    0x269bc5c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x269bc61: mov    rdi,rsp
-    0x269bc64: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bc69: lea    rdi,[rsp+0x70]
-    0x269bc6e: call   1e6b440 <std::__1::function<void (GameCore::Player::Instance const*, unsigned int, int)>::~function()@plt>
-    0x269bc73: lea    r15,[r14+0x1920]
-    0x269bc7a: mov    rdx,QWORD PTR [rip+0x1474ce7]        # 3b10968 <GameCore::Player::Heroes::OnCityPropertyChanged(GameCore::City::Instance const*, unsigned int, int)+0x1472d28>
-    0x269bc81: lea    r12,[rsp+0x40]
-    0x269bc86: xor    ecx,ecx
-    0x269bc88: mov    rdi,r12
-    0x269bc8b: mov    rsi,rbx
-    0x269bc8e: call   1f9a7f0 <std::__1::function<void (GameCore::City::Instance const*, unsigned int, int)> GameCore::Message::Slot<GameCore::Player::Heroes, void, GameCore::City::Instance const*, unsigned int, int>(GameCore::Player::Heroes*, void (GameCore::Player::Heroes::*)(GameCore::City::Instance const*, unsigned int, int))@plt>
-    0x269bc93: mov    rdi,rsp
-    0x269bc96: mov    rsi,r15
-    0x269bc99: mov    rdx,r12
-    0x269bc9c: call   1eb6880 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::City::Instance const*, unsigned int, int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::City::Instance const*, unsigned int, int)>)@plt>
-    0x269bca1: lea    rdi,[rbx+0x1c8]
-    0x269bca8: mov    rsi,rsp
-    0x269bcab: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x269bcb0: mov    rdi,rsp
-    0x269bcb3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bcb8: lea    rdi,[rsp+0x40]
-    0x269bcbd: call   1f2acc0 <std::__1::function<void (GameCore::City::Instance const*, unsigned int, int)>::~function()@plt>
-    0x269bcc2: add    r14,0x1f8
-    0x269bcc9: mov    rdx,QWORD PTR [rip+0x1480528]        # 3b1c1f8 <GameCore::Player::Heroes::OnBuildingConstructed(GameCore::City::Instance*, GameCore::BuildingTypes, int, bool)+0x147e378>
-    0x269bcd0: lea    r15,[rsp+0x10]
-    0x269bcd5: xor    ecx,ecx
-    0x269bcd7: mov    rdi,r15
-    0x269bcda: mov    rsi,rbx
-    0x269bcdd: call   1e10570 <std::__1::function<void (GameCore::City::Instance*, GameCore::BuildingTypes, int, bool)> GameCore::Message::Slot<GameCore::Player::Heroes, void, GameCore::City::Instance*, GameCore::BuildingTypes, int, bool>(GameCore::Player::Heroes*, void (GameCore::Player::Heroes::*)(GameCore::City::Instance*, GameCore::BuildingTypes, int, bool))@plt>
-    0x269bce2: mov    rdi,rsp
-    0x269bce5: mov    rsi,r14
-    0x269bce8: mov    rdx,r15
-    0x269bceb: call   1ebb460 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::City::Instance*, GameCore::BuildingTypes, int, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::City::Instance*, GameCore::BuildingTypes, int, bool)>)@plt>
-    0x269bcf0: add    rbx,0x1d8
-    0x269bcf7: mov    rsi,rsp
-    0x269bcfa: mov    rdi,rbx
-    0x269bcfd: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x269bd02: mov    rdi,rsp
-    0x269bd05: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bd0a: lea    rdi,[rsp+0x10]
-    0x269bd0f: call   1e237b0 <std::__1::function<void (GameCore::City::Instance*, GameCore::BuildingTypes, int, bool)>::~function()@plt>
-    0x269bd14: add    rsp,0xd8
-    0x269bd1b: pop    rbx
-    0x269bd1c: pop    r12
-    0x269bd1e: pop    r14
-    0x269bd20: pop    r15
-    0x269bd22: ret
-    0x269bd23: mov    rbx,rax
-    0x269bd26: mov    rdi,rsp
-    0x269bd29: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bd2e: jmp    269bd33
-    0x269bd30: mov    rbx,rax
-    0x269bd33: lea    rdi,[rsp+0x10]
-    0x269bd38: call   1e237b0 <std::__1::function<void (GameCore::City::Instance*, GameCore::BuildingTypes, int, bool)>::~function()@plt>
-    0x269bd3d: mov    rdi,rbx
-    0x269bd40: call   1f76d40 <_Unwind_Resume@plt>
-    0x269bd45: mov    rbx,rax
-    0x269bd48: mov    rdi,rsp
-    0x269bd4b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bd50: jmp    269bd55
-    0x269bd52: mov    rbx,rax
-    0x269bd55: lea    rdi,[rsp+0x40]
-    0x269bd5a: call   1f2acc0 <std::__1::function<void (GameCore::City::Instance const*, unsigned int, int)>::~function()@plt>
-    0x269bd5f: mov    rdi,rbx
-    0x269bd62: call   1f76d40 <_Unwind_Resume@plt>
-    0x269bd67: mov    rbx,rax
-    0x269bd6a: mov    rdi,rsp
-    0x269bd6d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bd72: jmp    269bd77
-    0x269bd74: mov    rbx,rax
-    0x269bd77: lea    rdi,[rsp+0x70]
-    0x269bd7c: call   1e6b440 <std::__1::function<void (GameCore::Player::Instance const*, unsigned int, int)>::~function()@plt>
-    0x269bd81: mov    rdi,rbx
-    0x269bd84: call   1f76d40 <_Unwind_Resume@plt>
-    0x269bd89: mov    rbx,rax
-    0x269bd8c: mov    rdi,rsp
-    0x269bd8f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x269bd94: jmp    269bd99
-    0x269bd96: mov    rbx,rax
-    0x269bd99: lea    rdi,[rsp+0xa0]
-    0x269bda1: call   1e855e0 <std::__1::function<void (GameCore::Player::Instance*)>::~function()@plt>
-    0x269bda6: mov    rdi,rbx
-    0x269bda9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x269bb90);
-}
-
-// XP2 pending 0x269bdb0
-void Player::Uninitialize() {
-    /* XP2 assembly
-    0x269bdb0: push   rbx
-    0x269bdb1: mov    rbx,rdi
-    0x269bdb4: mov    esi,0xffffffff
-    0x269bdb9: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x269bdbe: lea    rdi,[rbx+0xb8]
-    0x269bdc5: call   1e260c0 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269bdca: mov    rdi,rax
-    0x269bdcd: call   1fa7bd0 <eastl::vector<bool, eastl::allocator>::clear()@plt>
-    0x269bdd2: lea    rdi,[rbx+0xe8]
-    0x269bdd9: call   1e6a750 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269bdde: mov    rdi,rax
-    0x269bde1: call   1e47a60 <eastl::vector<int, eastl::allocator>::clear()@plt>
-    0x269bde6: lea    rdi,[rbx+0x118]
-    0x269bded: call   1e6a750 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269bdf2: mov    rdi,rax
-    0x269bdf5: call   1e47a60 <eastl::vector<int, eastl::allocator>::clear()@plt>
-    0x269bdfa: lea    rdi,[rbx+0x148]
-    0x269be01: call   1f24520 <FAutoVariable<eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269be06: mov    rdi,rax
-    0x269be09: call   1e44420 <eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>::clear()@plt>
-    0x269be0e: lea    rdi,[rbx+0x178]
-    0x269be15: call   1fb1230 <FAutoVariable<eastl::vector<GameCore::Player::HeroClaimData, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269be1a: mov    rdi,rax
-    0x269be1d: call   1e1bfb0 <eastl::vector<GameCore::Player::HeroClaimData, eastl::allocator>::clear()@plt>
-    0x269be22: mov    rdi,rbx
-    0x269be25: pop    rbx
-    0x269be26: jmp    1e194a0 <GameCore::Player::Heroes::UnsubscribeFromSignals()@plt>
-    */
-    ::xp2::unimplemented(0x269bdb0);
-}
-
-// XP2 pending 0x269be30
-void Player::UnsubscribeFromSignals() {
-    /* XP2 assembly
-    0x269be30: push   rbx
-    0x269be31: mov    rbx,rdi
-    0x269be34: lea    rdi,[rbx+0x1a8]
-    0x269be3b: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x269be40: lea    rdi,[rbx+0x1b8]
-    0x269be47: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x269be4c: lea    rdi,[rbx+0x1c8]
-    0x269be53: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x269be58: add    rbx,0x1d8
-    0x269be5f: mov    rdi,rbx
-    0x269be62: pop    rbx
-    0x269be63: jmp    1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    */
-    ::xp2::unimplemented(0x269be30);
-}
-
 // XP2 pending 0x269c3c0
 String::Basic Player::DiscoveryOrderToString() const {
     /* XP2 assembly
@@ -4409,267 +3280,6 @@ bool Player::AIAttemptDiscoverHero() {
     ::xp2::unimplemented(0x269cad0);
 }
 
-// XP2 pending 0x269cf90
-GameCore::HeroClassTypes Player::InfluenceCityStateAttemptDiscoverHero(GameCore::Player::Instance * pkToPlayer, bool bForce) {
-    /* XP2 assembly
-    0x269cf90: push   rbp
-    0x269cf91: push   r15
-    0x269cf93: push   r14
-    0x269cf95: push   r13
-    0x269cf97: push   r12
-    0x269cf99: push   rbx
-    0x269cf9a: sub    rsp,0x58
-    0x269cf9e: mov    ebp,edx
-    0x269cfa0: mov    rbx,rsi
-    0x269cfa3: mov    r12,rdi
-    0x269cfa6: mov    r14d,0xffffffff
-    0x269cfac: test   rbx,rbx
-    0x269cfaf: je     269d33f
-    0x269cfb5: mov    rdi,rbx
-    0x269cfb8: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269cfbd: mov    r15d,eax
-    0x269cfc0: cmp    r15d,0x3f
-    0x269cfc4: ja     269d33f
-    0x269cfca: mov    rdi,r12
-    0x269cfcd: call   1f7e110 <GameCore::Player::Heroes::CanDiscoverHeroes() const@plt>
-    0x269cfd2: test   al,al
-    0x269cfd4: je     269d33f
-    0x269cfda: mov    rdi,QWORD PTR [r12+0x98]
-    0x269cfe2: call   1f5f8e0 <GameCore::Player::Instance::IsAI() const@plt>
-    0x269cfe7: test   al,al
-    0x269cfe9: je     269cffb
-    0x269cfeb: mov    rdi,r12
-    0x269cfee: call   1f06b20 <GameCore::Player::Heroes::AIAttemptDiscoverHero()@plt>
-    0x269cff3: test   al,al
-    0x269cff5: je     269d33f
-    0x269cffb: mov    DWORD PTR [rsp+0x14],ebp
-    0x269cfff: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x269d004: mov    QWORD PTR [rsp+0x50],rax
-    0x269d009: mov    rdi,rbx
-    0x269d00c: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x269d011: mov    rdi,rax
-    0x269d014: call   1fb8c08 <GameCore::Player::Influence::GetSuzerain() const@plt>
-    0x269d019: mov    ebp,eax
-    0x269d01b: mov    rdi,QWORD PTR [r12+0x98]
-    0x269d023: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269d028: cmp    ebp,eax
-    0x269d02a: jne    269d093
-    0x269d02c: mov    rdi,rbx
-    0x269d02f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269d034: mov    r13d,eax
-    0x269d037: test   r13d,r13d
-    0x269d03a: mov    ebp,DWORD PTR [rsp+0x14]
-    0x269d03e: js     269d0a9
-    0x269d040: lea    rdi,[r12+0x128]
-    0x269d048: mov    QWORD PTR [rsp+0x18],rdi
-    0x269d04d: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x269d052: cmp    r13d,eax
-    0x269d055: jge    269d0a9
-    0x269d057: lea    rdi,[r12+0x118]
-    0x269d05f: call   1e6a750 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269d064: mov    rdi,rax
-    0x269d067: mov    esi,r13d
-    0x269d06a: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x269d06f: add    DWORD PTR [rax],0x1
-    0x269d072: mov    rdi,QWORD PTR [rsp+0x18]
-    0x269d077: mov    esi,r13d
-    0x269d07a: call   1ec5cc0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x269d07f: cmp    DWORD PTR [rax],0x1
-    0x269d082: sete   al
-    0x269d085: mov    DWORD PTR [rsp+0x18],eax
-    0x269d089: test   bpl,bpl
-    0x269d08c: je     269d0ba
-    0x269d08e: jmp    269d260
-    0x269d093: mov    DWORD PTR [rsp+0x18],0x0
-    0x269d09b: mov    ebp,DWORD PTR [rsp+0x14]
-    0x269d09f: test   bpl,bpl
-    0x269d0a2: je     269d0ba
-    0x269d0a4: jmp    269d260
-    0x269d0a9: mov    DWORD PTR [rsp+0x18],0x0
-    0x269d0b1: test   bpl,bpl
-    0x269d0b4: jne    269d260
-    0x269d0ba: lea    rdi,[rsp+0x8]
-    0x269d0bf: xor    r13d,r13d
-    0x269d0c2: xor    esi,esi
-    0x269d0c4: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269d0c9: cmp    BYTE PTR [rsp+0x18],0x0
-    0x269d0ce: je     269d137
-    0x269d0d0: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269d0d5: mov    rdi,rax
-    0x269d0d8: call   1e1d030 <GameCore::Game::GlobalParameters::HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN() const@plt>
-    0x269d0dd: test   eax,eax
-    0x269d0df: js     269d0f1
-    0x269d0e1: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269d0e6: mov    rdi,rax
-    0x269d0e9: call   1e1d030 <GameCore::Game::GlobalParameters::HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN() const@plt>
-    0x269d0ee: mov    r13d,eax
-    0x269d0f1: lea    rdi,[rsp+0x8]
-    0x269d0f6: mov    esi,r13d
-    0x269d0f9: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x269d0fe: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x269d103: mov    rbp,rax
-    0x269d106: lea    rdi,[rsp+0x40]
-    0x269d10b: lea    rsi,[rsp+0x8]
-    0x269d110: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x269d115: lea    r13,[rsp+0x10]
-    0x269d11a: mov    rdi,r13
-    0x269d11d: mov    rsi,rbp
-    0x269d120: lea    rdx,[rsp+0x40]
-    0x269d125: call   1e93e50 <GameCore::Rules::Economic::Instance::AdjustForGameSpeedInverted(FixedPointT<8u>)@plt>
-    0x269d12a: lea    rdi,[rsp+0x8]
-    0x269d12f: mov    rsi,r13
-    0x269d132: jmp    269d203
-    0x269d137: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269d13c: mov    rdi,rax
-    0x269d13f: call   1eeb150 <GameCore::Game::GlobalParameters::HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE() const@plt>
-    0x269d144: test   eax,eax
-    0x269d146: js     269d159
-    0x269d148: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269d14d: mov    rdi,rax
-    0x269d150: call   1eeb150 <GameCore::Game::GlobalParameters::HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE() const@plt>
-    0x269d155: mov    esi,eax
-    0x269d157: jmp    269d15b
-    0x269d159: xor    esi,esi
-    0x269d15b: lea    r13,[rsp+0x10]
-    0x269d160: mov    rdi,r13
-    0x269d163: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269d168: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x269d16d: mov    rbp,rax
-    0x269d170: lea    rdi,[rsp+0x30]
-    0x269d175: mov    rsi,r13
-    0x269d178: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x269d17d: lea    r13,[rsp+0x38]
-    0x269d182: mov    rdi,r13
-    0x269d185: mov    rsi,rbp
-    0x269d188: lea    rdx,[rsp+0x30]
-    0x269d18d: call   1e93e50 <GameCore::Rules::Economic::Instance::AdjustForGameSpeedInverted(FixedPointT<8u>)@plt>
-    0x269d192: lea    rdi,[rsp+0x10]
-    0x269d197: mov    rsi,r13
-    0x269d19a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x269d19f: lea    rax,[r12+0xe8]
-    0x269d1a7: mov    QWORD PTR [rsp+0x48],rax
-    0x269d1ac: lea    rdi,[r12+0xf8]
-    0x269d1b4: mov    esi,r15d
-    0x269d1b7: call   1ec5cc0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x269d1bc: mov    esi,DWORD PTR [rax]
-    0x269d1be: lea    rbp,[rsp+0x38]
-    0x269d1c3: mov    rdi,rbp
-    0x269d1c6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269d1cb: mov    rdi,rbp
-    0x269d1ce: lea    rsi,[rsp+0x10]
-    0x269d1d3: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x269d1d8: mov    rdi,rbp
-    0x269d1db: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x269d1e0: mov    r13d,eax
-    0x269d1e3: mov    rdi,QWORD PTR [rsp+0x48]
-    0x269d1e8: call   1e6a750 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269d1ed: mov    rdi,rax
-    0x269d1f0: mov    esi,r15d
-    0x269d1f3: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x269d1f8: mov    DWORD PTR [rax],r13d
-    0x269d1fb: lea    rdi,[rsp+0x8]
-    0x269d200: mov    rsi,rbp
-    0x269d203: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x269d208: lea    rbp,[rsp+0x10]
-    0x269d20d: mov    esi,0x64
-    0x269d212: mov    rdi,rbp
-    0x269d215: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269d21a: lea    rdi,[rsp+0x8]
-    0x269d21f: mov    rsi,rbp
-    0x269d222: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x269d227: test   al,al
-    0x269d229: je     269d231
-    0x269d22b: mov    ebp,DWORD PTR [rsp+0x14]
-    0x269d22f: jmp    269d260
-    0x269d231: lea    rdx,[rip+0x865381]        # 2f025b9 <Serialization::CurrentVersion+0x20d>
-    0x269d238: mov    esi,0x64
-    0x269d23d: mov    rdi,QWORD PTR [rsp+0x50]
-    0x269d242: call   1fb94d0 <GameCore::Game::Instance::GetRandNum(unsigned short, char const*)@plt>
-    0x269d247: movzx  ebp,ax
-    0x269d24a: lea    rdi,[rsp+0x8]
-    0x269d24f: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x269d254: cmp    eax,ebp
-    0x269d256: mov    ebp,DWORD PTR [rsp+0x14]
-    0x269d25a: jl     269d33f
-    0x269d260: mov    rdi,r12
-    0x269d263: call   1eaa0b0 <GameCore::Player::Heroes::GetNextHeroClassDiscovery() const@plt>
-    0x269d268: mov    r13d,eax
-    0x269d26b: cmp    r13d,0xffffffff
-    0x269d26f: je     269d33f
-    0x269d275: mov    r14d,ebp
-    0x269d278: lea    rdi,[rsp+0x8]
-    0x269d27d: call   1eba520 <GameCore::Player::HeroDiscoverySourceData::HeroDiscoverySourceData()@plt>
-    0x269d282: mov    ebp,DWORD PTR [rsp+0x18]
-    0x269d286: mov    eax,ebp
-    0x269d288: add    al,0x3
-    0x269d28a: movzx  eax,al
-    0x269d28d: mov    DWORD PTR [rsp+0x8],eax
-    0x269d291: mov    rdi,rbx
-    0x269d294: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269d299: mov    DWORD PTR [rsp+0xc],eax
-    0x269d29d: mov    rax,QWORD PTR [rsp+0x8]
-    0x269d2a2: mov    QWORD PTR [rsp+0x28],rax
-    0x269d2a7: lea    rcx,[rsp+0x28]
-    0x269d2ac: mov    edx,0x1
-    0x269d2b1: mov    rdi,r12
-    0x269d2b4: mov    esi,r13d
-    0x269d2b7: call   1f4e050 <GameCore::Player::Heroes::SetHeroDiscovered(GameCore::HeroClassTypes, bool, GameCore::Player::HeroDiscoverySourceData)@plt>
-    0x269d2bc: lea    rdi,[rsp+0x28]
-    0x269d2c1: call   1f4ac30 <GameCore::Player::HeroDiscoverySourceData::~HeroDiscoverySourceData()@plt>
-    0x269d2c6: test   bpl,bpl
-    0x269d2c9: jne    269d2ee
-    0x269d2cb: test   r14b,r14b
-    0x269d2ce: jne    269d2ee
-    0x269d2d0: lea    rdi,[r12+0xe8]
-    0x269d2d8: call   1e6a750 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Heroes>::edit()@plt>
-    0x269d2dd: mov    rdi,rax
-    0x269d2e0: mov    esi,r15d
-    0x269d2e3: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x269d2e8: mov    DWORD PTR [rax],0x0
-    0x269d2ee: call   1eb1b40 <GameCore::Game::HeroesManager::Get()@plt>
-    0x269d2f3: mov    rbx,rax
-    0x269d2f6: mov    rdi,QWORD PTR [r12+0x98]
-    0x269d2fe: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269d303: mov    ebp,eax
-    0x269d305: lea    rsi,[rip+0x8652f9]        # 2f02605 <Serialization::CurrentVersion+0x259>
-    0x269d30c: lea    rdi,[rsp+0x20]
-    0x269d311: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x269d316: lea    rcx,[rsp+0x20]
-    0x269d31b: mov    rdi,rbx
-    0x269d31e: mov    esi,r13d
-    0x269d321: mov    edx,ebp
-    0x269d323: call   1e5afc0 <GameCore::Game::HeroesManager::LogEvent(GameCore::HeroClassTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>) const@plt>
-    0x269d328: lea    rdi,[rsp+0x20]
-    0x269d32d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x269d332: lea    rdi,[rsp+0x8]
-    0x269d337: call   1f4ac30 <GameCore::Player::HeroDiscoverySourceData::~HeroDiscoverySourceData()@plt>
-    0x269d33c: mov    r14d,r13d
-    0x269d33f: mov    eax,r14d
-    0x269d342: add    rsp,0x58
-    0x269d346: pop    rbx
-    0x269d347: pop    r12
-    0x269d349: pop    r13
-    0x269d34b: pop    r14
-    0x269d34d: pop    r15
-    0x269d34f: pop    rbp
-    0x269d350: ret
-    0x269d351: mov    rbx,rax
-    0x269d354: lea    rdi,[rsp+0x20]
-    0x269d359: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x269d35e: jmp    269d372
-    0x269d360: mov    rbx,rax
-    0x269d363: lea    rdi,[rsp+0x28]
-    0x269d368: call   1f4ac30 <GameCore::Player::HeroDiscoverySourceData::~HeroDiscoverySourceData()@plt>
-    0x269d36d: jmp    269d372
-    0x269d36f: mov    rbx,rax
-    0x269d372: lea    rdi,[rsp+0x8]
-    0x269d377: call   1f4ac30 <GameCore::Player::HeroDiscoverySourceData::~HeroDiscoverySourceData()@plt>
-    0x269d37c: mov    rdi,rbx
-    0x269d37f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x269cf90);
-}
-
 // XP2 pending 0x269d7f0
 bool Player::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     /* XP2 assembly
@@ -4746,361 +3356,6 @@ bool Player::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     0x269d8df: ret
     */
     ::xp2::unimplemented(0x269d7f0);
-}
-
-// XP2 pending 0x269da30
-void Player::OnPlayerInitialized(GameCore::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x269da30: push   rbx
-    0x269da31: mov    rbx,rdi
-    0x269da34: test   rsi,rsi
-    0x269da37: je     269da5e
-    0x269da39: cmp    QWORD PTR [rbx+0x98],rsi
-    0x269da40: jne    269da5e
-    0x269da42: mov    rdi,rbx
-    0x269da45: call   1f5aab0 <GameCore::Player::Heroes::IsAllowedToUse() const@plt>
-    0x269da4a: test   al,al
-    0x269da4c: je     269da5e
-    0x269da4e: lea    rdi,[rbx+0x158]
-    0x269da55: call   1e5ef80 <eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>::size() const@plt>
-    0x269da5a: test   eax,eax
-    0x269da5c: je     269da60
-    0x269da5e: pop    rbx
-    0x269da5f: ret
-    0x269da60: mov    rdi,rbx
-    0x269da63: pop    rbx
-    0x269da64: jmp    1ed03c0 <GameCore::Player::Heroes::RebuildHeroDiscoveryOrder()@plt>
-    */
-    ::xp2::unimplemented(0x269da30);
-}
-
-// XP2 pending 0x269da70
-void Player::OnPlayerPropertyChanged(const GameCore::Player::Instance * pkPlayer, unsigned int uiKey, int iDelta) {
-    /* XP2 assembly
-    0x269da70: push   rbp
-    0x269da71: push   r15
-    0x269da73: push   r14
-    0x269da75: push   r13
-    0x269da77: push   r12
-    0x269da79: push   rbx
-    0x269da7a: sub    rsp,0x38
-    0x269da7e: mov    DWORD PTR [rsp+0xc],ecx
-    0x269da82: mov    ebp,edx
-    0x269da84: mov    rbx,rdi
-    0x269da87: mov    rdi,rsi
-    0x269da8a: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269da8f: mov    r14d,eax
-    0x269da92: mov    rdi,QWORD PTR [rbx+0x98]
-    0x269da99: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269da9e: mov    DWORD PTR [rsp+0x8],ebp
-    0x269daa2: cmp    ebp,0x625f6199
-    0x269daa8: jne    269dc2e
-    0x269daae: cmp    r14d,eax
-    0x269dab1: jne    269dc2e
-    0x269dab7: mov    rdi,QWORD PTR [rbx+0x98]
-    0x269dabe: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x269dac3: mov    rbx,rax
-    0x269dac6: mov    rdi,rbx
-    0x269dac9: call   1f61d00 <GameCore::Player::Units::begin() const@plt>
-    0x269dace: mov    QWORD PTR [rsp+0x10],rax
-    0x269dad3: mov    rdi,rbx
-    0x269dad6: call   1edecd0 <GameCore::Player::Units::end() const@plt>
-    0x269dadb: mov    QWORD PTR [rsp],rax
-    0x269dadf: lea    rdi,[rsp+0x10]
-    0x269dae4: mov    rsi,rsp
-    0x269dae7: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x269daec: test   al,al
-    0x269daee: je     269dc2e
-    0x269daf4: lea    r13,[rsp+0x10]
-    0x269daf9: lea    r15,[rsp+0x30]
-    0x269dafe: lea    r12,[rsp+0x28]
-    0x269db03: mov    rbp,rsp
-    0x269db06: cs nop WORD PTR [rax+rax*1+0x0]
-    0x269db10: mov    rdi,r13
-    0x269db13: call   1ee3800 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x269db18: mov    rbx,rax
-    0x269db1b: mov    rdi,rbx
-    0x269db1e: call   1fb8fd0 <GameCore::Unit::Instance::IsHero() const@plt>
-    0x269db23: test   al,al
-    0x269db25: je     269dc13
-    0x269db2b: mov    rdi,rbx
-    0x269db2e: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x269db33: mov    edi,eax
-    0x269db35: call   1ebc620 <GameCore::Rules::Units::Shared::Instance::GetUnitBaseLifespan(GameCore::UnitTypes)@plt>
-    0x269db3a: mov    rdi,r15
-    0x269db3d: mov    esi,eax
-    0x269db3f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269db44: lea    rbp,[rsp+0x20]
-    0x269db49: mov    rdi,rbp
-    0x269db4c: mov    esi,DWORD PTR [rsp+0xc]
-    0x269db50: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269db55: xor    ecx,ecx
-    0x269db57: mov    rdi,r12
-    0x269db5a: mov    rsi,r15
-    0x269db5d: mov    rdx,rbp
-    0x269db60: call   1e7c870 <FixedPointT<8u>::ScaleByPercentage(FixedPointT<8u> const&, bool*) const@plt>
-    0x269db65: mov    rdi,r15
-    0x269db68: mov    rsi,rbx
-    0x269db6b: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x269db70: mov    rdi,r15
-    0x269db73: call   1ee48d0 <GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID const&)@plt>
-    0x269db78: mov    r14,rax
-    0x269db7b: mov    rdi,r14
-    0x269db7e: call   1f16310 <GameCore::Unit::IInstance::GetDynamicProperties() const@plt>
-    0x269db83: mov    rcx,QWORD PTR [rax]
-    0x269db86: mov    esi,0xb16c65f9
-    0x269db8b: mov    rdi,rax
-    0x269db8e: call   QWORD PTR [rcx+0x70]
-    0x269db91: mov    rdi,rax
-    0x269db94: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x269db99: mov    ebx,eax
-    0x269db9b: test   ebx,ebx
-    0x269db9d: je     269dc10
-    0x269db9f: mov    rdi,r12
-    0x269dba2: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x269dba7: add    ebx,eax
-    0x269dba9: mov    rdi,r14
-    0x269dbac: call   1ed45b0 <GameCore::Unit::Instance::EditDynamicProperties()@plt>
-    0x269dbb1: mov    rcx,QWORD PTR [rax]
-    0x269dbb4: mov    esi,0xb16c65f9
-    0x269dbb9: mov    rdi,rax
-    0x269dbbc: mov    edx,ebx
-    0x269dbbe: call   QWORD PTR [rcx+0x90]
-    0x269dbc4: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x269dbc9: mov    rdi,rax
-    0x269dbcc: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x269dbd1: lea    rdi,[rax+0x1620]
-    0x269dbd8: mov    edx,0xb16c65f9
-    0x269dbdd: mov    rsi,r14
-    0x269dbe0: call   1ee3650 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::Unit::Instance*, unsigned int)@plt>
-    0x269dbe5: mov    esi,0xbba42db5
-    0x269dbea: lea    rdi,[rsp+0x18]
-    0x269dbef: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x269dbf4: mov    rdi,r15
-    0x269dbf7: mov    rsi,r14
-    0x269dbfa: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x269dbff: mov    rdi,QWORD PTR [rsp+0x18]
-    0x269dc04: mov    rsi,r15
-    0x269dc07: mov    edx,DWORD PTR [rsp+0x8]
-    0x269dc0b: call   1fb5910 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, int)@plt>
-    0x269dc10: mov    rbp,rsp
-    0x269dc13: mov    rdi,r13
-    0x269dc16: call   1f4f740 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x269dc1b: mov    rdi,r13
-    0x269dc1e: mov    rsi,rbp
-    0x269dc21: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x269dc26: test   al,al
-    0x269dc28: jne    269db10
-    0x269dc2e: add    rsp,0x38
-    0x269dc32: pop    rbx
-    0x269dc33: pop    r12
-    0x269dc35: pop    r13
-    0x269dc37: pop    r14
-    0x269dc39: pop    r15
-    0x269dc3b: pop    rbp
-    0x269dc3c: ret
-    */
-    ::xp2::unimplemented(0x269da70);
-}
-
-// XP2 pending 0x269dc40
-void Player::OnCityPropertyChanged(const GameCore::City::Instance * pkCity, unsigned int uiKey, int iDelta) {
-    /* XP2 assembly
-    0x269dc40: push   rbp
-    0x269dc41: push   r15
-    0x269dc43: push   r14
-    0x269dc45: push   r13
-    0x269dc47: push   r12
-    0x269dc49: push   rbx
-    0x269dc4a: sub    rsp,0x58
-    0x269dc4e: mov    DWORD PTR [rsp+0xc],ecx
-    0x269dc52: mov    ebp,edx
-    0x269dc54: mov    r13,rsi
-    0x269dc57: mov    rbx,rdi
-    0x269dc5a: mov    rdi,r13
-    0x269dc5d: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x269dc62: mov    r14d,eax
-    0x269dc65: mov    rdi,QWORD PTR [rbx+0x98]
-    0x269dc6c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269dc71: mov    DWORD PTR [rsp+0x8],ebp
-    0x269dc75: cmp    ebp,0xabe36d13
-    0x269dc7b: jne    269de6b
-    0x269dc81: cmp    r14d,eax
-    0x269dc84: jne    269de6b
-    0x269dc8a: call   1eb1b40 <GameCore::Game::HeroesManager::Get()@plt>
-    0x269dc8f: mov    QWORD PTR [rsp+0x28],rax
-    0x269dc94: mov    rdi,QWORD PTR [rbx+0x98]
-    0x269dc9b: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x269dca0: mov    rbx,rax
-    0x269dca3: mov    rdi,rbx
-    0x269dca6: call   1f61d00 <GameCore::Player::Units::begin() const@plt>
-    0x269dcab: mov    QWORD PTR [rsp+0x18],rax
-    0x269dcb0: mov    rdi,rbx
-    0x269dcb3: call   1edecd0 <GameCore::Player::Units::end() const@plt>
-    0x269dcb8: mov    QWORD PTR [rsp+0x10],rax
-    0x269dcbd: lea    rdi,[rsp+0x18]
-    0x269dcc2: lea    rsi,[rsp+0x10]
-    0x269dcc7: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x269dccc: test   al,al
-    0x269dcce: je     269de6b
-    0x269dcd4: lea    rbp,[rsp+0x18]
-    0x269dcd9: lea    rbx,[rsp+0x48]
-    0x269dcde: lea    r14,[rsp+0x50]
-    0x269dce3: lea    r15,[rsp+0x10]
-    0x269dce8: mov    QWORD PTR [rsp+0x20],r13
-    0x269dced: nop    DWORD PTR [rax]
-    0x269dcf0: mov    rdi,rbp
-    0x269dcf3: call   1ee3800 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x269dcf8: mov    r12,rax
-    0x269dcfb: mov    rdi,r12
-    0x269dcfe: call   1fb8fd0 <GameCore::Unit::Instance::IsHero() const@plt>
-    0x269dd03: test   al,al
-    0x269dd05: je     269de50
-    0x269dd0b: mov    rdi,r12
-    0x269dd0e: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x269dd13: mov    edi,eax
-    0x269dd15: call   1e253f0 <GameCore::Game::HeroesManager::GetUnitHeroClassType(GameCore::UnitTypes)@plt>
-    0x269dd1a: cmp    eax,0xffffffff
-    0x269dd1d: je     269de50
-    0x269dd23: mov    rdi,rbx
-    0x269dd26: mov    rsi,QWORD PTR [rsp+0x28]
-    0x269dd2b: mov    edx,eax
-    0x269dd2d: call   1f6e3d0 <GameCore::Game::HeroesManager::GetHeroOriginCityID(GameCore::HeroClassTypes) const@plt>
-    0x269dd32: mov    rdi,r14
-    0x269dd35: mov    rsi,r13
-    0x269dd38: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x269dd3d: mov    rdi,rbx
-    0x269dd40: mov    rsi,r14
-    0x269dd43: call   1fa6cc0 <GameCore::Player::ComponentID::operator!=(GameCore::Player::ComponentID const&) const@plt>
-    0x269dd48: test   al,al
-    0x269dd4a: jne    269de50
-    0x269dd50: mov    rdi,r12
-    0x269dd53: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x269dd58: mov    edi,eax
-    0x269dd5a: call   1ebc620 <GameCore::Rules::Units::Shared::Instance::GetUnitBaseLifespan(GameCore::UnitTypes)@plt>
-    0x269dd5f: mov    rdi,r14
-    0x269dd62: mov    esi,eax
-    0x269dd64: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269dd69: lea    rbx,[rsp+0x38]
-    0x269dd6e: mov    rdi,rbx
-    0x269dd71: mov    esi,DWORD PTR [rsp+0xc]
-    0x269dd75: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269dd7a: xor    ecx,ecx
-    0x269dd7c: lea    r13,[rsp+0x40]
-    0x269dd81: mov    rdi,r13
-    0x269dd84: mov    rsi,r14
-    0x269dd87: mov    rdx,rbx
-    0x269dd8a: call   1e7c870 <FixedPointT<8u>::ScaleByPercentage(FixedPointT<8u> const&, bool*) const@plt>
-    0x269dd8f: mov    rdi,r14
-    0x269dd92: mov    rsi,r12
-    0x269dd95: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x269dd9a: mov    rdi,r14
-    0x269dd9d: call   1ee48d0 <GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID const&)@plt>
-    0x269dda2: mov    r12,rax
-    0x269dda5: mov    rdi,r12
-    0x269dda8: call   1f16310 <GameCore::Unit::IInstance::GetDynamicProperties() const@plt>
-    0x269ddad: mov    rcx,QWORD PTR [rax]
-    0x269ddb0: mov    esi,0xb16c65f9
-    0x269ddb5: mov    rdi,rax
-    0x269ddb8: call   QWORD PTR [rcx+0x70]
-    0x269ddbb: mov    rdi,rax
-    0x269ddbe: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x269ddc3: mov    ebx,eax
-    0x269ddc5: test   ebx,ebx
-    0x269ddc7: je     269de3a
-    0x269ddc9: mov    rdi,r13
-    0x269ddcc: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x269ddd1: add    ebx,eax
-    0x269ddd3: mov    rdi,r12
-    0x269ddd6: call   1ed45b0 <GameCore::Unit::Instance::EditDynamicProperties()@plt>
-    0x269dddb: mov    rcx,QWORD PTR [rax]
-    0x269ddde: mov    esi,0xb16c65f9
-    0x269dde3: mov    rdi,rax
-    0x269dde6: mov    edx,ebx
-    0x269dde8: call   QWORD PTR [rcx+0x90]
-    0x269ddee: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x269ddf3: mov    rdi,rax
-    0x269ddf6: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x269ddfb: lea    rdi,[rax+0x1620]
-    0x269de02: mov    edx,0xb16c65f9
-    0x269de07: mov    rsi,r12
-    0x269de0a: call   1ee3650 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::Unit::Instance*, unsigned int)@plt>
-    0x269de0f: mov    esi,0xbba42db5
-    0x269de14: lea    rdi,[rsp+0x30]
-    0x269de19: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x269de1e: mov    rdi,r14
-    0x269de21: mov    rsi,r12
-    0x269de24: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x269de29: mov    rdi,QWORD PTR [rsp+0x30]
-    0x269de2e: mov    rsi,r14
-    0x269de31: mov    edx,DWORD PTR [rsp+0x8]
-    0x269de35: call   1fb5910 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, int)@plt>
-    0x269de3a: lea    rbx,[rsp+0x48]
-    0x269de3f: mov    r13,QWORD PTR [rsp+0x20]
-    0x269de44: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x269de50: mov    rdi,rbp
-    0x269de53: call   1f4f740 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x269de58: mov    rdi,rbp
-    0x269de5b: mov    rsi,r15
-    0x269de5e: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x269de63: test   al,al
-    0x269de65: jne    269dcf0
-    0x269de6b: add    rsp,0x58
-    0x269de6f: pop    rbx
-    0x269de70: pop    r12
-    0x269de72: pop    r13
-    0x269de74: pop    r14
-    0x269de76: pop    r15
-    0x269de78: pop    rbp
-    0x269de79: ret
-    */
-    ::xp2::unimplemented(0x269dc40);
-}
-
-// XP2 pending 0x269de80
-void Player::OnBuildingConstructed(GameCore::City::Instance * pkCity, GameCore::BuildingTypes eBuilding, int iPlotIndex, bool bOriginalConstruction) {
-    /* XP2 assembly
-    0x269de80: push   rbp
-    0x269de81: push   r14
-    0x269de83: push   rbx
-    0x269de84: mov    r14d,edx
-    0x269de87: mov    rbx,rdi
-    0x269de8a: mov    rdi,rsi
-    0x269de8d: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x269de92: mov    ebp,eax
-    0x269de94: mov    rdi,QWORD PTR [rbx+0x98]
-    0x269de9b: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x269dea0: cmp    r14d,0xffffffff
-    0x269dea4: je     269def1
-    0x269dea6: cmp    ebp,eax
-    0x269dea8: jne    269def1
-    0x269deaa: cmp    DWORD PTR [rbx+0x1e8],0xffffffff
-    0x269deb1: je     269def1
-    0x269deb3: call   1fa6760 <GameCore::Definitions::GetProjectDefinitions()@plt>
-    0x269deb8: mov    esi,DWORD PTR [rbx+0x1e8]
-    0x269debe: mov    rdi,rax
-    0x269dec1: call   1e35240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::At(unsigned int) const@plt>
-    0x269dec6: test   rax,rax
-    0x269dec9: je     269def1
-    0x269decb: mov    rdi,rax
-    0x269dece: call   1edcf60 <GameCore::Definition::Project::GetRequiredBuildingReference() const@plt>
-    0x269ded3: test   rax,rax
-    0x269ded6: je     269def1
-    0x269ded8: mov    rdi,rax
-    0x269dedb: call   1e58e50 <GameCore::Definition::Building::GetCollectionIndex() const@plt>
-    0x269dee0: cmp    eax,r14d
-    0x269dee3: jne    269def1
-    0x269dee5: mov    rdi,rbx
-    0x269dee8: pop    rbx
-    0x269dee9: pop    r14
-    0x269deeb: pop    rbp
-    0x269deec: jmp    1e58ab0 <GameCore::Player::Heroes::RefreshHeroDiscoveryProject()@plt>
-    0x269def1: pop    rbx
-    0x269def2: pop    r14
-    0x269def4: pop    rbp
-    0x269def5: ret
-    */
-    ::xp2::unimplemented(0x269de80);
 }
 
 } // namespace c6::heroes

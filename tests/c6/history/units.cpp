@@ -271,6 +271,7 @@ struct HeroFixture : Fixture {
         grants.hero_manager = &heroes;
         heroes.enabled = true;
         heroes.world = &transfer;
+        heroes.SubscribeToSignals();
         heroes.classes[6].unit = 2;
         heroes.players.try_emplace(0, heroes, 0, projects, stats);
         city.gold.unit_faith.resize(definitions.size());
@@ -420,18 +421,15 @@ void hero_results() {
     manager.OnCombatOcurred(result);
     ability.type = 20;
     ability.bits = std::uint64_t{1} << 32;
-    int queries = 0, actions = 0;
-    manager.can_resurrect = [&](const auto& hero, const auto& other) {
-        check(&hero == &a.unit && &other == &b.unit, "attacker hero has priority");
-        return ++queries == 2;
-    };
-    manager.resurrect = [&](const auto&, const auto&, PlotCoord plot, Id damage) {
-        check(damage == 83 && plot == PlotCoord{3, 2}, "prior damage and encounter location");
-        ++actions;
-    };
+    auto& roster = f.grants.State(0);
+    roster.CreateAt(a.unit.id);
+    f.grants.State(1).CreateAt(b.unit.id);
     manager.OnCombatOcurred(result);
-    manager.OnCombatOcurred(result);
-    check(queries == 2 && actions == 1 && f.list.empty(), "separate query and effect");
+    check(roster.units.size() == 1 && f.list.empty(), "attacker takes priority and cannot resurrect a hero");
+    b.unit.hero_class = -1;
+    f.signals.combat_occurred.Emit(result);
+    check(roster.units.size() == 2 && f.stats.GetNumUnitsConstructed(2) == 1, "resurrection through combat signal");
+    b.unit.hero_class = 6;
     a.unit.hero_class = -1;
     manager.OnCombatOcurred(result);
     a.unit.hero_class = 6;

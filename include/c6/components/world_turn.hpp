@@ -76,6 +76,9 @@ struct CongressComponent final : ManagerBinding<congress::Manager> {
 
 struct HeroesComponent final : ManagerBinding<heroes::Manager> {
     using ManagerBinding::ManagerBinding;
+    void Initialize() override;
+    void InitializePostLoad() override;
+    void Uninitialize() override;
     static heroes::Manager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };

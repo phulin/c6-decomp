@@ -12,6 +12,7 @@
 #include <vector>
 
 namespace c6 {
+struct ProjectAmenities;
 struct TurnUnit;
 struct NotificationTarget;
 struct ProductionDiagnostics;
@@ -20,7 +21,7 @@ namespace world { struct EventChoices; }
 namespace ranged_operations { struct Results; }
 namespace city_transfer { struct World; }
 namespace found_city { struct Record; }
-namespace initialization { struct StartingUnit; }
+namespace initialization { struct StartingUnit; struct Player; }
 namespace plot_yield { struct Rules; }
 namespace player_effects { struct Grants; }
 namespace stats { struct Stats; }
@@ -73,12 +74,15 @@ struct Player {
     Manager& manager;
     Int id;
     player_effects::Grants& grants;
-    const stats::Stats& stats;
+    stats::Stats& stats;
     Int discovery_project = -1, hut_chance = 0;
     std::vector<bool> discovered{};
     std::vector<Int> influence_chance{}, suzerain_count{};
     std::vector<Weight> order{};
     std::vector<Claim> claims{};
+    std::uint64_t archive_id = UINT32_MAX;
+    std::vector<std::function<void()>> handles{};
+    ~Player() { UnsubscribeFromSignals(); }
 
     void Reset();
     [[nodiscard]] bool IsAllowedToUse() const;
@@ -107,30 +111,21 @@ public:
     static void Construct(GameCore::Player::Instance * pkParent);
     // XP2 declaration 0x269b910
     void Destruct();
-    // XP2 declaration 0x269b9a0
-    void Initialize(GameCore::Player::Instance * pkPlayer);
-    // XP2 declaration 0x269bb90
+    void Initialize(initialization::Player& parent);
     void SubscribeToSignals();
-    // XP2 declaration 0x269bdb0
     void Uninitialize();
-    // XP2 declaration 0x269be30
     void UnsubscribeFromSignals();
     // XP2 declaration 0x269c3c0
     String::Basic DiscoveryOrderToString() const;
     // XP2 declaration 0x269cad0
     bool AIAttemptDiscoverHero();
-    // XP2 declaration 0x269cf90
-    GameCore::HeroClassTypes InfluenceCityStateAttemptDiscoverHero(GameCore::Player::Instance * pkToPlayer, bool bForce);
+    Int InfluenceCityStateAttemptDiscoverHero(const initialization::Player* to, bool force);
     // XP2 declaration 0x269d7f0
     bool CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const;
-    // XP2 declaration 0x269da30
-    void OnPlayerInitialized(GameCore::Player::Instance * pkPlayer);
-    // XP2 declaration 0x269da70
-    void OnPlayerPropertyChanged(const GameCore::Player::Instance * pkPlayer, unsigned int uiKey, int iDelta);
-    // XP2 declaration 0x269dc40
-    void OnCityPropertyChanged(const GameCore::City::Instance * pkCity, unsigned int uiKey, int iDelta);
-    // XP2 declaration 0x269de80
-    void OnBuildingConstructed(GameCore::City::Instance * pkCity, GameCore::BuildingTypes eBuilding, int iPlotIndex, bool bOriginalConstruction);
+    void OnPlayerInitialized(initialization::Player* player);
+    void OnPlayerPropertyChanged(const initialization::Player* player, std::uint32_t key, Int delta);
+    void OnCityPropertyChanged(const CityRecord* city, std::uint32_t key, Int delta);
+    void OnBuildingConstructed(CityRecord* city, Int building, Int, bool);
 };
 
 struct PlayerTotals {
@@ -193,8 +188,11 @@ struct Manager {
     void OnUnitDestroyed(Unit*);
     void OnUnitPropertyChanged(Unit*, std::uint32_t key) const;
     void OnCombatOcurred(const ranged_operations::Results&) const;
-    std::function<bool(const Unit&, const Unit&)> can_resurrect{};
-    std::function<void(const Unit&, const Unit&, PlotCoord, Int)> resurrect{};
+    std::span<const ProjectAmenities> projects{};
+    Int threshold = 0, influence_percent = 10, suzerain_percent = 100;
+    std::uint64_t archive_id = UINT32_MAX;
+    std::vector<std::function<void()>> handles{};
+    ~Manager() { UnsubscribeFromSignals(); }
     bool TryPlaceHeroEpic(const Unit*, Int work);
     void CreateHeroEpicGreatWork(const Unit&);
     void ConsiderAntiquitySite(c6::world::EventChoices&, PlotCoord, const Map::Plot&) const;
@@ -228,15 +226,11 @@ public:
     // XP2 declaration 0x26550c0
     // XP2 declaration 0x26551e0
     void Destruct();
-    // XP2 declaration 0x2655220
-    void Initialize(GameCore::Game::IInstance * pkParent);
-    // XP2 declaration 0x2655360
+    void Initialize(city_transfer::World& parent);
     void SubscribeToSignals();
     // XP2 declaration 0x2655c50
     void InitializeLogging();
-    // XP2 declaration 0x2655da0
     void Uninitialize();
-    // XP2 declaration 0x2655df0
     void UnsubscribeFromSignals();
     // XP2 declaration 0x2656090
     const GameCore::Game::Instance * GetParent() const;
@@ -244,10 +238,8 @@ public:
     GameCore::Game::Instance * EditParent();
     // XP2 declaration 0x2657370
     void OnArtifactExtracted(GameCore::Unit::Instance * pkUnit, GameCore::Map::Plot::Instance * pkPlot, GameCore::GreatWorkTypes eGreatWork);
-    // XP2 declaration 0x2657600
-    void OnUnitFindWonder(const GameCore::Unit::Instance * pkViewingUnit, GameCore::FeatureTypes eNaturalWonderFeature, GameCore::PlotCoord kLocation);
-    // XP2 declaration 0x2657720
-    void OnUnitFindNewContinent(const GameCore::Unit::Instance * pkViewingUnit, GameCore::ContinentTypes eContinent);
+    void OnUnitFindWonder(const Unit* unit, Int, PlotCoord);
+    void OnUnitFindNewContinent(const Unit* unit, Int);
     // XP2 declaration 0x2657840
     void OnCheckNewFaithPurchases(GameCore::PlayerTypes ePlayer, GameCore::FixedPoint xNewFaithTotal, GameCore::FixedPoint xOldFaithTotal);
     // XP2 declaration 0x2657a00
@@ -258,20 +250,16 @@ public:
     void SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const;
     // XP2 declaration 0x2658530
     void OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::Player::Instance * pkSecondPlayer);
-    // XP2 declaration 0x26585d0
-    void OnPlayerGaveInfluenceToken(GameCore::Player::Instance * pkFromPlayer, GameCore::Player::Instance * pkToPlayer, int iTokensReceived);
-    // XP2 declaration 0x2658660
-    static bool CanResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit);
-    // XP2 declaration 0x26586f0
-    static void ResurrectKill(const GameCore::Unit::Instance * pkHeroUnit, const GameCore::Unit::Instance * pkVictimUnit, const GameCore::PlotCoord & kLocation, int iPreCombatDamage);
+    void OnPlayerGaveInfluenceToken(const initialization::Player* from, const initialization::Player* to, Int count);
+    bool CanResurrectKill(const Unit* hero, const Unit* victim) const;
+    void ResurrectKill(const Unit* hero, const Unit* victim, PlotCoord location, Int damage) const;
     // XP2 declaration 0x2658840
     void SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const;
     // XP2 declaration 0x2658930
     void SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const;
     // XP2 declaration 0x2658c00
     bool IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const;
-    // XP2 declaration 0x2659750
-    bool TryAddHeroArtifactToBuilding(GameCore::Unit::Instance * pkUnit);
+    bool TryAddHeroArtifactToBuilding(const Unit* unit);
     // XP2 declaration 0x2659c60
     static bool CanStartCommand(const uint32_t uiCommandHash, const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
 };

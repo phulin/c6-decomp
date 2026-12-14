@@ -315,11 +315,7 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
         const auto* cities = territory && territory->players.contains(owner)
             ? &territory->players.at(owner) : grants.game.players.at(owner).GetCities();
         const found_city::Record* origin = cities ? teleport_operations::FindCity(*cities, city) : nullptr;
-        if (heroes && heroes->IsActive()) {
-            auto* home = heroes->FindCity(owner, city);
-            heroes->OnUnitInitialized(unit, home);
-            origin = home;
-        }
+        if (!origin && heroes) origin = heroes->FindCity(owner, city);
         grants.game.GetSignals().unit_initialized.Emit(unit, origin);
         if (created) created(*unit, city);
     }

@@ -1,5 +1,6 @@
 #include "c6/weighted/utilities_weighted_vector.hpp"
 #include "c6/components/archaeology.hpp"
+#include "c6/heroes.hpp"
 #include "c6/components/culture_components.hpp"
 #include "GameCore/Definition/converter.hpp"
 #include "GameCore/Definition/era.hpp"
@@ -586,8 +587,10 @@ void World::AddArtifactToBuilding(StartingUnit& unit) {
     const Id work = state.GetGreatWorkIndex();
     if (Hash(work) >= GetGreatWorks().size()) return;
     const Id type = GetGreatWorks()[work].type;
-    if (Hash(type) < culture.rules.definitions.size() && try_hero_artifact && try_hero_artifact(unit))
-        return;
+    if (Hash(type) < culture.rules.definitions.size()) {
+        auto* heroes = harvest.build.game.grants.hero_manager;
+        if (heroes && heroes->TryAddHeroArtifactToBuilding(&unit)) return;
+    }
     const Id building = state.GetHomeBuilding();
     auto& home = buildings(unit.owner, state.GetHomeCityID());
     const Id slot = home.GetFreeSlot(building);

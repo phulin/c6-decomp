@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x2656d80	c6::heroes::Manager::OnUnitPropertyChanged	tests/c6/history/units.cpp hero_producers	implemented	Live lifespan property. Low-lifespan notices, expiration notices and logs excluded.
-0x2657100	c6::heroes::Manager::OnCombatOcurred	tests/c6/history/units.cpp hero_results	implemented	Resolved results. Supply resurrection eligibility and effect. Notices and logs excluded.
+0x2657100	c6::heroes::Manager::OnCombatOcurred	tests/c6/history/units.cpp hero_results	implemented	Resolved results. Live hero resurrection and unit stats. Notices and logs excluded.
 0x29e34a0	c6::history::UnitDispatchers::InitializeHeroCreated	tests/c6/history/units.cpp subscriptions, hero_events	implemented	Game signal +0x1938.
 0x29e3510	c6::history::UnitDispatchers::OnHeroCreated	tests/c6/history/units.cpp hero_events, hero_producers	implemented	Bound hero classes and player statistics before construction count advances. Naval first shared with ordinary units.
 0x29e3730	c6::history::UnitDispatchers::InitializeHeroExpired	tests/c6/history/units.cpp subscriptions, hero_events	implemented	Game signal +0x1950.

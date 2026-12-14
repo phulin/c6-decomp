@@ -87,7 +87,6 @@ struct World {
     std::function<void(Id plot_owner, Id player, Hash promise)> update_promise{};
     std::function<void(StartingUnit&, const Plot&, Id type)> extracted{};
     std::function<relics::Buildings&(Id owner, Hash city)> buildings{};
-    std::function<bool(StartingUnit&)> try_hero_artifact{};
 
     // Borrow the ordered history and live route/landmass data for site generation.
     std::span<const Moment> history{};
