@@ -47,10 +47,10 @@ void nodes() {
     using Entry = Map::EventStream::PlotEntry;
     static_assert(sizeof(Entry) == 72);
     Entry plot{};
-    plot.m_kCityAttributes[23] = std::byte{42};
+    plot.m_kCityAttributes.wonder = 0x2a17;
     const BlockAllocatorEventStreamNodePolicy<Entry> copy(plot);
-    plot.m_kCityAttributes[23] = std::byte{};
-    check(copy.data.m_kCityAttributes[23] == std::byte{42}, "last field of inline copy");
+    plot.m_kCityAttributes.wonder = 0;
+    check(copy.data.m_kCityAttributes.wonder == 0x2a17, "last field of inline copy");
 }
 
 struct TestPool : Pool {
