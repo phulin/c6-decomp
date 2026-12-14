@@ -861,33 +861,9 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x21eb5a0 Boost::SetBoostClass
-// XP2 test 0x21eb5c0 Boost::SetBoostingCivicType
-// XP2 test 0x21eb620 Boost::SetBoostingTechType
-// XP2 test 0x21eb680 Boost::SetBuildingType
-// XP2 test 0x21eb6e0 Boost::SetCivicType
-// XP2 test 0x21eb740 Boost::SetDistrictType
-// XP2 test 0x21eb7a0 Boost::SetGovernmentSlotType
-// XP2 test 0x21eb810 Boost::SetGovernmentTierType
-// XP2 test 0x21eb880 Boost::SetImprovementType
-// XP2 test 0x21eb8f0 Boost::SetRequirementSetId
-// XP2 test 0x21eb960 Boost::SetResourceType
-// XP2 test 0x21eb9d0 Boost::SetTechnologyType
-// XP2 test 0x21eba40 Boost::SetTriggerDescription
-// XP2 test 0x21eba60 Boost::SetTriggerLongDescription
-// XP2 test 0x21eba80 Boost::SetUnit1Type
-// XP2 test 0x21ebaf0 Boost::SetUnit2Type
 // XP2 test 0x2223520 Boost::Boost
-// XP2 test 0x2223760 Boost::SetDatabaseRowId
-// XP2 test 0x2223770 Boost::SetBoost
-// XP2 test 0x2223780 Boost::SetBoostID
-// XP2 test 0x2223790 Boost::SetNumItems
-// XP2 test 0x22237a0 Boost::SetIsRequiresResource
-// XP2 test 0x22237c0 Boost::SetTriggerId
 // XP2 test 0x2278cd0 Boost::~Boost
 // XP2 test 0x2278da0 Boost::~Boost
-// XP2 test 0x2284260 Boost::GetDatabaseRowId
-// XP2 test 0x2849c60 Boost::GetGovernmentSlotType
 
 // XP2 test 0x21d6230 Technology::GetEmbarkUnitReference
 // XP2 test 0x21d6270 Technology::GetUnitCollection

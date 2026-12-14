@@ -217,54 +217,44 @@ struct ResolutionDefinition {
     [[nodiscard]] Int GetCollectionIndex() const;
 
 public:
-    // XP2 declaration 0x2037af0
-    uint32_t GetAITargetChooserHash() const;
-    // XP2 declaration 0x210e420
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2214980
-    void SetAILuaTargetChooser(const char * aILuaTargetChooser);
-    // XP2 declaration 0x22149e0
-    void SetAITargetChooser(const char * aITargetChooser);
-    // XP2 declaration 0x2214a60
-    void SetEarliestEra(const char * earliestEra);
-    // XP2 declaration 0x2214ae0
-    void SetEffect1Description(const char * effect1Description);
-    // XP2 declaration 0x2214b40
-    void SetEffect2Description(const char * effect2Description);
-    // XP2 declaration 0x2214bb0
-    void SetLatestEra(const char * latestEra);
-    // XP2 declaration 0x2214c30
-    void SetName(const char * name);
-    // XP2 declaration 0x2214c50
-    void SetResolutionType(const char * resolutionType);
-    // XP2 declaration 0x2214c90
-    void SetTargetKind(const char * targetKind);
-    // XP2 declaration 0x2214cd0
-    void SetValidationLua(const char * validationLua);
+    std::uint32_t GetAITargetChooserHash() const;
+    std::int32_t GetDatabaseRowId() const;
+    void SetAILuaTargetChooser(const char* value);
+    void SetAITargetChooser(const char* value);
+    void SetEarliestEra(const char* value);
+    void SetEffect1Description(const char* value);
+    void SetEffect2Description(const char* value);
+    void SetLatestEra(const char* value);
+    void SetName(const char* value);
+    void SetResolutionType(const char* value);
+    void SetTargetKind(const char* value);
+    void SetValidationLua(const char* value);
     // XP2 declaration 0x226b060
     static void Construct();
-    // XP2 declaration 0x226b1e0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226b1f0
-    void SetIsInjectionOnly(bool injectionOnly);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsInjectionOnly(bool value);
     // XP2 declaration 0x227f9e0
     // XP2 declaration 0x227fa80
     void Destruct();
-    // XP2 declaration 0x22fc1a0
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     GameCore::Definition::CongressAiChangeReferenceCollection ai_change_collection_reference{};
     void SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference);
     void SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection && effects);
-    // XP2 declaration 0x280cd30
-    uint32_t GetResolutionTypeHash() const;
-    // XP2 declaration 0x280cd60
-    const char * GetEffect1Description() const;
-    // XP2 declaration 0x280cd90
-    const char * GetEffect2Description() const;
-    // XP2 declaration 0x295e110
-    const char * GetName() const;
+    std::uint32_t GetResolutionTypeHash() const;
+    const char* GetEffect1Description() const;
+    const char* GetEffect2Description() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    std::optional<std::string> ai_lua_target_chooser{};
+    std::optional<std::string> ai_target_chooser{};
+    std::uint32_t ai_target_chooser_hash{};
+    std::optional<std::string> effect1_description{};
+    std::optional<std::string> effect2_description{};
+    std::string name{};
+    std::string target_kind{};
 };
 
 [[nodiscard]] Hash GetTargetTypeHash(std::span<const TargetDefinition>, Hash value);

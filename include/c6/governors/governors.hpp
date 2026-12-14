@@ -388,45 +388,35 @@ struct Definition {
 public:
     // XP2 declaration 0x2118eb0
     const GameCore::Definition::SecretSocietyReferenceCollection & GetSecretSocietyCollection() const;
-    // XP2 declaration 0x21fb3e0
-    void SetDescription(const char * description);
-    // XP2 declaration 0x21fb400
-    void SetGovernorType(const char * governorType);
-    // XP2 declaration 0x21fb440
-    void SetImage(const char * image);
-    // XP2 declaration 0x21fb460
-    void SetName(const char * name);
-    // XP2 declaration 0x21fb480
-    void SetShortTitle(const char * shortTitle);
-    // XP2 declaration 0x21fb4a0
-    void SetTitle(const char * title);
-    // XP2 declaration 0x21fb4c0
-    void SetTraitType(const char * traitType);
+    void SetDescription(const char* value);
+    void SetGovernorType(const char* value);
+    void SetImage(const char* value);
+    void SetName(const char* value);
+    void SetShortTitle(const char* value);
+    void SetTitle(const char* value);
+    void SetTraitType(const char* value);
     // XP2 declaration 0x2236850
     static void Construct();
-    // XP2 declaration 0x2236960
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2236970
-    void SetIsAssignCityState(bool assignCityState);
-    // XP2 declaration 0x2236980
-    void SetIdentityPressure(int32_t identityPressure);
-    // XP2 declaration 0x2236990
-    void SetTransitionStrength(int32_t transitionStrength);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsAssignCityState(bool value);
+    void SetIdentityPressure(std::int32_t value);
+    void SetTransitionStrength(std::int32_t value);
     // XP2 declaration 0x227c760
     // XP2 declaration 0x227c7d0
     void Destruct();
-    // XP2 declaration 0x2294f30
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection);
     void SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection);
-    // XP2 declaration 0x22d4070
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231c4d0
     [[nodiscard]] const char* GetTypeName() const { return governor_type.c_str(); }
-    // XP2 declaration 0x295d3d0
-    const char * GetName() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    std::string description{};
+    std::string image{};
 };
 
 struct GovernorCannotAssign {
@@ -436,24 +426,23 @@ struct GovernorCannotAssign {
     bool IsCannotAssign() const;
 
 public:
-    // XP2 declaration 0x21d7130
-    uint32_t GetTypeHash() const;
+    std::uint32_t GetTypeHash() const;
     void SetGovernorType(const char * governorType);
     // XP2 declaration 0x2236c00
     static void Construct();
-    // XP2 declaration 0x2236c40
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2236c50
-    void SetIsCannotAssign(bool cannotAssign);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsCannotAssign(bool value);
     // XP2 declaration 0x227c850
     // XP2 declaration 0x227c880
     void Destruct();
-    // XP2 declaration 0x22d50b0
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::string m_GovernorType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
+
+    std::int32_t database_row_id{};
+    std::uint32_t collection_index{};
 };
 
 struct Rules {

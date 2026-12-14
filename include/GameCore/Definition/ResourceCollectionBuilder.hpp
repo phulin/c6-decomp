@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class ResourceCollectionBuilder {
 public:
-    // XP2 declaration 0x22152e0
-    static GameCore::Definition::Resource * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Resource* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

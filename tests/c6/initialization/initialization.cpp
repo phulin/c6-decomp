@@ -3241,31 +3241,8 @@ int main(int argc, char** argv) {
 // XP2 test 0x28ec340 Instance::IsBarbarian
 
 // XP2 test 0x226edf0 StartEra::StartEra
-// XP2 test 0x226ee30 StartEra::SetDatabaseRowId
-// XP2 test 0x226ee40 StartEra::SetDistrictProductionRate
-// XP2 test 0x226ee50 StartEra::SetFaith
-// XP2 test 0x226ee60 StartEra::SetIsFirstTurnCivicChange
-// XP2 test 0x226ee70 StartEra::SetGold
-// XP2 test 0x226ee80 StartEra::SetGrowthRate
-// XP2 test 0x226ee90 StartEra::SetIsIgnoreGoodyHutTurn
-// XP2 test 0x226eea0 StartEra::SetIsObsoleteReligion
-// XP2 test 0x226eeb0 StartEra::SetProductionRate
-// XP2 test 0x226eec0 StartEra::SetStartingAmenitiesCapital
-// XP2 test 0x226eed0 StartEra::SetStartingAmenitiesOtherCities
-// XP2 test 0x226eee0 StartEra::SetStartingHousingCapital
-// XP2 test 0x226eef0 StartEra::SetStartingHousingOtherCities
-// XP2 test 0x226ef00 StartEra::SetStartingMeleeStrengthMajor
-// XP2 test 0x226ef10 StartEra::SetStartingMeleeStrengthMinor
-// XP2 test 0x226ef20 StartEra::SetStartingPopulationCapital
-// XP2 test 0x226ef30 StartEra::SetStartingPopulationOtherCities
-// XP2 test 0x226ef40 StartEra::SetStartingRangedStrengthMajor
-// XP2 test 0x226ef50 StartEra::SetStartingRangedStrengthMinor
-// XP2 test 0x226ef60 StartEra::SetTiles
-// XP2 test 0x226ef70 StartEra::SetYear
 // XP2 test 0x2280590 StartEra::~StartEra
 // XP2 test 0x22805c0 StartEra::~StartEra
-// XP2 test 0x2291af0 StartEra::GetDatabaseRowId
-// XP2 test 0x23065f0 StartEra::SetCollectionIndex
 
 // XP2 test 0x1fcc8d0 Instance::GetGrandStrategicAI
 // XP2 test 0x1fcce80 Instance::GetMilitaryAI

@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/references.hpp"
@@ -245,13 +246,13 @@ bool Route::IsPlacementRequiresRoutePresent() const { return requires_route; }
 bool Route::IsPlacementRequiresOwnedTile() const { return owned; }
 
 // Linux XP2 RVA 0x2bceae0
-bool Route::IsBuildOnlyWithUnit() const { return unit_only; }
+bool RouteXP2::IsBuildOnlyWithUnit() const { return unit_only; }
 
 // Linux XP2 RVA 0x2bce960
 bool Route::IsSupportsBridges() const { return bridges; }
 
 // Linux XP2 RVA 0x2dc5d40
-Id Route::GetBuildWithUnitChargeCost() const { return charges; }
+Id RouteXP2::GetBuildWithUnitChargeCost() const { return charges; }
 
 // Linux XP2 RVA 0x2dc5d90
 Id RouteCost::GetBuildWithUnitCost() const { return cost; }
@@ -312,7 +313,7 @@ Id Routes::GetBestRouteToBuild(const Plot* p, Id owner, Id unit) const {
             if (current != row.era &&
                 great_people::GetMaxEra(game.config.eras, current, row.era) == row.era) continue;
         }
-        if ((unit == -1 && row.IsBuildOnlyWithUnit()) ||
+        if ((unit == -1 && row.expansion && row.expansion->IsBuildOnlyWithUnit()) ||
             (row.tech != -1 && !grants.players.at(owner).techs.HasTech(grants.techs, row.tech))) continue;
         best = i;
         value = row.GetPlacementValue();
@@ -324,7 +325,7 @@ Id Routes::GetBestRouteToBuild(const Plot* p, Id owner, Id unit) const {
     const Id wanted = Id(Hash(value) + Hash(level));
     for (Id i = 0; valid(definitions, i); ++i) {
         const auto& row = definitions[i];
-        if (!row.IsBuildOnlyWithUnit() && row.GetPlacementValue() == wanted) best = i;
+        if ((!row.expansion || !row.expansion->IsBuildOnlyWithUnit()) && row.GetPlacementValue() == wanted) best = i;
     }
     return best;
 }
@@ -671,7 +672,8 @@ bool BuildRoute::CanStart(const ops::Manager& manager, const ops::Operation&,
         if (visible_only) return true;
         if (route != type) continue;
         const Id charges = GetBuildCharges(unit);
-        const Id cost = routes.definitions[type].GetBuildWithUnitChargeCost();
+        const auto* expansion = routes.definitions[type].expansion;
+        const Id cost = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
         bool affordable = true;
         for (const auto& row : routes.costs) {
             if (row.route != type || !valid(world.yields.defs.resources, row.resource)) continue;
@@ -708,7 +710,8 @@ void BuildRoute::Start(ops::Manager& manager, const ops::Node&, ops::StartData& 
             routes.climate.ConsumeResource(unit.owner, row.resource, cost, 2,
                                           world.game.grants.game.IsMajor(unit.owner));
         }
-        const Id charges = routes.definitions[type].GetBuildWithUnitChargeCost();
+        const auto* expansion = routes.definitions[type].expansion;
+        const Id charges = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
         ChangeBuildCharges(unit, Id(0u - Hash(charges)), manager.effects);
         if (GetBuildCharges(unit) > 0 || fortify::IsCombat(manager.unit)) finish_moves(world, unit);
         else exhaust(world, manager, unit);
@@ -929,92 +932,26 @@ const builder::AdjacentParameters* builder::BuildImprovementAdjacent::GetParamet
 
 namespace c6::builder {
 
-// XP2 pending 0x2216840
-void Route::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2216840: add    rdi,0x28
-    0x2216844: test   rsi,rsi
-    0x2216847: je     221684e
-    0x2216849: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221684e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216840);
+// Linux XP2 RVA 0x2216840
+void Route::SetDescription(const char* value) {
+    description = value ? value : "";
 }
 
-// XP2 pending 0x2216860
-void Route::SetName(const char * name) {
-    /* XP2 assembly
-    0x2216860: add    rdi,0x30
-    0x2216864: test   rsi,rsi
-    0x2216867: je     221686e
-    0x2216869: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221686e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216860);
+// Linux XP2 RVA 0x2216860
+void Route::SetName(const char* value) {
+    name = value ? value : "";
 }
 
-// XP2 pending 0x2216880
-void Route::SetPrereqEra(const char * prereqEra) {
-    /* XP2 assembly
-    0x2216880: push   r14
-    0x2216882: push   rbx
-    0x2216883: push   rax
-    0x2216884: mov    rbx,rdi
-    0x2216887: test   rsi,rsi
-    0x221688a: je     22168b6
-    0x221688c: mov    r14,rsp
-    0x221688f: mov    rdi,r14
-    0x2216892: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2216897: add    rbx,0x40
-    0x221689b: mov    rdi,rbx
-    0x221689e: mov    rsi,r14
-    0x22168a1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22168a6: mov    rdi,rsp
-    0x22168a9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22168ae: add    rsp,0x8
-    0x22168b2: pop    rbx
-    0x22168b3: pop    r14
-    0x22168b5: ret
-    0x22168b6: add    rbx,0x40
-    0x22168ba: mov    rdi,rbx
-    0x22168bd: add    rsp,0x8
-    0x22168c1: pop    rbx
-    0x22168c2: pop    r14
-    0x22168c4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22168c9: mov    rbx,rax
-    0x22168cc: mov    rdi,rsp
-    0x22168cf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22168d4: mov    rdi,rbx
-    0x22168d7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2216880);
+// Linux XP2 RVA 0x2216880
+void Route::SetPrereqEra(const char* value) {
+    if (value) prereq_era = value;
+    else prereq_era.reset();
 }
 
-// XP2 pending 0x22168e0
-void Route::SetRouteType(const char * routeType) {
-    /* XP2 assembly
-    0x22168e0: push   r14
-    0x22168e2: push   rbx
-    0x22168e3: push   rax
-    0x22168e4: mov    rbx,rsi
-    0x22168e7: mov    r14,rdi
-    0x22168ea: lea    rdi,[r14+0x38]
-    0x22168ee: test   rbx,rbx
-    0x22168f1: je     2216905
-    0x22168f3: mov    rsi,rbx
-    0x22168f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22168fb: mov    rdi,rbx
-    0x22168fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2216903: jmp    221690c
-    0x2216905: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221690a: xor    eax,eax
-    0x221690c: mov    DWORD PTR [r14+0x18],eax
-    0x2216910: add    rsp,0x8
-    0x2216914: pop    rbx
-    0x2216915: pop    r14
-    0x2216917: ret
-    */
-    ::xp2::unimplemented(0x22168e0);
+// Linux XP2 RVA 0x22168e0
+void Route::SetRouteType(const char* value) {
+    type = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(type.c_str()) : 0;
 }
 
 // XP2 pending 0x226d110
@@ -1070,69 +1007,34 @@ void Route::Construct() {
     ::xp2::unimplemented(0x226d110);
 }
 
-// XP2 pending 0x226d1b0
-void Route::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226d1b0: mov    DWORD PTR [rdi+0x10],esi
-    0x226d1b3: ret
-    */
-    ::xp2::unimplemented(0x226d1b0);
+// Linux XP2 RVA 0x226d1b0
+void Route::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x226d1c0
-void Route::SetMovementCost(float movementCost) {
-    /* XP2 assembly
-    0x226d1c0: movss  DWORD PTR [rdi+0x20],xmm0
-    0x226d1c5: ret
-    */
-    ::xp2::unimplemented(0x226d1c0);
+// Linux XP2 RVA 0x226d1c0
+void Route::SetMovementCost(float value) {
+    movement_cost = value;
 }
 
-// XP2 pending 0x226d1d0
-void Route::SetIsPlacementRequiresOwnedTile(bool placementRequiresOwnedTile) {
-    /* XP2 assembly
-    0x226d1d0: mov    al,BYTE PTR [rdi+0x50]
-    0x226d1d3: and    al,0xfe
-    0x226d1d5: or     al,sil
-    0x226d1d8: mov    BYTE PTR [rdi+0x50],al
-    0x226d1db: ret
-    */
-    ::xp2::unimplemented(0x226d1d0);
+// Linux XP2 RVA 0x226d1d0
+void Route::SetIsPlacementRequiresOwnedTile(bool value) {
+    owned = value;
 }
 
-// XP2 pending 0x226d1e0
-void Route::SetIsPlacementRequiresRoutePresent(bool placementRequiresRoutePresent) {
-    /* XP2 assembly
-    0x226d1e0: mov    al,BYTE PTR [rdi+0x50]
-    0x226d1e3: add    sil,sil
-    0x226d1e6: and    al,0xfd
-    0x226d1e8: or     al,sil
-    0x226d1eb: mov    BYTE PTR [rdi+0x50],al
-    0x226d1ee: ret
-    */
-    ::xp2::unimplemented(0x226d1e0);
+// Linux XP2 RVA 0x226d1e0
+void Route::SetIsPlacementRequiresRoutePresent(bool value) {
+    requires_route = value;
 }
 
-// XP2 pending 0x226d1f0
-void Route::SetPlacementValue(int32_t placementValue) {
-    /* XP2 assembly
-    0x226d1f0: mov    DWORD PTR [rdi+0x1c],esi
-    0x226d1f3: ret
-    */
-    ::xp2::unimplemented(0x226d1f0);
+// Linux XP2 RVA 0x226d1f0
+void Route::SetPlacementValue(std::int32_t value) {
+    placement = value;
 }
 
-// XP2 pending 0x226d200
-void Route::SetIsSupportsBridges(bool supportsBridges) {
-    /* XP2 assembly
-    0x226d200: mov    al,BYTE PTR [rdi+0x50]
-    0x226d203: shl    sil,0x2
-    0x226d207: and    al,0xfb
-    0x226d209: or     al,sil
-    0x226d20c: mov    BYTE PTR [rdi+0x50],al
-    0x226d20f: ret
-    */
-    ::xp2::unimplemented(0x226d200);
+// Linux XP2 RVA 0x226d200
+void Route::SetIsSupportsBridges(bool value) {
+    bridges = value;
 }
 
 // XP2 pending 0x227ffe0
@@ -1169,13 +1071,9 @@ void Route::Destruct() {
     ::xp2::unimplemented(0x227ffe0);
 }
 
-// XP2 pending 0x2300a70
-void Route::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2300a70: mov    DWORD PTR [rdi+0x14],esi
-    0x2300a73: ret
-    */
-    ::xp2::unimplemented(0x2300a70);
+// Linux XP2 RVA 0x2300a70
+void Route::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231e0a0
@@ -1183,13 +1081,9 @@ void Route::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x23205f0
-int32_t Route::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23205f0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23205f3: ret
-    */
-    ::xp2::unimplemented(0x23205f0);
+// Linux XP2 RVA 0x23205f0
+std::int32_t Route::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x2320610
@@ -1202,41 +1096,23 @@ void Route::SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferen
     valid_build_units = std::move(validBuildUnits);
 }
 
-// XP2 pending 0x295bdd0
-const char * Route::GetName() const {
-    /* XP2 assembly
-    0x295bdd0: add    rdi,0x30
-    0x295bdd4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295bdd0);
+// Linux XP2 RVA 0x295bdd0
+const char* Route::GetName() const {
+    return name.c_str();
 }
 
 } // namespace c6::builder
 
 namespace c6::builder {
 
-// XP2 pending 0x2216ae0
-void RouteCost::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2216ae0: add    rdi,0x20
-    0x2216ae4: test   rsi,rsi
-    0x2216ae7: je     2216aee
-    0x2216ae9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2216aee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216ae0);
+// Linux XP2 RVA 0x2216ae0
+void RouteCost::SetResourceType(const char* value) {
+    resource_type = value ? value : "";
 }
 
-// XP2 pending 0x2216b00
-void RouteCost::SetRouteType(const char * routeType) {
-    /* XP2 assembly
-    0x2216b00: add    rdi,0x28
-    0x2216b04: test   rsi,rsi
-    0x2216b07: je     2216b0e
-    0x2216b09: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2216b0e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216b00);
+// Linux XP2 RVA 0x2216b00
+void RouteCost::SetRouteType(const char* value) {
+    route_type = value ? value : "";
 }
 
 // XP2 pending 0x226d440
@@ -1272,22 +1148,14 @@ void RouteCost::Construct() {
     ::xp2::unimplemented(0x226d440);
 }
 
-// XP2 pending 0x226d4a0
-void RouteCost::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226d4a0: mov    DWORD PTR [rdi+0x10],esi
-    0x226d4a3: ret
-    */
-    ::xp2::unimplemented(0x226d4a0);
+// Linux XP2 RVA 0x226d4a0
+void RouteCost::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x226d4b0
-void RouteCost::SetBuildWithUnitCost(int32_t buildWithUnitCost) {
-    /* XP2 assembly
-    0x226d4b0: mov    DWORD PTR [rdi+0x18],esi
-    0x226d4b3: ret
-    */
-    ::xp2::unimplemented(0x226d4b0);
+// Linux XP2 RVA 0x226d4b0
+void RouteCost::SetBuildWithUnitCost(std::int32_t value) {
+    cost = value;
 }
 
 // XP2 pending 0x2280080
@@ -1318,25 +1186,17 @@ void RouteCost::Destruct() {
     ::xp2::unimplemented(0x2280080);
 }
 
-// XP2 pending 0x2301280
-void RouteCost::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2301280: mov    DWORD PTR [rdi+0x14],esi
-    0x2301283: ret
-    */
-    ::xp2::unimplemented(0x2301280);
+// Linux XP2 RVA 0x2301280
+void RouteCost::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231e100
 void RouteCost::ResolveProperties(Database::IDatabaseQuery1*) {}
 
-// XP2 pending 0x23209b0
-int32_t RouteCost::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23209b0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23209b3: ret
-    */
-    ::xp2::unimplemented(0x23209b0);
+// Linux XP2 RVA 0x23209b0
+std::int32_t RouteCost::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x23209d0
@@ -1353,50 +1213,15 @@ void RouteCost::SetRouteReference(const GameCore::Definition::Route * routeRefer
 
 namespace c6::builder {
 
-// XP2 pending 0x2189e60
-uint32_t RouteXP2::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x2189e60: mov    eax,DWORD PTR [rdi+0x14]
-    0x2189e63: ret
-    */
-    ::xp2::unimplemented(0x2189e60);
+// Linux XP2 RVA 0x2189e60
+std::uint32_t RouteXP2::GetCollectionIndex() const {
+    return collection_index;
 }
 
-// XP2 pending 0x2216d00
-void RouteXP2::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x2216d00: push   r14
-    0x2216d02: push   rbx
-    0x2216d03: push   rax
-    0x2216d04: mov    rbx,rdi
-    0x2216d07: test   rsi,rsi
-    0x2216d0a: je     2216d36
-    0x2216d0c: mov    r14,rsp
-    0x2216d0f: mov    rdi,r14
-    0x2216d12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2216d17: add    rbx,0x28
-    0x2216d1b: mov    rdi,rbx
-    0x2216d1e: mov    rsi,r14
-    0x2216d21: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2216d26: mov    rdi,rsp
-    0x2216d29: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2216d2e: add    rsp,0x8
-    0x2216d32: pop    rbx
-    0x2216d33: pop    r14
-    0x2216d35: ret
-    0x2216d36: add    rbx,0x28
-    0x2216d3a: mov    rdi,rbx
-    0x2216d3d: add    rsp,0x8
-    0x2216d41: pop    rbx
-    0x2216d42: pop    r14
-    0x2216d44: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2216d49: mov    rbx,rax
-    0x2216d4c: mov    rdi,rsp
-    0x2216d4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2216d54: mov    rdi,rbx
-    0x2216d57: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2216d00);
+// Linux XP2 RVA 0x2216d00
+void RouteXP2::SetPrereqTech(const char* value) {
+    if (value) prereq_tech = value;
+    else prereq_tech.reset();
 }
 
 // Linux XP2 RVA 0x2216d60
@@ -1438,34 +1263,19 @@ void RouteXP2::Construct() {
     ::xp2::unimplemented(0x226d930);
 }
 
-// XP2 pending 0x226d990
-void RouteXP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226d990: mov    DWORD PTR [rdi+0x10],esi
-    0x226d993: ret
-    */
-    ::xp2::unimplemented(0x226d990);
+// Linux XP2 RVA 0x226d990
+void RouteXP2::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x226d9a0
-void RouteXP2::SetIsBuildOnlyWithUnit(bool buildOnlyWithUnit) {
-    /* XP2 assembly
-    0x226d9a0: mov    al,BYTE PTR [rdi+0x38]
-    0x226d9a3: and    al,0xfe
-    0x226d9a5: or     al,sil
-    0x226d9a8: mov    BYTE PTR [rdi+0x38],al
-    0x226d9ab: ret
-    */
-    ::xp2::unimplemented(0x226d9a0);
+// Linux XP2 RVA 0x226d9a0
+void RouteXP2::SetIsBuildOnlyWithUnit(bool value) {
+    unit_only = value;
 }
 
-// XP2 pending 0x226d9b0
-void RouteXP2::SetBuildWithUnitChargeCost(int32_t buildWithUnitChargeCost) {
-    /* XP2 assembly
-    0x226d9b0: mov    DWORD PTR [rdi+0x1c],esi
-    0x226d9b3: ret
-    */
-    ::xp2::unimplemented(0x226d9b0);
+// Linux XP2 RVA 0x226d9b0
+void RouteXP2::SetBuildWithUnitChargeCost(std::int32_t value) {
+    charges = value;
 }
 
 // XP2 pending 0x2280120
@@ -1496,13 +1306,9 @@ void RouteXP2::Destruct() {
     ::xp2::unimplemented(0x2280120);
 }
 
-// XP2 pending 0x23018a0
-void RouteXP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23018a0: mov    DWORD PTR [rdi+0x14],esi
-    0x23018a3: ret
-    */
-    ::xp2::unimplemented(0x23018a0);
+// Linux XP2 RVA 0x23018a0
+void RouteXP2::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231e160
@@ -1515,13 +1321,9 @@ const char* RouteXP2::GetTypeName() const {
     return m_RouteType.c_str();
 }
 
-// XP2 pending 0x2320ad0
-int32_t RouteXP2::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2320ad0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2320ad3: ret
-    */
-    ::xp2::unimplemented(0x2320ad0);
+// Linux XP2 RVA 0x2320ad0
+std::int32_t RouteXP2::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x2320af0

@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class TurnSegmentCollectionBuilder {
 public:
-    // XP2 declaration 0x221aad0
-    static GameCore::Definition::TurnSegment * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static TurnSegment* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

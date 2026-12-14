@@ -86,6 +86,16 @@ call order, value types, null branches, accessible fields and getters, and
 directly clear the text fields again. Fields without public read access
 rely on the assembly check for their assignment. Boolean test data uses
 integers and NULL. Host conversions from other types, property resolution,
-the full rules database and native execution are outside these tests. The
-22 pending builders whose row types map into simulator classes need their
-own storage and accessor reconciliation.
+the full rules database and native execution are outside these tests.
+[The simulator row records](../../functions/simulator_rows.tsv) add 22
+builders reading 295 columns into shared simulator classes, 285 setters
+and 39 getters. The same decoder check covers their allocation sizes and
+ordered SQL reads. SQLite tests inspect all columns and run each through
+BuildCollection with the native choice of hash index. Resource, feature
+and terrain rows retain separate display names and type keys. The two
+Route_XP2 getters at 0x2bceae0 and 0x2dc5d40 read the expansion row.
+Simulator route callers borrow that row through an explicit binding.
+An absent binding keeps the previous default of no unit restriction
+and zero charges. The tests use synthetic data and do not establish
+native layout, constructor defaults for unresolved references or automatic
+binding of expansion rows.

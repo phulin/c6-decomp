@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "GameCore/Definition/references.hpp"
@@ -980,50 +981,15 @@ bool PlayerPolicies::SetCurrentGovernment(const Context& c, GovernmentId id, con
 
 namespace c6::policies {
 
-// XP2 pending 0x21e3cd0
-const char * UnlockSpeed::GetGameSpeedType() const {
-    /* XP2 assembly
-    0x21e3cd0: add    rdi,0x30
-    0x21e3cd4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x21e3cd0);
+// Linux XP2 RVA 0x21e3cd0
+const char* UnlockSpeed::GetGameSpeedType() const {
+    return m_GameSpeedType.c_str();
 }
 
-// XP2 pending 0x21f9a50
-void UnlockSpeed::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f9a50: push   r14
-    0x21f9a52: push   rbx
-    0x21f9a53: push   rax
-    0x21f9a54: mov    rbx,rdi
-    0x21f9a57: test   rsi,rsi
-    0x21f9a5a: je     21f9a86
-    0x21f9a5c: mov    r14,rsp
-    0x21f9a5f: mov    rdi,r14
-    0x21f9a62: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f9a67: add    rbx,0x38
-    0x21f9a6b: mov    rdi,rbx
-    0x21f9a6e: mov    rsi,r14
-    0x21f9a71: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f9a76: mov    rdi,rsp
-    0x21f9a79: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f9a7e: add    rsp,0x8
-    0x21f9a82: pop    rbx
-    0x21f9a83: pop    r14
-    0x21f9a85: ret
-    0x21f9a86: add    rbx,0x38
-    0x21f9a8a: mov    rdi,rbx
-    0x21f9a8d: add    rsp,0x8
-    0x21f9a91: pop    rbx
-    0x21f9a92: pop    r14
-    0x21f9a94: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f9a99: mov    rbx,rax
-    0x21f9a9c: mov    rdi,rsp
-    0x21f9a9f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f9aa4: mov    rdi,rbx
-    0x21f9aa7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f9a50);
+// Linux XP2 RVA 0x21f9a50
+void UnlockSpeed::SetDescription(const char* value) {
+    if (value) description = value;
+    else description.reset();
 }
 
 // Linux XP2 RVA 0x21f9ab0
@@ -1032,41 +998,10 @@ void UnlockSpeed::SetGameSpeedType(const char* value) {
     hash = value ? c6::initialization::MakeHash(m_GameSpeedType.c_str()) : 0;
 }
 
-// XP2 pending 0x21f9af0
-void UnlockSpeed::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f9af0: push   r14
-    0x21f9af2: push   rbx
-    0x21f9af3: push   rax
-    0x21f9af4: mov    rbx,rdi
-    0x21f9af7: test   rsi,rsi
-    0x21f9afa: je     21f9b26
-    0x21f9afc: mov    r14,rsp
-    0x21f9aff: mov    rdi,r14
-    0x21f9b02: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f9b07: add    rbx,0x48
-    0x21f9b0b: mov    rdi,rbx
-    0x21f9b0e: mov    rsi,r14
-    0x21f9b11: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f9b16: mov    rdi,rsp
-    0x21f9b19: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f9b1e: add    rsp,0x8
-    0x21f9b22: pop    rbx
-    0x21f9b23: pop    r14
-    0x21f9b25: ret
-    0x21f9b26: add    rbx,0x48
-    0x21f9b2a: mov    rdi,rbx
-    0x21f9b2d: add    rsp,0x8
-    0x21f9b31: pop    rbx
-    0x21f9b32: pop    r14
-    0x21f9b34: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f9b39: mov    rbx,rax
-    0x21f9b3c: mov    rdi,rsp
-    0x21f9b3f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f9b44: mov    rdi,rbx
-    0x21f9b47: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f9af0);
+// Linux XP2 RVA 0x21f9af0
+void UnlockSpeed::SetName(const char* value) {
+    if (value) name = value;
+    else name.reset();
 }
 
 // XP2 pending 0x22350a0
@@ -1117,49 +1052,29 @@ void UnlockSpeed::Construct() {
     ::xp2::unimplemented(0x22350a0);
 }
 
-// XP2 pending 0x2235130
-void UnlockSpeed::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2235130: mov    DWORD PTR [rdi+0x10],esi
-    0x2235133: ret
-    */
-    ::xp2::unimplemented(0x2235130);
+// Linux XP2 RVA 0x2235130
+void UnlockSpeed::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x2235140
-void UnlockSpeed::SetCivicUnlockMaxCost(int32_t civicUnlockMaxCost) {
-    /* XP2 assembly
-    0x2235140: mov    DWORD PTR [rdi+0x1c],esi
-    0x2235143: ret
-    */
-    ::xp2::unimplemented(0x2235140);
+// Linux XP2 RVA 0x2235140
+void UnlockSpeed::SetCivicUnlockMaxCost(std::int32_t value) {
+    maximum = value;
 }
 
-// XP2 pending 0x2235150
-void UnlockSpeed::SetCivicUnlockMinCost(int32_t civicUnlockMinCost) {
-    /* XP2 assembly
-    0x2235150: mov    DWORD PTR [rdi+0x20],esi
-    0x2235153: ret
-    */
-    ::xp2::unimplemented(0x2235150);
+// Linux XP2 RVA 0x2235150
+void UnlockSpeed::SetCivicUnlockMinCost(std::int32_t value) {
+    minimum = value;
 }
 
-// XP2 pending 0x2235160
-void UnlockSpeed::SetCivicUnlockPerTurnDrop(int32_t civicUnlockPerTurnDrop) {
-    /* XP2 assembly
-    0x2235160: mov    DWORD PTR [rdi+0x24],esi
-    0x2235163: ret
-    */
-    ::xp2::unimplemented(0x2235160);
+// Linux XP2 RVA 0x2235160
+void UnlockSpeed::SetCivicUnlockPerTurnDrop(std::int32_t value) {
+    per_turn_drop = value;
 }
 
-// XP2 pending 0x2235170
-void UnlockSpeed::SetCostMultiplier(int32_t costMultiplier) {
-    /* XP2 assembly
-    0x2235170: mov    DWORD PTR [rdi+0x28],esi
-    0x2235173: ret
-    */
-    ::xp2::unimplemented(0x2235170);
+// Linux XP2 RVA 0x2235170
+void UnlockSpeed::SetCostMultiplier(std::int32_t value) {
+    cost_multiplier = value;
 }
 
 // XP2 pending 0x227c100
@@ -1196,13 +1111,9 @@ void UnlockSpeed::Destruct() {
     ::xp2::unimplemented(0x227c100);
 }
 
-// XP2 pending 0x2293a80
-int32_t UnlockSpeed::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2293a80: mov    eax,DWORD PTR [rdi+0x10]
-    0x2293a83: ret
-    */
-    ::xp2::unimplemented(0x2293a80);
+// Linux XP2 RVA 0x2293a80
+std::int32_t UnlockSpeed::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x2293d60
@@ -1215,13 +1126,9 @@ void UnlockSpeed::SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_Tur
     turns = std::move(gameSpeedTurnCollection);
 }
 
-// XP2 pending 0x22cddc0
-void UnlockSpeed::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cddc0: mov    DWORD PTR [rdi+0x14],esi
-    0x22cddc3: ret
-    */
-    ::xp2::unimplemented(0x22cddc0);
+// Linux XP2 RVA 0x22cddc0
+void UnlockSpeed::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231c0e0
@@ -1234,26 +1141,9 @@ const char* UnlockSpeed::GetTypeName() const {
     return m_GameSpeedType.c_str();
 }
 
-// XP2 pending 0x295bd70
-const char * UnlockSpeed::GetName() const {
-    /* XP2 assembly
-    0x295bd70: push   rbx
-    0x295bd71: mov    rbx,rdi
-    0x295bd74: add    rbx,0x48
-    0x295bd78: mov    rdi,rbx
-    0x295bd7b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x295bd80: test   al,al
-    0x295bd82: je     295bd95
-    0x295bd84: mov    rdi,rbx
-    0x295bd87: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x295bd8c: mov    rdi,rax
-    0x295bd8f: pop    rbx
-    0x295bd90: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x295bd95: xor    eax,eax
-    0x295bd97: pop    rbx
-    0x295bd98: ret
-    */
-    ::xp2::unimplemented(0x295bd70);
+// Linux XP2 RVA 0x295bd70
+const char* UnlockSpeed::GetName() const {
+    return name ? name->c_str() : nullptr;
 }
 
 } // namespace c6::policies

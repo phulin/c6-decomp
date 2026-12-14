@@ -880,40 +880,31 @@ struct TurnSegment {
     bool operator==(const TurnSegment&) const = default;
 
 public:
-    // XP2 declaration 0x221a9d0
-    void SetName(const char * name);
-    // XP2 declaration 0x221aa30
-    void SetSound(const char * sound);
+    void SetName(const char* value);
+    void SetSound(const char* value);
     void SetTurnSegmentType(const char * turnSegmentType);
     // XP2 declaration 0x2273130
     static void Construct();
-    // XP2 declaration 0x22731b0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22731c0
-    void SetIsAllowStrategicCommands(bool allowStrategicCommands);
-    // XP2 declaration 0x22731d0
-    void SetIsAllowTacticalCommands(bool allowTacticalCommands);
-    // XP2 declaration 0x22731e0
-    void SetIsAllowTurnUnready(bool allowTurnUnready);
-    // XP2 declaration 0x22731f0
-    void SetTimeLimit_Base(int32_t timeLimit_Base);
-    // XP2 declaration 0x2273200
-    void SetTimeLimit_PerCity(int32_t timeLimit_PerCity);
-    // XP2 declaration 0x2273210
-    void SetTimeLimit_PerUnit(int32_t timeLimit_PerUnit);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsAllowStrategicCommands(bool value);
+    void SetIsAllowTacticalCommands(bool value);
+    void SetIsAllowTurnUnready(bool value);
+    void SetTimeLimit_Base(std::int32_t value);
+    void SetTimeLimit_PerCity(std::int32_t value);
+    void SetTimeLimit_PerUnit(std::int32_t value);
     // XP2 declaration 0x2281080
     // XP2 declaration 0x22810c0
     void Destruct();
-    // XP2 declaration 0x230de50
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::string m_TurnSegmentType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
-    // XP2 declaration 0x2323810
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2a55bf0
-    const char * GetSound() const;
+    std::int32_t GetDatabaseRowId() const;
+    const char* GetSound() const;
+
+    std::int32_t database_row_id{};
+    std::optional<std::string> sound{};
 };
 
 struct TurnPhase {
@@ -933,34 +924,33 @@ struct TurnPhase {
     bool operator==(const TurnPhase&) const = default;
 
 public:
-    // XP2 declaration 0x221a6e0
-    void SetActiveSegmentType(const char * activeSegmentType);
-    // XP2 declaration 0x221a720
-    void SetInactiveSegmentType(const char * inactiveSegmentType);
-    // XP2 declaration 0x221a7a0
-    void SetTurnMode(const char * turnMode);
-    // XP2 declaration 0x221a7e0
-    void SetTurnPhaseType(const char * turnPhaseType);
+    void SetActiveSegmentType(const char* value);
+    void SetInactiveSegmentType(const char* value);
+    void SetTurnMode(const char* value);
+    void SetTurnPhaseType(const char* value);
     // XP2 declaration 0x2272e60
     static void Construct();
-    // XP2 declaration 0x2272f00
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2272f10
-    // DWARF: void SetID(const GameCore::Optional<int> & iD);
-    void SetID(const ::xp2::Type<"GameCore::Optional<int>"> & iD);
-    // XP2 declaration 0x2272f20
-    void SetPhaseOrder(int32_t phaseOrder);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetID(const std::optional<int>& value);
+    void SetPhaseOrder(std::int32_t value);
     // XP2 declaration 0x2281020
     // XP2 declaration 0x2281060
     void Destruct();
-    // XP2 declaration 0x230db30
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x23237a0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetActiveSegment(const GameCore::Definition::TurnSegment * activeSegment);
     const GameCore::Definition::TurnSegment* inactive_segment{};
     void SetInactiveSegment(const GameCore::Definition::TurnSegment * inactiveSegment);
+
+    std::int32_t database_row_id{};
+    std::string active_segment_type{};
+    std::optional<int> id{};
+    std::optional<std::string> inactive_segment_type{};
+    std::uint32_t inactive_segment_type_hash{};
+    std::string turn_mode{};
+    std::string turn_phase_type{};
+    std::uint32_t collection_index{};
 };
 
 class Processor {

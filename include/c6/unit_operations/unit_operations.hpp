@@ -76,66 +76,57 @@ struct Definition {
     [[nodiscard]] bool IsHoldCycling() const;
 
 public:
-    // XP2 declaration 0x221cfe0
-    void SetCategoryInUI(const char * categoryInUI);
-    // XP2 declaration 0x221d040
-    void SetDescription(const char * description);
-    // XP2 declaration 0x221d060
-    void SetDisabledHelp(const char * disabledHelp);
-    // XP2 declaration 0x221d0c0
-    void SetHelp(const char * help);
-    // XP2 declaration 0x221d120
-    void SetHotkeyId(const char * hotkeyId);
-    // XP2 declaration 0x221d180
-    void SetIcon(const char * icon);
-    // XP2 declaration 0x221d1a0
-    void SetInterfaceMode(const char * interfaceMode);
-    // XP2 declaration 0x221d210
-    void SetOperationType(const char * operationType);
-    // XP2 declaration 0x221d250
-    void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x221d2c0
-    void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x221d330
-    void SetSound(const char * sound);
-    // XP2 declaration 0x221d3a0
-    void SetTargetDistrict(const char * targetDistrict);
+    void SetCategoryInUI(const char* value);
+    void SetDescription(const char* value);
+    void SetDisabledHelp(const char* value);
+    void SetHelp(const char* value);
+    void SetHotkeyId(const char* value);
+    void SetIcon(const char* value);
+    void SetInterfaceMode(const char* value);
+    void SetOperationType(const char* value);
+    void SetPrereqCivic(const char* value);
+    void SetPrereqTech(const char* value);
+    void SetSound(const char* value);
+    void SetTargetDistrict(const char* value);
     // XP2 declaration 0x2275be0
     static void Construct();
-    // XP2 declaration 0x2275d90
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2275da0
-    void SetBaseProbability(int32_t baseProbability);
-    // XP2 declaration 0x2275db0
-    void SetEnemyLevelProbChange(int32_t enemyLevelProbChange);
-    // XP2 declaration 0x2275dc0
-    void SetEnemyProbChange(int32_t enemyProbChange);
-    // XP2 declaration 0x2275dd0
-    void SetIsHoldCycling(bool holdCycling);
-    // XP2 declaration 0x2275df0
-    void SetLevelProbChange(int32_t levelProbChange);
-    // XP2 declaration 0x2275e00
-    void SetIsOffensive(bool offensive);
-    // XP2 declaration 0x2275e20
-    void SetTurns(int32_t turns);
-    // XP2 declaration 0x2275e30
-    void SetIsVisibleInUI(bool visibleInUI);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetBaseProbability(std::int32_t value);
+    void SetEnemyLevelProbChange(std::int32_t value);
+    void SetEnemyProbChange(std::int32_t value);
+    void SetIsHoldCycling(bool value);
+    void SetLevelProbChange(std::int32_t value);
+    void SetIsOffensive(bool value);
+    void SetTurns(std::int32_t value);
+    void SetIsVisibleInUI(bool value);
     // XP2 declaration 0x22816d0
     // XP2 declaration 0x2281770
     void Destruct();
-    // XP2 declaration 0x2313ed0
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2324e50
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::Civic* prereq_civic_reference{};
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
     const GameCore::Definition::Technology* prereq_tech_reference{};
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     void SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference);
-    // XP2 declaration 0x295c910
-    const char * GetDescription() const;
+    const char* GetDescription() const;
+
+    std::int32_t database_row_id{};
+    std::optional<std::string> category_in_ui{};
+    std::string description{};
+    std::optional<std::string> disabled_help{};
+    std::optional<std::string> help{};
+    std::optional<std::string> hotkey_id{};
+    std::string icon{};
+    std::optional<std::string> interface_mode{};
+    std::optional<std::string> prereq_civic{};
+    std::optional<std::string> prereq_tech{};
+    std::optional<std::string> sound{};
+    std::optional<std::string> target_district_name{};
+    std::int32_t turns{};
+    bool visible_in_ui{};
 };
 
 // Load the rows in collection order. The second index is sorted by hash.

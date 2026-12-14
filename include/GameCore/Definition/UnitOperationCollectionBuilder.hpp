@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class UnitOperationCollectionBuilder {
 public:
-    // XP2 declaration 0x221d410
-    static GameCore::Definition::UnitOperation * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static UnitOperation* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

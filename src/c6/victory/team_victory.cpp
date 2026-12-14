@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/victory/team_victory.hpp"
@@ -252,16 +253,9 @@ void TeamDominationVictory::OnPlayerRemoved(Id player) {
 
 namespace c6::victory {
 
-// XP2 pending 0x22172a0
-void TieBreaker::SetCategory(const char * category) {
-    /* XP2 assembly
-    0x22172a0: add    rdi,0x28
-    0x22172a4: test   rsi,rsi
-    0x22172a7: je     22172ae
-    0x22172a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22172ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22172a0);
+// Linux XP2 RVA 0x22172a0
+void TieBreaker::SetCategory(const char* value) {
+    category = value ? value : "";
 }
 
 // Linux XP2 RVA 0x22172c0
@@ -270,16 +264,9 @@ void TieBreaker::SetLineItemType(const char* value) {
     line_item_type_hash = value ? c6::initialization::MakeHash(m_LineItemType.c_str()) : 0;
 }
 
-// XP2 pending 0x2217300
-void TieBreaker::SetName(const char * name) {
-    /* XP2 assembly
-    0x2217300: add    rdi,0x38
-    0x2217304: test   rsi,rsi
-    0x2217307: je     221730e
-    0x2217309: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221730e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2217300);
+// Linux XP2 RVA 0x2217300
+void TieBreaker::SetName(const char* value) {
+    name = value ? value : "";
 }
 
 // XP2 pending 0x226de60
@@ -326,261 +313,127 @@ void TieBreaker::Construct() {
     ::xp2::unimplemented(0x226de60);
 }
 
-// XP2 pending 0x226dee0
-void TieBreaker::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226dee0: mov    DWORD PTR [rdi+0x10],esi
-    0x226dee3: ret
-    */
-    ::xp2::unimplemented(0x226dee0);
+// Linux XP2 RVA 0x226dee0
+void TieBreaker::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x226def0
-void TieBreaker::SetIsBuildings(bool buildings) {
-    /* XP2 assembly
-    0x226def0: mov    eax,DWORD PTR [rdi+0x40]
-    0x226def3: and    eax,0xfffffffe
-    0x226def6: or     eax,esi
-    0x226def8: mov    DWORD PTR [rdi+0x40],eax
-    0x226defb: ret
-    */
-    ::xp2::unimplemented(0x226def0);
+// Linux XP2 RVA 0x226def0
+void TieBreaker::SetIsBuildings(bool value) {
+    if (value) flags |= score::buildings;
+    else flags &= ~score::buildings;
 }
 
-// XP2 pending 0x226df00
-void TieBreaker::SetIsCities(bool cities) {
-    /* XP2 assembly
-    0x226df00: mov    eax,DWORD PTR [rdi+0x40]
-    0x226df03: and    eax,0xfffffffd
-    0x226df06: lea    eax,[rax+rsi*2]
-    0x226df09: mov    DWORD PTR [rdi+0x40],eax
-    0x226df0c: ret
-    */
-    ::xp2::unimplemented(0x226df00);
+// Linux XP2 RVA 0x226df00
+void TieBreaker::SetIsCities(bool value) {
+    if (value) flags |= score::cities;
+    else flags &= ~score::cities;
 }
 
-// XP2 pending 0x226df10
-void TieBreaker::SetIsCivics(bool civics) {
-    /* XP2 assembly
-    0x226df10: mov    eax,DWORD PTR [rdi+0x40]
-    0x226df13: and    eax,0xfffffffb
-    0x226df16: lea    eax,[rax+rsi*4]
-    0x226df19: mov    DWORD PTR [rdi+0x40],eax
-    0x226df1c: ret
-    */
-    ::xp2::unimplemented(0x226df10);
+// Linux XP2 RVA 0x226df10
+void TieBreaker::SetIsCivics(bool value) {
+    if (value) flags |= score::civics;
+    else flags &= ~score::civics;
 }
 
-// XP2 pending 0x226df20
-void TieBreaker::SetIsConverted(bool converted) {
-    /* XP2 assembly
-    0x226df20: mov    eax,DWORD PTR [rdi+0x40]
-    0x226df23: and    eax,0xfffffff7
-    0x226df26: lea    eax,[rax+rsi*8]
-    0x226df29: mov    DWORD PTR [rdi+0x40],eax
-    0x226df2c: ret
-    */
-    ::xp2::unimplemented(0x226df20);
+// Linux XP2 RVA 0x226df20
+void TieBreaker::SetIsConverted(bool value) {
+    if (value) flags |= score::converted;
+    else flags &= ~score::converted;
 }
 
-// XP2 pending 0x226df30
-void TieBreaker::SetIsDistricts(bool districts) {
-    /* XP2 assembly
-    0x226df30: mov    eax,DWORD PTR [rdi+0x40]
-    0x226df33: shl    esi,0x4
-    0x226df36: and    eax,0xffffffef
-    0x226df39: or     eax,esi
-    0x226df3b: mov    DWORD PTR [rdi+0x40],eax
-    0x226df3e: ret
-    */
-    ::xp2::unimplemented(0x226df30);
+// Linux XP2 RVA 0x226df30
+void TieBreaker::SetIsDistricts(bool value) {
+    if (value) flags |= score::districts;
+    else flags &= ~score::districts;
 }
 
-// XP2 pending 0x226df40
-void TieBreaker::SetIsEraScore(bool eraScore) {
-    /* XP2 assembly
-    0x226df40: mov    eax,DWORD PTR [rdi+0x40]
-    0x226df43: shl    esi,0x5
-    0x226df46: and    eax,0xffffffdf
-    0x226df49: or     eax,esi
-    0x226df4b: mov    DWORD PTR [rdi+0x40],eax
-    0x226df4e: ret
-    */
-    ::xp2::unimplemented(0x226df40);
+// Linux XP2 RVA 0x226df40
+void TieBreaker::SetIsEraScore(bool value) {
+    if (value) flags |= score::era_score;
+    else flags &= ~score::era_score;
 }
 
-// XP2 pending 0x226df50
-void TieBreaker::SetIsGoldPerTurn(bool goldPerTurn) {
-    /* XP2 assembly
-    0x226df50: mov    eax,DWORD PTR [rdi+0x40]
-    0x226df53: shl    esi,0x6
-    0x226df56: and    eax,0xffffffbf
-    0x226df59: or     eax,esi
-    0x226df5b: mov    DWORD PTR [rdi+0x40],eax
-    0x226df5e: ret
-    */
-    ::xp2::unimplemented(0x226df50);
+// Linux XP2 RVA 0x226df50
+void TieBreaker::SetIsGoldPerTurn(bool value) {
+    if (value) flags |= score::gold_per_turn;
+    else flags &= ~score::gold_per_turn;
 }
 
-// XP2 pending 0x226df60
-void TieBreaker::SetIsGreatPeople(bool greatPeople) {
-    /* XP2 assembly
-    0x226df60: mov    eax,0xffffff7f
-    0x226df65: and    eax,DWORD PTR [rdi+0x40]
-    0x226df68: shl    esi,0x7
-    0x226df6b: or     eax,esi
-    0x226df6d: mov    DWORD PTR [rdi+0x40],eax
-    0x226df70: ret
-    */
-    ::xp2::unimplemented(0x226df60);
+// Linux XP2 RVA 0x226df60
+void TieBreaker::SetIsGreatPeople(bool value) {
+    if (value) flags |= score::great_people;
+    else flags &= ~score::great_people;
 }
 
-// XP2 pending 0x226df80
-void TieBreaker::SetMultiplier(float multiplier) {
-    /* XP2 assembly
-    0x226df80: movss  DWORD PTR [rdi+0x20],xmm0
-    0x226df85: ret
-    */
-    ::xp2::unimplemented(0x226df80);
+// Linux XP2 RVA 0x226df80
+void TieBreaker::SetMultiplier(float value) {
+    multiplier = value;
 }
 
-// XP2 pending 0x226df90
-void TieBreaker::SetIsPillage(bool pillage) {
-    /* XP2 assembly
-    0x226df90: mov    eax,0xfffffeff
-    0x226df95: and    eax,DWORD PTR [rdi+0x40]
-    0x226df98: shl    esi,0x8
-    0x226df9b: or     eax,esi
-    0x226df9d: mov    DWORD PTR [rdi+0x40],eax
-    0x226dfa0: ret
-    */
-    ::xp2::unimplemented(0x226df90);
+// Linux XP2 RVA 0x226df90
+void TieBreaker::SetIsPillage(bool value) {
+    if (value) flags |= score::pillage;
+    else flags &= ~score::pillage;
 }
 
-// XP2 pending 0x226dfb0
-void TieBreaker::SetIsPopulation(bool population) {
-    /* XP2 assembly
-    0x226dfb0: mov    eax,0xfffffdff
-    0x226dfb5: and    eax,DWORD PTR [rdi+0x40]
-    0x226dfb8: shl    esi,0x9
-    0x226dfbb: or     eax,esi
-    0x226dfbd: mov    DWORD PTR [rdi+0x40],eax
-    0x226dfc0: ret
-    */
-    ::xp2::unimplemented(0x226dfb0);
+// Linux XP2 RVA 0x226dfb0
+void TieBreaker::SetIsPopulation(bool value) {
+    if (value) flags |= score::population;
+    else flags &= ~score::population;
 }
 
-// XP2 pending 0x226dfd0
-void TieBreaker::SetIsReligion(bool religion) {
-    /* XP2 assembly
-    0x226dfd0: mov    eax,0xfffffbff
-    0x226dfd5: and    eax,DWORD PTR [rdi+0x40]
-    0x226dfd8: shl    esi,0xa
-    0x226dfdb: or     eax,esi
-    0x226dfdd: mov    DWORD PTR [rdi+0x40],eax
-    0x226dfe0: ret
-    */
-    ::xp2::unimplemented(0x226dfd0);
+// Linux XP2 RVA 0x226dfd0
+void TieBreaker::SetIsReligion(bool value) {
+    if (value) flags |= score::religion;
+    else flags &= ~score::religion;
 }
 
-// XP2 pending 0x226dff0
-void TieBreaker::SetIsScaleByCost(bool scaleByCost) {
-    /* XP2 assembly
-    0x226dff0: mov    eax,0xfffff7ff
-    0x226dff5: and    eax,DWORD PTR [rdi+0x40]
-    0x226dff8: shl    esi,0xb
-    0x226dffb: or     eax,esi
-    0x226dffd: mov    DWORD PTR [rdi+0x40],eax
-    0x226e000: ret
-    */
-    ::xp2::unimplemented(0x226dff0);
+// Linux XP2 RVA 0x226dff0
+void TieBreaker::SetIsScaleByCost(bool value) {
+    if (value) flags |= score::scale_by_cost;
+    else flags &= ~score::scale_by_cost;
 }
 
-// XP2 pending 0x226e010
-void TieBreaker::SetIsScoringScenario1(bool scoringScenario1) {
-    /* XP2 assembly
-    0x226e010: mov    eax,0xffffefff
-    0x226e015: and    eax,DWORD PTR [rdi+0x40]
-    0x226e018: shl    esi,0xc
-    0x226e01b: or     eax,esi
-    0x226e01d: mov    DWORD PTR [rdi+0x40],eax
-    0x226e020: ret
-    */
-    ::xp2::unimplemented(0x226e010);
+// Linux XP2 RVA 0x226e010
+void TieBreaker::SetIsScoringScenario1(bool value) {
+    if (value) flags |= score::scenario1;
+    else flags &= ~score::scenario1;
 }
 
-// XP2 pending 0x226e030
-void TieBreaker::SetIsScoringScenario2(bool scoringScenario2) {
-    /* XP2 assembly
-    0x226e030: mov    eax,0xffffdfff
-    0x226e035: and    eax,DWORD PTR [rdi+0x40]
-    0x226e038: shl    esi,0xd
-    0x226e03b: or     eax,esi
-    0x226e03d: mov    DWORD PTR [rdi+0x40],eax
-    0x226e040: ret
-    */
-    ::xp2::unimplemented(0x226e030);
+// Linux XP2 RVA 0x226e030
+void TieBreaker::SetIsScoringScenario2(bool value) {
+    if (value) flags |= score::scenario2;
+    else flags &= ~score::scenario2;
 }
 
-// XP2 pending 0x226e050
-void TieBreaker::SetIsScoringScenario3(bool scoringScenario3) {
-    /* XP2 assembly
-    0x226e050: mov    eax,0xffffbfff
-    0x226e055: and    eax,DWORD PTR [rdi+0x40]
-    0x226e058: shl    esi,0xe
-    0x226e05b: or     eax,esi
-    0x226e05d: mov    DWORD PTR [rdi+0x40],eax
-    0x226e060: ret
-    */
-    ::xp2::unimplemented(0x226e050);
+// Linux XP2 RVA 0x226e050
+void TieBreaker::SetIsScoringScenario3(bool value) {
+    if (value) flags |= score::scenario3;
+    else flags &= ~score::scenario3;
 }
 
-// XP2 pending 0x226e070
-void TieBreaker::SetIsTechs(bool techs) {
-    /* XP2 assembly
-    0x226e070: mov    eax,0xffff7fff
-    0x226e075: and    eax,DWORD PTR [rdi+0x40]
-    0x226e078: shl    esi,0xf
-    0x226e07b: or     eax,esi
-    0x226e07d: mov    DWORD PTR [rdi+0x40],eax
-    0x226e080: ret
-    */
-    ::xp2::unimplemented(0x226e070);
+// Linux XP2 RVA 0x226e070
+void TieBreaker::SetIsTechs(bool value) {
+    if (value) flags |= score::techs;
+    else flags &= ~score::techs;
 }
 
-// XP2 pending 0x226e090
-void TieBreaker::SetTieBreakerPriority(int32_t tieBreakerPriority) {
-    /* XP2 assembly
-    0x226e090: mov    DWORD PTR [rdi+0x1c],esi
-    0x226e093: ret
-    */
-    ::xp2::unimplemented(0x226e090);
+// Linux XP2 RVA 0x226e090
+void TieBreaker::SetTieBreakerPriority(std::int32_t value) {
+    priority = value;
 }
 
-// XP2 pending 0x226e0a0
-void TieBreaker::SetIsTrade(bool trade) {
-    /* XP2 assembly
-    0x226e0a0: mov    eax,0xfffeffff
-    0x226e0a5: and    eax,DWORD PTR [rdi+0x40]
-    0x226e0a8: shl    esi,0x10
-    0x226e0ab: or     eax,esi
-    0x226e0ad: mov    DWORD PTR [rdi+0x40],eax
-    0x226e0b0: ret
-    */
-    ::xp2::unimplemented(0x226e0a0);
+// Linux XP2 RVA 0x226e0a0
+void TieBreaker::SetIsTrade(bool value) {
+    if (value) flags |= score::trade;
+    else flags &= ~score::trade;
 }
 
-// XP2 pending 0x226e0c0
-void TieBreaker::SetIsWonders(bool wonders) {
-    /* XP2 assembly
-    0x226e0c0: mov    eax,0xfffdffff
-    0x226e0c5: and    eax,DWORD PTR [rdi+0x40]
-    0x226e0c8: shl    esi,0x11
-    0x226e0cb: or     eax,esi
-    0x226e0cd: mov    DWORD PTR [rdi+0x40],eax
-    0x226e0d0: ret
-    */
-    ::xp2::unimplemented(0x226e0c0);
+// Linux XP2 RVA 0x226e0c0
+void TieBreaker::SetIsWonders(bool value) {
+    if (value) flags |= score::wonders;
+    else flags &= ~score::wonders;
 }
 
 // XP2 pending 0x22802c0
@@ -613,22 +466,14 @@ void TieBreaker::Destruct() {
     ::xp2::unimplemented(0x22802c0);
 }
 
-// XP2 pending 0x2303420
-void TieBreaker::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2303420: mov    DWORD PTR [rdi+0x14],esi
-    0x2303423: ret
-    */
-    ::xp2::unimplemented(0x2303420);
+// Linux XP2 RVA 0x2303420
+void TieBreaker::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
-// XP2 pending 0x2303950
-uint32_t TieBreaker::GetTypeHash() const {
-    /* XP2 assembly
-    0x2303950: mov    eax,DWORD PTR [rdi+0x18]
-    0x2303953: ret
-    */
-    ::xp2::unimplemented(0x2303950);
+// Linux XP2 RVA 0x2303950
+std::uint32_t TieBreaker::GetTypeHash() const {
+    return line_item_type_hash;
 }
 
 // Linux XP2 RVA 0x231e2b0
@@ -641,13 +486,9 @@ const char* TieBreaker::GetTypeName() const {
     return m_LineItemType.c_str();
 }
 
-// XP2 pending 0x2320be0
-int32_t TieBreaker::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2320be0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2320be3: ret
-    */
-    ::xp2::unimplemented(0x2320be0);
+// Linux XP2 RVA 0x2320be0
+std::int32_t TieBreaker::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x2320f30

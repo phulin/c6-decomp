@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/references.hpp"
 #include "c6/influence/influence.hpp"
@@ -360,202 +361,53 @@ void PlayerInfluence::AccrueTurn(const Context& c, const Observer& observe) {
 
 namespace c6::influence {
 
-// XP2 pending 0x21fa980
-void Government::SetAccumulatedBonusDesc(const char * accumulatedBonusDesc) {
-    /* XP2 assembly
-    0x21fa980: add    rdi,0x30
-    0x21fa984: test   rsi,rsi
-    0x21fa987: je     21fa98e
-    0x21fa989: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa98e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fa980);
+// Linux XP2 RVA 0x21fa980
+void Government::SetAccumulatedBonusDesc(const char* value) {
+    accumulated_bonus_desc = value ? value : "";
 }
 
-// XP2 pending 0x21fa9a0
-void Government::SetAccumulatedBonusShortDesc(const char * accumulatedBonusShortDesc) {
-    /* XP2 assembly
-    0x21fa9a0: add    rdi,0x38
-    0x21fa9a4: test   rsi,rsi
-    0x21fa9a7: je     21fa9ae
-    0x21fa9a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa9ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fa9a0);
+// Linux XP2 RVA 0x21fa9a0
+void Government::SetAccumulatedBonusShortDesc(const char* value) {
+    accumulated_bonus_short_desc = value ? value : "";
 }
 
-// XP2 pending 0x21fa9c0
-void Government::SetBonusType(const char * bonusType) {
-    /* XP2 assembly
-    0x21fa9c0: add    rdi,0x40
-    0x21fa9c4: test   rsi,rsi
-    0x21fa9c7: je     21fa9ce
-    0x21fa9c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa9ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fa9c0);
+// Linux XP2 RVA 0x21fa9c0
+void Government::SetBonusType(const char* value) {
+    bonus_type = value ? value : "";
 }
 
-// XP2 pending 0x21fa9e0
-void Government::SetGovernmentType(const char * governmentType) {
-    /* XP2 assembly
-    0x21fa9e0: push   r14
-    0x21fa9e2: push   rbx
-    0x21fa9e3: push   rax
-    0x21fa9e4: mov    rbx,rsi
-    0x21fa9e7: mov    r14,rdi
-    0x21fa9ea: lea    rdi,[r14+0x48]
-    0x21fa9ee: test   rbx,rbx
-    0x21fa9f1: je     21faa05
-    0x21fa9f3: mov    rsi,rbx
-    0x21fa9f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa9fb: mov    rdi,rbx
-    0x21fa9fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21faa03: jmp    21faa0c
-    0x21faa05: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21faa0a: xor    eax,eax
-    0x21faa0c: mov    DWORD PTR [r14+0x18],eax
-    0x21faa10: add    rsp,0x8
-    0x21faa14: pop    rbx
-    0x21faa15: pop    r14
-    0x21faa17: ret
-    */
-    ::xp2::unimplemented(0x21fa9e0);
+// Linux XP2 RVA 0x21fa9e0
+void Government::SetGovernmentType(const char* value) {
+    type = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(type.c_str()) : 0;
 }
 
-// XP2 pending 0x21faa20
-void Government::SetInherentBonusDesc(const char * inherentBonusDesc) {
-    /* XP2 assembly
-    0x21faa20: add    rdi,0x50
-    0x21faa24: test   rsi,rsi
-    0x21faa27: je     21faa2e
-    0x21faa29: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21faa2e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21faa20);
+// Linux XP2 RVA 0x21faa20
+void Government::SetInherentBonusDesc(const char* value) {
+    inherent_bonus_desc = value ? value : "";
 }
 
-// XP2 pending 0x21faa40
-void Government::SetName(const char * name) {
-    /* XP2 assembly
-    0x21faa40: add    rdi,0x58
-    0x21faa44: test   rsi,rsi
-    0x21faa47: je     21faa4e
-    0x21faa49: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21faa4e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21faa40);
+// Linux XP2 RVA 0x21faa40
+void Government::SetName(const char* value) {
+    name = value ? value : "";
 }
 
-// XP2 pending 0x21faa60
-void Government::SetPolicyToUnlock(const char * policyToUnlock) {
-    /* XP2 assembly
-    0x21faa60: push   r14
-    0x21faa62: push   rbx
-    0x21faa63: push   rax
-    0x21faa64: mov    rbx,rdi
-    0x21faa67: test   rsi,rsi
-    0x21faa6a: je     21faa96
-    0x21faa6c: mov    r14,rsp
-    0x21faa6f: mov    rdi,r14
-    0x21faa72: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21faa77: add    rbx,0x60
-    0x21faa7b: mov    rdi,rbx
-    0x21faa7e: mov    rsi,r14
-    0x21faa81: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21faa86: mov    rdi,rsp
-    0x21faa89: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21faa8e: add    rsp,0x8
-    0x21faa92: pop    rbx
-    0x21faa93: pop    r14
-    0x21faa95: ret
-    0x21faa96: add    rbx,0x60
-    0x21faa9a: mov    rdi,rbx
-    0x21faa9d: add    rsp,0x8
-    0x21faaa1: pop    rbx
-    0x21faaa2: pop    r14
-    0x21faaa4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21faaa9: mov    rbx,rax
-    0x21faaac: mov    rdi,rsp
-    0x21faaaf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21faab4: mov    rdi,rbx
-    0x21faab7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21faa60);
+// Linux XP2 RVA 0x21faa60
+void Government::SetPolicyToUnlock(const char* value) {
+    if (value) policy_to_unlock = value;
+    else policy_to_unlock.reset();
 }
 
-// XP2 pending 0x21faac0
-void Government::SetPrereqCivic(const char * prereqCivic) {
-    /* XP2 assembly
-    0x21faac0: push   r14
-    0x21faac2: push   rbx
-    0x21faac3: push   rax
-    0x21faac4: mov    rbx,rdi
-    0x21faac7: test   rsi,rsi
-    0x21faaca: je     21faaf6
-    0x21faacc: mov    r14,rsp
-    0x21faacf: mov    rdi,r14
-    0x21faad2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21faad7: add    rbx,0x70
-    0x21faadb: mov    rdi,rbx
-    0x21faade: mov    rsi,r14
-    0x21faae1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21faae6: mov    rdi,rsp
-    0x21faae9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21faaee: add    rsp,0x8
-    0x21faaf2: pop    rbx
-    0x21faaf3: pop    r14
-    0x21faaf5: ret
-    0x21faaf6: add    rbx,0x70
-    0x21faafa: mov    rdi,rbx
-    0x21faafd: add    rsp,0x8
-    0x21fab01: pop    rbx
-    0x21fab02: pop    r14
-    0x21fab04: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fab09: mov    rbx,rax
-    0x21fab0c: mov    rdi,rsp
-    0x21fab0f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fab14: mov    rdi,rbx
-    0x21fab17: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21faac0);
+// Linux XP2 RVA 0x21faac0
+void Government::SetPrereqCivic(const char* value) {
+    if (value) prereq_civic = value;
+    else prereq_civic.reset();
 }
 
-// XP2 pending 0x21fab20
-void Government::SetTier(const char * tier) {
-    /* XP2 assembly
-    0x21fab20: push   r14
-    0x21fab22: push   rbx
-    0x21fab23: push   rax
-    0x21fab24: mov    rbx,rdi
-    0x21fab27: test   rsi,rsi
-    0x21fab2a: je     21fab56
-    0x21fab2c: mov    r14,rsp
-    0x21fab2f: mov    rdi,r14
-    0x21fab32: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fab37: sub    rbx,0xffffffffffffff80
-    0x21fab3b: mov    rdi,rbx
-    0x21fab3e: mov    rsi,r14
-    0x21fab41: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fab46: mov    rdi,rsp
-    0x21fab49: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fab4e: add    rsp,0x8
-    0x21fab52: pop    rbx
-    0x21fab53: pop    r14
-    0x21fab55: ret
-    0x21fab56: sub    rbx,0xffffffffffffff80
-    0x21fab5a: mov    rdi,rbx
-    0x21fab5d: add    rsp,0x8
-    0x21fab61: pop    rbx
-    0x21fab62: pop    r14
-    0x21fab64: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fab69: mov    rbx,rax
-    0x21fab6c: mov    rdi,rsp
-    0x21fab6f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fab74: mov    rdi,rbx
-    0x21fab77: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fab20);
+// Linux XP2 RVA 0x21fab20
+void Government::SetTier(const char* value) {
+    if (value) tier = value;
+    else tier.reset();
 }
 
 // XP2 pending 0x2235cf0
@@ -656,49 +508,29 @@ void Government::Construct() {
     ::xp2::unimplemented(0x2235cf0);
 }
 
-// XP2 pending 0x2235e50
-void Government::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2235e50: mov    DWORD PTR [rdi+0x10],esi
-    0x2235e53: ret
-    */
-    ::xp2::unimplemented(0x2235e50);
+// Linux XP2 RVA 0x2235e50
+void Government::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x2235e60
-void Government::SetInfluencePointsPerTurn(int32_t influencePointsPerTurn) {
-    /* XP2 assembly
-    0x2235e60: mov    DWORD PTR [rdi+0x1c],esi
-    0x2235e63: ret
-    */
-    ::xp2::unimplemented(0x2235e60);
+// Linux XP2 RVA 0x2235e60
+void Government::SetInfluencePointsPerTurn(std::int32_t value) {
+    points_per_turn = value;
 }
 
-// XP2 pending 0x2235e70
-void Government::SetInfluencePointsThreshold(int32_t influencePointsThreshold) {
-    /* XP2 assembly
-    0x2235e70: mov    DWORD PTR [rdi+0x20],esi
-    0x2235e73: ret
-    */
-    ::xp2::unimplemented(0x2235e70);
+// Linux XP2 RVA 0x2235e70
+void Government::SetInfluencePointsThreshold(std::int32_t value) {
+    points_threshold = value;
 }
 
-// XP2 pending 0x2235e80
-void Government::SetInfluenceTokensPerThreshold(int32_t influenceTokensPerThreshold) {
-    /* XP2 assembly
-    0x2235e80: mov    DWORD PTR [rdi+0x24],esi
-    0x2235e83: ret
-    */
-    ::xp2::unimplemented(0x2235e80);
+// Linux XP2 RVA 0x2235e80
+void Government::SetInfluenceTokensPerThreshold(std::int32_t value) {
+    tokens_per_threshold = value;
 }
 
-// XP2 pending 0x2235e90
-void Government::SetOtherGovernmentIntolerance(int32_t otherGovernmentIntolerance) {
-    /* XP2 assembly
-    0x2235e90: mov    DWORD PTR [rdi+0x28],esi
-    0x2235e93: ret
-    */
-    ::xp2::unimplemented(0x2235e90);
+// Linux XP2 RVA 0x2235e90
+void Government::SetOtherGovernmentIntolerance(std::int32_t value) {
+    other_government_intolerance = value;
 }
 
 // XP2 pending 0x227c4d0
@@ -748,13 +580,9 @@ void Government::Destruct() {
     ::xp2::unimplemented(0x227c4d0);
 }
 
-// XP2 pending 0x22884e0
-int32_t Government::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22884e0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22884e3: ret
-    */
-    ::xp2::unimplemented(0x22884e0);
+// Linux XP2 RVA 0x22884e0
+std::int32_t Government::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x2294ca0
@@ -777,13 +605,9 @@ void Government::SetStartingGovernmentCollection(GameCore::Definition::StartingG
     starting_government_collection = std::move(startingGovernmentCollection);
 }
 
-// XP2 pending 0x22d14d0
-void Government::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d14d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d14d3: ret
-    */
-    ::xp2::unimplemented(0x22d14d0);
+// Linux XP2 RVA 0x22d14d0
+void Government::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231c300
@@ -791,13 +615,9 @@ void Government::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x2645860
-const char * Government::GetName() const {
-    /* XP2 assembly
-    0x2645860: add    rdi,0x58
-    0x2645864: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2645860);
+// Linux XP2 RVA 0x2645860
+const char* Government::GetName() const {
+    return name.c_str();
 }
 
 } // namespace c6::influence

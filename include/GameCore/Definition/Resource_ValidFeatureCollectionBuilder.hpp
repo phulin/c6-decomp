@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class Resource_ValidFeatureCollectionBuilder {
 public:
-    // XP2 declaration 0x2216660
-    static GameCore::Definition::Resource_ValidFeature * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Resource_ValidFeature* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

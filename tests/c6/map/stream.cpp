@@ -33,7 +33,7 @@ struct State : Fixture, combat::HealthEffects {
         game.visibility = &sight;
         cities.BindPlotYields(yields);
         harvest.routes = &routes;
-        routes.definitions = {{5000, 0, 0, -1, 0, false, false, false, false, 0.5f}};
+        routes.definitions = {{5000, 0, 0, -1, nullptr, false, false, false, 0.5f}};
         defs.terrains[0].hash = 0x87654321;
         defs.features[0].hash = 0x3210abcd;
         defs.resources.resize(2);

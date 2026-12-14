@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class Route_ResourceCostCollectionBuilder {
 public:
-    // XP2 declaration 0x2216b20
-    static GameCore::Definition::Route_ResourceCost * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Route_ResourceCost* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

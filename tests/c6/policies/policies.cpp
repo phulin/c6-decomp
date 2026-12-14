@@ -618,20 +618,9 @@ int main() {
     }
 }
 
-// XP2 test 0x21e3cd0 GameSpeed::GetGameSpeedType
-// XP2 test 0x21f9a50 GameSpeed::SetDescription
-// XP2 test 0x21f9af0 GameSpeed::SetName
 // XP2 test 0x22350a0 GameSpeed::GameSpeed
-// XP2 test 0x2235130 GameSpeed::SetDatabaseRowId
-// XP2 test 0x2235140 GameSpeed::SetCivicUnlockMaxCost
-// XP2 test 0x2235150 GameSpeed::SetCivicUnlockMinCost
-// XP2 test 0x2235160 GameSpeed::SetCivicUnlockPerTurnDrop
-// XP2 test 0x2235170 GameSpeed::SetCostMultiplier
 // XP2 test 0x227c100 GameSpeed::~GameSpeed
 // XP2 test 0x227c150 GameSpeed::~GameSpeed
-// XP2 test 0x2293a80 GameSpeed::GetDatabaseRowId
-// XP2 test 0x22cddc0 GameSpeed::SetCollectionIndex
-// XP2 test 0x295bd70 GameSpeed::GetName
 
 // XP2 test 0x2431dc0 AdjustGovernmentSlotType::~AdjustGovernmentSlotType
 // XP2 test 0x248dae0 AdjustGovernmentSlotType::AdjustGovernmentSlotType

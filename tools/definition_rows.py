@@ -90,6 +90,8 @@ def review():
     folder = evidence()
     listings = Listings(folder)
     records = {r['rva']: r['implementation'] for r in read_tsv(ROOT / 'docs/functions/builder_rows.tsv')}
+    records.update({r['rva']: r['implementation'] for r in read_tsv(ROOT / 'docs/functions/simulator_rows.tsv')
+                    if r['implementation'].endswith('::BuildDefinition')})
     modules = {r['rva']: r['module'] for r in read_tsv(ROOT / 'docs/scaffold_inventory.tsv') if r['rva'] in records}
     classes = {}
     with (folder / 'types.jsonl').open() as lines:
@@ -116,8 +118,8 @@ def review():
         code = source.split('// Linux XP2 RVA ' + addr + '\n')[1].split('\n}')[0].splitlines()
         require(impl.removeprefix(NS) + '(' in code[0] and [s.strip() for s in code[1:]] == statements, impl)
         counts['builders' if name == 'BuildDefinition' else name[:3]] += 1
-    require(counts == {'builders': 293, 'columns': 1799, 'Get': 233, 'Set': 851}, str(counts))
-    print('293 row builders, 1799 column reads and 1084 text accessors verified')
+    require(counts == {'builders': 315, 'columns': 2094, 'Get': 233, 'Set': 851}, str(counts))
+    print('315 row builders, 2094 column reads and 1084 text accessors verified')
 
 
 if __name__ == '__main__':

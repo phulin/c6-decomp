@@ -343,7 +343,9 @@ void production() {
     f.sites.SetComplete(&d, false, false);
     check(!d.IsComplete() && road.IsRoute(), "route manager also runs when clearing completion");
     f.routes.SetRouteType(f.p, -1, -1);
-    f.routes.definitions[0].unit_only = true;
+    c6::builder::RouteXP2 expansion{};
+    expansion.SetIsBuildOnlyWithUnit(true);
+    f.routes.definitions[0].expansion = &expansion;
     f.sites.SetComplete(&d, false, false);
     check(!road.IsRoute(), "unit-only route rejected");
 }

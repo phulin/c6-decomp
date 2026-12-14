@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/resolution_effect.hpp"
 #include "GameCore/Definition/references.hpp"
@@ -3092,359 +3093,76 @@ void ResolutionTarget::Construct() {
 
 namespace c6::congress {
 
-// XP2 pending 0x2037af0
-uint32_t ResolutionDefinition::GetAITargetChooserHash() const {
-    /* XP2 assembly
-    0x2037af0: mov    eax,DWORD PTR [rdi+0x20]
-    0x2037af3: ret
-    */
-    ::xp2::unimplemented(0x2037af0);
+// Linux XP2 RVA 0x2037af0
+std::uint32_t ResolutionDefinition::GetAITargetChooserHash() const {
+    return ai_target_chooser_hash;
 }
 
-// XP2 pending 0x210e420
-int32_t ResolutionDefinition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210e420: mov    eax,DWORD PTR [rdi+0x10]
-    0x210e423: ret
-    */
-    ::xp2::unimplemented(0x210e420);
+// Linux XP2 RVA 0x210e420
+std::int32_t ResolutionDefinition::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
-// XP2 pending 0x2214980
-void ResolutionDefinition::SetAILuaTargetChooser(const char * aILuaTargetChooser) {
-    /* XP2 assembly
-    0x2214980: push   r14
-    0x2214982: push   rbx
-    0x2214983: push   rax
-    0x2214984: mov    rbx,rdi
-    0x2214987: test   rsi,rsi
-    0x221498a: je     22149b6
-    0x221498c: mov    r14,rsp
-    0x221498f: mov    rdi,r14
-    0x2214992: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2214997: add    rbx,0x48
-    0x221499b: mov    rdi,rbx
-    0x221499e: mov    rsi,r14
-    0x22149a1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22149a6: mov    rdi,rsp
-    0x22149a9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22149ae: add    rsp,0x8
-    0x22149b2: pop    rbx
-    0x22149b3: pop    r14
-    0x22149b5: ret
-    0x22149b6: add    rbx,0x48
-    0x22149ba: mov    rdi,rbx
-    0x22149bd: add    rsp,0x8
-    0x22149c1: pop    rbx
-    0x22149c2: pop    r14
-    0x22149c4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22149c9: mov    rbx,rax
-    0x22149cc: mov    rdi,rsp
-    0x22149cf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22149d4: mov    rdi,rbx
-    0x22149d7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2214980);
+// Linux XP2 RVA 0x2214980
+void ResolutionDefinition::SetAILuaTargetChooser(const char* value) {
+    if (value) ai_lua_target_chooser = value;
+    else ai_lua_target_chooser.reset();
 }
 
-// XP2 pending 0x22149e0
-void ResolutionDefinition::SetAITargetChooser(const char * aITargetChooser) {
-    /* XP2 assembly
-    0x22149e0: push   r15
-    0x22149e2: push   r14
-    0x22149e4: push   rbx
-    0x22149e5: sub    rsp,0x10
-    0x22149e9: mov    rbx,rsi
-    0x22149ec: mov    r14,rdi
-    0x22149ef: test   rbx,rbx
-    0x22149f2: je     2214a24
-    0x22149f4: lea    r15,[rsp+0x8]
-    0x22149f9: mov    rdi,r15
-    0x22149fc: mov    rsi,rbx
-    0x22149ff: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2214a04: lea    rdi,[r14+0x58]
-    0x2214a08: mov    rsi,r15
-    0x2214a0b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2214a10: lea    rdi,[rsp+0x8]
-    0x2214a15: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214a1a: mov    rdi,rbx
-    0x2214a1d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2214a22: jmp    2214a2f
-    0x2214a24: lea    rdi,[r14+0x58]
-    0x2214a28: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2214a2d: xor    eax,eax
-    0x2214a2f: mov    DWORD PTR [r14+0x20],eax
-    0x2214a33: add    rsp,0x10
-    0x2214a37: pop    rbx
-    0x2214a38: pop    r14
-    0x2214a3a: pop    r15
-    0x2214a3c: ret
-    0x2214a3d: mov    rbx,rax
-    0x2214a40: lea    rdi,[rsp+0x8]
-    0x2214a45: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214a4a: mov    rdi,rbx
-    0x2214a4d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22149e0);
+// Linux XP2 RVA 0x22149e0
+void ResolutionDefinition::SetAITargetChooser(const char* value) {
+    if (value) ai_target_chooser = value;
+    else ai_target_chooser.reset();
+    ai_target_chooser_hash = value ? c6::initialization::MakeHash(ai_target_chooser->c_str()) : 0;
 }
 
-// XP2 pending 0x2214a60
-void ResolutionDefinition::SetEarliestEra(const char * earliestEra) {
-    /* XP2 assembly
-    0x2214a60: push   r15
-    0x2214a62: push   r14
-    0x2214a64: push   rbx
-    0x2214a65: sub    rsp,0x10
-    0x2214a69: mov    rbx,rsi
-    0x2214a6c: mov    r14,rdi
-    0x2214a6f: test   rbx,rbx
-    0x2214a72: je     2214aa4
-    0x2214a74: lea    r15,[rsp+0x8]
-    0x2214a79: mov    rdi,r15
-    0x2214a7c: mov    rsi,rbx
-    0x2214a7f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2214a84: lea    rdi,[r14+0x68]
-    0x2214a88: mov    rsi,r15
-    0x2214a8b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2214a90: lea    rdi,[rsp+0x8]
-    0x2214a95: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214a9a: mov    rdi,rbx
-    0x2214a9d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2214aa2: jmp    2214aaf
-    0x2214aa4: lea    rdi,[r14+0x68]
-    0x2214aa8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2214aad: xor    eax,eax
-    0x2214aaf: mov    DWORD PTR [r14+0x24],eax
-    0x2214ab3: add    rsp,0x10
-    0x2214ab7: pop    rbx
-    0x2214ab8: pop    r14
-    0x2214aba: pop    r15
-    0x2214abc: ret
-    0x2214abd: mov    rbx,rax
-    0x2214ac0: lea    rdi,[rsp+0x8]
-    0x2214ac5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214aca: mov    rdi,rbx
-    0x2214acd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2214a60);
+// Linux XP2 RVA 0x2214a60
+void ResolutionDefinition::SetEarliestEra(const char* value) {
+    if (value) earliest_name = value;
+    else earliest_name.reset();
+    earliest_hash = value ? c6::initialization::MakeHash(earliest_name->c_str()) : 0;
 }
 
-// XP2 pending 0x2214ae0
-void ResolutionDefinition::SetEffect1Description(const char * effect1Description) {
-    /* XP2 assembly
-    0x2214ae0: push   r14
-    0x2214ae2: push   rbx
-    0x2214ae3: push   rax
-    0x2214ae4: mov    rbx,rdi
-    0x2214ae7: test   rsi,rsi
-    0x2214aea: je     2214b16
-    0x2214aec: mov    r14,rsp
-    0x2214aef: mov    rdi,r14
-    0x2214af2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2214af7: add    rbx,0x78
-    0x2214afb: mov    rdi,rbx
-    0x2214afe: mov    rsi,r14
-    0x2214b01: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2214b06: mov    rdi,rsp
-    0x2214b09: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214b0e: add    rsp,0x8
-    0x2214b12: pop    rbx
-    0x2214b13: pop    r14
-    0x2214b15: ret
-    0x2214b16: add    rbx,0x78
-    0x2214b1a: mov    rdi,rbx
-    0x2214b1d: add    rsp,0x8
-    0x2214b21: pop    rbx
-    0x2214b22: pop    r14
-    0x2214b24: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2214b29: mov    rbx,rax
-    0x2214b2c: mov    rdi,rsp
-    0x2214b2f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214b34: mov    rdi,rbx
-    0x2214b37: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2214ae0);
+// Linux XP2 RVA 0x2214ae0
+void ResolutionDefinition::SetEffect1Description(const char* value) {
+    if (value) effect1_description = value;
+    else effect1_description.reset();
 }
 
-// XP2 pending 0x2214b40
-void ResolutionDefinition::SetEffect2Description(const char * effect2Description) {
-    /* XP2 assembly
-    0x2214b40: push   r14
-    0x2214b42: push   rbx
-    0x2214b43: push   rax
-    0x2214b44: mov    rbx,rdi
-    0x2214b47: test   rsi,rsi
-    0x2214b4a: je     2214b79
-    0x2214b4c: mov    r14,rsp
-    0x2214b4f: mov    rdi,r14
-    0x2214b52: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2214b57: add    rbx,0x88
-    0x2214b5e: mov    rdi,rbx
-    0x2214b61: mov    rsi,r14
-    0x2214b64: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2214b69: mov    rdi,rsp
-    0x2214b6c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214b71: add    rsp,0x8
-    0x2214b75: pop    rbx
-    0x2214b76: pop    r14
-    0x2214b78: ret
-    0x2214b79: add    rbx,0x88
-    0x2214b80: mov    rdi,rbx
-    0x2214b83: add    rsp,0x8
-    0x2214b87: pop    rbx
-    0x2214b88: pop    r14
-    0x2214b8a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2214b8f: mov    rbx,rax
-    0x2214b92: mov    rdi,rsp
-    0x2214b95: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214b9a: mov    rdi,rbx
-    0x2214b9d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2214b40);
+// Linux XP2 RVA 0x2214b40
+void ResolutionDefinition::SetEffect2Description(const char* value) {
+    if (value) effect2_description = value;
+    else effect2_description.reset();
 }
 
-// XP2 pending 0x2214bb0
-void ResolutionDefinition::SetLatestEra(const char * latestEra) {
-    /* XP2 assembly
-    0x2214bb0: push   r15
-    0x2214bb2: push   r14
-    0x2214bb4: push   rbx
-    0x2214bb5: sub    rsp,0x10
-    0x2214bb9: mov    rbx,rsi
-    0x2214bbc: mov    r14,rdi
-    0x2214bbf: test   rbx,rbx
-    0x2214bc2: je     2214bf7
-    0x2214bc4: lea    r15,[rsp+0x8]
-    0x2214bc9: mov    rdi,r15
-    0x2214bcc: mov    rsi,rbx
-    0x2214bcf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2214bd4: lea    rdi,[r14+0x98]
-    0x2214bdb: mov    rsi,r15
-    0x2214bde: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2214be3: lea    rdi,[rsp+0x8]
-    0x2214be8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214bed: mov    rdi,rbx
-    0x2214bf0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2214bf5: jmp    2214c05
-    0x2214bf7: lea    rdi,[r14+0x98]
-    0x2214bfe: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2214c03: xor    eax,eax
-    0x2214c05: mov    DWORD PTR [r14+0x28],eax
-    0x2214c09: add    rsp,0x10
-    0x2214c0d: pop    rbx
-    0x2214c0e: pop    r14
-    0x2214c10: pop    r15
-    0x2214c12: ret
-    0x2214c13: mov    rbx,rax
-    0x2214c16: lea    rdi,[rsp+0x8]
-    0x2214c1b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214c20: mov    rdi,rbx
-    0x2214c23: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2214bb0);
+// Linux XP2 RVA 0x2214bb0
+void ResolutionDefinition::SetLatestEra(const char* value) {
+    if (value) latest_name = value;
+    else latest_name.reset();
+    latest_hash = value ? c6::initialization::MakeHash(latest_name->c_str()) : 0;
 }
 
-// XP2 pending 0x2214c30
-void ResolutionDefinition::SetName(const char * name) {
-    /* XP2 assembly
-    0x2214c30: add    rdi,0x30
-    0x2214c34: test   rsi,rsi
-    0x2214c37: je     2214c3e
-    0x2214c39: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2214c3e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2214c30);
+// Linux XP2 RVA 0x2214c30
+void ResolutionDefinition::SetName(const char* value) {
+    name = value ? value : "";
 }
 
-// XP2 pending 0x2214c50
-void ResolutionDefinition::SetResolutionType(const char * resolutionType) {
-    /* XP2 assembly
-    0x2214c50: push   r14
-    0x2214c52: push   rbx
-    0x2214c53: push   rax
-    0x2214c54: mov    rbx,rsi
-    0x2214c57: mov    r14,rdi
-    0x2214c5a: lea    rdi,[r14+0x38]
-    0x2214c5e: test   rbx,rbx
-    0x2214c61: je     2214c75
-    0x2214c63: mov    rsi,rbx
-    0x2214c66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2214c6b: mov    rdi,rbx
-    0x2214c6e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2214c73: jmp    2214c7c
-    0x2214c75: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2214c7a: xor    eax,eax
-    0x2214c7c: mov    DWORD PTR [r14+0x18],eax
-    0x2214c80: add    rsp,0x8
-    0x2214c84: pop    rbx
-    0x2214c85: pop    r14
-    0x2214c87: ret
-    */
-    ::xp2::unimplemented(0x2214c50);
+// Linux XP2 RVA 0x2214c50
+void ResolutionDefinition::SetResolutionType(const char* value) {
+    type = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(type.c_str()) : 0;
 }
 
-// XP2 pending 0x2214c90
-void ResolutionDefinition::SetTargetKind(const char * targetKind) {
-    /* XP2 assembly
-    0x2214c90: push   r14
-    0x2214c92: push   rbx
-    0x2214c93: push   rax
-    0x2214c94: mov    rbx,rsi
-    0x2214c97: mov    r14,rdi
-    0x2214c9a: lea    rdi,[r14+0x40]
-    0x2214c9e: test   rbx,rbx
-    0x2214ca1: je     2214cb5
-    0x2214ca3: mov    rsi,rbx
-    0x2214ca6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2214cab: mov    rdi,rbx
-    0x2214cae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2214cb3: jmp    2214cbc
-    0x2214cb5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2214cba: xor    eax,eax
-    0x2214cbc: mov    DWORD PTR [r14+0x1c],eax
-    0x2214cc0: add    rsp,0x8
-    0x2214cc4: pop    rbx
-    0x2214cc5: pop    r14
-    0x2214cc7: ret
-    */
-    ::xp2::unimplemented(0x2214c90);
+// Linux XP2 RVA 0x2214c90
+void ResolutionDefinition::SetTargetKind(const char* value) {
+    target_kind = value ? value : "";
+    kind = static_cast<TargetKind>(value ? c6::initialization::MakeHash(target_kind.c_str()) : 0);
 }
 
-// XP2 pending 0x2214cd0
-void ResolutionDefinition::SetValidationLua(const char * validationLua) {
-    /* XP2 assembly
-    0x2214cd0: push   r14
-    0x2214cd2: push   rbx
-    0x2214cd3: push   rax
-    0x2214cd4: mov    rbx,rdi
-    0x2214cd7: test   rsi,rsi
-    0x2214cda: je     2214d09
-    0x2214cdc: mov    r14,rsp
-    0x2214cdf: mov    rdi,r14
-    0x2214ce2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2214ce7: add    rbx,0xa8
-    0x2214cee: mov    rdi,rbx
-    0x2214cf1: mov    rsi,r14
-    0x2214cf4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2214cf9: mov    rdi,rsp
-    0x2214cfc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214d01: add    rsp,0x8
-    0x2214d05: pop    rbx
-    0x2214d06: pop    r14
-    0x2214d08: ret
-    0x2214d09: add    rbx,0xa8
-    0x2214d10: mov    rdi,rbx
-    0x2214d13: add    rsp,0x8
-    0x2214d17: pop    rbx
-    0x2214d18: pop    r14
-    0x2214d1a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2214d1f: mov    rbx,rax
-    0x2214d22: mov    rdi,rsp
-    0x2214d25: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2214d2a: mov    rdi,rbx
-    0x2214d2d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2214cd0);
+// Linux XP2 RVA 0x2214cd0
+void ResolutionDefinition::SetValidationLua(const char* value) {
+    if (value) validator = value;
+    else validator.reset();
 }
 
 // XP2 pending 0x226b060
@@ -3552,25 +3270,14 @@ void ResolutionDefinition::Construct() {
     ::xp2::unimplemented(0x226b060);
 }
 
-// XP2 pending 0x226b1e0
-void ResolutionDefinition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226b1e0: mov    DWORD PTR [rdi+0x10],esi
-    0x226b1e3: ret
-    */
-    ::xp2::unimplemented(0x226b1e0);
+// Linux XP2 RVA 0x226b1e0
+void ResolutionDefinition::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x226b1f0
-void ResolutionDefinition::SetIsInjectionOnly(bool injectionOnly) {
-    /* XP2 assembly
-    0x226b1f0: mov    al,BYTE PTR [rdi+0xb8]
-    0x226b1f6: and    al,0xfe
-    0x226b1f8: or     al,sil
-    0x226b1fb: mov    BYTE PTR [rdi+0xb8],al
-    0x226b201: ret
-    */
-    ::xp2::unimplemented(0x226b1f0);
+// Linux XP2 RVA 0x226b1f0
+void ResolutionDefinition::SetIsInjectionOnly(bool value) {
+    injection = value;
 }
 
 // XP2 pending 0x227f9e0
@@ -3621,13 +3328,9 @@ void ResolutionDefinition::Destruct() {
     ::xp2::unimplemented(0x227f9e0);
 }
 
-// XP2 pending 0x22fc1a0
-void ResolutionDefinition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fc1a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22fc1a3: ret
-    */
-    ::xp2::unimplemented(0x22fc1a0);
+// Linux XP2 RVA 0x22fc1a0
+void ResolutionDefinition::SetCollectionIndex(std::uint32_t value) {
+    id = value;
 }
 
 // Linux XP2 RVA 0x231dcf0
@@ -3648,66 +3351,24 @@ void ResolutionDefinition::SetEffects(GameCore::Definition::ResolutionEffectRefe
         effects.push_back({row->GetWhichEffect(), row->GetModifierId()});
 }
 
-// XP2 pending 0x280cd30
-uint32_t ResolutionDefinition::GetResolutionTypeHash() const {
-    /* XP2 assembly
-    0x280cd30: mov    eax,DWORD PTR [rdi+0x18]
-    0x280cd33: ret
-    */
-    ::xp2::unimplemented(0x280cd30);
+// Linux XP2 RVA 0x280cd30
+std::uint32_t ResolutionDefinition::GetResolutionTypeHash() const {
+    return hash;
 }
 
-// XP2 pending 0x280cd60
-const char * ResolutionDefinition::GetEffect1Description() const {
-    /* XP2 assembly
-    0x280cd60: push   rbx
-    0x280cd61: mov    rbx,rdi
-    0x280cd64: add    rbx,0x78
-    0x280cd68: mov    rdi,rbx
-    0x280cd6b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x280cd70: test   al,al
-    0x280cd72: je     280cd85
-    0x280cd74: mov    rdi,rbx
-    0x280cd77: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x280cd7c: mov    rdi,rax
-    0x280cd7f: pop    rbx
-    0x280cd80: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x280cd85: xor    eax,eax
-    0x280cd87: pop    rbx
-    0x280cd88: ret
-    */
-    ::xp2::unimplemented(0x280cd60);
+// Linux XP2 RVA 0x280cd60
+const char* ResolutionDefinition::GetEffect1Description() const {
+    return effect1_description ? effect1_description->c_str() : nullptr;
 }
 
-// XP2 pending 0x280cd90
-const char * ResolutionDefinition::GetEffect2Description() const {
-    /* XP2 assembly
-    0x280cd90: push   rbx
-    0x280cd91: mov    rbx,rdi
-    0x280cd94: add    rbx,0x88
-    0x280cd9b: mov    rdi,rbx
-    0x280cd9e: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x280cda3: test   al,al
-    0x280cda5: je     280cdb8
-    0x280cda7: mov    rdi,rbx
-    0x280cdaa: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x280cdaf: mov    rdi,rax
-    0x280cdb2: pop    rbx
-    0x280cdb3: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x280cdb8: xor    eax,eax
-    0x280cdba: pop    rbx
-    0x280cdbb: ret
-    */
-    ::xp2::unimplemented(0x280cd90);
+// Linux XP2 RVA 0x280cd90
+const char* ResolutionDefinition::GetEffect2Description() const {
+    return effect2_description ? effect2_description->c_str() : nullptr;
 }
 
-// XP2 pending 0x295e110
-const char * ResolutionDefinition::GetName() const {
-    /* XP2 assembly
-    0x295e110: add    rdi,0x30
-    0x295e114: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295e110);
+// Linux XP2 RVA 0x295e110
+const char* ResolutionDefinition::GetName() const {
+    return name.c_str();
 }
 
 } // namespace c6::congress

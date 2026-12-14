@@ -135,48 +135,38 @@ public:
     // XP2 declaration 0x20a12b0
     const GameCore::Definition::Building * GetBuildingReference() const;
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21ee3b0
-    void SetResourceTypeConvertedToPower(const char * resourceTypeConvertedToPower);
+    void SetResourceTypeConvertedToPower(const char* value);
     // XP2 declaration 0x2227980
     static void Construct();
-    // XP2 declaration 0x22279e0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22279f0
-    void SetIsBlocksCoastalFlooding(bool blocksCoastalFlooding);
-    // XP2 declaration 0x2227a00
-    void SetIsBridge(bool bridge);
-    // XP2 declaration 0x2227a10
-    void SetIsCanalWonder(bool canalWonder);
-    // XP2 declaration 0x2227a20
-    void SetCostMultiplierPerSeaLevel(int32_t costMultiplierPerSeaLevel);
-    // XP2 declaration 0x2227a30
-    void SetCostMultiplierPerTile(int32_t costMultiplierPerTile);
-    // XP2 declaration 0x2227a40
-    void SetEntertainmentBonusWithPower(int32_t entertainmentBonusWithPower);
-    // XP2 declaration 0x2227a50
-    void SetIsNuclearReactor(bool nuclearReactor);
-    // XP2 declaration 0x2227a60
-    void SetIsPillage(bool pillage);
-    // XP2 declaration 0x2227a70
-    void SetIsPreventsDrought(bool preventsDrought);
-    // XP2 declaration 0x2227a80
-    void SetIsPreventsFloods(bool preventsFloods);
-    // XP2 declaration 0x2227a90
-    void SetRequiredPower(int32_t requiredPower);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsBlocksCoastalFlooding(bool value);
+    void SetIsBridge(bool value);
+    void SetIsCanalWonder(bool value);
+    void SetCostMultiplierPerSeaLevel(std::int32_t value);
+    void SetCostMultiplierPerTile(std::int32_t value);
+    void SetEntertainmentBonusWithPower(std::int32_t value);
+    void SetIsNuclearReactor(bool value);
+    void SetIsPillage(bool value);
+    void SetIsPreventsDrought(bool value);
+    void SetIsPreventsFloods(bool value);
+    void SetRequiredPower(std::int32_t value);
     // XP2 declaration 0x22796d0
     // XP2 declaration 0x2279700
     void Destruct();
-    // XP2 declaration 0x2287b70
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::Building* building_reference{};
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
     void SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference);
-    // XP2 declaration 0x22b2920
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::string m_BuildingType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
+
+    std::int32_t database_row_id{};
+    bool prevents_drought{};
+    std::optional<std::string> resource_type_converted_to_power{};
+    std::uint32_t collection_index{};
 };
 
 struct WorkerCityID {
@@ -365,60 +355,34 @@ struct ProjectAmenities {
     [[nodiscard]] const Conversions& GetYieldConversionsCollectionReference() const noexcept;
 
 public:
-    // XP2 declaration 0x20a0fa0
     bool IsWMD() const;
-    // XP2 declaration 0x210e3b0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x21d5fd0
     const GameCore::Definition::ProjectPrereqReferenceCollection & GetAntecedantProjectCollectionReference() const;
-    // XP2 declaration 0x2205d80
-    void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x2205de0
-    void SetCostProgressionModel(const char * costProgressionModel);
-    // XP2 declaration 0x2205e20
-    void SetDescription(const char * description);
-    // XP2 declaration 0x2205e80
-    void SetName(const char * name);
-    // XP2 declaration 0x2205ea0
-    void SetPopupText(const char * popupText);
-    // XP2 declaration 0x2205f00
-    void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x2205f70
-    void SetPrereqDistrict(const char * prereqDistrict);
-    // XP2 declaration 0x2205fe0
-    void SetPrereqResource(const char * prereqResource);
-    // XP2 declaration 0x2206050
-    void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x22060c0
-    void SetProjectType(const char * projectType);
-    // XP2 declaration 0x2206100
-    void SetRequiredBuilding(const char * requiredBuilding);
-    // XP2 declaration 0x2206170
-    void SetShortName(const char * shortName);
-    // XP2 declaration 0x2206190
-    void SetVisualBuildingType(const char * visualBuildingType);
+    void SetAdvisorType(const char* value);
+    void SetCostProgressionModel(const char* value);
+    void SetDescription(const char* value);
+    void SetName(const char* value);
+    void SetPopupText(const char* value);
+    void SetPrereqCivic(const char* value);
+    void SetPrereqDistrict(const char* value);
+    void SetPrereqResource(const char* value);
+    void SetPrereqTech(const char* value);
+    void SetProjectType(const char* value);
+    void SetRequiredBuilding(const char* value);
+    void SetShortName(const char* value);
+    void SetVisualBuildingType(const char* value);
     // XP2 declaration 0x2241fc0
     static void Construct();
-    // XP2 declaration 0x22421d0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22421e0
-    // DWARF: void SetAmenitiesWhileActive(const GameCore::Optional<int> & amenitiesWhileActive);
-    void SetAmenitiesWhileActive(const ::xp2::Type<"GameCore::Optional<int>"> & amenitiesWhileActive);
-    // XP2 declaration 0x22421f0
-    void SetCost(int32_t cost);
-    // XP2 declaration 0x2242200
-    void SetCostProgressionParam1(int32_t costProgressionParam1);
-    // XP2 declaration 0x2242210
-    // DWARF: void SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances);
-    void SetMaxPlayerInstances(const ::xp2::Type<"GameCore::Optional<int>"> & maxPlayerInstances);
-    // XP2 declaration 0x2242220
-    void SetIsOuterDefenseRepair(bool outerDefenseRepair);
-    // XP2 declaration 0x2242240
-    void SetIsSpaceRace(bool spaceRace);
-    // XP2 declaration 0x2242260
-    void SetIsUnlocksFromEffect(bool unlocksFromEffect);
-    // XP2 declaration 0x2242280
-    void SetIsWMD(bool wMD);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetAmenitiesWhileActive(const std::optional<int>& value);
+    void SetCost(std::int32_t value);
+    void SetCostProgressionParam1(std::int32_t value);
+    void SetMaxPlayerInstances(const std::optional<int>& value);
+    void SetIsOuterDefenseRepair(bool value);
+    void SetIsSpaceRace(bool value);
+    void SetIsUnlocksFromEffect(bool value);
+    void SetIsWMD(bool value);
     // XP2 declaration 0x227eac0
     // XP2 declaration 0x227eba0
     void Destruct();
@@ -433,14 +397,26 @@ public:
     void SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference);
     void SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference);
     void SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference);
-    // XP2 declaration 0x22f1150
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x277ea20
-    const char * GetName() const;
+    const char* GetName() const;
     // XP2 declaration 0x285f7a0
     const GameCore::Definition::Building * GetVisualBuildingReference() const;
+
+    std::int32_t database_row_id{};
+    std::optional<std::string> advisor_type{};
+    std::string cost_progression_model{};
+    std::optional<std::string> description{};
+    std::string name{};
+    std::optional<std::string> popup_text{};
+    std::optional<std::string> prereq_civic_name{};
+    std::optional<std::string> prereq_district_name{};
+    std::optional<std::string> prereq_resource_name{};
+    std::optional<std::string> prereq_tech_name{};
+    std::optional<std::string> required_building_name{};
+    std::optional<std::string> visual_building_type{};
+    bool wmd{};
 };
 
 // Owner's diplomacy rows. The same city can appear more than once.

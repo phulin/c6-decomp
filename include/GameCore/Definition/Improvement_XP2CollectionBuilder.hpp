@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class Improvement_XP2CollectionBuilder {
 public:
-    // XP2 declaration 0x2200f40
-    static GameCore::Definition::Improvement_XP2 * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Improvement_XP2* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

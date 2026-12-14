@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/builder/builder.hpp"
@@ -1355,64 +1356,29 @@ void Improvement::Construct() {
     ::xp2::unimplemented(0x223d5a0);
 }
 
-// XP2 pending 0x223d5e0
-void Improvement::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223d5e0: mov    DWORD PTR [rdi+0x10],esi
-    0x223d5e3: ret
-    */
-    ::xp2::unimplemented(0x223d5e0);
+// Linux XP2 RVA 0x223d5e0
+void Improvement::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x223d5f0
-void Improvement::SetIsAllowImpassableMovement(bool allowImpassableMovement) {
-    /* XP2 assembly
-    0x223d5f0: mov    al,BYTE PTR [rdi+0x28]
-    0x223d5f3: and    al,0xfe
-    0x223d5f5: or     al,sil
-    0x223d5f8: mov    BYTE PTR [rdi+0x28],al
-    0x223d5fb: ret
-    */
-    ::xp2::unimplemented(0x223d5f0);
+// Linux XP2 RVA 0x223d5f0
+void Improvement::SetIsAllowImpassableMovement(bool value) {
+    allow_impassable_movement = value;
 }
 
-// XP2 pending 0x223d600
-void Improvement::SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot) {
-    /* XP2 assembly
-    0x223d600: mov    al,BYTE PTR [rdi+0x28]
-    0x223d603: add    sil,sil
-    0x223d606: and    al,0xfd
-    0x223d608: or     al,sil
-    0x223d60b: mov    BYTE PTR [rdi+0x28],al
-    0x223d60e: ret
-    */
-    ::xp2::unimplemented(0x223d600);
+// Linux XP2 RVA 0x223d600
+void Improvement::SetIsBuildOnAdjacentPlot(bool value) {
+    adjacent_plot = value;
 }
 
-// XP2 pending 0x223d610
-void Improvement::SetIsDisasterResistant(bool disasterResistant) {
-    /* XP2 assembly
-    0x223d610: mov    al,BYTE PTR [rdi+0x28]
-    0x223d613: shl    sil,0x2
-    0x223d617: and    al,0xfb
-    0x223d619: or     al,sil
-    0x223d61c: mov    BYTE PTR [rdi+0x28],al
-    0x223d61f: ret
-    */
-    ::xp2::unimplemented(0x223d610);
+// Linux XP2 RVA 0x223d610
+void Improvement::SetIsDisasterResistant(bool value) {
+    disaster_resistant = value;
 }
 
-// XP2 pending 0x223d620
-void Improvement::SetIsPreventsDrought(bool preventsDrought) {
-    /* XP2 assembly
-    0x223d620: mov    al,BYTE PTR [rdi+0x28]
-    0x223d623: shl    sil,0x3
-    0x223d627: and    al,0xf7
-    0x223d629: or     al,sil
-    0x223d62c: mov    BYTE PTR [rdi+0x28],al
-    0x223d62f: ret
-    */
-    ::xp2::unimplemented(0x223d620);
+// Linux XP2 RVA 0x223d620
+void Improvement::SetIsPreventsDrought(bool value) {
+    prevents_drought = value;
 }
 
 // XP2 pending 0x227d9d0
@@ -1441,13 +1407,9 @@ void Improvement::Destruct() {
     ::xp2::unimplemented(0x227d9d0);
 }
 
-// XP2 pending 0x22e0c10
-void Improvement::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e0c10: mov    DWORD PTR [rdi+0x14],esi
-    0x22e0c13: ret
-    */
-    ::xp2::unimplemented(0x22e0c10);
+// Linux XP2 RVA 0x22e0c10
+void Improvement::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231cbb0

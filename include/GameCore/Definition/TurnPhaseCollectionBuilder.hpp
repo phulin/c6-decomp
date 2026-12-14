@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class TurnPhaseCollectionBuilder {
 public:
-    // XP2 declaration 0x221a820
-    static GameCore::Definition::TurnPhase * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static TurnPhase* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

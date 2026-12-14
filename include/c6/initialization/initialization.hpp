@@ -218,60 +218,41 @@ public:
     void SetEraType(const char * eraType);
     // XP2 declaration 0x226edf0
     static void Construct();
-    // XP2 declaration 0x226ee30
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226ee40
-    void SetDistrictProductionRate(int32_t districtProductionRate);
-    // XP2 declaration 0x226ee50
-    void SetFaith(int32_t faith);
-    // XP2 declaration 0x226ee60
-    void SetIsFirstTurnCivicChange(bool firstTurnCivicChange);
-    // XP2 declaration 0x226ee70
-    void SetGold(int32_t gold);
-    // XP2 declaration 0x226ee80
-    void SetGrowthRate(int32_t growthRate);
-    // XP2 declaration 0x226ee90
-    void SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn);
-    // XP2 declaration 0x226eea0
-    void SetIsObsoleteReligion(bool obsoleteReligion);
-    // XP2 declaration 0x226eeb0
-    void SetProductionRate(int32_t productionRate);
-    // XP2 declaration 0x226eec0
-    void SetStartingAmenitiesCapital(int32_t startingAmenitiesCapital);
-    // XP2 declaration 0x226eed0
-    void SetStartingAmenitiesOtherCities(int32_t startingAmenitiesOtherCities);
-    // XP2 declaration 0x226eee0
-    void SetStartingHousingCapital(int32_t startingHousingCapital);
-    // XP2 declaration 0x226eef0
-    void SetStartingHousingOtherCities(int32_t startingHousingOtherCities);
-    // XP2 declaration 0x226ef00
-    void SetStartingMeleeStrengthMajor(int32_t startingMeleeStrengthMajor);
-    // XP2 declaration 0x226ef10
-    void SetStartingMeleeStrengthMinor(int32_t startingMeleeStrengthMinor);
-    // XP2 declaration 0x226ef20
-    void SetStartingPopulationCapital(int32_t startingPopulationCapital);
-    // XP2 declaration 0x226ef30
-    void SetStartingPopulationOtherCities(int32_t startingPopulationOtherCities);
-    // XP2 declaration 0x226ef40
-    void SetStartingRangedStrengthMajor(int32_t startingRangedStrengthMajor);
-    // XP2 declaration 0x226ef50
-    void SetStartingRangedStrengthMinor(int32_t startingRangedStrengthMinor);
-    // XP2 declaration 0x226ef60
-    void SetTiles(int32_t tiles);
-    // XP2 declaration 0x226ef70
-    void SetYear(int32_t year);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetDistrictProductionRate(std::int32_t value);
+    void SetFaith(std::int32_t value);
+    void SetIsFirstTurnCivicChange(bool value);
+    void SetGold(std::int32_t value);
+    void SetGrowthRate(std::int32_t value);
+    void SetIsIgnoreGoodyHutTurn(bool value);
+    void SetIsObsoleteReligion(bool value);
+    void SetProductionRate(std::int32_t value);
+    void SetStartingAmenitiesCapital(std::int32_t value);
+    void SetStartingAmenitiesOtherCities(std::int32_t value);
+    void SetStartingHousingCapital(std::int32_t value);
+    void SetStartingHousingOtherCities(std::int32_t value);
+    void SetStartingMeleeStrengthMajor(std::int32_t value);
+    void SetStartingMeleeStrengthMinor(std::int32_t value);
+    void SetStartingPopulationCapital(std::int32_t value);
+    void SetStartingPopulationOtherCities(std::int32_t value);
+    void SetStartingRangedStrengthMajor(std::int32_t value);
+    void SetStartingRangedStrengthMinor(std::int32_t value);
+    void SetTiles(std::int32_t value);
+    void SetYear(std::int32_t value);
     // XP2 declaration 0x2280590
     // XP2 declaration 0x22805c0
     void Destruct();
-    // XP2 declaration 0x2291af0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x23065f0
-    void SetCollectionIndex(uint32_t index);
+    std::int32_t GetDatabaseRowId() const;
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const GameCore::Definition::Era* era_reference{};
     void SetEraReference(const GameCore::Definition::Era * eraReference);
+
+    std::int32_t database_row_id{};
+    bool first_turn_civic_change{};
+    std::uint32_t collection_index{};
 };
 
 struct Era {

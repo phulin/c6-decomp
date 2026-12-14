@@ -1,3 +1,42 @@
+#include "Database/sqlite.hpp"
+#include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/BoostCollectionBuilder.hpp"
+#include "GameCore/Definition/Building_XP2CollectionBuilder.hpp"
+#include "GameCore/Definition/FeatureCollectionBuilder.hpp"
+#include "GameCore/Definition/GameSpeedCollectionBuilder.hpp"
+#include "GameCore/Definition/GovernmentCollectionBuilder.hpp"
+#include "GameCore/Definition/GovernorCannotAssignCollectionBuilder.hpp"
+#include "GameCore/Definition/GovernorCollectionBuilder.hpp"
+#include "GameCore/Definition/Improvement_XP2CollectionBuilder.hpp"
+#include "GameCore/Definition/ProjectCollectionBuilder.hpp"
+#include "GameCore/Definition/ResolutionCollectionBuilder.hpp"
+#include "GameCore/Definition/ResourceCollectionBuilder.hpp"
+#include "GameCore/Definition/Resource_ConsumptionCollectionBuilder.hpp"
+#include "GameCore/Definition/Resource_ValidFeatureCollectionBuilder.hpp"
+#include "GameCore/Definition/RouteCollectionBuilder.hpp"
+#include "GameCore/Definition/Route_ResourceCostCollectionBuilder.hpp"
+#include "GameCore/Definition/Route_XP2CollectionBuilder.hpp"
+#include "GameCore/Definition/ScoringLineItemCollectionBuilder.hpp"
+#include "GameCore/Definition/StartEraCollectionBuilder.hpp"
+#include "GameCore/Definition/TerrainCollectionBuilder.hpp"
+#include "GameCore/Definition/TurnPhaseCollectionBuilder.hpp"
+#include "GameCore/Definition/TurnSegmentCollectionBuilder.hpp"
+#include "GameCore/Definition/UnitOperationCollectionBuilder.hpp"
+#include "c6/builder/builder.hpp"
+#include "c6/builder/builder_operations.hpp"
+#include "c6/congress/congress.hpp"
+#include "c6/governors/governors.hpp"
+#include "c6/growth.hpp"
+#include "c6/influence/influence.hpp"
+#include "c6/initialization/initialization.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
+#include "c6/policies/policies.hpp"
+#include "c6/research/research.hpp"
+#include "c6/stockpile.hpp"
+#include "c6/turn.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+#include "c6/victory/team_victory.hpp"
 #include "Database/interfaces.hpp"
 #include "GameCore/Utilities/utilities.hpp"
 #include "GameCore/Definition/Adjacency_YieldChangeCollectionBuilder.hpp"
@@ -710,6 +749,1205 @@ struct Statement final : Database::IDatabaseQuery1 {
         check(actual == (pass == 3 ? 0u : GameCore::Utilities::GetLazyHasher().CalcString(text.c_str(), UINT32_MAX)));
     }
 };
+
+void test_Boost(sqlite3* db) {
+    Statement q(db, BoostCollectionBuilder::GetBuilderSql(), "iitiTTTTTTTTiTbTTtitTT");
+    while (q.Step()) {
+        std::unique_ptr<Boost> row(BoostCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->percent);
+        q.value(2, row->boost_class);
+        q.value(3, row->boost_id);
+        q.value(4, row->boosting_civic_type);
+        q.value(5, row->boosting_tech_type);
+        q.value(6, row->building_type);
+        q.value(7, row->civic_name);
+        q.value(8, row->district_type);
+        q.value(9, row->government_slot_type);
+        q.value(10, row->government_tier_type);
+        q.value(11, row->improvement_type);
+        q.value(12, row->num_items);
+        q.value(13, row->requirement_set_id);
+        q.value(14, row->requires_resource);
+        q.value(15, row->resource_type);
+        q.value(16, row->technology_name);
+        q.value(17, row->trigger_description);
+        q.value(18, row->trigger_id);
+        q.value(19, row->trigger_long_description);
+        q.value(20, row->unit1_type);
+        q.value(21, row->unit2_type);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(9, row->GetGovernmentSlotType(), true);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetBoost(0);
+        q.check(row->percent == 0);
+        row->SetBoostClass(nullptr);
+        q.check(row->boost_class.empty());
+        row->SetBoostID(0);
+        q.check(row->boost_id == 0);
+        row->SetBoostingCivicType(nullptr);
+        q.check(!row->boosting_civic_type);
+        row->SetBoostingTechType(nullptr);
+        q.check(!row->boosting_tech_type);
+        row->SetBuildingType(nullptr);
+        q.check(!row->building_type);
+        row->SetCivicType(nullptr);
+        q.check(!row->civic_name);
+        row->SetDistrictType(nullptr);
+        q.check(!row->district_type);
+        row->SetGovernmentSlotType(nullptr);
+        q.check(!row->government_slot_type);
+        row->SetGovernmentTierType(nullptr);
+        q.check(!row->government_tier_type);
+        row->SetImprovementType(nullptr);
+        q.check(!row->improvement_type);
+        row->SetNumItems(0);
+        q.check(row->num_items == 0);
+        row->SetRequirementSetId(nullptr);
+        q.check(!row->requirement_set_id);
+        row->SetIsRequiresResource(false);
+        q.check(row->requires_resource == 0);
+        row->SetResourceType(nullptr);
+        q.check(!row->resource_type);
+        row->SetTechnologyType(nullptr);
+        q.check(!row->technology_name);
+        row->SetTriggerDescription(nullptr);
+        q.check(row->trigger_description.empty());
+        row->SetTriggerId(0);
+        q.check(row->trigger_id == 0);
+        row->SetTriggerLongDescription(nullptr);
+        q.check(row->trigger_long_description.empty());
+        row->SetUnit1Type(nullptr);
+        q.check(!row->unit1_type);
+        row->SetUnit2Type(nullptr);
+        q.check(!row->unit2_type);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollection<Boost> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<BoostCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Building_XP2(sqlite3* db) {
+    Statement q(db, Building_XP2CollectionBuilder::GetBuilderSql(), "ibbtbiiibbbbiT");
+    while (q.Step()) {
+        std::unique_ptr<Building_XP2> row(Building_XP2CollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->blocks_coastal_flooding);
+        q.value(2, row->bridge);
+        q.value(3, row->m_BuildingType);
+        q.hash(3, row->building_type_hash);
+        q.value(4, row->canal_wonder);
+        q.value(5, row->cost_per_sea_level);
+        q.value(6, row->cost_per_tile);
+        q.value(7, row->power_bonus);
+        q.value(8, row->nuclear_reactor);
+        q.value(9, row->pillage);
+        q.value(10, row->prevents_drought);
+        q.value(11, row->prevents_floods);
+        q.value(12, row->required_power);
+        q.value(13, row->resource_type_converted_to_power);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsBlocksCoastalFlooding(false);
+        q.check(row->blocks_coastal_flooding == 0);
+        row->SetIsBridge(false);
+        q.check(row->bridge == 0);
+        row->SetIsCanalWonder(false);
+        q.check(row->canal_wonder == 0);
+        row->SetCostMultiplierPerSeaLevel(0);
+        q.check(row->cost_per_sea_level == 0);
+        row->SetCostMultiplierPerTile(0);
+        q.check(row->cost_per_tile == 0);
+        row->SetEntertainmentBonusWithPower(0);
+        q.check(row->power_bonus == 0);
+        row->SetIsNuclearReactor(false);
+        q.check(row->nuclear_reactor == 0);
+        row->SetIsPillage(false);
+        q.check(row->pillage == 0);
+        row->SetIsPreventsDrought(false);
+        q.check(row->prevents_drought == 0);
+        row->SetIsPreventsFloods(false);
+        q.check(row->prevents_floods == 0);
+        row->SetRequiredPower(0);
+        q.check(row->required_power == 0);
+        row->SetResourceTypeConvertedToPower(nullptr);
+        q.check(!row->resource_type_converted_to_power);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Building_XP2> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<Building_XP2CollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Feature(sqlite3* db) {
+    Statement q(db, FeatureCollectionBuilder::GetBuilderSql(), "iTbbiibTiiTbtbbbbiiiitbbbbbbbTTbTbbii");
+    while (q.Step()) {
+        std::unique_ptr<Feature> row(FeatureCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->add_civic);
+        q.hash(1, row->add_civic_hash);
+        q.value(2, row->adds_fresh_water);
+        q.value(3, row->is_adjacent);
+        q.value(4, row->antiquity_priority);
+        q.value(5, row->appeal);
+        q.value(6, row->coast);
+        q.value(7, row->custom_placement);
+        q.value(8, row->danger_value);
+        q.value(9, row->defense_modifier);
+        q.value(10, row->description);
+        q.value(11, row->double_adjacent_terrain);
+        q.value(12, row->name);
+        q.hash(12, row->hash);
+        q.value(13, row->follow_rules_in_wb);
+        q.value(14, row->forest);
+        q.value(15, row->impassable);
+        q.value(16, row->lake);
+        q.value(17, row->max_distance_land);
+        q.value(18, row->min_distance_land);
+        q.value(19, row->min_distance_wonder);
+        q.value(20, row->movement_change);
+        q.value(21, row->display_name);
+        q.value(22, row->natural_wonder);
+        q.value(23, row->no_adjacent_features);
+        q.value(24, row->no_coast);
+        q.value(25, row->no_resource);
+        q.value(26, row->no_river);
+        q.value(27, row->not_cliff);
+        q.value(28, row->not_near_feature);
+        q.value(29, row->quote);
+        q.value(30, row->quote_audio);
+        q.value(31, row->removable);
+        q.value(32, row->remove_tech_name);
+        q.hash(32, row->remove_tech_hash);
+        q.value(33, row->requires_river);
+        q.value(34, row->settlement);
+        q.value(35, row->sight_through_modifier);
+        q.value(36, row->tiles);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(21, row->GetName(), false);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetAddCivic(nullptr);
+        q.check(!row->add_civic);
+        q.check(row->add_civic_hash == 0);
+        row->SetIsAddsFreshWater(false);
+        q.check(row->adds_fresh_water == 0);
+        row->SetIsAdjacent(false);
+        q.check(row->is_adjacent == 0);
+        row->SetAntiquityPriority(0);
+        q.check(row->antiquity_priority == 0);
+        row->SetAppeal(0);
+        q.check(row->appeal == 0);
+        row->SetIsCoast(false);
+        q.check(row->coast == 0);
+        row->SetCustomPlacement(nullptr);
+        q.check(!row->custom_placement);
+        row->SetDangerValue(0);
+        q.check(row->danger_value == 0);
+        row->SetDefenseModifier(0);
+        q.check(row->defense_modifier == 0);
+        row->SetDescription(nullptr);
+        q.check(!row->description);
+        row->SetIsFollowRulesInWB(false);
+        q.check(row->follow_rules_in_wb == 0);
+        row->SetIsForest(false);
+        q.check(row->forest == 0);
+        row->SetIsImpassable(false);
+        q.check(row->impassable == 0);
+        row->SetIsLake(false);
+        q.check(row->lake == 0);
+        row->SetMaxDistanceLand(0);
+        q.check(row->max_distance_land == 0);
+        row->SetMinDistanceLand(0);
+        q.check(row->min_distance_land == 0);
+        row->SetMinDistanceNW(0);
+        q.check(row->min_distance_wonder == 0);
+        row->SetMovementChange(0);
+        q.check(row->movement_change == 0);
+        row->SetName(nullptr);
+        q.check(row->display_name.empty());
+        row->SetIsNoAdjacentFeatures(false);
+        q.check(row->no_adjacent_features == 0);
+        row->SetIsNoCoast(false);
+        q.check(row->no_coast == 0);
+        row->SetIsNoResource(false);
+        q.check(row->no_resource == 0);
+        row->SetIsNoRiver(false);
+        q.check(row->no_river == 0);
+        row->SetIsNotCliff(false);
+        q.check(row->not_cliff == 0);
+        row->SetIsNotNearFeature(false);
+        q.check(row->not_near_feature == 0);
+        row->SetQuote(nullptr);
+        q.check(!row->quote);
+        row->SetQuoteAudio(nullptr);
+        q.check(!row->quote_audio);
+        row->SetIsRemovable(false);
+        q.check(row->removable == 0);
+        row->SetRemoveTech(nullptr);
+        q.check(!row->remove_tech_name);
+        q.check(row->remove_tech_hash == 0);
+        row->SetIsRequiresRiver(false);
+        q.check(row->requires_river == 0);
+        row->SetIsSettlement(false);
+        q.check(row->settlement == 0);
+        row->SetSightThroughModifier(0);
+        q.check(row->sight_through_modifier == 0);
+        row->SetTiles(0);
+        q.check(row->tiles == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Feature> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<FeatureCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_GameSpeed(sqlite3* db) {
+    Statement q(db, GameSpeedCollectionBuilder::GetBuilderSql(), "iiiiiTtT");
+    while (q.Step()) {
+        std::unique_ptr<GameSpeed> row(GameSpeedCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->maximum);
+        q.value(2, row->minimum);
+        q.value(3, row->per_turn_drop);
+        q.value(4, row->cost_multiplier);
+        q.value(5, row->description);
+        q.value(6, row->m_GameSpeedType);
+        q.hash(6, row->hash);
+        q.value(7, row->name);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(6, row->GetGameSpeedType(), false);
+        q.getter(7, row->GetName(), true);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetCivicUnlockMaxCost(0);
+        q.check(row->maximum == 0);
+        row->SetCivicUnlockMinCost(0);
+        q.check(row->minimum == 0);
+        row->SetCivicUnlockPerTurnDrop(0);
+        q.check(row->per_turn_drop == 0);
+        row->SetCostMultiplier(0);
+        q.check(row->cost_multiplier == 0);
+        row->SetDescription(nullptr);
+        q.check(!row->description);
+        row->SetName(nullptr);
+        q.check(!row->name);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<GameSpeed> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<GameSpeedCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Government(sqlite3* db) {
+    Statement q(db, GovernmentCollectionBuilder::GetBuilderSql(), "ittttiiittiTTT");
+    while (q.Step()) {
+        std::unique_ptr<Government> row(GovernmentCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->accumulated_bonus_desc);
+        q.value(2, row->accumulated_bonus_short_desc);
+        q.value(3, row->bonus_type);
+        q.value(4, row->type);
+        q.hash(4, row->hash);
+        q.value(5, row->points_per_turn);
+        q.value(6, row->points_threshold);
+        q.value(7, row->tokens_per_threshold);
+        q.value(8, row->inherent_bonus_desc);
+        q.value(9, row->name);
+        q.value(10, row->other_government_intolerance);
+        q.value(11, row->policy_to_unlock);
+        q.value(12, row->prereq_civic);
+        q.value(13, row->tier);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(9, row->GetName(), false);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetAccumulatedBonusDesc(nullptr);
+        q.check(row->accumulated_bonus_desc.empty());
+        row->SetAccumulatedBonusShortDesc(nullptr);
+        q.check(row->accumulated_bonus_short_desc.empty());
+        row->SetBonusType(nullptr);
+        q.check(row->bonus_type.empty());
+        row->SetGovernmentType(nullptr);
+        q.check(row->type.empty());
+        q.check(row->hash == 0);
+        row->SetInfluencePointsPerTurn(0);
+        q.check(row->points_per_turn == 0);
+        row->SetInfluencePointsThreshold(0);
+        q.check(row->points_threshold == 0);
+        row->SetInfluenceTokensPerThreshold(0);
+        q.check(row->tokens_per_threshold == 0);
+        row->SetInherentBonusDesc(nullptr);
+        q.check(row->inherent_bonus_desc.empty());
+        row->SetName(nullptr);
+        q.check(row->name.empty());
+        row->SetOtherGovernmentIntolerance(0);
+        q.check(row->other_government_intolerance == 0);
+        row->SetPolicyToUnlock(nullptr);
+        q.check(!row->policy_to_unlock);
+        row->SetPrereqCivic(nullptr);
+        q.check(!row->prereq_civic);
+        row->SetTier(nullptr);
+        q.check(!row->tier);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Government> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<GovernmentCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_GovernorCannotAssign(sqlite3* db) {
+    Statement q(db, GovernorCannotAssignCollectionBuilder::GetBuilderSql(), "ibt");
+    while (q.Step()) {
+        std::unique_ptr<GovernorCannotAssign> row(GovernorCannotAssignCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->disabled);
+        q.value(2, row->m_GovernorType);
+        q.hash(2, row->hash);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetTypeHash() == row->hash);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsCannotAssign(false);
+        q.check(row->disabled == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<GovernorCannotAssign> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<GovernorCannotAssignCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Governor(sqlite3* db) {
+    Statement q(db, GovernorCollectionBuilder::GetBuilderSql(), "ibttittttTi");
+    while (q.Step()) {
+        std::unique_ptr<Governor> row(GovernorCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->city_state);
+        q.value(2, row->description);
+        q.value(3, row->governor_type);
+        q.hash(3, row->hash);
+        q.value(4, row->pressure);
+        q.value(5, row->image);
+        q.value(6, row->name);
+        q.value(7, row->short_title);
+        q.value(8, row->title);
+        q.value(9, row->trait_type);
+        q.hash(9, row->trait.value_or(0));
+        q.value(10, row->transition_strength);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(6, row->GetName(), false);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsAssignCityState(false);
+        q.check(row->city_state == 0);
+        row->SetDescription(nullptr);
+        q.check(row->description.empty());
+        row->SetGovernorType(nullptr);
+        q.check(row->governor_type.empty());
+        q.check(row->hash == 0);
+        row->SetIdentityPressure(0);
+        q.check(row->pressure == 0);
+        row->SetImage(nullptr);
+        q.check(row->image.empty());
+        row->SetName(nullptr);
+        q.check(row->name.empty());
+        row->SetShortTitle(nullptr);
+        q.check(row->short_title.empty());
+        row->SetTitle(nullptr);
+        q.check(row->title.empty());
+        row->SetTraitType(nullptr);
+        q.check(!row->trait_type);
+        q.check(row->trait.value_or(0) == 0);
+        row->SetTransitionStrength(0);
+        q.check(row->transition_strength == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Governor> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<GovernorCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Improvement_XP2(sqlite3* db) {
+    Statement q(db, Improvement_XP2CollectionBuilder::GetBuilderSql(), "ibbbtb");
+    while (q.Step()) {
+        std::unique_ptr<Improvement_XP2> row(Improvement_XP2CollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->allow_impassable_movement);
+        q.value(2, row->adjacent_plot);
+        q.value(3, row->disaster_resistant);
+        q.value(4, row->m_ImprovementType);
+        q.hash(4, row->improvement_type_hash);
+        q.value(5, row->prevents_drought);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsAllowImpassableMovement(false);
+        q.check(row->allow_impassable_movement == 0);
+        row->SetIsBuildOnAdjacentPlot(false);
+        q.check(row->adjacent_plot == 0);
+        row->SetIsDisasterResistant(false);
+        q.check(row->disaster_resistant == 0);
+        row->SetIsPreventsDrought(false);
+        q.check(row->prevents_drought == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Improvement_XP2> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<Improvement_XP2CollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Project(sqlite3* db) {
+    Statement q(db, ProjectCollectionBuilder::GetBuilderSql(), "iTIitiTItbTTTTTtTtbbTb");
+    while (q.Step()) {
+        std::unique_ptr<Project> row(ProjectCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->advisor_type);
+        q.value(2, row->while_active);
+        q.value(3, row->cost);
+        q.value(4, row->cost_progression_model);
+        q.hash(4, row->cost_progression_model_hash);
+        q.value(5, row->parameter);
+        q.value(6, row->description);
+        q.value(7, row->player_limit);
+        q.value(8, row->name);
+        q.value(9, row->outer_repair);
+        q.value(10, row->popup_text);
+        q.value(11, row->prereq_civic_name);
+        q.value(12, row->prereq_district_name);
+        q.value(13, row->prereq_resource_name);
+        q.value(14, row->prereq_tech_name);
+        q.value(15, row->type);
+        q.hash(15, row->hash);
+        q.value(16, row->required_building_name);
+        q.value(17, row->short_name);
+        q.value(18, row->space_race);
+        q.value(19, row->unlocks_from_effect);
+        q.value(20, row->visual_building_type);
+        q.value(21, row->wmd);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(8, row->GetName(), false);
+        q.check(row->IsWMD() == row->wmd);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetAdvisorType(nullptr);
+        q.check(!row->advisor_type);
+        row->SetAmenitiesWhileActive(std::nullopt);
+        q.check(!row->while_active);
+        row->SetCost(0);
+        q.check(row->cost == 0);
+        row->SetCostProgressionModel(nullptr);
+        q.check(row->cost_progression_model.empty());
+        q.check(row->cost_progression_model_hash == 0);
+        row->SetCostProgressionParam1(0);
+        q.check(row->parameter == 0);
+        row->SetDescription(nullptr);
+        q.check(!row->description);
+        row->SetMaxPlayerInstances(std::nullopt);
+        q.check(!row->player_limit);
+        row->SetName(nullptr);
+        q.check(row->name.empty());
+        row->SetIsOuterDefenseRepair(false);
+        q.check(row->outer_repair == 0);
+        row->SetPopupText(nullptr);
+        q.check(!row->popup_text);
+        row->SetPrereqCivic(nullptr);
+        q.check(!row->prereq_civic_name);
+        row->SetPrereqDistrict(nullptr);
+        q.check(!row->prereq_district_name);
+        row->SetPrereqResource(nullptr);
+        q.check(!row->prereq_resource_name);
+        row->SetPrereqTech(nullptr);
+        q.check(!row->prereq_tech_name);
+        row->SetProjectType(nullptr);
+        q.check(row->type.empty());
+        q.check(row->hash == 0);
+        row->SetRequiredBuilding(nullptr);
+        q.check(!row->required_building_name);
+        row->SetShortName(nullptr);
+        q.check(row->short_name.empty());
+        row->SetIsSpaceRace(false);
+        q.check(row->space_race == 0);
+        row->SetIsUnlocksFromEffect(false);
+        q.check(row->unlocks_from_effect == 0);
+        row->SetVisualBuildingType(nullptr);
+        q.check(!row->visual_building_type);
+        row->SetIsWMD(false);
+        q.check(row->wmd == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Project> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<ProjectCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Resolution(sqlite3* db) {
+    Statement q(db, ResolutionCollectionBuilder::GetBuilderSql(), "iTTTTTbTtttT");
+    while (q.Step()) {
+        std::unique_ptr<Resolution> row(ResolutionCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->ai_lua_target_chooser);
+        q.value(2, row->ai_target_chooser);
+        q.hash(2, row->ai_target_chooser_hash);
+        q.value(3, row->earliest_name);
+        q.hash(3, row->earliest_hash);
+        q.value(4, row->effect1_description);
+        q.value(5, row->effect2_description);
+        q.value(6, row->injection);
+        q.value(7, row->latest_name);
+        q.hash(7, row->latest_hash);
+        q.value(8, row->name);
+        q.value(9, row->type);
+        q.hash(9, row->hash);
+        q.value(10, row->target_kind);
+        q.hash(10, static_cast<std::uint32_t>(row->kind));
+        q.value(11, row->validator);
+        row->SetCollectionIndex(37);
+        q.check(row->id == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.check(row->GetAITargetChooserHash() == row->ai_target_chooser_hash);
+        q.getter(4, row->GetEffect1Description(), true);
+        q.getter(5, row->GetEffect2Description(), true);
+        q.getter(8, row->GetName(), false);
+        q.check(row->GetResolutionTypeHash() == row->hash);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetAILuaTargetChooser(nullptr);
+        q.check(!row->ai_lua_target_chooser);
+        row->SetAITargetChooser(nullptr);
+        q.check(!row->ai_target_chooser);
+        q.check(row->ai_target_chooser_hash == 0);
+        row->SetEarliestEra(nullptr);
+        q.check(!row->earliest_name);
+        q.check(row->earliest_hash == 0);
+        row->SetEffect1Description(nullptr);
+        q.check(!row->effect1_description);
+        row->SetEffect2Description(nullptr);
+        q.check(!row->effect2_description);
+        row->SetIsInjectionOnly(false);
+        q.check(row->injection == 0);
+        row->SetLatestEra(nullptr);
+        q.check(!row->latest_name);
+        q.check(row->latest_hash == 0);
+        row->SetName(nullptr);
+        q.check(row->name.empty());
+        row->SetResolutionType(nullptr);
+        q.check(row->type.empty());
+        q.check(row->hash == 0);
+        row->SetTargetKind(nullptr);
+        q.check(row->target_kind.empty());
+        q.check(static_cast<std::uint32_t>(row->kind) == 0);
+        row->SetValidationLua(nullptr);
+        q.check(!row->validator);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Resolution> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<ResolutionCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->id == 2);
+}
+
+void test_Resource(sqlite3* db) {
+    Statement q(db, ResourceCollectionBuilder::GetBuilderSql(), "ibbiibtbtTTbttii");
+    while (q.Step()) {
+        std::unique_ptr<Resource> row(ResourceCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->adjacent_land);
+        q.value(2, row->clumped);
+        q.value(3, row->frequency);
+        q.value(4, row->happiness);
+        q.value(5, row->lake_eligible);
+        q.value(6, row->display_name);
+        q.value(7, row->no_river);
+        q.value(8, row->peak_era);
+        q.value(9, row->prereq_civic);
+        q.value(10, row->prereq_tech);
+        q.value(11, row->requires_river);
+        q.value(12, row->class_name);
+        q.hash(12, row->class_hash);
+        q.value(13, row->name);
+        q.hash(13, row->hash);
+        q.value(14, row->revealed_era);
+        q.value(15, row->sea_frequency);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(6, row->GetName(), false);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsAdjacentToLand(false);
+        q.check(row->adjacent_land == 0);
+        row->SetIsClumped(false);
+        q.check(row->clumped == 0);
+        row->SetIsLakeEligible(false);
+        q.check(row->lake_eligible == 0);
+        row->SetName(nullptr);
+        q.check(row->display_name.empty());
+        row->SetIsNoRiver(false);
+        q.check(row->no_river == 0);
+        row->SetIsRequiresRiver(false);
+        q.check(row->requires_river == 0);
+        row->SetRevealedEra(0);
+        q.check(row->revealed_era == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Resource> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<ResourceCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Resource_Consumption(sqlite3* db) {
+    Statement q(db, Resource_ConsumptionCollectionBuilder::GetBuilderSql(), "ibiiiTiti");
+    while (q.Step()) {
+        std::unique_ptr<Resource_Consumption> row(Resource_ConsumptionCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->accumulate);
+        q.value(2, row->base_rate);
+        q.value(3, row->co2_per_kwh);
+        q.value(4, row->improved_rate);
+        q.value(5, row->obsolete_tech_name);
+        q.value(6, row->power_provided);
+        q.value(7, row->type_name);
+        q.hash(7, row->type_hash);
+        q.value(8, row->stockpile_cap);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Resource_Consumption> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<Resource_ConsumptionCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Resource_ValidFeature(sqlite3* db) {
+    Statement q(db, Resource_ValidFeatureCollectionBuilder::GetBuilderSql(), "itt");
+    while (q.Step()) {
+        std::unique_ptr<Resource_ValidFeature> row(Resource_ValidFeatureCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->feature);
+        q.value(2, row->resource);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetFeatureType(nullptr);
+        q.check(row->feature.empty());
+        row->SetResourceType(nullptr);
+        q.check(row->resource.empty());
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollection<Resource_ValidFeature> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<Resource_ValidFeatureCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Route(sqlite3* db) {
+    Statement q(db, RouteCollectionBuilder::GetBuilderSql(), "itftbbiTtb");
+    while (q.Step()) {
+        std::unique_ptr<Route> row(RouteCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->description);
+        q.value(2, row->movement_cost.value());
+        q.value(3, row->name);
+        q.value(4, row->owned);
+        q.value(5, row->requires_route);
+        q.value(6, row->placement);
+        q.value(7, row->prereq_era);
+        q.value(8, row->type);
+        q.hash(8, row->hash);
+        q.value(9, row->bridges);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(3, row->GetName(), false);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetDescription(nullptr);
+        q.check(row->description.empty());
+        row->SetMovementCost(0);
+        q.check(row->movement_cost == 0);
+        row->SetName(nullptr);
+        q.check(row->name.empty());
+        row->SetIsPlacementRequiresOwnedTile(false);
+        q.check(row->owned == 0);
+        row->SetIsPlacementRequiresRoutePresent(false);
+        q.check(row->requires_route == 0);
+        row->SetPlacementValue(0);
+        q.check(row->placement == 0);
+        row->SetPrereqEra(nullptr);
+        q.check(!row->prereq_era);
+        row->SetRouteType(nullptr);
+        q.check(row->type.empty());
+        q.check(row->hash == 0);
+        row->SetIsSupportsBridges(false);
+        q.check(row->bridges == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Route> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<RouteCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Route_ResourceCost(sqlite3* db) {
+    Statement q(db, Route_ResourceCostCollectionBuilder::GetBuilderSql(), "iitt");
+    while (q.Step()) {
+        std::unique_ptr<Route_ResourceCost> row(Route_ResourceCostCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->cost);
+        q.value(2, row->resource_type);
+        q.value(3, row->route_type);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetBuildWithUnitCost(0);
+        q.check(row->cost == 0);
+        row->SetResourceType(nullptr);
+        q.check(row->resource_type.empty());
+        row->SetRouteType(nullptr);
+        q.check(row->route_type.empty());
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollection<Route_ResourceCost> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<Route_ResourceCostCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Route_XP2(sqlite3* db) {
+    Statement q(db, Route_XP2CollectionBuilder::GetBuilderSql(), "ibiTt");
+    while (q.Step()) {
+        std::unique_ptr<Route_XP2> row(Route_XP2CollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->unit_only);
+        q.value(2, row->charges);
+        q.value(3, row->prereq_tech);
+        q.value(4, row->m_RouteType);
+        q.hash(4, row->hash);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.check(row->GetCollectionIndex() == row->collection_index);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsBuildOnlyWithUnit(false);
+        q.check(row->unit_only == 0);
+        row->SetBuildWithUnitChargeCost(0);
+        q.check(row->charges == 0);
+        row->SetPrereqTech(nullptr);
+        q.check(!row->prereq_tech);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Route_XP2> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<Route_XP2CollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_ScoringLineItem(sqlite3* db) {
+    Statement q(db, ScoringLineItemCollectionBuilder::GetBuilderSql(), "ibtbbbbbbbtftbbbbbbbbibb");
+    while (q.Step()) {
+        std::unique_ptr<ScoringLineItem> row(ScoringLineItemCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, (row->flags & c6::score::buildings) != 0);
+        q.value(2, row->category);
+        q.value(3, (row->flags & c6::score::cities) != 0);
+        q.value(4, (row->flags & c6::score::civics) != 0);
+        q.value(5, (row->flags & c6::score::converted) != 0);
+        q.value(6, (row->flags & c6::score::districts) != 0);
+        q.value(7, (row->flags & c6::score::era_score) != 0);
+        q.value(8, (row->flags & c6::score::gold_per_turn) != 0);
+        q.value(9, (row->flags & c6::score::great_people) != 0);
+        q.value(10, row->m_LineItemType);
+        q.hash(10, row->line_item_type_hash);
+        q.value(11, row->multiplier);
+        q.value(12, row->name);
+        q.value(13, (row->flags & c6::score::pillage) != 0);
+        q.value(14, (row->flags & c6::score::population) != 0);
+        q.value(15, (row->flags & c6::score::religion) != 0);
+        q.value(16, (row->flags & c6::score::scale_by_cost) != 0);
+        q.value(17, (row->flags & c6::score::scenario1) != 0);
+        q.value(18, (row->flags & c6::score::scenario2) != 0);
+        q.value(19, (row->flags & c6::score::scenario3) != 0);
+        q.value(20, (row->flags & c6::score::techs) != 0);
+        q.value(21, row->priority);
+        q.value(22, (row->flags & c6::score::trade) != 0);
+        q.value(23, (row->flags & c6::score::wonders) != 0);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.check(row->GetTypeHash() == row->line_item_type_hash);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsBuildings(false);
+        q.check((row->flags & c6::score::buildings) == 0);
+        row->SetCategory(nullptr);
+        q.check(row->category.empty());
+        row->SetIsCities(false);
+        q.check((row->flags & c6::score::cities) == 0);
+        row->SetIsCivics(false);
+        q.check((row->flags & c6::score::civics) == 0);
+        row->SetIsConverted(false);
+        q.check((row->flags & c6::score::converted) == 0);
+        row->SetIsDistricts(false);
+        q.check((row->flags & c6::score::districts) == 0);
+        row->SetIsEraScore(false);
+        q.check((row->flags & c6::score::era_score) == 0);
+        row->SetIsGoldPerTurn(false);
+        q.check((row->flags & c6::score::gold_per_turn) == 0);
+        row->SetIsGreatPeople(false);
+        q.check((row->flags & c6::score::great_people) == 0);
+        row->SetMultiplier(0);
+        q.check(row->multiplier == 0);
+        row->SetName(nullptr);
+        q.check(row->name.empty());
+        row->SetIsPillage(false);
+        q.check((row->flags & c6::score::pillage) == 0);
+        row->SetIsPopulation(false);
+        q.check((row->flags & c6::score::population) == 0);
+        row->SetIsReligion(false);
+        q.check((row->flags & c6::score::religion) == 0);
+        row->SetIsScaleByCost(false);
+        q.check((row->flags & c6::score::scale_by_cost) == 0);
+        row->SetIsScoringScenario1(false);
+        q.check((row->flags & c6::score::scenario1) == 0);
+        row->SetIsScoringScenario2(false);
+        q.check((row->flags & c6::score::scenario2) == 0);
+        row->SetIsScoringScenario3(false);
+        q.check((row->flags & c6::score::scenario3) == 0);
+        row->SetIsTechs(false);
+        q.check((row->flags & c6::score::techs) == 0);
+        row->SetTieBreakerPriority(0);
+        q.check(row->priority == 0);
+        row->SetIsTrade(false);
+        q.check((row->flags & c6::score::trade) == 0);
+        row->SetIsWonders(false);
+        q.check((row->flags & c6::score::wonders) == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<ScoringLineItem> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<ScoringLineItemCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_StartEra(sqlite3* db) {
+    Statement q(db, StartEraCollectionBuilder::GetBuilderSql(), "iitibiibbiiiiiiiiiiiii");
+    while (q.Step()) {
+        std::unique_ptr<StartEra> row(StartEraCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->district_production_rate);
+        q.value(2, row->era_type);
+        q.hash(2, row->type);
+        q.value(3, row->faith);
+        q.value(4, row->first_turn_civic_change);
+        q.value(5, row->gold);
+        q.value(6, row->growth_rate);
+        q.value(7, row->ignore_goody_hut_turn);
+        q.value(8, row->obsolete_religion);
+        q.value(9, row->production_rate);
+        q.value(10, row->starting_amenities_capital);
+        q.value(11, row->starting_amenities_other_cities);
+        q.value(12, row->starting_housing_capital);
+        q.value(13, row->starting_housing_other_cities);
+        q.value(14, row->starting_melee_strength_major);
+        q.value(15, row->starting_melee_strength_minor);
+        q.value(16, row->starting_population_capital);
+        q.value(17, row->starting_population_other_cities);
+        q.value(18, row->starting_ranged_strength_major);
+        q.value(19, row->starting_ranged_strength_minor);
+        q.value(20, row->tiles);
+        q.value(21, row->year);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetDistrictProductionRate(0);
+        q.check(row->district_production_rate == 0);
+        row->SetFaith(0);
+        q.check(row->faith == 0);
+        row->SetIsFirstTurnCivicChange(false);
+        q.check(row->first_turn_civic_change == 0);
+        row->SetGold(0);
+        q.check(row->gold == 0);
+        row->SetGrowthRate(0);
+        q.check(row->growth_rate == 0);
+        row->SetIsIgnoreGoodyHutTurn(false);
+        q.check(row->ignore_goody_hut_turn == 0);
+        row->SetIsObsoleteReligion(false);
+        q.check(row->obsolete_religion == 0);
+        row->SetProductionRate(0);
+        q.check(row->production_rate == 0);
+        row->SetStartingAmenitiesCapital(0);
+        q.check(row->starting_amenities_capital == 0);
+        row->SetStartingAmenitiesOtherCities(0);
+        q.check(row->starting_amenities_other_cities == 0);
+        row->SetStartingHousingCapital(0);
+        q.check(row->starting_housing_capital == 0);
+        row->SetStartingHousingOtherCities(0);
+        q.check(row->starting_housing_other_cities == 0);
+        row->SetStartingMeleeStrengthMajor(0);
+        q.check(row->starting_melee_strength_major == 0);
+        row->SetStartingMeleeStrengthMinor(0);
+        q.check(row->starting_melee_strength_minor == 0);
+        row->SetStartingPopulationCapital(0);
+        q.check(row->starting_population_capital == 0);
+        row->SetStartingPopulationOtherCities(0);
+        q.check(row->starting_population_other_cities == 0);
+        row->SetStartingRangedStrengthMajor(0);
+        q.check(row->starting_ranged_strength_major == 0);
+        row->SetStartingRangedStrengthMinor(0);
+        q.check(row->starting_ranged_strength_minor == 0);
+        row->SetTiles(0);
+        q.check(row->tiles == 0);
+        row->SetYear(0);
+        q.check(row->year == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<StartEra> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<StartEraCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_Terrain(sqlite3* db) {
+    Statement q(db, TerrainCollectionBuilder::GetBuilderSql(), "iiiibbibitbiitb");
+    while (q.Step()) {
+        std::unique_ptr<Terrain> row(TerrainCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->antiquity_priority);
+        q.value(2, row->appeal);
+        q.value(3, row->defense_modifier);
+        q.value(4, row->hills);
+        q.value(5, row->impassable);
+        q.value(6, row->influence_cost);
+        q.value(7, row->mountain);
+        q.value(8, row->movement_cost);
+        q.value(9, row->display_name);
+        q.value(10, row->shallow_water);
+        q.value(11, row->sight_modifier);
+        q.value(12, row->sight_through_modifier);
+        q.value(13, row->name);
+        q.hash(13, row->hash);
+        q.value(14, row->water);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(9, row->GetName(), false);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetAntiquityPriority(0);
+        q.check(row->antiquity_priority == 0);
+        row->SetAppeal(0);
+        q.check(row->appeal == 0);
+        row->SetDefenseModifier(0);
+        q.check(row->defense_modifier == 0);
+        row->SetIsHills(false);
+        q.check(row->hills == 0);
+        row->SetIsImpassable(false);
+        q.check(row->impassable == 0);
+        row->SetInfluenceCost(0);
+        q.check(row->influence_cost == 0);
+        row->SetMovementCost(0);
+        q.check(row->movement_cost == 0);
+        row->SetName(nullptr);
+        q.check(row->display_name.empty());
+        row->SetIsShallowWater(false);
+        q.check(row->shallow_water == 0);
+        row->SetSightModifier(0);
+        q.check(row->sight_modifier == 0);
+        row->SetSightThroughModifier(0);
+        q.check(row->sight_through_modifier == 0);
+        row->SetIsWater(false);
+        q.check(row->water == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<Terrain> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<TerrainCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_TurnPhase(sqlite3* db) {
+    Statement q(db, TurnPhaseCollectionBuilder::GetBuilderSql(), "itITitt");
+    while (q.Step()) {
+        std::unique_ptr<TurnPhase> row(TurnPhaseCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->active_segment_type);
+        q.hash(1, row->segment_type);
+        q.value(2, row->id);
+        q.value(3, row->inactive_segment_type);
+        q.hash(3, row->inactive_segment_type_hash);
+        q.value(4, row->order);
+        q.value(5, row->turn_mode);
+        q.hash(5, row->mode);
+        q.value(6, row->turn_phase_type);
+        q.hash(6, row->type);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetActiveSegmentType(nullptr);
+        q.check(row->active_segment_type.empty());
+        q.check(row->segment_type == 0);
+        row->SetID(std::nullopt);
+        q.check(!row->id);
+        row->SetInactiveSegmentType(nullptr);
+        q.check(!row->inactive_segment_type);
+        q.check(row->inactive_segment_type_hash == 0);
+        row->SetPhaseOrder(0);
+        q.check(row->order == 0);
+        row->SetTurnMode(nullptr);
+        q.check(row->turn_mode.empty());
+        q.check(row->mode == 0);
+        row->SetTurnPhaseType(nullptr);
+        q.check(row->turn_phase_type.empty());
+        q.check(row->type == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollection<TurnPhase> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<TurnPhaseCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_TurnSegment(sqlite3* db) {
+    Statement q(db, TurnSegmentCollectionBuilder::GetBuilderSql(), "ibbbTTiiit");
+    while (q.Step()) {
+        std::unique_ptr<TurnSegment> row(TurnSegmentCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->strategic);
+        q.value(2, row->tactical);
+        q.value(3, row->unready);
+        q.value(4, row->name);
+        q.value(5, row->sound);
+        q.value(6, row->base);
+        q.value(7, row->per_city);
+        q.value(8, row->per_unit);
+        q.value(9, row->m_TurnSegmentType);
+        q.hash(9, row->hash);
+        row->SetCollectionIndex(37);
+        q.check(row->collection_index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(5, row->GetSound(), true);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetIsAllowStrategicCommands(false);
+        q.check(row->strategic == 0);
+        row->SetIsAllowTacticalCommands(false);
+        q.check(row->tactical == 0);
+        row->SetIsAllowTurnUnready(false);
+        q.check(row->unready == 0);
+        row->SetName(nullptr);
+        q.check(!row->name);
+        row->SetSound(nullptr);
+        q.check(!row->sound);
+        row->SetTimeLimit_Base(0);
+        q.check(row->base == 0);
+        row->SetTimeLimit_PerCity(0);
+        q.check(row->per_city == 0);
+        row->SetTimeLimit_PerUnit(0);
+        q.check(row->per_unit == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<TurnSegment> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<TurnSegmentCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->collection_index == 2);
+}
+
+void test_UnitOperation(sqlite3* db) {
+    Statement q(db, UnitOperationCollectionBuilder::GetBuilderSql(), "iiTtTiiTbTtTibtTTTTib");
+    while (q.Step()) {
+        std::unique_ptr<UnitOperation> row(UnitOperationCollectionBuilder::BuildDefinition(&q));
+        q.check(row->database_row_id == q.pass - 5);
+        q.value(1, row->base_probability);
+        q.value(2, row->category_in_ui);
+        q.value(3, row->description);
+        q.value(4, row->disabled_help);
+        q.value(5, row->enemy_level_change);
+        q.value(6, row->enemy_change);
+        q.value(7, row->help);
+        q.value(8, row->hold_cycling);
+        q.value(9, row->hotkey_id);
+        q.value(10, row->icon);
+        q.value(11, row->interface_mode);
+        q.value(12, row->level_change);
+        q.value(13, row->offensive);
+        q.value(14, row->operation_type);
+        q.hash(14, row->hash);
+        q.value(15, row->prereq_civic);
+        q.value(16, row->prereq_tech);
+        q.value(17, row->sound);
+        q.value(18, row->target_district_name);
+        q.value(19, row->turns);
+        q.value(20, row->visible_in_ui);
+        row->SetCollectionIndex(37);
+        q.check(row->index == 37);
+        q.check(row->GetDatabaseRowId() == row->database_row_id);
+        q.getter(3, row->GetDescription(), false);
+        row->SetDatabaseRowId(0);
+        q.check(row->database_row_id == 0);
+        row->SetBaseProbability(0);
+        q.check(row->base_probability == 0);
+        row->SetCategoryInUI(nullptr);
+        q.check(!row->category_in_ui);
+        row->SetDescription(nullptr);
+        q.check(row->description.empty());
+        row->SetDisabledHelp(nullptr);
+        q.check(!row->disabled_help);
+        row->SetEnemyLevelProbChange(0);
+        q.check(row->enemy_level_change == 0);
+        row->SetEnemyProbChange(0);
+        q.check(row->enemy_change == 0);
+        row->SetHelp(nullptr);
+        q.check(!row->help);
+        row->SetIsHoldCycling(false);
+        q.check(row->hold_cycling == 0);
+        row->SetHotkeyId(nullptr);
+        q.check(!row->hotkey_id);
+        row->SetIcon(nullptr);
+        q.check(row->icon.empty());
+        row->SetInterfaceMode(nullptr);
+        q.check(!row->interface_mode);
+        row->SetLevelProbChange(0);
+        q.check(row->level_change == 0);
+        row->SetIsOffensive(false);
+        q.check(row->offensive == 0);
+        row->SetOperationType(nullptr);
+        q.check(row->operation_type.empty());
+        q.check(row->hash == 0);
+        row->SetPrereqCivic(nullptr);
+        q.check(!row->prereq_civic);
+        row->SetPrereqTech(nullptr);
+        q.check(!row->prereq_tech);
+        row->SetSound(nullptr);
+        q.check(!row->sound);
+        row->SetTargetDistrict(nullptr);
+        q.check(!row->target_district_name);
+        row->SetTurns(0);
+        q.check(row->turns == 0);
+        row->SetIsVisibleInUI(false);
+        q.check(row->visible_in_ui == 0);
+    }
+    Database::SQLiteConnection connection(db);
+    DefinitionCollectionWithTypeIndex<UnitOperation> rows;
+    DefinitionCollectionBuilder(&connection).BuildCollection<UnitOperationCollectionBuilder>(rows);
+    q.check(rows.size() == 3 && rows.m_Definitions[2]->index == 2);
+}
 
 void test_Adjacency_YieldChange(sqlite3* db) {
     Statement q(db, Adjacency_YieldChangeCollectionBuilder::GetBuilderSql(), "iTTTbbtbbTbttTTbTTbiit");
@@ -6333,6 +7571,28 @@ void test_Yield(sqlite3* db) {
 int main() {
     sqlite3* db{};
     if (sqlite3_open(":memory:", &db)) throw std::runtime_error("open");
+    test_Boost(db);
+    test_Building_XP2(db);
+    test_Feature(db);
+    test_GameSpeed(db);
+    test_Government(db);
+    test_GovernorCannotAssign(db);
+    test_Governor(db);
+    test_Improvement_XP2(db);
+    test_Project(db);
+    test_Resolution(db);
+    test_Resource(db);
+    test_Resource_Consumption(db);
+    test_Resource_ValidFeature(db);
+    test_Route(db);
+    test_Route_ResourceCost(db);
+    test_Route_XP2(db);
+    test_ScoringLineItem(db);
+    test_StartEra(db);
+    test_Terrain(db);
+    test_TurnPhase(db);
+    test_TurnSegment(db);
+    test_UnitOperation(db);
     test_Adjacency_YieldChange(db);
     test_Adjacent_AppealYieldChange(db);
     test_Agenda(db);

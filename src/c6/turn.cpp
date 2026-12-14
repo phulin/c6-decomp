@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
@@ -7044,126 +7045,29 @@ GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
 
 namespace c6 {
 
-// XP2 pending 0x221a6e0
-void TurnPhase::SetActiveSegmentType(const char * activeSegmentType) {
-    /* XP2 assembly
-    0x221a6e0: push   r14
-    0x221a6e2: push   rbx
-    0x221a6e3: push   rax
-    0x221a6e4: mov    rbx,rsi
-    0x221a6e7: mov    r14,rdi
-    0x221a6ea: lea    rdi,[r14+0x38]
-    0x221a6ee: test   rbx,rbx
-    0x221a6f1: je     221a705
-    0x221a6f3: mov    rsi,rbx
-    0x221a6f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221a6fb: mov    rdi,rbx
-    0x221a6fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a703: jmp    221a70c
-    0x221a705: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221a70a: xor    eax,eax
-    0x221a70c: mov    DWORD PTR [r14+0x18],eax
-    0x221a710: add    rsp,0x8
-    0x221a714: pop    rbx
-    0x221a715: pop    r14
-    0x221a717: ret
-    */
-    ::xp2::unimplemented(0x221a6e0);
+// Linux XP2 RVA 0x221a6e0
+void TurnPhase::SetActiveSegmentType(const char* value) {
+    active_segment_type = value ? value : "";
+    segment_type = value ? c6::initialization::MakeHash(active_segment_type.c_str()) : 0;
 }
 
-// XP2 pending 0x221a720
-void TurnPhase::SetInactiveSegmentType(const char * inactiveSegmentType) {
-    /* XP2 assembly
-    0x221a720: push   r15
-    0x221a722: push   r14
-    0x221a724: push   rbx
-    0x221a725: sub    rsp,0x10
-    0x221a729: mov    rbx,rsi
-    0x221a72c: mov    r14,rdi
-    0x221a72f: test   rbx,rbx
-    0x221a732: je     221a764
-    0x221a734: lea    r15,[rsp+0x8]
-    0x221a739: mov    rdi,r15
-    0x221a73c: mov    rsi,rbx
-    0x221a73f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221a744: lea    rdi,[r14+0x50]
-    0x221a748: mov    rsi,r15
-    0x221a74b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221a750: lea    rdi,[rsp+0x8]
-    0x221a755: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221a75a: mov    rdi,rbx
-    0x221a75d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a762: jmp    221a76f
-    0x221a764: lea    rdi,[r14+0x50]
-    0x221a768: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221a76d: xor    eax,eax
-    0x221a76f: mov    DWORD PTR [r14+0x24],eax
-    0x221a773: add    rsp,0x10
-    0x221a777: pop    rbx
-    0x221a778: pop    r14
-    0x221a77a: pop    r15
-    0x221a77c: ret
-    0x221a77d: mov    rbx,rax
-    0x221a780: lea    rdi,[rsp+0x8]
-    0x221a785: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221a78a: mov    rdi,rbx
-    0x221a78d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221a720);
+// Linux XP2 RVA 0x221a720
+void TurnPhase::SetInactiveSegmentType(const char* value) {
+    if (value) inactive_segment_type = value;
+    else inactive_segment_type.reset();
+    inactive_segment_type_hash = value ? c6::initialization::MakeHash(inactive_segment_type->c_str()) : 0;
 }
 
-// XP2 pending 0x221a7a0
-void TurnPhase::SetTurnMode(const char * turnMode) {
-    /* XP2 assembly
-    0x221a7a0: push   r14
-    0x221a7a2: push   rbx
-    0x221a7a3: push   rax
-    0x221a7a4: mov    rbx,rsi
-    0x221a7a7: mov    r14,rdi
-    0x221a7aa: lea    rdi,[r14+0x40]
-    0x221a7ae: test   rbx,rbx
-    0x221a7b1: je     221a7c5
-    0x221a7b3: mov    rsi,rbx
-    0x221a7b6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221a7bb: mov    rdi,rbx
-    0x221a7be: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a7c3: jmp    221a7cc
-    0x221a7c5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221a7ca: xor    eax,eax
-    0x221a7cc: mov    DWORD PTR [r14+0x1c],eax
-    0x221a7d0: add    rsp,0x8
-    0x221a7d4: pop    rbx
-    0x221a7d5: pop    r14
-    0x221a7d7: ret
-    */
-    ::xp2::unimplemented(0x221a7a0);
+// Linux XP2 RVA 0x221a7a0
+void TurnPhase::SetTurnMode(const char* value) {
+    turn_mode = value ? value : "";
+    mode = value ? c6::initialization::MakeHash(turn_mode.c_str()) : 0;
 }
 
-// XP2 pending 0x221a7e0
-void TurnPhase::SetTurnPhaseType(const char * turnPhaseType) {
-    /* XP2 assembly
-    0x221a7e0: push   r14
-    0x221a7e2: push   rbx
-    0x221a7e3: push   rax
-    0x221a7e4: mov    rbx,rsi
-    0x221a7e7: mov    r14,rdi
-    0x221a7ea: lea    rdi,[r14+0x48]
-    0x221a7ee: test   rbx,rbx
-    0x221a7f1: je     221a805
-    0x221a7f3: mov    rsi,rbx
-    0x221a7f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221a7fb: mov    rdi,rbx
-    0x221a7fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a803: jmp    221a80c
-    0x221a805: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221a80a: xor    eax,eax
-    0x221a80c: mov    DWORD PTR [r14+0x20],eax
-    0x221a810: add    rsp,0x8
-    0x221a814: pop    rbx
-    0x221a815: pop    r14
-    0x221a817: ret
-    */
-    ::xp2::unimplemented(0x221a7e0);
+// Linux XP2 RVA 0x221a7e0
+void TurnPhase::SetTurnPhaseType(const char* value) {
+    turn_phase_type = value ? value : "";
+    type = value ? c6::initialization::MakeHash(turn_phase_type.c_str()) : 0;
 }
 
 // XP2 pending 0x2272e60
@@ -7219,31 +7123,19 @@ void TurnPhase::Construct() {
     ::xp2::unimplemented(0x2272e60);
 }
 
-// XP2 pending 0x2272f00
-void TurnPhase::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2272f00: mov    DWORD PTR [rdi+0x10],esi
-    0x2272f03: ret
-    */
-    ::xp2::unimplemented(0x2272f00);
+// Linux XP2 RVA 0x2272f00
+void TurnPhase::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x2272f10
-void TurnPhase::SetID(const ::xp2::Type<"GameCore::Optional<int>"> & iD) {
-    /* XP2 assembly
-    0x2272f10: add    rdi,0x2c
-    0x2272f14: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2272f10);
+// Linux XP2 RVA 0x2272f10
+void TurnPhase::SetID(const std::optional<int>& value) {
+    id = value;
 }
 
-// XP2 pending 0x2272f20
-void TurnPhase::SetPhaseOrder(int32_t phaseOrder) {
-    /* XP2 assembly
-    0x2272f20: mov    DWORD PTR [rdi+0x28],esi
-    0x2272f23: ret
-    */
-    ::xp2::unimplemented(0x2272f20);
+// Linux XP2 RVA 0x2272f20
+void TurnPhase::SetPhaseOrder(std::int32_t value) {
+    order = value;
 }
 
 // XP2 pending 0x2281020
@@ -7278,25 +7170,17 @@ void TurnPhase::Destruct() {
     ::xp2::unimplemented(0x2281020);
 }
 
-// XP2 pending 0x230db30
-void TurnPhase::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230db30: mov    DWORD PTR [rdi+0x14],esi
-    0x230db33: ret
-    */
-    ::xp2::unimplemented(0x230db30);
+// Linux XP2 RVA 0x230db30
+void TurnPhase::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231eb50
 void TurnPhase::ResolveProperties(Database::IDatabaseQuery1*) {}
 
-// XP2 pending 0x23237a0
-int32_t TurnPhase::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23237a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23237a3: ret
-    */
-    ::xp2::unimplemented(0x23237a0);
+// Linux XP2 RVA 0x23237a0
+std::int32_t TurnPhase::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x2323820
@@ -7314,78 +7198,16 @@ void TurnPhase::SetInactiveSegment(const GameCore::Definition::TurnSegment * ina
 
 namespace c6 {
 
-// XP2 pending 0x221a9d0
-void TurnSegment::SetName(const char * name) {
-    /* XP2 assembly
-    0x221a9d0: push   r14
-    0x221a9d2: push   rbx
-    0x221a9d3: push   rax
-    0x221a9d4: mov    rbx,rdi
-    0x221a9d7: test   rsi,rsi
-    0x221a9da: je     221aa06
-    0x221a9dc: mov    r14,rsp
-    0x221a9df: mov    rdi,r14
-    0x221a9e2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221a9e7: add    rbx,0x30
-    0x221a9eb: mov    rdi,rbx
-    0x221a9ee: mov    rsi,r14
-    0x221a9f1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221a9f6: mov    rdi,rsp
-    0x221a9f9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221a9fe: add    rsp,0x8
-    0x221aa02: pop    rbx
-    0x221aa03: pop    r14
-    0x221aa05: ret
-    0x221aa06: add    rbx,0x30
-    0x221aa0a: mov    rdi,rbx
-    0x221aa0d: add    rsp,0x8
-    0x221aa11: pop    rbx
-    0x221aa12: pop    r14
-    0x221aa14: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221aa19: mov    rbx,rax
-    0x221aa1c: mov    rdi,rsp
-    0x221aa1f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221aa24: mov    rdi,rbx
-    0x221aa27: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221a9d0);
+// Linux XP2 RVA 0x221a9d0
+void TurnSegment::SetName(const char* value) {
+    if (value) name = value;
+    else name.reset();
 }
 
-// XP2 pending 0x221aa30
-void TurnSegment::SetSound(const char * sound) {
-    /* XP2 assembly
-    0x221aa30: push   r14
-    0x221aa32: push   rbx
-    0x221aa33: push   rax
-    0x221aa34: mov    rbx,rdi
-    0x221aa37: test   rsi,rsi
-    0x221aa3a: je     221aa66
-    0x221aa3c: mov    r14,rsp
-    0x221aa3f: mov    rdi,r14
-    0x221aa42: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221aa47: add    rbx,0x40
-    0x221aa4b: mov    rdi,rbx
-    0x221aa4e: mov    rsi,r14
-    0x221aa51: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221aa56: mov    rdi,rsp
-    0x221aa59: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221aa5e: add    rsp,0x8
-    0x221aa62: pop    rbx
-    0x221aa63: pop    r14
-    0x221aa65: ret
-    0x221aa66: add    rbx,0x40
-    0x221aa6a: mov    rdi,rbx
-    0x221aa6d: add    rsp,0x8
-    0x221aa71: pop    rbx
-    0x221aa72: pop    r14
-    0x221aa74: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221aa79: mov    rbx,rax
-    0x221aa7c: mov    rdi,rsp
-    0x221aa7f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221aa84: mov    rdi,rbx
-    0x221aa87: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221aa30);
+// Linux XP2 RVA 0x221aa30
+void TurnSegment::SetSound(const char* value) {
+    if (value) sound = value;
+    else sound.reset();
 }
 
 // Linux XP2 RVA 0x221aa90
@@ -7438,78 +7260,39 @@ void TurnSegment::Construct() {
     ::xp2::unimplemented(0x2273130);
 }
 
-// XP2 pending 0x22731b0
-void TurnSegment::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22731b0: mov    DWORD PTR [rdi+0x10],esi
-    0x22731b3: ret
-    */
-    ::xp2::unimplemented(0x22731b0);
+// Linux XP2 RVA 0x22731b0
+void TurnSegment::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x22731c0
-void TurnSegment::SetIsAllowStrategicCommands(bool allowStrategicCommands) {
-    /* XP2 assembly
-    0x22731c0: mov    al,BYTE PTR [rdi+0x50]
-    0x22731c3: and    al,0xfe
-    0x22731c5: or     al,sil
-    0x22731c8: mov    BYTE PTR [rdi+0x50],al
-    0x22731cb: ret
-    */
-    ::xp2::unimplemented(0x22731c0);
+// Linux XP2 RVA 0x22731c0
+void TurnSegment::SetIsAllowStrategicCommands(bool value) {
+    strategic = value;
 }
 
-// XP2 pending 0x22731d0
-void TurnSegment::SetIsAllowTacticalCommands(bool allowTacticalCommands) {
-    /* XP2 assembly
-    0x22731d0: mov    al,BYTE PTR [rdi+0x50]
-    0x22731d3: add    sil,sil
-    0x22731d6: and    al,0xfd
-    0x22731d8: or     al,sil
-    0x22731db: mov    BYTE PTR [rdi+0x50],al
-    0x22731de: ret
-    */
-    ::xp2::unimplemented(0x22731d0);
+// Linux XP2 RVA 0x22731d0
+void TurnSegment::SetIsAllowTacticalCommands(bool value) {
+    tactical = value;
 }
 
-// XP2 pending 0x22731e0
-void TurnSegment::SetIsAllowTurnUnready(bool allowTurnUnready) {
-    /* XP2 assembly
-    0x22731e0: mov    al,BYTE PTR [rdi+0x50]
-    0x22731e3: shl    sil,0x2
-    0x22731e7: and    al,0xfb
-    0x22731e9: or     al,sil
-    0x22731ec: mov    BYTE PTR [rdi+0x50],al
-    0x22731ef: ret
-    */
-    ::xp2::unimplemented(0x22731e0);
+// Linux XP2 RVA 0x22731e0
+void TurnSegment::SetIsAllowTurnUnready(bool value) {
+    unready = value;
 }
 
-// XP2 pending 0x22731f0
-void TurnSegment::SetTimeLimit_Base(int32_t timeLimit_Base) {
-    /* XP2 assembly
-    0x22731f0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22731f3: ret
-    */
-    ::xp2::unimplemented(0x22731f0);
+// Linux XP2 RVA 0x22731f0
+void TurnSegment::SetTimeLimit_Base(std::int32_t value) {
+    base = value;
 }
 
-// XP2 pending 0x2273200
-void TurnSegment::SetTimeLimit_PerCity(int32_t timeLimit_PerCity) {
-    /* XP2 assembly
-    0x2273200: mov    DWORD PTR [rdi+0x20],esi
-    0x2273203: ret
-    */
-    ::xp2::unimplemented(0x2273200);
+// Linux XP2 RVA 0x2273200
+void TurnSegment::SetTimeLimit_PerCity(std::int32_t value) {
+    per_city = value;
 }
 
-// XP2 pending 0x2273210
-void TurnSegment::SetTimeLimit_PerUnit(int32_t timeLimit_PerUnit) {
-    /* XP2 assembly
-    0x2273210: mov    DWORD PTR [rdi+0x24],esi
-    0x2273213: ret
-    */
-    ::xp2::unimplemented(0x2273210);
+// Linux XP2 RVA 0x2273210
+void TurnSegment::SetTimeLimit_PerUnit(std::int32_t value) {
+    per_unit = value;
 }
 
 // XP2 pending 0x2281080
@@ -7542,13 +7325,9 @@ void TurnSegment::Destruct() {
     ::xp2::unimplemented(0x2281080);
 }
 
-// XP2 pending 0x230de50
-void TurnSegment::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230de50: mov    DWORD PTR [rdi+0x14],esi
-    0x230de53: ret
-    */
-    ::xp2::unimplemented(0x230de50);
+// Linux XP2 RVA 0x230de50
+void TurnSegment::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231eb80
@@ -7561,35 +7340,14 @@ const char* TurnSegment::GetTypeName() const {
     return m_TurnSegmentType.c_str();
 }
 
-// XP2 pending 0x2323810
-int32_t TurnSegment::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2323810: mov    eax,DWORD PTR [rdi+0x10]
-    0x2323813: ret
-    */
-    ::xp2::unimplemented(0x2323810);
+// Linux XP2 RVA 0x2323810
+std::int32_t TurnSegment::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
-// XP2 pending 0x2a55bf0
-const char * TurnSegment::GetSound() const {
-    /* XP2 assembly
-    0x2a55bf0: push   rbx
-    0x2a55bf1: mov    rbx,rdi
-    0x2a55bf4: add    rbx,0x40
-    0x2a55bf8: mov    rdi,rbx
-    0x2a55bfb: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2a55c00: test   al,al
-    0x2a55c02: je     2a55c15
-    0x2a55c04: mov    rdi,rbx
-    0x2a55c07: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x2a55c0c: mov    rdi,rax
-    0x2a55c0f: pop    rbx
-    0x2a55c10: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2a55c15: xor    eax,eax
-    0x2a55c17: pop    rbx
-    0x2a55c18: ret
-    */
-    ::xp2::unimplemented(0x2a55bf0);
+// Linux XP2 RVA 0x2a55bf0
+const char* TurnSegment::GetSound() const {
+    return sound ? sound->c_str() : nullptr;
 }
 
 } // namespace c6

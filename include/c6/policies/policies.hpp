@@ -82,40 +82,33 @@ struct UnlockSpeed {
     [[nodiscard]] std::int32_t GetCivicUnlockPerTurnDrop() const;
 
 public:
-    // XP2 declaration 0x21e3cd0
-    const char * GetGameSpeedType() const;
-    // XP2 declaration 0x21f9a50
-    void SetDescription(const char * description);
+    const char* GetGameSpeedType() const;
+    void SetDescription(const char* value);
     void SetGameSpeedType(const char * gameSpeedType);
-    // XP2 declaration 0x21f9af0
-    void SetName(const char * name);
+    void SetName(const char* value);
     // XP2 declaration 0x22350a0
     static void Construct();
-    // XP2 declaration 0x2235130
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2235140
-    void SetCivicUnlockMaxCost(int32_t civicUnlockMaxCost);
-    // XP2 declaration 0x2235150
-    void SetCivicUnlockMinCost(int32_t civicUnlockMinCost);
-    // XP2 declaration 0x2235160
-    void SetCivicUnlockPerTurnDrop(int32_t civicUnlockPerTurnDrop);
-    // XP2 declaration 0x2235170
-    void SetCostMultiplier(int32_t costMultiplier);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetCivicUnlockMaxCost(std::int32_t value);
+    void SetCivicUnlockMinCost(std::int32_t value);
+    void SetCivicUnlockPerTurnDrop(std::int32_t value);
+    void SetCostMultiplier(std::int32_t value);
     // XP2 declaration 0x227c100
     // XP2 declaration 0x227c150
     void Destruct();
-    // XP2 declaration 0x2293a80
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection);
     void SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);
-    // XP2 declaration 0x22cddc0
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::string m_GameSpeedType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
-    // XP2 declaration 0x295bd70
-    const char * GetName() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    std::optional<std::string> description{};
+    std::optional<std::string> name{};
 };
 
 struct UnlockRules {

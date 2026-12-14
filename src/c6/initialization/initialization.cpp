@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/initialization.hpp"
 #include "c6/pillage.hpp"
@@ -3008,204 +3009,109 @@ void StartEra::Construct() {
     ::xp2::unimplemented(0x226edf0);
 }
 
-// XP2 pending 0x226ee30
-void StartEra::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226ee30: mov    DWORD PTR [rdi+0x10],esi
-    0x226ee33: ret
-    */
-    ::xp2::unimplemented(0x226ee30);
+// Linux XP2 RVA 0x226ee30
+void StartEra::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x226ee40
-void StartEra::SetDistrictProductionRate(int32_t districtProductionRate) {
-    /* XP2 assembly
-    0x226ee40: mov    DWORD PTR [rdi+0x1c],esi
-    0x226ee43: ret
-    */
-    ::xp2::unimplemented(0x226ee40);
+// Linux XP2 RVA 0x226ee40
+void StartEra::SetDistrictProductionRate(std::int32_t value) {
+    district_production_rate = value;
 }
 
-// XP2 pending 0x226ee50
-void StartEra::SetFaith(int32_t faith) {
-    /* XP2 assembly
-    0x226ee50: mov    DWORD PTR [rdi+0x20],esi
-    0x226ee53: ret
-    */
-    ::xp2::unimplemented(0x226ee50);
+// Linux XP2 RVA 0x226ee50
+void StartEra::SetFaith(std::int32_t value) {
+    faith = value;
 }
 
-// XP2 pending 0x226ee60
-void StartEra::SetIsFirstTurnCivicChange(bool firstTurnCivicChange) {
-    /* XP2 assembly
-    0x226ee60: mov    al,BYTE PTR [rdi+0x68]
-    0x226ee63: and    al,0xfe
-    0x226ee65: or     al,sil
-    0x226ee68: mov    BYTE PTR [rdi+0x68],al
-    0x226ee6b: ret
-    */
-    ::xp2::unimplemented(0x226ee60);
+// Linux XP2 RVA 0x226ee60
+void StartEra::SetIsFirstTurnCivicChange(bool value) {
+    first_turn_civic_change = value;
 }
 
-// XP2 pending 0x226ee70
-void StartEra::SetGold(int32_t gold) {
-    /* XP2 assembly
-    0x226ee70: mov    DWORD PTR [rdi+0x24],esi
-    0x226ee73: ret
-    */
-    ::xp2::unimplemented(0x226ee70);
+// Linux XP2 RVA 0x226ee70
+void StartEra::SetGold(std::int32_t value) {
+    gold = value;
 }
 
-// XP2 pending 0x226ee80
-void StartEra::SetGrowthRate(int32_t growthRate) {
-    /* XP2 assembly
-    0x226ee80: mov    DWORD PTR [rdi+0x28],esi
-    0x226ee83: ret
-    */
-    ::xp2::unimplemented(0x226ee80);
+// Linux XP2 RVA 0x226ee80
+void StartEra::SetGrowthRate(std::int32_t value) {
+    growth_rate = value;
 }
 
-// XP2 pending 0x226ee90
-void StartEra::SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn) {
-    /* XP2 assembly
-    0x226ee90: mov    al,BYTE PTR [rdi+0x68]
-    0x226ee93: add    sil,sil
-    0x226ee96: and    al,0xfd
-    0x226ee98: or     al,sil
-    0x226ee9b: mov    BYTE PTR [rdi+0x68],al
-    0x226ee9e: ret
-    */
-    ::xp2::unimplemented(0x226ee90);
+// Linux XP2 RVA 0x226ee90
+void StartEra::SetIsIgnoreGoodyHutTurn(bool value) {
+    ignore_goody_hut_turn = value;
 }
 
-// XP2 pending 0x226eea0
-void StartEra::SetIsObsoleteReligion(bool obsoleteReligion) {
-    /* XP2 assembly
-    0x226eea0: mov    al,BYTE PTR [rdi+0x68]
-    0x226eea3: shl    sil,0x2
-    0x226eea7: and    al,0xfb
-    0x226eea9: or     al,sil
-    0x226eeac: mov    BYTE PTR [rdi+0x68],al
-    0x226eeaf: ret
-    */
-    ::xp2::unimplemented(0x226eea0);
+// Linux XP2 RVA 0x226eea0
+void StartEra::SetIsObsoleteReligion(bool value) {
+    obsolete_religion = value;
 }
 
-// XP2 pending 0x226eeb0
-void StartEra::SetProductionRate(int32_t productionRate) {
-    /* XP2 assembly
-    0x226eeb0: mov    DWORD PTR [rdi+0x2c],esi
-    0x226eeb3: ret
-    */
-    ::xp2::unimplemented(0x226eeb0);
+// Linux XP2 RVA 0x226eeb0
+void StartEra::SetProductionRate(std::int32_t value) {
+    production_rate = value;
 }
 
-// XP2 pending 0x226eec0
-void StartEra::SetStartingAmenitiesCapital(int32_t startingAmenitiesCapital) {
-    /* XP2 assembly
-    0x226eec0: mov    DWORD PTR [rdi+0x30],esi
-    0x226eec3: ret
-    */
-    ::xp2::unimplemented(0x226eec0);
+// Linux XP2 RVA 0x226eec0
+void StartEra::SetStartingAmenitiesCapital(std::int32_t value) {
+    starting_amenities_capital = value;
 }
 
-// XP2 pending 0x226eed0
-void StartEra::SetStartingAmenitiesOtherCities(int32_t startingAmenitiesOtherCities) {
-    /* XP2 assembly
-    0x226eed0: mov    DWORD PTR [rdi+0x34],esi
-    0x226eed3: ret
-    */
-    ::xp2::unimplemented(0x226eed0);
+// Linux XP2 RVA 0x226eed0
+void StartEra::SetStartingAmenitiesOtherCities(std::int32_t value) {
+    starting_amenities_other_cities = value;
 }
 
-// XP2 pending 0x226eee0
-void StartEra::SetStartingHousingCapital(int32_t startingHousingCapital) {
-    /* XP2 assembly
-    0x226eee0: mov    DWORD PTR [rdi+0x38],esi
-    0x226eee3: ret
-    */
-    ::xp2::unimplemented(0x226eee0);
+// Linux XP2 RVA 0x226eee0
+void StartEra::SetStartingHousingCapital(std::int32_t value) {
+    starting_housing_capital = value;
 }
 
-// XP2 pending 0x226eef0
-void StartEra::SetStartingHousingOtherCities(int32_t startingHousingOtherCities) {
-    /* XP2 assembly
-    0x226eef0: mov    DWORD PTR [rdi+0x3c],esi
-    0x226eef3: ret
-    */
-    ::xp2::unimplemented(0x226eef0);
+// Linux XP2 RVA 0x226eef0
+void StartEra::SetStartingHousingOtherCities(std::int32_t value) {
+    starting_housing_other_cities = value;
 }
 
-// XP2 pending 0x226ef00
-void StartEra::SetStartingMeleeStrengthMajor(int32_t startingMeleeStrengthMajor) {
-    /* XP2 assembly
-    0x226ef00: mov    DWORD PTR [rdi+0x40],esi
-    0x226ef03: ret
-    */
-    ::xp2::unimplemented(0x226ef00);
+// Linux XP2 RVA 0x226ef00
+void StartEra::SetStartingMeleeStrengthMajor(std::int32_t value) {
+    starting_melee_strength_major = value;
 }
 
-// XP2 pending 0x226ef10
-void StartEra::SetStartingMeleeStrengthMinor(int32_t startingMeleeStrengthMinor) {
-    /* XP2 assembly
-    0x226ef10: mov    DWORD PTR [rdi+0x44],esi
-    0x226ef13: ret
-    */
-    ::xp2::unimplemented(0x226ef10);
+// Linux XP2 RVA 0x226ef10
+void StartEra::SetStartingMeleeStrengthMinor(std::int32_t value) {
+    starting_melee_strength_minor = value;
 }
 
-// XP2 pending 0x226ef20
-void StartEra::SetStartingPopulationCapital(int32_t startingPopulationCapital) {
-    /* XP2 assembly
-    0x226ef20: mov    DWORD PTR [rdi+0x48],esi
-    0x226ef23: ret
-    */
-    ::xp2::unimplemented(0x226ef20);
+// Linux XP2 RVA 0x226ef20
+void StartEra::SetStartingPopulationCapital(std::int32_t value) {
+    starting_population_capital = value;
 }
 
-// XP2 pending 0x226ef30
-void StartEra::SetStartingPopulationOtherCities(int32_t startingPopulationOtherCities) {
-    /* XP2 assembly
-    0x226ef30: mov    DWORD PTR [rdi+0x4c],esi
-    0x226ef33: ret
-    */
-    ::xp2::unimplemented(0x226ef30);
+// Linux XP2 RVA 0x226ef30
+void StartEra::SetStartingPopulationOtherCities(std::int32_t value) {
+    starting_population_other_cities = value;
 }
 
-// XP2 pending 0x226ef40
-void StartEra::SetStartingRangedStrengthMajor(int32_t startingRangedStrengthMajor) {
-    /* XP2 assembly
-    0x226ef40: mov    DWORD PTR [rdi+0x50],esi
-    0x226ef43: ret
-    */
-    ::xp2::unimplemented(0x226ef40);
+// Linux XP2 RVA 0x226ef40
+void StartEra::SetStartingRangedStrengthMajor(std::int32_t value) {
+    starting_ranged_strength_major = value;
 }
 
-// XP2 pending 0x226ef50
-void StartEra::SetStartingRangedStrengthMinor(int32_t startingRangedStrengthMinor) {
-    /* XP2 assembly
-    0x226ef50: mov    DWORD PTR [rdi+0x54],esi
-    0x226ef53: ret
-    */
-    ::xp2::unimplemented(0x226ef50);
+// Linux XP2 RVA 0x226ef50
+void StartEra::SetStartingRangedStrengthMinor(std::int32_t value) {
+    starting_ranged_strength_minor = value;
 }
 
-// XP2 pending 0x226ef60
-void StartEra::SetTiles(int32_t tiles) {
-    /* XP2 assembly
-    0x226ef60: mov    DWORD PTR [rdi+0x58],esi
-    0x226ef63: ret
-    */
-    ::xp2::unimplemented(0x226ef60);
+// Linux XP2 RVA 0x226ef60
+void StartEra::SetTiles(std::int32_t value) {
+    tiles = value;
 }
 
-// XP2 pending 0x226ef70
-void StartEra::SetYear(int32_t year) {
-    /* XP2 assembly
-    0x226ef70: mov    DWORD PTR [rdi+0x5c],esi
-    0x226ef73: ret
-    */
-    ::xp2::unimplemented(0x226ef70);
+// Linux XP2 RVA 0x226ef70
+void StartEra::SetYear(std::int32_t value) {
+    year = value;
 }
 
 // XP2 pending 0x2280590
@@ -3234,22 +3140,14 @@ void StartEra::Destruct() {
     ::xp2::unimplemented(0x2280590);
 }
 
-// XP2 pending 0x2291af0
-int32_t StartEra::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2291af0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2291af3: ret
-    */
-    ::xp2::unimplemented(0x2291af0);
+// Linux XP2 RVA 0x2291af0
+std::int32_t StartEra::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
-// XP2 pending 0x23065f0
-void StartEra::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23065f0: mov    DWORD PTR [rdi+0x14],esi
-    0x23065f3: ret
-    */
-    ::xp2::unimplemented(0x23065f0);
+// Linux XP2 RVA 0x23065f0
+void StartEra::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231e540

@@ -4841,34 +4841,13 @@ int main(int argc, char** argv) {
 // XP2 test 0x21ddad0 GlobalAi::GetTriggeredTreesHandler
 // XP2 test 0x28e1440 GlobalAi::GetMayhemTracker
 
-// XP2 test 0x221a6e0 TurnPhase::SetActiveSegmentType
-// XP2 test 0x221a720 TurnPhase::SetInactiveSegmentType
-// XP2 test 0x221a7a0 TurnPhase::SetTurnMode
-// XP2 test 0x221a7e0 TurnPhase::SetTurnPhaseType
 // XP2 test 0x2272e60 TurnPhase::TurnPhase
-// XP2 test 0x2272f00 TurnPhase::SetDatabaseRowId
-// XP2 test 0x2272f10 TurnPhase::SetID
-// XP2 test 0x2272f20 TurnPhase::SetPhaseOrder
 // XP2 test 0x2281020 TurnPhase::~TurnPhase
 // XP2 test 0x2281060 TurnPhase::~TurnPhase
-// XP2 test 0x230db30 TurnPhase::SetCollectionIndex
-// XP2 test 0x23237a0 TurnPhase::GetDatabaseRowId
 
-// XP2 test 0x221a9d0 TurnSegment::SetName
-// XP2 test 0x221aa30 TurnSegment::SetSound
 // XP2 test 0x2273130 TurnSegment::TurnSegment
-// XP2 test 0x22731b0 TurnSegment::SetDatabaseRowId
-// XP2 test 0x22731c0 TurnSegment::SetIsAllowStrategicCommands
-// XP2 test 0x22731d0 TurnSegment::SetIsAllowTacticalCommands
-// XP2 test 0x22731e0 TurnSegment::SetIsAllowTurnUnready
-// XP2 test 0x22731f0 TurnSegment::SetTimeLimit_Base
-// XP2 test 0x2273200 TurnSegment::SetTimeLimit_PerCity
-// XP2 test 0x2273210 TurnSegment::SetTimeLimit_PerUnit
 // XP2 test 0x2281080 TurnSegment::~TurnSegment
 // XP2 test 0x22810c0 TurnSegment::~TurnSegment
-// XP2 test 0x230de50 TurnSegment::SetCollectionIndex
-// XP2 test 0x2323810 TurnSegment::GetDatabaseRowId
-// XP2 test 0x2a55bf0 TurnSegment::GetSound
 
 // XP2 test 0x28248f0 Manager::SetDisableAssertsForAutoplay
 // XP2 test 0x2a26a20 Manager::IsActive

@@ -609,33 +609,9 @@ int main() {
     }
 }
 
-// XP2 test 0x221cfe0 UnitOperation::SetCategoryInUI
-// XP2 test 0x221d040 UnitOperation::SetDescription
-// XP2 test 0x221d060 UnitOperation::SetDisabledHelp
-// XP2 test 0x221d0c0 UnitOperation::SetHelp
-// XP2 test 0x221d120 UnitOperation::SetHotkeyId
-// XP2 test 0x221d180 UnitOperation::SetIcon
-// XP2 test 0x221d1a0 UnitOperation::SetInterfaceMode
-// XP2 test 0x221d210 UnitOperation::SetOperationType
-// XP2 test 0x221d250 UnitOperation::SetPrereqCivic
-// XP2 test 0x221d2c0 UnitOperation::SetPrereqTech
-// XP2 test 0x221d330 UnitOperation::SetSound
-// XP2 test 0x221d3a0 UnitOperation::SetTargetDistrict
 // XP2 test 0x2275be0 UnitOperation::UnitOperation
-// XP2 test 0x2275d90 UnitOperation::SetDatabaseRowId
-// XP2 test 0x2275da0 UnitOperation::SetBaseProbability
-// XP2 test 0x2275db0 UnitOperation::SetEnemyLevelProbChange
-// XP2 test 0x2275dc0 UnitOperation::SetEnemyProbChange
-// XP2 test 0x2275dd0 UnitOperation::SetIsHoldCycling
-// XP2 test 0x2275df0 UnitOperation::SetLevelProbChange
-// XP2 test 0x2275e00 UnitOperation::SetIsOffensive
-// XP2 test 0x2275e20 UnitOperation::SetTurns
-// XP2 test 0x2275e30 UnitOperation::SetIsVisibleInUI
 // XP2 test 0x22816d0 UnitOperation::~UnitOperation
 // XP2 test 0x2281770 UnitOperation::~UnitOperation
-// XP2 test 0x2313ed0 UnitOperation::SetCollectionIndex
-// XP2 test 0x2324e50 UnitOperation::GetDatabaseRowId
-// XP2 test 0x295c910 UnitOperation::GetDescription
 
 // XP2 test 0x2c94280 UnitOperations::operator delete
 // XP2 test 0x2c94290 UnitOperations::operator new

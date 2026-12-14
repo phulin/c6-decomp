@@ -55,6 +55,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     Planting planting{terrain};
     unit_pillage::World pillage{build, *this};
     ResourceClimate climate;
+    RouteXP2 rail_rules{};
     Routes routes{pillage, climate};
     PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 1, 50}, std::nullopt}};
     uo::Definitions operations{{{route_hash}, {forest_hash}, {adjacent_hash}, {remove_hash}}};
@@ -122,7 +123,9 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         }
         build.definitions[0].adjacent_plot = true;
         build.players[0].stock = &stock;
-        routes.definitions = {{0x3333, 1}, {0x4444, 3, 0, 0, 1, true, true, true, true, 0.25f}};
+        rail_rules.SetIsBuildOnlyWithUnit(true);
+        rail_rules.SetBuildWithUnitChargeCost(1);
+        routes.definitions = {{0x3333, 1}, {0x4444, 3, 0, 0, &rail_rules, true, true, true, 0.25f}};
         routes.builders = {{0, 0}, {0, 1}};
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
@@ -387,9 +390,9 @@ void route_selection() {
     auto& routes = f.routes;
     auto& road = f.pillage.routes[f.source.index];
     const auto& rail = routes.definitions[1];
-    check(rail.GetPlacementValue() == 3 && rail.IsBuildOnlyWithUnit() && rail.IsSupportsBridges() &&
+    check(rail.GetPlacementValue() == 3 && rail.expansion->IsBuildOnlyWithUnit() && rail.IsSupportsBridges() &&
           rail.IsPlacementRequiresRoutePresent() && rail.IsPlacementRequiresOwnedTile() &&
-          rail.GetBuildWithUnitChargeCost() == 1 && RouteCost{1, 0, 5}.GetBuildWithUnitCost() == 5,
+          rail.expansion->GetBuildWithUnitChargeCost() == 1 && RouteCost{1, 0, 5}.GetBuildWithUnitCost() == 5,
           "route definition fields");
     check(routes.GetTypeIndex(0) == 0 && routes.GetTypeIndex(0x4444) == 1 &&
           routes.GetIndex(0x3333) == 0 && routes.GetIndex(77) == -1 && routes.GetIndex(0x9999) == -1,
@@ -430,8 +433,8 @@ void route_selection() {
     routes.SetRouteType(home, 0, 0);
     check(changed.size() == 3 && road.type == 0, "world builder suppresses route signal");
     f.plot.owner = 1;
-    routes.definitions.push_back({0x5555, 3, 0, -1, 0, false, true});
-    routes.definitions.push_back({0x6666, 3, 0, -1, 0, false, true});
+    routes.definitions.push_back({0x5555, 3, 0, -1, nullptr, false, true});
+    routes.definitions.push_back({0x6666, 3, 0, -1, nullptr, false, true});
     routes.improved_level[1] = 2;
     check(routes.GetImprovedRouteLevel(0) == 0 && routes.GetImprovedRouteLevel(1) == 2 &&
           routes.GetBestRouteToBuild(home, 0, 0) == 3, "owner trade upgrade takes last exact match");
@@ -1019,43 +1022,17 @@ int main() {
     }
 }
 
-// XP2 test 0x2216840 Route::SetDescription
-// XP2 test 0x2216860 Route::SetName
-// XP2 test 0x2216880 Route::SetPrereqEra
-// XP2 test 0x22168e0 Route::SetRouteType
 // XP2 test 0x226d110 Route::Route
-// XP2 test 0x226d1b0 Route::SetDatabaseRowId
-// XP2 test 0x226d1c0 Route::SetMovementCost
-// XP2 test 0x226d1d0 Route::SetIsPlacementRequiresOwnedTile
-// XP2 test 0x226d1e0 Route::SetIsPlacementRequiresRoutePresent
-// XP2 test 0x226d1f0 Route::SetPlacementValue
-// XP2 test 0x226d200 Route::SetIsSupportsBridges
 // XP2 test 0x227ffe0 Route::~Route
 // XP2 test 0x2280030 Route::~Route
-// XP2 test 0x2300a70 Route::SetCollectionIndex
-// XP2 test 0x23205f0 Route::GetDatabaseRowId
-// XP2 test 0x295bdd0 Route::GetName
 
-// XP2 test 0x2216ae0 Route_ResourceCost::SetResourceType
-// XP2 test 0x2216b00 Route_ResourceCost::SetRouteType
 // XP2 test 0x226d440 Route_ResourceCost::Route_ResourceCost
-// XP2 test 0x226d4a0 Route_ResourceCost::SetDatabaseRowId
-// XP2 test 0x226d4b0 Route_ResourceCost::SetBuildWithUnitCost
 // XP2 test 0x2280080 Route_ResourceCost::~Route_ResourceCost
 // XP2 test 0x22800b0 Route_ResourceCost::~Route_ResourceCost
-// XP2 test 0x2301280 Route_ResourceCost::SetCollectionIndex
-// XP2 test 0x23209b0 Route_ResourceCost::GetDatabaseRowId
 
-// XP2 test 0x2189e60 Route_XP2::GetCollectionIndex
-// XP2 test 0x2216d00 Route_XP2::SetPrereqTech
 // XP2 test 0x226d930 Route_XP2::Route_XP2
-// XP2 test 0x226d990 Route_XP2::SetDatabaseRowId
-// XP2 test 0x226d9a0 Route_XP2::SetIsBuildOnlyWithUnit
-// XP2 test 0x226d9b0 Route_XP2::SetBuildWithUnitChargeCost
 // XP2 test 0x2280120 Route_XP2::~Route_XP2
 // XP2 test 0x2280150 Route_XP2::~Route_XP2
-// XP2 test 0x23018a0 Route_XP2::SetCollectionIndex
-// XP2 test 0x2320ad0 Route_XP2::GetDatabaseRowId
 
 // XP2 test 0x2bcd8d0 Builder::SetRoutePillaged
 // XP2 test 0x2bce230 Builder::RestoreVisualState

@@ -211,57 +211,34 @@ struct Boost {
     [[nodiscard]] const char* GetTechnologyType() const;
 
 public:
-    // XP2 declaration 0x21eb5a0
-    void SetBoostClass(const char * boostClass);
-    // XP2 declaration 0x21eb5c0
-    void SetBoostingCivicType(const char * boostingCivicType);
-    // XP2 declaration 0x21eb620
-    void SetBoostingTechType(const char * boostingTechType);
-    // XP2 declaration 0x21eb680
-    void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21eb6e0
-    void SetCivicType(const char * civicType);
-    // XP2 declaration 0x21eb740
-    void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21eb7a0
-    void SetGovernmentSlotType(const char * governmentSlotType);
-    // XP2 declaration 0x21eb810
-    void SetGovernmentTierType(const char * governmentTierType);
-    // XP2 declaration 0x21eb880
-    void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x21eb8f0
-    void SetRequirementSetId(const char * requirementSetId);
-    // XP2 declaration 0x21eb960
-    void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x21eb9d0
-    void SetTechnologyType(const char * technologyType);
-    // XP2 declaration 0x21eba40
-    void SetTriggerDescription(const char * triggerDescription);
-    // XP2 declaration 0x21eba60
-    void SetTriggerLongDescription(const char * triggerLongDescription);
-    // XP2 declaration 0x21eba80
-    void SetUnit1Type(const char * unit1Type);
-    // XP2 declaration 0x21ebaf0
-    void SetUnit2Type(const char * unit2Type);
+    void SetBoostClass(const char* value);
+    void SetBoostingCivicType(const char* value);
+    void SetBoostingTechType(const char* value);
+    void SetBuildingType(const char* value);
+    void SetCivicType(const char* value);
+    void SetDistrictType(const char* value);
+    void SetGovernmentSlotType(const char* value);
+    void SetGovernmentTierType(const char* value);
+    void SetImprovementType(const char* value);
+    void SetRequirementSetId(const char* value);
+    void SetResourceType(const char* value);
+    void SetTechnologyType(const char* value);
+    void SetTriggerDescription(const char* value);
+    void SetTriggerLongDescription(const char* value);
+    void SetUnit1Type(const char* value);
+    void SetUnit2Type(const char* value);
     // XP2 declaration 0x2223520
     static void Construct();
-    // XP2 declaration 0x2223760
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2223770
-    void SetBoost(int32_t boost);
-    // XP2 declaration 0x2223780
-    void SetBoostID(int32_t boostID);
-    // XP2 declaration 0x2223790
-    void SetNumItems(int32_t numItems);
-    // XP2 declaration 0x22237a0
-    void SetIsRequiresResource(bool requiresResource);
-    // XP2 declaration 0x22237c0
-    void SetTriggerId(int32_t triggerId);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetBoost(std::int32_t value);
+    void SetBoostID(std::int32_t value);
+    void SetNumItems(std::int32_t value);
+    void SetIsRequiresResource(bool value);
+    void SetTriggerId(std::int32_t value);
     // XP2 declaration 0x2278cd0
     // XP2 declaration 0x2278da0
     void Destruct();
-    // XP2 declaration 0x2284260
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference);
     void SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference);
     void SetBoostReference(const GameCore::Definition::BoostName * boostReference);
@@ -277,8 +254,24 @@ public:
     std::uint32_t collection_index{};
     void SetCollectionIndex(uint32_t index);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x2849c60
-    const char * GetGovernmentSlotType() const;
+    const char* GetGovernmentSlotType() const;
+
+    std::int32_t database_row_id{};
+    std::string boost_class{};
+    std::int32_t boost_id{};
+    std::optional<std::string> boosting_civic_type{};
+    std::optional<std::string> boosting_tech_type{};
+    std::optional<std::string> building_type{};
+    std::optional<std::string> district_type{};
+    std::optional<std::string> government_slot_type{};
+    std::optional<std::string> government_tier_type{};
+    std::optional<std::string> improvement_type{};
+    std::optional<std::string> resource_type{};
+    std::string trigger_description{};
+    std::int32_t trigger_id{};
+    std::string trigger_long_description{};
+    std::optional<std::string> unit1_type{};
+    std::optional<std::string> unit2_type{};
 };
 
 // The initialized graph can differ from the definition table and iteration order.

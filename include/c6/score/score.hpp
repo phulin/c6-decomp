@@ -23,7 +23,7 @@ enum Source : std::uint32_t {
     buildings = 1, cities = 2, civics = 4, converted = 8,
     districts = 16, era_score = 32, gold_per_turn = 64, great_people = 128,
     pillage = 256, population = 512, religion = 1024,
-    scenario1 = 4096, scenario2 = 8192, scenario3 = 16384,
+    scale_by_cost = 2048, scenario1 = 4096, scenario2 = 8192, scenario3 = 16384,
     techs = 32768, trade = 65536, wonders = 131072
 };
 

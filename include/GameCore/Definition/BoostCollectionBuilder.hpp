@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class BoostCollectionBuilder {
 public:
-    // XP2 declaration 0x21ebb60
-    static GameCore::Definition::Boost * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Boost* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

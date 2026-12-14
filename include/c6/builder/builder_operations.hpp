@@ -31,8 +31,9 @@ struct Planting {
 
 struct Route {
     Hash hash;
-    Id placement, era = -1, tech = -1, charges = 0;
-    bool requires_route = false, owned = false, unit_only = false, bridges = false;
+    Id placement, era = -1, tech = -1;
+    const RouteXP2* expansion = nullptr;
+    bool requires_route = false, owned = false, bridges = false;
     std::optional<float> movement_cost{};
     std::uint32_t collection_index = 0;
     std::string type{};
@@ -54,50 +55,42 @@ struct Route {
     [[nodiscard]] Id GetPlacementValue() const;
     [[nodiscard]] bool IsPlacementRequiresRoutePresent() const;
     [[nodiscard]] bool IsPlacementRequiresOwnedTile() const;
-    [[nodiscard]] bool IsBuildOnlyWithUnit() const;
     [[nodiscard]] bool IsSupportsBridges() const;
-    [[nodiscard]] Id GetBuildWithUnitChargeCost() const;
 
 public:
-    // XP2 declaration 0x2216840
-    void SetDescription(const char * description);
-    // XP2 declaration 0x2216860
-    void SetName(const char * name);
-    // XP2 declaration 0x2216880
-    void SetPrereqEra(const char * prereqEra);
-    // XP2 declaration 0x22168e0
-    void SetRouteType(const char * routeType);
+    void SetDescription(const char* value);
+    void SetName(const char* value);
+    void SetPrereqEra(const char* value);
+    void SetRouteType(const char* value);
     // XP2 declaration 0x226d110
     static void Construct();
-    // XP2 declaration 0x226d1b0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226d1c0
-    void SetMovementCost(float movementCost);
-    // XP2 declaration 0x226d1d0
-    void SetIsPlacementRequiresOwnedTile(bool placementRequiresOwnedTile);
-    // XP2 declaration 0x226d1e0
-    void SetIsPlacementRequiresRoutePresent(bool placementRequiresRoutePresent);
-    // XP2 declaration 0x226d1f0
-    void SetPlacementValue(int32_t placementValue);
-    // XP2 declaration 0x226d200
-    void SetIsSupportsBridges(bool supportsBridges);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetMovementCost(float value);
+    void SetIsPlacementRequiresOwnedTile(bool value);
+    void SetIsPlacementRequiresRoutePresent(bool value);
+    void SetPlacementValue(std::int32_t value);
+    void SetIsSupportsBridges(bool value);
     // XP2 declaration 0x227ffe0
     // XP2 declaration 0x2280030
     void Destruct();
-    // XP2 declaration 0x2300a70
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x23205f0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference);
     GameCore::Definition::Route_ValidBuildUnitReferenceCollection valid_build_units{};
     void SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits);
-    // XP2 declaration 0x295bdd0
-    const char * GetName() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    std::string description{};
+    std::string name{};
+    std::optional<std::string> prereq_era{};
 };
 
 struct RouteXP2 {
+    [[nodiscard]] bool IsBuildOnlyWithUnit() const;
+    [[nodiscard]] Id GetBuildWithUnitChargeCost() const;
     Hash hash = 0;
     const GameCore::Definition::Technology* prerequisite_tech = nullptr;
 
@@ -107,33 +100,32 @@ struct RouteXP2 {
     [[nodiscard]] const GameCore::Definition::Technology* GetPrereqTechReference() const { return prerequisite_tech; }
 
 public:
-    // XP2 declaration 0x2189e60
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x2216d00
-    void SetPrereqTech(const char * prereqTech);
+    std::uint32_t GetCollectionIndex() const;
+    void SetPrereqTech(const char* value);
     void SetRouteType(const char * routeType);
     // XP2 declaration 0x226d930
     static void Construct();
-    // XP2 declaration 0x226d990
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226d9a0
-    void SetIsBuildOnlyWithUnit(bool buildOnlyWithUnit);
-    // XP2 declaration 0x226d9b0
-    void SetBuildWithUnitChargeCost(int32_t buildWithUnitChargeCost);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsBuildOnlyWithUnit(bool value);
+    void SetBuildWithUnitChargeCost(std::int32_t value);
     // XP2 declaration 0x2280120
     // XP2 declaration 0x2280150
     void Destruct();
-    // XP2 declaration 0x23018a0
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::string m_RouteType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
-    // XP2 declaration 0x2320ad0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
     const GameCore::Definition::Route* route_reference{};
     void SetRouteReference(const GameCore::Definition::Route * routeReference);
+
+    std::int32_t database_row_id{};
+    bool unit_only{};
+    std::int32_t charges{};
+    std::optional<std::string> prereq_tech{};
+    std::uint32_t collection_index{};
 };
 
 struct RouteCost {
@@ -149,26 +141,25 @@ struct RouteCost {
     [[nodiscard]] Id GetBuildWithUnitCost() const;
 
 public:
-    // XP2 declaration 0x2216ae0
-    void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2216b00
-    void SetRouteType(const char * routeType);
+    void SetResourceType(const char* value);
+    void SetRouteType(const char* value);
     // XP2 declaration 0x226d440
     static void Construct();
-    // XP2 declaration 0x226d4a0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226d4b0
-    void SetBuildWithUnitCost(int32_t buildWithUnitCost);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetBuildWithUnitCost(std::int32_t value);
     // XP2 declaration 0x2280080
     // XP2 declaration 0x22800b0
     void Destruct();
-    // XP2 declaration 0x2301280
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x23209b0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
     void SetRouteReference(const GameCore::Definition::Route * routeReference);
+
+    std::int32_t database_row_id{};
+    std::string resource_type{};
+    std::string route_type{};
+    std::uint32_t collection_index{};
 };
 
 struct Routes {

@@ -123,41 +123,26 @@ struct Terrain {
 public:
     // XP2 declaration 0x2194cd0
     const GameCore::Definition::Improvement_ValidTerrainReferenceCollection & GetImprovementCollection() const;
-    // XP2 declaration 0x2219be0
-    void SetName(const char * name);
+    void SetName(const char* value);
     // XP2 declaration 0x2271ee0
     static void Construct();
-    // XP2 declaration 0x2271f70
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2271f80
-    void SetAntiquityPriority(int32_t antiquityPriority);
-    // XP2 declaration 0x2271f90
-    void SetAppeal(int32_t appeal);
-    // XP2 declaration 0x2271fa0
-    void SetDefenseModifier(int32_t defenseModifier);
-    // XP2 declaration 0x2271fb0
-    void SetIsHills(bool hills);
-    // XP2 declaration 0x2271fc0
-    void SetIsImpassable(bool impassable);
-    // XP2 declaration 0x2271fd0
-    void SetInfluenceCost(int32_t influenceCost);
-    // XP2 declaration 0x2271ff0
-    void SetMovementCost(int32_t movementCost);
-    // XP2 declaration 0x2272000
-    void SetIsShallowWater(bool shallowWater);
-    // XP2 declaration 0x2272010
-    void SetSightModifier(int32_t sightModifier);
-    // XP2 declaration 0x2272020
-    void SetSightThroughModifier(int32_t sightThroughModifier);
-    // XP2 declaration 0x2272030
-    void SetIsWater(bool water);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetAntiquityPriority(std::int32_t value);
+    void SetAppeal(std::int32_t value);
+    void SetDefenseModifier(std::int32_t value);
+    void SetIsHills(bool value);
+    void SetIsImpassable(bool value);
+    void SetInfluenceCost(std::int32_t value);
+    void SetMovementCost(std::int32_t value);
+    void SetIsShallowWater(bool value);
+    void SetSightModifier(std::int32_t value);
+    void SetSightThroughModifier(std::int32_t value);
+    void SetIsWater(bool value);
     // XP2 declaration 0x2280d00
     // XP2 declaration 0x2280d70
     void Destruct();
-    // XP2 declaration 0x22821c0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x230b4b0
-    void SetCollectionIndex(uint32_t index);
+    std::int32_t GetDatabaseRowId() const;
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection improvement_adjacent_terrain_collection{};
@@ -169,8 +154,12 @@ public:
     void SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses);
     GameCore::Definition::ResourceReferenceCollection valid_resources{};
     void SetValidResources(GameCore::Definition::ResourceReferenceCollection && validResources);
-    // XP2 declaration 0x295ba70
-    const char * GetName() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    std::int32_t influence_cost{};
+    std::int32_t movement_cost{};
+    std::string display_name{};
 };
 
 struct Feature {
@@ -246,81 +235,46 @@ struct Feature {
     [[nodiscard]] const std::vector<const GameCore::Definition::Feature_YieldChange*>& GetYieldChanges() const;
 
 public:
-    // XP2 declaration 0x21f8940
-    void SetAddCivic(const char * addCivic);
-    // XP2 declaration 0x21f89c0
-    void SetCustomPlacement(const char * customPlacement);
-    // XP2 declaration 0x21f8a20
-    void SetDescription(const char * description);
-    // XP2 declaration 0x21f8ac0
-    void SetName(const char * name);
-    // XP2 declaration 0x21f8ae0
-    void SetQuote(const char * quote);
-    // XP2 declaration 0x21f8b50
-    void SetQuoteAudio(const char * quoteAudio);
-    // XP2 declaration 0x21f8bc0
-    void SetRemoveTech(const char * removeTech);
+    void SetAddCivic(const char* value);
+    void SetCustomPlacement(const char* value);
+    void SetDescription(const char* value);
+    void SetName(const char* value);
+    void SetQuote(const char* value);
+    void SetQuoteAudio(const char* value);
+    void SetRemoveTech(const char* value);
     // XP2 declaration 0x2233700
     static void Construct();
-    // XP2 declaration 0x22338a0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22338b0
-    void SetIsAddsFreshWater(bool addsFreshWater);
-    // XP2 declaration 0x22338d0
-    void SetIsAdjacent(bool adjacent);
-    // XP2 declaration 0x22338f0
-    void SetAntiquityPriority(int32_t antiquityPriority);
-    // XP2 declaration 0x2233900
-    void SetAppeal(int32_t appeal);
-    // XP2 declaration 0x2233910
-    void SetIsCoast(bool coast);
-    // XP2 declaration 0x2233930
-    void SetDangerValue(int32_t dangerValue);
-    // XP2 declaration 0x2233940
-    void SetDefenseModifier(int32_t defenseModifier);
-    // XP2 declaration 0x2233970
-    void SetIsFollowRulesInWB(bool followRulesInWB);
-    // XP2 declaration 0x2233990
-    void SetIsForest(bool forest);
-    // XP2 declaration 0x22339b0
-    void SetIsImpassable(bool impassable);
-    // XP2 declaration 0x22339d0
-    void SetIsLake(bool lake);
-    // XP2 declaration 0x22339f0
-    void SetMaxDistanceLand(int32_t maxDistanceLand);
-    // XP2 declaration 0x2233a00
-    void SetMinDistanceLand(int32_t minDistanceLand);
-    // XP2 declaration 0x2233a10
-    void SetMinDistanceNW(int32_t minDistanceNW);
-    // XP2 declaration 0x2233a20
-    void SetMovementChange(int32_t movementChange);
-    // XP2 declaration 0x2233a50
-    void SetIsNoAdjacentFeatures(bool noAdjacentFeatures);
-    // XP2 declaration 0x2233a70
-    void SetIsNoCoast(bool noCoast);
-    // XP2 declaration 0x2233a90
-    void SetIsNoResource(bool noResource);
-    // XP2 declaration 0x2233ab0
-    void SetIsNoRiver(bool noRiver);
-    // XP2 declaration 0x2233ad0
-    void SetIsNotCliff(bool notCliff);
-    // XP2 declaration 0x2233af0
-    void SetIsNotNearFeature(bool notNearFeature);
-    // XP2 declaration 0x2233b10
-    void SetIsRemovable(bool removable);
-    // XP2 declaration 0x2233b30
-    void SetIsRequiresRiver(bool requiresRiver);
-    // XP2 declaration 0x2233b50
-    void SetIsSettlement(bool settlement);
-    // XP2 declaration 0x2233b70
-    void SetSightThroughModifier(int32_t sightThroughModifier);
-    // XP2 declaration 0x2233b80
-    void SetTiles(int32_t tiles);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsAddsFreshWater(bool value);
+    void SetIsAdjacent(bool value);
+    void SetAntiquityPriority(std::int32_t value);
+    void SetAppeal(std::int32_t value);
+    void SetIsCoast(bool value);
+    void SetDangerValue(std::int32_t value);
+    void SetDefenseModifier(std::int32_t value);
+    void SetIsFollowRulesInWB(bool value);
+    void SetIsForest(bool value);
+    void SetIsImpassable(bool value);
+    void SetIsLake(bool value);
+    void SetMaxDistanceLand(std::int32_t value);
+    void SetMinDistanceLand(std::int32_t value);
+    void SetMinDistanceNW(std::int32_t value);
+    void SetMovementChange(std::int32_t value);
+    void SetIsNoAdjacentFeatures(bool value);
+    void SetIsNoCoast(bool value);
+    void SetIsNoResource(bool value);
+    void SetIsNoRiver(bool value);
+    void SetIsNotCliff(bool value);
+    void SetIsNotNearFeature(bool value);
+    void SetIsRemovable(bool value);
+    void SetIsRequiresRiver(bool value);
+    void SetIsSettlement(bool value);
+    void SetSightThroughModifier(std::int32_t value);
+    void SetTiles(std::int32_t value);
     // XP2 declaration 0x227bce0
     // XP2 declaration 0x227bdd0
     void Destruct();
-    // XP2 declaration 0x2281fe0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::Civic* add_civic_reference{};
     void SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference);
     void SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures);
@@ -337,12 +291,23 @@ public:
     void SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements);
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
     void SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges);
-    // XP2 declaration 0x22cac00
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x285fc90
-    const char * GetName() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    std::optional<std::string> add_civic{};
+    std::uint32_t add_civic_hash{};
+    bool is_adjacent{};
+    std::optional<std::string> description{};
+    std::string display_name{};
+    bool not_cliff{};
+    bool not_near_feature{};
+    std::optional<std::string> quote{};
+    std::optional<std::string> quote_audio{};
+    std::optional<std::string> remove_tech_name{};
+    std::uint32_t remove_tech_hash{};
 };
 
 struct Resource {
@@ -405,31 +370,21 @@ public:
     const GameCore::Definition::UnitReferenceCollection & GetStrategicUnitCollection() const;
     // XP2 declaration 0x21d68a0
     const GameCore::Definition::ProjectReferenceCollection & GetResourceProjectCollection() const;
-    // XP2 declaration 0x2215160
-    void SetName(const char * name);
+    void SetName(const char* value);
     // XP2 declaration 0x226b500
     static void Construct();
-    // XP2 declaration 0x226b640
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226b650
-    void SetIsAdjacentToLand(bool adjacentToLand);
-    // XP2 declaration 0x226b660
-    void SetIsClumped(bool clumped);
-    // XP2 declaration 0x226b690
-    void SetIsLakeEligible(bool lakeEligible);
-    // XP2 declaration 0x226b6a0
-    void SetIsNoRiver(bool noRiver);
-    // XP2 declaration 0x226b6b0
-    void SetIsRequiresRiver(bool requiresRiver);
-    // XP2 declaration 0x226b6c0
-    void SetRevealedEra(int32_t revealedEra);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsAdjacentToLand(bool value);
+    void SetIsClumped(bool value);
+    void SetIsLakeEligible(bool value);
+    void SetIsNoRiver(bool value);
+    void SetIsRequiresRiver(bool value);
+    void SetRevealedEra(std::int32_t value);
     // XP2 declaration 0x227fb50
     // XP2 declaration 0x227fc10
     void Destruct();
-    // XP2 declaration 0x2283780
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22fccb0
-    void SetCollectionIndex(uint32_t index);
+    std::int32_t GetDatabaseRowId() const;
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     void SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests);
@@ -446,8 +401,12 @@ public:
     void SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges);
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
     void SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection);
-    // XP2 declaration 0x264cae0
-    const char * GetName() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    bool clumped{};
+    std::string display_name{};
+    std::int32_t revealed_era{};
 };
 
 struct ResourceFeature {
@@ -457,20 +416,19 @@ struct ResourceFeature {
     [[nodiscard]] const char* GetFeatureType() const;
 
 public:
-    // XP2 declaration 0x2216620
-    void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2216640
-    void SetResourceType(const char * resourceType);
+    void SetFeatureType(const char* value);
+    void SetResourceType(const char* value);
     // XP2 declaration 0x226cf20
     static void Construct();
-    // XP2 declaration 0x226cf80
-    void SetDatabaseRowId(int32_t rowId);
+    void SetDatabaseRowId(std::int32_t value);
     // XP2 declaration 0x227ff30
     // XP2 declaration 0x227ff60
     void Destruct();
-    // XP2 declaration 0x22ff3f0
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
+    std::int32_t database_row_id{};
+    std::uint32_t collection_index{};
 };
 
 struct Condition {

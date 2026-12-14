@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class StartEraCollectionBuilder {
 public:
-    // XP2 declaration 0x2218100
-    static GameCore::Definition::StartEra * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static StartEra* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

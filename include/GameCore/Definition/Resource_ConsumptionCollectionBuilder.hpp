@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class Resource_ConsumptionCollectionBuilder {
 public:
-    // XP2 declaration 0x2215b20
-    static GameCore::Definition::Resource_Consumption * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Resource_Consumption* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

@@ -15,71 +15,50 @@ struct TieBreaker : score::LineItem {
     [[nodiscard]] Id GetTieBreakerPriority() const;
 
 public:
-    // XP2 declaration 0x22172a0
-    void SetCategory(const char * category);
+    void SetCategory(const char* value);
     void SetLineItemType(const char * lineItemType);
-    // XP2 declaration 0x2217300
-    void SetName(const char * name);
+    void SetName(const char* value);
     // XP2 declaration 0x226de60
     static void Construct();
-    // XP2 declaration 0x226dee0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226def0
-    void SetIsBuildings(bool buildings);
-    // XP2 declaration 0x226df00
-    void SetIsCities(bool cities);
-    // XP2 declaration 0x226df10
-    void SetIsCivics(bool civics);
-    // XP2 declaration 0x226df20
-    void SetIsConverted(bool converted);
-    // XP2 declaration 0x226df30
-    void SetIsDistricts(bool districts);
-    // XP2 declaration 0x226df40
-    void SetIsEraScore(bool eraScore);
-    // XP2 declaration 0x226df50
-    void SetIsGoldPerTurn(bool goldPerTurn);
-    // XP2 declaration 0x226df60
-    void SetIsGreatPeople(bool greatPeople);
-    // XP2 declaration 0x226df80
-    void SetMultiplier(float multiplier);
-    // XP2 declaration 0x226df90
-    void SetIsPillage(bool pillage);
-    // XP2 declaration 0x226dfb0
-    void SetIsPopulation(bool population);
-    // XP2 declaration 0x226dfd0
-    void SetIsReligion(bool religion);
-    // XP2 declaration 0x226dff0
-    void SetIsScaleByCost(bool scaleByCost);
-    // XP2 declaration 0x226e010
-    void SetIsScoringScenario1(bool scoringScenario1);
-    // XP2 declaration 0x226e030
-    void SetIsScoringScenario2(bool scoringScenario2);
-    // XP2 declaration 0x226e050
-    void SetIsScoringScenario3(bool scoringScenario3);
-    // XP2 declaration 0x226e070
-    void SetIsTechs(bool techs);
-    // XP2 declaration 0x226e090
-    void SetTieBreakerPriority(int32_t tieBreakerPriority);
-    // XP2 declaration 0x226e0a0
-    void SetIsTrade(bool trade);
-    // XP2 declaration 0x226e0c0
-    void SetIsWonders(bool wonders);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsBuildings(bool value);
+    void SetIsCities(bool value);
+    void SetIsCivics(bool value);
+    void SetIsConverted(bool value);
+    void SetIsDistricts(bool value);
+    void SetIsEraScore(bool value);
+    void SetIsGoldPerTurn(bool value);
+    void SetIsGreatPeople(bool value);
+    void SetMultiplier(float value);
+    void SetIsPillage(bool value);
+    void SetIsPopulation(bool value);
+    void SetIsReligion(bool value);
+    void SetIsScaleByCost(bool value);
+    void SetIsScoringScenario1(bool value);
+    void SetIsScoringScenario2(bool value);
+    void SetIsScoringScenario3(bool value);
+    void SetIsTechs(bool value);
+    void SetTieBreakerPriority(std::int32_t value);
+    void SetIsTrade(bool value);
+    void SetIsWonders(bool value);
     // XP2 declaration 0x22802c0
     // XP2 declaration 0x2280300
     void Destruct();
-    // XP2 declaration 0x2303420
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x2303950
-    uint32_t GetTypeHash() const;
+    void SetCollectionIndex(std::uint32_t value);
+    std::uint32_t GetTypeHash() const;
     std::string m_LineItemType{};
     std::uint32_t line_item_type_hash{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
-    // XP2 declaration 0x2320be0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     const GameCore::Definition::ScoringCategory* category_reference{};
     void SetCategoryReference(const GameCore::Definition::ScoringCategory * categoryReference);
+
+    std::int32_t database_row_id{};
+    std::string category{};
+    std::string name{};
+    std::uint32_t collection_index{};
 };
 
 struct TeamWorld {

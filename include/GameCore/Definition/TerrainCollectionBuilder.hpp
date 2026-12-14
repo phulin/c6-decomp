@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class TerrainCollectionBuilder {
 public:
-    // XP2 declaration 0x2219c40
-    static GameCore::Definition::Terrain * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Terrain* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

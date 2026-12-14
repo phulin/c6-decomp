@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x2bce960	c6::builder::Route::IsSupportsBridges	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2bcea40	c6::builder::Route::IsPlacementRequiresRoutePresent	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2bcea50	c6::builder::Route::IsPlacementRequiresOwnedTile	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2bceae0	c6::builder::Route::IsBuildOnlyWithUnit	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
+0x2bceae0	c6::builder::RouteXP2::IsBuildOnlyWithUnit	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2c066c0	c6::builder::Routes::PlaceRoadAlongPath	tests/c6/builder/builder_operations.cpp route_placement	implemented	Trade manager method implemented against the shared builder. External reports.
 0x2d18950	c6::builder::Planting::CanUnitAddFeature	tests/c6/builder/builder_operations.cpp forest	implemented	-
 0x2d189f0	c6::builder::Planting::CanPlayerAddFeature	tests/c6/builder/builder_operations.cpp forest	implemented	Missing prerequisite returned as a civic ID.
@@ -66,7 +66,7 @@ rva	implementation	test	status	limits
 0x2dc58f0	c6::builder::BuildRoute::Start	tests/c6/builder/builder_operations.cpp route_build	implemented	Supply local unit visibility, resource and climate accounts.
 0x2dc5c90	c6::builder::BuildRoute::MakeRequest	tests/c6/builder/builder_operations.cpp requests	implemented	-
 0x2dc5d30	c6::builder::BuildRoute::GetOperationHash	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2dc5d40	c6::builder::Route::GetBuildWithUnitChargeCost	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
+0x2dc5d40	c6::builder::RouteXP2::GetBuildWithUnitChargeCost	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2dc5d90	c6::builder::RouteCost::GetBuildWithUnitCost	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2dc78e0	c6::builder::RemoveImprovement::Register	tests/c6/builder/builder_operations.cpp requests	implemented	-
 0x2dc7910	c6::builder::RemoveImprovement::Create	tests/c6/builder/builder_operations.cpp requests	implemented	-

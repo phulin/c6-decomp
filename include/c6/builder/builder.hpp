@@ -91,25 +91,22 @@ public:
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x223d5a0
     static void Construct();
-    // XP2 declaration 0x223d5e0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223d5f0
-    void SetIsAllowImpassableMovement(bool allowImpassableMovement);
-    // XP2 declaration 0x223d600
-    void SetIsBuildOnAdjacentPlot(bool buildOnAdjacentPlot);
-    // XP2 declaration 0x223d610
-    void SetIsDisasterResistant(bool disasterResistant);
-    // XP2 declaration 0x223d620
-    void SetIsPreventsDrought(bool preventsDrought);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetIsAllowImpassableMovement(bool value);
+    void SetIsBuildOnAdjacentPlot(bool value);
+    void SetIsDisasterResistant(bool value);
+    void SetIsPreventsDrought(bool value);
     // XP2 declaration 0x227d9d0
     // XP2 declaration 0x227da00
     void Destruct();
-    // XP2 declaration 0x22e0c10
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::string m_ImprovementType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
+
+    std::int32_t database_row_id{};
+    std::uint32_t collection_index{};
 };
 
 struct Parameters {

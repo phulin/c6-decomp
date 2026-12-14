@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/reference_indices.hpp"
 #include "GameCore/Definition/references.hpp"
@@ -19321,246 +19322,47 @@ bool CachedPlot::IsChokepoint() const {
 
 namespace c6::plot_yield {
 
-// XP2 pending 0x21f8940
-void Feature::SetAddCivic(const char * addCivic) {
-    /* XP2 assembly
-    0x21f8940: push   r15
-    0x21f8942: push   r14
-    0x21f8944: push   rbx
-    0x21f8945: sub    rsp,0x10
-    0x21f8949: mov    rbx,rsi
-    0x21f894c: mov    r14,rdi
-    0x21f894f: test   rbx,rbx
-    0x21f8952: je     21f8984
-    0x21f8954: lea    r15,[rsp+0x8]
-    0x21f8959: mov    rdi,r15
-    0x21f895c: mov    rsi,rbx
-    0x21f895f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f8964: lea    rdi,[r14+0x60]
-    0x21f8968: mov    rsi,r15
-    0x21f896b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f8970: lea    rdi,[rsp+0x8]
-    0x21f8975: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f897a: mov    rdi,rbx
-    0x21f897d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f8982: jmp    21f898f
-    0x21f8984: lea    rdi,[r14+0x60]
-    0x21f8988: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f898d: xor    eax,eax
-    0x21f898f: mov    DWORD PTR [r14+0x1c],eax
-    0x21f8993: add    rsp,0x10
-    0x21f8997: pop    rbx
-    0x21f8998: pop    r14
-    0x21f899a: pop    r15
-    0x21f899c: ret
-    0x21f899d: mov    rbx,rax
-    0x21f89a0: lea    rdi,[rsp+0x8]
-    0x21f89a5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f89aa: mov    rdi,rbx
-    0x21f89ad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f8940);
+// Linux XP2 RVA 0x21f8940
+void Feature::SetAddCivic(const char* value) {
+    if (value) add_civic = value;
+    else add_civic.reset();
+    add_civic_hash = value ? c6::initialization::MakeHash(add_civic->c_str()) : 0;
 }
 
-// XP2 pending 0x21f89c0
-void Feature::SetCustomPlacement(const char * customPlacement) {
-    /* XP2 assembly
-    0x21f89c0: push   r14
-    0x21f89c2: push   rbx
-    0x21f89c3: push   rax
-    0x21f89c4: mov    rbx,rdi
-    0x21f89c7: test   rsi,rsi
-    0x21f89ca: je     21f89f6
-    0x21f89cc: mov    r14,rsp
-    0x21f89cf: mov    rdi,r14
-    0x21f89d2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f89d7: add    rbx,0x70
-    0x21f89db: mov    rdi,rbx
-    0x21f89de: mov    rsi,r14
-    0x21f89e1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f89e6: mov    rdi,rsp
-    0x21f89e9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f89ee: add    rsp,0x8
-    0x21f89f2: pop    rbx
-    0x21f89f3: pop    r14
-    0x21f89f5: ret
-    0x21f89f6: add    rbx,0x70
-    0x21f89fa: mov    rdi,rbx
-    0x21f89fd: add    rsp,0x8
-    0x21f8a01: pop    rbx
-    0x21f8a02: pop    r14
-    0x21f8a04: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f8a09: mov    rbx,rax
-    0x21f8a0c: mov    rdi,rsp
-    0x21f8a0f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8a14: mov    rdi,rbx
-    0x21f8a17: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f89c0);
+// Linux XP2 RVA 0x21f89c0
+void Feature::SetCustomPlacement(const char* value) {
+    if (value) custom_placement = value;
+    else custom_placement.reset();
 }
 
-// XP2 pending 0x21f8a20
-void Feature::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f8a20: push   r14
-    0x21f8a22: push   rbx
-    0x21f8a23: push   rax
-    0x21f8a24: mov    rbx,rdi
-    0x21f8a27: test   rsi,rsi
-    0x21f8a2a: je     21f8a56
-    0x21f8a2c: mov    r14,rsp
-    0x21f8a2f: mov    rdi,r14
-    0x21f8a32: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f8a37: sub    rbx,0xffffffffffffff80
-    0x21f8a3b: mov    rdi,rbx
-    0x21f8a3e: mov    rsi,r14
-    0x21f8a41: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f8a46: mov    rdi,rsp
-    0x21f8a49: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8a4e: add    rsp,0x8
-    0x21f8a52: pop    rbx
-    0x21f8a53: pop    r14
-    0x21f8a55: ret
-    0x21f8a56: sub    rbx,0xffffffffffffff80
-    0x21f8a5a: mov    rdi,rbx
-    0x21f8a5d: add    rsp,0x8
-    0x21f8a61: pop    rbx
-    0x21f8a62: pop    r14
-    0x21f8a64: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f8a69: mov    rbx,rax
-    0x21f8a6c: mov    rdi,rsp
-    0x21f8a6f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8a74: mov    rdi,rbx
-    0x21f8a77: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f8a20);
+// Linux XP2 RVA 0x21f8a20
+void Feature::SetDescription(const char* value) {
+    if (value) description = value;
+    else description.reset();
 }
 
-// XP2 pending 0x21f8ac0
-void Feature::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f8ac0: add    rdi,0x58
-    0x21f8ac4: test   rsi,rsi
-    0x21f8ac7: je     21f8ace
-    0x21f8ac9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f8ace: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f8ac0);
+// Linux XP2 RVA 0x21f8ac0
+void Feature::SetName(const char* value) {
+    display_name = value ? value : "";
 }
 
-// XP2 pending 0x21f8ae0
-void Feature::SetQuote(const char * quote) {
-    /* XP2 assembly
-    0x21f8ae0: push   r14
-    0x21f8ae2: push   rbx
-    0x21f8ae3: push   rax
-    0x21f8ae4: mov    rbx,rdi
-    0x21f8ae7: test   rsi,rsi
-    0x21f8aea: je     21f8b19
-    0x21f8aec: mov    r14,rsp
-    0x21f8aef: mov    rdi,r14
-    0x21f8af2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f8af7: add    rbx,0x90
-    0x21f8afe: mov    rdi,rbx
-    0x21f8b01: mov    rsi,r14
-    0x21f8b04: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f8b09: mov    rdi,rsp
-    0x21f8b0c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8b11: add    rsp,0x8
-    0x21f8b15: pop    rbx
-    0x21f8b16: pop    r14
-    0x21f8b18: ret
-    0x21f8b19: add    rbx,0x90
-    0x21f8b20: mov    rdi,rbx
-    0x21f8b23: add    rsp,0x8
-    0x21f8b27: pop    rbx
-    0x21f8b28: pop    r14
-    0x21f8b2a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f8b2f: mov    rbx,rax
-    0x21f8b32: mov    rdi,rsp
-    0x21f8b35: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8b3a: mov    rdi,rbx
-    0x21f8b3d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f8ae0);
+// Linux XP2 RVA 0x21f8ae0
+void Feature::SetQuote(const char* value) {
+    if (value) quote = value;
+    else quote.reset();
 }
 
-// XP2 pending 0x21f8b50
-void Feature::SetQuoteAudio(const char * quoteAudio) {
-    /* XP2 assembly
-    0x21f8b50: push   r14
-    0x21f8b52: push   rbx
-    0x21f8b53: push   rax
-    0x21f8b54: mov    rbx,rdi
-    0x21f8b57: test   rsi,rsi
-    0x21f8b5a: je     21f8b89
-    0x21f8b5c: mov    r14,rsp
-    0x21f8b5f: mov    rdi,r14
-    0x21f8b62: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f8b67: add    rbx,0xa0
-    0x21f8b6e: mov    rdi,rbx
-    0x21f8b71: mov    rsi,r14
-    0x21f8b74: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f8b79: mov    rdi,rsp
-    0x21f8b7c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8b81: add    rsp,0x8
-    0x21f8b85: pop    rbx
-    0x21f8b86: pop    r14
-    0x21f8b88: ret
-    0x21f8b89: add    rbx,0xa0
-    0x21f8b90: mov    rdi,rbx
-    0x21f8b93: add    rsp,0x8
-    0x21f8b97: pop    rbx
-    0x21f8b98: pop    r14
-    0x21f8b9a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f8b9f: mov    rbx,rax
-    0x21f8ba2: mov    rdi,rsp
-    0x21f8ba5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8baa: mov    rdi,rbx
-    0x21f8bad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f8b50);
+// Linux XP2 RVA 0x21f8b50
+void Feature::SetQuoteAudio(const char* value) {
+    if (value) quote_audio = value;
+    else quote_audio.reset();
 }
 
-// XP2 pending 0x21f8bc0
-void Feature::SetRemoveTech(const char * removeTech) {
-    /* XP2 assembly
-    0x21f8bc0: push   r15
-    0x21f8bc2: push   r14
-    0x21f8bc4: push   rbx
-    0x21f8bc5: sub    rsp,0x10
-    0x21f8bc9: mov    rbx,rsi
-    0x21f8bcc: mov    r14,rdi
-    0x21f8bcf: test   rbx,rbx
-    0x21f8bd2: je     21f8c07
-    0x21f8bd4: lea    r15,[rsp+0x8]
-    0x21f8bd9: mov    rdi,r15
-    0x21f8bdc: mov    rsi,rbx
-    0x21f8bdf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f8be4: lea    rdi,[r14+0xb0]
-    0x21f8beb: mov    rsi,r15
-    0x21f8bee: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f8bf3: lea    rdi,[rsp+0x8]
-    0x21f8bf8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8bfd: mov    rdi,rbx
-    0x21f8c00: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f8c05: jmp    21f8c15
-    0x21f8c07: lea    rdi,[r14+0xb0]
-    0x21f8c0e: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f8c13: xor    eax,eax
-    0x21f8c15: mov    DWORD PTR [r14+0x20],eax
-    0x21f8c19: add    rsp,0x10
-    0x21f8c1d: pop    rbx
-    0x21f8c1e: pop    r14
-    0x21f8c20: pop    r15
-    0x21f8c22: ret
-    0x21f8c23: mov    rbx,rax
-    0x21f8c26: lea    rdi,[rsp+0x8]
-    0x21f8c2b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f8c30: mov    rdi,rbx
-    0x21f8c33: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f8bc0);
+// Linux XP2 RVA 0x21f8bc0
+void Feature::SetRemoveTech(const char* value) {
+    if (value) remove_tech_name = value;
+    else remove_tech_name.reset();
+    remove_tech_hash = value ? c6::initialization::MakeHash(remove_tech_name->c_str()) : 0;
 }
 
 // XP2 pending 0x2233700
@@ -19669,308 +19471,139 @@ void Feature::Construct() {
     ::xp2::unimplemented(0x2233700);
 }
 
-// XP2 pending 0x22338a0
-void Feature::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22338a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22338a3: ret
-    */
-    ::xp2::unimplemented(0x22338a0);
+// Linux XP2 RVA 0x22338a0
+void Feature::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x22338b0
-void Feature::SetIsAddsFreshWater(bool addsFreshWater) {
-    /* XP2 assembly
-    0x22338b0: mov    eax,DWORD PTR [rdi+0xc0]
-    0x22338b6: and    eax,0xfffffffe
-    0x22338b9: or     eax,esi
-    0x22338bb: mov    DWORD PTR [rdi+0xc0],eax
-    0x22338c1: ret
-    */
-    ::xp2::unimplemented(0x22338b0);
+// Linux XP2 RVA 0x22338b0
+void Feature::SetIsAddsFreshWater(bool value) {
+    adds_fresh_water = value;
 }
 
-// XP2 pending 0x22338d0
-void Feature::SetIsAdjacent(bool adjacent) {
-    /* XP2 assembly
-    0x22338d0: mov    eax,DWORD PTR [rdi+0xc0]
-    0x22338d6: and    eax,0xfffffffd
-    0x22338d9: lea    eax,[rax+rsi*2]
-    0x22338dc: mov    DWORD PTR [rdi+0xc0],eax
-    0x22338e2: ret
-    */
-    ::xp2::unimplemented(0x22338d0);
+// Linux XP2 RVA 0x22338d0
+void Feature::SetIsAdjacent(bool value) {
+    is_adjacent = value;
 }
 
-// XP2 pending 0x22338f0
-void Feature::SetAntiquityPriority(int32_t antiquityPriority) {
-    /* XP2 assembly
-    0x22338f0: mov    DWORD PTR [rdi+0x24],esi
-    0x22338f3: ret
-    */
-    ::xp2::unimplemented(0x22338f0);
+// Linux XP2 RVA 0x22338f0
+void Feature::SetAntiquityPriority(std::int32_t value) {
+    antiquity_priority = value;
 }
 
-// XP2 pending 0x2233900
-void Feature::SetAppeal(int32_t appeal) {
-    /* XP2 assembly
-    0x2233900: mov    DWORD PTR [rdi+0x28],esi
-    0x2233903: ret
-    */
-    ::xp2::unimplemented(0x2233900);
+// Linux XP2 RVA 0x2233900
+void Feature::SetAppeal(std::int32_t value) {
+    appeal = value;
 }
 
-// XP2 pending 0x2233910
-void Feature::SetIsCoast(bool coast) {
-    /* XP2 assembly
-    0x2233910: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2233916: and    eax,0xfffffffb
-    0x2233919: lea    eax,[rax+rsi*4]
-    0x223391c: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233922: ret
-    */
-    ::xp2::unimplemented(0x2233910);
+// Linux XP2 RVA 0x2233910
+void Feature::SetIsCoast(bool value) {
+    coast = value;
 }
 
-// XP2 pending 0x2233930
-void Feature::SetDangerValue(int32_t dangerValue) {
-    /* XP2 assembly
-    0x2233930: mov    DWORD PTR [rdi+0x2c],esi
-    0x2233933: ret
-    */
-    ::xp2::unimplemented(0x2233930);
+// Linux XP2 RVA 0x2233930
+void Feature::SetDangerValue(std::int32_t value) {
+    danger_value = value;
 }
 
-// XP2 pending 0x2233940
-void Feature::SetDefenseModifier(int32_t defenseModifier) {
-    /* XP2 assembly
-    0x2233940: mov    DWORD PTR [rdi+0x30],esi
-    0x2233943: ret
-    */
-    ::xp2::unimplemented(0x2233940);
+// Linux XP2 RVA 0x2233940
+void Feature::SetDefenseModifier(std::int32_t value) {
+    defense_modifier = value;
 }
 
-// XP2 pending 0x2233970
-void Feature::SetIsFollowRulesInWB(bool followRulesInWB) {
-    /* XP2 assembly
-    0x2233970: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2233976: shl    esi,0x4
-    0x2233979: and    eax,0xffffffef
-    0x223397c: or     eax,esi
-    0x223397e: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233984: ret
-    */
-    ::xp2::unimplemented(0x2233970);
+// Linux XP2 RVA 0x2233970
+void Feature::SetIsFollowRulesInWB(bool value) {
+    follow_rules_in_wb = value;
 }
 
-// XP2 pending 0x2233990
-void Feature::SetIsForest(bool forest) {
-    /* XP2 assembly
-    0x2233990: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2233996: shl    esi,0x5
-    0x2233999: and    eax,0xffffffdf
-    0x223399c: or     eax,esi
-    0x223399e: mov    DWORD PTR [rdi+0xc0],eax
-    0x22339a4: ret
-    */
-    ::xp2::unimplemented(0x2233990);
+// Linux XP2 RVA 0x2233990
+void Feature::SetIsForest(bool value) {
+    forest = value;
 }
 
-// XP2 pending 0x22339b0
-void Feature::SetIsImpassable(bool impassable) {
-    /* XP2 assembly
-    0x22339b0: mov    eax,DWORD PTR [rdi+0xc0]
-    0x22339b6: shl    esi,0x6
-    0x22339b9: and    eax,0xffffffbf
-    0x22339bc: or     eax,esi
-    0x22339be: mov    DWORD PTR [rdi+0xc0],eax
-    0x22339c4: ret
-    */
-    ::xp2::unimplemented(0x22339b0);
+// Linux XP2 RVA 0x22339b0
+void Feature::SetIsImpassable(bool value) {
+    impassable = value;
 }
 
-// XP2 pending 0x22339d0
-void Feature::SetIsLake(bool lake) {
-    /* XP2 assembly
-    0x22339d0: mov    eax,0xffffff7f
-    0x22339d5: and    eax,DWORD PTR [rdi+0xc0]
-    0x22339db: shl    esi,0x7
-    0x22339de: or     eax,esi
-    0x22339e0: mov    DWORD PTR [rdi+0xc0],eax
-    0x22339e6: ret
-    */
-    ::xp2::unimplemented(0x22339d0);
+// Linux XP2 RVA 0x22339d0
+void Feature::SetIsLake(bool value) {
+    lake = value;
 }
 
-// XP2 pending 0x22339f0
-void Feature::SetMaxDistanceLand(int32_t maxDistanceLand) {
-    /* XP2 assembly
-    0x22339f0: mov    DWORD PTR [rdi+0x34],esi
-    0x22339f3: ret
-    */
-    ::xp2::unimplemented(0x22339f0);
+// Linux XP2 RVA 0x22339f0
+void Feature::SetMaxDistanceLand(std::int32_t value) {
+    max_distance_land = value;
 }
 
-// XP2 pending 0x2233a00
-void Feature::SetMinDistanceLand(int32_t minDistanceLand) {
-    /* XP2 assembly
-    0x2233a00: mov    DWORD PTR [rdi+0x38],esi
-    0x2233a03: ret
-    */
-    ::xp2::unimplemented(0x2233a00);
+// Linux XP2 RVA 0x2233a00
+void Feature::SetMinDistanceLand(std::int32_t value) {
+    min_distance_land = value;
 }
 
-// XP2 pending 0x2233a10
-void Feature::SetMinDistanceNW(int32_t minDistanceNW) {
-    /* XP2 assembly
-    0x2233a10: mov    DWORD PTR [rdi+0x3c],esi
-    0x2233a13: ret
-    */
-    ::xp2::unimplemented(0x2233a10);
+// Linux XP2 RVA 0x2233a10
+void Feature::SetMinDistanceNW(std::int32_t value) {
+    min_distance_wonder = value;
 }
 
-// XP2 pending 0x2233a20
-void Feature::SetMovementChange(int32_t movementChange) {
-    /* XP2 assembly
-    0x2233a20: mov    DWORD PTR [rdi+0x40],esi
-    0x2233a23: ret
-    */
-    ::xp2::unimplemented(0x2233a20);
+// Linux XP2 RVA 0x2233a20
+void Feature::SetMovementChange(std::int32_t value) {
+    movement_change = value;
 }
 
-// XP2 pending 0x2233a50
-void Feature::SetIsNoAdjacentFeatures(bool noAdjacentFeatures) {
-    /* XP2 assembly
-    0x2233a50: mov    eax,0xfffffdff
-    0x2233a55: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233a5b: shl    esi,0x9
-    0x2233a5e: or     eax,esi
-    0x2233a60: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233a66: ret
-    */
-    ::xp2::unimplemented(0x2233a50);
+// Linux XP2 RVA 0x2233a50
+void Feature::SetIsNoAdjacentFeatures(bool value) {
+    no_adjacent_features = value;
 }
 
-// XP2 pending 0x2233a70
-void Feature::SetIsNoCoast(bool noCoast) {
-    /* XP2 assembly
-    0x2233a70: mov    eax,0xfffffbff
-    0x2233a75: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233a7b: shl    esi,0xa
-    0x2233a7e: or     eax,esi
-    0x2233a80: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233a86: ret
-    */
-    ::xp2::unimplemented(0x2233a70);
+// Linux XP2 RVA 0x2233a70
+void Feature::SetIsNoCoast(bool value) {
+    no_coast = value;
 }
 
-// XP2 pending 0x2233a90
-void Feature::SetIsNoResource(bool noResource) {
-    /* XP2 assembly
-    0x2233a90: mov    eax,0xfffff7ff
-    0x2233a95: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233a9b: shl    esi,0xb
-    0x2233a9e: or     eax,esi
-    0x2233aa0: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233aa6: ret
-    */
-    ::xp2::unimplemented(0x2233a90);
+// Linux XP2 RVA 0x2233a90
+void Feature::SetIsNoResource(bool value) {
+    no_resource = value;
 }
 
-// XP2 pending 0x2233ab0
-void Feature::SetIsNoRiver(bool noRiver) {
-    /* XP2 assembly
-    0x2233ab0: mov    eax,0xffffefff
-    0x2233ab5: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233abb: shl    esi,0xc
-    0x2233abe: or     eax,esi
-    0x2233ac0: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233ac6: ret
-    */
-    ::xp2::unimplemented(0x2233ab0);
+// Linux XP2 RVA 0x2233ab0
+void Feature::SetIsNoRiver(bool value) {
+    no_river = value;
 }
 
-// XP2 pending 0x2233ad0
-void Feature::SetIsNotCliff(bool notCliff) {
-    /* XP2 assembly
-    0x2233ad0: mov    eax,0xffffdfff
-    0x2233ad5: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233adb: shl    esi,0xd
-    0x2233ade: or     eax,esi
-    0x2233ae0: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233ae6: ret
-    */
-    ::xp2::unimplemented(0x2233ad0);
+// Linux XP2 RVA 0x2233ad0
+void Feature::SetIsNotCliff(bool value) {
+    not_cliff = value;
 }
 
-// XP2 pending 0x2233af0
-void Feature::SetIsNotNearFeature(bool notNearFeature) {
-    /* XP2 assembly
-    0x2233af0: mov    eax,0xffffbfff
-    0x2233af5: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233afb: shl    esi,0xe
-    0x2233afe: or     eax,esi
-    0x2233b00: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233b06: ret
-    */
-    ::xp2::unimplemented(0x2233af0);
+// Linux XP2 RVA 0x2233af0
+void Feature::SetIsNotNearFeature(bool value) {
+    not_near_feature = value;
 }
 
-// XP2 pending 0x2233b10
-void Feature::SetIsRemovable(bool removable) {
-    /* XP2 assembly
-    0x2233b10: mov    eax,0xffff7fff
-    0x2233b15: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233b1b: shl    esi,0xf
-    0x2233b1e: or     eax,esi
-    0x2233b20: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233b26: ret
-    */
-    ::xp2::unimplemented(0x2233b10);
+// Linux XP2 RVA 0x2233b10
+void Feature::SetIsRemovable(bool value) {
+    removable = value;
 }
 
-// XP2 pending 0x2233b30
-void Feature::SetIsRequiresRiver(bool requiresRiver) {
-    /* XP2 assembly
-    0x2233b30: mov    eax,0xfffeffff
-    0x2233b35: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233b3b: shl    esi,0x10
-    0x2233b3e: or     eax,esi
-    0x2233b40: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233b46: ret
-    */
-    ::xp2::unimplemented(0x2233b30);
+// Linux XP2 RVA 0x2233b30
+void Feature::SetIsRequiresRiver(bool value) {
+    requires_river = value;
 }
 
-// XP2 pending 0x2233b50
-void Feature::SetIsSettlement(bool settlement) {
-    /* XP2 assembly
-    0x2233b50: mov    eax,0xfffdffff
-    0x2233b55: and    eax,DWORD PTR [rdi+0xc0]
-    0x2233b5b: shl    esi,0x11
-    0x2233b5e: or     eax,esi
-    0x2233b60: mov    DWORD PTR [rdi+0xc0],eax
-    0x2233b66: ret
-    */
-    ::xp2::unimplemented(0x2233b50);
+// Linux XP2 RVA 0x2233b50
+void Feature::SetIsSettlement(bool value) {
+    settlement = value;
 }
 
-// XP2 pending 0x2233b70
-void Feature::SetSightThroughModifier(int32_t sightThroughModifier) {
-    /* XP2 assembly
-    0x2233b70: mov    DWORD PTR [rdi+0x44],esi
-    0x2233b73: ret
-    */
-    ::xp2::unimplemented(0x2233b70);
+// Linux XP2 RVA 0x2233b70
+void Feature::SetSightThroughModifier(std::int32_t value) {
+    sight_through_modifier = value;
 }
 
-// XP2 pending 0x2233b80
-void Feature::SetTiles(int32_t tiles) {
-    /* XP2 assembly
-    0x2233b80: mov    DWORD PTR [rdi+0x48],esi
-    0x2233b83: ret
-    */
-    ::xp2::unimplemented(0x2233b80);
+// Linux XP2 RVA 0x2233b80
+void Feature::SetTiles(std::int32_t value) {
+    tiles = value;
 }
 
 // XP2 pending 0x227bce0
@@ -20034,13 +19667,9 @@ void Feature::Destruct() {
     ::xp2::unimplemented(0x227bce0);
 }
 
-// XP2 pending 0x2281fe0
-int32_t Feature::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2281fe0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2281fe3: ret
-    */
-    ::xp2::unimplemented(0x2281fe0);
+// Linux XP2 RVA 0x2281fe0
+std::int32_t Feature::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x22929d0
@@ -20109,13 +19738,9 @@ void Feature::SetYieldChanges(GameCore::Definition::Feature_YieldChangeReference
     yield_changes = std::move(yieldChanges.m_Items);
 }
 
-// XP2 pending 0x22cac00
-void Feature::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cac00: mov    DWORD PTR [rdi+0x14],esi
-    0x22cac03: ret
-    */
-    ::xp2::unimplemented(0x22cac00);
+// Linux XP2 RVA 0x22cac00
+void Feature::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231bf00
@@ -20123,13 +19748,9 @@ void Feature::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x285fc90
-const char * Feature::GetName() const {
-    /* XP2 assembly
-    0x285fc90: add    rdi,0x58
-    0x285fc94: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x285fc90);
+// Linux XP2 RVA 0x285fc90
+const char* Feature::GetName() const {
+    return display_name.c_str();
 }
 
 } // namespace c6::plot_yield
@@ -20154,16 +19775,9 @@ const GameCore::Definition::ProjectReferenceCollection & Resource::GetResourcePr
     ::xp2::unimplemented(0x21d68a0);
 }
 
-// XP2 pending 0x2215160
-void Resource::SetName(const char * name) {
-    /* XP2 assembly
-    0x2215160: add    rdi,0x30
-    0x2215164: test   rsi,rsi
-    0x2215167: je     221516e
-    0x2215169: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221516e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2215160);
+// Linux XP2 RVA 0x2215160
+void Resource::SetName(const char* value) {
+    display_name = value ? value : "";
 }
 
 // XP2 pending 0x226b500
@@ -20253,86 +19867,39 @@ void Resource::Construct() {
     ::xp2::unimplemented(0x226b500);
 }
 
-// XP2 pending 0x226b640
-void Resource::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226b640: mov    DWORD PTR [rdi+0x10],esi
-    0x226b643: ret
-    */
-    ::xp2::unimplemented(0x226b640);
+// Linux XP2 RVA 0x226b640
+void Resource::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x226b650
-void Resource::SetIsAdjacentToLand(bool adjacentToLand) {
-    /* XP2 assembly
-    0x226b650: mov    al,BYTE PTR [rdi+0x70]
-    0x226b653: and    al,0xfe
-    0x226b655: or     al,sil
-    0x226b658: mov    BYTE PTR [rdi+0x70],al
-    0x226b65b: ret
-    */
-    ::xp2::unimplemented(0x226b650);
+// Linux XP2 RVA 0x226b650
+void Resource::SetIsAdjacentToLand(bool value) {
+    adjacent_land = value;
 }
 
-// XP2 pending 0x226b660
-void Resource::SetIsClumped(bool clumped) {
-    /* XP2 assembly
-    0x226b660: mov    al,BYTE PTR [rdi+0x70]
-    0x226b663: add    sil,sil
-    0x226b666: and    al,0xfd
-    0x226b668: or     al,sil
-    0x226b66b: mov    BYTE PTR [rdi+0x70],al
-    0x226b66e: ret
-    */
-    ::xp2::unimplemented(0x226b660);
+// Linux XP2 RVA 0x226b660
+void Resource::SetIsClumped(bool value) {
+    clumped = value;
 }
 
-// XP2 pending 0x226b690
-void Resource::SetIsLakeEligible(bool lakeEligible) {
-    /* XP2 assembly
-    0x226b690: mov    al,BYTE PTR [rdi+0x70]
-    0x226b693: shl    sil,0x2
-    0x226b697: and    al,0xfb
-    0x226b699: or     al,sil
-    0x226b69c: mov    BYTE PTR [rdi+0x70],al
-    0x226b69f: ret
-    */
-    ::xp2::unimplemented(0x226b690);
+// Linux XP2 RVA 0x226b690
+void Resource::SetIsLakeEligible(bool value) {
+    lake_eligible = value;
 }
 
-// XP2 pending 0x226b6a0
-void Resource::SetIsNoRiver(bool noRiver) {
-    /* XP2 assembly
-    0x226b6a0: mov    al,BYTE PTR [rdi+0x70]
-    0x226b6a3: shl    sil,0x3
-    0x226b6a7: and    al,0xf7
-    0x226b6a9: or     al,sil
-    0x226b6ac: mov    BYTE PTR [rdi+0x70],al
-    0x226b6af: ret
-    */
-    ::xp2::unimplemented(0x226b6a0);
+// Linux XP2 RVA 0x226b6a0
+void Resource::SetIsNoRiver(bool value) {
+    no_river = value;
 }
 
-// XP2 pending 0x226b6b0
-void Resource::SetIsRequiresRiver(bool requiresRiver) {
-    /* XP2 assembly
-    0x226b6b0: mov    al,BYTE PTR [rdi+0x70]
-    0x226b6b3: shl    sil,0x4
-    0x226b6b7: and    al,0xef
-    0x226b6b9: or     al,sil
-    0x226b6bc: mov    BYTE PTR [rdi+0x70],al
-    0x226b6bf: ret
-    */
-    ::xp2::unimplemented(0x226b6b0);
+// Linux XP2 RVA 0x226b6b0
+void Resource::SetIsRequiresRiver(bool value) {
+    requires_river = value;
 }
 
-// XP2 pending 0x226b6c0
-void Resource::SetRevealedEra(int32_t revealedEra) {
-    /* XP2 assembly
-    0x226b6c0: mov    DWORD PTR [rdi+0x28],esi
-    0x226b6c3: ret
-    */
-    ::xp2::unimplemented(0x226b6c0);
+// Linux XP2 RVA 0x226b6c0
+void Resource::SetRevealedEra(std::int32_t value) {
+    revealed_era = value;
 }
 
 // XP2 pending 0x227fb50
@@ -20389,22 +19956,14 @@ void Resource::Destruct() {
     ::xp2::unimplemented(0x227fb50);
 }
 
-// XP2 pending 0x2283780
-int32_t Resource::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2283780: mov    eax,DWORD PTR [rdi+0x10]
-    0x2283783: ret
-    */
-    ::xp2::unimplemented(0x2283780);
+// Linux XP2 RVA 0x2283780
+std::int32_t Resource::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
-// XP2 pending 0x22fccb0
-void Resource::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fccb0: mov    DWORD PTR [rdi+0x14],esi
-    0x22fccb3: ret
-    */
-    ::xp2::unimplemented(0x22fccb0);
+// Linux XP2 RVA 0x22fccb0
+void Resource::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231dd80
@@ -20459,41 +20018,23 @@ void Resource::SetYieldChangeCollection(GameCore::Definition::Resource_YieldChan
     for (auto* row : yieldChangeCollection) changes.emplace_back(std::in_place, *row);
 }
 
-// XP2 pending 0x264cae0
-const char * Resource::GetName() const {
-    /* XP2 assembly
-    0x264cae0: add    rdi,0x30
-    0x264cae4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x264cae0);
+// Linux XP2 RVA 0x264cae0
+const char* Resource::GetName() const {
+    return display_name.c_str();
 }
 
 } // namespace c6::plot_yield
 
 namespace c6::plot_yield {
 
-// XP2 pending 0x2216620
-void ResourceFeature::SetFeatureType(const char * featureType) {
-    /* XP2 assembly
-    0x2216620: add    rdi,0x18
-    0x2216624: test   rsi,rsi
-    0x2216627: je     221662e
-    0x2216629: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221662e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216620);
+// Linux XP2 RVA 0x2216620
+void ResourceFeature::SetFeatureType(const char* value) {
+    feature = value ? value : "";
 }
 
-// XP2 pending 0x2216640
-void ResourceFeature::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2216640: add    rdi,0x20
-    0x2216644: test   rsi,rsi
-    0x2216647: je     221664e
-    0x2216649: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221664e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216640);
+// Linux XP2 RVA 0x2216640
+void ResourceFeature::SetResourceType(const char* value) {
+    resource = value ? value : "";
 }
 
 // XP2 pending 0x226cf20
@@ -20529,13 +20070,9 @@ void ResourceFeature::Construct() {
     ::xp2::unimplemented(0x226cf20);
 }
 
-// XP2 pending 0x226cf80
-void ResourceFeature::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226cf80: mov    DWORD PTR [rdi+0x10],esi
-    0x226cf83: ret
-    */
-    ::xp2::unimplemented(0x226cf80);
+// Linux XP2 RVA 0x226cf80
+void ResourceFeature::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
 // XP2 pending 0x227ff30
@@ -20566,13 +20103,9 @@ void ResourceFeature::Destruct() {
     ::xp2::unimplemented(0x227ff30);
 }
 
-// XP2 pending 0x22ff3f0
-void ResourceFeature::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ff3f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ff3f3: ret
-    */
-    ::xp2::unimplemented(0x22ff3f0);
+// Linux XP2 RVA 0x22ff3f0
+void ResourceFeature::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231df80
@@ -20591,16 +20124,9 @@ const GameCore::Definition::Improvement_ValidTerrainReferenceCollection & Terrai
     ::xp2::unimplemented(0x2194cd0);
 }
 
-// XP2 pending 0x2219be0
-void Terrain::SetName(const char * name) {
-    /* XP2 assembly
-    0x2219be0: add    rdi,0x38
-    0x2219be4: test   rsi,rsi
-    0x2219be7: je     2219bee
-    0x2219be9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2219bee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2219be0);
+// Linux XP2 RVA 0x2219be0
+void Terrain::SetName(const char* value) {
+    display_name = value ? value : "";
 }
 
 // XP2 pending 0x2271ee0
@@ -20647,127 +20173,64 @@ void Terrain::Construct() {
     ::xp2::unimplemented(0x2271ee0);
 }
 
-// XP2 pending 0x2271f70
-void Terrain::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2271f70: mov    DWORD PTR [rdi+0x10],esi
-    0x2271f73: ret
-    */
-    ::xp2::unimplemented(0x2271f70);
+// Linux XP2 RVA 0x2271f70
+void Terrain::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x2271f80
-void Terrain::SetAntiquityPriority(int32_t antiquityPriority) {
-    /* XP2 assembly
-    0x2271f80: mov    DWORD PTR [rdi+0x1c],esi
-    0x2271f83: ret
-    */
-    ::xp2::unimplemented(0x2271f80);
+// Linux XP2 RVA 0x2271f80
+void Terrain::SetAntiquityPriority(std::int32_t value) {
+    antiquity_priority = value;
 }
 
-// XP2 pending 0x2271f90
-void Terrain::SetAppeal(int32_t appeal) {
-    /* XP2 assembly
-    0x2271f90: mov    DWORD PTR [rdi+0x20],esi
-    0x2271f93: ret
-    */
-    ::xp2::unimplemented(0x2271f90);
+// Linux XP2 RVA 0x2271f90
+void Terrain::SetAppeal(std::int32_t value) {
+    appeal = value;
 }
 
-// XP2 pending 0x2271fa0
-void Terrain::SetDefenseModifier(int32_t defenseModifier) {
-    /* XP2 assembly
-    0x2271fa0: mov    DWORD PTR [rdi+0x24],esi
-    0x2271fa3: ret
-    */
-    ::xp2::unimplemented(0x2271fa0);
+// Linux XP2 RVA 0x2271fa0
+void Terrain::SetDefenseModifier(std::int32_t value) {
+    defense_modifier = value;
 }
 
-// XP2 pending 0x2271fb0
-void Terrain::SetIsHills(bool hills) {
-    /* XP2 assembly
-    0x2271fb0: mov    al,BYTE PTR [rdi+0x48]
-    0x2271fb3: and    al,0xfe
-    0x2271fb5: or     al,sil
-    0x2271fb8: mov    BYTE PTR [rdi+0x48],al
-    0x2271fbb: ret
-    */
-    ::xp2::unimplemented(0x2271fb0);
+// Linux XP2 RVA 0x2271fb0
+void Terrain::SetIsHills(bool value) {
+    hills = value;
 }
 
-// XP2 pending 0x2271fc0
-void Terrain::SetIsImpassable(bool impassable) {
-    /* XP2 assembly
-    0x2271fc0: mov    al,BYTE PTR [rdi+0x48]
-    0x2271fc3: add    sil,sil
-    0x2271fc6: and    al,0xfd
-    0x2271fc8: or     al,sil
-    0x2271fcb: mov    BYTE PTR [rdi+0x48],al
-    0x2271fce: ret
-    */
-    ::xp2::unimplemented(0x2271fc0);
+// Linux XP2 RVA 0x2271fc0
+void Terrain::SetIsImpassable(bool value) {
+    impassable = value;
 }
 
-// XP2 pending 0x2271fd0
-void Terrain::SetInfluenceCost(int32_t influenceCost) {
-    /* XP2 assembly
-    0x2271fd0: mov    DWORD PTR [rdi+0x28],esi
-    0x2271fd3: ret
-    */
-    ::xp2::unimplemented(0x2271fd0);
+// Linux XP2 RVA 0x2271fd0
+void Terrain::SetInfluenceCost(std::int32_t value) {
+    influence_cost = value;
 }
 
-// XP2 pending 0x2271ff0
-void Terrain::SetMovementCost(int32_t movementCost) {
-    /* XP2 assembly
-    0x2271ff0: mov    DWORD PTR [rdi+0x2c],esi
-    0x2271ff3: ret
-    */
-    ::xp2::unimplemented(0x2271ff0);
+// Linux XP2 RVA 0x2271ff0
+void Terrain::SetMovementCost(std::int32_t value) {
+    movement_cost = value;
 }
 
-// XP2 pending 0x2272000
-void Terrain::SetIsShallowWater(bool shallowWater) {
-    /* XP2 assembly
-    0x2272000: mov    al,BYTE PTR [rdi+0x48]
-    0x2272003: shl    sil,0x3
-    0x2272007: and    al,0xf7
-    0x2272009: or     al,sil
-    0x227200c: mov    BYTE PTR [rdi+0x48],al
-    0x227200f: ret
-    */
-    ::xp2::unimplemented(0x2272000);
+// Linux XP2 RVA 0x2272000
+void Terrain::SetIsShallowWater(bool value) {
+    shallow_water = value;
 }
 
-// XP2 pending 0x2272010
-void Terrain::SetSightModifier(int32_t sightModifier) {
-    /* XP2 assembly
-    0x2272010: mov    DWORD PTR [rdi+0x30],esi
-    0x2272013: ret
-    */
-    ::xp2::unimplemented(0x2272010);
+// Linux XP2 RVA 0x2272010
+void Terrain::SetSightModifier(std::int32_t value) {
+    sight_modifier = value;
 }
 
-// XP2 pending 0x2272020
-void Terrain::SetSightThroughModifier(int32_t sightThroughModifier) {
-    /* XP2 assembly
-    0x2272020: mov    DWORD PTR [rdi+0x34],esi
-    0x2272023: ret
-    */
-    ::xp2::unimplemented(0x2272020);
+// Linux XP2 RVA 0x2272020
+void Terrain::SetSightThroughModifier(std::int32_t value) {
+    sight_through_modifier = value;
 }
 
-// XP2 pending 0x2272030
-void Terrain::SetIsWater(bool water) {
-    /* XP2 assembly
-    0x2272030: mov    al,BYTE PTR [rdi+0x48]
-    0x2272033: shl    sil,0x4
-    0x2272037: and    al,0xef
-    0x2272039: or     al,sil
-    0x227203c: mov    BYTE PTR [rdi+0x48],al
-    0x227203f: ret
-    */
-    ::xp2::unimplemented(0x2272030);
+// Linux XP2 RVA 0x2272030
+void Terrain::SetIsWater(bool value) {
+    water = value;
 }
 
 // XP2 pending 0x2280d00
@@ -20809,22 +20272,14 @@ void Terrain::Destruct() {
     ::xp2::unimplemented(0x2280d00);
 }
 
-// XP2 pending 0x22821c0
-int32_t Terrain::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22821c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22821c3: ret
-    */
-    ::xp2::unimplemented(0x22821c0);
+// Linux XP2 RVA 0x22821c0
+std::int32_t Terrain::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
-// XP2 pending 0x230b4b0
-void Terrain::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230b4b0: mov    DWORD PTR [rdi+0x14],esi
-    0x230b4b3: ret
-    */
-    ::xp2::unimplemented(0x230b4b0);
+// Linux XP2 RVA 0x230b4b0
+void Terrain::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231e980
@@ -20857,13 +20312,9 @@ void Terrain::SetValidResources(GameCore::Definition::ResourceReferenceCollectio
     valid_resources = std::move(validResources);
 }
 
-// XP2 pending 0x295ba70
-const char * Terrain::GetName() const {
-    /* XP2 assembly
-    0x295ba70: add    rdi,0x38
-    0x295ba74: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295ba70);
+// Linux XP2 RVA 0x295ba70
+const char* Terrain::GetName() const {
+    return display_name.c_str();
 }
 
 } // namespace c6::plot_yield

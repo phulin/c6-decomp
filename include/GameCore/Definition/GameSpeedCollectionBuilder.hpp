@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class GameSpeedCollectionBuilder {
 public:
-    // XP2 declaration 0x21f9b50
-    static GameCore::Definition::GameSpeed * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static GameSpeed* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

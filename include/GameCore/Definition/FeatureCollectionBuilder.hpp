@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class FeatureCollectionBuilder {
 public:
-    // XP2 declaration 0x21f8c40
-    static GameCore::Definition::Feature * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Feature* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };

@@ -55,52 +55,45 @@ struct Government {
     [[nodiscard]] std::int32_t GetInfluenceTokensPerThreshold() const;
 
 public:
-    // XP2 declaration 0x21fa980
-    void SetAccumulatedBonusDesc(const char * accumulatedBonusDesc);
-    // XP2 declaration 0x21fa9a0
-    void SetAccumulatedBonusShortDesc(const char * accumulatedBonusShortDesc);
-    // XP2 declaration 0x21fa9c0
-    void SetBonusType(const char * bonusType);
-    // XP2 declaration 0x21fa9e0
-    void SetGovernmentType(const char * governmentType);
-    // XP2 declaration 0x21faa20
-    void SetInherentBonusDesc(const char * inherentBonusDesc);
-    // XP2 declaration 0x21faa40
-    void SetName(const char * name);
-    // XP2 declaration 0x21faa60
-    void SetPolicyToUnlock(const char * policyToUnlock);
-    // XP2 declaration 0x21faac0
-    void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x21fab20
-    void SetTier(const char * tier);
+    void SetAccumulatedBonusDesc(const char* value);
+    void SetAccumulatedBonusShortDesc(const char* value);
+    void SetBonusType(const char* value);
+    void SetGovernmentType(const char* value);
+    void SetInherentBonusDesc(const char* value);
+    void SetName(const char* value);
+    void SetPolicyToUnlock(const char* value);
+    void SetPrereqCivic(const char* value);
+    void SetTier(const char* value);
     // XP2 declaration 0x2235cf0
     static void Construct();
-    // XP2 declaration 0x2235e50
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2235e60
-    void SetInfluencePointsPerTurn(int32_t influencePointsPerTurn);
-    // XP2 declaration 0x2235e70
-    void SetInfluencePointsThreshold(int32_t influencePointsThreshold);
-    // XP2 declaration 0x2235e80
-    void SetInfluenceTokensPerThreshold(int32_t influenceTokensPerThreshold);
-    // XP2 declaration 0x2235e90
-    void SetOtherGovernmentIntolerance(int32_t otherGovernmentIntolerance);
+    void SetDatabaseRowId(std::int32_t value);
+    void SetInfluencePointsPerTurn(std::int32_t value);
+    void SetInfluencePointsThreshold(std::int32_t value);
+    void SetInfluenceTokensPerThreshold(std::int32_t value);
+    void SetOtherGovernmentIntolerance(std::int32_t value);
     // XP2 declaration 0x227c4d0
     // XP2 declaration 0x227c560
     void Destruct();
-    // XP2 declaration 0x22884e0
-    int32_t GetDatabaseRowId() const;
+    std::int32_t GetDatabaseRowId() const;
     void SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference);
     void SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference);
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
     GameCore::Definition::StartingGovernmentReferenceCollection starting_government_collection{};
     void SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection);
-    // XP2 declaration 0x22d14d0
-    void SetCollectionIndex(uint32_t index);
+    void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2645860
-    const char * GetName() const;
+    const char* GetName() const;
+
+    std::int32_t database_row_id{};
+    std::string accumulated_bonus_desc{};
+    std::string accumulated_bonus_short_desc{};
+    std::string bonus_type{};
+    std::string inherent_bonus_desc{};
+    std::string name{};
+    std::int32_t other_government_intolerance{};
+    std::optional<std::string> policy_to_unlock{};
+    std::optional<std::string> prereq_civic{};
 };
 
 struct CivilizationLevel {

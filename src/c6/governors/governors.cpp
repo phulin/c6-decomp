@@ -1,3 +1,4 @@
+#include "c6/initialization/make_hash.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/SecretSociety.hpp"
@@ -1346,132 +1347,43 @@ const GameCore::Definition::SecretSocietyReferenceCollection & Definition::GetSe
     ::xp2::unimplemented(0x2118eb0);
 }
 
-// XP2 pending 0x21fb3e0
-void Definition::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21fb3e0: add    rdi,0x50
-    0x21fb3e4: test   rsi,rsi
-    0x21fb3e7: je     21fb3ee
-    0x21fb3e9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb3ee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb3e0);
+// Linux XP2 RVA 0x21fb3e0
+void Definition::SetDescription(const char* value) {
+    description = value ? value : "";
 }
 
-// XP2 pending 0x21fb400
-void Definition::SetGovernorType(const char * governorType) {
-    /* XP2 assembly
-    0x21fb400: push   r14
-    0x21fb402: push   rbx
-    0x21fb403: push   rax
-    0x21fb404: mov    rbx,rsi
-    0x21fb407: mov    r14,rdi
-    0x21fb40a: lea    rdi,[r14+0x28]
-    0x21fb40e: test   rbx,rbx
-    0x21fb411: je     21fb425
-    0x21fb413: mov    rsi,rbx
-    0x21fb416: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb41b: mov    rdi,rbx
-    0x21fb41e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fb423: jmp    21fb42c
-    0x21fb425: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fb42a: xor    eax,eax
-    0x21fb42c: mov    DWORD PTR [r14+0x18],eax
-    0x21fb430: add    rsp,0x8
-    0x21fb434: pop    rbx
-    0x21fb435: pop    r14
-    0x21fb437: ret
-    */
-    ::xp2::unimplemented(0x21fb400);
+// Linux XP2 RVA 0x21fb400
+void Definition::SetGovernorType(const char* value) {
+    governor_type = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(governor_type.c_str()) : 0;
 }
 
-// XP2 pending 0x21fb440
-void Definition::SetImage(const char * image) {
-    /* XP2 assembly
-    0x21fb440: add    rdi,0x30
-    0x21fb444: test   rsi,rsi
-    0x21fb447: je     21fb44e
-    0x21fb449: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb44e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb440);
+// Linux XP2 RVA 0x21fb440
+void Definition::SetImage(const char* value) {
+    image = value ? value : "";
 }
 
-// XP2 pending 0x21fb460
-void Definition::SetName(const char * name) {
-    /* XP2 assembly
-    0x21fb460: add    rdi,0x58
-    0x21fb464: test   rsi,rsi
-    0x21fb467: je     21fb46e
-    0x21fb469: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb46e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb460);
+// Linux XP2 RVA 0x21fb460
+void Definition::SetName(const char* value) {
+    name = value ? value : "";
 }
 
-// XP2 pending 0x21fb480
-void Definition::SetShortTitle(const char * shortTitle) {
-    /* XP2 assembly
-    0x21fb480: add    rdi,0x60
-    0x21fb484: test   rsi,rsi
-    0x21fb487: je     21fb48e
-    0x21fb489: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb48e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb480);
+// Linux XP2 RVA 0x21fb480
+void Definition::SetShortTitle(const char* value) {
+    short_title = value ? value : "";
 }
 
-// XP2 pending 0x21fb4a0
-void Definition::SetTitle(const char * title) {
-    /* XP2 assembly
-    0x21fb4a0: add    rdi,0x68
-    0x21fb4a4: test   rsi,rsi
-    0x21fb4a7: je     21fb4ae
-    0x21fb4a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb4ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb4a0);
+// Linux XP2 RVA 0x21fb4a0
+void Definition::SetTitle(const char* value) {
+    title = value ? value : "";
 }
 
-// XP2 pending 0x21fb4c0
-void Definition::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x21fb4c0: push   r15
-    0x21fb4c2: push   r14
-    0x21fb4c4: push   rbx
-    0x21fb4c5: sub    rsp,0x10
-    0x21fb4c9: mov    rbx,rsi
-    0x21fb4cc: mov    r14,rdi
-    0x21fb4cf: test   rbx,rbx
-    0x21fb4d2: je     21fb504
-    0x21fb4d4: lea    r15,[rsp+0x8]
-    0x21fb4d9: mov    rdi,r15
-    0x21fb4dc: mov    rsi,rbx
-    0x21fb4df: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fb4e4: lea    rdi,[r14+0x38]
-    0x21fb4e8: mov    rsi,r15
-    0x21fb4eb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fb4f0: lea    rdi,[rsp+0x8]
-    0x21fb4f5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fb4fa: mov    rdi,rbx
-    0x21fb4fd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fb502: jmp    21fb50f
-    0x21fb504: lea    rdi,[r14+0x38]
-    0x21fb508: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fb50d: xor    eax,eax
-    0x21fb50f: mov    DWORD PTR [r14+0x1c],eax
-    0x21fb513: add    rsp,0x10
-    0x21fb517: pop    rbx
-    0x21fb518: pop    r14
-    0x21fb51a: pop    r15
-    0x21fb51c: ret
-    0x21fb51d: mov    rbx,rax
-    0x21fb520: lea    rdi,[rsp+0x8]
-    0x21fb525: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fb52a: mov    rdi,rbx
-    0x21fb52d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fb4c0);
+// Linux XP2 RVA 0x21fb4c0
+void Definition::SetTraitType(const char* value) {
+    if (value) trait_type = value;
+    else trait_type.reset();
+    if (value) trait = c6::initialization::MakeHash(trait_type->c_str());
+    else trait.reset();
 }
 
 // XP2 pending 0x2236850
@@ -1556,43 +1468,24 @@ void Definition::Construct() {
     ::xp2::unimplemented(0x2236850);
 }
 
-// XP2 pending 0x2236960
-void Definition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2236960: mov    DWORD PTR [rdi+0x10],esi
-    0x2236963: ret
-    */
-    ::xp2::unimplemented(0x2236960);
+// Linux XP2 RVA 0x2236960
+void Definition::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x2236970
-void Definition::SetIsAssignCityState(bool assignCityState) {
-    /* XP2 assembly
-    0x2236970: mov    al,BYTE PTR [rdi+0x48]
-    0x2236973: and    al,0xfe
-    0x2236975: or     al,sil
-    0x2236978: mov    BYTE PTR [rdi+0x48],al
-    0x223697b: ret
-    */
-    ::xp2::unimplemented(0x2236970);
+// Linux XP2 RVA 0x2236970
+void Definition::SetIsAssignCityState(bool value) {
+    city_state = value;
 }
 
-// XP2 pending 0x2236980
-void Definition::SetIdentityPressure(int32_t identityPressure) {
-    /* XP2 assembly
-    0x2236980: mov    DWORD PTR [rdi+0x20],esi
-    0x2236983: ret
-    */
-    ::xp2::unimplemented(0x2236980);
+// Linux XP2 RVA 0x2236980
+void Definition::SetIdentityPressure(std::int32_t value) {
+    pressure = value;
 }
 
-// XP2 pending 0x2236990
-void Definition::SetTransitionStrength(int32_t transitionStrength) {
-    /* XP2 assembly
-    0x2236990: mov    DWORD PTR [rdi+0x24],esi
-    0x2236993: ret
-    */
-    ::xp2::unimplemented(0x2236990);
+// Linux XP2 RVA 0x2236990
+void Definition::SetTransitionStrength(std::int32_t value) {
+    transition_strength = value;
 }
 
 // XP2 pending 0x227c760
@@ -1637,13 +1530,9 @@ void Definition::Destruct() {
     ::xp2::unimplemented(0x227c760);
 }
 
-// XP2 pending 0x2294f30
-int32_t Definition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2294f30: mov    eax,DWORD PTR [rdi+0x10]
-    0x2294f33: ret
-    */
-    ::xp2::unimplemented(0x2294f30);
+// Linux XP2 RVA 0x2294f30
+std::int32_t Definition::GetDatabaseRowId() const {
+    return database_row_id;
 }
 
 // Linux XP2 RVA 0x2295210
@@ -1656,13 +1545,9 @@ void Definition::SetSecretSocietyCollection(GameCore::Definition::SecretSocietyR
     societies = GameCore::Definition::reference_indices(secretSocietyCollection);
 }
 
-// XP2 pending 0x22d4070
-void Definition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d4070: mov    DWORD PTR [rdi+0x14],esi
-    0x22d4073: ret
-    */
-    ::xp2::unimplemented(0x22d4070);
+// Linux XP2 RVA 0x22d4070
+void Definition::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231c4a0
@@ -1670,26 +1555,18 @@ void Definition::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x295d3d0
-const char * Definition::GetName() const {
-    /* XP2 assembly
-    0x295d3d0: add    rdi,0x58
-    0x295d3d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295d3d0);
+// Linux XP2 RVA 0x295d3d0
+const char* Definition::GetName() const {
+    return name.c_str();
 }
 
 } // namespace c6::governors
 
 namespace c6::governors {
 
-// XP2 pending 0x21d7130
-uint32_t GovernorCannotAssign::GetTypeHash() const {
-    /* XP2 assembly
-    0x21d7130: mov    eax,DWORD PTR [rdi+0x18]
-    0x21d7133: ret
-    */
-    ::xp2::unimplemented(0x21d7130);
+// Linux XP2 RVA 0x21d7130
+std::uint32_t GovernorCannotAssign::GetTypeHash() const {
+    return hash;
 }
 
 // Linux XP2 RVA 0x21fb740
@@ -1724,25 +1601,14 @@ void GovernorCannotAssign::Construct() {
     ::xp2::unimplemented(0x2236c00);
 }
 
-// XP2 pending 0x2236c40
-void GovernorCannotAssign::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2236c40: mov    DWORD PTR [rdi+0x10],esi
-    0x2236c43: ret
-    */
-    ::xp2::unimplemented(0x2236c40);
+// Linux XP2 RVA 0x2236c40
+void GovernorCannotAssign::SetDatabaseRowId(std::int32_t value) {
+    database_row_id = value;
 }
 
-// XP2 pending 0x2236c50
-void GovernorCannotAssign::SetIsCannotAssign(bool cannotAssign) {
-    /* XP2 assembly
-    0x2236c50: mov    al,BYTE PTR [rdi+0x28]
-    0x2236c53: and    al,0xfe
-    0x2236c55: or     al,sil
-    0x2236c58: mov    BYTE PTR [rdi+0x28],al
-    0x2236c5b: ret
-    */
-    ::xp2::unimplemented(0x2236c50);
+// Linux XP2 RVA 0x2236c50
+void GovernorCannotAssign::SetIsCannotAssign(bool value) {
+    disabled = value;
 }
 
 // XP2 pending 0x227c850
@@ -1771,13 +1637,9 @@ void GovernorCannotAssign::Destruct() {
     ::xp2::unimplemented(0x227c850);
 }
 
-// XP2 pending 0x22d50b0
-void GovernorCannotAssign::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d50b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d50b3: ret
-    */
-    ::xp2::unimplemented(0x22d50b0);
+// Linux XP2 RVA 0x22d50b0
+void GovernorCannotAssign::SetCollectionIndex(std::uint32_t value) {
+    collection_index = value;
 }
 
 // Linux XP2 RVA 0x231c560

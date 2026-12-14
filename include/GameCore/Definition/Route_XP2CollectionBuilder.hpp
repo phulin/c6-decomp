@@ -6,8 +6,7 @@ namespace GameCore::Definition {
 
 class Route_XP2CollectionBuilder {
 public:
-    // XP2 declaration 0x2216da0
-    static GameCore::Definition::Route_XP2 * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
+    static Route_XP2* BuildDefinition(Database::IDatabaseQuery1* query);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();
 };
