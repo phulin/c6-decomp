@@ -3,6 +3,7 @@
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/initialization/player_events.hpp"
 #include "c6/rebase.hpp"
 
 namespace GameCore::Lua {
