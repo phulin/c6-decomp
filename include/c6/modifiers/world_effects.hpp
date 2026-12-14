@@ -8,6 +8,7 @@
 namespace c6::archaeology { struct World; }
 namespace c6::climate { struct Manager; }
 namespace c6::production_commands { struct World; }
+namespace c6::melee_operations { struct Conquest; }
 namespace c6::terrain { struct Builder; }
 
 namespace c6::modifiers {
@@ -18,6 +19,7 @@ struct WorldBindings {
     std::span<const ArgumentFunction> functions{};
     production_commands::World* production = nullptr;
     std::span<const std::string> yield_types{};
+    melee_operations::Conquest* conquest = nullptr;
 
     initialization::Player* EditSubject(const initialization::Player&) const;
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);

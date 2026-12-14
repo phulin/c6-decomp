@@ -29,8 +29,6 @@ public:
     xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"> end() const;
     // XP2 declaration 0x21d5f00
     int GetExtraBuildCharges(GameCore::UnitTypes eUnit) const;
-    // XP2 declaration 0x24282c0
-    void ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange);
     // XP2 declaration 0x242ce60
     void ChangeEnableWallAttackWholeGame(int iNewValue);
     // XP2 declaration 0x2ba52c0

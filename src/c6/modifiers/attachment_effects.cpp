@@ -4,6 +4,7 @@
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
 #include "GameEffects/Effects/AssignCityProperty.hpp"
+#include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
 #include "GameEffects/type_info.hpp"
 
@@ -139,6 +140,8 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [] { return std::make_shared<GameEffects::Effects::AdjustUnitMaxLevel>(); };
     else if (name == GameEffects::Effects::AssignUnitProperty::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AssignUnitProperty>(*this); };
+    else if (name == GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements::GetTypeName())
+        make = [] { return std::make_shared<GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements>(); };
     else if (name == GameEffects::Effects::AssignCityProperty::GetTypeName())
         make = [] { return std::make_shared<GameEffects::Effects::AssignCityProperty>(); };
     else if (name == GameEffects::Effects::AssignDistrictProperty::GetTypeName())

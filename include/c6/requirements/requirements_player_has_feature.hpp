@@ -1,35 +1,34 @@
 #pragma once
 
-#include "xp2/types.hpp"
-
-#include "c6/requirements/requirements.hpp"
+#include "c6/requirements/city.hpp"
 
 namespace c6::requirements {
 
-class PlayerHasFeature : public SimpleRequirement {
+struct PlayerQueries;
+
+class PlayerHasFeature final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x2524050
     PlayerHasFeature() = default;
+    ~PlayerHasFeature() override;
     // Linux XP2 RVA 0x2381a30
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_FEATURE"; }
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    void Bind(const PlayerQueries&, const CityQueries&);
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnFeatureChanged(const Map::Plot*, std::int32_t feature);
+
 private:
+    void Disconnect();
+    const initialization::Player* Subject() const;
+    const PlayerQueries* players_ = nullptr;
+    const CityQueries* cities_ = nullptr;
     Unsubscribe m_OnFeaturePlacedHandle{};
     Unsubscribe m_OnFeatureRemovedHandle{};
     Unsubscribe m_OnPlotAnnexedHandle{};
-    std::int32_t m_PlayerId{};
-    std::int32_t m_Feature{};
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2381a50
-    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-    // XP2 declaration 0x2381cd0
-    // XP2 declaration 0x2381d80
-    void Destruct();
-    // XP2 declaration 0x2381da0
-    GameEffects::RequirementState Test();
-    // XP2 declaration 0x2381f40
-    void OnFeatureChanged(GameCore::Map::Plot::Instance * plot, GameCore::FeatureTypes Feature);
+    std::int32_t m_PlayerId = -1;
+    std::int32_t m_Feature = -1;
 };
 
 } // namespace c6::requirements

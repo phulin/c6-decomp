@@ -1,7 +1,3 @@
 #include "GameEffects/Collections/AllPlotYields.hpp"
 
-// XP2 test 0x233eba0 AllPlotYields::~AllPlotYields
-// XP2 test 0x233ec00 AllPlotYields::~AllPlotYields
-// XP2 test 0x233ec60 AllPlotYields::GetItems
-// XP2 test 0x233eca0 AllPlotYields::OnInitialize
-// XP2 test 0x2459b80 AllPlotYields::AllPlotYields
+// Checked by all_plot_yields in tests/c6/modifiers/world_effects.cpp.

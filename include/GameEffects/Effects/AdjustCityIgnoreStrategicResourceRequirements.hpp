@@ -9,16 +9,13 @@ class AdjustCityIgnoreStrategicResourceRequirements : public GameEffects::Effect
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a34b0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a3510
-    virtual bool Apply(GameEffects::CityReference object);
-    // XP2 declaration 0x23a3530
-    virtual bool Remove(GameEffects::CityReference object);
-    // XP2 declaration 0x2435b70
-    virtual ~AdjustCityIgnoreStrategicResourceRequirements();
-    // XP2 declaration 0x257bd70
     AdjustCityIgnoreStrategicResourceRequirements();
+    ~AdjustCityIgnoreStrategicResourceRequirements() override;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(c6::found_city::Record&) override;
+    bool Remove(c6::found_city::Record&) override;
 private:
     bool m_Ignore;  // 0x8
 };

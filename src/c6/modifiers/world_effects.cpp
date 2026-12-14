@@ -16,6 +16,8 @@
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/production_commands/production_commands.hpp"
 #include "c6/terrain/terrain.hpp"
+#include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
+#include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
 #include "c6/modifiers/events/effect_owners.hpp"
 #include "c6/modifiers/events/object_interfaces.hpp"
 
@@ -62,6 +64,10 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<PlayerAdjustYieldFromDelegations>(*this); });
     if (name == PlayerAdjustYieldFromEmbassies::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<PlayerAdjustYieldFromEmbassies>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerEraScore::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerEraScore>(*this); });
+    if (name == GameEffects::Effects::AddUpgradeMilitaryFormationOnCityConquest::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddUpgradeMilitaryFormationOnCityConquest>(*this); });
     if (name == ExploreEntireMap::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<ExploreEntireMap>(*this); });
     if (name == AddSequesteredCarbon::GetTypeName())

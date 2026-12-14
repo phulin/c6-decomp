@@ -67,21 +67,6 @@ int Units::GetExtraBuildCharges(GameCore::UnitTypes eUnit) const {
     xp2::unimplemented(0x21d5f00);
 }
 
-// XP2 pending 0x24282c0
-void Units::ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange) {
-    /* XP2 assembly
-    0x24282c0: push   rax
-    0x24282c1: add    esi,DWORD PTR [rdi+0x388]
-    0x24282c7: add    rdi,0x378
-    0x24282ce: mov    DWORD PTR [rsp+0x4],esi
-    0x24282d2: lea    rsi,[rsp+0x4]
-    0x24282d7: call   1f439e0 <FAutoVariable<int, GameCore::Player::Units>::operator=(int&&)@plt>
-    0x24282dc: pop    rax
-    0x24282dd: ret
-    */
-    xp2::unimplemented(0x24282c0);
-}
-
 // XP2 pending 0x242ce60
 void Units::ChangeEnableWallAttackWholeGame(int iNewValue) {
     /* XP2 assembly

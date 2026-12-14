@@ -1,3 +1,5 @@
+#include "c6/requirements/requirements_player_has_feature.hpp"
+#include "c6/requirements/player.hpp"
 #include "requirement_fixture.hpp"
 #include "c6/requirements/city.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
@@ -377,6 +379,60 @@ void improved_resource() {
           f.signals.city_built.Empty() && f.signals.city_destroyed.Empty(), "resource subscriptions released");
 }
 
+void player_feature() {
+    MapFixture f;
+    f.game.players[0].id = 0;
+    PlayerView view{f.game.players[0]};
+    PlayerSignals signals;
+    PlayerQueries players{signals,
+        [&](const Object& subject) -> std::optional<int> {
+            if (subject == f.subject) return 0;
+            return {};
+        },
+        [&](int) { return &view; }};
+    auto definition = std::make_shared<Definition>();
+    definition->arguments = {{"FeatureType", "FEATURE_ZHANGYE_DANXIA"}};
+    f.params.definition = definition;
+    f.defs.features[2].name = "FEATURE_ZHANGYE_DANXIA";
+    f.plot.feature = 2;
+    auto& purchased = f.cities.plots.at(f.p->index).purchased;
+    purchased = f.other.key();
+    {
+        PlayerHasFeature feature;
+        feature.Bind(players, f.queries);
+        check(!feature.Initialize({definition, f.subject, f.no_city}) && feature.Test() == NotMet,
+              "context cannot supply a missing subject player");
+        check(feature.Initialize(f.params) && !feature.IsMet(), "rival city with same ID excluded");
+        purchased = f.city.key;
+        f.plot.owner = 1;
+        f.signals.feature_placed.Emit(f.p, 2);
+        check(!feature.IsMet() && feature.Test() == Met, "events filter by plot owner, test by city purchase");
+        f.plot.owner = 0;
+        feature.OnFeatureChanged(f.p, 1);
+        check(!feature.IsMet(), "wrong event type");
+        f.signals.plot_annexed.Emit(1, nullptr, f.p, f.other.key());
+        check(feature.IsMet(), "annexation reads the current feature and owner");
+        f.plot.feature = -1;
+        f.signals.feature_removed.Emit(f.p, 2);
+        check(!feature.IsMet(), "removal forwards old feature");
+        f.plot.feature = 2;
+        f.signals.feature_placed.Emit(f.p, 2);
+        check(feature.IsMet(), "placement rechecks purchased plots");
+        f.game.players[0].id = -1;
+        check(feature.Initialize(f.params) && !feature.IsMet() && f.signals.feature_removed.Empty(),
+              "invalid live player ID skips subscription");
+        f.game.players[0].id = 0;
+        f.plot.feature = -1;
+        definition->arguments.clear();
+        check(feature.Initialize(f.params) && feature.IsMet() && f.signals.feature_placed.Empty() &&
+              f.signals.plot_annexed.Empty(), "unresolved feature matches empty purchased plot without listeners");
+        definition->arguments = {{"FeatureType", "FEATURE_ZHANGYE_DANXIA"}};
+        check(feature.Initialize(f.params) && !f.signals.feature_placed.Empty(), "subscriptions rebound");
+    }
+    check(f.signals.feature_placed.Empty() && f.signals.feature_removed.Empty() && f.signals.plot_annexed.Empty(),
+          "all feature handles disconnected");
+}
+
 void purchased_feature() {
     MapFixture f;
     const auto* far = f.map.GetPlot(12, 6);
@@ -650,6 +706,7 @@ int main() {
         high_adjacency();
         capital_continent();
         national_park();
+        player_feature();
         purchased_feature();
         any_wonder();
         improved_resource();

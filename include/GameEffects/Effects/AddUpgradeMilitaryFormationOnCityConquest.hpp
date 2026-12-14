@@ -9,16 +9,13 @@ class AddUpgradeMilitaryFormationOnCityConquest : public GameEffects::Effects::P
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a14c0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a14d0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23a14f0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x24357d0
-    virtual ~AddUpgradeMilitaryFormationOnCityConquest();
-    // XP2 declaration 0x2573150
-    static void Construct();
+    explicit AddUpgradeMilitaryFormationOnCityConquest(c6::modifiers::WorldBindings&);
+    ~AddUpgradeMilitaryFormationOnCityConquest() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
 };
 
 } // namespace GameEffects::Effects

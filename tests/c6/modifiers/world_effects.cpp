@@ -1,3 +1,11 @@
+#include "GameEffects/Collections/AllPlotYields.hpp"
+#include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
+#include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
+#include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
+#include "c6/components/world_turn.hpp"
+#include "c6/eras/eras.hpp"
+#include "c6/found_city/found_city_effects.hpp"
+#include "c6/melee_operations/melee_operations.hpp"
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
 #include "GameEffects/Effects/AdjustCultureBombConvertsCity.hpp"
 #include "c6/quests/upkeep.hpp"
@@ -254,6 +262,98 @@ void wonder_envoys() {
     check(influence.GetTokensToGive() == 2 && !f.gameplay.calls, "earned envoys retained");
 }
 
+void pride_score() {
+    WorldFixture f;
+    great_people::GreatPeople people;
+    score::Eras scores;
+    scores.extra_per_pride_moment = {4, 8};
+    scores.minimum_for_extra = {9, 3};
+    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    f.component_registry.AddComponent(std::make_unique<comp::ErasComponent>(eras), "GameEras");
+    f.component_registry.eras_index = 1;
+    auto factory = f.bindings.Factory(42, "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_PRIDE_MOMENT");
+    check(factory.has_value(), "Taj Mahal factory");
+    auto bonus = factory->create(definition({{"Amount", "1"}, {"MinScore", "2"}}), f.world);
+    check(bonus && !bonus->apply(f.invalid, 0) && bonus->apply(f.player, 0) &&
+          scores.GetExtraScorePerPrideMoment(0) == 5 && scores.GetMinScoreForExtraEraScore(0) == 2,
+          "Taj Mahal adds to player score and replaces threshold");
+    GameEffects::Effects::AdjustPlayerEraScore adjust(f.bindings);
+    check(adjust.Initialize(definition({{"Amount", "-1.25"}, {"MinScore", "4.5"}})) &&
+          adjust.Apply(f.game.players[0]) && scores.GetExtraScorePerPrideMoment(0) == 3 &&
+          scores.GetMinScoreForExtraEraScore(0) == 4 && !bonus->remove(f.invalid, 0) &&
+          bonus->remove(f.player, 0) && scores.GetExtraScorePerPrideMoment(0) == 2 &&
+          scores.GetMinScoreForExtraEraScore(0) == 1, "Q8 conversion and removal resets minimum");
+    check(adjust.Remove(f.game.players[0]) && adjust.Initialize(definition()) &&
+          adjust.Apply(f.game.players[0]) && scores.GetExtraScorePerPrideMoment(0) == 4 &&
+          scores.GetMinScoreForExtraEraScore(0) == 1 && scores.GetExtraScorePerPrideMoment(1) == 8 &&
+          scores.GetMinScoreForExtraEraScore(1) == 3, "defaults and player isolation");
+}
+
+void conquest_formations() {
+    WorldFixture f;
+    city_transfer::World transfers{f.cities};
+    melee_operations::Conquest conquest{transfers};
+    f.bindings.conquest = &conquest;
+    auto factory = f.bindings.Factory(43, "EFFECT_ADD_PLAYER_UPGRADE_MILITARY_FORMATION_ON_CITY_CONQUEST");
+    check(factory.has_value(), "Isibongo factory");
+    auto effect = factory->create(definition({{"Amount", "12"}}), f.world);
+    check(effect && !effect->apply(f.invalid, 0) && conquest.formations.empty() &&
+          effect->apply(f.player, 0) && effect->apply(f.player, 1), "each application adds one");
+    auto& formation = conquest.formations.at(0);
+    check(formation.upgrades == 2 && effect->remove(f.player, 0) &&
+          formation.IsUpgradeMilitaryFormationOnCityConquest() && effect->remove(f.player, 1) &&
+          !formation.IsUpgradeMilitaryFormationOnCityConquest() && effect->remove(f.player, 1) &&
+          formation.upgrades == -1 && conquest.formations.size() == 1, "signed conquest count without saturation");
+    formation.upgrades = INT32_MAX;
+    formation.ChangeUpgradeMilitaryFormationOnCityConquestCount(1);
+    check(formation.upgrades == INT32_MIN && !formation.IsUpgradeMilitaryFormationOnCityConquest(),
+          "conquest counter wraps at native width");
+}
+
+void strategic_requirements() {
+    WorldFixture f;
+    auto& city = *f.cities.Create(0, {});
+    auto subject = f.objects.MakeObject(&city);
+    init::MinorCivBonuses bonuses;
+    AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    auto factory = bindings.Factory(44, "EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS");
+    check(factory.has_value(), "strategic requirement factory");
+    auto ignore = factory->create(definition({{"Ignore", "true"}}), f.world);
+    auto& queue = city.EditBuildQueue();
+    check(ignore && !ignore->apply(f.player, 0) && ignore->apply(subject, 0) &&
+          queue.CanIgnoreStrategicResourceRequirements() && ignore->remove(subject, 0) &&
+          !queue.CanIgnoreStrategicResourceRequirements(), "city queue receives true and its inverse");
+    GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements require;
+    check(require.Initialize(definition()) && require.Apply(city) && !queue.CanIgnoreStrategicResourceRequirements() &&
+          require.Remove(city) && queue.CanIgnoreStrategicResourceRequirements(),
+          "missing Ignore defaults to false and removal sets true");
+}
+
+void all_plot_yields() {
+    WorldFixture f;
+    auto& world = f.cities;
+    auto& signal = world.PlotModifiers().GetCollectionItemAddedEvent();
+    Objects items{f.invalid};
+    {
+        GameEffects::Collections::AllPlotYields all(world);
+        check(all.GetItems(items) && items == Objects{f.invalid} && all.Initialize(f.world) &&
+              all.GetItems(items) && items.empty(), "unbound list unchanged, bound list replaced");
+        Objects added;
+        auto stop = all.GetOnItemsAddedOrRemoved().Subscribe([&](const Object& item, bool add) {
+            check(add && item == world.yield_effects.back().object, "registry publishes before notification");
+            added.push_back(item);
+        });
+        world.AddPlotYields(f.p, *world.Create(0, {}), 2);
+        check(all.Initialize(f.world), "replace subscription");
+        world.AddPlotYields(*f.map.GetPlot(1, 6), *world.Create(1, {}), 3);
+        items.push_back(f.invalid);
+        check(added.size() == 2 && all.GetItems(items) && items == added,
+              "all owners in registry order with one event per addition");
+        stop();
+    }
+    check(signal.Empty(), "plot yield subscription released");
+}
+
 void cliffs() {
     WorldFixture f;
     check(GetAdjacentPlotAtDistance({0, 6}, 4, 2, 32, 16, true, false) == PlotCoord{30, 6}, "wrap west");
@@ -294,6 +394,10 @@ int main() {
     trade_traits();
     conversion();
     wonder_envoys();
+    pride_score();
+    conquest_formations();
+    strategic_requirements();
+    all_plot_yields();
     cliffs();
 }
 

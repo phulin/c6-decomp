@@ -224,6 +224,11 @@ void Conquest::DestroyBuildingsOnCapture(City& city, const District& d) const {
     }
 }
 
+// Linux XP2 RVA 0x24282c0
+void ConquestFormation::ChangeUpgradeMilitaryFormationOnCityConquestCount(Id change) {
+    upgrades = static_cast<Id>(static_cast<Hash>(upgrades) + static_cast<Hash>(change));
+}
+
 // Linux XP2 RVA 0x28e1160
 bool ConquestFormation::IsUpgradeMilitaryFormationOnCityConquest() const {
     return upgrades > 0;

@@ -53,6 +53,7 @@ struct ConquestFormation {
     Id upgrades = 0;
     const UnitTraining* training = nullptr;
     std::function<Id(const Actor&)> air_slots{};
+    void ChangeUpgradeMilitaryFormationOnCityConquestCount(Id change);
     [[nodiscard]] bool IsUpgradeMilitaryFormationOnCityConquest() const;
 };
 
