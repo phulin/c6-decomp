@@ -38,6 +38,8 @@ def member_calls(body):
             regs[m[1]] = regs.get(m[2])
         elif m := re.fullmatch(r"lea (\w+),\[(\w+)\+(0x\w+)\]", line):
             regs[m[1]] = regs[m[2]] + int(m[3], 16)
+        elif (m := re.fullmatch(r"add (\w+),(0x\w+)", line)) and regs.get(m[1]) is not None:
+            regs[m[1]] += int(m[2], 16)
         elif line.startswith(("call ", "jmp ")):
             yield line.split()[1], regs["rdi"]
             if line.startswith("jmp "):
@@ -76,6 +78,101 @@ def complete_body(native, address, t, imports):
     require(calls == expected, f"{name}: {calls} != {expected}")
 
 
+
+def check_registry(native, slots, types):
+    """Verify native member receivers and compare Clang's emitted vtables and transfers."""
+    records = {r["rva"]: r["implementation"].split("::~")[0]
+               for r in read_tsv(ROOT / "docs/functions/requirement_registry_cleanup.tsv")}
+    system = "GameEffects::RequirementSystem"
+    owners = {owner: records[complete] for owner, (complete, _) in REGISTRY.items()}
+    source = ''.join(f'#include "{ROOT}/src/c6/{name}.cpp"\n'
+                     for name in ("requirements/requirement_system", "modifiers/requirement_library"))
+    source += f'static_assert(!std::is_polymorphic_v<{system}>);\n'
+    source += f'extern "C" void finish({system}* p) {{ p->~RequirementSystem(); }}\n'
+    for owner, target in owners.items():
+        parent = owner.replace("::Simple", "::I")
+        if owner == parent:
+            require(not types[owner]["bases"], owner)
+        else:
+            base, = types[owner]["bases"]
+            require(base["name"] == parent and base["offset"] == 0 and base["access"] == "public", owner)
+        name = parent.split("::")[-1]
+        source += f"static_assert(std::is_same_v<{owner}, {target}>);\n"
+        source += f"static_assert(std::is_convertible_v<{target}*, {parent}*>);\n"
+        source += f'extern "C" void drop_{name}({parent}* p) {{ delete p; }}\n'
+        source += f'extern "C" void end_{name}({parent}* p) {{ p->~{name}(); }}\n'
+
+    tables = {}
+
+    def inspect(path):
+        for block in objdump(path, "-r").split("RELOCATION RECORDS FOR [.data.rel.ro.")[1:]:
+            key, _, text = block.partition("]:\n")
+            tables[key] = {int(offset, 16): name for offset, name in
+                           re.findall(r"^(\w+) R_X86_64_64\s+(\w+)", text, re.M)}
+
+    code = compile_probe(source, ROOT / "include", compiler="clang++-18",
+                         flags=("-fPIC", "-fno-inline", "-fdata-sections", "-Wno-inconsistent-missing-override"),
+                         inspect_object=inspect)
+
+    def transfers(target):
+        return [line.split("PLT32 ")[1].split("-0x4")[0] for _, line in code[symbol(target, "D2")]
+                if "PLT32 " in line]
+
+    require(relocated_body(code["finish"], {symbol(records["0x2337dd0"], "D1"): 5})
+            == b"\xe9" + bytes(4), system)
+    calls = transfers(records["0x2337dd0"])
+    require("TrimWeakList" in calls[0] and "SimpleRequirementSet" in calls[0] and
+            "TrimWeakList" in calls[1] and "SimpleRequirementE" in calls[1] and
+            calls[2] == symbol(owners["GameEffects::RequirementLibrary"], "D1"), system)
+    require([c.split("I", 1)[0] for c in calls[3:7]] == ["_ZNSt3map"] * 2 + ["_ZNSt8multimap"] * 2,
+            "simulator callback bindings")
+    teardown = [call for call in calls[7:] if "terminate" not in call]
+    require(len(teardown) == 5 and all(k in call for k, call in zip(
+        ["TemporaryRequirements", "SimpleRequirementSet", "weak_ptr", "SetDefinition", "10Definition"], teardown)), system)
+    native_calls = list(member_calls(native.body("0x2337dd0")))
+    require(native_calls == list(zip(
+        "1f7c710 1ea2ca0 1faa7a0 1f8ebb0 1e6acd0 1e8ce40 1f16730 1e15a80".split(),
+        [184, 160, 232, 208, 184, 160, 88, 16])), system)
+    fields = [m for m in types[system]["members"] if m["kind"] == "field"]
+    require(not types[system]["bases"] and fields[-1]["type"] == "GameEffects::RequirementLibrary" and
+            [m["offset"] for m in fields[2:]] == [16, 88, 160, 184, 208, 232], system)
+
+    with native.image.open("rb") as image:
+        for owner, target in owners.items():
+            complete, deleting = REGISTRY[owner]
+            name = owner.split("::")[-1].replace("Simple", "I")
+            for prefix, expected in (("drop", "4885ff7406488b07ff6008c3"), ("end", "488b07ff20")):
+                require(relocated_body(code[prefix + "_" + name], {}) == bytes.fromhex(expected), owner)
+            table = tables[vtable(target)]
+            require(table[16] in (symbol(target, "D1"), symbol(target, "D2")) and
+                    table[24] == symbol(target, "D0") and len(table) == len(slots[owner]) + 1, owner)
+            for row in slots[owner][2:]:
+                method = native.symbols[row["target"]][0].split("(")[0].split("::")[-1]
+                require(method in table[16 + int(row["slot"], 16)], row["target"])
+            pc = int(deleting, 16)
+            image.seek(pc)
+            plt = int(native.body(deleting)[2].split()[1], 16)
+            require(relocated_body(code[table[24]], {table[16]: plt - pc, "_ZdlPv": DELETE - pc})
+                    == image.read(18), deleting)
+            members = [m for m in types[owner]["members"] if m["kind"] == "field" and not m.get("artificial")]
+            calls = [c for c in transfers(target) if c.endswith("D2Ev")]
+            if owner.endswith("Library"):
+                offsets = [m["offset"] for m in reversed(members)]
+                require(offsets == [80, 56, 32, 8] and len(calls) == 4 and
+                        "unique_ptrIN11GameEffects22IRequirementSetFactory" in calls[0] and
+                        "unique_ptrIN11GameEffects19IRequirementFactory" in calls[1] and
+                        calls[2] == calls[3] == "_ZNSt6vectorIjSaIjEED2Ev", owner)
+                imports = ["1f8ce20", "1f06ed0", "1ecc800", "1ecc800"]
+            else:
+                offsets = [members[2]["offset"], members[0]["offset"], 0]
+                group = "SetDefinition" in owner
+                require(offsets == [40, 8, 0] and len(calls) == 3 and
+                        ("basic_string" if group else "ArgumentDefinition") in calls[0] and
+                        "basic_string" in calls[1] and calls[2] == symbol("GameEffects::" + name, "D2"), owner)
+                imports = ["1f6aa00", "1f26280", "1e8a430"] if group else ["1ec2d40", "1f26280", "1f56460"]
+            require(list(member_calls(native.body(complete))) == list(zip(imports, offsets)), owner)
+
+
 def check_native(targets):
     native = Native()
     types_file = native.folder / "types.jsonl"
@@ -87,7 +184,7 @@ def check_native(targets):
     types = {}
     with types_file.open() as stream:
         for line in stream:
-            if PREFIX in line and (t := json.loads(line))["name"] in slots:
+            if "Requirement" in line and (t := json.loads(line))["name"] in (*slots, "GameEffects::RequirementSystem"):
                 types[t["name"]] = t
     for row in read_tsv(slot_file):
         if row["owner"] in slots:
@@ -135,6 +232,7 @@ def check_native(targets):
     require([l.split()[1] for l in trim if l.startswith("call ")][:8] ==
             "1f7c710 1ea2ca0 1faa7a0 1f8ebb0 1e6acd0 1e8ce40 1f16730 1faa7a0".split()
             and trim[5] == trim[9] == "mov esi,0x1", "system release order")
+    check_registry(native, slots, types)
     return result
 
 

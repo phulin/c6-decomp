@@ -96,7 +96,7 @@ struct Fixture : test::ConstructionFixture {
     std::shared_ptr<T> make(int player, modifiers::ModifierArguments args = {}) {
         auto row = std::make_shared<Definition>();
         row->id = std::string(T::GetTypeName()) + std::to_string(next);
-        row->arguments = std::move(args);
+        row->arguments.assign(args.begin(), args.end());
         row->type = next++;
         check(data.Register(registry, row->type, T::GetTypeName()), "register scenario requirement");
         registry.AddRequirementDefinition(row);

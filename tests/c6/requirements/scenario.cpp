@@ -52,7 +52,7 @@ struct Rules : OwnerFixture {
         auto row = std::make_shared<req::Definition>();
         row->id = type + std::to_string(++serial);
         row->type = init::MakeHash(type);
-        row->arguments = std::move(args);
+        row->arguments.assign(args.begin(), args.end());
         check(scenario.Register(registry, row->type, type), "registration");
         registry.AddRequirementDefinition(row);
         return registry.GetRequirement(player, subject, row->id);

@@ -29,8 +29,18 @@ events, and several closures can represent one event. The checks cover
 teardown of registered listeners. They do not establish parity for event
 production, every callback binding, storage layout or exception unwinding.
 
-The [registry records](functions/requirement_registry_cleanup.tsv) retain
-partial status for different destruction order, omitted interface bases and
-absent virtual slots. The system trims expired sets and leaves before its
-members release temporary owners. The host factory registry is a base and
-outlives those members. XP2 destroys its embedded registry first.
+The [registry records](functions/requirement_registry_cleanup.tsv) cover
+both definition interfaces, the library and system shutdown. The same audit
+checks the member receivers in the GNU listing, DWARF bases, Clang vtable
+relocations, complete calls and deleting entry bytes. The library indexes
+the global registries without taking ownership. It releases its own set
+factories before leaf factories, in reverse registration order within each.
+Simulator constructors that capture gameplay queries remain separate
+bindings on the system. They are released between the embedded library and
+the temporary requirement owners. The weak lists and definition maps follow.
+The check does not compare host hash table internals or allocator layout.
+
+The [collection checks](functions/requirement_lifetimes.tsv) use message
+handles attached to the local signal adapter. A child set and collection
+stay alive until their listeners have been removed. The check exercises
+release during a dispatch snapshot, when a pending callback must be skipped.

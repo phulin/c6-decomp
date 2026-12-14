@@ -21,7 +21,7 @@ void definition_values() {
     if (definition.GetId() != "REQUIREMENT_TEST" || definition.GetTypeId() != 17 ||
         definition.GetProgressWeight() != 15 || !definition.IsInverse() || definition.IsPersistent() ||
         definition.IsTriggered() || !definition.IsReverse() || definition.GetImpact() != -42 ||
-        definition.GetLikeliness() != 35 || definition.GetArguments() != args ||
+        definition.GetLikeliness() != 35 || !std::ranges::equal(definition.GetArguments(), args) ||
         id != definition.GetId() || args.size() != 1) throw std::runtime_error("requirement fields");
     auto peer = definition;
     peer.id = "OTHER";
@@ -274,7 +274,7 @@ void CheckAll() {
     Check(Group<TestAll>({})->Test() == Met, "empty all");
     auto a = Make(NotMet), b = Make(Met), c = Make(NotMet);
     auto done = Make(AlwaysMet);
-    auto kept = Make(AlwaysMet, {.persistent = true});
+    auto kept = Make(AlwaysMet, {1, false, true});
     auto all = Group<TestAll>({a, done, done, b, c});
     Check(all->GetRequirements() == std::vector<Leaf>{a, c, b} && all->Test() == NotMet,
           "prune by original order and swap last twice");
@@ -306,7 +306,7 @@ void CheckAll() {
 
 void CheckAny() {
     Check(Group<TestAny>({})->Test() == NotMet, "empty any");
-    auto a = Make(NeverMet, {.persistent = true}), b = Make(NotMet), c = Make(MetOnce);
+    auto a = Make(NeverMet, {1, false, true}), b = Make(NotMet), c = Make(MetOnce);
     auto any = Group<TestAny>({a, b, c});
     Check(any->Test() == Met && any->GetRequirements() == std::vector<Leaf>{c, b},
           "any counts a pulse and prunes even persistent failure");
@@ -321,7 +321,7 @@ void CheckAny() {
 }
 
 void CheckTrigger() {
-    auto trigger = Make(NotMet, {.inverse = true, .triggered = true});
+    auto trigger = Make(NotMet, {1, true, false, true});
     Check(!trigger->tests && trigger->GetState() == NotMet, "trigger skips initial test");
     auto all = Group<TestAll>({trigger, Make(Met)});
     auto any = Group<TestAny>({trigger});

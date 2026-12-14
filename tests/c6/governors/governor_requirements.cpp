@@ -69,7 +69,7 @@ void registry() {
           f.queries.Register(system,3,CityHasSpecificGovernorPromotion::GetTypeName()) &&
           !f.queries.Register(system,4,"unknown") && !system.leaf_types.contains(4), "register leaves");
     auto leaf = [&](Hash type, std::string id) {
-        system.AddRequirementDefinition(std::make_shared<req::Definition>(req::Definition{.id=id,.type=type}));
+        system.AddRequirementDefinition(std::make_shared<req::Definition>(req::Definition{id,type}));
         return system.GetRequirement(f.subject,f.subject,id);
     };
     auto assigned = leaf(1,"assigned"), established = leaf(1,"established");

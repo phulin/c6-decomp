@@ -90,10 +90,12 @@ void catalog() {
           a->arguments.empty(), "ordered arguments and null fields");
     auto leaf = requirements.GetRequirementDefinition("r1");
     auto peer = requirements.GetRequirementDefinition("r3");
-    check(leaf && peer && leaf != peer && leaf->Matches(peer.get()) && leaf->type == 17 &&
+    check(leaf && peer && leaf != peer, "distinct registered requirement definitions");
+    auto other = *peer;
+    check(leaf->Matches(&other) && leaf->type == 17 &&
           leaf->inverse && !leaf->persistent && leaf->reverse && !leaf->triggered && leaf->impact == -11 &&
           leaf->likeliness == 55 && leaf->progress_weight == 3 &&
-          leaf->arguments == ModifierArguments{{"a","b","c","d","e"}}, "requirement metadata and distinct IDs");
+          leaf->arguments == GameEffects::ArgumentList{{"a","b","c","d","e"}}, "requirement metadata and distinct IDs");
     auto set = requirements.GetRequirementSetDefinition("set");
     auto own = requirements.GetRequirementSetDefinition("own");
     check(set && own && set->type == 60 && set->members == std::vector<std::string>{"r2","r2","missing","r1"} &&

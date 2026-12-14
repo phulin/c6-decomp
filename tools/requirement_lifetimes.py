@@ -31,6 +31,31 @@ def constructor(code, owner, base, pc, plt, slot, *, arguments="v"):
     return relocated_body(body, {symbol(base, "C2")[:-1] + arguments: plt - pc})
 
 
+def check_collection(body, owner, code, target):
+    fields = [m["offset"] for m in owner["members"] if m["kind"] == "field"]
+    require(fields == [136, 152, 168, 176, 184, 208, 224], "collection fields")
+    indirect = [l for l in body if l.startswith("call QWORD")]
+    require(indirect == ["call QWORD PTR [rax+0x78]", "call QWORD PTR [rcx]",
+                         "call QWORD PTR [rax+0x18]", "call QWORD PTR [rcx]",
+                         "call QWORD PTR [rax+0x20]", "call QWORD PTR [rcx]"] and
+            "add rbx,0x30" in body and "jne 23f89c0" in body and
+            [l for l in body if l.startswith("lea rsi,")] ==
+            ["lea rsi,[r12+0x88]", "lea rsi,[r12+0x98]"], "collection unbind order")
+    require([l.split()[1] for l in body if l.startswith(("call 1", "jmp 1"))][:6] ==
+            "1f040a0 1e8e0d0 1f26280 1fb9748 1fb9748 1efe340".split(), "collection cleanup")
+    calls = [l.split("PLT32 ")[1] for _, l in code[symbol(target, "D2")] if "PLT32 " in l]
+    require(len(calls) >= 7 and all(key in call for key, call in zip(
+        ["Disconnect", "Item", "SimpleCollection", "CollectionArguments", "HandleD1", "HandleD1",
+         "SimpleRequirementD2"], calls)), str(calls))
+    disconnect = code[symbol(target, "D2")[:-4] + "10DisconnectEv"]
+    calls = [l.split("PLT32 ")[1] for _, l in disconnect if "PLT32 " in l]
+    observed = [c for c in calls if any(k in c for k in ("Unsubscribe", "pop_back", "reset"))]
+    # The child loop body can be laid out after the function epilogue.
+    require(sum("Unsubscribe" in call for call in observed) == 3 and
+            [key for call in observed for key in ("pop_back", "reset") if key in call] ==
+            ["pop_back", "reset"], str(observed))
+
+
 def check():
     native = Native()
     records = {r["rva"]: r["implementation"] for r in read_tsv(
@@ -116,7 +141,8 @@ def check():
                         bytes.fromhex("4885ff7406488b07ff6008c3"), address)
                 require(relocated_body(code["end_" + address], {}) == bytes.fromhex("488b07ff20"), address)
                 if address == complete:
-                    # The two host base bodies are partial. Only check their call boundaries.
+                    if name == "CollectionRequirement":
+                        check_collection(native.body(address), types[owner], code, target)
                     require(code[symbol(target, "D1")] == code[symbol(target, "D2")], address)
                     continue
                 require(address == deleting, address)
@@ -140,7 +166,7 @@ def check():
                                    {symbol(target, "D1"): dtor - pc, "_ZdlPv": DELETE - pc})
                     == image.read(18), address)
         check_plt(native, image, imports)
-    print(f"Verified {len(records)} requirement lifetime records including two partial bases")
+    print(f"Verified {len(records)} requirement lifetime records including one partial base")
 
 
 if __name__ == "__main__":

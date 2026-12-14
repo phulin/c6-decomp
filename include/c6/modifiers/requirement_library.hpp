@@ -2,39 +2,29 @@
 
 #include "xp2/types.hpp"
 
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/IRequirementSetFactory.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
 namespace c6::modifiers {
-// Linux XP2 RVA 0x241dd80
-// Linux XP2 RVA 0x2438de0
 class RequirementLibrary {
 public:
-    using Leaf = requirements::Leaf;
-    using LeafDefinition = std::shared_ptr<const requirements::Definition>;
-    using SetDefinition = std::shared_ptr<const requirements::SetDefinition>;
-    struct Factory {
-        std::function<Leaf()> create;
-        std::function<void(const LeafDefinition&)> registered{};
-    };
-
-    // Initialized type registries. Factory objects construct uninitialized instances.
-    std::map<std::uint32_t, Factory> leaf_types;
-    std::map<std::uint32_t, std::function<Set()>> set_types;
-
-    using SetFactory = std::function<Set()>;
-    struct Registry {
-        std::vector<std::pair<std::string, Factory>> leaves;
-        std::vector<std::pair<std::string, SetFactory>> sets;
-    };
-
-    explicit RequirementLibrary(Registry registered = {});
-    const Factory* GetRequirementFactoryByType(std::uint32_t type) const;
-    const SetFactory* GetRequirementSetFactoryByType(std::uint32_t type) const;
-private:
-    Registry registered_;
-    std::vector<std::uint32_t> leaves_, sets_;
-
-public:
+    RequirementLibrary();
+    virtual ~RequirementLibrary();
     void Initialize();
+    GameEffects::IRequirementFactory* GetRequirementFactoryByType(std::uint32_t type) const;
+    GameEffects::IRequirementSetFactory* GetRequirementSetFactoryByType(std::uint32_t type) const;
+
+    void Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementFactory> factory) {
+        factories_.emplace_back(type, std::move(factory));
+    }
+    void Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementSetFactory> factory) {
+        set_factories_.emplace_back(type, std::move(factory));
+    }
+
+private:
+    std::vector<std::uint32_t> leaves_, sets_;
+    std::vector<std::tuple<std::uint32_t, std::unique_ptr<GameEffects::IRequirementFactory>>> factories_;
+    std::vector<std::tuple<std::uint32_t, std::unique_ptr<GameEffects::IRequirementSetFactory>>> set_factories_;
 };
 }  // namespace c6::modifiers

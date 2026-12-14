@@ -61,7 +61,7 @@ public:
     struct Item {
         modifiers::Object object;
         modifiers::Set set;
-        Unsubscribe disconnect;
+        GameCore::Message::Handle handle;
     };
     // Linux XP2 RVA 0x2451050
     explicit CollectionRequirement(CollectionRules& rules) : rules_(rules) {}
@@ -74,16 +74,16 @@ public:
     const std::vector<Item>& GetRequirements() const;
     std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
     bool References(const Object&) const override;
+private:
+    GameCore::Message::Handle changed_, membership_;
+    CollectionRules& rules_;
 protected:
     using Int = std::int32_t;
     CollectionArguments args_{};
     Int CountMet() const;
 private:
-    CollectionRules& rules_;
-    modifiers::Object subject_{};
     std::shared_ptr<modifiers::SimpleCollection> collection_{};
     std::vector<Item> items_{};
-    Unsubscribe changed_{}, membership_{};
     void Disconnect();
 };
 

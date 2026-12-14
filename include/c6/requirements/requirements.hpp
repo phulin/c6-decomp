@@ -1,6 +1,10 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Message/ISignal.hpp"
+#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/IRequirementSetDefinition.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
 #include "c6/modifiers/argument_definition.hpp"
 
 #include <algorithm>
@@ -35,6 +39,25 @@ public:
         };
     }
 
+    // A collection or child set stays alive until its handle has been cleared.
+    // Alias the callback so both subscription APIs share the same dispatch order.
+    GameCore::Message::Handle SubscribeHandle(Callback fn) {
+        struct Slot final : GameCore::Message::ISignal {
+            Callback callback;
+            bool Unsubscribe(GameCore::Message::Handle& handle) override {
+                if (!handle.clear()) return false;
+                callback = {};
+                return true;
+            }
+        };
+        if (!fn) return {};
+        auto slot = std::make_shared<Slot>();
+        slot->callback = std::move(fn);
+        std::erase_if(slots_, [](const auto& current) { return !*current; });
+        slots_.emplace_back(slot, &slot->callback);
+        return {reinterpret_cast<std::uintptr_t>(slot.get()), slot.get()};
+    }
+
     [[nodiscard]] bool Empty() const {
         return std::none_of(slots_.begin(), slots_.end(), [](const auto& slot) { return bool(*slot); });
     }
@@ -62,39 +85,44 @@ using Object = std::shared_ptr<const ModifierObject>;
 
 // Linux XP2 RVA 0x2430c80
 // Linux XP2 RVA 0x2430cb0
-struct Definition {
+struct Definition : GameEffects::IRequirementDefinition {
+    Definition() = default;
+    Definition(std::int32_t weight, bool inverse = false, bool persistent = false, bool triggered = false)
+        : progress_weight(weight), inverse(inverse), persistent(persistent), triggered(triggered) {}
+    Definition(std::string name, std::uint32_t type) : id(std::move(name)), type(type) {}
+
+    std::string id{};
+    std::uint32_t type = 0;
+    GameEffects::ArgumentList arguments{};
+    std::int32_t impact = 0, likeliness = 0;
     std::int32_t progress_weight = 1;
     bool inverse = false;
     bool persistent = false;
-    bool triggered = false;
-    std::string id{};
-    std::uint32_t type = 0;
-    std::int32_t impact = 0, likeliness = 0;
     bool reverse = false;
-    modifiers::ModifierArguments arguments{};
+    bool triggered = false;
 
     static Definition Create(std::string&&, std::uint32_t type, std::int32_t impact,
                              std::int32_t likeliness, std::int32_t weight, bool inverse,
                              bool persistent, bool reverse, bool triggered, modifiers::ModifierArguments&&);
     // Linux XP2 RVA 0x233b690
-    const modifiers::ModifierArguments& GetArguments() const { return arguments; }
+    const GameEffects::ArgumentList& GetArguments() const override { return arguments; }
     // Linux XP2 RVA 0x233b6a0
-    modifiers::ModifierArguments& EditArguments() { return arguments; }
+    GameEffects::ArgumentList& EditArguments() override { return arguments; }
     // Linux XP2 RVA 0x233b6b0
-    std::int32_t GetImpact() const { return impact; }
+    std::int32_t GetImpact() const override { return impact; }
     // Linux XP2 RVA 0x233b6c0
-    std::int32_t GetLikeliness() const { return likeliness; }
+    std::int32_t GetLikeliness() const override { return likeliness; }
     // Linux XP2 RVA 0x233b700
-    bool IsReverse() const { return reverse; }
+    bool IsReverse() const override { return reverse; }
 
-    [[nodiscard]] const std::string& GetId() const;
-    [[nodiscard]] std::uint32_t GetTypeId() const;
+    [[nodiscard]] const std::string& GetId() const override;
+    [[nodiscard]] std::uint32_t GetTypeId() const override;
 
-    [[nodiscard]] std::int32_t GetProgressWeight() const;
-    [[nodiscard]] bool IsInverse() const;
-    [[nodiscard]] bool IsPersistent() const;
-    [[nodiscard]] bool IsTriggered() const;
-    [[nodiscard]] bool Matches(const Definition* other) const;
+    [[nodiscard]] std::int32_t GetProgressWeight() const override;
+    [[nodiscard]] bool IsInverse() const override;
+    [[nodiscard]] bool IsPersistent() const override;
+    [[nodiscard]] bool IsTriggered() const override;
+    [[nodiscard]] bool Matches(GameEffects::IRequirementDefinition* other) const override;
 };
 
 struct Parameters {
@@ -202,15 +230,18 @@ public:
 
 // Linux XP2 RVA 0x2430cd0
 // Linux XP2 RVA 0x2430d00
-struct SetDefinition {
+struct SetDefinition : GameEffects::IRequirementSetDefinition {
+    SetDefinition() = default;
+    SetDefinition(std::vector<std::string> members, std::string name = {}, std::uint32_t type = 0)
+        : id(std::move(name)), type(type), members(std::move(members)) {}
     static SetDefinition Create(std::string&&, std::uint32_t type, std::vector<std::string>&&);
-    std::vector<std::string> members;
     std::string id{};
     std::uint32_t type = 0;
+    std::vector<std::string> members;
 
-    [[nodiscard]] const std::string& GetId() const;
-    [[nodiscard]] std::uint32_t GetTypeId() const;
-    [[nodiscard]] const std::vector<std::string>& GetRequirements() const;
+    [[nodiscard]] const std::string& GetId() const override;
+    [[nodiscard]] std::uint32_t GetTypeId() const override;
+    [[nodiscard]] const std::vector<std::string>& GetRequirements() const override;
 };
 
 // The host resolves a definition ID to an initialized, possibly shared leaf.

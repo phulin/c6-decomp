@@ -97,8 +97,8 @@ rva	disposition	owner	home	evidence
 0x23ddae0	scaffold	GameEffects::MakeGameObject(GameEffects::GameSubType, int)	src/c6/modifiers/events/external_types.cpp	GameEffects_ExternalTypes.cpp:96 returns GameEffects::ModifierObjectReference
 0x23dde90	scaffold	GameEffects::MakeObject(std::__1::tuple<GameCore::PlayerTypes, GameCore::EmergencyTypes, int> const&)	src/c6/modifiers/events/external_types.cpp	GameEffects_ExternalTypes.cpp:335 returns GameEffects::ModifierObjectReference
 0x23ddea0	scaffold	GameEffects::MakeCongressObject()	src/c6/modifiers/events/external_types.cpp	GameEffects_ExternalTypes.cpp:355 returns GameEffects::ModifierObjectReference
-0x23f98a0	lambda	GameEffects::RequirementLibrary::GetRequirementFactoryByType(unsigned int) const	src/c6/requirements/requirement_system.cpp#0x23362d0	effect-adapter closure in enclosing symbol
-0x23f98b0	lambda	GameEffects::RequirementLibrary::GetRequirementSetFactoryByType(unsigned int) const	src/c6/requirements/requirement_system.cpp#0x2336380	effect-adapter closure in enclosing symbol
+0x23f98a0	lambda	GameEffects::RequirementLibrary::GetRequirementFactoryByType(unsigned int) const	src/c6/modifiers/requirement_library.cpp#0x23362d0	effect-adapter closure in enclosing symbol
+0x23f98b0	lambda	GameEffects::RequirementLibrary::GetRequirementSetFactoryByType(unsigned int) const	src/c6/modifiers/requirement_library.cpp#0x2336380	effect-adapter closure in enclosing symbol
 0x241a0c0	lambda	GameEffects::PlotYieldData::ChangePlotYield(GameCore::YieldTypes, int)	src/c6/found_city/found_city.cpp#0x23531c0	inline-listener closure in enclosing symbol
 0x244c060	scaffold	GameEffects::MakeHash(unsigned long&)	include/c6/modifiers/utilities.hpp	GameEffects_Utilities.h:82 returns void
 0x2521230	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::Find(unsigned int) const	include/GameCore/Definition/collections.hpp#0x2425920	catalog-lookup closure in enclosing symbol

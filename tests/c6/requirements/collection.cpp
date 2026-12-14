@@ -180,7 +180,9 @@ void release_collection() {
     std::shared_ptr<SimpleRequirement> leaf;
     auto detach = f.list->GetOnChanged().Subscribe([&] { leaf.reset(); });
     leaf = f.make<T>();
-    check(!child->GetOnStateChanged().Empty(), "child attached");
+    const auto& items = static_cast<T&>(*leaf).GetRequirements();
+    check(items.size() == 2 && items[0].handle.get() && items[1].handle.get() &&
+          !child->GetOnStateChanged().Empty(), "child handles attached");
     std::weak_ptr<SimpleRequirement> observed = leaf;
     f.list->Invalidate();
     detach();

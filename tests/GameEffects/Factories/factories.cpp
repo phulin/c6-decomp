@@ -195,15 +195,7 @@ void CheckCollectionFactory(Instance& game) {
     Check(second.use_count() == 1, "products outlive factory");
 }
 
-struct LeafDefinition final : IRequirementDefinition {
-    RequirementId id;
-    RequirementTypeId type = 0;
-    ArgumentList args;
-    const RequirementId& GetId() const override { return id; }
-    RequirementTypeId GetTypeId() const override { return type; }
-    const ArgumentList& GetArguments() const override { return args; }
-    ArgumentList& EditArguments() override { return args; }
-};
+using LeafDefinition = c6::requirements::Definition;
 
 struct Leaf final : IRequirement {
     static const char* GetTypeName() { return "REQUIREMENT_TEST"; }
@@ -232,13 +224,13 @@ void CheckRequirementFactory(Instance& game) {
     leaf->type = MakeHash("REQUIREMENT_TEST");
     Check(factory->ValidateDefinition(definition) == Result::Valid, "requirement type hash");
 
-    leaf->args.emplace_back("amount", "9");
-    leaf->args.emplace_back("Explicit", "");
+    leaf->arguments.emplace_back("amount", "9");
+    leaf->arguments.emplace_back("Explicit", "");
     Check(factory->ExtendArguments(definition), "insert defaults");
-    Check(leaf->args == ArgumentList{{"amount", "9"}, {"Explicit", ""}, {"Amount", "0"},
+    Check(leaf->arguments == ArgumentList{{"amount", "9"}, {"Explicit", ""}, {"Amount", "0"},
                                      {"AnotherArgumentWithALongName", "last"}},
           "preserve explicit values, compare exact names and append in metadata order");
-    Check(!factory->ExtendArguments(definition) && leaf->args.size() == 4, "defaults are idempotent");
+    Check(!factory->ExtendArguments(definition) && leaf->arguments.size() == 4, "defaults are idempotent");
     auto context = std::make_shared<Owner>(8);
     Check(!factory->Create({game, definition, context, context}), "requirement initialization failure");
     auto subject = std::make_shared<Owner>(9);
@@ -249,12 +241,7 @@ void CheckRequirementFactory(Instance& game) {
           "requirement product and parameters");
 }
 
-struct SetDefinition final : IRequirementSetDefinition {
-    RequirementSetId id;
-    RequirementSetTypeId type = 0;
-    const RequirementSetId& GetId() const override { return id; }
-    RequirementSetTypeId GetTypeId() const override { return type; }
-};
+using SetDefinition = c6::requirements::SetDefinition;
 
 struct Set final : IRequirementSet {
     static const char* GetTypeName() { return "REQUIREMENTSET_TEST_ALL"; }
@@ -285,6 +272,51 @@ void CheckRequirementSetFactory(Instance& game) {
           &params.GameEffects == &game && params.Definition == definition &&
           params.Context == context && params.Subject == subject, "fresh sets and parameters");
 }
+template<class Factory>
+struct TracedFactory final : Factory {
+    std::vector<int>& order;
+    int id;
+    TracedFactory(std::vector<int>& order, int id) : order(order), id(id) {}
+    ~TracedFactory() override { order.push_back(id); }
+};
+
+void CheckLibrary() {
+    using LeafFactory = TracedFactory<RequirementFactory<Leaf>>;
+    using SetFactory = TracedFactory<RequirementSetFactory<Set>>;
+    auto& leaves = Registry<IRequirementFactory>::GetTypes();
+    auto& sets = Registry<IRequirementSetFactory>::GetTypes();
+    std::vector<int> order;
+    leaves.push_back(std::make_unique<LeafFactory>(order, 1));
+    sets.push_back(std::make_unique<SetFactory>(order, 2));
+    const auto leaf = MakeHash(Leaf::GetTypeName());
+    const auto set = MakeHash(Set::GetTypeName());
+    {
+        RequirementSystem system;
+        auto& library = system.library;
+        library.Register(leaf, std::make_unique<LeafFactory>(order, 3));
+        library.Register(set, std::make_unique<SetFactory>(order, 4));
+        auto first = std::make_unique<LeafFactory>(order, 5);
+        auto* match = first.get();
+        library.Register(7, std::move(first));
+        library.Register(7, std::make_unique<LeafFactory>(order, 6));
+        library.Register(8, std::make_unique<SetFactory>(order, 7));
+        library.Initialize();
+        Check(library.GetRequirementFactoryByType(leaf) == leaves.front().get() &&
+              library.GetRequirementSetFactoryByType(set) == sets.front().get() &&
+              library.GetRequirementFactoryByType(7) == match &&
+              library.GetRequirementSetFactoryByType(8) &&
+              !library.GetRequirementSetFactoryByType(7) && !library.GetRequirementFactoryByType(8),
+              "registry precedes owned factories, first match wins");
+    }
+    Check(order == std::vector<int>{7, 4, 6, 5, 3}, "reverse set then leaf release");
+    sets.clear();
+    leaves.clear();
+    Check(order == std::vector<int>{7, 4, 6, 5, 3, 2, 1}, "registry retains its own factories");
+    std::unique_ptr<IRequirementDefinition> definition(new LeafDefinition("leaf", 7));
+    std::unique_ptr<IRequirementSetDefinition> group(new SetDefinition({"leaf"}, "set", 8));
+    Check(group->GetRequirements().front() == definition->GetId() && definition->GetProgressWeight() == 1,
+          "definition interface dispatch");
+}
 } // namespace
 
 int main() {
@@ -294,4 +326,5 @@ int main() {
     CheckCollectionFactory(game);
     CheckRequirementFactory(game);
     CheckRequirementSetFactory(game);
+    CheckLibrary();
 }

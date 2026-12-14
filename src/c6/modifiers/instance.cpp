@@ -136,7 +136,7 @@ void DatabaseUtility::PopulateRequirementDefinitions(Database::IDatabaseConnecti
     Query arguments(db->Query(
         "SELECT Name, Value, Type, Extra, SecondExtra from RequirementArguments where RequirementId = ?", -1));
     if (!rows || !arguments) return;
-    std::vector<RequirementSystem::LeafDefinition> loaded;
+    std::vector<std::shared_ptr<requirements::Definition>> loaded;
     while (rows->Step()) {
         auto id = StringOrEmpty(rows->GetText(0));
         const auto type = rows->GetInt(1);

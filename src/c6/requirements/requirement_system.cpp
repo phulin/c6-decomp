@@ -87,28 +87,21 @@ RequirementSystem::~RequirementSystem() {
     TrimWeakList(leaves_, true);
 }
 
-// Linux XP2 RVA 0x2336130
-RequirementLibrary::RequirementLibrary(Registry registered) : registered_(std::move(registered)) {
-    leaves_.reserve(registered_.leaves.size());
-    for (const auto& entry : registered_.leaves)
-        leaves_.push_back(initialization::MakeHash(entry.first.c_str()));
-    sets_.reserve(registered_.sets.size());
-    for (const auto& entry : registered_.sets)
-        sets_.push_back(initialization::MakeHash(entry.first.c_str()));
+RequirementSystem::RequirementSystem(Registry registered) {
+    for (auto& [name, factory] : registered.leaves)
+        registered_leaves_.emplace(initialization::MakeHash(name.c_str()), std::move(factory));
+    for (auto& [name, factory] : registered.sets)
+        registered_sets_.emplace(initialization::MakeHash(name.c_str()), std::move(factory));
 }
 
-// Linux XP2 RVA 0x23362d0
-const RequirementLibrary::Factory* RequirementLibrary::GetRequirementFactoryByType(std::uint32_t type) const {
-    const auto match = std::ranges::find(leaves_, type);
-    if (match != leaves_.end()) return &registered_.leaves[match - leaves_.begin()].second;
+const RequirementSystem::Factory* RequirementSystem::GetRequirementFactoryByType(std::uint32_t type) const {
+    if (auto it = registered_leaves_.find(type); it != registered_leaves_.end()) return &it->second;
     const auto it = leaf_types.find(type);
     return it == leaf_types.end() ? nullptr : &it->second;
 }
 
-// Linux XP2 RVA 0x2336380
-const RequirementLibrary::SetFactory* RequirementLibrary::GetRequirementSetFactoryByType(std::uint32_t type) const {
-    const auto match = std::ranges::find(sets_, type);
-    if (match != sets_.end()) return &registered_.sets[match - sets_.begin()].second;
+const RequirementSystem::SetFactory* RequirementSystem::GetRequirementSetFactoryByType(std::uint32_t type) const {
+    if (auto it = registered_sets_.find(type); it != registered_sets_.end()) return &it->second;
     const auto it = set_types.find(type);
     return it == set_types.end() ? nullptr : &it->second;
 }
@@ -250,17 +243,17 @@ std::vector<Set> RequirementSystem::GetRequirementSetsById(const std::string& na
 
 // Linux XP2 RVA 0x2338ba0
 void RequirementSystem::AddTemporaryRequirement(Leaf leaf) {
-    temporary_.push_back(std::move(leaf));
+    temporary_.entries.push_back(std::move(leaf));
 }
 
 // Linux XP2 RVA 0x2338bf0
 void RequirementSystem::ReleaseTemporaryRequirements() {
-    while (!temporary_.empty()) temporary_.pop_back();
+    while (!temporary_.entries.empty()) temporary_.entries.pop_back();
 }
 
 // Linux XP2 RVA 0x2338c50
 void RequirementSystem::ReserveTemporaryRequirements(std::uint32_t count) {
-    temporary_.reserve(count);
+    temporary_.entries.reserve(count);
 }
 
 } // namespace c6::modifiers

@@ -269,7 +269,7 @@ void attachment() {
     };
     requirements.set_types[2] = [] { return std::make_shared<req::TestAll>(); };
     requirements.AddRequirementDefinition(std::make_shared<req::Definition>(
-        req::Definition{.id="gate",.type=1}));
+        req::Definition{"gate",1}));
     requirements.AddRequirementSetDefinition(std::make_shared<req::SetDefinition>(
         req::SetDefinition{{"gate"},"eligible",2}));
     GovernorEffects effects(m, {base,promotion}, requirements.Resolver());

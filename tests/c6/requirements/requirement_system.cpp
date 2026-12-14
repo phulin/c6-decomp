@@ -136,20 +136,36 @@ void shutdown() {
     std::weak_ptr<const req::SetDefinition> set_definition;
     std::weak_ptr<req::SimpleRequirement> temporary;
     std::weak_ptr<int> factory;
+    std::vector<int> order;
     {
         Fixture f;
         definition = f.leaf;
         set_definition = f.set;
-        auto token = std::make_shared<int>(42);
+        auto token = std::shared_ptr<int>(new int(42), [&](int* p) {
+            delete p;
+            order.push_back(1);
+        });
         factory = token;
         f.system.leaf_types[8].create = [token] { return std::make_shared<Probe>(); };
-        f.system.RequirementLibrary::Initialize();
+        f.system.library.Initialize();
         check(f.system.GetRequirementFactoryByType(8), "library initialization preserves registry");
         auto set = f.system.GetRequirementSet(f.owner, f.subject, "condition");
         set.reset();
         auto leaf = f.system.GetRequirement(f.owner, f.subject, "eligible");
         temporary = leaf;
+        auto guard = std::shared_ptr<int>(new int(0), [&](int* p) {
+            delete p;
+            if (!definition.expired() && !set_definition.expired()) order.push_back(2);
+        });
+        leaf->GetOnStateChanged().Subscribe([guard](auto...) {});
         f.system.AddTemporaryRequirement(leaf);
+        auto last = std::make_shared<Probe>();
+        auto last_guard = std::shared_ptr<int>(new int(0), [&](int* p) {
+            delete p;
+            order.push_back(3);
+        });
+        last->GetOnStateChanged().Subscribe([last_guard](auto...) {});
+        f.system.AddTemporaryRequirement(std::move(last));
         leaf.reset();
         f.leaf.reset();
         f.set.reset();
@@ -157,6 +173,7 @@ void shutdown() {
         check(!factory.expired() && !temporary.expired() && !definition.expired() &&
               !set_definition.expired(), "system owns factories, temporary requirements and definitions");
     }
+    check(order == std::vector<int>{1, 3, 2}, "factory before temporary before definitions");
     check(factory.expired() && temporary.expired() && definition.expired() && set_definition.expired(),
           "system shutdown releases registry and temporary owners");
 }

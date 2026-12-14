@@ -8,9 +8,25 @@
 
 namespace c6::modifiers {
 
-class RequirementSystem : public RequirementLibrary {
+class RequirementSystem {
 public:
-    using RequirementLibrary::RequirementLibrary;
+    using Leaf = requirements::Leaf;
+    using LeafDefinition = std::shared_ptr<const requirements::Definition>;
+    using SetDefinition = std::shared_ptr<const requirements::SetDefinition>;
+    struct Factory {
+        std::function<Leaf()> create;
+        std::function<void(const LeafDefinition&)> registered{};
+    };
+
+    using SetFactory = std::function<Set()>;
+    struct Registry {
+        std::vector<std::pair<std::string, Factory>> leaves;
+        std::vector<std::pair<std::string, SetFactory>> sets;
+    };
+
+    explicit RequirementSystem(Registry registered);
+    const Factory* GetRequirementFactoryByType(std::uint32_t type) const;
+    const SetFactory* GetRequirementSetFactoryByType(std::uint32_t type) const;
     RequirementSystem();
     ~RequirementSystem();
     void Initialize();
@@ -43,7 +59,23 @@ private:
     std::unordered_map<std::string, SetDefinition> set_definitions_;
     std::vector<std::weak_ptr<requirements::SimpleRequirement>> leaves_;
     std::vector<std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
-    std::vector<Leaf> temporary_;
+    // libstdc++ destroys vector elements forwards. XP2 releases the most
+    // recent temporary first, after the library and before the weak lists.
+    struct TemporaryRequirements {
+        std::vector<Leaf> entries;
+        ~TemporaryRequirements() {
+            while (!entries.empty()) entries.pop_back();
+        }
+    } temporary_;
+
+    // The simulator binds constructors that take world queries and event sources.
+    std::multimap<std::uint32_t, Factory> registered_leaves_;
+    std::multimap<std::uint32_t, SetFactory> registered_sets_;
+
+public:
+    std::map<std::uint32_t, Factory> leaf_types;
+    std::map<std::uint32_t, SetFactory> set_types;
+    RequirementLibrary library;
 };
 
 } // namespace c6::modifiers

@@ -37,6 +37,7 @@ public:
 class ArgumentProcessor {
 public:
     ArgumentProcessor(const ModifierArguments&, const Object&);
+    ArgumentProcessor(const GameEffects::ArgumentList&, const Object&);
     ArgumentProcessor(const Definition&, const Object&);
     ArgumentProcessor(const requirements::Parameters&,
                       const std::function<Object(const requirements::Object&)>& resolve);
@@ -120,7 +121,8 @@ private:
         for (const auto* fn : ArgumentFunction::GetFunctions()) if (fn && matches(*fn)) return fn;
         return nullptr;
     }
-    const ModifierArguments& arguments_;
+    const ModifierArguments* arguments_ = nullptr;
+    const GameEffects::ArgumentList* requirement_arguments_ = nullptr;
     Object owner_;
 
 public:

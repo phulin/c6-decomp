@@ -60,7 +60,7 @@ struct Rules : OwnerFixture {
         auto def = std::make_shared<req::Definition>();
         def->id = id;
         def->type = init::MakeHash(kind);
-        def->arguments = std::move(args);
+        def->arguments.assign(args.begin(), args.end());
         check(events.Register(requirements, def->type, kind), "registered requirement");
         requirements.AddRequirementDefinition(def);
     }

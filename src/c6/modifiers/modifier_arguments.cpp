@@ -49,15 +49,18 @@ void ArgumentFunction::Remove(ArgumentFunction* fn) { std::erase(GetFunctions(),
 // Linux XP2 RVA 0x2326200
 ArgumentProcessor::ArgumentProcessor(const requirements::Parameters& params,
                                      const std::function<Object(const requirements::Object&)>& resolve)
-    : arguments_(params.definition->GetArguments()), owner_(resolve(params.context)) {}
+    : requirement_arguments_(&params.definition->GetArguments()), owner_(resolve(params.context)) {}
+
+ArgumentProcessor::ArgumentProcessor(const ModifierArguments& arguments, const Object& owner)
+    : arguments_(&arguments), owner_(owner) {}
 
 // Linux XP2 RVA 0x2326130
-ArgumentProcessor::ArgumentProcessor(const ModifierArguments& arguments, const Object& owner)
-    : arguments_(arguments), owner_(owner) {}
+ArgumentProcessor::ArgumentProcessor(const GameEffects::ArgumentList& arguments, const Object& owner)
+    : requirement_arguments_(&arguments), owner_(owner) {}
 
 // Linux XP2 RVA 0x2326160
 ArgumentProcessor::ArgumentProcessor(const Definition& definition, const Object& owner)
-    : arguments_(definition->GetArguments()), owner_(owner) {}
+    : arguments_(&definition->GetArguments()), owner_(owner) {}
 
 // Linux XP2 RVA 0x20dd650
 Id ArgumentProcessor::GetDefinitionIndex(std::string_view key,
@@ -102,7 +105,9 @@ Id ArgumentProcessor::GetImprovementIndex(std::string_view key, std::span<const 
 
 // Linux XP2 RVA 0x2326350
 const ArgumentDefinition* ArgumentProcessor::FindArgument(std::string_view name) const {
-    for (const auto& arg : arguments_)
+    const std::span<const ArgumentDefinition> arguments = arguments_
+        ? std::span(*arguments_) : std::span(*requirement_arguments_);
+    for (const auto& arg : arguments)
         if (name == arg.name.c_str()) return &arg;
     return nullptr;
 }

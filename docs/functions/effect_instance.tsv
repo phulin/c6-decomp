@@ -20,9 +20,9 @@ rva	implementation	test	status	limits
 0x23292d0	c6::modifiers::Instance::GetPlotYields	tests/c6/modifiers/instance.cpp main	implemented	-
 0x232eab0	c6::modifiers::MetaDataProvider::MetaDataProvider	tests/c6/modifiers/instance.cpp main	implemented	-
 0x232eed0	c6::modifiers::DatabaseUtility::GetDynamicModifiers	tests/c6/modifiers/instance.cpp catalog	implemented	SQL at 0x2ea0c4f. Missing gameplay context yields no rows.
-0x2336130	c6::modifiers::RequirementLibrary::RequirementLibrary	tests/c6/modifiers/instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
-0x23362d0	c6::modifiers::RequirementLibrary::GetRequirementFactoryByType	tests/c6/modifiers/instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
-0x2336380	c6::modifiers::RequirementLibrary::GetRequirementSetFactoryByType	tests/c6/modifiers/instance.cpp main	implemented	Caller supplies registered factories in native order. Dynamic factories use existing type maps.
+0x2336130	c6::modifiers::RequirementLibrary::RequirementLibrary	tests/GameEffects/Factories/factories.cpp CheckLibrary	implemented	Index global registry hashes in order, then search owned factories. Simulator callback bindings live separately on RequirementSystem.
+0x23362d0	c6::modifiers::RequirementLibrary::GetRequirementFactoryByType	tests/GameEffects/Factories/factories.cpp CheckLibrary	implemented	Index global registry hashes in order, then search owned factories. Simulator callback bindings live separately on RequirementSystem.
+0x2336380	c6::modifiers::RequirementLibrary::GetRequirementSetFactoryByType	tests/GameEffects/Factories/factories.cpp CheckLibrary	implemented	Index global registry hashes in order, then search owned factories. Simulator callback bindings live separately on RequirementSystem.
 0x233b720	c6::requirements::Definition::Matches	tests/c6/requirements/requirements.cpp definition_values	implemented	Uses concrete gameplay definitions. Compares ordered arguments and metadata except ID.
 0x233b940	c6::modifiers::TextProvider::TextProvider	tests/c6/modifiers/instance.cpp main	implemented	-
 0x233d5b0	c6::modifiers::Validation::Validation	tests/c6/modifiers/instance.cpp main	implemented	-

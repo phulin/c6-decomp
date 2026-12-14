@@ -10,7 +10,16 @@ Definition Definition::Create(std::string&& name, std::uint32_t type, std::int32
                               std::int32_t likeliness, std::int32_t weight, bool inverse,
                               bool persistent, bool reverse, bool triggered, modifiers::ModifierArguments&& args) {
     // Both rvalue parameters are copied by the native constructor.
-    return {weight, inverse, persistent, triggered, name, type, impact, likeliness, reverse, args};
+    Definition definition(name, type);
+    definition.arguments.assign(args.begin(), args.end());
+    definition.impact = impact;
+    definition.likeliness = likeliness;
+    definition.progress_weight = weight;
+    definition.inverse = inverse;
+    definition.persistent = persistent;
+    definition.reverse = reverse;
+    definition.triggered = triggered;
+    return definition;
 }
 
 // Linux XP2 RVA 0x233b870
@@ -1077,7 +1086,7 @@ void SimpleRequirement::PushTextArguments(GameEffects::LocalizedString & str) co
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x233b720
-bool Definition::Matches(const Definition* other) const {
+bool Definition::Matches(GameEffects::IRequirementDefinition* other) const {
     return other && GetTypeId() == other->GetTypeId() && GetImpact() == other->GetImpact() &&
            GetLikeliness() == other->GetLikeliness() && GetProgressWeight() == other->GetProgressWeight() &&
            IsInverse() == other->IsInverse() && IsPersistent() == other->IsPersistent() &&

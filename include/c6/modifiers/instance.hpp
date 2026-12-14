@@ -149,7 +149,7 @@ struct DatabaseUtility {
 
 struct EffectBindings {
     ModifierRegistry modifiers;
-    RequirementLibrary::Registry requirements;
+    RequirementSystem::Registry requirements;
     std::function<void(GameEventHandler&)> bind_events;
     std::function<void()> initialize_logging;
     std::function<void(Validation&)> before_load, after_load;
