@@ -1,6 +1,5 @@
 #include "GameCore/Cache/City/Manager.hpp"
 
-// XP2 test 0x271c100 Manager::GetCity
 // XP2 test 0x271c170 Manager::GetCityAt
 // XP2 test 0x271c1f0 Manager::GetDistrict
 // XP2 test 0x271c260 Manager::GetDistrictAt

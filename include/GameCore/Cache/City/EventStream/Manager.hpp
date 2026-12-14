@@ -5,7 +5,11 @@
 
 #include <span>
 
-namespace c6 { struct PowerRules; }
+namespace c6 { struct BorderExpansion; struct PowerRules; }
+namespace c6::city_transfer { struct World; }
+namespace c6::deals { struct Treaties; }
+namespace c6::diplomacy { struct PlayerDiplomacy; }
+namespace c6::trade { struct Manager; }
 
 namespace GameCore::Cache::City::EventStream {
 
@@ -17,10 +21,15 @@ struct Owners {
     std::span<const PlayerTypes> alive;
     const PlayerTypes& localPlayer;
     const c6::PowerRules& power;
+    const c6::BorderExpansion& border;
+    const c6::city_transfer::World& transfers;
+    c6::trade::Manager& trade;
+    int populationPerDistrict;
+    std::span<const c6::diplomacy::PlayerDiplomacy> diplomacy{};
+    const c6::deals::Treaties* treaties = nullptr;
 };
 
 extern KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 21504> ms_aEventInstances;
-
 
 // Linux XP2 RVA 0x2717850 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {

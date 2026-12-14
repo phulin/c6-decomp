@@ -2006,14 +2006,9 @@ void Record::ChangeMaxUnitLevel(int iDelta) {
     max_unit_level = Id(Hash(max_unit_level) + Hash(iDelta));
 }
 
-// XP2 pending 0x2717930
+// Linux XP2 RVA 0x2717930
 bool Record::HasCityBuildAI() const {
-    /* XP2 assembly
-    0x2717930: cmp    QWORD PTR [rdi+0x1958],0x0
-    0x2717938: setne  al
-    0x271793b: ret
-    */
-    ::xp2::unimplemented(0x2717930);
+    return has_city_build_ai;
 }
 
 // XP2 pending 0x2894350

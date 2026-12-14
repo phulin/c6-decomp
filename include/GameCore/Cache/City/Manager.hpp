@@ -1,13 +1,13 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <span>
 
 namespace GameCore::Cache::City {
 
 class Manager {
 public:
-    // XP2 declaration 0x271c100
-    static const GameCore::Cache::City::Instance * GetCity(const GameCore::Player::ComponentID & kCityID);
+    static const GameCore::Cache::City::Instance * GetCity(const GameCore::Player::ComponentID& id, std::span<Player::Instance* const> players);
     // XP2 declaration 0x271c170
     static const GameCore::Cache::City::Instance * GetCityAt(const GameCore::PlotCoord & kLocation);
     // XP2 declaration 0x271c1f0

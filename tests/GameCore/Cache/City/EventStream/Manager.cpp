@@ -1,5 +1,6 @@
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Cache/City/Manager.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -10,6 +11,7 @@
 #include "GameCore/Reporting/Event/functions.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/map/fixture.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
 #include <EASTL/list.h>
 
 namespace {
@@ -73,9 +75,12 @@ void city_events() {
     c6::CachedTurn* players[] = {nullptr, nullptr, &player};
     const PlayerTypes alive[] = {owner};
     c6::PowerRules power;
+    c6::BorderExpansion border{f.map, f.gameplay};
+    c6::city_transfer::World transfers{f.cities};
+    c6::trade::Manager trade{f.map};
     Engine engine;
     Services::ms_pkEngineUtility = &engine;
-    Manager::Initialize({f.world, map, players, alive, owner, power});
+    Manager::Initialize({f.world, map, players, alive, owner, power, border, transfers, trade, 3});
     auto& cities = player.EditCities();
     check(Manager::Add(Command::CREATE, nullptr, false) == UINT32_MAX, "null city sentinel");
     char name[] = "First";
@@ -107,8 +112,13 @@ void city_events() {
     Dispatcher::Receive({0xfa5b1159, 3, {cityType, create}});
     Dispatcher::EnableUpdates(true);
     auto* city = cities.Find(cityID);
+    using Lookup = GameCore::Cache::City::Manager;
+    check(Lookup::GetCity({2, 2, cityID}, players) == city &&
+          !Lookup::GetCity({1, 2, cityID}, players) && !Lookup::GetCity({64, 2, cityID}, players) &&
+          !Lookup::GetCity({}, players), "cache city lookup rejects absent players and invalid IDs");
     const auto& attributes = map.GetPlot(1, 2)->GetCityAttributes();
-    check(city && city->GetPopulation() == 5 && city->GetOwner() == owner &&
+    check(city && city->GetPopulation() == 5 && city->GetDistricts().GetNumZonedDistrictsRequiringPopulation() == 5 &&
+          city->GetOwner() == owner &&
           city->GetProperties().at(17).AsInt() == 5 && attributes.GetPlayer() == 2 &&
           attributes.purchased && attributes.purchased->id == cityID &&
           !ms_aEventInstances.is_element_valid(create), "create delivers while send is disabled");
@@ -151,7 +161,72 @@ void city_events() {
     reporting::EndBlock(0);
     check(engine.blocks == std::vector<unsigned>{0xe05ec908, 0xd559f80d, 0xd559f80d, 0xe05ec908},
           "nested block dispatch and empty end");
-    Dispatcher::Receive({0x53f22816, 0, {cityType, enqueue(Command::DESTROY, 0)}});
+    // Bind a live city to its real district, yield and identity owners.
+    c6::religion::PlayerReligion religion{2};
+    c6::plot_yield::Player mapped;
+    f.yields.players.slots[2] = {0, &mapped};
+    f.defs.yields.resize(6);
+    c6::PlayerDistrictProduction production{};
+    c6::DistrictProduction districts{production, f.yields, {}};
+    auto& live = f.cities.players[2].cities.try_emplace(cityID, WorkerCityID{2, cityID}, religion).first->second;
+    check(live.HasCityBuildAI(), "constructed AI ownership");
+    live.has_city_build_ai = false;
+    live.identity.location = live.view.location = {1, 2};
+    live.identity.always_loyal = 1;
+    live.city.population = 11;
+    live.city.growth.food_q8 = 303;
+    live.queue.effects.districts = &districts;
+    live.yields.emplace(c6::CityYields{live.city, live.citizens, live.queue, f.yields, live.plot_state});
+    live.EditDynamicProperties().SetVariant(17, 99);
+    f.faith.players[2].pantheon = 3;
+    c6::identity::Player identityPlayers[] = {{{}, 2}};
+    const c6::identity::CulturalIdentity* identities[] = {&live.identity};
+    transfers.pressure.map = &f.map;
+    transfers.pressure.alive = identityPlayers;
+    transfers.pressure.cities = identities;
+    Data::TypedVariantMap data;
+    reporting::AddID(live.GetComponentID(), data);
+    engine.sent.clear();
+    Dispatcher::Send(0x10419f1f, &data);
+    check(engine.sent.size() == 1 && engine.sent[0].hType == 0x10419f1f &&
+          engine.sent[0].kStreamID.hType == cityType && !live.HasCityBuildAI(), "live city update publication");
+    const auto liveKey = engine.sent[0].kStreamID.uiID;
+    const auto& snapshot = ms_aEventInstances[liveKey].data;
+    check(snapshot.m_kCommon.m_eCommand == Command::UPDATE && snapshot.m_kCityAi.m_eCommand == Command::INVALID &&
+          snapshot.m_kPower.m_eCommand == Command::UPDATE && snapshot.m_kTrade.m_eCommand == Command::UPDATE,
+          "unconditional children and absent AI");
+    live.city.population = 19;
+    live.EditDynamicProperties().SetVariant(17, 77);
+    Dispatcher::Receive(engine.sent[0]);
+    check(city->GetPopulation() == 11 && city->GetProperties().at(17).AsInt() == 99 &&
+          city->GetGrowth().GetFood().raw == 303 && !ms_aEventInstances.size(), "queued snapshot isolated from live changes");
+
+    engine.sent.clear();
+    reporting::AddIDs(live.GetComponentID(), live.GetComponentID(), data);
+    Dispatcher::Send(0x5d706996, &data);
+    Dispatcher::Send(0x9648f000, &data);
+    data.SetVariant(0xd6fcf3e4, 2);
+    data.SetVariant(0xa1fbc372, 2);
+    Dispatcher::Send(0x7dddaff1, &data);
+    Dispatcher::Send(0xe05ec908, &data);
+    Dispatcher::Send(0xe869c8ff, &data);
+    check(engine.sent.size() == 8 && engine.sent[1].hType == 0x5d706996 && engine.sent[3].hType == 0x9648f000 &&
+          engine.sent[5].hType == 0x7dddaff1 && engine.sent[6].hType == 0xe05ec908 &&
+          engine.sent[7].hType == 0xe869c8ff, "paired and player-wide updates retain duplicates");
+    for (const auto& sent : engine.sent) Dispatcher::Receive(sent);
+    check(!ms_aEventInstances.size() && city->GetPopulation() == 19, "playback releases every key");
+    engine.sent.clear();
+    reporting::BeginBlock(0xe05ec908);
+    Dispatcher::Send(0xe66012a7, &data);
+    Dispatcher::Send(0x44855c91, &data);
+    Dispatcher::Send(0x1153df52, &data);
+    reporting::EndBlock(0xe05ec908);
+    check(engine.sent.empty(), "transfer block suppresses building, policy and resource updates");
+    Dispatcher::Send(0x53f22816, &data);
+    check(engine.sent.size() == 1 && engine.sent[0].kStreamID.uiID != UINT32_MAX, "live destroy publication");
+    Dispatcher::Receive(engine.sent[0]);
+    live.queue.effects.districts = nullptr;
+
     Manager::Process(enqueue(Command::UPDATE, 9));
     Manager::Process(enqueue(Command::INVALID, 10));
     check(!cities.Find(cityID) && !ms_aEventInstances.size(), "destroy, missing update and invalid command");

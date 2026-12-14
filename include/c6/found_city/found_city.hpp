@@ -404,7 +404,6 @@ public:
     // XP2 declaration 0x21274c0
     GameCore::AI::CityBuild & EditCityBuildAI();
     void ChangeMaxUnitLevel(int iDelta);
-    // XP2 declaration 0x2717930
     bool HasCityBuildAI() const;
     // XP2 declaration 0x2894350
     void Destruct();

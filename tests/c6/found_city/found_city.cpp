@@ -2280,7 +2280,6 @@ int main() {
 // XP2 test 0x1fe4b70 Instance::SetCityBuildAI
 // XP2 test 0x20214b0 Instance::GetAiController
 // XP2 test 0x21274c0 Instance::EditCityBuildAI
-// XP2 test 0x2717930 Instance::HasCityBuildAI
 // XP2 test 0x2894350 Instance::~Instance
 // XP2 test 0x2894370 Instance::IsKindOf
 // XP2 test 0x2894380 Instance::IsFinalKindOf

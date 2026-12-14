@@ -1,48 +1,16 @@
 #include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/Cache/Player/Cities.hpp"
+#include "c6/blocking.hpp"
+#include "c6/city_operation_requests.hpp"
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x271c100
-const GameCore::Cache::City::Instance * Manager::GetCity(const GameCore::Player::ComponentID & kCityID) {
-    /* XP2 assembly
-    0x271c100: push   r14
-    0x271c102: push   rbx
-    0x271c103: push   rax
-    0x271c104: mov    rbx,rdi
-    0x271c107: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x271c10c: test   al,al
-    0x271c10e: je     271c161
-    0x271c110: call   1ed7de0 <GameCore::Cache::Player::Manager::GetInstance()@plt>
-    0x271c115: mov    r14,rax
-    0x271c118: mov    rdi,rbx
-    0x271c11b: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x271c120: mov    rdi,r14
-    0x271c123: mov    esi,eax
-    0x271c125: call   1fb8f80 <GameCore::Cache::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x271c12a: test   al,al
-    0x271c12c: je     271c161
-    0x271c12e: mov    rdi,rbx
-    0x271c131: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x271c136: mov    edi,eax
-    0x271c138: call   1f389b0 <GameCore::Cache::Context::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x271c13d: mov    rdi,rax
-    0x271c140: call   1e060e0 <GameCore::Cache::Player::Instance::GetCities() const@plt>
-    0x271c145: mov    r14,rax
-    0x271c148: mov    rdi,rbx
-    0x271c14b: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x271c150: mov    rdi,r14
-    0x271c153: mov    esi,eax
-    0x271c155: add    rsp,0x8
-    0x271c159: pop    rbx
-    0x271c15a: pop    r14
-    0x271c15c: jmp    1e0f920 <GameCore::Cache::Player::Cities::Find(unsigned int) const@plt>
-    0x271c161: xor    eax,eax
-    0x271c163: add    rsp,0x8
-    0x271c167: pop    rbx
-    0x271c168: pop    r14
-    0x271c16a: ret
-    */
-    xp2::unimplemented(0x271c100);
+// Linux XP2 RVA 0x271c100
+const GameCore::Cache::City::Instance * Manager::GetCity(const GameCore::Player::ComponentID& id, std::span<Player::Instance* const> players) {
+    if (!id.IsValid()) return nullptr;
+    const auto owner = static_cast<unsigned>(id.GetOwner());
+    if (owner >= 64 || owner >= players.size() || !players[owner]) return nullptr;
+    return players[owner]->GetCities().Find(id.GetID());
 }
 
 // XP2 pending 0x271c170
