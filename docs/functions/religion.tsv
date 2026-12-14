@@ -99,7 +99,7 @@ rva	implementation	test	status	limits
 0x2b5ee50	GameCore::Player::Religion::GetReligionInMajorityOfCities	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Valid definition IDs, strict majority of all owned cities
 0x2b5f430	GameCore::Player::Religion::DoReligion	tests/GameCore/Player/Religion.cpp religion_activation, tobacco_faith	implemented	Caller supplies world religion, city and manager inputs, event and notification consumers
 0x2b5f500	GameCore::Player::Religion::GetFaithYield	tests/GameCore/Player/Religion.cpp faith_yield, tobacco_faith	implemented	Base plus signed Q8 percentage change
-0x2b5f550	GameCore::Player::Religion::CheckNewPurchases	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied notification acceptance, definitions, eligibility and quote queries, localized strings omitted
+0x2b5f550	GameCore::Player::Religion::CheckNewPurchases	tests/GameCore/Player/Religion.cpp faith_purchases, tests/GameCore/City/Training.cpp CheckLiveFaithPurchase	implemented	Bound records use CanTrain exclusion tests or CanConstruct before the live faith quote. Supplied notification acceptance and definition flags. No localized strings.
 0x2b5fad0	GameCore::Player::Religion::ChangeFaithBalance	tests/GameCore/Player/Religion.cpp faith_state	implemented	Saturating signed Q8
 0x2b5fb20	GameCore::Player::Religion::CanCreatePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Supplied capability and world selection, optional balance check
 0x2b5fbd0	GameCore::Player::Religion::SpreadMyReligion	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Live majorities, founder's spread range
@@ -114,9 +114,9 @@ rva	implementation	test	status	limits
 0x2b60910	GameCore::Player::Religion::GetAdjacentCityReligiousPressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Supplied founder alliance and trade manager queries
 0x2b60d20	GameCore::Player::Religion::SetFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Changed value report only
 0x2b60d80	GameCore::Player::Religion::SetFaithBalance	tests/GameCore/Player/Religion.cpp faith_state, pantheon_eligibility	implemented	Changed balance signal before report, subscriber effects supplied
-0x2b60e30	GameCore::Player::Religion::CanAffordUnit	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and formation-sensitive cost query
-0x2b60eb0	GameCore::Player::Religion::CanAffordBuilding	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
-0x2b60f30	GameCore::Player::Religion::CanAffordDistrict	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
+0x2b60e30	GameCore::Player::Religion::CanAffordUnit	tests/GameCore/Player/Religion.cpp faith_purchases, tests/GameCore/City/Training.cpp CheckLiveFaithPurchase	implemented	Supplied city roster. Bound records check owner and ID and use live City::Gold prices, standalone rows use the supplied cost query.
+0x2b60eb0	GameCore::Player::Religion::CanAffordBuilding	tests/GameCore/Player/Religion.cpp faith_purchases, tests/GameCore/City/Training.cpp CheckLiveFaithPurchase, tests/GameCore/AI/CityBuild.cpp buildingValues	implemented	Supplied city roster. Bound records check owner and ID and use live City::Gold prices, standalone rows use the supplied cost query.
+0x2b60f30	GameCore::Player::Religion::CanAffordDistrict	tests/GameCore/Player/Religion.cpp faith_purchases, tests/GameCore/City/Training.cpp CheckLiveFaithPurchase	implemented	Supplied city roster. Bound records check owner and ID and use live City::Gold prices, standalone rows use the supplied cost query.
 0x2b60fb0	GameCore::Player::Religion::CanAffordPlot	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Always false, no plot mutation
 0x2b60fc0	GameCore::Player::Religion::HasCreatedReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Requires a positive founded type
 0x2b61000	GameCore::Player::Religion::SetPantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Stores a resolved belief ID in world state

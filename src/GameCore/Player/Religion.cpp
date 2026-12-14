@@ -39,10 +39,37 @@ Q8 add_clamped(Q8 a, Q8 b) {
                               std::numeric_limits<Q8>::max()));
 }
 
+I32 faith_cost(const FaithCity& city, FaithItem kind, Id type, Id formation, FaithEffects& effects) {
+    if (!city.record) return effects.PurchaseCost(city.id, kind, type, formation);
+    const auto& gold = city.record->GetGold();
+    constexpr auto faith = static_cast<GameCore::YieldTypes>(PurchaseYield::faith);
+    switch (kind) {
+    case FaithItem::unit:
+        return gold.GetUnitPurchaseCost(faith, static_cast<GameCore::UnitTypes>(type),
+                                       static_cast<GameCore::MilitaryFormationTypes>(formation));
+    case FaithItem::building:
+        return gold.GetBuildingPurchaseCost(faith, static_cast<GameCore::BuildingTypes>(type));
+    case FaithItem::district:
+        return gold.GetDistrictPurchaseCost(faith, static_cast<GameCore::DistrictTypes>(type));
+    }
+    throw std::invalid_argument("unsupported faith item");
+}
+
+bool eligible_for_notice(const FaithCity& city, FaithItem kind, Id type, FaithEffects& effects) {
+    if (!city.record)
+        return kind == FaithItem::unit ? effects.CanTrain(city.id, type) : effects.CanConstruct(city.id, type);
+    const auto& queue = city.record->GetBuildQueue();
+    if (kind == FaithItem::unit) return queue.CanTrain(type, 0, false, false, true);
+    ConstructionResults result;
+    return queue.CanConstruct(type, result);
+}
+
 bool affordable(Id player, std::uint32_t city, FaithItem kind, Id type, Id formation,
                 const FaithInputs& in, FaithEffects& effects) {
-    if (std::ranges::find(in.cities, city, &FaithCity::id) == in.cities.end()) return false;
-    const auto cost = effects.PurchaseCost(city, kind, type, formation);
+    const auto it = std::ranges::find(in.cities, city, &FaithCity::id);
+    if (it == in.cities.end()) return false;
+    if (it->record && (it->record->GetOwner() != player || it->record->GetID() != city)) return false;
+    const auto cost = faith_cost(*it, kind, type, formation, effects);
     return cost <= (in.world.players.at(player).GetFaithBalance() >> 8);
 }
 
@@ -843,10 +870,8 @@ void Religion::CheckNewPurchases(Simulation::Religion::Q8 delta, const Simulatio
     const auto projected = Simulation::Religion::add_clamped(state.GetFaithBalance(), delta);
     const auto check_item = [&](Simulation::Religion::FaithItem kind, Simulation::Religion::Id type) {
         for (const auto& city : in.cities) {
-            const bool eligible = kind == Simulation::Religion::FaithItem::unit ? effects.CanTrain(city.id, type)
-                                                          : effects.CanConstruct(city.id, type);
-            if (!eligible) continue;
-            const auto cost = effects.PurchaseCost(city.id, kind, type, 0);
+            if (!Simulation::Religion::eligible_for_notice(city, kind, type, effects)) continue;
+            const auto cost = Simulation::Religion::faith_cost(city, kind, type, 0, effects);
             if (cost <= (projected >> 8) && cost > (state.GetFaithBalance() >> 8)) {
                 effects.NotifyPurchase(id, kind, type);
                 break;

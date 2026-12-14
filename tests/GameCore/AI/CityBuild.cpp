@@ -2386,8 +2386,19 @@ void buildingValues() {
     GameCore::Definition::Yield faith;
     faith.SetCollectionIndex(f.defs.types.faith);
     granary.SetPurchaseYieldReference(&faith);
-    check(ai.GetBestBuilding(best, false, false) == 0 && best == 5 * score,
-          "live purchase yield index selects the affordable faith bonus");
+    granary.SetCost(65);
+    f.record.gold.Initialize(f.record, {5, 3, 2, 0});
+    f.record.gold.ChangeBuildingCostModifier(0, 20);
+    auto& balance = f.faith.players[0].faith_q8;
+    balance = 100 * 256 - 1;
+    const auto calls = f.gameplay.calls;
+    check(ai.GetBestBuilding(best, false, false) == 0 && best == score,
+          "one Q8 unit short of the discounted and rounded faith quote");
+    ++balance;
+    check(ai.GetBestBuilding(best, false, false) == 0 && best == 5 * score &&
+          balance == 100 * 256 && f.gameplay.calls == calls,
+          "live purchase yield and exact balance select the faith bonus without a debit or draw");
+    granary.SetCost(0);
     granary.SetPurchaseYieldReference(nullptr);
     granary.SetIsMustPurchase(false);
     granary.SetIsIsWonder(true);

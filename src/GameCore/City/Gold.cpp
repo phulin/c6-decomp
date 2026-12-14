@@ -4,9 +4,17 @@
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Training.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -337,46 +345,184 @@ void Gold::SetBuildingFaithPurchaseByDistrict(Simulation::Int district, bool ena
     }
 }
 
+namespace {
+bool HasPurchaseCatalog() {
+    return Context::Globals::GetContext() && Context::Globals::GetDefinitions();
+}
+
+// Collection::Find accepts a numeric index and favors the latest duplicate.
+// The hash overloads instead walk insertion order and return the first match.
+template<class Rows>
+int PurchaseIndex(const Rows& rows, HashID hash) {
+    for (const auto& row : rows)
+        if (row && row->GetTypeHash() == hash.ID) return static_cast<int>(row->GetCollectionIndex());
+    return -1;
+}
+
+int BuildingIndex(const Instance* city, HashID hash) {
+    if (HasPurchaseCatalog()) return PurchaseIndex(Definitions::GetBuildingDefinitions(), hash);
+    const auto* buildings = city ? city->GetBuildQueue().effects.buildings : nullptr;
+    if (buildings) {
+        const auto rows = buildings->definitions;
+        for (int i = 0; i < std::ssize(rows); ++i)
+            if (rows[i].rules.type_hash == hash.ID) return i;
+    }
+    return -1;
+}
+
+int UnitIndex(const Instance* city, HashID hash) {
+    if (HasPurchaseCatalog()) return PurchaseIndex(Definitions::GetUnitDefinitions(), hash);
+    const auto* units = city ? city->GetBuildQueue().effects.units : nullptr;
+    if (units) {
+        const auto rows = units->definitions;
+        for (int i = 0; i < std::ssize(rows); ++i) {
+            auto key = rows[i].hash;
+            if (!key && units->creation && Simulation::Valid(units->creation->grants.types, i))
+                key = units->creation->grants.types[i].hash;
+            if (key == hash.ID) return i;
+        }
+    }
+    return -1;
+}
+
+int DistrictIndex(const Instance& city, HashID hash) {
+    if (HasPurchaseCatalog()) return PurchaseIndex(Definitions::GetDistrictDefinitions(), hash);
+    const auto* districts = city.GetBuildQueue().effects.districts;
+    if (districts) {
+        const auto rows = districts->player.definitions;
+        for (int i = 0; i < std::ssize(rows); ++i)
+            if (rows[i].hash == hash.ID) return i;
+    }
+    return -1;
+}
+} // namespace
+
+// Linux XP2 RVA 0x28882b0
+bool Gold::IsBuildingFaithPurchaseEnabled(HashID itemHash) const {
+    const int index = BuildingIndex(record, itemHash);
+    return Simulation::Valid(building_faith, index) && building_faith[index] > 0;
+}
+
+// Linux XP2 RVA 0x2888360
+bool Gold::IsUnitFaithPurchaseEnabled(HashID itemHash) const {
+    const int index = UnitIndex(record, itemHash);
+    return Simulation::Valid(unit_faith, index) && unit_faith[index] > 0;
+}
+
 // Linux XP2 RVA 0x2888410
-bool Gold::IsUnitFaithPurchaseEnabled(Simulation::Int index) const {
-    return index != -1 && unit_faith.at(index) > 0;
+bool Gold::IsUnitFaithPurchaseEnabled(UnitTypes unit) const {
+    const int index = static_cast<int>(unit);
+    return Simulation::Valid(unit_faith, index) && unit_faith[index] > 0;
 }
 
 // Linux XP2 RVA 0x2888460
-bool Gold::IsBuildingFaithPurchaseEnabled(Simulation::Int index) const {
-    return index != -1 && building_faith.at(index) > 0;
+bool Gold::IsBuildingFaithPurchaseEnabled(BuildingTypes building) const {
+    const int index = static_cast<int>(building);
+    return Simulation::Valid(building_faith, index) && building_faith[index] > 0;
+}
+
+bool Gold::IsUnitFaithPurchaseEnabled(int index) const {
+    return IsUnitFaithPurchaseEnabled(static_cast<UnitTypes>(index));
+}
+
+bool Gold::IsBuildingFaithPurchaseEnabled(int index) const {
+    return IsBuildingFaithPurchaseEnabled(static_cast<BuildingTypes>(index));
+}
+
+// Linux XP2 RVA 0x28887b0
+int Gold::GetPurchaseCostByHash(YieldTypes yield, HashID itemHash, MilitaryFormationTypes formation) const {
+    if (!record) return 0;
+    if (const int building = BuildingIndex(record, itemHash); building != -1)
+        return GetBuildingPurchaseCost(yield, static_cast<BuildingTypes>(building));
+    if (const int unit = UnitIndex(record, itemHash); unit != -1)
+        return GetUnitPurchaseCost(yield, static_cast<UnitTypes>(unit), formation);
+    if (const int district = DistrictIndex(GetCity(), itemHash); district != -1)
+        return GetDistrictPurchaseCost(yield, static_cast<DistrictTypes>(district));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2888fc0
+bool Gold::CanPlaceUnitByHash(HashID hID) const {
+    if (!record) return false;
+    const int unit = UnitIndex(record, hID);
+    return unit != -1 && CanPlaceUnit(static_cast<UnitTypes>(unit));
 }
 
 } // namespace GameCore::City
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x2889710
-Int CityPurchase::GetUnitCostModifier(Int index) const {
-    const auto& list = gold ? gold->unit_discount : unit_discount;
+namespace {
+Int PurchaseModifier(const std::vector<Int>& list, Int index) {
     return list.empty() ? 0 : list.at(index);
 }
 
-// Linux XP2 RVA 0x2889740
-Int CityPurchase::GetBuildingCostModifier(Int index) const {
-    const auto& list = gold ? gold->building_discount : building_discount;
-    return list.empty() ? 0 : list.at(index);
-}
+// A command can also operate on a standalone production queue. Keep that
+// binding local to the query, never store a command on a long-lived city.
+struct PurchaseView {
+    const GameCore::City::BuildQueue& queue;
+    const GameCore::City::Gold* gold;
+    const CityPurchase* command;
 
-// Linux XP2 RVA 0x2889770
-Int CityPurchase::GetDistrictCostModifier(Int index) const {
-    const auto& list = gold ? gold->district_discount : district_discount;
-    return list.empty() ? 0 : list.at(index);
-}
+    explicit PurchaseView(const GameCore::City::Gold& g)
+        : queue(g.GetCity().GetBuildQueue()), gold(&g), command(nullptr) {}
+    explicit PurchaseView(const CityPurchase& p)
+        : queue(p.queue), gold(p.gold), command(&p) {}
 
-// Linux XP2 RVA 0x2887bc0
-Int CityPurchase::GetUnitPurchaseCost(Yield yield, Int index, Int formation) const {
+    const GameCore::City::Placement* World() const {
+        if (gold && gold->record && gold->record->GetDistricts().world)
+            return gold->record->GetDistricts().world;
+        return command ? command->territory : nullptr;
+    }
+
+    Int OwnerBonus(Yield yield) const {
+        const auto* world = World();
+        const auto* live = queue.effects.units ? queue.effects.units->creation : nullptr;
+        const auto* grants = world ? &world->grants : live ? &live->grants : nullptr;
+        const auto* components = grants ? grants->game.components : nullptr;
+        const auto* manager = components ? components->ActiveManager() : nullptr;
+        const auto owner = gold && gold->record ? gold->record->GetOwner() : command->owner.id;
+        if (manager && Valid(manager->roster, owner)) {
+            const auto* bonuses = GameCore::Player::Bonuses::Get(*manager, owner);
+            if (bonuses && bonuses->state)
+                return bonuses->state->GetTotalBonus(yield == Yield::gold ? 0x7530bd65u : 0xc25143f9u);
+        }
+        return command ? (yield == Yield::gold ? command->gold_bonus : command->faith_bonus) : 0;
+    }
+
+    Int FounderDiscount(Int index) const {
+        if (const auto* world = World(); world && gold && gold->record) {
+            const auto majority = gold->GetCity().GetReligion().GetMajorityReligion();
+            if (majority <= 0 || !world->religions.IsEnabledByThisReligion(majority, index)) return 0;
+            const auto* row = world->religions.GetReligion(majority);
+            if (!row || row->founder == -1) return 0;
+            const auto& players = world->grants.players;
+            const auto it = players.find(row->founder);
+            return it == players.end() ? 0 : it->second.religion.GetReligionBuildingDiscount();
+        }
+        if (!command || command->majority_religion <= 0 || !command->enabled_by_religion ||
+            !command->enabled_by_religion(command->majority_religion, index) || !command->founder_discount) return 0;
+        return command->founder_discount(command->majority_religion);
+    }
+
+    Int UnitCost(Yield, Int, Int) const;
+    Int BuildingCost(Yield, Int) const;
+    Int DistrictCost(Yield, Int) const;
+};
+
+Int PurchaseView::UnitCost(Yield yield, Int index, Int formation) const {
     const auto* units = queue.effects.units;
     if (!units || !Valid(units->definitions, index)) return 0;
-    auto cost = CalculatePurchaseCostFromProductionCost(queue.GetUnitProductionCost(index, formation), yield);
-    const auto percent = Add(GetUnitCostModifier(index), yield == Yield::gold ? gold_bonus : faith_bonus);
+    auto cost = CityPurchase::CalculatePurchaseCostFromProductionCost(queue.GetUnitProductionCost(index, formation), yield);
+    const auto modifier = gold ? gold->GetUnitCostModifier(static_cast<GameCore::UnitTypes>(index))
+                               : command->GetUnitCostModifier(index);
+    const auto percent = Add(modifier, OwnerBonus(yield));
     if (percent != 0) cost = Discount(cost, percent);
-    if (units->definitions[index].formation_class != 2) {
+    const auto* definition = GameCore::City::HasPurchaseCatalog()
+        ? GameCore::Definitions::GetUnitDefinitions().At(index) : nullptr;
+    const auto formation_class = definition ? Harvest::NameToFormationClassType(definition->GetFormationClassHash())
+                                            : units->definitions[index].formation_class.value_or(-1);
+    if (formation_class != 2) {
         const auto favored = units->player.GetFavoredProductionYield();
         const auto discount = units->player.GetFavoredProductionYieldModifier();
         if (favored == yield) {
@@ -384,7 +530,7 @@ Int CityPurchase::GetUnitPurchaseCost(Yield yield, Int index, Int formation) con
             cost = Subtract(cost, amount >> 8);
         } else if (favored == Yield::production) {
             if (discount >= 256) {
-                cost = CalculatePurchaseCostFromProductionCost(units->player.GetCost(index), yield);
+                cost = CityPurchase::CalculatePurchaseCostFromProductionCost(units->player.GetCost(index), yield);
             } else {
                 cost = Int((Wide{Whole(cost)} * 256) / Subtract(256, discount)) >> 8;
             }
@@ -393,28 +539,104 @@ Int CityPurchase::GetUnitPurchaseCost(Yield yield, Int index, Int formation) con
     return RoundQuote(cost);
 }
 
-// Linux XP2 RVA 0x2887e30
-Int CityPurchase::GetBuildingPurchaseCost(Yield yield, Int index) const {
+Int PurchaseView::BuildingCost(Yield yield, Int index) const {
     const auto* building = Completion(queue, index);
-    if (!building) return 0;
-    auto cost = CalculatePurchaseCostFromProductionCost(building->definition_cost, yield);
-    cost = AdjustWholeForGameSpeed(building->economic, cost);
-    auto percent = Add(GetBuildingCostModifier(index), yield == Yield::gold ? gold_bonus : faith_bonus);
-    if (majority_religion > 0 && enabled_by_religion && enabled_by_religion(majority_religion, index) &&
-        founder_discount) percent = Add(percent, founder_discount(majority_religion));
+    const auto* definition = GameCore::City::HasPurchaseCatalog()
+        ? GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<std::uint32_t>(index)) : nullptr;
+    if (!building && !definition) return 0;
+    const auto base = definition ? definition->GetCost() : building->definition_cost;
+    auto cost = CityPurchase::CalculatePurchaseCostFromProductionCost(base, yield);
+    const auto* world = World();
+    const auto speed = world ? world->grants.economic : building ? building->economic : Economic{100};
+    cost = AdjustWholeForGameSpeed(speed, cost);
+    const auto modifier = gold ? gold->GetBuildingCostModifier(static_cast<GameCore::BuildingTypes>(index))
+                               : command->GetBuildingCostModifier(index);
+    auto percent = Add(modifier, OwnerBonus(yield));
+    percent = Add(percent, FounderDiscount(index));
     if (percent > 0) cost = Discount(cost, percent);
     return RoundQuote(cost);
 }
 
-// Linux XP2 RVA 0x2887ff0
-Int CityPurchase::GetDistrictPurchaseCost(Yield yield, Int index) const {
+Int PurchaseView::DistrictCost(Yield yield, Int index) const {
     const auto* work = queue.effects.districts;
     if (!work || !Valid(work->player.definitions, index)) return 0;
-    auto cost = CalculatePurchaseCostFromProductionCost(work->player.GetCost(index), yield);
-    const auto percent = Add(GetDistrictCostModifier(index), yield == Yield::gold ? gold_bonus : faith_bonus);
+    auto cost = CityPurchase::CalculatePurchaseCostFromProductionCost(work->player.GetCost(index), yield);
+    const auto modifier = gold ? gold->GetDistrictCostModifier(static_cast<GameCore::DistrictTypes>(index))
+                               : command->GetDistrictCostModifier(index);
+    const auto percent = Add(modifier, OwnerBonus(yield));
     if (percent > 0) cost = Discount(cost, percent);
     return RoundQuote(cost);
 }
+
+} // namespace
+
+Int CityPurchase::GetDistrictCostModifier(Int index) const {
+    return gold ? gold->GetDistrictCostModifier(static_cast<GameCore::DistrictTypes>(index))
+                : PurchaseModifier(district_discount, index);
+}
+
+Int CityPurchase::GetBuildingCostModifier(Int index) const {
+    return gold ? gold->GetBuildingCostModifier(static_cast<GameCore::BuildingTypes>(index))
+                : PurchaseModifier(building_discount, index);
+}
+
+Int CityPurchase::GetUnitCostModifier(Int index) const {
+    return gold ? gold->GetUnitCostModifier(static_cast<GameCore::UnitTypes>(index))
+                : PurchaseModifier(unit_discount, index);
+}
+
+Int CityPurchase::GetUnitPurchaseCost(Yield yield, Int index, Int formation) const {
+    return PurchaseView{*this}.UnitCost(yield, index, formation);
+}
+
+Int CityPurchase::GetBuildingPurchaseCost(Yield yield, Int index) const {
+    return PurchaseView{*this}.BuildingCost(yield, index);
+}
+
+Int CityPurchase::GetDistrictPurchaseCost(Yield yield, Int index) const {
+    return PurchaseView{*this}.DistrictCost(yield, index);
+}
+
+} // namespace Simulation
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2889710
+int Gold::GetUnitCostModifier(UnitTypes unit) const {
+    return Simulation::PurchaseModifier(unit_discount, static_cast<int>(unit));
+}
+
+// Linux XP2 RVA 0x2889740
+int Gold::GetBuildingCostModifier(BuildingTypes building) const {
+    return Simulation::PurchaseModifier(building_discount, static_cast<int>(building));
+}
+
+// Linux XP2 RVA 0x2889770
+int Gold::GetDistrictCostModifier(DistrictTypes district) const {
+    return Simulation::PurchaseModifier(district_discount, static_cast<int>(district));
+}
+
+// Linux XP2 RVA 0x2887bc0
+int Gold::GetUnitPurchaseCost(YieldTypes yield, UnitTypes unit, MilitaryFormationTypes formation) const {
+    return Simulation::PurchaseView{*this}.UnitCost(static_cast<Simulation::PurchaseYield>(yield),
+        static_cast<int>(unit), static_cast<int>(formation));
+}
+
+// Linux XP2 RVA 0x2887e30
+int Gold::GetBuildingPurchaseCost(YieldTypes yield, BuildingTypes building) const {
+    return Simulation::PurchaseView{*this}.BuildingCost(static_cast<Simulation::PurchaseYield>(yield),
+        static_cast<int>(building));
+}
+
+// Linux XP2 RVA 0x2887ff0
+int Gold::GetDistrictPurchaseCost(YieldTypes yield, DistrictTypes district) const {
+    return Simulation::PurchaseView{*this}.DistrictCost(static_cast<Simulation::PurchaseYield>(yield),
+        static_cast<int>(district));
+}
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2422180
 void CityPurchase::ChangePlotCostModifier(Int delta) noexcept {
@@ -649,16 +871,63 @@ bool AdjustCanFaithPurchaseDistricts::Remove(GameCore::Player::Governors&, GameC
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x2888e90
+namespace {
+bool LivePlacement(const GameCore::City::BuildQueue& queue, Int unit, const PlotCoord& location) {
+    const auto* units = queue.effects.units;
+    if (!units || !Valid(units->definitions, unit) || !units->creation || !location.IsValid()) return false;
+    const auto& live = *units->creation;
+    if (!Valid(live.grants.types, unit)) return false;
+    const auto* definition = GameCore::City::HasPurchaseCatalog()
+        ? GameCore::Definitions::GetUnitDefinitions().At(unit) : nullptr;
+    const auto domain = definition ? NameToDomainType(definition->GetDomainHash()) : units->definitions[unit].domain;
+    const auto center = queue.parent ? queue.GetCity().GetLocation() : live.center;
+    if (domain == 0 && location == center &&
+        !live.CanBuildUnitsOfDomain(queue.effects.districts, 0, units->sea_domain_valid)) return false;
+    return !live.Blocked(unit, location, true);
+}
+
+template<class CanPlace>
+bool PlacementScan(const GameCore::City::BuildQueue& queue, Int unit, Int center,
+                   const std::function<bool(Int)>& hero, CanPlace can_place) {
+    const auto* units = queue.effects.units;
+    if (!units || !Valid(units->definitions, unit)) return false;
+    const auto& def = units->definitions[unit];
+    const auto* definition = GameCore::City::HasPurchaseCatalog()
+        ? GameCore::Definitions::GetUnitDefinitions().At(unit) : nullptr;
+    if (definition ? definition->IsStackable() : def.stackable) return true;
+    const bool holy = (definition ? definition->IsTrackReligion() : def.tracks_religion) || (hero && hero(unit));
+    const auto* work = queue.effects.districts;
+    if (work && (holy || (definition ? definition->GetCombat() : def.combat) > 0)) {
+        const auto domain = definition ? NameToDomainType(definition->GetDomainHash()) : def.domain;
+        Int holy_site = -1;
+        for (const auto* district : work->districts) {
+            if (!district || !district->IsComplete() || district->IsPillaged()) continue;
+            const auto type = district->GetType();
+            if (work->IsOccupiedByEnemy(type) || !Valid(work->player.definitions, type)) continue;
+            if (holy) {
+                // The religious branch keeps the last eligible location.
+                const auto* row = GameCore::City::HasPurchaseCatalog()
+                    ? GameCore::Definitions::GetDistrictDefinitions().At(type) : nullptr;
+                if (row ? row->IsAllowsHolyCity() : work->player.definitions[type].allows_holy_city)
+                    holy_site = district->plot;
+            } else if (district->GetMilitaryDomain(&work->player.definitions[type]) == domain &&
+                       can_place(district->plot)) {
+                return true;
+            }
+        }
+        if (holy_site >= 0 && can_place(holy_site)) return true;
+    }
+    return center >= 0 && can_place(center);
+}
+} // namespace
+
 bool CityPurchase::CanPlaceAtLocation(Int unit, Int plot) const {
     const auto* units = queue.effects.units;
     if (!units || !Valid(units->definitions, unit) || plot < 0) return false;
     if (const auto* live = units->creation) {
+        if (!live->grants.game.map) return false;
         const auto* tile = live->grants.game.map->GetPlot(plot);
-        if (!tile || (units->definitions[unit].domain == 0 &&
-            tile->location == live->center &&
-            !live->CanBuildUnitsOfDomain(queue.effects.districts, 0, units->sea_domain_valid))) return false;
-        return !live->Blocked(unit, tile->location, true);
+        return tile && LivePlacement(queue, unit, tile->location);
     }
     if (!units_at) return false;
     const auto residents = units_at(plot, unit);
@@ -669,36 +938,45 @@ bool CityPurchase::CanPlaceAtLocation(Int unit, Int plot) const {
     return true;
 }
 
-// Linux XP2 RVA 0x2888bb0
 bool CityPurchase::CanPlaceUnit(Int unit) const {
-    const auto* units = queue.effects.units;
-    if (!units || !Valid(units->definitions, unit)) return false;
-    const auto& def = units->definitions[unit];
-    if (def.stackable) return true;
-    const auto& hero = units->creation ? units->creation->hero_at_holy_site : hero_at_holy_site;
-    const bool holy = def.tracks_religion || (hero && hero(unit));
-    const auto* work = queue.effects.districts;
-    if (work && (holy || def.combat > 0)) {
-        Int holy_site = -1;
-        for (const auto* district : work->districts) {
-            if (!district || !district->IsComplete() || district->IsPillaged()) continue;
-            const auto type = district->GetType();
-            if (work->IsOccupiedByEnemy(type)) continue;
-            if (holy) {
-                // The religious branch keeps the last eligible location.
-                if (work->player.definitions[type].allows_holy_city) holy_site = district->plot;
-            } else if (district->GetMilitaryDomain(&work->player.definitions[type]) == def.domain &&
-                       CanPlaceAtLocation(unit, district->plot)) {
-                return true;
-            }
-        }
-        if (holy_site >= 0 && CanPlaceAtLocation(unit, holy_site)) return true;
-    }
-    return CanPlaceAtLocation(unit, units->creation
-        ? units->creation->grants.game.map->GetPlotIndex(units->creation->center) : center);
+    const auto* live = queue.effects.units ? queue.effects.units->creation : nullptr;
+    if (live && gold && gold->record && &gold->GetCity().GetBuildQueue() == &queue)
+        return gold->CanPlaceUnit(static_cast<GameCore::UnitTypes>(unit));
+    return PlacementScan(queue, unit, live && live->grants.game.map ? live->grants.game.map->GetPlotIndex(live->center) : center,
+        live ? live->hero_at_holy_site : hero_at_holy_site, [&](Int plot) { return CanPlaceAtLocation(unit, plot); });
 }
 
+} // namespace Simulation
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2888e90
+bool Gold::CanPlaceAtLocation(UnitTypes unit, const PlotCoord& location) const {
+    return record && Simulation::LivePlacement(GetCity().GetBuildQueue(), static_cast<int>(unit), location);
 }
+
+// Linux XP2 RVA 0x2888bb0
+bool Gold::CanPlaceUnit(UnitTypes unit) const {
+    if (!record) return false;
+    const auto& queue = GetCity().GetBuildQueue();
+    const auto* units = queue.effects.units;
+    const auto* definition = HasPurchaseCatalog()
+        ? Definitions::GetUnitDefinitions().At(static_cast<std::uint32_t>(unit)) : nullptr;
+    if (definition && definition->IsStackable()) return true;
+    if (!units || !Simulation::Valid(units->definitions, static_cast<int>(unit))) return false;
+    if (!definition && units->definitions[static_cast<int>(unit)].stackable) return true;
+    const auto* live = units->creation;
+    if (!live || !live->grants.game.map) return false;
+    const auto& map = *live->grants.game.map;
+    const auto& center = GetCity().GetLocation();
+    return Simulation::PlacementScan(queue, static_cast<int>(unit), center.IsValid() ? map.GetPlotIndex(center) : -1,
+        live->hero_at_holy_site, [&](int plot) {
+            const auto* tile = map.GetPlot(plot);
+            return tile && CanPlaceAtLocation(unit, tile->location);
+        });
+}
+
+} // namespace GameCore::City
 
 namespace GameCore::Player {
 

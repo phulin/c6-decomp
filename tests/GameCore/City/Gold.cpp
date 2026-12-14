@@ -1,4 +1,10 @@
 #include "GameCore/City/Gold.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/Purchase.hpp"
 #include "GameCore/City/Founding.hpp"
 
@@ -114,6 +120,91 @@ struct Fixture {
         queue.zoning_plots.assign(2, -1);
     }
 };
+
+void CheckHashPurchases() {
+    Fixture f;
+    GameCore::City::Instance city{{0, 17}, f.owner,
+        FoundCity::CityConstruction{.production = {2, 1, 2, 0, 0}}};
+    city.queue.effects.units = &f.training;
+    city.queue.effects.buildings = &f.buildings;
+    city.queue.effects.districts = &f.zoning;
+    auto& gold = city.gold;
+    const GameCore::HashID shared{0xff001122u}, missing{1u};
+    const auto coins = static_cast<GameCore::YieldTypes>(Yield::gold);
+    const auto faith = static_cast<GameCore::YieldTypes>(Yield::faith);
+    const auto corps = static_cast<GameCore::MilitaryFormationTypes>(1);
+    for (auto& row : f.building_defs) row.rules.type_hash = shared;
+    f.unit_defs[0].hash = f.zones[1].hash = shared;
+    gold.SetBuildingFaithPurchaseEnabled(1, true);
+    gold.SetUnitFaithPurchaseEnabled(0, true);
+    Check(!gold.IsBuildingFaithPurchaseEnabled(shared) && gold.IsUnitFaithPurchaseEnabled(shared) &&
+          !gold.IsBuildingFaithPurchaseEnabled(missing) && !gold.IsUnitFaithPurchaseEnabled(missing) &&
+          !gold.CanPlaceUnitByHash(missing) && !gold.GetPurchaseCostByHash(coins, missing, corps),
+          "first matching row and exact hash lookup, even for a valid numeric index");
+    gold.ChangeBuildingCostModifier(0, 20);
+    Check(gold.GetPurchaseCostByHash(coins, shared, corps) == 200 && gold.CanPlaceUnitByHash(shared),
+          "building wins a cross-collection collision, placement only searches units");
+    f.building_defs[0].rules.type_hash = 42;
+    Check(gold.IsBuildingFaithPurchaseEnabled(shared) && gold.GetPurchaseCostByHash(faith, shared, corps) == 125,
+          "later building grant and discount use the matching collection index");
+    f.building_defs[1].rules.type_hash = 43;
+    gold.SetUnitFaithPurchaseEnabled(0, false);
+    gold.SetUnitFaithPurchaseEnabled(0, false);
+    gold.ChangeUnitCostModifier(0, 25);
+    Check(!gold.IsUnitFaithPurchaseEnabled(shared) && gold.GetPurchaseCostByHash(faith, shared, corps) == 120,
+          "negative grant count does not suppress a corps quote");
+    f.unit_defs[0].hash = 44;
+    gold.ChangeDistrictCostModifier(1, 25);
+    Check(!gold.CanPlaceUnitByHash(shared) && gold.GetPurchaseCostByHash(coins, shared, corps) == 150,
+          "district fallback uses player cost and ignores formation");
+}
+
+void CheckCatalogPurchases() {
+    using namespace GameCore::Definitions;
+    struct Restore {
+        GameCore::Context::Instance* previous = GameCore::Context::Globals::GetContext();
+        ~Restore() { GameCore::Context::Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    auto catalog = std::make_unique<Test::DefinitionContext>();
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows,
+                              std::unique_ptr<T> row) {
+        row->SetCollectionIndex(rows.GetCount());
+        const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+    };
+    const GameCore::HashID shrine{0xfefefefeu}, scout{0x44443333u}, campus{0x11112222u};
+    for (int cost : {70, 140}) {
+        auto row = std::make_unique<GameCore::Definition::Building>();
+        row->m_BuildingTypeHash = shrine;
+        row->SetCost(cost);
+        append(GetBuildingDefinitions(), std::move(row));
+    }
+    auto troop = std::make_unique<GameCore::Definition::Unit>();
+    troop->m_UnitTypeHash = scout;
+    troop->SetIsStackable(true);
+    append(GetUnitDefinitions(), std::move(troop));
+    auto zone = std::make_unique<GameCore::Definition::District>();
+    zone->m_DistrictTypeHash = campus;
+    append(GetDistrictDefinitions(), std::move(zone));
+
+    Fixture f;
+    GameCore::City::Instance city{{0, 17}, f.owner,
+        FoundCity::CityConstruction{.production = {2, 1, 2, 0, 0}}};
+    city.queue.effects.units = &f.training;
+    city.queue.effects.districts = &f.zoning;
+    auto& gold = city.gold;
+    gold.SetBuildingFaithPurchaseEnabled(0, true);
+    gold.SetUnitFaithPurchaseEnabled(0, true);
+    const auto faith = static_cast<GameCore::YieldTypes>(Yield::faith);
+    const auto single = static_cast<GameCore::MilitaryFormationTypes>(0);
+    Check(gold.IsBuildingFaithPurchaseEnabled(shrine) && !gold.IsBuildingFaithPurchaseEnabled(GameCore::HashID{0}) &&
+          gold.IsUnitFaithPurchaseEnabled(scout) && gold.CanPlaceUnitByHash(scout),
+          "native repository uses exact type hashes and the first duplicate in collection order");
+    Check(gold.GetPurchaseCostByHash(faith, shrine, single) == 140 &&
+          gold.GetPurchaseCostByHash(faith, scout, single) == 80 &&
+          gold.GetPurchaseCostByHash(faith, campus, single) == 120,
+          "native building cost and player unit and district costs use the resolved collection indices");
+}
 
 void CheckLivePrices() {
     Fixture f;
@@ -904,6 +995,8 @@ void CheckRecordedPurchases() {
 
 int main() {
     try {
+        CheckHashPurchases();
+        CheckCatalogPurchases();
         CheckLivePrices();
         CheckUnitPrices();
         CheckCityPrices();

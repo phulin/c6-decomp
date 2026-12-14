@@ -8,6 +8,7 @@
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameEffects/Effects/Religion.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Player/Bonuses.hpp"
 
 #include <algorithm>
 #include <array>
@@ -112,7 +113,8 @@ struct Fixture : Effects, Simulation::Religion::FaithEffects, Simulation::Moveme
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
     Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    std::vector<Id> faith_notices;
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id type) override { faith_notices.push_back(type); }
     void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
@@ -227,9 +229,114 @@ void CheckCopyTraining() {
         !f.training.GetYieldPerUnitComplete(1), "city and player effects return to baseline");
 }
 
+void CheckLiveFaithPurchase() {
+    Fixture f;
+    Components::Context context;
+    Components::Game components{context, {}};
+    auto& manager = components.CreatePlayerManager();
+    f.game.components = &components;
+    GameCore::Player::Instance owner;
+    owner.id = 0;
+    const Hash keys[]{0x7530bd65u, 0xc25143f9u};
+    auto component = GameCore::Player::Bonuses::Create(f.game, keys);
+    auto& bonuses = component->state.emplace(owner);
+    bonuses.Initialize(keys);
+    bonuses.policies = &f.player.policies;
+    manager.bonuses_index = 0;
+    manager.roster[0].regular.push_back(std::move(component));
+    GameCore::City::Placement world{f.grants, f.religions};
+    GameCore::City::Instance city{{0, 65536}, f.player.religion,
+        FoundCity::CityConstruction{.world = &world, .production = {1, count, 2, 0, 0}}};
+    city.identity.location = center;
+    city.queue.effects.units = &f.training;
+    city.queue.effects.districts = &f.districts;
+    f.defs[scout].hash = scout_hash;
+    const Simulation::Religion::FaithCity cities[]{{.id = 65536, .record = &city}};
+    f.faith_inputs.cities = cities;
+    CityPurchase purchase{city.queue, 65536, f.player.treasury, f.player.religion, f.faith_inputs, f};
+    PurchaseRequest request;
+    request.SetUnit(scout, 0, 502, PurchaseYield::faith);
+    const auto coins = static_cast<GameCore::YieldTypes>(PurchaseYield::gold);
+    const auto faith = static_cast<GameCore::YieldTypes>(PurchaseYield::faith);
+    const auto single = static_cast<GameCore::MilitaryFormationTypes>(0);
+    auto& gold = city.gold;
+    gold.ChangeUnitCostModifier(scout, 10);
+    bonuses.ChangeFlatBonus(keys[0], 15);
+    bonuses.ChangeFlatBonus(keys[1], 25);
+    Check(gold.GetPurchaseCostByHash(coins, scout_hash, single) == 90 &&
+          gold.GetPurchaseCostByHash(faith, scout_hash, single) == 35 &&
+          purchase.GetUnitPurchaseCost(PurchaseYield::faith, scout, 0) == 35,
+          "owner currency bonuses and city discount combine before rounding");
+    f.player.policies.anarchy_end = 0;
+    Check(gold.GetPurchaseCostByHash(faith, scout_hash, single) == 50,
+          "anarchy suppresses the owner bonus while retaining the city discount");
+    f.player.policies.anarchy_end = -1;
+
+    BuildingCompletion completion{city.buildings, 0, nullptr, 100};
+    BuildingDefinition rows[1]{};
+    rows[0].rules.type_hash = 0x99991111u;
+    rows[0].completion = &completion;
+    BuildingProduction buildings{rows};
+    city.queue.effects.buildings = &buildings;
+    f.config.slots[1] = GameCore::Configuration::Player::Instance{3, 0x2345, 0xbcde, major};
+    f.grants.State(1).religion.ChangeReligionBuildingDiscount(20);
+    f.religions.religions.Edit().push_back({.type = 2, .founder = 1});
+    city.faith.SetMajorityReligion(2);
+    Check(gold.GetPurchaseCostByHash(faith, rows[0].rules.type_hash, single) == 150,
+          "majority alone cannot confer a founder discount");
+    f.religions.AddBuilding(2, 0);
+    Check(gold.GetPurchaseCostByHash(faith, rows[0].rules.type_hash, single) == 110 &&
+          purchase.GetBuildingPurchaseCost(PurchaseYield::gold, 0) == 260,
+          "enabled building reads the foreign founder discount for either yield");
+
+    auto& balance = f.faith.players[0].faith_q8;
+    balance = 15 * 256 - 1;
+    Check(!f.player.religion.CanAffordDistrict(65536, 0, f.faith_inputs, f),
+          "district quote includes the live owner bonus");
+    ++balance;
+    Check(f.player.religion.CanAffordDistrict(65536, 0, f.faith_inputs, f) &&
+          !f.player.religion.CanAffordBuilding(65536, 0, f.faith_inputs, f),
+          "exact district balance cannot fund the building");
+    balance = 110 * 256;
+    Check(f.player.religion.CanAffordBuilding(65536, 0, f.faith_inputs, f) &&
+          !f.grants.State(1).religion.CanAffordBuilding(65536, 0, f.faith_inputs, f),
+          "owner can afford the discounted building, foreign founder cannot use this city");
+    balance = 35 * 256 - 1;
+    std::array<Simulation::Religion::FaithUnit, count> units{};
+    units[scout].religious_strength = f.defs[scout].religious_strength = 1;
+    f.faith_inputs.units = units;
+    f.faith_inputs.accepts_notifications = true;
+    f.live.city_religion = &city.faith;
+    city.faith.SetMajorityReligion(-1);
+    f.player.religion.CheckNewPurchases(1, f.faith_inputs, f);
+    Check(f.faith_notices.empty(), "religious unit requires a city majority before the affordability scan");
+    city.faith.SetMajorityReligion(2);
+    f.player.religion.CheckNewPurchases(1, f.faith_inputs, f);
+    Check(f.faith_notices == std::vector<Id>{scout} && balance == 35 * 256 - 1,
+          "live training and faith quote reach the exact projected threshold without spending");
+    f.defs[scout].religious_strength = 0;
+    gold.SetUnitFaithPurchaseEnabled(scout, true);
+    Check(gold.IsUnitFaithPurchaseEnabled(GameCore::HashID{scout_hash}) && !purchase.CanStart(request) &&
+          purchase.CanStart(request, true) && f.player.units.empty(), "grant does not bypass affordability");
+    balance += 4;
+    gold.SetUnitFaithPurchaseEnabled(scout, false);
+    Check(!gold.IsUnitFaithPurchaseEnabled(GameCore::HashID{scout_hash}) && purchase.CanStart(request) &&
+          purchase.Start(request) && balance == 3 && f.player.units.size() == 1 &&
+          f.player.units.begin()->second.type == scout && !f.player.treasury.GetGoldBalance() &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_random.calls,
+          "XP2 command tests training and placement separately from faith grants, then charges the live quote");
+    f.game.components = nullptr;
+}
+
 void CheckPurchaseOccupation() {
     Fixture f;
-    auto& purchase = f.purchase;
+    GameCore::City::Instance city{{0, 65536}, f.player.religion,
+        FoundCity::CityConstruction{.production = {0, count, 2, 0, 0}}};
+    city.identity.location = center;
+    city.queue.effects.units = &f.training;
+    city.queue.effects.districts = &f.districts;
+    f.defs[scout].hash = scout_hash;
+    CityPurchase purchase{city.queue, 65536, f.player.treasury, f.player.religion, f.faith_inputs, f};
     f.turns.phase = 0;
     f.turns.phases[0].segment->strategic = true;
     f.turns.players[0].active = true;
@@ -240,11 +347,12 @@ void CheckPurchaseOccupation() {
     f.districts.districts = {&f.first};
     f.districts.occupied_by_enemy = [](int plot, bool major_only) { return major_only && plot == 503; };
     f.player.treasury.SetGoldBalance(120 * 256);
-    Check(f.queue.CanTrain(scout, 0, false) && commands.CanStart(request, true) &&
+    Check(city.queue.CanTrain(scout, 0, false) && commands.CanStart(request, true) &&
+          !city.gold.CanPlaceUnitByHash(scout_hash) &&
           !purchase.CanPlaceUnit(scout) && !commands.Execute(request) && !purchase.CanStartBase(request),
           "blocked center and enemy-held military district reject a funded purchase after preview");
     f.districts.occupied_by_enemy = {};
-    Check(purchase.CanPlaceUnit(scout) && commands.CanStart(request) &&
+    Check(city.gold.CanPlaceUnitByHash(scout_hash) && purchase.CanPlaceUnit(scout) && commands.CanStart(request) &&
           f.player.treasury.GetGoldBalance() == 120 * 256 && f.gameplay.calls == 601,
           "admission sees the liberated district without spending gold or drawing RNG");
     Check(commands.Execute(request) && f.player.treasury.GetGoldBalance() == 0 &&
@@ -970,6 +1078,7 @@ int main() {
     try {
         CheckScout();
         CheckCopyTraining();
+        CheckLiveFaithPurchase();
         CheckPurchaseOccupation();
         CheckPurchaseEffects();
         CheckPlacement();

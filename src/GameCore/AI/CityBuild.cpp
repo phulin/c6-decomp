@@ -740,7 +740,7 @@ Simulation::AICities::Int CityBuild::GetBestBuilding(Simulation::AICities::Int& 
                 manager().buildings[i].purchase_with_faith;
             if (mustPurchase && faith) {
                 auto& grants = manager().roster.player.world.cities.grants;
-                const Simulation::Religion::FaithCity local{m_cityId.m_value};
+                const Simulation::Religion::FaithCity local{.id = m_cityId.m_value, .record = &record};
                 const Simulation::Religion::FaithInputs in{.world = grants.faith, .cities = {&local, 1}};
                 if (manager().roster.grants.religion.CanAffordBuilding(m_cityId.m_value, i, in, grants.faith_effects))
                     score = static_cast<int>(static_cast<unsigned>(score) * 5);

@@ -152,6 +152,8 @@ struct FaithCity {
     std::uint32_t id;
     Q8 yield = 0;
     const CityYields* rates = nullptr;
+    // Borrowed owner record for queue eligibility and live Gold prices.
+    const GameCore::City::Instance* record = nullptr;
 };
 
 struct FaithUnit {
@@ -203,7 +205,7 @@ enum class FaithReport : std::uint32_t {
 
 struct FaithEffects {
     virtual ~FaithEffects() = default;
-    // Per-player build queue and gold manager queries. Costs are whole faith.
+    // Standalone cities without a bound record supply these queries. Costs are whole faith.
     virtual bool CanTrain(std::uint32_t city, Id unit) = 0;
     virtual bool CanConstruct(std::uint32_t city, Id building) = 0;
     virtual std::int32_t PurchaseCost(std::uint32_t city, FaithItem kind, Id type, Id formation) = 0;

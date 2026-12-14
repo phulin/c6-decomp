@@ -389,7 +389,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         CityOperations::Codec codec{builds, host.map, {building_hashes}};
         CityOperations::Cache cache{builds, host.map, city.queue};
         const CityYields* rates[1]{};
-        Simulation::Religion::FaithCity faith_city{city.key.id};
+        Simulation::Religion::FaithCity faith_city{.id = city.key.id, .record = &city};
 
         Capital(Hotseat&, Player&, GameCore::City::Instance&, const City&, Id plot);
         WorkerInputs workers();

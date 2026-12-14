@@ -5,6 +5,7 @@
 
 #include "TrackedAttributes.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include "GameCore/GameCoreTypes.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -119,15 +120,21 @@ struct Gold {
     [[nodiscard]] std::int32_t GetSiphonedGold() const noexcept;
     void ChangeSiphonedGold(std::int32_t delta) noexcept;
 
-public:
-    // XP2 declaration 0x28882b0
-    bool IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const;
-    // XP2 declaration 0x2888360
-    bool IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const;
-    // XP2 declaration 0x28887b0
-    int GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const;
-    // XP2 declaration 0x2888fc0
-    bool CanPlaceUnitByHash(GameCore::HashID hID) const;
+    [[nodiscard]] bool IsBuildingFaithPurchaseEnabled(BuildingTypes building) const;
+    [[nodiscard]] bool IsUnitFaithPurchaseEnabled(UnitTypes unit) const;
+    [[nodiscard]] bool IsBuildingFaithPurchaseEnabled(HashID itemHash) const;
+    [[nodiscard]] bool IsUnitFaithPurchaseEnabled(HashID itemHash) const;
+    [[nodiscard]] int GetDistrictCostModifier(DistrictTypes) const;
+    [[nodiscard]] int GetBuildingCostModifier(BuildingTypes) const;
+    [[nodiscard]] int GetUnitCostModifier(UnitTypes) const;
+    [[nodiscard]] int GetUnitPurchaseCost(YieldTypes, UnitTypes, MilitaryFormationTypes) const;
+    [[nodiscard]] int GetBuildingPurchaseCost(YieldTypes, BuildingTypes) const;
+    [[nodiscard]] int GetDistrictPurchaseCost(YieldTypes, DistrictTypes) const;
+    [[nodiscard]] int GetPurchaseCostByHash(YieldTypes, HashID, MilitaryFormationTypes) const;
+    [[nodiscard]] bool CanPlaceAtLocation(UnitTypes, const PlotCoord&) const;
+    [[nodiscard]] bool CanPlaceUnit(UnitTypes) const;
+    [[nodiscard]] bool CanPlaceUnitByHash(HashID hID) const;
+
     // XP2 declaration 0x28890c0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
