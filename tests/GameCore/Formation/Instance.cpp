@@ -1,3 +1,7 @@
+#include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Player/Stats/Score.hpp"
+#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -884,6 +888,201 @@ void protectUnitNode() {
     check(lists->emplace(BT::PriorityList<unsigned>{}) == data.UnitList.Index() &&
           thresholds->emplace(Q8{}) == data.DamagePercentage.Index(),
           "protection releases both shared input slots");
+}
+
+void operationPillageCity(bool barbarian) {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using enum BT::DataTypes;
+    static_assert(sizeof(BT::OperationPillageData) == 0x30 &&
+                  offsetof(BT::OperationPillageData, PillageImprovements) == 0x10 &&
+                  offsetof(BT::OperationPillageData, GoodyHuts) == 0x20);
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.processor.players[0].valid = true;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Military military;
+    player.military_ai = &military;
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto* name : {"TARGET_MY_CITY", "TARGET_ENEMY_IMPROVEMENT", "TARGET_ENEMY_PASSIVE_DISTRICT",
+                       "TARGET_GOODY_HUT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    AI::Targets targets;
+    targets.targetTypes = &types;
+    player.external_targets = &targets;
+    BT::Manager manager;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PILLAGE, {BT::OperationPillageData{}}};
+    auto& fields = node.Data.get<BT::OperationPillageData>();
+    auto update = [&] { return BT::OperationPillageCityNode::Update(node.Data, player, tree); };
+    auto execute = [&] { BT::OperationPillageCityNode::Execute(node.Data, tree, manager, player); };
+    auto& slot = f.config.slots[0];
+    slot.status = 1;
+    slot.level = barbarian ? Initialization::barbarian : Religion::minor_level;
+    check(update() == BT_FAILURE, "missing pillage operation");
+    auto& op = military.install(0x10003, player);
+    tree.AssignOperation(&op);
+    op.m_target.TargetType = AI::AiTargetType{2};
+    check(update() == BT_SUCCESS, "finished operation succeeds without controlled units");
+    auto* flags = manager.EditBlackboard().GetList<bool>(BOOL_DATA);
+    for (auto* field : {&fields.PillageDistricts, &fields.PillageImprovements, &fields.GoodyHuts})
+        field->Initialize(flags, int(BOOL_DATA), flags->emplace(false));
+    check(update() == BT_ERROR, "all disabled precedes operation completion");
+    flags->at(fields.PillageImprovements.Index()) = true;
+    op.m_target.TargetType = AI::AiTargetType{0};
+    op.m_target.Location = f.neighbor(0)->location;
+    auto a = f.add(0);
+    const auto id = a.unit.GetID();
+    const auto origin = a.unit.GetLocation();
+    op.m_teams.emplace_back().m_teamMembers = {UINT32_MAX, id ^ 0x10000u};
+    check(update() == BT_FAILURE, "pillage team membership alone does not confer tree control");
+    NpcUnit view{.controller = tree.GetControlId(), .record = &a.unit};
+    control.units.push_back(&view);
+    a.unit.operations.delayed_death = true;
+    check(update() == BT_FAILURE, "dying controlled unit");
+    a.unit.operations.delayed_death = false;
+    tree.m_actionStates[0] = tree.UpdateNode(0, player, node, tree.m_decisionStates[0]);
+    check(tree.m_actionStates[0] == BT_SUCCESS, "live pillage controller dispatch");
+
+    UnitPillage::World pillage{f.builder, f};
+    Score::Player score;
+    f.stats.score = &score;
+    pillage.players[0].stats = &f.stats;
+    pillage.movement_cost = 1;
+    f.defs.improvements = {{101}};
+    f.builder.definitions.resize(1);
+    f.plot.improvement = 0;
+    f.plot.owner = -1;
+    f.plot.city_id = UINT32_MAX;
+    UnitOperations::Definitions rows{{{ops::move_to_hash}, {GameCore::Unit::Operations::Pillage::GetOperationHash()}}};
+    UnitOperations::Registry registry{rows};
+    registry.Initialize();
+    registry.RegisterAvailable({.pillage = &pillage});
+    check(dynamic_cast<const GameCore::Unit::Operations::XP2::Pillage*>(registry.GetHandler(1)),
+          "XP2 pillage replacement registered");
+    f.game.operations = &registry;
+    auto& context = f.contexts.at(id);
+    registry.Bind(context);
+    context.map = &f.map;
+    context.player_human = context.unit_human = false;
+    GameCore::Pathfinder::ResultNodeArray cache;
+    a.operations.cache = &cache;
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.map.GetPlotXY(i);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(a.unit, f.grants, rules, plots);
+    planner.Initialize(&a.unit, targets, 2);
+    GameCore::Pathfinder::TwoLayer finder{{16, 12, true, false}, {false, true}};
+    ops::MoveServices moves{f.roster, f};
+    moves.finder = &finder;
+    moves.BindPlacement(rules);
+    a.operations.moves = &moves;
+    AI::AiTarget target;
+    target.Location = origin;
+    target.TargetType = AI::AiTargetType{1};
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    list.push_back(target);
+    const auto reject = [&](const char* reason) {
+        execute();
+        check(!a.unit.HasProcessedTurn() && !f.plot.pillaged && !score.tiles_pillaged &&
+              f.events.empty() && !f.gameplay.calls, reason);
+    };
+    reject("ordinary pillage requires planner reachability");
+    planner.AddReachablePosition(origin, origin, 2, Q8::FromRaw(1), false);
+    a.unit.SetAiPlanner(&planner);
+    slot.level = Initialization::major;
+    check(update() == BT_FAILURE, "major pillage decisions stay external");
+    reject("major pillage orders stay external");
+    slot.level = barbarian ? Initialization::barbarian : Religion::minor_level;
+    slot.status = 3;
+    reject("human pillage orders stay external");
+    slot.status = 1;
+    f.other(0).city_id = 7;
+    reject("mismatched owning city");
+    f.other(0).city_id = UINT32_MAX;
+    f.plot.terrain = 1;
+    reject("land actor cannot pillage water");
+    f.plot.terrain = 0;
+    f.plot.impassable = true;
+    reject("XP2 pillage legality rejects impassable improvement");
+    f.plot.impassable = false;
+    f.grants.types[0].bombard = 1;
+    reject("bombard actor");
+    f.grants.types[0].bombard = 0;
+    group.remaining_q8 = 255;
+    reject("less than one whole formation move");
+    group.remaining_q8 = 512;
+    plots.at(f.p->index).impassable = true;
+    reject("placement checked after cached reachability");
+    plots.at(f.p->index).impassable = false;
+    if (barbarian) {
+        list.clear();
+        target.TargetType = AI::AiTargetType{3};
+        list.push_back(target);
+        reject("disabled hut");
+        flags->at(fields.GoodyHuts.Index()) = true;
+        a.unit.SetAiPlanner(nullptr);
+        group.remaining_q8 = 255;
+        list.clear();
+        target.Location = f.neighbor(0)->location;
+        list.push_back(target);
+        reject("even a hut requires the actor on the target tile");
+        list.clear();
+        target.Location = origin;
+        list.push_back(target);
+        f.grants.types[1].combat = 10;
+        auto second = f.add(1);
+        auto& otherContext = f.contexts.at(second.unit.GetID());
+        registry.Bind(otherContext);
+        otherContext.map = &f.map;
+        otherContext.player_human = otherContext.unit_human = false;
+        GameCore::Pathfinder::ResultNodeArray otherCache;
+        second.operations.cache = &otherCache;
+        op.m_teams.emplace_back().m_teamMembers = {second.unit.GetID()};
+        check(second.unit.GetLocation() == origin &&
+              second.operations.CanStart(GameCore::Unit::Operations::Pillage::MakeRequest(otherContext)),
+              "second team has a legal tied hut candidate");
+        execute();
+        check(!second.unit.HasProcessedTurn() && second.operations.unit.CanMove(),
+              "equal distance keeps the first team member");
+    } else {
+        tree.DoGameCoreActions(tree.m_requestPriority);
+    }
+    std::vector<int> inserted;
+    for (const auto& [key, event] : f.events)
+        if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
+    check(inserted == std::vector<int>{0, 1} && f.plot.pillaged && score.tiles_pillaged == 1 &&
+          a.unit.HasProcessedTurn() && !a.operations.unit.CanMove() && a.unit.GetLocation() == origin &&
+          !f.gameplay.calls, "move then XP2 pillage and finish remaining moves without RNG");
+    a.unit.SetAiPlanner(nullptr);
+    const auto slots = flags->size();
+    tree.Uninitialize();
+    for (int i = 0; i != 3; ++i)
+        check(flags->emplace(false) < slots, "pillage releases each shared flag");
 }
 
 void operationProtectUnits(bool barbarian) {
@@ -2398,6 +2597,8 @@ int main() {
     moveUnitNode();
     operationMoveNode();
     protectUnitNode();
+    operationPillageCity(false);
+    operationPillageCity(true);
     operationProtectUnits(false);
     operationProtectUnits(true);
     decodeUnits();

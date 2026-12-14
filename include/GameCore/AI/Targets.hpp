@@ -93,6 +93,7 @@ private:
     friend class Tactical;
     friend class Homeland;
     friend class BehaviorTree::OperationAttackCityNode;
+    friend class BehaviorTree::OperationPillageCityNode;
     friend class BehaviorTree::OperationAttackUnits;
     friend class Operation::OperationTeam;
     friend class Operation::Operation;

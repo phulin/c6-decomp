@@ -3848,6 +3848,13 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.DamagePercentage.Release();
         break;
     }
+    case NT_OPERATION_PILLAGE: {
+        auto& data = get<OperationPillageData>();
+        data.PillageDistricts.Release();
+        data.PillageImprovements.Release();
+        data.GoodyHuts.Release();
+        break;
+    }
     case NT_OPERATION_PROTECT: {
         auto& data = get<OperationProtectUnitsData>();
         data.ProtectPercent.Release();

@@ -19,7 +19,7 @@ enum class NODE_TYPE : int {
     NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, NT_FINDUNIT,
     NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT,
     NT_DECODE_TRIGGER, NT_PROTECT_UNIT, NT_OPERATION_MOVE, NT_OPERATION_CITY_ATTACK, NT_OPERATION_MOVE_ATTACK,
-    NT_OPERATION_PROTECT, Count
+    NT_OPERATION_PROTECT, NT_OPERATION_PILLAGE, Count
 };
 
 struct DecisionState {
@@ -46,6 +46,9 @@ struct ProtectUnitData {
     SharedData<const PriorityList<unsigned>> UnitList;
     SharedData<const FixedPointT<8>> DamagePercentage;
     int NumUnitsToProtect{};
+};
+struct OperationPillageData {
+    SharedData<const bool> PillageDistricts, PillageImprovements, GoodyHuts;
 };
 struct OperationProtectUnitsData {
     SharedData<const int> ProtectPercent, ProtectOutsideRange;
@@ -164,7 +167,7 @@ public:
                  BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData,
                  FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
                  DecodeTriggerData, ProtectUnitData, OperationMoveData, OperationAttackUnitsData,
-                 OperationProtectUnitsData> value;
+                 OperationProtectUnitsData, OperationPillageData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

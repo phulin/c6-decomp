@@ -1,5 +1,6 @@
 #include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
+#include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
 #include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
@@ -2110,6 +2111,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_MAKE_FORMATION).execute = MakeFormationNode::Execute;
     slot(NT_PROTECT_UNIT).leaf = ProtectUnitNode::Update;
     slot(NT_PROTECT_UNIT).execute = ProtectUnitNode::Execute;
+    slot(NT_OPERATION_PILLAGE).leaf = OperationPillageCityNode::Update;
+    slot(NT_OPERATION_PILLAGE).execute = OperationPillageCityNode::Execute;
     slot(NT_OPERATION_PROTECT).leaf = OperationProtectUnits::Update;
     slot(NT_OPERATION_PROTECT).execute = OperationProtectUnits::Execute;
     slot(NT_OPERATION_MOVE).leaf = OperationMoveNode::Update;
