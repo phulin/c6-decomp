@@ -475,7 +475,8 @@ void TestPeaceExclusion() {
     Check(empty.GameTurn == 0 && int(empty.OtherPlayer) == -1 && empty.ItemType == UINT32_MAX &&
           empty.ItemSubType == UINT32_MAX && empty.ItemValue == UINT32_MAX, "default trade item");
     GameCore::Player::Diplomacy player;
-    GameCore::AI::Diplomatic ai{&player};
+    GameCore::AI::Diplomatic ai;
+    ai.relations = &player;
     ai.SetExcludedItem(3, 1, 2);
     player.NeverMakePeaceWith(7, ai);
     player.NeverMakePeaceWith(7, ai);

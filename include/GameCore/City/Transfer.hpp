@@ -1,6 +1,9 @@
 #pragma once
 
 #include "GameCore/AI/TradeItem.hpp"
+#include "GameCore/AI/StateVector.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "FAutoVariable.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexList.hpp"
 
@@ -115,6 +118,11 @@ template<class T>
 using AllianceIndexType = IndexList<T, Definition::AllianceCollection, &Definitions::GetAllianceDefinitions>;
 
 struct Diplomatic {
+private:
+    GameCore::Player::Instance* m_pPlayer = nullptr; // 0xa0
+    GameCore::Message::Handle m_metPlayerSignal; // 0xc0
+    FAutoVariable<StateVector, Diplomatic> m_diplomaticStates; // 0x2d28
+public:
     const GameCore::Player::Diplomacy* relations = nullptr;
     std::array<bool, 64> permanent{}, occupying{};
     bool no_penalties = false, enforce_borders = false;
@@ -135,7 +143,6 @@ struct Diplomatic {
 public:
     // XP2 declaration 0x1fe5120
     bool HasAnalyzedDiplomaticRelations() const;
-    // XP2 declaration 0x205c360
     void InitializeLists(const GameCore::Player::Instance * player);
     // XP2 declaration 0x205d390
     void InitArchive();
@@ -144,9 +151,7 @@ public:
     // XP2 declaration 0x205e370
     // XP2 declaration 0x205e600
     void Destruct();
-    // XP2 declaration 0x205e620
     void Initialize(GameCore::Player::Instance * pPlayer);
-    // XP2 declaration 0x205eab0
     void Uninitialize();
     // XP2 declaration 0x205ef60
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
@@ -166,7 +171,6 @@ public:
     void CalculateThreatAndTrust();
     // XP2 declaration 0x20612d0
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
-    // XP2 declaration 0x2061330
     void OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2);
     // XP2 declaration 0x2061510
     void ReinitializeStates(const GameCore::Player::Instance * revivedPlayer);
@@ -207,21 +211,17 @@ public:
     void ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount);
     // XP2 declaration 0x2062a30
     void OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
-    // XP2 declaration 0x2062b50
     const char * GetDiplomaticState(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x2062b70
     int GetDiplomaticStateIndex(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x2062b90
     void AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount);
     // XP2 declaration 0x2062c10
     void AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility);
-    // XP2 declaration 0x2062ca0
     GameCore::PlayerTypes GetPlayerId() const;
     // XP2 declaration 0x2062cb0
     bool WillUseNukesAgainst(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x2062d80
     void MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTypes promise);
-    // XP2 declaration 0x2063120
     GameCore::FixedPoint PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x2063190
     GameCore::FixedPoint DealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent) const;
@@ -393,7 +393,8 @@ struct World {
     Rules rules{};
     bool paused = false;
     Effects effects{};
-    std::array<GameCore::AI::Diplomatic, 64> diplomacy{};
+    // Each AI embeds 64 opponent slots. Keep the game-owned array off the stack.
+    std::vector<GameCore::AI::Diplomatic> diplomacy{64};
     std::array<std::map<Hash, State>, 64> states{};
     Identity::Context pressure{};
     std::vector<GameCore::Player::CulturalIdentity> loyalty{}, inactive{};

@@ -1,5 +1,7 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
@@ -1418,12 +1420,25 @@ Roster::Roster(Player& owner)
     auto& cities = player.world.cities.players.try_emplace(player.owner, &instance).first->second;
     cities.owner = &instance;
     if (instance.districts) instance.districts->owner = &instance;
+    auto& diplomacy = player.world.diplomacy.at(player.owner);
+    // A roster can also arrive after player startup in a standalone world.
+    const auto& slot = game.config.GetPlayerConfiguration(player.owner);
+    if (instance.IsInitialized() && instance.game == &game && instance.GetID() == player.owner &&
+        (slot.IsMinor() || slot.level == Initialization::barbarian) &&
+        GameCore::AI::GlobalAi::IsInstanced() && GameCore::AI::GlobalAi::Get().IsInitialized())
+        diplomacy.Initialize(&instance);
+    instance.m_pkDiplomaticAi = &diplomacy;
     instance.roster = this;
 }
 
 Roster::~Roster() {
-    auto& binding = player.world.cities.grants.game.players.at(player.owner).roster;
-    if (binding == this) binding = nullptr;
+    auto& instance = player.world.cities.grants.game.players.at(player.owner);
+    if (instance.roster == this) instance.roster = nullptr;
+    auto& diplomacy = player.world.diplomacy.at(player.owner);
+    if (instance.m_pkDiplomaticAi == &diplomacy && !instance.roster) {
+        diplomacy.Uninitialize();
+        instance.m_pkDiplomaticAi = nullptr;
+    }
 }
 
 void Roster::Run(ActivationStep step) { if (run) run(step); }
@@ -1687,7 +1702,7 @@ bool Diplomatic::HasAnalyzedDiplomaticRelations() const {
     ::xp2::unimplemented(0x1fe5120);
 }
 
-// XP2 pending 0x205c360
+// Linux XP2 RVA 0x205c360
 void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x205c360: push   rbp
@@ -2633,7 +2648,13 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
     0x205d37d: mov    rdi,rbx
     0x205d380: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x205c360);
+    auto& game = *player->game;
+    m_metPlayerSignal.Unsubscribe();
+    if (game.config.IsWorldBuilderEditor()) return;
+    m_metPlayerSignal = game.GetSignals().players_met.SubscribeHandle(
+        [this, &game](int first, int second) {
+            OnHasMet(&game.players.at(first), &game.players.at(second));
+        });
 }
 
 // XP2 pending 0x205d390
@@ -3569,7 +3590,7 @@ void Diplomatic::Destruct() {
     ::xp2::unimplemented(0x205e370);
 }
 
-// XP2 pending 0x205e620
+// Linux XP2 RVA 0x205e620
 void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
     /* XP2 assembly
     0x205e620: push   rbp
@@ -3850,10 +3871,20 @@ void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
     0x205eaac: pop    rbp
     0x205eaad: ret
     */
-    ::xp2::unimplemented(0x205e620);
+    if (m_pPlayer) Uninitialize();
+    m_pPlayer = pPlayer;
+    auto& states = m_diplomaticStates.m_value;
+    states.Initialize(64);
+    const auto* context = Context::Globals::GetContext();
+    if (!pPlayer->game || !context || &context->stream.game != pPlayer->game) return;
+    for (int i = 0; i < 64; ++i)
+        states[i].Initialize(GetPlayerId(), PlayerTypes{i}, true);
+    if (pPlayer->GetLevel(pPlayer->game->config) != Simulation::Initialization::barbarian &&
+        GlobalAi::HasAiPersonality(pPlayer))
+        InitializeLists(pPlayer);
 }
 
-// XP2 pending 0x205eab0
+// Linux XP2 RVA 0x205eab0
 void Diplomatic::Uninitialize() {
     /* XP2 assembly
     0x205eab0: push   r15
@@ -4093,7 +4124,9 @@ void Diplomatic::Uninitialize() {
     0x205ef59: pop    r15
     0x205ef5b: ret
     */
-    ::xp2::unimplemented(0x205eab0);
+    m_diplomaticStates.m_value.Uninitialize();
+    m_metPlayerSignal.Unsubscribe();
+    m_pPlayer = nullptr;
 }
 
 // XP2 pending 0x205ef60
@@ -6353,7 +6386,7 @@ bool Diplomatic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     ::xp2::unimplemented(0x20612d0);
 }
 
-// XP2 pending 0x2061330
+// Linux XP2 RVA 0x2061330
 void Diplomatic::OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2) {
     /* XP2 assembly
     0x2061330: push   r15
@@ -6494,7 +6527,13 @@ void Diplomatic::OnHasMet(GameCore::Player::Instance * player1, GameCore::Player
     0x2061509: pop    r15
     0x206150b: jmp    1ea8ba0 <GameCore::AI::DiplomaticState::Activate(bool)@plt>
     */
-    ::xp2::unimplemented(0x2061330);
+    const auto* other = m_pPlayer == player1 ? player2 : m_pPlayer == player2 ? player1 : nullptr;
+    if (!other) return;
+    auto& states = m_diplomaticStates.m_value;
+    const auto index = other->GetID();
+    if (static_cast<unsigned>(index) >= states.size() || states[index].IsValid()) return;
+    // Action handler setup and execution remain pending for ordinary opponents.
+    states[index].Activate(true);
 }
 
 // XP2 pending 0x2061510
@@ -8054,30 +8093,14 @@ void Diplomatic::OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore
     ::xp2::unimplemented(0x2062a30);
 }
 
-// XP2 pending 0x2062b50
+// Linux XP2 RVA 0x2062b50
 const char * Diplomatic::GetDiplomaticState(GameCore::PlayerTypes player) const {
-    /* XP2 assembly
-    0x2062b50: push   rax
-    0x2062b51: add    rdi,0x2d38
-    0x2062b58: call   1e32f70 <GameCore::AI::StateVector::operator[](int) const@plt>
-    0x2062b5d: mov    rdi,rax
-    0x2062b60: pop    rax
-    0x2062b61: jmp    1f43ac0 <GameCore::AI::DiplomaticState::GetStateName() const@plt>
-    */
-    ::xp2::unimplemented(0x2062b50);
+    return m_diplomaticStates.m_value[static_cast<int>(player)].GetStateName();
 }
 
-// XP2 pending 0x2062b70
+// Linux XP2 RVA 0x2062b70
 int Diplomatic::GetDiplomaticStateIndex(GameCore::PlayerTypes player) const {
-    /* XP2 assembly
-    0x2062b70: push   rax
-    0x2062b71: add    rdi,0x2d38
-    0x2062b78: call   1e32f70 <GameCore::AI::StateVector::operator[](int) const@plt>
-    0x2062b7d: mov    rdi,rax
-    0x2062b80: pop    rax
-    0x2062b81: jmp    1f1e480 <GameCore::AI::DiplomaticState::GetStateIndex() const@plt>
-    */
-    ::xp2::unimplemented(0x2062b70);
+    return m_diplomaticStates.m_value[static_cast<int>(player)].GetStateIndex();
 }
 
 // XP2 pending 0x2062b90
@@ -8178,13 +8201,9 @@ void Diplomatic::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore
     ::xp2::unimplemented(0x2062c10);
 }
 
-// XP2 pending 0x2062ca0
+// Linux XP2 RVA 0x2062ca0
 GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
-    /* XP2 assembly
-    0x2062ca0: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x2062ca7: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    */
-    ::xp2::unimplemented(0x2062ca0);
+    return PlayerTypes{m_pPlayer->GetID()};
 }
 
 // XP2 pending 0x2062cb0
@@ -8497,45 +8516,15 @@ void Diplomatic::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTy
     ::xp2::unimplemented(0x2062d80);
 }
 
-// XP2 pending 0x2063120
+// Linux XP2 RVA 0x2063120
 GameCore::FixedPoint Diplomatic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const {
-    /* XP2 assembly
-    0x2063120: push   rbp
-    0x2063121: push   r14
-    0x2063123: push   rbx
-    0x2063124: mov    ebp,ecx
-    0x2063126: mov    rbx,rsi
-    0x2063129: mov    r14,rdi
-    0x206312c: cmp    ebp,0xffffffff
-    0x206312f: je     2063170
-    0x2063131: mov    rax,QWORD PTR [rip+0x1abeb68]        # 3b21ca0 <GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS-0xdeab8>
-    0x2063138: cmp    DWORD PTR [rax],edx
-    0x206313a: jne    2063170
-    0x206313c: add    rbx,0x2d38
-    0x2063143: mov    rdi,rbx
-    0x2063146: mov    esi,ebp
-    0x2063148: call   1e32f70 <GameCore::AI::StateVector::operator[](int) const@plt>
-    0x206314d: mov    rdi,rax
-    0x2063150: call   1e95060 <GameCore::AI::DiplomaticState::IsValid() const@plt>
-    0x2063155: test   al,al
-    0x2063157: je     2063170
-    0x2063159: mov    rdi,rbx
-    0x206315c: mov    esi,ebp
-    0x206315e: call   1e32f70 <GameCore::AI::StateVector::operator[](int) const@plt>
-    0x2063163: mov    rdi,r14
-    0x2063166: mov    rsi,rax
-    0x2063169: call   1e9e1b0 <GameCore::AI::DiplomaticState::GetDiplomaticBonus() const@plt>
-    0x206316e: jmp    206317a
-    0x2063170: xor    esi,esi
-    0x2063172: mov    rdi,r14
-    0x2063175: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x206317a: mov    rax,r14
-    0x206317d: pop    rbx
-    0x206317e: pop    r14
-    0x2063180: pop    rbp
-    0x2063181: ret
-    */
-    ::xp2::unimplemented(0x2063120);
+    const auto index = static_cast<int>(opponent);
+    if (index == -1 || yield == PseudoYieldTypes{-1} ||
+        static_cast<int>(yield) != ValueManager::PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_BONUS"))
+        return {};
+    const auto& states = m_diplomaticStates.m_value;
+    if (static_cast<unsigned>(index) >= states.size() || !states[index].IsValid()) return {};
+    return states[index].GetDiplomaticBonus();
 }
 
 // XP2 pending 0x2063190

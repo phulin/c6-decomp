@@ -5087,7 +5087,7 @@ void threats() {
     victory.pseudoYieldPriorities()[1].raw = 128;
     check(victory.YieldBonus(production).raw == 48 && economy.YieldBonus(production).raw == 64 &&
           religion.YieldBonus(production).raw == -32 && strategic.YieldBonus(production).raw == 128 &&
-          victory.PseudoYieldBonus(base).raw == 128 && strategic.PseudoYieldBonus(base, player).raw == 128,
+          victory.PseudoYieldBonus(base).raw == 128 && strategic.PseudoYieldBonus(base).raw == 128,
           "five Q8 yield terms and a separate victory pseudo-yield");
     priority[2].raw = INT32_MAX;
     economy.yieldPriorityBoosts()[2].raw = 1;

@@ -653,6 +653,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::Planning::Manager* unit_planning = nullptr;
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     GameCore::AI::InfluenceMap* influence_map = nullptr;
+    GameCore::AI::Diplomatic* m_pkDiplomaticAi = nullptr; // 0x668, borrowed from the roster world
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::Tactical* tactical_ai = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
@@ -784,11 +785,9 @@ public:
     const GameCore::AI::CultureAi & GetCultureAI() const;
     const GameCore::AI::Military & GetMilitaryAI() const;
     GameCore::AI::Economic & GetEconomicAI();
-    // XP2 declaration 0x1fe5110
     const GameCore::AI::Diplomatic & GetDiplomaticAI() const;
     const GameCore::AI::Control::Manager & GetAiControlManager() const;
     GameCore::AI::Planning::Manager & EditUnitPlanning();
-    // XP2 declaration 0x2020280
     GameCore::AI::Diplomatic & GetDiplomaticAI();
     // XP2 declaration 0x20204a0
     GameCore::AI::Homeland & GetHomelandAI();

@@ -3209,8 +3209,8 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
         if (eras) {
             const auto award = [&](int points) {
                 amount = points;
-                increase(defs.NormalizePseudoYields(amount, defs.PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"),
-                                                    &player, -1));
+                increase(defs.NormalizePseudoYields(amount, PseudoYieldTypes{defs.PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT")},
+                                                    &player, PlayerTypes{-1}));
             };
             if (yield == defs.types.science)
                 award(eras->GetPlayerEraScorePerScienceBuildingConstructed(city.GetOwner()));
@@ -3244,7 +3244,7 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
         const auto* weight = link->GetGreatPersonClassReference()->GetPseudoYieldReference();
         if (!weight) continue;
         amount = link->GetPointsPerTurn();
-        increase(defs.NormalizePseudoYields(amount, weight->GetCollectionIndex(), &player, -1));
+        increase(defs.NormalizePseudoYields(amount, static_cast<PseudoYieldTypes>(weight->GetCollectionIndex()), &player, PlayerTypes{-1}));
     }
     amount = row->GetOuterDefenseStrength();
     increase(amount);
@@ -3345,149 +3345,30 @@ Index ValueManager::PseudoYieldIndex(std::string_view name) {
 }
 
 // Linux XP2 RVA 0x21c4a50
-FixedPointT<8> ValueManager::NormalizePseudoYields(FixedPointT<8> initial, Index yield, const GameCore::Player::Instance* player, Index opponent, FixedPointT<8> diplomatic) {
-    /* XP2 assembly
-    0x21c4a50: push   rbp
-    0x21c4a51: push   r15
-    0x21c4a53: push   r14
-    0x21c4a55: push   r13
-    0x21c4a57: push   r12
-    0x21c4a59: push   rbx
-    0x21c4a5a: sub    rsp,0x38
-    0x21c4a5e: mov    r15d,r8d
-    0x21c4a61: mov    rbx,rcx
-    0x21c4a64: mov    ebp,edx
-    0x21c4a66: mov    r14,rsi
-    0x21c4a69: mov    r12,rdi
-    0x21c4a6c: cmp    ebp,0xffffffff
-    0x21c4a6f: je     21c4b81
-    0x21c4a75: call   1e3cf10 <GameCore::Definitions::GetPseudoYieldDefinitions()@plt>
-    0x21c4a7a: mov    rdi,rax
-    0x21c4a7d: mov    esi,ebp
-    0x21c4a7f: call   1dff3a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::At(unsigned int) const@plt>
-    0x21c4a84: test   rax,rax
-    0x21c4a87: je     21c4b81
-    0x21c4a8d: call   1e3cf10 <GameCore::Definitions::GetPseudoYieldDefinitions()@plt>
-    0x21c4a92: mov    rdi,rax
-    0x21c4a95: mov    esi,ebp
-    0x21c4a97: call   1dff3a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::At(unsigned int) const@plt>
-    0x21c4a9c: mov    rdi,rax
-    0x21c4a9f: call   1e366c0 <GameCore::Definition::PseudoYield::GetDefaultValue() const@plt>
-    0x21c4aa4: lea    rdi,[rsp+0x10]
-    0x21c4aa9: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c4aae: mov    rdi,rsp
-    0x21c4ab1: mov    esi,0x1
-    0x21c4ab6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4abb: test   rbx,rbx
-    0x21c4abe: je     21c4bac
-    0x21c4ac4: mov    rdi,rbx
-    0x21c4ac7: call   1f5d820 <GameCore::Player::Instance::GetGrandStrategicAI() const@plt>
-    0x21c4acc: lea    r13,[rsp+0x8]
-    0x21c4ad1: mov    rdi,r13
-    0x21c4ad4: mov    rsi,rax
-    0x21c4ad7: mov    edx,ebp
-    0x21c4ad9: call   1fb48d0 <GameCore::AI::GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes) const@plt>
-    0x21c4ade: mov    rdi,rsp
-    0x21c4ae1: mov    rsi,r13
-    0x21c4ae4: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c4ae9: mov    rdi,rbx
-    0x21c4aec: call   1e486c0 <GameCore::Player::Instance::GetDiplomaticAI() const@plt>
-    0x21c4af1: lea    rbx,[rsp+0x8]
-    0x21c4af6: mov    rdi,rbx
-    0x21c4af9: mov    rsi,rax
-    0x21c4afc: mov    edx,ebp
-    0x21c4afe: mov    ecx,r15d
-    0x21c4b01: call   1e2a970 <GameCore::AI::Diplomatic::PseudoYieldBonus(GameCore::PseudoYieldTypes, GameCore::PlayerTypes) const@plt>
-    0x21c4b06: lea    rbp,[rsp+0x30]
-    0x21c4b0b: mov    rdi,rbp
-    0x21c4b0e: mov    rsi,rsp
-    0x21c4b11: mov    rdx,rbx
-    0x21c4b14: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4b19: lea    rbx,[rsp+0x28]
-    0x21c4b1e: xor    esi,esi
-    0x21c4b20: mov    rdi,rbx
-    0x21c4b23: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4b28: mov    rdi,rbp
-    0x21c4b2b: mov    rsi,rbx
-    0x21c4b2e: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21c4b33: test   al,al
-    0x21c4b35: je     21c4b8d
-    0x21c4b37: lea    rbx,[rsp+0x20]
-    0x21c4b3c: lea    rsi,[rsp+0x8]
-    0x21c4b41: mov    rdi,rbx
-    0x21c4b44: call   1e461b0 <FixedPointT<8u>::Abs() const@plt>
-    0x21c4b49: lea    rbp,[rsp+0x18]
-    0x21c4b4e: mov    rsi,rsp
-    0x21c4b51: mov    rdi,rbp
-    0x21c4b54: call   1e461b0 <FixedPointT<8u>::Abs() const@plt>
-    0x21c4b59: mov    rdi,rbx
-    0x21c4b5c: mov    rsi,rbp
-    0x21c4b5f: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21c4b64: test   al,al
-    0x21c4b66: je     21c4b8d
-    0x21c4b68: mov    rbx,rsp
-    0x21c4b6b: mov    rdi,rbx
-    0x21c4b6e: call   1e1f440 <FixedPointT<8u>::IsPositive() const@plt>
-    0x21c4b73: test   al,al
-    0x21c4b75: jne    21c4b9c
-    0x21c4b77: movss  xmm0,DWORD PTR [rip+0xc4624d]        # 2e0adcc <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x2c>
-    0x21c4b7f: jmp    21c4ba4
-    0x21c4b81: xor    esi,esi
-    0x21c4b83: mov    rdi,r12
-    0x21c4b86: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4b8b: jmp    21c4bd7
-    0x21c4b8d: mov    rdi,rsp
-    0x21c4b90: lea    rsi,[rsp+0x8]
-    0x21c4b95: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c4b9a: jmp    21c4bac
-    0x21c4b9c: movss  xmm0,DWORD PTR [rip+0xc4622c]        # 2e0add0 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x30>
-    0x21c4ba4: mov    rdi,rbx
-    0x21c4ba7: call   1f49130 <FixedPointT<8u>::operator=(float)@plt>
-    0x21c4bac: lea    rbx,[rsp+0x8]
-    0x21c4bb1: lea    rsi,[rsp+0x10]
-    0x21c4bb6: mov    rdx,rsp
-    0x21c4bb9: mov    rdi,rbx
-    0x21c4bbc: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4bc1: mov    rdi,r14
-    0x21c4bc4: mov    rsi,rbx
-    0x21c4bc7: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x21c4bcc: mov    rdi,r12
-    0x21c4bcf: mov    rsi,r14
-    0x21c4bd2: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c4bd7: mov    rax,r12
-    0x21c4bda: add    rsp,0x38
-    0x21c4bde: pop    rbx
-    0x21c4bdf: pop    r12
-    0x21c4be1: pop    r13
-    0x21c4be3: pop    r14
-    0x21c4be5: pop    r15
-    0x21c4be7: pop    rbp
-    0x21c4be8: ret
-    */
+FixedPointT<8> ValueManager::NormalizePseudoYields(FixedPointT<8> initial, PseudoYieldTypes yield,
+                                                  const Player::Instance* player, PlayerTypes opponent) {
     using GameCore::Context::Globals;
-    if (yield == -1 || !Globals::GetContext() || !Globals::GetDefinitions()) return {};
-    const auto* row = GameCore::Definitions::GetPseudoYieldDefinitions().At(yield);
+    if (yield == PseudoYieldTypes{-1} || !Globals::GetContext() || !Globals::GetDefinitions()) return {};
+    const auto* row = Definitions::GetPseudoYieldDefinitions().At(static_cast<unsigned>(yield));
     if (!row) return {};
 
-    Index factor = q8(1);
+    FixedPoint weight{row->GetDefaultValue()};
+    FixedPoint factor{1};
     if (player) {
-        if (player->grand_strategic_ai) {
-            const auto bonus = player->GetGrandStrategicAI().PseudoYieldBonus(
-                static_cast<GameCore::PseudoYieldTypes>(yield), *player);
-            factor = add(factor, bonus.raw);
-        }
-        // The caller supplies the resolved opponent bonus until Diplomatic is bound.
-        if (opponent != -1 && yield == PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_BONUS")) {
-            if (multiply_q8(factor, diplomatic.raw) < 0 &&
-                std::abs(std::int64_t{diplomatic.raw}) > std::abs(std::int64_t{factor})) {
-                factor = FixedPointT<8>::FromFloat(factor > 0 ? 0.1f : -0.1f);
-            } else {
-                factor = add(factor, diplomatic.raw);
-            }
+        if (player->grand_strategic_ai) factor += player->GetGrandStrategicAI().PseudoYieldBonus(yield);
+        if (player->m_pkDiplomaticAi) {
+            const auto diplomatic = player->GetDiplomaticAI().PseudoYieldBonus(yield, opponent);
+            // Abs (0x2003760) negates with a fixed-point product, including INT_MIN wrap.
+            const auto magnitude = [](int raw) { return raw < 0 ? multiply(raw, -1) : raw; };
+            if (multiply_q8(factor.raw, diplomatic.raw) < 0 && magnitude(diplomatic.raw) > magnitude(factor.raw))
+                factor = factor.raw > 0 ? 0.1f : -0.1f;
+            else
+                factor += diplomatic;
         }
     }
-    const auto weight = FixedPointT<8>::FromFloat(row->GetDefaultValue());
-    return FixedPointT<8>::FromRaw(multiply_q8(initial.raw, multiply_q8(weight, factor)));
+    weight *= factor;
+    initial *= weight;
+    return initial;
 }
 
 // Linux XP2 RVA 0x21c4bf0
@@ -3836,7 +3717,7 @@ GameCore::FixedPoint ValueManager::AmenityValue(const GameCore::Player::Instance
     const auto before = economic.GetHappinessFromSurplusAmenities(surplus);
     const auto after = economic.GetHappinessFromSurplusAmenities(add(surplus, addResource));
     const int delta = static_cast<int>(after) - static_cast<int>(before);
-    auto income = defs.NormalizePseudoYields(FixedPoint{delta ? delta : addResource}, happiness, &player, -1);
+    auto income = defs.NormalizePseudoYields(FixedPoint{delta ? delta : addResource}, PseudoYieldTypes{happiness}, &player, PlayerTypes{-1});
     if (delta) {
         for (const auto& row : Definitions::GetYieldDefinitions()) {
             const int type = row->GetCollectionIndex();
@@ -3860,7 +3741,7 @@ GameCore::FixedPoint ValueManager::AmenityValue(const GameCore::Player::Instance
         const int shift = multiply(multiply(surplus, -1), params->THRESHOLD_SHIFT_PER_MISSING_AMENITY());
         const auto goldenAge = defs.PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT");
         if (shift && goldenAge == -1) return invalid;
-        const auto points = defs.NormalizePseudoYields(FixedPoint{shift}, goldenAge, &player, -1);
+        const auto points = defs.NormalizePseudoYields(FixedPoint{shift}, PseudoYieldTypes{goldenAge}, &player, PlayerTypes{-1});
         const int magnitude = points.raw < 0 ? multiply(points.raw, -1) : points.raw;
         income.raw = add(income.raw, addResource > 0 ? magnitude : multiply(magnitude, -1));
     }
@@ -3906,7 +3787,7 @@ GameCore::FixedPoint ValueManager::PowerValue(const GameCore::Player::Instance &
     // The relocation at 0x3b0f048 resolves to PSEUDOYIELD_GPP_SCIENTIST.
     const auto scientist = PseudoYieldIndex("PSEUDOYIELD_GPP_SCIENTIST");
     if (scientist == -1) return invalid;
-    const auto income = NormalizePseudoYields(FixedPoint{powerChange}, scientist, &player, -1);
+    const auto income = NormalizePseudoYields(FixedPoint{powerChange}, PseudoYieldTypes{scientist}, &player, PlayerTypes{-1});
     const auto alternative = DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
     return value.raw < alternative.raw ? alternative : value;
 }
@@ -5129,7 +5010,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
             return invalid;
         // XP2 passes the start turn twice, then weights this amount again after copies and preference.
         income = TradeRouteValue(&player, discountRate, startTurn, startTurn, 0);
-        income = NormalizePseudoYields(income, categoryYield, &player, -1);
+        income = NormalizePseudoYields(income, PseudoYieldTypes{categoryYield}, &player, PlayerTypes{-1});
     } else {
         return invalid;
     }
@@ -5159,7 +5040,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
             if (!available) return {};
         }
     }
-    income = NormalizePseudoYields(income, categoryYield, &player, -1);
+    income = NormalizePseudoYields(income, PseudoYieldTypes{categoryYield}, &player, PlayerTypes{-1});
     if (Simulation::Requirements::PlayerView{player}.GetHandicap() <= 2) {
         const auto* treasury = player.GetTreasury();
         if (!treasury || static_cast<unsigned>(defs.types.gold) >= Definitions::GetYieldDefinitions().GetCount())
@@ -6594,7 +6475,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
 
     const auto pseudo = defs.PseudoYieldIndex("PSEUDOYIELD_IMPROVEMENT");
     if (pseudo == -1) return invalid;
-    auto income = defs.NormalizePseudoYields(FixedPointT<8>{1}, pseudo, &player, -1);
+    auto income = defs.NormalizePseudoYields(FixedPointT<8>{1}, PseudoYieldTypes{pseudo}, &player, PlayerTypes{-1});
     for (const auto* change : row->GetYieldChanges()) {
         if (!change || !change->GetYieldReference()) return invalid;
         const auto type = static_cast<YieldTypes>(change->GetYieldReference()->GetCollectionIndex());
@@ -7348,8 +7229,8 @@ GameCore::FixedPoint ValueManager::GainResourceValue(const GameCore::Player::Ins
     const auto available = q8(stock.GetAvailableResourceAmount(resource, true));
     const std::string_view category = definition.GetResourceClassType();
     if (category == "RESOURCECLASS_LUXURY") {
-        const auto base = NormalizePseudoYields(FixedPointT<8>{1}, PseudoYieldIndex("PSEUDOYIELD_RESOURCE_LUXURY"),
-                                                &player, -1);
+        const auto base = NormalizePseudoYields(FixedPointT<8>{1}, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_RESOURCE_LUXURY")},
+                                                &player, PlayerTypes{-1});
         const auto stream = DiscountTimedIncomeStream(base, discountRate, startTurn, endTurn).raw;
         if (stock.IsBannedResource(resource) && addResource > 0) return {};
         const auto* parameters = Globals::GetParameters();
@@ -7486,8 +7367,8 @@ bool addTreeUnlocks(FixedPoint& value, Goal goal, const Player::Instance& player
             const int unlock = technology ? training->player.GetCorpsArmyUnlockTech(true, rank == 1)
                                           : training->player.GetCorpsArmyUnlockCivic(true, rank == 1);
             if (unlock == static_cast<int>(goal))
-                value += ValueManager::NormalizePseudoYields(100, ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_COMBAT"),
-                                                             &player, -1);
+                value += ValueManager::NormalizePseudoYields(100,
+                    PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_COMBAT")}, &player, PlayerTypes{-1});
         }
     }
     for (const int id : row.buildings) {
@@ -7498,8 +7379,8 @@ bool addTreeUnlocks(FixedPoint& value, Goal goal, const Player::Instance& player
         if (!building) return false;
         FixedPoint income{0.5f};
         if (building->IsIsWonder())
-            income = ValueManager::NormalizePseudoYields(income, ValueManager::PseudoYieldIndex("PSEUDOYIELD_WONDER"),
-                                                        &player, -1);
+            income = ValueManager::NormalizePseudoYields(income,
+                PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_WONDER")}, &player, PlayerTypes{-1});
         value += ValueManager::DiscountTimedIncomeStream(income, discount, start, end);
     }
     for (const int id : row.districts) {
@@ -7508,7 +7389,7 @@ bool addTreeUnlocks(FixedPoint& value, Goal goal, const Player::Instance& player
         if (!districts) return false;
         if (!districts->CanEverZone(id)) continue;
         const auto income = ValueManager::NormalizePseudoYields(FixedPoint{0.5f},
-            ValueManager::PseudoYieldIndex("PSEUDOYIELD_DISTRICT"), &player, -1);
+            PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_DISTRICT")}, &player, PlayerTypes{-1});
         value += ValueManager::DiscountTimedIncomeStream(income, discount, start, end);
     }
     return true;
@@ -8240,7 +8121,7 @@ FixedPoint ValueManager::Value(CivicTypes civic, FixedPoint discountRate, int st
     */
     const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
     if (startTurn >= endTurn) return invalid;
-    const auto income = NormalizePseudoYields(1, PseudoYieldIndex("PSEUDOYIELD_CIVIC"), &player, -1);
+    const auto income = NormalizePseudoYields(1, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_CIVIC")}, &player, PlayerTypes{-1});
     auto value = DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
     const auto* upkeep = player.active_upkeep();
     const auto* state = upkeep ? upkeep->culture_turn.policies : nullptr;
@@ -8266,7 +8147,7 @@ FixedPoint ValueManager::Value(CivicTypes civic, FixedPoint discountRate, int st
         value *= FixedPoint{difference};
     } else if (eras) {
         const int points = eras->world.GetPlayerEraScorePerCurrentCivic(player.GetID());
-        value += NormalizePseudoYields(points, PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"), &player, -1);
+        value += NormalizePseudoYields(points, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT")}, &player, PlayerTypes{-1});
     } else return invalid;
     if (!addTreeUnlocks(value, civic, player, *row, discountRate, startTurn, endTurn)) return invalid;
     // Without any newly unlocked cards the improvement over the weakest
@@ -10077,14 +9958,14 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     if (pseudo == -1) return invalid;
     FixedPointT<8> amount;
     amount = 1;
-    const auto base = defs.NormalizePseudoYields(amount, pseudo, &player, -1);
+    const auto base = defs.NormalizePseudoYields(amount, PseudoYieldTypes{pseudo}, &player, PlayerTypes{-1});
     auto income = base;
     const auto increase = [&](int delta) { income.SetRaw(add(income.GetRaw(), delta)); };
     if (game.components) {
         if (const auto* eras = Game::Eras::Get(*game.components)) {
             amount = eras->GetPlayerEraScorePerDistrictConstructed(player.GetID());
-            increase(defs.NormalizePseudoYields(amount, defs.PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"),
-                                                &player, -1).GetRaw());
+            increase(defs.NormalizePseudoYields(amount, PseudoYieldTypes{defs.PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT")},
+                                                &player, PlayerTypes{-1}).GetRaw());
         }
     }
     const Simulation::DistrictWork* existing = nullptr;
@@ -10164,7 +10045,7 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         const auto* weight = link->GetGreatPersonClassReference()->GetPseudoYieldReference();
         if (!weight) continue;
         amount = link->GetPointsPerTurn();
-        increase(defs.NormalizePseudoYields(amount, weight->GetCollectionIndex(), &player, -1).GetRaw());
+        increase(defs.NormalizePseudoYields(amount, static_cast<PseudoYieldTypes>(weight->GetCollectionIndex()), &player, PlayerTypes{-1}).GetRaw());
     }
     const auto end = DiscountIncomeStream(income, discountRate, endTurn);
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
@@ -12249,7 +12130,7 @@ void subtractApproachDefenses(FixedPoint& value, const CivKnowledge& knowledge, 
                             multiply(direction.k, offset.k));
         if (dot <= 0) continue;
         const auto cost = ValueManager::NormalizePseudoYields(captureRatio(other.GetDefense(false), melee),
-            ValueManager::PseudoYieldIndex("PSEUDOYIELD_CITY_DEFENSES"), &player, -1);
+            PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_CITY_DEFENSES")}, &player, PlayerTypes{-1});
         const int twice = multiply_q8(cost.raw, q8(2));
         value.raw = add(value.raw, multiply(twice, -1));
         if (Simulation::Hexspace::Distance(offset.i, offset.j) <= 5)
@@ -12306,7 +12187,7 @@ FixedPoint ValueManager::CityCaptureValue(const Player::CityID& city, FixedPoint
     if (melee > 0) {
         if (defense.raw >= q8(melee)) {
             const auto cost = NormalizePseudoYields(captureRatio(defense, melee),
-                PseudoYieldIndex("PSEUDOYIELD_CITY_DEFENSES"), &player, -1);
+                PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_CITY_DEFENSES")}, &player, PlayerTypes{-1});
             value.raw = add(value.raw, multiply(cost.raw, -1));
         }
         if (nearest && checkStartingPoint)
@@ -12315,7 +12196,7 @@ FixedPoint ValueManager::CityCaptureValue(const Player::CityID& city, FixedPoint
             if (enemyStrength > multiply(strength, 3) || melee < add(enemyMelee, -15))
                 value.raw = multiply_q8(value.raw, FixedPoint{0.25f}.raw);
             const auto cost = NormalizePseudoYields(captureRatio(defenders, melee),
-                PseudoYieldIndex("PSEUDOYIELD_CITY_DEFENDING_UNITS"), &player, -1);
+                PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_CITY_DEFENDING_UNITS")}, &player, PlayerTypes{-1});
             value.raw = add(value.raw, multiply(cost.raw, -1));
         }
     }
@@ -12693,7 +12574,7 @@ FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge& city, 
     using Simulation::PlotYield::add;
     using Simulation::PlotYield::q8;
     const auto pseudo = [&](const char* name, Index raw) {
-        return NormalizePseudoYields(FixedPointT<8>::FromRaw(raw), PseudoYieldIndex(name), player, -1).raw;
+        return NormalizePseudoYields(FixedPointT<8>::FromRaw(raw), PseudoYieldTypes{PseudoYieldIndex(name)}, player, PlayerTypes{-1}).raw;
     };
     Index total = pseudo("PSEUDOYIELD_CITY_POPULATION", q8(city.GetPopulation() / 5));
     total = add(total, pseudo("PSEUDOYIELD_CITY_BASE", q8(1)));
@@ -15407,7 +15288,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::TechTypes tech, GameCore::Fix
     */
     const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
     if (startTurn > endTurn) return invalid;
-    auto value = NormalizePseudoYields(1, PseudoYieldIndex("PSEUDOYIELD_TECHNOLOGY"), &player, -1);
+    auto value = NormalizePseudoYields(1, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_TECHNOLOGY")}, &player, PlayerTypes{-1});
     const auto* row = Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(tech));
     if (!row) return invalid;
     if (row->GetEmbarkUnitReference()) value += FixedPoint{1};
@@ -15421,7 +15302,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::TechTypes tech, GameCore::Fix
         value *= FixedPoint{1 + era - row->GetEraReference()};
     } else if (eras) {
         const int points = eras->world.GetPlayerEraScorePerCurrentTech(player.GetID());
-        value += NormalizePseudoYields(points, PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"), &player, -1);
+        value += NormalizePseudoYields(points, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT")}, &player, PlayerTypes{-1});
     } else return invalid;
     value = DiscountTimedIncomeStream(value, discountRate, startTurn, endTurn);
     if (!row->improvement_tourism.empty() || !row->projects.empty() || !row->improvements.empty() ||
@@ -15698,7 +15579,7 @@ GameCore::FixedPoint ValueManager::TradeRouteValue(const GameCore::Player::Insta
                                                  std::min(add(startTurn, 30), endTurn));
     const auto& eras = required(Game::Eras::Get(required(grants.game.components)));
     const FixedPoint score{eras.GetPlayerEraScorePerTradeRouteCompleted(player->GetID())};
-    const auto bonus = NormalizePseudoYields(score, PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"), player, -1);
+    const auto bonus = NormalizePseudoYields(score, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT")}, player, PlayerTypes{-1});
     return FixedPoint::FromRaw(multiply_q8(add(value.raw, bonus.raw), q8(4)));
 }
 

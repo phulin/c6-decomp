@@ -3,6 +3,8 @@
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -120,27 +122,24 @@ void CheckResourceValues() {
     add_weight("PSEUDOYIELD_DIPLOMATIC_BONUS", 1.0f);
     add_weight("PSEUDOYIELD_CITY_BASE", 0.6f);
     Check(defs.PseudoYieldIndex("PSEUDOYIELD_CITY_BASE") == 2 && defs.PseudoYieldIndex("missing") == -1 &&
-          defs.NormalizePseudoYields(one, -1, &minor, 1).raw == 0 &&
-          defs.NormalizePseudoYields(one, 3, nullptr, -1).raw == 0, "pseudo yield repository indices");
+          defs.NormalizePseudoYields(one, GameCore::PseudoYieldTypes{-1}, &minor, GameCore::PlayerTypes{1}).raw == 0 &&
+          defs.NormalizePseudoYields(one, GameCore::PseudoYieldTypes{3}, nullptr, GameCore::PlayerTypes{-1}).raw == 0, "pseudo yield repository indices");
     GameCore::AI::GrandStrategic strategic;
     GameCore::AI::Military military;
-    minor.grand_strategic_ai = &strategic;
+    strategic.bind(minor);
     minor.military_ai = &military;
     military.bind(minor);
     strategic.GetPseudoyieldPriorityBoosts() = {{}, {}, Q8::FromRaw(64)};
     strategic.pseudoYieldAdjustments() = {{}, {}, Q8::FromRaw(32)};
     military.pseudoYieldPreferences() = {{}, {}, Q8::FromRaw(32)};
-    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}, minor).raw == 128 &&
+    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}).raw == 128 &&
           military.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}).raw == 32, "bound AI priorities");
-    Check(defs.NormalizePseudoYields(Q8::FromRaw(-257), 2, nullptr, 1, one).raw == -154 &&
-          defs.NormalizePseudoYields(Q8::FromRaw(-257), 2, &minor, 1, one).raw == -230,
+    Check(defs.NormalizePseudoYields(Q8::FromRaw(-257), GameCore::PseudoYieldTypes{2}, nullptr, GameCore::PlayerTypes{1}).raw == -154 &&
+          defs.NormalizePseudoYields(Q8::FromRaw(-257), GameCore::PseudoYieldTypes{2}, &minor, GameCore::PlayerTypes{1}).raw == -230,
           "float truncation and weighted product before initial amount");
-    Check(defs.NormalizePseudoYields(one, 1, &minor, -1, one) == one &&
-          defs.NormalizePseudoYields(one, 1, &minor, 7, Q8{-1}).raw == 0 &&
-          defs.NormalizePseudoYields(one, 1, &minor, 7, Q8::FromRaw(-257)).raw == 25,
-          "opponent gate and strict sign reversal clamp");
+    Check(defs.NormalizePseudoYields(one, GameCore::PseudoYieldTypes{1}, &minor, GameCore::PlayerTypes{7}) == one, "missing diplomatic component");
     strategic.pseudoYieldAdjustments()[1].raw = -512;
-    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{1}, minor).raw == -256,
+    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{1}).raw == -256,
           "strategic lower bound before diplomacy");
 
     Check(defs.DiscountIncomeStream(one, rate, -1).raw == 0 &&
@@ -195,7 +194,37 @@ void CheckResourceValues() {
     strategic.GetPseudoyieldPriorityBoosts().push_back({});
     strategic.pseudoYieldAdjustments().push_back(Q8{-2});
     military.pseudoYieldPreferences().push_back({});
-    Check(defs.NormalizePseudoYields(one, 3, &minor, -1) == one, "district chronology after floor");
+    Check(defs.NormalizePseudoYields(one, GameCore::PseudoYieldTypes{3}, &minor, GameCore::PlayerTypes{-1}) == one, "district chronology after floor");
+    add_weight("PSEUDOYIELD_GPP_GENERAL", 1.0f);
+    add_weight("PSEUDOYIELD_GPP_SCIENTIST", 1.0f);
+    add_weight("PSEUDOYIELD_GPP_MUSICIAN", 1.0f);
+    add_weight("PSEUDOYIELD_GOLDENAGE_POINT", 0.5f);
+    military.pseudoYieldPreferences().resize(weights.GetCount());
+    strategic.pseudoYieldAdjustments().push_back(Q8{-2});
+    strategic.pseudoYieldAdjustments().push_back({});
+    strategic.pseudoYieldAdjustments().push_back({});
+    strategic.pseudoYieldAdjustments().push_back(Q8::FromRaw(128));
+    GameCore::Game::GreatPeople people;
+    Simulation::Score::Eras scores;
+    scores.current.resize(5);
+    GameCore::Game::Eras eras{context.game, people, science_rules, civic_rules, scores};
+    Simulation::Components::Context components;
+    Simulation::Components::Game registry(components, {});
+    registry.AddComponent(std::make_unique<Simulation::Components::ErasComponent>(eras), "GameEras");
+    registry.eras_index = 0;
+    minor.game = &context.game;
+    context.game.components = &registry;
+    eras.ChangePlayerEraScorePerGreatPersonEarned(4, 2);
+    eras.ChangePlayerEraScorePerGreatPersonEarned(0, 10);
+    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{4}).raw == 128 &&
+          strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{5}).raw == 384 &&
+          strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{6}).raw == 384 &&
+          strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{7}).raw == 128,
+          "inclusive GPP range adds owner era score through weighted golden age after the floor");
+    context.game.components = nullptr;
+    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{4}).raw == -256,
+          "registry removal drops the era score");
+    minor.game = nullptr;
     Unit unit;
     unit.SetCollectionIndex(9);
     unit.SetUnitType("UNIT_TEST");

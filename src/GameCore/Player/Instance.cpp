@@ -972,6 +972,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     if (unit_planning) unit_planning->Uninitialize();
     Instance fresh;
     fresh.roster = roster;
+    if (roster) fresh.m_pkDiplomaticAi = &roster->player.world.diplomacy.at(slot);
     fresh.districts = districts;
     fresh.upkeep = upkeep;
     *this = std::move(fresh);
@@ -1225,7 +1226,8 @@ void Initializer::UninitializePlayerInstance(Id id) {
             player_lifecycle.uninitialize(kind, id);
     };
     if (!player_lifecycle.uninitialize) effects.Run(Step::uninitialize_player, id);
-    // Disconnect planning before clearing the unit roster and player signals.
+    // Disconnect AI listeners before clearing the unit roster and player signals.
+    if (player.m_pkDiplomaticAi) player.GetDiplomaticAI().Uninitialize();
     if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
     uninitialize(Kind::ai_governors);
     player.encountered_units.clear();

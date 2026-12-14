@@ -94,6 +94,23 @@ public:
     using const_iterator = const T*;
 
     Vector() = default;
+    // Player-indexed inline storage never grows beyond the configured slot count.
+    static constexpr bool fixed_inline = requires(LINEAR_ALLOCATOR& a) { a.inline_data(); };
+    Vector() requires fixed_inline {
+        m_kBlock.pBlock = this->inline_data();
+        m_kBlock.nElements = LINEAR_ALLOCATOR::inline_capacity;
+    }
+    Vector(const Vector&) requires fixed_inline = delete;
+    Vector& operator=(const Vector&) requires fixed_inline = delete;
+    ~Vector() requires fixed_inline { clear(); }
+    void resize(std::size_t count) requires fixed_inline {
+        if (count > capacity()) throw std::length_error("inline player capacity");
+        if (count > size())
+            std::uninitialized_value_construct_n(data() + size(), count - size());
+        else if (count < size())
+            std::destroy_n(data() + count, size() - count);
+        m_nCurrSize = static_cast<unsigned>(count);
+    }
     Vector(const Vector&) = default;
     Vector(const Vector& other) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
         push_back(other.m_kBlock.pBlock, other.size());

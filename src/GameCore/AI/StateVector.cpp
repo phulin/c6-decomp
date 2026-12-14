@@ -2,83 +2,35 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x206c510
+// Linux XP2 RVA 0x206c510
 GameCore::AI::StateVector::iterator StateVector::begin() {
-    /* XP2 assembly
-    0x206c510: add    rdi,0x28
-    0x206c514: jmp    1e99fd0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::begin()@plt>
-    */
-    xp2::unimplemented(0x206c510);
+    return m_states.begin();
 }
 
-// XP2 pending 0x206c520
+// Linux XP2 RVA 0x206c520
 GameCore::AI::StateVector::iterator StateVector::end() {
-    /* XP2 assembly
-    0x206c520: add    rdi,0x28
-    0x206c524: jmp    1ee72c0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::end()@plt>
-    */
-    xp2::unimplemented(0x206c520);
+    return m_states.end();
 }
 
-// XP2 pending 0x206d450
+// Linux XP2 RVA 0x206d450
 GameCore::AI::DiplomaticState & StateVector::operator[](int i) {
-    /* XP2 assembly
-    0x206d450: add    rdi,0x28
-    0x206d454: movsxd rsi,esi
-    0x206d457: jmp    1e6d4c0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::operator[](unsigned long)@plt>
-    */
-    xp2::unimplemented(0x206d450);
+    return m_states[i];
 }
 
-// XP2 pending 0x206d4b0
+// Linux XP2 RVA 0x206d4b0
 void StateVector::Uninitialize() {
-    /* XP2 assembly
-    0x206d4b0: push   rbx
-    0x206d4b1: mov    rbx,rdi
-    0x206d4b4: lea    rdi,[rbx+0x28]
-    0x206d4b8: call   1e30820 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::clear()@plt>
-    0x206d4bd: mov    BYTE PTR [rbx+0x3250],0x0
-    0x206d4c4: pop    rbx
-    0x206d4c5: ret
-    */
-    xp2::unimplemented(0x206d4b0);
+    m_states.clear();
+    m_isUpdated = false;
 }
 
-// XP2 pending 0x206d930
+// Linux XP2 RVA 0x206d930
 const GameCore::AI::DiplomaticState & StateVector::operator[](int i) const {
-    /* XP2 assembly
-    0x206d930: add    rdi,0x28
-    0x206d934: movsxd rsi,esi
-    0x206d937: jmp    1f44d10 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::operator[](unsigned long) const@plt>
-    */
-    xp2::unimplemented(0x206d930);
+    return m_states[i];
 }
 
-// XP2 pending 0x2076640
-// XP2 pending 0x20974c0
-StateVector::~StateVector() {
-    /* XP2 assembly
-    0x2076640: push   rbx
-    0x2076641: mov    rbx,rdi
-    0x2076644: mov    rax,QWORD PTR [rip+0x1a90cdd]        # 3b07328 <vtable for GameCore::AI::StateVector+0xfc1d8>
-    0x207664b: add    rax,0x10
-    0x207664f: mov    QWORD PTR [rbx],rax
-    0x2076652: lea    rdi,[rbx+0x28]
-    0x2076656: call   1ece4d0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::~Vector()@plt>
-    0x207665b: mov    rdi,rbx
-    0x207665e: pop    rbx
-    0x207665f: jmp    1e147b0 <Platform::Job::~Job()@plt>
-    */
-    /* XP2 assembly
-    0x20974c0: push   rbx
-    0x20974c1: mov    rbx,rdi
-    0x20974c4: call   1f4b0b0 <GameCore::AI::StateVector::~StateVector()@plt>
-    0x20974c9: mov    rdi,rbx
-    0x20974cc: pop    rbx
-    0x20974cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2076640);
-}
+// Linux XP2 RVA 0x2076640
+// Linux XP2 RVA 0x20974c0
+StateVector::~StateVector() = default;
 
 // XP2 pending 0x2076720
 GameCore::AI::StateVector & StateVector::operator=(GameCore::AI::StateVector &&) {
@@ -142,41 +94,12 @@ AutoVariableString StateVector::toString() const {
     xp2::unimplemented(0x20953b0);
 }
 
-// XP2 pending 0x2096650
-StateVector::StateVector() {
-    /* XP2 assembly
-    0x2096650: push   r14
-    0x2096652: push   rbx
-    0x2096653: push   rax
-    0x2096654: mov    rbx,rdi
-    0x2096657: call   1f4b010 <Platform::Job::Job()@plt>
-    0x209665c: mov    rax,QWORD PTR [rip+0x1a70cc5]        # 3b07328 <vtable for GameCore::AI::StateVector+0xfc1d8>
-    0x2096663: add    rax,0x10
-    0x2096667: mov    QWORD PTR [rbx],rax
-    0x209666a: lea    rdi,[rbx+0x28]
-    0x209666e: call   1e71e40 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::Vector()@plt>
-    0x2096673: mov    BYTE PTR [rbx+0x3250],0x0
-    0x209667a: add    rsp,0x8
-    0x209667e: pop    rbx
-    0x209667f: pop    r14
-    0x2096681: ret
-    0x2096682: mov    r14,rax
-    0x2096685: mov    rdi,rbx
-    0x2096688: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x209668d: mov    rdi,r14
-    0x2096690: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2096650);
-}
+// Linux XP2 RVA 0x2096650
+StateVector::StateVector() = default;
 
-// XP2 pending 0x20966a0
+// Linux XP2 RVA 0x20966a0
 void StateVector::Initialize(int numPlayers) {
-    /* XP2 assembly
-    0x20966a0: add    rdi,0x28
-    0x20966a4: movsxd rsi,esi
-    0x20966a7: jmp    1e5c280 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::resize(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x20966a0);
+    m_states.resize(numPlayers);
 }
 
 // XP2 pending 0x20966b0

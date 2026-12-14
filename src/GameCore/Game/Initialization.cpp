@@ -1261,7 +1261,7 @@ void Initializer::InitializePlayer(Id id) {
     const Hash era = slot.GetStartingEraTypeID();
     SetStartingEra(id, missing(era) ? config.GetStartEra() : era);
     effects.Run(Step::player_ai, id);
-    if (players[id].military_ai) players[id].InitializeAiSystems();
+    if (players[id].military_ai || players[id].m_pkDiplomaticAi) players[id].InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
     if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
@@ -3187,13 +3187,9 @@ GameCore::AI::Economic& Instance::GetEconomicAI() {
     return GetCityManager()->economy;
 }
 
-// XP2 pending 0x1fe5110
+// Linux XP2 RVA 0x1fe5110
 const GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() const {
-    /* XP2 assembly
-    0x1fe5110: mov    rax,QWORD PTR [rdi+0x668]
-    0x1fe5117: ret
-    */
-    ::xp2::unimplemented(0x1fe5110);
+    return *m_pkDiplomaticAi;
 }
 
 // Linux XP2 RVA 0x1fe58f0
@@ -3206,13 +3202,9 @@ GameCore::AI::Planning::Manager& Instance::EditUnitPlanning() {
     return *unit_planning;
 }
 
-// XP2 pending 0x2020280
+// Linux XP2 RVA 0x2020280
 GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() {
-    /* XP2 assembly
-    0x2020280: mov    rax,QWORD PTR [rdi+0x668]
-    0x2020287: ret
-    */
-    ::xp2::unimplemented(0x2020280);
+    return *m_pkDiplomaticAi;
 }
 
 // XP2 pending 0x20204a0
@@ -3381,6 +3373,11 @@ void Instance::InitializeAiSystems() {
     0x2b30dde: ret
     */
     if (!AI::GlobalAi::IsInstanced() || !AI::GlobalAi::Get().IsInitialized()) return;
+    if (m_pkDiplomaticAi && game) {
+        const auto& slot = game->config.GetPlayerConfiguration(GetID());
+        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian)
+            GetDiplomaticAI().Initialize(this);
+    }
     if (military_ai) GetMilitaryAI().Initialize(this);
 }
 

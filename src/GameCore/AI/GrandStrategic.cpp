@@ -13,6 +13,8 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include <algorithm>
@@ -3804,137 +3806,32 @@ GameCore::FixedPoint GrandStrategic::GetSettleScoreFor(const GameCore::PlotCoord
 }
 
 // Linux XP2 RVA 0x2123840
-FixedPointT<8> GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const {
-    /* XP2 assembly
-    0x2123840: push   rbp
-    0x2123841: push   r15
-    0x2123843: push   r14
-    0x2123845: push   r13
-    0x2123847: push   r12
-    0x2123849: push   rbx
-    0x212384a: sub    rsp,0x48
-    0x212384e: mov    r12d,edx
-    0x2123851: mov    r15,rsi
-    0x2123854: mov    QWORD PTR [rsp+0x10],rdi
-    0x2123859: lea    rbx,[rsp+0x8]
-    0x212385e: movss  xmm0,DWORD PTR [rip+0xd04666]        # 2e27ecc <typeinfo name for GameCore::Message::Slot<GameCore::AI::Governors, bool, GameCore::AI::Control::Handle&>(GameCore::AI::Governors*, bool (GameCore::AI::Governors::*)(GameCore::AI::Control::Handle&))::{lambda(GameCore::AI::Control::Handle&)#1}+0x8c>
-    0x2123866: mov    rdi,rbx
-    0x2123869: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x212386e: lea    rdi,[r15+0x430]
-    0x2123875: mov    esi,r12d
-    0x2123878: call   1e1e410 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>::operator[](int) const@plt>
-    0x212387d: mov    rbp,rax
-    0x2123880: lea    rdi,[r15+0x450]
-    0x2123887: mov    esi,r12d
-    0x212388a: call   1e1e410 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>::operator[](int) const@plt>
-    0x212388f: lea    r13,[rsp+0x38]
-    0x2123894: mov    rdi,r13
-    0x2123897: mov    rsi,rbp
-    0x212389a: mov    rdx,rax
-    0x212389d: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x21238a2: lea    rsi,[r15+0x290]
-    0x21238a9: lea    rbp,[rsp+0x30]
-    0x21238ae: mov    rdi,rbp
-    0x21238b1: mov    edx,r12d
-    0x21238b4: call   1ea3d10 <GameCore::AI::VictoryStrategy::PseudoYieldBonus(GameCore::PseudoYieldTypes) const@plt>
-    0x21238b9: lea    r14,[rsp+0x28]
-    0x21238be: mov    rdi,r14
-    0x21238c1: mov    rsi,r13
-    0x21238c4: mov    rdx,rbp
-    0x21238c7: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x21238cc: mov    rdi,QWORD PTR [r15+0x98]
-    0x21238d3: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x21238d8: lea    r13,[rsp+0x20]
-    0x21238dd: mov    rdi,r13
-    0x21238e0: mov    rsi,rax
-    0x21238e3: mov    edx,r12d
-    0x21238e6: call   1fb61b0 <GameCore::AI::Military::PseudoYieldBonus(GameCore::PseudoYieldTypes) const@plt>
-    0x21238eb: lea    rbp,[rsp+0x40]
-    0x21238f0: mov    rdi,rbp
-    0x21238f3: mov    rsi,r14
-    0x21238f6: mov    r14,QWORD PTR [rsp+0x10]
-    0x21238fb: mov    rdx,r13
-    0x21238fe: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2123903: mov    rdi,rbx
-    0x2123906: mov    rsi,rbp
-    0x2123909: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x212390e: test   al,al
-    0x2123910: cmovne rbx,rbp
-    0x2123914: mov    rdi,r14
-    0x2123917: mov    rsi,rbx
-    0x212391a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x212391f: mov    rax,QWORD PTR [rip+0x19f64ea]        # 3b19e10 <GameCore::PSEUDOYIELD_GPP_GENERAL-0xe68c4>
-    0x2123926: cmp    DWORD PTR [rax],r12d
-    0x2123929: jg     2123995
-    0x212392b: mov    rax,QWORD PTR [rip+0x19ebd1e]        # 3b0f650 <GameCore::PSEUDOYIELD_GPP_MUSICIAN-0xf10a4>
-    0x2123932: cmp    DWORD PTR [rax],r12d
-    0x2123935: jl     2123995
-    0x2123937: call   1f652f0 <GameCore::Game::Eras::Get()@plt>
-    0x212393c: mov    rbx,rax
-    0x212393f: mov    rdi,QWORD PTR [r15+0x98]
-    0x2123946: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x212394b: mov    rdi,rbx
-    0x212394e: mov    esi,eax
-    0x2123950: call   1eaf650 <GameCore::Game::Eras::GetPlayerEraScorePerGreatPersonEarned(GameCore::PlayerTypes) const@plt>
-    0x2123955: lea    rbx,[rsp+0x18]
-    0x212395a: mov    rdi,rbx
-    0x212395d: mov    esi,eax
-    0x212395f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2123964: mov    rax,QWORD PTR [rip+0x19fcd4d]        # 3b206b8 <GameCore::PSEUDOYIELD_GOLDENAGE_POINT-0xe0014>
-    0x212396b: mov    edx,DWORD PTR [rax]
-    0x212396d: mov    rcx,QWORD PTR [r15+0x98]
-    0x2123974: lea    rbp,[rsp+0x8]
-    0x2123979: mov    r8d,0xffffffff
-    0x212397f: mov    rdi,rbp
-    0x2123982: mov    rsi,rbx
-    0x2123985: call   1edd2c0 <GameCore::AI::ValueManager::NormalizePseudoYields(FixedPointT<8u>, GameCore::PseudoYieldTypes, GameCore::Player::Instance const*, GameCore::PlayerTypes)@plt>
-    0x212398a: mov    rdi,r14
-    0x212398d: mov    rsi,rbp
-    0x2123990: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2123995: mov    rax,QWORD PTR [rip+0x19f9904]        # 3b1d2a0 <GameCore::PSEUDOYIELD_DISTRICT-0xe3490>
-    0x212399c: cmp    DWORD PTR [rax],r12d
-    0x212399f: jne    21239ee
-    0x21239a1: call   1f0c300 <GameCore::Definitions::GetEraDefinitions()@plt>
-    0x21239a6: mov    rbx,rax
-    0x21239a9: mov    rdi,QWORD PTR [r15+0x98]
-    0x21239b0: call   1e09b80 <GameCore::Player::Instance::GetEra() const@plt>
-    0x21239b5: mov    rdi,rbx
-    0x21239b8: mov    esi,eax
-    0x21239ba: call   1e4cae0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::At(unsigned int) const@plt>
-    0x21239bf: mov    rdi,rax
-    0x21239c2: call   1e563b0 <GameCore::Definition::Era::GetChronologyIndex() const@plt>
-    0x21239c7: xorps  xmm0,xmm0
-    0x21239ca: cvtsi2ss xmm0,eax
-    0x21239ce: mulss  xmm0,DWORD PTR [rip+0xcd897e]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21239d6: lea    rbx,[rsp+0x8]
-    0x21239db: mov    rdi,rbx
-    0x21239de: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21239e3: mov    rdi,r14
-    0x21239e6: mov    rsi,rbx
-    0x21239e9: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21239ee: mov    rax,r14
-    0x21239f1: add    rsp,0x48
-    0x21239f5: pop    rbx
-    0x21239f6: pop    r12
-    0x21239f8: pop    r13
-    0x21239fa: pop    r14
-    0x21239fc: pop    r15
-    0x21239fe: pop    rbp
-    0x21239ff: ret
-    */
+FixedPointT<8> GrandStrategic::PseudoYieldBonus(PseudoYieldTypes yield) const {
     const auto index = static_cast<int>(yield);
-    auto total = static_cast<std::uint32_t>(m_pseudoYieldPriorityBoost[index].raw) +
-                 m_pseudoYieldAdjustments[index].raw;
-    total += m_victoryManager.m_value.PseudoYieldBonus(yield).raw;
-    // The Great Person era-score adjustment remains pending.
-    if (player.military_ai) total += player.GetMilitaryAI().PseudoYieldBonus(yield).raw;
-    total = std::max(-256, static_cast<std::int32_t>(total));
-    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions() &&
-        Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_DISTRICT") == static_cast<int>(yield)) {
-        if (const auto* era = Definitions::GetEraDefinitions().At(player.GetEra()))
-            total += FixedPointT<8>::FromFloat(era->GetChronologyIndex() * 0.5f);
+    auto total = m_pseudoYieldPriorityBoost[index];
+    total += m_pseudoYieldAdjustments[index];
+    total += m_victoryManager.m_value.PseudoYieldBonus(yield);
+    if (m_pPlayer && m_pPlayer->military_ai) total += m_pPlayer->GetMilitaryAI().PseudoYieldBonus(yield);
+    total = std::max(FixedPoint{-1}, total);
+    if (!m_pPlayer || index < 0 || !Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return total;
+
+    const auto& rows = Definitions::GetPseudoYieldDefinitions();
+    const auto general = rows.FindIndex("PSEUDOYIELD_GPP_GENERAL");
+    if (general >= 0 && general <= index && index <= rows.FindIndex("PSEUDOYIELD_GPP_MUSICIAN")) {
+        const auto* registry = m_pPlayer->game ? m_pPlayer->game->components : nullptr;
+        if (const auto* eras = registry ? Game::Eras::Get(*registry) : nullptr) {
+            const auto points = eras->GetPlayerEraScorePerGreatPersonEarned(m_pPlayer->GetID());
+            const auto golden = rows.FindIndex("PSEUDOYIELD_GOLDENAGE_POINT");
+            total += ValueManager::NormalizePseudoYields(FixedPoint{points}, PseudoYieldTypes{golden},
+                                                       m_pPlayer, PlayerTypes{-1});
+        }
     }
-    return FixedPointT<8>::FromRaw(static_cast<std::int32_t>(total));
+    if (index == rows.FindIndex("PSEUDOYIELD_DISTRICT")) {
+        if (const auto* era = Definitions::GetEraDefinitions().At(m_pPlayer->GetEra()))
+            total += FixedPoint{era->GetChronologyIndex() * 0.5f};
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x2123a00

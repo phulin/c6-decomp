@@ -1,4 +1,11 @@
 #include "GameCore/City/Manager.hpp"
+#include "DefinitionContext.hpp"
+#include "BehaviorTreeGame.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/DiplomaticStartState.hpp"
+#include "GameCore/Definition/DiplomaticState.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -149,6 +156,121 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         return 0;
     }
 };
+
+void diplomaticValues() {
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+    using GameCore::PlayerTypes;
+    using GameCore::PseudoYieldTypes;
+    using GameCore::FixedPoint;
+    Fixture f;
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    owner.ever_alive = true;
+    f.config.slots[0].level = Religion::minor_level;
+    f.game.players[1].id = 1;
+    f.game.players[5].id = 5;
+    auto weight = std::make_unique<def::PseudoYield>();
+    weight->SetPseudoYieldType("PSEUDOYIELD_DIPLOMATIC_BONUS");
+    weight->SetDefaultValue(1.0f);
+    weight->SetCollectionIndex(0);
+    const_cast<def::PseudoYieldCollection&>(rows::GetPseudoYieldDefinitions()).push_back(std::move(weight));
+    auto& levels = const_cast<def::CivilizationLevelCollection&>(rows::GetCivilizationLevelDefinitions());
+    auto& states = const_cast<def::DiplomaticStateCollection&>(rows::GetDiplomaticStateDefinitions());
+    auto minor = std::make_unique<def::CivilizationLevel>();
+    minor->m_CivilizationLevelTypeHash = Religion::minor_level;
+    def::DiplomaticStartState start[2];
+    const auto link = [&](int i, Hash opponent, int bonus) {
+        auto level = std::make_unique<def::CivilizationLevel>();
+        level->m_CivilizationLevelTypeHash = opponent;
+        start[i].SetOpponentCivLevelReference(level.get());
+        levels.push_back(std::move(level));
+        auto row = std::make_unique<def::DiplomaticState>();
+        row->SetStateType(i ? "COLD" : "WARM");
+        row->SetCollectionIndex(i);
+        row->SetDiplomaticYieldBonus(bonus);
+        start[i].SetDiplomaticStateReference(row.get());
+        states.push_back(std::move(row));
+        minor->m_DiplomaticStartCollection.push_back(&start[i]);
+    };
+    link(0, init::major, 33);
+    link(1, init::free_cities, -100);
+    levels.push_back(std::move(minor));
+    constexpr PlayerTypes major{1}, free{5}, none{-1};
+    constexpr PseudoYieldTypes yield{0};
+    auto statesByOpponent = std::make_unique<GameCore::AI::StateVector>();
+    statesByOpponent->Initialize(64);
+    auto& state = (*statesByOpponent)[63];
+    check(statesByOpponent->end() - statesByOpponent->begin() == 64 &&
+          state.GetOpponent() == none && !state.IsValid() && !state.GetDiplomaticBonus().raw,
+          "fresh inline opponent states");
+    state.Initialize(PlayerTypes{0}, major, true);
+    check(state.HasChangedState() && state.GetOpponent() == major && !state.IsValid() &&
+          state.GetDiplomaticBonus().raw == 84 && std::string_view(state.GetStateName()) == "WARM",
+          "level match stores truncated percent before activation");
+    state.Initialize(PlayerTypes{0}, free, false);
+    check(!state.HasChangedState() && state.GetStateIndex() == 0 && !state.GetDiplomaticBonus().raw,
+          "second change suppressed after resetting the bonus");
+    state.Initialize(PlayerTypes{0}, free, false);
+    check(std::as_const(*statesByOpponent)[63].GetDiplomaticBonus() == FixedPoint{-1},
+          "next initialization can change the state");
+    statesByOpponent->Uninitialize();
+    check(statesByOpponent->begin() == statesByOpponent->end(), "release all live slots");
+    statesByOpponent->Initialize(64);
+    check((*statesByOpponent)[63].GetStateIndex() == -1, "reuse starts with clean state");
+    GameCore::AI::GrandStrategic strategy;
+    strategy.bind(owner);
+    GameCore::AI::GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    auto& ai = f.world.diplomacy.at(0);
+    const auto normalized = [&](PlayerTypes opponent) {
+        return f.defs.NormalizePseudoYields(FixedPoint{1}, yield, &owner, opponent).raw;
+    };
+    {
+        Roster roster{f.source};
+        owner.InitializeAiSystems();
+        check(f.game.GetSignals().players_met.Empty(), "inactive global AI has no diplomacy listener");
+        global.m_eState = GameCore::AI::InitializationState::INITIALIZED;
+        owner.InitializeAiSystems();
+        check(&owner.GetDiplomaticAI() == &ai && &std::as_const(owner).GetDiplomaticAI() == &ai &&
+              ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(free) == 1 &&
+              std::string_view(ai.GetDiplomaticState(major)) == "WARM" && normalized(major) == 256,
+              "roster shares game diplomatic states, initially inactive");
+        ai.OnHasMet(&f.game.players[1], &f.game.players[5]);
+        check(!ai.PseudoYieldBonus(yield, major).raw, "unrelated contact ignored");
+        f.game.GetSignals().players_met.Emit(1, 0);
+        f.game.GetSignals().players_met.Emit(0, 5);
+        check(ai.PseudoYieldBonus(yield, major).raw == 84 && normalized(major) == 340 &&
+              !ai.PseudoYieldBonus(yield, none).raw && !ai.PseudoYieldBonus(yield, PlayerTypes{64}).raw &&
+              !ai.PseudoYieldBonus(PseudoYieldTypes{1}, major).raw && normalized(none) == 256,
+              "first contact activates only the matching opponent and yield");
+        check(normalized(free) == 0, "equal opposing terms cancel");
+        strategy.pseudoYieldAdjustments() = {FixedPoint::FromRaw(-1)};
+        check(normalized(free) == 25 && normalized(major) == 339, "strict sign reversal and strategic addition");
+        states.m_Definitions[0]->SetDiplomaticYieldBonus(50);
+        check(normalized(major) == 339, "active state retains cached bonus");
+    }
+    check(!owner.m_pkDiplomaticAi && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
+          f.game.GetSignals().players_met.Empty(), "teardown releases signal, player and opponent states");
+    {
+        Roster roster{f.source};
+        owner.InitializeAiSystems();
+        check(normalized(major) == 255, "fresh roster starts inactive");
+        f.game.GetSignals().players_met.Emit(0, 1);
+        check(normalized(major) == 383, "new state reads the current definitions");
+    }
+    {
+        f.config.slots[0].level = init::barbarian;
+        Roster roster{f.source};
+        owner.InitializeAiSystems();
+        check(ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(major) == -1 &&
+              f.game.GetSignals().players_met.Empty(), "barbarian initializes slots but skips contact subscription");
+    }
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+}
 
 void occupation() {
     Fixture f;
@@ -2737,6 +2859,7 @@ void dark_age() {
 
 int main() {
     try {
+        diplomaticValues();
         occupation();
         palace_works();
         transfer_snapshots();
@@ -2791,13 +2914,10 @@ int main() {
 }
 
 // XP2 test 0x1fe5120 Diplomatic::HasAnalyzedDiplomaticRelations
-// XP2 test 0x205c360 Diplomatic::InitializeLists
 // XP2 test 0x205d390 Diplomatic::InitArchive
 // XP2 test 0x205d5a0 Diplomatic::Diplomatic
 // XP2 test 0x205e370 Diplomatic::~Diplomatic
 // XP2 test 0x205e600 Diplomatic::~Diplomatic
-// XP2 test 0x205e620 Diplomatic::Initialize
-// XP2 test 0x205eab0 Diplomatic::Uninitialize
 // XP2 test 0x205ef60 Diplomatic::DoTurnActivate
 // XP2 test 0x205fd60 Diplomatic::AdjustAllianceCosts
 // XP2 test 0x2060290 Diplomatic::GetPartnerActionPreference
@@ -2807,7 +2927,6 @@ int main() {
 // XP2 test 0x2060b70 Diplomatic::DoOffTurn
 // XP2 test 0x2060e10 Diplomatic::CalculateThreatAndTrust
 // XP2 test 0x20612d0 Diplomatic::ReceiveContract
-// XP2 test 0x2061330 Diplomatic::OnHasMet
 // XP2 test 0x2061510 Diplomatic::ReinitializeStates
 // XP2 test 0x20617f0 Diplomatic::GetDiplomaticModifiers
 // XP2 test 0x2061e30 Diplomatic::GoToWarWith
@@ -2827,14 +2946,10 @@ int main() {
 // XP2 test 0x20628c0 Diplomatic::SetPartnerActionPreference
 // XP2 test 0x20629e0 Diplomatic::ChangePartnerActionWorth
 // XP2 test 0x2062a30 Diplomatic::OnEmergencyAllianceEnded
-// XP2 test 0x2062b50 Diplomatic::GetDiplomaticState
-// XP2 test 0x2062b70 Diplomatic::GetDiplomaticStateIndex
 // XP2 test 0x2062b90 Diplomatic::AdjustBaseDiplomacy
 // XP2 test 0x2062c10 Diplomatic::AdjustDiplomaticScore
-// XP2 test 0x2062ca0 Diplomatic::GetPlayerId
 // XP2 test 0x2062cb0 Diplomatic::WillUseNukesAgainst
 // XP2 test 0x2062d80 Diplomatic::MakePromise
-// XP2 test 0x2063120 Diplomatic::PseudoYieldBonus
 // XP2 test 0x2063190 Diplomatic::DealValue
 // XP2 test 0x2063230 Diplomatic::ChangeDealValue
 // XP2 test 0x2063290 Diplomatic::GetPartnerActionWorth

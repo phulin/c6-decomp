@@ -121,7 +121,7 @@ public:
     int GetBestSettleLocationInArea(GameCore::PlotCoord & location, GameCore::IDType area) const;
     // XP2 declaration 0x2123770
     GameCore::FixedPoint GetSettleScoreFor(const GameCore::PlotCoord & location) const;
-    FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const;
+    FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
     FixedPointT<8> GetPlayerDiscount() const;
     // DWARF: void CreateTertiaryRegions(const std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> > & knownRegions);

@@ -3790,7 +3790,7 @@ void Military::AnalyzeForces() {
     unsigned defenders = 0;
     for (const auto& [slot, city] : cities) defenders += city.GetCityBuildAI().DefendersNeeded();
     const auto armyValue = ValueManager::NormalizePseudoYields(
-        FixedPoint{1}, yields.FindIndex("PSEUDOYIELD_STANDING_ARMY_VALUE"), m_player, -1);
+        FixedPoint{1}, PseudoYieldTypes{yields.FindIndex("PSEUDOYIELD_STANDING_ARMY_VALUE")}, m_player, PlayerTypes{-1});
     const auto bonus = (std::int64_t(armyValue.raw) * FixedPoint{int(defenders)}.raw) >> 8;
     combat.raw = int(unsigned(combat.raw) + unsigned(bonus));
     const auto* diplomacy = m_player->GetDiplomacy();

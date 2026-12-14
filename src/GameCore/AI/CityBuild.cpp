@@ -3807,7 +3807,7 @@ void CityBuild::CalculateDefendersNeeded() {
     auto& world = manager().roster.player.world.cities;
     auto& player = world.grants.game.players.at(record.GetOwner());
     const auto weight = ValueManager::NormalizePseudoYields(FixedPointT<8>{1},
-        ValueManager::PseudoYieldIndex("PSEUDOYIELD_STANDING_ARMY_NUMBER"), &player, -1);
+        PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_STANDING_ARMY_NUMBER")}, &player, PlayerTypes{-1});
     const auto root = FixedPointT<8>::FromFloat(std::sqrt(float(record.city.GetPopulation())));
     m_desiredDefenders.edit() = FixedPointT<8>::AsInt(int((std::int64_t(weight.raw) * root) >> 8));
 

@@ -567,7 +567,7 @@ public:
     static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ModList & mods, GameCore::AI::AiMapChanges & changes);
     static FixedPointT<8> Value(GameCore::BuildingTypes building, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes);
     [[nodiscard]] static Simulation::PlotYield::Index PseudoYieldIndex(std::string_view name);
-    [[nodiscard]] static FixedPointT<8> NormalizePseudoYields(FixedPointT<8> initial, Simulation::PlotYield::Index yield, const GameCore::Player::Instance* player, Simulation::PlotYield::Index opponent, FixedPointT<8> diplomatic = {});
+    [[nodiscard]] static FixedPointT<8> NormalizePseudoYields(FixedPointT<8> initial, GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance* player, GameCore::PlayerTypes opponent);
     [[nodiscard]] static FixedPointT<8> DiscountIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int time);
     static GameCore::FixedPoint AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
     static GameCore::FixedPoint PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
