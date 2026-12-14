@@ -2266,49 +2266,12 @@ int StartingUnit::GetFormationID() const {
     ::xp2::unimplemented(0x2c283a0);
 }
 
-// XP2 pending 0x2c28c90
-void StartingUnit::ChangeDisasterCharges(int iChange) {
-    /* XP2 assembly
-    0x2c28c90: push   r15
-    0x2c28c92: push   r14
-    0x2c28c94: push   r12
-    0x2c28c96: push   rbx
-    0x2c28c97: sub    rsp,0x18
-    0x2c28c9b: mov    r15d,esi
-    0x2c28c9e: mov    rbx,rdi
-    0x2c28ca1: lea    r12,[rbx+0x5c0]
-    0x2c28ca8: mov    r14d,DWORD PTR [rbx+0x5d0]
-    0x2c28caf: mov    DWORD PTR [rsp+0x8],0x0
-    0x2c28cb7: lea    eax,[r14+r15*1]
-    0x2c28cbb: mov    DWORD PTR [rsp+0x4],eax
-    0x2c28cbf: lea    rdi,[rsp+0x8]
-    0x2c28cc4: lea    rsi,[rsp+0x4]
-    0x2c28cc9: call   1f3f3a0 <int const& Platform::Max<int>(int const&, int const&)@plt>
-    0x2c28cce: mov    rdi,r12
-    0x2c28cd1: mov    rsi,rax
-    0x2c28cd4: call   1f8eb20 <void CopyAssignment<int, FAutoVariable<int, GameCore::Unit::Instance> >(FAutoVariable<int, GameCore::Unit::Instance>&, int const&)@plt>
-    0x2c28cd9: test   r15d,r15d
-    0x2c28cdc: je     2c28d13
-    0x2c28cde: lea    rdi,[rsp+0x10]
-    0x2c28ce3: mov    esi,0xb2176dc4
-    0x2c28ce8: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2c28ced: lea    r15,[rsp+0x8]
-    0x2c28cf2: mov    rdi,r15
-    0x2c28cf5: mov    rsi,rbx
-    0x2c28cf8: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2c28cfd: mov    edx,DWORD PTR [rbx+0x5d0]
-    0x2c28d03: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2c28d08: mov    rsi,r15
-    0x2c28d0b: mov    ecx,r14d
-    0x2c28d0e: call   1eea180 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, int, int)@plt>
-    0x2c28d13: add    rsp,0x18
-    0x2c28d17: pop    rbx
-    0x2c28d18: pop    r12
-    0x2c28d1a: pop    r14
-    0x2c28d1c: pop    r15
-    0x2c28d1e: ret
-    */
-    ::xp2::unimplemented(0x2c28c90);
+// Linux XP2 RVA 0x2c28c90
+void StartingUnit::ChangeDisasterCharges(int change, skip_turn::Effects* reports) {
+    const Id previous = disaster_charges;
+    disaster_charges = std::max(0, Id(Hash(previous) + Hash(change)));
+    if (change && reports)
+        reports->Send(owner, id, {skip_turn::EventType(0xb2176dc4), 0, disaster_charges, previous});
 }
 
 // XP2 pending 0x2c28d20

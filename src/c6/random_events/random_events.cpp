@@ -1,3 +1,4 @@
+#include "GameCore/Definition/realism_setting.hpp"
 #include "c6/random_events/random_events.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -110,12 +111,14 @@ void Component::Uninitialize() {}
 void Component::Reset() { Initialize(); }
 
 // Linux XP2 RVA 0x2a12d20
-void Component::SetRealism(Id setting, const std::function<std::optional<Id>(Id)>& find,
+void Component::SetRealism(Id setting, std::span<const GameCore::Definition::RealismSetting* const> definitions,
                            Id turn, Random& gameplay) {
-    const auto index = find(setting);
-    if (!index) return;
-    world.realism = *index;
-    events.CompilePossibleEvents(world, *index, turn, gameplay);
+    for (const auto* row : definitions) {
+        if (row->GetTypeHash() != Hash(setting) && row->GetCollectionIndex() != Hash(setting)) continue;
+        world.realism = Id(row->GetCollectionIndex());
+        events.CompilePossibleEvents(world, world.realism, turn, gameplay);
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x2a13760

@@ -281,8 +281,7 @@ public:
     void SetImmobile(bool bValue);
     // XP2 declaration 0x2c283a0
     int GetFormationID() const;
-    // XP2 declaration 0x2c28c90
-    void ChangeDisasterCharges(int iChange);
+    void ChangeDisasterCharges(int change, skip_turn::Effects* reports = nullptr);
     // XP2 declaration 0x2c28d20
     const char * GetName() const;
     // XP2 declaration 0x2c28e00

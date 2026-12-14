@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
+#include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
 #include "c6/initialization/make_hash.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/index_list.hpp"
@@ -255,7 +257,7 @@ struct RegistrationPass {
     template<class Handler, class World, class... Args>
     void bind(World* world, Args... args) const {
         if (world) Handler::Register(registry, *world, args...);
-        else external(Handler::GetOperationHash());
+        else external(Hash(Handler::GetOperationHash()));
     }
 
     template<class Handler, class World>
@@ -347,8 +349,8 @@ void RegistrationPass::run() const {
     replace<xp2::SpreadReligion>(worlds.spread);
     bind<culture_operations::TourismBomb>(worlds.culture);
     bind<spy_operations::xp2::SpyBreachDam>(worlds.spies);
-    external(0xa92585ad); // XP3 CauseDisaster
-    external(0x6e290af6); // XP3 SacrificeUnit
+    bind<GameCore::Unit::Operations::XP3::CauseDisaster>(worlds.disasters);
+    bind<GameCore::Unit::Operations::XP3::SacrificeUnit>(worlds.disasters);
     external(0x8c676517); // SpyZombify
 }
 

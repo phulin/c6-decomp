@@ -10,6 +10,7 @@
 
 namespace GameCore::Definition { class District; }
 
+namespace c6::disaster_damage { struct Operations; }
 namespace c6::apostle_operations { struct Rules; }
 namespace c6::archaeology { struct World; }
 namespace c6::cleanup_orders { struct World; }
@@ -231,6 +232,7 @@ struct Worlds {
     cleanup_orders::World* cleanup = nullptr;
     const deploy_operations::World* deploy = nullptr;
     const movement_operations::Exploration* exploration = nullptr;
+    disaster_damage::Operations* disasters = nullptr;
     // Called for unavailable handlers in registration order. The flag marks
     // the second registration of the same hash in the XP2 startup pass.
     std::function<std::unique_ptr<ops::BaseHandler>(Hash, bool replacement)> factory{};
@@ -295,7 +297,7 @@ struct Codec {
 // substitution argument for a localization layer outside the simulation.
 struct Results {
     struct Report {
-        enum class Reason { goody_hut, formation, danger, promotion };
+        enum class Reason { goody_hut, formation, danger, promotion, foreign_disaster, no_disaster, no_sacrifice };
         Reason reason;
         Id improvement = -1;
         bool operator==(const Report&) const = default;

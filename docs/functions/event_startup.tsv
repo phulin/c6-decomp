@@ -10,4 +10,4 @@ rva	implementation	test	status	limits
 0x2a12a00	c6::disaster_damage::Manager::GetLocationsForPossibleTriggerableEvents	tests/c6/disaster_damage/disaster_damage.cpp triggerable	implemented	-
 0x2a12ac0	c6::disaster_damage::Manager::IsPossibleToTriggerEventForTile	tests/c6/disaster_damage/disaster_damage.cpp triggerable	implemented	Requires live player and sight. Bind relations for foreign plots.
 0x2a12c00	c6::disaster_damage::Manager::GetPossibleTriggerableEventsForTile	tests/c6/disaster_damage/disaster_damage.cpp triggerable	implemented	Bind relations for foreign plots.
-0x2a12d20	c6::random_events::Component::SetRealism	tests/c6/random_events/random_events.cpp lifecycle	implemented	Caller supplies definition lookup.
+0x2a12d20	c6::random_events::Component::SetRealism	tests/c6/random_events/random_events.cpp lifecycle	implemented	Borrows the realism definitions and recompiles candidates only on a resolved setting.

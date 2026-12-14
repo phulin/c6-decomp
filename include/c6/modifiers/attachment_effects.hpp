@@ -5,6 +5,8 @@
 
 #include <string>
 
+namespace c6::skip_turn { struct Effects; }
+namespace c6::unit_lifetime { struct Manager; }
 namespace c6 { struct DistrictWork; }
 namespace c6::plot_yield { struct Definitions; }
 namespace c6::ranged_operations { struct World; }
@@ -81,8 +83,9 @@ struct AttachmentBindings {
     // Optional damage callbacks when the owner's unit end-turn service is absent.
     combat::HealthEffects* health = nullptr;
     const plot_yield::Definitions* yields = nullptr;
-
     ranged_operations::World* combat_world = nullptr;
+    unit_lifetime::Manager* lifetime = nullptr;
+    skip_turn::Effects* unit_reports = nullptr;
     initialization::StartingUnit* EditSubject(const initialization::StartingUnit&) const;
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };

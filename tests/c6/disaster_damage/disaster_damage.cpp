@@ -1,3 +1,9 @@
+#include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
+#include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
+#include "c6/disaster_damage/operations.hpp"
+#include "c6/initialization/player_events.hpp"
+#include "c6/terrain/terrain.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
 #include "c6/disaster_damage/disaster_damage.hpp"
 #include "c6/player_effects/player_effects.hpp"
 #include "c6/visibility/visibility.hpp"
@@ -157,7 +163,8 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
-    void Send(Id, Hash, ops::Event) override {}
+    std::vector<std::pair<Hash, ops::Event>> operation_events;
+    void Send(Id, Hash unit, ops::Event event) override { operation_events.emplace_back(unit, event); }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
     void DamageChanged(const combat::MeleeUnit& u, Id, Id, Id) override { hits.push_back(u.id); }
@@ -560,6 +567,160 @@ void units() {
           f.counts.at(6).units == 2, "domain counters use last owner");
 }
 
+void disaster_charges() {
+    Fixture f;
+    auto& unit = f.unit(2, 1, 0, 2, true);
+    init::MinorCivBonuses bonuses;
+    modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    bindings.lifetime = &f.lifetime;
+    bindings.unit_reports = &f;
+    GameEffects::Effects::AdjustUnitDisasterCharges effect(bindings);
+    auto definition = std::make_shared<modifiers::SimpleModifierDefinition>();
+    definition->arguments = {{"Amount", "2.75"}};
+    check(bindings.Factory(1, effect.GetTypeName()) && effect.Initialize(definition) && effect.Apply(unit) &&
+          effect.Remove(unit) && !unit.GetDisasterCharges() && !unit.operations.IsDelayedDeath(),
+          "cannot recharge or kill an exhausted unit");
+    unit.ChangeDisasterCharges(-1, &f);
+    unit.ChangeDisasterCharges(0, &f);
+    check(f.operation_events.size() == 1 &&
+          f.operation_events[0].second == ops::Event{ops::EventType(0xb2176dc4), 0, 0, 0},
+          "nonzero adjustment reports even when clamped");
+    unit.ChangeDisasterCharges(1, &f);
+    check(effect.Apply(unit) && unit.GetDisasterCharges() == 3 && effect.Remove(unit) &&
+          unit.GetDisasterCharges() == 1 && !unit.operations.IsDelayedDeath(), "promotion and reversal");
+    check(effect.Remove(unit) && !unit.GetDisasterCharges() && unit.operations.IsDelayedDeath() &&
+          f.operation_events.back().second == ops::Event{ops::EventType(0xb2176dc4), 0, 0, 1},
+          "charge removal clamps before delayed kill");
+}
+
+void apocalypse_operations() {
+    namespace uo = c6::unit_operations;
+    Fixture f;
+    f.config.slots[2].civilization = 200;
+    f.initialize_player(2);
+    visibility::Manager sight{f.game};
+    f.game.visibility = &sight;
+    sight.Initialize(5, 5, false, false);
+    visibility::Builder reveal{sight};
+    harvest::World harvest{f.builder, sight};
+    wonders::World land{f.builder};
+    terrain::Builder terrain{harvest, land};
+    py::River river{2, {10}};
+    map_turn::RiverManager rivers{f.yields, {&river}};
+    f.events.rivers = &rivers;
+    map_turn::VolcanoManager features{terrain, f.world, f.events, rivers};
+    f.events.definitions[0].effect_operator = re::floodplain;
+    f.events.triggerable = {{1, 4, 2}, {1, 8, 2}};
+    auto& unit = f.unit(2, 1, 0, 2, true);
+    unit.operations.queue.clear();
+    f.grants.CreateFormation(unit);
+    auto& actor = f.operations.at(1);
+    auto& context = f.contexts.at(1);
+    context.tactical_commands = context.turn_active = context.has_plot = true;
+    context.map = &f.map;
+    f.grants.types.resize(2);
+    f.grants.types[0].hash = init::MakeHash("UNIT_SOOTHSAYER");
+    f.grants.types[1].formation_class = 0x9ad485f8;
+    GameCore::Definition::Unit_XP2 units[1];
+    units[0].m_UnitTypeHash = f.grants.types[0].hash;
+    constexpr Hash cause = 0xa92585ad, sacrifice = 0x6e290af6;
+    GameCore::Definition::UnitOperation_XP2 rows[2];
+    rows[0].m_OperationTypeHash = cause;
+    rows[0].SetCO2Production(50000);
+    rows[1].m_OperationTypeHash = sacrifice;
+    rows[1].SetCO2Production(30000);
+    Operations rules{f.damage, features, units, rows};
+    uo::Definitions definitions({{cause}, {sacrifice}});
+    uo::Registry registry(definitions);
+    registry.RegisterAvailable({.disasters = &rules});
+    registry.Bind(context);
+    uo::Disabled disabled{definitions, {false, true}};
+    context.disabled_operations = &disabled;
+    const auto* disaster = registry.GetHandlerFromHash(cause);
+    const auto* offering = registry.GetHandlerFromHash(sacrifice);
+    check(disaster && offering, "stock XP3 registrations");
+    ops::Operation request{disaster->GetType()};
+    ops::Operation sacrifice_order{offering->GetType()};
+    actor.unit.remaining_q8 = 256;
+    const auto initial = f.rng.GetCallCount();
+    check(!actor.CanStart(request) && !actor.CanStart(sacrifice_order), "charges and disabled sacrifice");
+    unit.disaster_charges = 2;
+    check(!actor.CanStart(request), "unit expansion row permission");
+    units[0].SetIsCanCauseDisasters(true);
+    check(!actor.CanStart(request) && actor.CanStart(request, {}, true), "preview bypasses reveal gate");
+    reveal.SetRevealed(2, 10, true);
+    f.yields.plots[10].owner = 3;
+    uo::Results failure;
+    check(!actor.CanStart(request, {}, false, &failure) && failure.reports.at(0x87150719).size() == 2,
+          "territory and event failure both reported");
+    f.yields.plots[10].owner = 2;
+    check(actor.CanStart(request) && f.rng.GetCallCount() == initial, "legal flood takes no preview draw");
+    Random expected = f.rng;
+    const Id severity = f.events.triggerable[expected.Get(2)].severity;
+    f.events.effects.notify = [&](const auto& event, bool, auto, Id) {
+        check(event.plot == 10 && event.severity == severity && unit.GetDisasterCharges() == 2,
+              "selected copy gets actor plot before charges");
+    };
+    f.climate.report_sequestered = [&](Id player, Id amount) {
+        check(player == 2 && amount == -50000 && unit.GetDisasterCharges() == 1 &&
+              f.events.history.size() == 1 && actor.unit.CanMove(), "event, charge, carbon, finish order");
+    };
+    ops::StartData data;
+    disaster->Start(actor, ops::Node(request), data);
+    f.events.effects.notify = {};
+    f.climate.report_sequestered = {};
+    check(f.rng.GetSeed() == expected.GetSeed() && f.rng.GetCallCount() == initial + 1 &&
+          !actor.unit.CanMove() && !actor.CanStart(request) && f.events.triggerable[0].plot == -1 &&
+          f.climate.GetValues().GetPlayerCarbonSequestered(2) == -50000, "one draw and movement spent");
+    actor.unit.remaining_q8 = 256;
+    disabled.SetOperationDisabled(sacrifice_order.runtime_id, false);
+    uo::Results targets;
+    check(actor.CanStart(sacrifice_order) && !actor.CanStart(sacrifice_order, {}, false, &targets),
+          "no target and no results differs from preview without victims");
+    auto& victim = f.unit(2, 2, 1, 2);
+    victim.health.combat = 30;
+    terrain.volcanoes = &f.world.volcanoes;
+    terrain.volcano_by_plot[11] = {false, 0};
+    terrain.volcanoes->normal.emplace_back(4, 11);
+    check(!actor.CanStart(sacrifice_order, {}, false, &targets), "inactive volcano");
+    terrain.volcanoes->normal.front().active_since = 1;
+    check(actor.CanStart(sacrifice_order, {}, false, &targets) &&
+          targets.arrays.at(0x7341ab55) == std::vector<Hash>{10} &&
+          targets.arrays.at(0x257d8b5f) == std::vector<Hash>{0x34fec04d}, "paired victim plots and modifiers");
+    sacrifice_order.parameters = offering->MakeParameters();
+    const auto& handler = dynamic_cast<const GameCore::Unit::Operations::XP3::SacrificeUnit&>(*offering);
+    auto* location = handler.EditParameters(sacrifice_order.parameters.get());
+    check(location && handler.GetParameters(location) == location && !handler.GetParameters(nullptr),
+          "shared single location parameters");
+    check(sacrifice_order.parameters->Read({{uo::key::x, 4}, {uo::key::y, 4}}) &&
+          !actor.CanStart(sacrifice_order), "distant tile rejected");
+    location->SetAsLocation(unit.GetLocation().x, unit.GetLocation().y);
+    victim.health.combat = 0;
+    check(!actor.CanStart(sacrifice_order), "no combat strength");
+    victim.health.combat = 30;
+    f.grants.types[1].formation_class = 0xf1c32241;
+    check(!actor.CanStart(sacrifice_order), "wrong formation class");
+    f.grants.types[1].formation_class = 0x9ad485f8;
+    auto& foreign = f.unit(3, 3, 1, 2);
+    foreign.health.combat = 30;
+    check(actor.CanStart(sacrifice_order), "own combat unit on susceptible tile");
+    bool signaled = false;
+    f.game.GetSignals().unit_sacrificed.Subscribe([&](auto* target, auto* source) {
+        signaled = target == &victim && source == &unit && !target->operations.IsDelayedDeath() &&
+                   actor.unit.CanMove();
+    });
+    offering->Start(actor, ops::Node(sacrifice_order), data);
+    check(data.remove && signaled && victim.operations.IsDelayedDeath() && !foreign.operations.IsDelayedDeath() &&
+          !actor.unit.CanMove() &&
+          f.rng.GetCallCount() == initial + 1 && unit.GetDisasterCharges() == 1 &&
+          f.climate.GetValues().GetPlayerCarbonSequestered(2) == -80000,
+          "sacrifice dispatch precedes delayed death and consumes no RNG or charges");
+    actor.unit.remaining_q8 = 256;
+    disaster->Start(actor, ops::Node(request), data);
+    check(unit.operations.IsDelayedDeath() && !unit.GetDisasterCharges() && f.events.history.size() == 2 &&
+          f.climate.GetValues().GetPlayerCarbonSequestered(2) == -130000, "last charge consumes actor");
+}
+
 void triggerable() {
     Fixture f;
     auto& d = f.damage;
@@ -718,6 +879,8 @@ int main() try {
     defenses();
     civilians();
     units();
+    disaster_charges();
+    apocalypse_operations();
     triggerable();
     spread();
     event();

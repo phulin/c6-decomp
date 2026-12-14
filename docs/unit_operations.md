@@ -64,10 +64,16 @@ definition lookup, while the old handler is still owned by the registry.
 A mismatched hash is an error. Registration failure for a missing definition
 leaves subsequent registrations in place.
 
-The factory supplies unbound worlds and seven calls without local gameplay
+Bind `Worlds::disasters` to the [Apocalypse operations](functions/apocalypse.tsv)
+with the damage and volcano managers for the same map and the XP2 unit
+and operation rows. The stock mode starts Sacrifice Unit disabled. Bind
+the live disabled-operation table to each context. Cause Disaster draws
+once from eligible events before applying the event and spending a charge.
+Sacrifice Unit signals each eligible victim before delayed destruction.
+
+The factory supplies unbound worlds and five calls without local gameplay
 implementations. These include the earlier Remove Feature and Pillage
-handlers, WMD Strike, Execute Script, Cause Disaster, Sacrifice Unit and
-Spy Zombify. A null factory result during XP2 startup installs a handler
+handlers, WMD Strike, Execute Script and Spy Zombify. A null factory result during XP2 startup installs a handler
 that retains the ID, rejects requests and throws on parameter creation.
 Supply the real handler before replaying streams that require it.
 

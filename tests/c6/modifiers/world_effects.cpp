@@ -4,6 +4,11 @@
 #include "c6/heroes.hpp"
 #include "c6/player_effects/player_grants.hpp"
 #include "c6/initialization/player_events.hpp"
+#include "GameEffects/Effects/ActivateVolcanoes.hpp"
+#include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
+#include "GameCore/Definition/realism_setting.hpp"
+#include "c6/initialization/game_instance.hpp"
+#include "c6/random_events/random_events.hpp"
 #include "GameEffects/Collections/AllPlotYields.hpp"
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
@@ -175,6 +180,44 @@ void hero_effects() {
           typed.Remove(unit) && !unit.health.bombard_modifier, "bombard amount");
     people.current_era = 3;
     check(!typed.GetEraAmount(unit) && typed.Apply(unit), "missing era contributes nothing");
+}
+
+void apocalypse_settings() {
+    WorldFixture f;
+    world::RandomEvents world;
+    random_events::Manager events{f.climate};
+    init::WorldEffects reports{f.game};
+    f.bindings.world_effects = &reports;
+    GameCore::Definition::RealismSetting setting;
+    setting.m_RealismSettingType = "REALISM_SETTING_APOCALYPSE";
+    setting.m_RealismSettingTypeHash = init::MakeHash(setting.GetTypeName());
+    setting.SetCollectionIndex(5);
+    const GameCore::Definition::RealismSetting* rows[]{&setting};
+    f.bindings.realism = rows;
+    GameEffects::Effects::AdjustGameRealismSetting realism(f.bindings);
+    GameEffects::Effects::ActivateVolcanoes activate(f.bindings);
+    check(f.bindings.Factory(1, realism.GetTypeName()) && f.bindings.Factory(2, activate.GetTypeName()) &&
+          realism.Initialize(definition()) && !realism.Apply(f.world), "missing event component");
+    f.component_registry.events_index = 1;
+    f.component_registry.live.push_back({init::MakeHash("RandomEvents"), "RandomEvents", {},
+        random_events::Component::CreateComponent(world, events)});
+    events.triggerable.push_back({99});
+    check(realism.Apply(f.world) && events.triggerable.size() == 1, "unknown setting keeps candidates");
+    check(realism.Initialize(definition({{"RealismSettingType", "REALISM_SETTING_APOCALYPSE"}})) &&
+          realism.Apply(f.world) && world.GetRealism() == 5 && events.triggerable.empty() &&
+          !realism.Remove(f.world), "resolved realism recompiles the live event list");
+    f.processor.turn = 15;
+    auto& sites = world.volcanoes;
+    sites.normal = {{3, 5, 1}, {-1, 6}, {4, 7}};
+    sites.wonders = {{2, {9}}};
+    const auto before = f.gameplay.GetCallCount();
+    check(activate.Initialize(definition()) && activate.Apply(f.world) &&
+          sites.GetNumActiveVolcanoes() == 3 && sites.normal[1].active_since == 15 &&
+          f.gameplay.GetCallCount() == before + 2 && !activate.Remove(f.world), "activate unnamed sites too");
+    check(activate.Apply(f.world) && f.gameplay.GetCallCount() == before + 2 &&
+          activate.Initialize(definition({{"PercentageActive", "66"}})) && activate.Apply(f.world) &&
+          sites.GetNumActiveVolcanoes() == 1 && f.gameplay.GetCallCount() == before + 4,
+          "equal target takes no draws, integer percentage rounds down before deactivation");
 }
 
 void mechanics() {
@@ -504,6 +547,7 @@ void cliffs() {
 
 int main() {
     hero_effects();
+    apocalypse_settings();
     mechanics();
     players();
     free_passes();

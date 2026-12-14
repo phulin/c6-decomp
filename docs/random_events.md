@@ -11,6 +11,12 @@ state and the map's event manager. Initialization resets the six chance pairs,
 clears history and restores the configured realism setting. It preserves
 both candidate lists until the next compilation. Setting a resolved realism
 value recompiles immediately, even when its collection index is zero.
+The [Apocalypse effects](functions/apocalypse.tsv) use the registered event
+component. Supply the realism rows and world event reporter in `WorldBindings`
+and the live unit lifetime manager in `AttachmentBindings`. ELF relocations
+resolve the feature manager slots at 0xb8 and 0xa8 to normal and active
+volcano counts and the unit manager slot at 0x68 to Kill. Volcano activation
+includes unnamed sites and takes one gameplay draw per actual change.
 
 The request for eligible locations visits plots in map order. It requires a
 valid player, a passable revealed plot and an eligible event. Owned, unowned

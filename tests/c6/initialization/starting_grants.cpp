@@ -1760,7 +1760,6 @@ int main() {
 // XP2 test 0x2c26aa0 Instance::IsFinalKindOf
 // XP2 test 0x2c27370 Instance::SetImmobile
 // XP2 test 0x2c283a0 Instance::GetFormationID
-// XP2 test 0x2c28c90 Instance::ChangeDisasterCharges
 // XP2 test 0x2c28d20 Instance::GetName
 // XP2 test 0x2c28e00 Instance::GetNoDefensiveBonusCount
 // XP2 test 0x2c29040 Instance::ChangeUpgradeDiscount

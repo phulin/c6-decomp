@@ -9,16 +9,13 @@ class ActivateVolcanoes : public GameEffects::Effects::GameEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23cc6a0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23cc730
-    virtual bool Apply(GameEffects::GameReference object);
-    // XP2 declaration 0x23cc7d0
-    virtual bool Remove(GameEffects::GameReference object);
-    // XP2 declaration 0x2437250
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(Game&) override;
+    bool Remove(Game&) override;
     virtual ~ActivateVolcanoes();
-    // XP2 declaration 0x25e13a0
-    static void Construct();
+    explicit ActivateVolcanoes(c6::modifiers::WorldBindings&);
+    using GameEffect::Apply;
+    using GameEffect::Remove;
 private:
     int m_Percentage;  // 0x8
 };

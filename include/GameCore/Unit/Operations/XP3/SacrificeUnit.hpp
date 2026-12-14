@@ -1,44 +1,38 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include "c6/skip_turn/skip_turn.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
 
 namespace GameCore::Unit::Operations::XP3 {
 
-class SacrificeUnit : public GameCore::Unit::Operations::BaseHandler {
+class SacrificeUnit : public c6::unit_operations::PreviewHandler {
+    using Rules = c6::disaster_damage::Operations;
+    Rules& rules;
+    explicit SacrificeUnit(Rules&);
 public:
-    // XP2 declaration 0x2dab700
-    static void Register();
-    // XP2 declaration 0x2dab730
-    static GameCore::Unit::Operations::XP3::SacrificeUnit * Create();
+    static bool Register(c6::unit_operations::Registry&, Rules&);
+    static std::unique_ptr<SacrificeUnit> Create(Rules&);
     // XP2 declaration 0x2dab770
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2dab7a0
-    static void Construct();
-    // XP2 declaration 0x2dab7d0
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    using PreviewHandler::CanStart;
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool, c6::unit_operations::Results*) const override;
 protected:
-    // XP2 declaration 0x2dabb40
-    bool IsValidTile(GameCore::PlotCoord kTile, const GameCore::Unit::Instance * pkUnit) const;
+    bool IsValidTile(c6::PlotCoord, const c6::initialization::StartingUnit&) const;
 public:
-    // XP2 declaration 0x2dabc80
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
+    void Start(c6::skip_turn::Manager&, const c6::skip_turn::Node&,
+               c6::skip_turn::StartData&) const override;
     // XP2 declaration 0x2dabe90
     static GameCore::Unit::Operations::Request MakeRequest();
     // XP2 declaration 0x2dabeb0
     static bool MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest);
     // XP2 declaration 0x2dabf50
     static bool MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Unit::Operations::Request * pkRequest);
-    // XP2 declaration 0x2dac010
-    virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
+    std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const override;
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
     ~SacrificeUnit() override;
-    // XP2 declaration 0x2dac3a0
-    // DWARF: virtual GameCore::Unit::Operations::XP3::SacrificeUnit::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual xp2::Type<"GameCore::Unit::Operations::XP3::SacrificeUnit::ClassParameters"> * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x2dac3b0
-    // DWARF: virtual const GameCore::Unit::Operations::XP3::SacrificeUnit::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const xp2::Type<"GameCore::Unit::Operations::XP3::SacrificeUnit::ClassParameters"> * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
+    virtual c6::unit_operations::SingleLocation* EditParameters(c6::skip_turn::Parameters*) const;
+    virtual const c6::unit_operations::SingleLocation* GetParameters(const c6::skip_turn::Parameters*) const;
 };
 
 } // namespace GameCore::Unit::Operations::XP3

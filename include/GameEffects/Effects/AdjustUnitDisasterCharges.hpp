@@ -7,22 +7,18 @@ namespace GameEffects::Effects {
 
 class AdjustUnitDisasterCharges : public GameEffects::Effects::UnitEffect {
 public:
-    // XP2 declaration 0x23d7960
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    bool Initialize(const c6::modifiers::Definition&) override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23d7a60
-    virtual bool Apply(GameEffects::UnitReference object);
-    // XP2 declaration 0x23d7a90
-    virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x24384c0
-    // XP2 declaration 0x24384f0
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
     virtual ~AdjustUnitDisasterCharges();
-    // XP2 declaration 0x2611300
-    static void Construct();
+    explicit AdjustUnitDisasterCharges(c6::modifiers::AttachmentBindings&);
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
 private:
     int m_Amount;  // 0x8
-    GameEffects::ModifierObjectReference m_Owner;  // 0x10
+    c6::modifiers::Object m_Owner;  // 0x10
 };
 
 } // namespace GameEffects::Effects

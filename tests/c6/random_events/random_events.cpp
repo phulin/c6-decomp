@@ -1,3 +1,4 @@
+#include "GameCore/Definition/realism_setting.hpp"
 #include "c6/random_events/random_events.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/world/fallout.hpp"
@@ -86,10 +87,9 @@ void lifecycle() {
           events.triggerable[0].type == 33, "initialization retains candidate lists until compilation");
     for (auto* category : categories)
         check(!category->percent_q8 && !category->climate_increase_q8, "category chance pair reset");
-    auto find = [](Id type) -> std::optional<Id> {
-        if (type == 12345) return 0;
-        return std::nullopt;
-    };
+    GameCore::Definition::RealismSetting row;
+    row.m_RealismSettingTypeHash = 12345;
+    const GameCore::Definition::RealismSetting* find[]{&row};
     c->SetRealism(7, find, 2, f.rng);
     check(world.realism == -1 && events.triggerable.size() == 1, "unknown realism ignored");
     c->SetRealism(12345, find, 2, f.rng);

@@ -231,7 +231,7 @@ struct Component final : components::Component {
     void Initialize() override;
     void Uninitialize() override;
     void Reset();
-    void SetRealism(Id setting, const std::function<std::optional<Id>(Id)>& find, Id turn, Random&);
+    void SetRealism(Id setting, std::span<const GameCore::Definition::RealismSetting* const> definitions, Id turn, Random&);
 };
 
 // Shared local helpers for the event and weather implementations.

@@ -9,16 +9,13 @@ class AdjustGameRealismSetting : public GameEffects::Effects::GameEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23d04c0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23d0530
-    virtual bool Apply(GameEffects::GameReference object);
-    // XP2 declaration 0x23d0550
-    virtual bool Remove(GameEffects::GameReference object);
-    // XP2 declaration 0x2437930
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(Game&) override;
+    bool Remove(Game&) override;
     virtual ~AdjustGameRealismSetting();
-    // XP2 declaration 0x25f2b00
-    static void Construct();
+    explicit AdjustGameRealismSetting(c6::modifiers::WorldBindings&);
+    using GameEffect::Apply;
+    using GameEffect::Remove;
 private:
     int m_Setting;  // 0x8
 };

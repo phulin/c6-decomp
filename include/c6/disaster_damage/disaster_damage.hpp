@@ -92,6 +92,7 @@ struct Manager {
     Id SpreadEvent(Id plot, Id event, Id& owner, Random&);
 
 private:
+    friend struct Operations;
     bool at_war(Id player, Id other) const;
     Record* city_at(Id plot) const;
     bool protected_city(const Record&) const;
