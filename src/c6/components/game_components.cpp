@@ -2,6 +2,7 @@
 #include "c6/initialization/game_stream.hpp"
 #include "c6/rules/rules_catalog.hpp"
 #include "c6/components/game_components.hpp"
+#include "c6/components/game_name_manager.hpp"
 #include "c6/initialization/game_instance.hpp"
 #include <cstring>
 #include "c6/elimination/elimination.hpp"
@@ -509,6 +510,8 @@ void XP2Game::RegisterComponents() {
         "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"}) {
         if (std::string_view{name} == "Culture")
             civics::GameCulture::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "NameManager")
+            NameManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "BoostManager")
             research::BoostManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "Techs")

@@ -490,6 +490,8 @@ struct Game : GameComponents {
     std::unique_ptr<Map> map;
     std::unique_ptr<Component> parameters, global_ai, victory, analysis, summary;
 
+    Hash name_manager_index = UINT32_MAX, name_manager_hash = 0;
+
     static bool IsInstanced(const initialization::Initializer&);
     static const Game& Get(const initialization::Initializer&);
     static Game& Edit(initialization::Initializer&);

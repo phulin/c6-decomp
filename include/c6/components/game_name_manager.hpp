@@ -4,9 +4,11 @@
 
 #include "c6/components/game_components.hpp"
 #include "c6/geometry.hpp"
+#include "c6/weighted/utilities_weighted_vector.hpp"
 
 #include <optional>
 
+namespace c6 { struct UnitExperience; }
 namespace c6::found_city { struct World; }
 namespace c6::rules { class Catalog; }
 
@@ -68,31 +70,20 @@ struct NameManager final : Component {
     bool PickWeightedRandomName(Names&, Id depth, std::string& name);
     bool PickWeightedRandomName(const Names&, std::string& name);
 
-public:
-    // XP2 declaration 0x29ff870
-    static const GameCore::Game::NameManager & Get();
-    // XP2 declaration 0x29ff890
-    static GameCore::Game::NameManager & Edit();
-    // XP2 declaration 0x29ff8b0
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x29ff930
-    static GameCore::Game::NameManager * CreateComponent();
-    // XP2 declaration 0x2a00c30
-    // DWARF: bool GetUnitNamePart(const GameCore::Unit::Instance &, uint uiPart, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn);
-    bool GetUnitNamePart(const GameCore::Unit::Instance &, unsigned int uiPart, GameCore::LocalizationString & out, ::xp2::Type<"GameCore::Random::RandomNumberDelegate"> rndFcn);
-    // XP2 declaration 0x2a00d20
-    unsigned int GetUnitNamePrefix(const GameCore::Unit::Instance & unit);
-    // XP2 declaration 0x2a00da0
-    unsigned int GetUnitNameSuffix(const GameCore::Unit::Instance & unit);
-    // XP2 declaration 0x2a00eb0
-    // DWARF: bool GenerateUnitName(const GameCore::Unit::Instance & unit, uint uiUnitNamePrefix, uint uiUnitNameSuffix, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn);
-    bool GenerateUnitName(const GameCore::Unit::Instance & unit, unsigned int uiUnitNamePrefix, unsigned int uiUnitNameSuffix, GameCore::LocalizationString & out, ::xp2::Type<"GameCore::Random::RandomNumberDelegate"> rndFcn);
-    // XP2 declaration 0x2a01040
-    // DWARF: bool GenerateUnitName(const GameCore::Unit::Instance & unit, GameCore::LocalizationString & out, GameCore::Random::RandomNumberDelegate rndFcn);
-    bool GenerateUnitName(const GameCore::Unit::Instance & unit, GameCore::LocalizationString & out, ::xp2::Type<"GameCore::Random::RandomNumberDelegate"> rndFcn);
-    // XP2 declaration 0x2a02570
-    // XP2 declaration 0x2a025b0
-    void Destruct();
+    using Unit = GameCore::Unit::Instance;
+    bool GetUnitNamePart(const Unit&, Hash part, std::string& out, weighted::Roll roll);
+    Hash GetUnitNamePrefix(const Unit&);
+    Hash GetUnitNameSuffix(const Unit&);
+    bool GenerateUnitName(const Unit&, Hash prefix, Hash suffix, std::string& out, weighted::Roll roll);
+    bool GenerateUnitName(const Unit&, std::string& out, weighted::Roll roll);
+    // Shared by the AI naming sites after their respective eligibility checks.
+    bool NameUnnamedVeteran(UnitExperience&);
+
+    static const NameManager* Get(const Game&);
+    static NameManager* Edit(Game&);
+    static void RegisterComponent(Game&, const char*, Factory);
+    static std::unique_ptr<NameManager> CreateComponent(found_city::World&, const NameCatalog&);
+    ~NameManager() override;
 };
 
 } // namespace c6::components

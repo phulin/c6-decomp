@@ -2,6 +2,11 @@
 #include "c6/rules/rules_catalog.hpp"
 #include "construction_fixture.hpp"
 
+#include "c6/espionage.hpp"
+#include "c6/initialization/unit_stream.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+
+#include <sstream>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -166,6 +171,134 @@ void generate() {
           !f.map_rng.calls, "exhaustion returns unreserved blank key");
 }
 
+void registry() {
+    Fixture f;
+    components::Context context;
+    components::Game game(context, {});
+    check(!NameManager::Get(game) && !NameManager::Edit(game), "no registered manager");
+    game.RegisterComponent("Earlier", [] { return std::make_unique<components::Component>(); });
+    NameManager::RegisterComponent(game, "NameManager", [&] {
+        return NameManager::CreateComponent(f.cities, f.rows);
+    });
+    check(game.name_manager_index == 1 && game.name_manager_hash == initialization::MakeHash("NameManager") &&
+          !NameManager::Get(game), "registered index precedes construction");
+    for (auto& entry : game.factories) game.AddComponent(entry.create(), entry.name.c_str());
+    auto* n = NameManager::Edit(game);
+    check(n && NameManager::Get(game) == n && &n->world == &f.cities && &n->catalog == &f.rows &&
+          n->archive_id == 0x47ffff, "factory and accessors share live state");
+    n->Initialize();
+    n->MarkCityNamedAsUsed("X");
+    game.live.pop_back();
+    check(!NameManager::Get(game) && f.rows.cities.size() == 7, "deleting destructor leaves borrowed rows");
+    std::optional<NameManager> local(std::in_place, f.cities, f.rows);
+    local->used.assign(2, std::string(100, 'x'));
+    local->unit_parts.emplace_back(0, std::string(100, 'y'));
+    local.reset();
+    check(!local.has_value(), "in-place destructor");
+}
+
+void classes() {
+    Fixture f;
+    auto& n = f.names;
+    NameManager::Unit unit{0, 0, 5};
+    const auto expect = [&](const char* prefix, const char* suffix) {
+        check(n.GetUnitNamePrefix(unit) == initialization::MakeHash(prefix) &&
+              n.GetUnitNameSuffix(unit) == initialization::MakeHash(suffix), "unit name categories");
+    };
+    expect("PREFIX_ALL", "SUFFIX_ALL");
+    auto& type = f.grants.types.emplace_back();
+    for (auto name : {"ROCK_BAND", "MONK", "VAMPIRE", "GIANT_DEATH_ROBOT"}) {
+        type.promotion_class = std::string("PROMOTION_CLASS_") + name;
+        const std::string tag = type.promotion_class == "PROMOTION_CLASS_GIANT_DEATH_ROBOT" ? "GDR" : name;
+        expect(("PREFIX_" + tag).c_str(), ("SUFFIX_" + tag).c_str());
+    }
+    type.domain = 0;
+    expect("PREFIX_GDR", "SUFFIX_NAVAL");
+    type.domain = 1;
+    expect("PREFIX_GDR", "SUFFIX_AIR");
+    type.domain = 4;
+    expect("PREFIX_GDR", "SUFFIX_ALL");
+    type.domain = 2;
+    for (auto name : {"LIGHT_CAVALRY", "HEAVY_CAVALRY", "SIEGE", "RANGED", "RECON", "MELEE"}) {
+        type.promotion_class = std::string("PROMOTION_CLASS_") + name;
+        const std::string_view tag(name);
+        expect("PREFIX_ALL", tag.ends_with("CAVALRY") ? "SUFFIX_CAVALRY" :
+               tag == "RECON" ? "SUFFIX_RECON" : tag == "MELEE" ? "SUFFIX_ALL" : "SUFFIX_RANGED");
+    }
+    check(!f.gameplay.calls, "classification does not draw");
+}
+
+void parts() {
+    Fixture f;
+    auto& n = f.names;
+    NameManager::Unit unit{0, 0, 5};
+    f.rows.unit_names = {{"PREFIX_ALL", "P"}, {"SUFFIX_ALL", "S"}, {"PREFIX_ALL", "P"},
+                         {"PREFIX_ALL", "Q"}, {"SUFFIX_ALL", "T"}};
+    n.Reset();
+    n.MarkCityNamedAsUsed("P");
+    const auto p = n.GetUnitNamePrefix(unit), s = n.GetUnitNameSuffix(unit);
+    std::vector<int> bounds;
+    const auto roll = [&](std::uint16_t count, const char* tag) {
+        check(std::string_view(tag) == "NameManager::GetUnitNamePart", "native roll label");
+        bounds.push_back(count);
+        return f.game.GetRandNum(count);
+    };
+    std::string out = "old";
+    check(!n.GetUnitNamePart(unit, 0, out, roll) && !n.GenerateUnitName(unit, 0, s, out, roll) &&
+          out == "old" && bounds.empty(), "missing prefix stops before suffix");
+    check(!n.GenerateUnitName(unit, p, 0, out, roll) && out == "old" && bounds == std::vector{3} &&
+          f.gameplay.seed == 3310558080u, "missing suffix retains prefix draw");
+    check(n.GenerateUnitName(unit, out, roll) && out == "{LOC_UNITNAME_BASE_TEMPLATE << {P} << {S}}" &&
+          bounds == std::vector{3, 3, 2} && f.gameplay.calls == 3 && f.gameplay.seed == 679304702u &&
+          n.used == Names{"P"}, "duplicate parts survive and city usage is independent");
+    f.grants.types.emplace_back().promotion_class = "PROMOTION_CLASS_ROCK_BAND";
+    check(!n.GenerateUnitName(unit, out, roll) && f.gameplay.calls == 3, "no fallback on missing band keys");
+    check(n.GenerateUnitName(unit, p, s, out, roll) && out == "{LOC_BANDNAME_BASE_TEMPLATE << {P} << {T}}" &&
+          f.gameplay.calls == 5, "unit selects template even with overridden categories");
+    n.unit_parts.assign(65536, {p, "only"});
+    check(!n.GetUnitNamePart(unit, p, out, roll) && f.gameplay.calls == 5, "zero after narrowing");
+    n.unit_parts.emplace_back(p, "outside");
+    check(n.GetUnitNamePart(unit, p, out, roll) && out == "only" && bounds.back() == 1 &&
+          f.gameplay.calls == 6 && !f.map_rng.calls, "narrow count before draw");
+}
+
+void veteran() {
+    Fixture f;
+    NameManager::Unit unit{0, 0, 5};
+    f.grants.types.emplace_back().promotion_class = "PROMOTION_CLASS_ROCK_BAND";
+    f.rows.unit_names = {{"PREFIX_ROCK_BAND", "LIVE"}};
+    f.names.Reset();
+    PlayerPromotions player{f.gameplay, 1, {}, {}};
+    bool ready = false, notify = false;
+    UnitExperience xp{unit, unit.health, player, ready, notify};
+    const std::string expected = "{LOC_BANDNAME_BASE_TEMPLATE << {LIVE} << {SHOW}}";
+    int reports = 0;
+    xp.report = [&](std::uint32_t event, int id) {
+        check(event == 0xa479f83f && id == -1 && unit.veteran_name == expected &&
+              unit.citizen_name == -1, "experience reports after the assignment");
+        ++reports;
+    };
+    unit.citizen_name = 0;
+    check(!f.names.NameUnnamedVeteran(xp) && !f.gameplay.calls, "existing citizen key");
+    unit.citizen_name = -1;
+    check(!f.names.NameUnnamedVeteran(xp) && f.gameplay.calls == 1 && !reports &&
+          unit.veteran_name.empty(), "failed generation does not publish");
+    f.rows.unit_names.emplace_back("SUFFIX_ROCK_BAND", "SHOW");
+    f.names.Reset();
+    check(f.names.NameUnnamedVeteran(xp) && reports == 1 && f.gameplay.calls == 3, "two singleton draws");
+    unit_operations::Definitions defs({});
+    unit_operations::Registry registry(defs);
+    initialization::UnitStreamTypes types;
+    initialization::UnitStream stream{f.grants, registry, types};
+    std::stringstream data;
+    stream.WriteExperience(data, xp);
+    xp.Reset();
+    stream.ReadExperience(data, xp);
+    check(data.good() && unit.veteran_name == expected && unit.citizen_name == -1 &&
+          !f.names.NameUnnamedVeteran(xp) && reports == 1 && f.gameplay.calls == 3 && !f.map_rng.calls,
+          "restored localization expression prevents repeat naming");
+}
+
 void archived_catalog(const char* path, const char* before) {
     Fixture f;
     f.rows = components::LoadNameCatalog(rules::Catalog(path));
@@ -185,16 +318,36 @@ void archived_catalog(const char* path, const char* before) {
     f.names.GenerateCityName(0, false, f.p->location, name);
     check(f.gameplay.calls == start + 1 && !f.map_rng.calls, "one draw to name the second city");
     std::cout << name << '\n' << f.gameplay.calls << ' ' << f.gameplay.seed << '\n';
+
+    // Separate synthetic draws on the recorded catalog. No unit names were captured.
+    auto& type = f.grants.types.emplace_back();
+    NameManager::Unit unit{0, 0, 1};
+    f.gameplay.Initialize(3);
+    for (auto tag : {"PROMOTION_CLASS_RECON", "PROMOTION_CLASS_ROCK_BAND"}) {
+        type.promotion_class = tag;
+        check(f.names.GenerateUnitName(unit, name, [&](std::uint16_t bound, const char*) {
+            return f.game.GetRandNum(bound);
+        }), "stock unit name");
+        check(name == (type.promotion_class == "PROMOTION_CLASS_RECON"
+            ? "{LOC_UNITNAME_BASE_TEMPLATE << {LOC_UNITNAME_PREFIX_SCREAMING} << {LOC_UNITNAME_SUFFIX_APES}}"
+            : "{LOC_BANDNAME_BASE_TEMPLATE << {LOC_UNITNAME_ROCK_BAND_PREFIX_ENLIGHTENED} << "
+              "{LOC_UNITNAME_ROCK_BAND_SUFFIX_HUNTED}}"), "stock ASL name part order");
+    }
+    check(f.gameplay.calls == 4 && f.gameplay.seed == 2692258143u, "stock unit draws");
 }
 } // namespace
 
 int main(int argc, char** argv) {
     try {
         lifecycle();
+        registry();
+        classes();
+        parts();
+        veteran();
         usage();
         catalog_queries();
         fallback();
-        weighted();
+        ::weighted();
         generate();
         if (argc == 3) archived_catalog(argv[1], argv[2]);
         else if (argc != 1) throw std::invalid_argument("expected catalog and random stream");
@@ -203,15 +356,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-// XP2 test 0x29ff870 NameManager::Get
-// XP2 test 0x29ff890 NameManager::Edit
-// XP2 test 0x29ff8b0 NameManager::RegisterComponent
-// XP2 test 0x29ff930 NameManager::CreateComponent
-// XP2 test 0x2a00c30 NameManager::GetUnitNamePart
-// XP2 test 0x2a00d20 NameManager::GetUnitNamePrefix
-// XP2 test 0x2a00da0 NameManager::GetUnitNameSuffix
-// XP2 test 0x2a00eb0 NameManager::GenerateUnitName
-// XP2 test 0x2a01040 NameManager::GenerateUnitName
-// XP2 test 0x2a02570 NameManager::~NameManager
-// XP2 test 0x2a025b0 NameManager::~NameManager

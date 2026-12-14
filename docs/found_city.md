@@ -73,9 +73,29 @@ Washington and Baltimore with the keys in the player streams. Assuming naming
 draws first, call 604 selects Baltimore. The recording ends at call 610, so
 the naming boundary is inferred and the remaining six draws are outside
 this comparison. These checks do not run the live engine.
-The [function records](functions/game_name_manager.tsv) cover remaining
-limits including equal-hash unit part order. Rename and destruction callers
-must handle any name releases explicitly.
+Rename and destruction callers must handle any name releases explicitly.
+
+## Unit names
+
+The same manager loads non-null pairs from `UnitNames` in ID order and
+sorts them by unsigned name type hash. XP2's ASL partition at `0x2a011c0`
+moves equal hashes, so stable sorting the entire catalog changes the name
+selected by a given draw. The [checks](../tests/c6/components/game_name_manager.cpp)
+use synthetic draws over the archived catalog for a Scout and a Rock Band.
+Their resulting keys are regression expectations from the reconstruction.
+The recording has no unit naming comparison.
+
+`GenerateUnitName` resolves the live unit type, then draws the prefix and
+suffix in that order. Each nonempty 16-bit range costs one draw. Missing
+parts leave the output untouched. Unit names may repeat and never reserve
+city keys. The output retains the nested localization expression.
+
+`NameUnnamedVeteran` handles the shared naming step in Military activation
+(`0x2149fb4`) and Homeland tourism processing (`0x2138bd2`). Call it after
+eligibility checks. It skips existing names, uses the game RNG and publishes
+the new name through the experience view. The unit experience stream keeps
+the expression across saves. Both AI callers remain pending, including their
+priority and candidate selection. See the [function records](functions/game_name_manager.tsv).
 
 ## Territory and capture effects
 
