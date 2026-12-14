@@ -591,7 +591,6 @@ public:
     [[nodiscard]] static FixedPointT<8> DiscountFixedAmount(FixedPointT<8> initial, FixedPointT<8> discount, int time);
     // XP2 declaration 0x21cd4b0
     static GameCore::FixedPoint Value(GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & owner, GameCore::PlayerTypes target, bool & ignoreFavored);
-    // XP2 declaration 0x21ce800
     static GameCore::FixedPoint CityCaptureValue(const GameCore::Player::CityID & city, GameCore::FixedPoint discountRate, const GameCore::Player::Instance & player, bool ignoreDefenses, bool checkStartingPoint);
     // XP2 declaration 0x21cf190
     static GameCore::FixedPoint Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts);

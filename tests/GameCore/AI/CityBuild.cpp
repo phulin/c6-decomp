@@ -81,6 +81,8 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/Definition/TargetType.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -107,6 +109,12 @@ int sqlite3_close(sqlite3*);
 }
 
 namespace GameCore::AI {
+
+struct TargetsTest {
+    static void SetOrigin(Targets& targets, PlotCoord location) {
+        targets.m_operationStartPoints = {location};
+    }
+};
 
 struct ImprovementTimingTest {
     static void Bind(Research& science, CultureAi& culture, Player::Instance& player) {
@@ -4143,6 +4151,178 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     f.game.visibility = nullptr;
 }
 
+void captureValues() {
+    using GameCore::AI::ValueManager;
+    using GameCore::PlayerTypes;
+    using GameCore::Player::CityID;
+    Fixture f;
+    auto& build = f.ai();
+    auto& owner = f.game.players[0];
+    auto& enemy = f.game.players[1];
+    f.config.slots[0].level = init::free_cities;
+    f.turns.players[0].major = false;
+    f.game.grants = &f.grants;
+    f.game.allocation = {0, 1};
+    for (int id : {0, 1}) {
+        f.game.players[id].id = f.game.player_to_index[id] = id;
+        f.game.players[id].game = &f.game;
+        f.game.turn_state(id).valid = true;
+    }
+    CityTransfer::Player opponent{f.world, 1};
+    CityTransfer::Roster otherRoster{opponent};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats ours{f.roster.grants.treasury, congress};
+    GameCore::Player::Stats theirs{otherRoster.grants.treasury, congress};
+    ours.player = &f.roster.grants;
+    theirs.player = &otherRoster.grants;
+    ours.player->statistics = &ours;
+    theirs.player->statistics = &theirs;
+    ours.player->max_melee = 20;
+    theirs.player->max_melee = 10;
+    ours.history.strength[2] = 25;
+    theirs.history.strength[2] = 30;
+    f.world.loyalty.resize(1);
+    f.world.loyalty[0].id = 0;
+    f.world.loyalty[0].major = false;
+    f.world.loyalty[0].free_cities = true;
+    f.world.pressure.alive = f.world.loyalty;
+    f.world.pressure.map = &f.map;
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    Wonders::World land{builder};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    sight.Initialize(44, 26, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    Harvest::World harvest{builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    GameCore::AI::GlobalAi global;
+    global.m_defaultAiDiscount = 2;
+    Simulation::Test::BehaviorTreeGame active{&global};
+    struct RestoreContext {
+        GameCore::Context::Instance* saved = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = saved; }
+    } restore;
+    Simulation::Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& pseudo = const_cast<GameCore::Definition::PseudoYieldCollection&>(
+        context.context.m_pkDefinitions->GetPseudoYieldDefinitions());
+    auto weight = [&](const char* name, float value) {
+        auto row = std::make_unique<GameCore::Definition::PseudoYield>();
+        row->SetCollectionIndex(pseudo.GetCount());
+        row->SetPseudoYieldType(name);
+        row->SetDefaultValue(value);
+        pseudo.push_back(std::move(row));
+    };
+    weight("PSEUDOYIELD_CITY_BASE", 50);
+    weight("PSEUDOYIELD_CITY_POPULATION", 2);
+    weight("PSEUDOYIELD_CITY_DEFENSES", 4);
+    weight("PSEUDOYIELD_CITY_DEFENDING_UNITS", 8);
+    GameCore::AI::GrandStrategic strategy;
+    strategy.bind(owner);
+    GameCore::AI::Military military;
+    owner.military_ai = &military;
+    military.bind(owner);
+    GameCore::AI::Targets targets;
+    owner.external_targets = &targets;
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.game = &f.game;
+    knowledge.m_warKnowledge.resize(64);
+    const PlayerTypes opponentId{enemy.GetID()};
+    knowledge.EditWarKnowledge(opponentId).CaptureUnit(GameCore::UnitTypes{0}, FixedPointT<8>{1.5f});
+    const CityID key{opponentId, first};
+    const PlotCoord destination{16, 8};
+    auto score = [&](bool ignore = false, bool origin = true) {
+        return ValueManager::CityCaptureValue(key, strategy.GetPlayerDiscount(), owner, ignore, origin).raw;
+    };
+    auto& cities = knowledge.m_knownCities;
+    cities.emplace_back(CityID{PlayerTypes{0}, first}, f.defs, 3);
+    check(!score(), "same city number under another owner is not a match");
+    cities.clear();
+    GameCore::AI::CityKnowledge target{key, f.defs, 3};
+    target.m_location = destination;
+    target.m_population = 14;
+    auto& defense = target.m_cityDefenses.emplace_back();
+    defense.Location = destination;
+    defense.GarrisonDefense = 30;
+    defense.AttackStrength = 5;
+    cities.push_back(target);
+    cities.emplace_back(key, f.defs, 3).m_population = 50;
+    // 50 base, two full population fifths, 50 loyalty. Ignore defenses also skips war score.
+    check(score(true) == 104 * 256, "first cached city wins and keeps its observed population");
+    cities.clear();
+    cities.push_back(target);
+    constexpr int normal = (104 - 6 - 6) * 256 + 384;
+    check(score() == normal && ValueManager::CityCaptureValue(key, 99, owner, false, true).raw == normal,
+          "garrison and district attack are separate, discount unused, fractional war score last");
+    auto& blocking = cities.emplace_back(CityID{opponentId, first + 1}, f.defs, 3);
+    blocking.m_location = {14, 8};
+    blocking.m_cityDefenses.emplace_back().GarrisonDefense = 30;
+    check(score() == normal - 16 * 256 && score(false, false) == normal,
+          "near approach city charges twice the doubled partial defense");
+    blocking.m_location = {18, 8};
+    check(score() == normal, "a city behind the target fails the direction check");
+    cities.clear();
+    cities.push_back(target);
+    theirs.history.strength[2] = 75;
+    // Truncate 8 / 25 to 81 raw before multiplying by 75 and dividing by 20.
+    check(score() == 98 * 256 - 495 * 8 + 384, "reinforcement Q8 truncation at the threefold boundary");
+    theirs.history.strength[2] = 76;
+    check(score() == 98 * 64 - 499 * 8 + 384, "quarter the city before subtracting defending units");
+    theirs.history.strength[2] = 300;
+    check(score() == 0, "clamp negative capture value after the war adjustment");
+    theirs.history.strength[2] = 30;
+    ours.player->max_melee = 0;
+    check(score() == 104 * 256 + 384, "no trained melee skips all strength ratios");
+    ours.player->max_melee = 20;
+
+    // Publish the real city only now. The valuation above depended on observations alone.
+    GameCore::Definition::TargetTypeCollection types;
+    auto row = std::make_unique<GameCore::Definition::TargetType>();
+    row->SetTargetType("TARGET_ENEMY_COMBAT_DISTRICT");
+    row->SetCollectionIndex(0);
+    types.push_back(std::move(row));
+    targets.targetTypes = &types;
+    GameCore::AI::TargetsTest::SetOrigin(targets, center);
+    auto* area = map.areas.Add();
+    builder.areas.try_emplace(area->GetID());
+    for (auto location : {center, destination})
+        builder.tiles.at(f.map.GetPlotIndex(location)).area = area->GetID();
+    GameCore::AI::Operation::OperationDef def;
+    def.TargetType = GameCore::AI::AiTargetType{0};
+    def.MaxDistInArea = def.MaxDistInRegion = def.MaxDistInWorld = def.MaxTargetDefense = -1;
+    GameCore::AI::Operation::OperationEvaluator evaluator(&owner);
+    evaluator.Initialize(def, opponentId);
+    evaluator.Execute(0);
+    check(!evaluator.IsValid(), "a valuable observation alone cannot start a raid without a trade path");
+
+    auto& state = f.roster.grants;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, stock};
+    GameCore::Trade::Manager routes{f.map};
+    routes.yield_count = 6;
+    routes.base_range = 6;
+    for (int id : {0, 1}) routes.players[id].Initialize(id, true, {3, 2, 1});
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) routes.players[0].revealed.insert(i);
+    const WorkerCityID foreign{1, first};
+    auto& live = f.cities.players.at(1).cities.try_emplace(first, foreign, otherRoster.grants.religion).first->second;
+    live.identity.location = destination;
+    routes.cities.push_back({f.record.key, f.map.GetPlotIndex(center)});
+    routes.cities.push_back({foreign, f.map.GetPlotIndex(destination)});
+    sight.EditVisibility(0).SetGroupRevealed(Visibility::combined, f.map.GetPlotIndex(destination), true);
+    upkeep.trade.emplace(routes, 0);
+    const auto previous = std::exchange(f.roster.manager.upkeep, &upkeep);
+    f.manager.tech_ready = f.manager.policy_ready = f.manager.diplomacy_ready = true;
+    build.DoOffTurn(f.manager.check_time);
+    f.roster.manager.upkeep = previous;
+    check(build.GetTrade().HasTradePathTo(key), "off-turn update publishes the revealed enemy trade path");
+    evaluator.Execute(0);
+    check(evaluator.IsValid() && evaluator.GetTarget() == destination && evaluator.GetRally() == center &&
+          evaluator.Value().raw == normal && !f.gameplay.calls, "Free Cities raid selects the cached capture value");
+}
+
 void threats() {
     Fixture f;
     auto& a = f.ai();
@@ -5073,6 +5253,7 @@ int main() {
     decisions();
     trees();
     purchases();
+    captureValues();
     threats();
     sites();
     foodCurve();
