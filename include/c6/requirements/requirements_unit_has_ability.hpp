@@ -1,10 +1,12 @@
 #pragma once
 
-#include "xp2/types.hpp"
-
 #include "c6/requirements/requirements.hpp"
 
+namespace c6::initialization { struct StartingUnit; }
+
 namespace c6::requirements {
+
+struct Scenario;
 
 class UnitHasAbility : public SimpleRequirement {
 public:
@@ -12,22 +14,17 @@ public:
     UnitHasAbility() = default;
     // Linux XP2 RVA 0x2396ca0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_UNIT_HAS_ABILITY"; }
+    explicit UnitHasAbility(Scenario& data) : data_(&data) {}
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    ~UnitHasAbility() override;
+    bool OnInitialize(const c6::requirements::Parameters&) override;
+    c6::requirements::State Test() override;
 private:
+    c6::requirements::Scenario* data_ = nullptr;
     Unsubscribe m_OnUnitAbilityEarnedHandle{};
     Unsubscribe m_OnUnitAbilityRevokedHandle{};
     std::int32_t m_AbilityType{};
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2396cc0
-    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-    // XP2 declaration 0x2396e30
-    // XP2 declaration 0x2396eb0
-    void Destruct();
-    // XP2 declaration 0x2396ed0
-    GameEffects::RequirementState Test();
-    // XP2 declaration 0x2396f20
-    void OnUnitAbilityChanged(GameEffects::UnitReference unit, GameCore::UnitAbilityTypes ability);
+    void OnUnitAbilityChanged(const initialization::StartingUnit* unit, int ability);
 };
 
 } // namespace c6::requirements

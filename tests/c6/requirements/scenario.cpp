@@ -1,0 +1,227 @@
+#include "effect_owner_fixture.hpp"
+#include "c6/requirements/scenario.hpp"
+#include "c6/requirements/requirement_system.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
+#include "c6/initialization/player_events.hpp"
+#include "c6/score/score.hpp"
+#include "c6/stats/stats.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/difficulty.hpp"
+#include "GameCore/Definition/great_person_class.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definition/leader.hpp"
+#include "GameCore/Definition/unit_ability.hpp"
+
+namespace {
+namespace req = c6::requirements;
+namespace def = GameCore::Definition;
+using modifiers::Object;
+
+struct Rules : OwnerFixture {
+    city_transfer::World transfer{cities};
+    city_transfer::Player owner{transfer, 0};
+    city_transfer::Roster roster{owner};
+    modifiers::GameEventHandler::Movement moved;
+    modifiers::GameEventHandler handler;
+    TagRepository tags;
+    def::LeaderCollection leaders;
+    def::DifficultyCollection difficulties;
+    def::BuildingCollection buildings;
+    def::GreatPersonIndividualCollection individuals;
+    def::GreatPersonClassCollection classes;
+    def::UnitAbilityCollection abilities;
+    req::Scenario scenario{objects, handler, tags, leaders, difficulties, buildings, individuals, classes, abilities};
+    modifiers::RequirementSystem registry;
+    Object player, soldier, capital;
+    int serial = 0;
+    init::GameSignals& signals = game.GetSignals();
+
+    Rules() {
+        handler.BindMovement(moved);
+        game.players[0].initialized = true;
+        game.player_to_id[0] = game.player_to_index[0] = 0;
+        player = objects.MakeObject(&game.players[0]);
+        unit.operations.SetLocation(p.location);
+        soldier = objects.MakeObject(&unit);
+        city.identity.location = {9, 14};
+        capital = objects.MakeObject(&city);
+        check(!scenario.Register(registry, 123, "UNKNOWN"), "unknown requirement");
+    }
+
+    req::Leaf make(const Object& subject, const char* type, modifiers::ModifierArguments args = {}) {
+        auto row = std::make_shared<req::Definition>();
+        row->id = type + std::to_string(++serial);
+        row->type = init::MakeHash(type);
+        row->arguments = std::move(args);
+        check(scenario.Register(registry, row->type, type), "registration");
+        registry.AddRequirementDefinition(row);
+        return registry.GetRequirement(player, subject, row->id);
+    }
+
+    void leader(const char* type) {
+        auto row = std::make_unique<def::Leader>();
+        row->m_LeaderType = type;
+        row->m_LeaderTypeHash = init::MakeHash(type);
+        config.slots[0].leader_name = type;
+        config.slots[0].leader = row->GetLeaderTypeHash();
+        leaders.push_back(std::move(row));
+    }
+};
+
+void constants() {
+    Rules f;
+    f.leader("LEADER_CLEOPATRA");
+    f.tags.tag_names = {"PIRATE_CIVILIZATION"};
+    f.tags.hash_types = {{f.config.slots[0].leader, 0}};
+    f.tags.type_tags = {{0, 0}};
+    check(f.make(f.player, "REQUIREMENT_PLAYER_LEADER_TAG_MATCHES",
+                 {{"Tag", "PIRATE_CIVILIZATION"}})->GetState() == req::AlwaysMet, "leader tag");
+    check(f.make(f.player, "REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES",
+                 {{"LeaderType", "LEADER_CLEOPATRA"}})->IsMet(), "leader name");
+    f.config.slots[0].leader_name = "LEADER_AMANITORE";
+    check(!f.make(f.soldier, "REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES",
+                  {{"LeaderType", "LEADER_CLEOPATRA"}})->IsMet(), "mismatch");
+    const modifiers::ModifierArguments paris{{"X", "9"}, {"Y", "14"}};
+    check(f.make(f.capital, "REQUIREMENT_CITY_LOCATION_MATCHES", paris)->IsMet(), "Paris");
+    check(!f.make(f.player, "REQUIREMENT_CITY_LOCATION_MATCHES", paris), "requires city");
+    check(!f.make(f.capital, "REQUIREMENT_CITY_LOCATION_MATCHES", {{"X", "-9999"}}), "invalid coordinate");
+    f.config.game_mode = 0xe9685ee7;
+    auto mode = f.make(f.player, "REQUIREMENT_GAME_IS_MULTIPLAYER");
+    check(mode->GetState() == req::NeverMet, "single player");
+    f.config.game_mode = 0x0c67cee3;
+    mode->Invalidate();
+    check(mode->GetState() == req::AlwaysMet, "hotseat");
+}
+
+void turns() {
+    Rules f;
+    f.leader("LEADER_MINOR_CIV_VIENNA");
+    for (int i = 0; i < 3; ++i) f.difficulties.push_back(std::make_unique<def::Difficulty>());
+    auto& p = f.game.players[0];
+    p.difficulty = 2;
+    p.score = 400;
+    auto score = f.make(f.player, "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD",
+                        {{"ScoreLowestDifficulty", "200"}, {"IncrementPerDifficulty", "100"},
+                         {"ExtraIncrementHighestDifficulty", "0"}});
+    auto leader = f.make(f.player, "REQUIREMENT_SPECIFIC_LEADER_ELIMINATED",
+                         {{"LeaderType", "LEADER_MINOR_CIV_VIENNA"}});
+    check(!score->IsMet() && !leader->IsMet(), "major and initialization gates");
+    f.game.initialized = true;
+    f.game.lists.majors = {0};
+    f.processor.players[0].alive = true;
+    f.signals.player_turn_start.Emit(1);
+    check(score->IsMet() && !leader->IsMet(), "inclusive threshold, Vienna alive");
+    p.score = 399;
+    f.processor.players[0].alive = false;
+    f.signals.player_turn_start.Emit(0);
+    check(!score->IsMet() && leader->GetState() == req::AlwaysMet, "threshold and elimination");
+    score.reset();
+    leader.reset();
+    check(f.signals.player_turn_start.Empty(), "turn subscriptions released");
+    auto extra = f.make(f.soldier, "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD");
+    check(!extra->IsMet(), "highest difficulty adds default bonus");
+    p.score = 400;
+    f.signals.player_turn_start.Emit(0);
+    check(extra->IsMet(), "default threshold");
+}
+
+void alexander() {
+    Rules f;
+    auto row = std::make_unique<def::GreatPersonIndividual>();
+    row->m_GreatPersonIndividualType = "GREAT_PERSON_INDIVIDUAL_ALEXANDER";
+    f.individuals.push_back(std::move(row));
+    f.classes.push_back(std::make_unique<def::GreatPersonClass>());
+    auto ability = std::make_unique<def::UnitAbility>();
+    ability->m_UnitAbilityType = "ABILITY_GREAT_GENERAL_SINGLE_STRENGTH";
+    f.abilities.push_back(std::move(ability));
+    auto general = f.make(f.player, "REQUIREMENT_PLAYER_HAS_GREAT_PERSON",
+                          {{"GreatPersonIndividual", "GREAT_PERSON_INDIVIDUAL_ALEXANDER"}});
+    auto strength = f.make(f.soldier, "REQUIREMENT_UNIT_HAS_ABILITY",
+                           {{"UnitAbilityType", "ABILITY_GREAT_GENERAL_SINGLE_STRENGTH"}});
+    init::StartingUnit other{1, 3, 42};
+    f.unit.great_person_individual = 0;
+    f.unit.great_person_class = 2;
+    f.unit.veteran.abilities = {1};
+    auto& s = f.signals;
+    s.great_person_created.Emit(&other, 0, 0, 0);
+    s.unit_ability_earned.Emit(&other, 0);
+    s.unit_ability_earned.Emit(&f.unit, 1);
+    check(!general->IsMet() && !strength->IsMet(), "filter owner, component and ability");
+    s.great_person_created.Emit(&f.unit, 0, 0, 0);
+    s.unit_ability_earned.Emit(&f.unit, 0);
+    check(general->IsMet() && strength->IsMet(), "individual and earned ability");
+    f.unit.operations.delayed_death = true;
+    f.unit.veteran.abilities[0] = 0;
+    s.great_person_activated.Emit(&f.unit, 0);
+    s.unit_ability_revoked.Emit(&f.unit, 0);
+    check(!general->IsMet() && !strength->IsMet(), "delayed death and revoke");
+    f.unit.operations.delayed_death = false;
+    s.unit_retreated.Emit(&f.unit);
+    check(general->IsMet(), "retreat");
+    f.unit.ResetGreatPerson();
+    s.unit_destroyed.Emit(&f.unit);
+    check(!general->IsMet(), "destroyed");
+    general.reset();
+    strength.reset();
+    check(s.great_person_created.Empty() && s.great_person_activated.Empty() && s.unit_retreated.Empty() &&
+          s.unit_destroyed.Empty() && s.unit_ability_earned.Empty() && s.unit_ability_revoked.Empty(), "cleanup");
+}
+
+void temples() {
+    Rules f;
+    auto row = std::make_unique<def::Building>();
+    row->m_BuildingType = "BUILDING_TEMPLE_AMUN";
+    f.buildings.push_back(std::move(row));
+    congress::Player voter;
+    stats::Stats stats{f.grants.State(0).treasury, voter};
+    score::Player score;
+    stats.score = &score;
+    f.grants.State(0).statistics = &stats;
+    CityBuildings temples{{{0}}};
+    std::vector<score::CityView> cities(7, {f.city.city, temples});
+    auto leaf = f.make(f.player, "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS",
+                       {{"BuildingType", "BUILDING_TEMPLE_AMUN"}, {"Amount", "7"}});
+    score.cities = cities;
+    auto& s = f.signals;
+    s.building_constructed.Emit(nullptr, 0, 0, true);
+    check(!leaf->IsMet(), "null city");
+    s.building_constructed.Emit(&f.city, 2, 0, true);
+    check(leaf->IsMet(), "any building change by owner");
+    score.cities = score.cities.first(6);
+    s.building_destroyed.Emit(&f.city, 0, 0, true);
+    check(!leaf->IsMet(), "six temples");
+    score.cities = cities;
+    s.building_pillage_changed.Emit(&f.city, 0, false);
+    check(leaf->IsMet(), "pillage signal");
+    leaf.reset();
+    check(s.building_constructed.Empty() && s.building_destroyed.Empty() &&
+          s.building_pillage_changed.Empty(), "building cleanup");
+}
+
+void properties() {
+    Rules f;
+    const modifiers::ModifierArguments args{{"PropertyName", "EdgeLordZone"}, {"PropertyMinimum", "1"}};
+    check(!f.make(f.player, "REQUIREMENT_PLOT_PROPERTY_MATCHES", args), "plot required");
+    auto leaf = f.make(f.soldier, "REQUIREMENT_PLOT_PROPERTY_MATCHES", args);
+    f.tile.EditDynamicProperties().SetVariant(init::MakeHash("EdgeLordZone"), 1);
+    auto& signal = f.signals.plot_property_changed;
+    signal.Emit({1, 6}, 0, 0);
+    check(!leaf->IsMet(), "other plot");
+    signal.Emit(f.p.location, 0, 0);
+    check(leaf->IsMet(), "any key on this plot");
+    f.unit.operations.SetLocation({1, 6});
+    f.moved.Emit(f.unit, f.p.location, {1, 6});
+    check(!leaf->IsMet(), "movement rechecks current plot");
+    leaf.reset();
+    check(signal.Empty(), "property cleanup");
+    f.moved.Emit(f.unit, {1, 6}, f.p.location);
+}
+} // namespace
+
+int main() {
+    constants();
+    turns();
+    alexander();
+    temples();
+    properties();
+}

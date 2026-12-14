@@ -3,20 +3,19 @@
 #include "xp2/types.hpp"
 #include "c6/requirements/requirements.hpp"
 
+namespace c6::requirements { struct Scenario; }
+
 namespace GameEffects::Requirements {
 
 class CityLocationMatches : public GameEffects::Requirements::ConstRequirement {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit CityLocationMatches(c6::requirements::Scenario&);
+    ~CityLocationMatches() override;
+    bool OnInitialize(const c6::requirements::Parameters&) override;
 private:
-    // XP2 declaration 0x2377770
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    // XP2 declaration 0x2434fc0
-    virtual ~CityLocationMatches();
-    // XP2 declaration 0x25049a0
-    CityLocationMatches();
+    c6::requirements::Scenario& data_;
 };
 
 } // namespace GameEffects::Requirements

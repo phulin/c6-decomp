@@ -1,0 +1,57 @@
+rva	implementation	test	status	limits
+0x2377770	GameEffects::Requirements::CityLocationMatches::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x237a340	GameEffects::Requirements::GameIsMultiplayer::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x237a350	GameEffects::Requirements::GameIsMultiplayer::~GameIsMultiplayer	tests/c6/requirements/scenario.cpp	implemented	XP2 complete slot aliases its base. C++ supplies deleting dispatch.
+0x237a370	GameEffects::Requirements::GameIsMultiplayer::Test	tests/c6/requirements/scenario.cpp	implemented	-
+0x237f550	c6::requirements::PlayerHasAtLeastNumBuildings::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x237f7e0	c6::requirements::PlayerHasAtLeastNumBuildings::~PlayerHasAtLeastNumBuildings	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x237f890	c6::requirements::PlayerHasAtLeastNumBuildings::~PlayerHasAtLeastNumBuildings	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x237f8b0	c6::requirements::PlayerHasAtLeastNumBuildings::Test	tests/c6/requirements/scenario.cpp	implemented	-
+0x237f900	c6::requirements::PlayerHasAtLeastNumBuildings::OnBuildingChanged	tests/c6/requirements/scenario.cpp	implemented	Filters by city owner only. XP2 ignores the changed building type.
+0x2387110	GameEffects::Requirements::PlayerLeaderTagMatches::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x2387290	GameEffects::Requirements::PlayerLeaderTypeMatches::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x23876a0	c6::requirements::PlayerMeetsScoreThreshold::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	Subscribes to player turn start at signals +0x990 despite the handler name.
+0x2387870	c6::requirements::PlayerMeetsScoreThreshold::~PlayerMeetsScoreThreshold	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x23878d0	c6::requirements::PlayerMeetsScoreThreshold::~PlayerMeetsScoreThreshold	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x23878f0	c6::requirements::PlayerMeetsScoreThreshold::Test	tests/c6/requirements/scenario.cpp	implemented	Alive-major ID predicate at 0x2404970. Reads live player difficulty and score.
+0x2387a20	c6::requirements::PlayerMeetsScoreThreshold::GetRequiredScoreThisDifficulty	tests/c6/requirements/scenario.cpp	implemented	-
+0x2387a60	c6::requirements::PlayerMeetsScoreThreshold::OnGameTurnIncremented	tests/c6/requirements/scenario.cpp	implemented	-
+0x238ecc0	c6::requirements::PlotPropertyMatches::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	Unit subjects bind through the supplied GameEventHandler movement dispatcher.
+0x238ef40	c6::requirements::PlotPropertyMatches::~PlotPropertyMatches	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x238efc0	c6::requirements::PlotPropertyMatches::~PlotPropertyMatches	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x238efe0	c6::requirements::PlotPropertyMatches::Test	tests/c6/requirements/scenario.cpp	implemented	-
+0x238f050	c6::requirements::PlotPropertyMatches::OnPlotPropertyChanged	tests/c6/requirements/scenario.cpp	implemented	Matches plot index only. XP2 ignores the changed key and change type.
+0x23917d0	c6::requirements::SpecificLeaderEliminated::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x23918e0	c6::requirements::SpecificLeaderEliminated::~SpecificLeaderEliminated	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x2391940	c6::requirements::SpecificLeaderEliminated::~SpecificLeaderEliminated	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x2391960	c6::requirements::SpecificLeaderEliminated::Test	tests/c6/requirements/scenario.cpp	implemented	-
+0x2391a50	c6::requirements::SpecificLeaderEliminated::OnPlayerTurnStart	tests/c6/requirements/scenario.cpp	implemented	-
+0x2396cc0	c6::requirements::UnitHasAbility::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x2396e30	c6::requirements::UnitHasAbility::~UnitHasAbility	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x2396eb0	c6::requirements::UnitHasAbility::~UnitHasAbility	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x2396ed0	c6::requirements::UnitHasAbility::Test	tests/c6/requirements/scenario.cpp	implemented	-
+0x2396f20	c6::requirements::UnitHasAbility::OnUnitAbilityChanged	tests/c6/requirements/scenario.cpp	implemented	-
+0x23bd7c0	c6::requirements::PlayerHasGreatPerson::OnInitialize	tests/c6/requirements/scenario.cpp	implemented	-
+0x23bda60	c6::requirements::PlayerHasGreatPerson::~PlayerHasGreatPerson	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x23bdb30	c6::requirements::PlayerHasGreatPerson::~PlayerHasGreatPerson	tests/c6/requirements/scenario.cpp	implemented	Releases subscriptions in XP2 order before base cleanup. C++ supplies deleting dispatch.
+0x23bdb50	c6::requirements::PlayerHasGreatPerson::Test	tests/c6/requirements/scenario.cpp	implemented	XP2 queries the class collection by individual index. Skip absent rows where native assumes valid data.
+0x23bdcc0	c6::requirements::PlayerHasGreatPerson::OnUnitChanged	tests/c6/requirements/scenario.cpp	implemented	-
+0x2400eb0	c6::requirements::PlayerHasAtLeastNumBuildings::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2400f90	c6::requirements::PlayerHasAtLeastNumBuildings::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2401070	c6::requirements::PlayerHasAtLeastNumBuildings::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2404960	c6::requirements::PlayerMeetsScoreThreshold::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2407140	c6::requirements::PlotPropertyMatches::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2407240	c6::requirements::PlotPropertyMatches::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Movement of the subscribed unit invalidates the leaf.
+0x2407e80	c6::requirements::SpecificLeaderEliminated::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2409910	c6::requirements::UnitHasAbility::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2414320	c6::requirements::PlayerHasGreatPerson::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2414400	c6::requirements::PlayerHasGreatPerson::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x24144e0	c6::requirements::PlayerHasGreatPerson::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x24145c0	c6::requirements::PlayerHasGreatPerson::OnInitialize lambda	tests/c6/requirements/scenario.cpp	implemented	Forwards signal arguments to the requirement callback.
+0x2434fc0	GameEffects::Requirements::CityLocationMatches::~CityLocationMatches	tests/c6/requirements/scenario.cpp	implemented	XP2 complete slot aliases its base. C++ supplies deleting dispatch.
+0x2435300	GameEffects::Requirements::PlayerLeaderTagMatches::~PlayerLeaderTagMatches	tests/c6/requirements/scenario.cpp	implemented	XP2 complete slot aliases its base. C++ supplies deleting dispatch.
+0x2435320	GameEffects::Requirements::PlayerLeaderTypeMatches::~PlayerLeaderTypeMatches	tests/c6/requirements/scenario.cpp	implemented	XP2 complete slot aliases its base. C++ supplies deleting dispatch.
+0x25049a0	GameEffects::Requirements::CityLocationMatches::CityLocationMatches	tests/c6/requirements/scenario.cpp	implemented	XP2 base construction and vtable setup. Host borrows the scenario binding.
+0x250f5f0	GameEffects::Requirements::GameIsMultiplayer::GameIsMultiplayer	tests/c6/requirements/scenario.cpp	implemented	XP2 base construction and vtable setup. Host borrows the scenario binding.
+0x2531f40	GameEffects::Requirements::PlayerLeaderTagMatches::PlayerLeaderTagMatches	tests/c6/requirements/scenario.cpp	implemented	XP2 base construction and vtable setup. Host borrows the scenario binding.
+0x2532730	GameEffects::Requirements::PlayerLeaderTypeMatches::PlayerLeaderTypeMatches	tests/c6/requirements/scenario.cpp	implemented	XP2 base construction and vtable setup. Host borrows the scenario binding.

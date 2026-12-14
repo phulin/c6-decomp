@@ -1,10 +1,10 @@
 #pragma once
 
-#include "xp2/types.hpp"
-
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::requirements {
+
+struct Scenario;
 
 class SpecificLeaderEliminated : public SimpleRequirement {
 public:
@@ -12,21 +12,16 @@ public:
     SpecificLeaderEliminated() = default;
     // Linux XP2 RVA 0x23917b0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_SPECIFIC_LEADER_ELIMINATED"; }
+    explicit SpecificLeaderEliminated(Scenario& data) : data_(&data) {}
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    ~SpecificLeaderEliminated() override;
+    bool OnInitialize(const c6::requirements::Parameters&) override;
+    c6::requirements::State Test() override;
 private:
+    c6::requirements::Scenario* data_ = nullptr;
     Unsubscribe m_OnPlayerTurnStartHandle{};
     std::int32_t m_eSpecificLeader{};
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23917d0
-    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-    // XP2 declaration 0x23918e0
-    // XP2 declaration 0x2391940
-    void Destruct();
-    // XP2 declaration 0x2391960
-    GameEffects::RequirementState Test();
-    // XP2 declaration 0x2391a50
-    void OnPlayerTurnStart(const GameEffects::PlayerReference & player);
+    void OnPlayerTurnStart(int);
 };
 
 } // namespace c6::requirements
