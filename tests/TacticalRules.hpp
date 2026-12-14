@@ -17,7 +17,7 @@ int sqlite3_close(sqlite3*);
 
 namespace Simulation::Test {
 
-inline void loadTacticalRules(sqlite3* db) {
+inline void loadTacticalRules(sqlite3* db, bool zombies = false) {
     using namespace GameCore::Definition;
     if (sqlite3_exec(db, R"(
         CREATE TABLE Leaders(LeaderType, InheritFrom);
@@ -85,6 +85,10 @@ inline void loadTacticalRules(sqlite3* db) {
             ('FreeCitiesTactics','Attack Low Priority'),
             ('FreeCitiesTactics','Wander Near Camp');
     )", nullptr, nullptr, nullptr)) throw std::runtime_error("NPC tactical registrations");
+    if (zombies && sqlite3_exec(db, R"(
+        INSERT INTO AllowedMoves VALUES ('Zombie Horde Attack',36,0,1);
+        INSERT INTO AiFavoredItems(ListType,Item,Value) VALUES ('Default Barbarian','Zombie Horde Attack',1);
+    )", nullptr, nullptr, nullptr)) throw std::runtime_error("Portugal zombie tactics");
     auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
     auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
     for (auto name : {"LEADER_MINOR_CIV_DEFAULT", "LEADER_BARBARIAN", "LEADER_FREE_CITIES"}) {

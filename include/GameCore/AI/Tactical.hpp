@@ -85,7 +85,6 @@ private:
     void PlotLeaderFormationMoves();
     void PlotSupportFormationMoves();
     void PlotBarbarianRampageMoves();
-    // XP2 declaration 0x219bdc0
     void PlotZombieHordeMoves();
     void GatherUnitMoveList();
     bool FindUnitsInStrikingDistance(const GameCore::Map::Plot::Instance * plot, int numTurns, bool allowRangeFire, bool ignoreMeleeInCombatDistrict, GameCore::UnitAITypes excludedUnits);

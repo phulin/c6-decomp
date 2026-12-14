@@ -11,7 +11,6 @@
 // XP2 test 0x219a1e0 Tactical::PlotAirDeployMoves
 // XP2 test 0x219a540 Tactical::PlotAirRebaseMoves
 // XP2 test 0x219aba0 Tactical::PlotLeaderFormationMoves
-// XP2 test 0x219bdc0 Tactical::PlotZombieHordeMoves
 // XP2 test 0x219c9d0 Tactical::ExecuteMoveToPlot
 // XP2 test 0x21a1020 Tactical::EstimateDamageToTarget
 

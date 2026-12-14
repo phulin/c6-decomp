@@ -96,6 +96,11 @@ int sqlite3_close(sqlite3*);
 
 namespace GameCore::AI {
 struct TacticalTurnTest {
+    static const Map::Plot::Instance* horde(Tactical& ai) {
+        ai.m_UnitsForMove.clear();
+        ai.PlotZombieHordeMoves();
+        return ai.m_UnitsForMove.empty() ? nullptr : ai.m_UnitsForMove.begin()->GetTarget();
+    }
     static void wander(Tactical& ai) { ai.PlotWanderNearCityMoves(); }
     static void deactivate(Tactical& ai) { ai.OnTurnDeactivate(Control::ControlPriority{-1}); }
 };
@@ -2709,6 +2714,7 @@ struct TacticalScenario {
         unit.SetAiPlanner(&planner);
     }
 
+    void zombieHorde();
     void formationTurn();
     void militaryFormations();
     void supportFormations();
@@ -2718,6 +2724,144 @@ struct TacticalScenario {
     void tacticalWander();
     void tacticalCleanup();
 };
+
+void TacticalScenario::zombieHorde() {
+    namespace AI = GameCore::AI;
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_BARBARIAN_CAMP", "TARGET_CIVILIAN_UNIT",
+                      "TARGET_RELIGIOUS_CIVILIAN", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT",
+                      "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT", "TARGET_ENEMY_IMPROVEMENT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    targets.targetTypes = &types;
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    const auto target = [&](const char* name, PlotCoord point, Hash id) {
+        AI::AiTarget entry;
+        entry.TargetType = AI::AiTargetType(types.FindIndex(name));
+        entry.TargetId = {0, 1, id};
+        entry.Location = point;
+        return entry;
+    };
+    const auto append = [&](AI::AiTarget entry) { list.push_back(entry); };
+    const auto near = f.neighbor(0)->location;
+    const auto far = f.map.GetAdjacentPlot(near, 0)->location;
+    const auto id = unit.GetID();
+    auto district = target("TARGET_ENEMY_COMBAT_DISTRICT", far, 0x10012);
+    district.TargetId.type = 3;
+    const auto religious = target("TARGET_RELIGIOUS_CIVILIAN", near, 0x10013);
+    const auto high = target("TARGET_HIGH_PRIORITY_UNIT", f.neighbor(1)->location, 0x10014);
+    f.config.slots[0].leader = GameCore::Definitions::GetLeaderDefinitions().At(1)->GetTypeHash();
+    control.findUnit(id)->SetAIType(3);
+    rules.visible = [](auto, auto) { return true; };
+    MovementOrders orders{f, a, rules, influence};
+    AI::Tactical tactical;
+    check(tactical.Initialize(&player) && std::ranges::any_of(tactical.priorities(), [](const auto& move) {
+        return move.GetType() == AI::GlobalAi::Get().indices.MOVE_ZOMBIE_HORDE && move.GetType() != AI::MoveType{-1};
+    }), "zombie tactical controller uses the Portugal move");
+    const auto calls = f.gameplay.GetCallCount();
+    const auto seed = f.gameplay.GetSeed();
+    using Probe = AI::TacticalTurnTest;
+    const auto choose = [&]() {
+        roster.manager.SetProcessedTurn(id, false);
+        tactical.bindTurn(player, {id});
+        return Probe::horde(tactical);
+    };
+    auto& moving = a.operations.unit;
+    moving.remaining_q8 = group.remaining_q8 = 0;
+    unit.operations.delayed_death = true;
+    check(!choose() && !unit.HasProcessedTurn(), "dying zombie skipped");
+    unit.operations.delayed_death = false;
+    check(!choose() && unit.HasProcessedTurn() && tactical.usedUnits().empty() &&
+          tactical.remainingUnits() == GameCore::IdList{id}, "empty horde search processes without removal");
+    append(target("TARGET_CIVILIAN_UNIT", origin, 0x10015));
+    append(target("TARGET_ENEMY_IMPROVEMENT", origin, 0x10016));
+    append(district);
+    append(religious);
+    append(high);
+    check(choose() == map.BorrowPlot(f.map.GetPlotIndex(near)), "nearest unplanned eligible target keeps first tie");
+    planner.Reinitialize(targets, 2);
+    check(planner.TargetInfo(district.TargetId, district.TargetType) &&
+          planner.TargetInfo(religious.TargetId, religious.TargetType) &&
+          choose() == map.BorrowPlot(f.map.GetPlotIndex(far)),
+          "first planner entry wins even with no positions and closer passive alternatives");
+    list.clear();
+    append(target("TARGET_HIGH_PRIORITY_UNIT", origin, 0x10017));
+    append(district);
+    check(choose() == map.BorrowPlot(f.map.GetPlotIndex(far)), "planned district displaces nearer missing entry");
+
+    list.clear();
+    append(district);
+    roster.manager.SetProcessedTurn(id, false);
+    moving.remaining_q8 = group.remaining_q8 = 512;
+    moving.activity = ops::awake;
+    unit.operations.timer = 1;
+    control.DoTurnActivate(true, f.gameplay);
+    check(!unit.HasProcessedTurn() && unit.operations.queue.empty(), "activation only establishes horde priority");
+    control.DoTurn(true, f.gameplay);
+    check(control.IsDoneTurn() && unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
+          unit.GetAiController() == UINT32_MAX && !moving.CanMove() && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().parameters->target == far &&
+          unit.operations.queue.front().parameters->modifiers == 0x10 && unit.GetLocation() == origin,
+          "barbarian horde queues one busy melee approach, spends movement and releases control");
+    a.operations.Clear();
+    unit.operations.timer = 0;
+    auto other = f.add(2, 3);
+    list.clear();
+    append(target("TARGET_HIGH_PRIORITY_UNIT", other.unit.GetLocation(), other.unit.GetID()));
+    check(!choose() && unit.HasProcessedTurn(), "live type matching the numeric role index is excluded");
+    roster.manager.SetProcessedTurn(other.unit.GetID(), false);
+    tactical.bindTurn(player, {other.unit.GetID()});
+    check(!Probe::horde(tactical) && !other.unit.HasProcessedTurn(), "actor requires the actual AI role");
+    check(f.gameplay.GetCallCount() == calls && f.gameplay.GetSeed() == seed, "horde decisions use no gameplay draws");
+    tactical.Uninitialize();
+    unit.SetAiPlanner(nullptr);
+    f.commands.Uninitialize();
+}
+
+void zombieMode() {
+    using namespace GameCore::Definition;
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "zombie database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    struct Restore {
+        GameCore::Context::Instance* previous = GameCore::Context::Globals::GetContext();
+        ~Restore() { GameCore::Context::Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<Repository>();
+    definitions.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    Test::loadTacticalRules(raw, true);
+    auto& repo = *definitions.context.m_pkDefinitions;
+    auto& roles = const_cast<UnitAiTypeCollection&>(repo.GetUnitAiTypeDefinitions());
+    auto& infos = const_cast<UnitAiInfoCollection&>(repo.GetUnitAiInfoDefinitions());
+    auto& units = const_cast<UnitCollection&>(repo.GetUnitDefinitions());
+    UnitAiInfoReferenceCollection tags;
+    for (auto tag : {"UNITAI_COMBAT", "UNITTYPE_MELEE", "UNITTYPE_ZOMBIE"}) {
+        auto role = std::make_unique<UnitAiType>();
+        role->SetCollectionIndex(roles.size());
+        role->SetAiType(tag);
+        auto info = std::make_unique<UnitAiInfo>();
+        info->SetAiType(tag);
+        info->SetUnitAiTypeReference(role.get());
+        tags.push_back(info.get());
+        roles.push_back(std::move(role));
+        infos.push_back(std::move(info));
+    }
+    auto zombie = std::make_unique<GameCore::Definition::Unit>();
+    zombie->SetUnitType("UNIT_MODE_ZOMBIE");
+    zombie->SetCollectionIndex(0);
+    zombie->SetDomain("DOMAIN_LAND");
+    zombie->SetCombat(20);
+    zombie->SetAiInfoCollection(std::move(tags));
+    units.push_back(std::move(zombie));
+    Test::BehaviorTreeGame active(&definitions.global_ai);
+    definitions.global_ai.Initialize();
+    std::make_unique<TacticalScenario>(2)->zombieHorde();
+    definitions.global_ai.Uninitialize();
+}
 
 void TacticalScenario::formationTurn() {
     const auto seed = f.gameplay.GetSeed();
@@ -3563,6 +3707,9 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
         check(actual == expected, "SQL tactical order uses favored row IDs and definition indexes");
     };
     configure(0, Religion::minor_level, {17, 1, 0, 2, 4, 10, 15, 3, 6, 7, 12});
+    tactical.bindTurn(player, {id});
+    player.roster->manager.SetProcessedTurn(id, false);
+    check(!AI::TacticalTurnTest::horde(tactical) && !unit.HasProcessedTurn(), "absent zombie role skips the search");
     auto& xp = f.xp(unit);
     xp.Reset();
     xp.can_promote = true;
@@ -5331,6 +5478,7 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
 }
 
 int main() {
+    zombieMode();
     // Targets constructs CityTradeInfo, which reads both yield counts even for movement-only tests.
     Simulation::Test::DefinitionContext definitions;
     definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
