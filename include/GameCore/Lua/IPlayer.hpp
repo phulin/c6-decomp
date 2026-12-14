@@ -18,28 +18,21 @@ protected:
     static int32_t lGetStartingPlot(lua_State* L);
     static int32_t lSetStartingPlot(lua_State* L);
     static int32_t lGetID(lua_State * L);
-    // XP2 declaration 0x2cd2560
     static int32_t lGetComponentID(lua_State * L);
     static int32_t lGetTeam(lua_State * L);
     static int32_t lGetCities(lua_State * L);
-    // XP2 declaration 0x2cd2600
     static int32_t lGetDistricts(lua_State * L);
     static int32_t lGetUnits(lua_State * L);
     static int32_t lGetTechs(lua_State * L);
-    // XP2 declaration 0x2cd2690
     static int32_t lGetTrade(lua_State * L);
     static int32_t lGetStats(lua_State * L);
     static int32_t lGetTreasury(lua_State * L);
     static int32_t lGetCulture(lua_State * L);
     static int32_t lGetDiplomacy(lua_State * L);
     static int32_t lGetReligion(lua_State * L);
-    // XP2 declaration 0x2cd27b0
     static int32_t lGetResources(lua_State * L);
-    // XP2 declaration 0x2cd27e0
     static int32_t lGetGreatPeoplePoints(lua_State * L);
-    // XP2 declaration 0x2cd2810
     static int32_t lGetInfluence(lua_State * L);
-    // XP2 declaration 0x2cd2840
     static int32_t lGetEras(lua_State * L);
     // XP2 declaration 0x2cd2870
     static int32_t lGetAi_Diplomacy(lua_State * L);
@@ -47,25 +40,15 @@ protected:
     static int32_t lGetAi_Military(lua_State * L);
     // XP2 declaration 0x2cd28d0
     static int32_t lGetAi_Religion(lua_State * L);
-    // XP2 declaration 0x2cd29d0
     static int32_t lIsInitialized(lua_State * L);
-    // XP2 declaration 0x2cd2a00
     static int32_t lIsHuman(lua_State * L);
-    // XP2 declaration 0x2cd2a30
     static int32_t lIsBarbarian(lua_State * L);
-    // XP2 declaration 0x2cd2a60
     static int32_t lIsTurnActive(lua_State * L);
-    // XP2 declaration 0x2cd2a90
     static int32_t lIsTurnActiveComplete(lua_State * L);
-    // XP2 declaration 0x2cd2ac0
     static int32_t lIsAlive(lua_State * L);
-    // XP2 declaration 0x2cd2af0
     static int32_t lWasEverAlive(lua_State * L);
-    // XP2 declaration 0x2cd2b20
     static int32_t lIsMajor(lua_State * L);
-    // XP2 declaration 0x2cd2b50
     static int32_t lGetScore(lua_State * L);
-    // XP2 declaration 0x2cd2b80
     static int32_t lGetEra(lua_State * L);
     static int32_t lGrantYield(lua_State * L);
     // XP2 declaration 0x2cd2c10

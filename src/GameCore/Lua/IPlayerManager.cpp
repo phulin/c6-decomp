@@ -13,15 +13,9 @@ void IPlayerManager::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-// XP2 pending 0x2cdab60
-GameCore::Player::Manager * IPlayerManager::GetInstance(lua_State *, int) {
-    /* XP2 assembly
-    0x2cdab60: push   rax
-    0x2cdab61: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdab66: pop    rcx
-    0x2cdab67: ret
-    */
-    xp2::unimplemented(0x2cdab60);
+// Linux XP2 RVA 0x2cdab60
+c6::initialization::Initializer* IPlayerManager::GetInstance(lua_State* L, int) {
+    return &ScriptMapBindings::Get(L).map.world.game;
 }
 
 // Linux XP2 RVA 0x2cdab70
@@ -56,863 +50,129 @@ void IPlayerManager::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lSetDefaultProperty, "SetDefaultProperty");
 }
 
-// XP2 pending 0x2cdade0
-int32_t IPlayerManager::lIsValid(lua_State * L) {
-    /* XP2 assembly
-    0x2cdade0: push   rbp
-    0x2cdade1: push   r14
-    0x2cdade3: push   rbx
-    0x2cdade4: mov    rbx,rdi
-    0x2cdade7: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdadec: xor    ebp,ebp
-    0x2cdadee: test   eax,eax
-    0x2cdadf0: jle    2cdae20
-    0x2cdadf2: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdadf7: mov    r14,rax
-    0x2cdadfa: mov    rdi,r14
-    0x2cdadfd: call   1e17030 <GameCore::Player::Manager::IsInitialized() const@plt>
-    0x2cdae02: test   al,al
-    0x2cdae04: je     2cdae20
-    0x2cdae06: mov    esi,0x1
-    0x2cdae0b: mov    rdi,rbx
-    0x2cdae0e: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cdae13: mov    rdi,r14
-    0x2cdae16: mov    esi,eax
-    0x2cdae18: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2cdae1d: movzx  ebp,al
-    0x2cdae20: mov    rdi,rbx
-    0x2cdae23: mov    esi,ebp
-    0x2cdae25: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cdae2a: mov    eax,0x1
-    0x2cdae2f: pop    rbx
-    0x2cdae30: pop    r14
-    0x2cdae32: pop    rbp
-    0x2cdae33: ret
-    */
-    xp2::unimplemented(0x2cdade0);
+namespace {
+using c6::initialization::Initializer;
+
+const Initializer* playerArgument(lua_State* L, int& id) {
+    if (lua_gettop(L) < 1) return nullptr;
+    const auto* game = IPlayerManager::GetInstance(L, 1);
+    if (!game->IsPlayerManagerInitialized()) return nullptr;
+    id = static_cast<int>(lua_tointeger(L, 1));
+    return static_cast<unsigned>(id) <= Initializer::scratch_id ? game : nullptr;
 }
 
-// XP2 pending 0x2cdae40
-int32_t IPlayerManager::lIsValidID(lua_State * L) {
-    /* XP2 assembly
-    0x2cdae40: push   rbp
-    0x2cdae41: push   r14
-    0x2cdae43: push   rbx
-    0x2cdae44: mov    rbx,rdi
-    0x2cdae47: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdae4c: xor    ebp,ebp
-    0x2cdae4e: test   eax,eax
-    0x2cdae50: jle    2cdae80
-    0x2cdae52: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdae57: mov    r14,rax
-    0x2cdae5a: mov    rdi,r14
-    0x2cdae5d: call   1e17030 <GameCore::Player::Manager::IsInitialized() const@plt>
-    0x2cdae62: test   al,al
-    0x2cdae64: je     2cdae80
-    0x2cdae66: mov    esi,0x1
-    0x2cdae6b: mov    rdi,rbx
-    0x2cdae6e: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cdae73: mov    rdi,r14
-    0x2cdae76: mov    esi,eax
-    0x2cdae78: call   1fab580 <GameCore::Player::Manager::IsValidRange(GameCore::PlayerTypes) const@plt>
-    0x2cdae7d: movzx  ebp,al
-    0x2cdae80: mov    rdi,rbx
-    0x2cdae83: mov    esi,ebp
-    0x2cdae85: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cdae8a: mov    eax,0x1
-    0x2cdae8f: pop    rbx
-    0x2cdae90: pop    r14
-    0x2cdae92: pop    rbp
-    0x2cdae93: ret
-    */
-    xp2::unimplemented(0x2cdae40);
+int pushRoster(lua_State* L, const std::vector<int>& ids, bool references) {
+    lua_createtable(L, static_cast<int>(ids.size()), 0);
+    int index = 1;
+    for (int id : ids) {
+        if (references) IPlayer::PushPlayer(L, PlayerTypes(id));
+        else lua_pushinteger(L, id);
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2cdade0
+int32_t IPlayerManager::lIsValid(lua_State* L) {
+    int id;
+    const auto* game = playerArgument(L, id);
+    lua_pushboolean(L, game && game->GetPlayerToIndex()[id] != -1);
+    return 1;
 }
 
-// XP2 pending 0x2cdaea0
-int32_t IPlayerManager::lIsAlive(lua_State * L) {
-    /* XP2 assembly
-    0x2cdaea0: push   rbp
-    0x2cdaea1: push   r14
-    0x2cdaea3: push   rbx
-    0x2cdaea4: mov    rbx,rdi
-    0x2cdaea7: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdaeac: xor    ebp,ebp
-    0x2cdaeae: test   eax,eax
-    0x2cdaeb0: jle    2cdaee0
-    0x2cdaeb2: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdaeb7: mov    r14,rax
-    0x2cdaeba: mov    rdi,r14
-    0x2cdaebd: call   1e17030 <GameCore::Player::Manager::IsInitialized() const@plt>
-    0x2cdaec2: test   al,al
-    0x2cdaec4: je     2cdaee0
-    0x2cdaec6: mov    esi,0x1
-    0x2cdaecb: mov    rdi,rbx
-    0x2cdaece: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cdaed3: mov    rdi,r14
-    0x2cdaed6: mov    esi,eax
-    0x2cdaed8: call   1e89020 <GameCore::Player::Manager::IsAlive(GameCore::PlayerTypes) const@plt>
-    0x2cdaedd: movzx  ebp,al
-    0x2cdaee0: mov    rdi,rbx
-    0x2cdaee3: mov    esi,ebp
-    0x2cdaee5: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cdaeea: mov    eax,0x1
-    0x2cdaeef: pop    rbx
-    0x2cdaef0: pop    r14
-    0x2cdaef2: pop    rbp
-    0x2cdaef3: ret
-    */
-    xp2::unimplemented(0x2cdaea0);
+// Linux XP2 RVA 0x2cdae40
+int32_t IPlayerManager::lIsValidID(lua_State* L) {
+    int id;
+    const auto* game = playerArgument(L, id);
+    lua_pushboolean(L, game != nullptr);
+    return 1;
 }
 
-// XP2 pending 0x2cdaf00
-int32_t IPlayerManager::lWasEverAlive(lua_State * L) {
-    /* XP2 assembly
-    0x2cdaf00: push   rbp
-    0x2cdaf01: push   r14
-    0x2cdaf03: push   rbx
-    0x2cdaf04: mov    rbx,rdi
-    0x2cdaf07: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdaf0c: xor    ebp,ebp
-    0x2cdaf0e: test   eax,eax
-    0x2cdaf10: jle    2cdaf40
-    0x2cdaf12: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdaf17: mov    r14,rax
-    0x2cdaf1a: mov    rdi,r14
-    0x2cdaf1d: call   1e17030 <GameCore::Player::Manager::IsInitialized() const@plt>
-    0x2cdaf22: test   al,al
-    0x2cdaf24: je     2cdaf40
-    0x2cdaf26: mov    esi,0x1
-    0x2cdaf2b: mov    rdi,rbx
-    0x2cdaf2e: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cdaf33: mov    rdi,r14
-    0x2cdaf36: mov    esi,eax
-    0x2cdaf38: call   1f05840 <GameCore::Player::Manager::WasEverAlive(GameCore::PlayerTypes) const@plt>
-    0x2cdaf3d: movzx  ebp,al
-    0x2cdaf40: mov    rdi,rbx
-    0x2cdaf43: mov    esi,ebp
-    0x2cdaf45: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cdaf4a: mov    eax,0x1
-    0x2cdaf4f: pop    rbx
-    0x2cdaf50: pop    r14
-    0x2cdaf52: pop    rbp
-    0x2cdaf53: ret
-    */
-    xp2::unimplemented(0x2cdaf00);
+// Linux XP2 RVA 0x2cdaea0
+int32_t IPlayerManager::lIsAlive(lua_State* L) {
+    int id;
+    const auto* game = playerArgument(L, id);
+    lua_pushboolean(L, game && game->GetPlayer(id) && game->turn_state(id).IsAlive());
+    return 1;
 }
 
-// XP2 pending 0x2cdaf60
-int32_t IPlayerManager::lGetPlayer(lua_State * L) {
-    /* XP2 assembly
-    0x2cdaf60: push   rbp
-    0x2cdaf61: push   r15
-    0x2cdaf63: push   r14
-    0x2cdaf65: push   rbx
-    0x2cdaf66: push   rax
-    0x2cdaf67: mov    rbx,rdi
-    0x2cdaf6a: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cdaf6f: xor    r14d,r14d
-    0x2cdaf72: test   eax,eax
-    0x2cdaf74: jle    2cdafba
-    0x2cdaf76: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdaf7b: mov    rbp,rax
-    0x2cdaf7e: mov    rdi,rbp
-    0x2cdaf81: call   1e17030 <GameCore::Player::Manager::IsInitialized() const@plt>
-    0x2cdaf86: test   al,al
-    0x2cdaf88: je     2cdafba
-    0x2cdaf8a: mov    esi,0x1
-    0x2cdaf8f: mov    rdi,rbx
-    0x2cdaf92: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cdaf97: mov    r15d,eax
-    0x2cdaf9a: mov    rdi,rbp
-    0x2cdaf9d: mov    esi,r15d
-    0x2cdafa0: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2cdafa5: test   al,al
-    0x2cdafa7: je     2cdafba
-    0x2cdafa9: mov    rdi,rbx
-    0x2cdafac: mov    esi,r15d
-    0x2cdafaf: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2cdafb4: mov    r14d,0x1
-    0x2cdafba: mov    eax,r14d
-    0x2cdafbd: add    rsp,0x8
-    0x2cdafc1: pop    rbx
-    0x2cdafc2: pop    r14
-    0x2cdafc4: pop    r15
-    0x2cdafc6: pop    rbp
-    0x2cdafc7: ret
-    */
-    xp2::unimplemented(0x2cdaf60);
+// Linux XP2 RVA 0x2cdaf00
+int32_t IPlayerManager::lWasEverAlive(lua_State* L) {
+    int id;
+    const auto* game = playerArgument(L, id);
+    const auto* player = game ? game->GetPlayer(id) : nullptr;
+    lua_pushboolean(L, player && player->WasEverAlive());
+    return 1;
 }
 
-// XP2 pending 0x2cdafd0
-int32_t IPlayerManager::lGetAlive(lua_State * L) {
-    /* XP2 assembly
-    0x2cdafd0: push   rbp
-    0x2cdafd1: push   r15
-    0x2cdafd3: push   r14
-    0x2cdafd5: push   r12
-    0x2cdafd7: push   rbx
-    0x2cdafd8: mov    r14,rdi
-    0x2cdafdb: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdafe0: mov    rbx,rax
-    0x2cdafe3: mov    rdi,rbx
-    0x2cdafe6: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x2cdafeb: mov    rdi,rax
-    0x2cdafee: call   1ec37e0 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdaff3: xor    edx,edx
-    0x2cdaff5: mov    rdi,r14
-    0x2cdaff8: mov    esi,eax
-    0x2cdaffa: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdafff: mov    rdi,rbx
-    0x2cdb002: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x2cdb007: mov    r15,rax
-    0x2cdb00a: mov    rdi,r15
-    0x2cdb00d: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb012: mov    rbx,rax
-    0x2cdb015: mov    rdi,r15
-    0x2cdb018: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb01d: mov    r15,rax
-    0x2cdb020: cmp    rbx,r15
-    0x2cdb023: je     2cdb063
-    0x2cdb025: mov    r12d,0x1
-    0x2cdb02b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb030: mov    rdi,QWORD PTR [rbx]
-    0x2cdb033: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cdb038: mov    rdi,r14
-    0x2cdb03b: mov    esi,eax
-    0x2cdb03d: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2cdb042: lea    ebp,[r12+0x1]
-    0x2cdb047: mov    esi,0xfffffffe
-    0x2cdb04c: mov    rdi,r14
-    0x2cdb04f: mov    edx,r12d
-    0x2cdb052: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb057: add    rbx,0x8
-    0x2cdb05b: mov    r12d,ebp
-    0x2cdb05e: cmp    r15,rbx
-    0x2cdb061: jne    2cdb030
-    0x2cdb063: mov    eax,0x1
-    0x2cdb068: pop    rbx
-    0x2cdb069: pop    r12
-    0x2cdb06b: pop    r14
-    0x2cdb06d: pop    r15
-    0x2cdb06f: pop    rbp
-    0x2cdb070: ret
-    */
-    xp2::unimplemented(0x2cdafd0);
+// Linux XP2 RVA 0x2cdaf60
+int32_t IPlayerManager::lGetPlayer(lua_State* L) {
+    int id;
+    const auto* game = playerArgument(L, id);
+    if (!game || game->GetPlayerToIndex()[id] == -1) return 0;
+    IPlayer::PushPlayer(L, PlayerTypes(id));
+    return 1;
 }
 
-// XP2 pending 0x2cdb080
-int32_t IPlayerManager::lGetAliveIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb080: push   rbp
-    0x2cdb081: push   r15
-    0x2cdb083: push   r14
-    0x2cdb085: push   r12
-    0x2cdb087: push   rbx
-    0x2cdb088: mov    r14,rdi
-    0x2cdb08b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb090: mov    rbx,rax
-    0x2cdb093: mov    rdi,rbx
-    0x2cdb096: call   1e9b910 <GameCore::Player::Manager::GetAliveIDs() const@plt>
-    0x2cdb09b: mov    rdi,rax
-    0x2cdb09e: call   1e2e8d0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb0a3: xor    edx,edx
-    0x2cdb0a5: mov    rdi,r14
-    0x2cdb0a8: mov    esi,eax
-    0x2cdb0aa: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb0af: mov    rdi,rbx
-    0x2cdb0b2: call   1e9b910 <GameCore::Player::Manager::GetAliveIDs() const@plt>
-    0x2cdb0b7: mov    r15,rax
-    0x2cdb0ba: mov    rdi,r15
-    0x2cdb0bd: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb0c2: mov    rbx,rax
-    0x2cdb0c5: mov    rdi,r15
-    0x2cdb0c8: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb0cd: mov    r15,rax
-    0x2cdb0d0: cmp    rbx,r15
-    0x2cdb0d3: je     2cdb10b
-    0x2cdb0d5: mov    r12d,0x1
-    0x2cdb0db: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb0e0: mov    esi,DWORD PTR [rbx]
-    0x2cdb0e2: mov    rdi,r14
-    0x2cdb0e5: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cdb0ea: lea    ebp,[r12+0x1]
-    0x2cdb0ef: mov    esi,0xfffffffe
-    0x2cdb0f4: mov    rdi,r14
-    0x2cdb0f7: mov    edx,r12d
-    0x2cdb0fa: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb0ff: add    rbx,0x4
-    0x2cdb103: mov    r12d,ebp
-    0x2cdb106: cmp    r15,rbx
-    0x2cdb109: jne    2cdb0e0
-    0x2cdb10b: mov    eax,0x1
-    0x2cdb110: pop    rbx
-    0x2cdb111: pop    r12
-    0x2cdb113: pop    r14
-    0x2cdb115: pop    r15
-    0x2cdb117: pop    rbp
-    0x2cdb118: ret
-    */
-    xp2::unimplemented(0x2cdb080);
+// Linux XP2 RVA 0x2cdafd0
+int32_t IPlayerManager::lGetAlive(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAlive(), true);
 }
 
-// XP2 pending 0x2cdb120
-int32_t IPlayerManager::lGetWasEverAlive(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb120: push   rbp
-    0x2cdb121: push   r15
-    0x2cdb123: push   r14
-    0x2cdb125: push   r12
-    0x2cdb127: push   rbx
-    0x2cdb128: mov    r14,rdi
-    0x2cdb12b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb130: mov    rbx,rax
-    0x2cdb133: mov    rdi,rbx
-    0x2cdb136: call   1ead430 <GameCore::Player::Manager::GetWasEverAlive() const@plt>
-    0x2cdb13b: mov    rdi,rax
-    0x2cdb13e: call   1ec37e0 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb143: xor    edx,edx
-    0x2cdb145: mov    rdi,r14
-    0x2cdb148: mov    esi,eax
-    0x2cdb14a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb14f: mov    rdi,rbx
-    0x2cdb152: call   1ead430 <GameCore::Player::Manager::GetWasEverAlive() const@plt>
-    0x2cdb157: mov    r15,rax
-    0x2cdb15a: mov    rdi,r15
-    0x2cdb15d: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb162: mov    rbx,rax
-    0x2cdb165: mov    rdi,r15
-    0x2cdb168: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb16d: mov    r15,rax
-    0x2cdb170: cmp    rbx,r15
-    0x2cdb173: je     2cdb1b3
-    0x2cdb175: mov    r12d,0x1
-    0x2cdb17b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb180: mov    rdi,QWORD PTR [rbx]
-    0x2cdb183: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cdb188: mov    rdi,r14
-    0x2cdb18b: mov    esi,eax
-    0x2cdb18d: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2cdb192: lea    ebp,[r12+0x1]
-    0x2cdb197: mov    esi,0xfffffffe
-    0x2cdb19c: mov    rdi,r14
-    0x2cdb19f: mov    edx,r12d
-    0x2cdb1a2: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb1a7: add    rbx,0x8
-    0x2cdb1ab: mov    r12d,ebp
-    0x2cdb1ae: cmp    r15,rbx
-    0x2cdb1b1: jne    2cdb180
-    0x2cdb1b3: mov    eax,0x1
-    0x2cdb1b8: pop    rbx
-    0x2cdb1b9: pop    r12
-    0x2cdb1bb: pop    r14
-    0x2cdb1bd: pop    r15
-    0x2cdb1bf: pop    rbp
-    0x2cdb1c0: ret
-    */
-    xp2::unimplemented(0x2cdb120);
+// Linux XP2 RVA 0x2cdb080
+int32_t IPlayerManager::lGetAliveIDs(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAliveIDs(), false);
 }
 
-// XP2 pending 0x2cdb1d0
-int32_t IPlayerManager::lGetWasEverAliveIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb1d0: push   rbp
-    0x2cdb1d1: push   r15
-    0x2cdb1d3: push   r14
-    0x2cdb1d5: push   r12
-    0x2cdb1d7: push   rbx
-    0x2cdb1d8: mov    r14,rdi
-    0x2cdb1db: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb1e0: mov    rbx,rax
-    0x2cdb1e3: mov    rdi,rbx
-    0x2cdb1e6: call   1e8f900 <GameCore::Player::Manager::GetWasEverAliveIDs() const@plt>
-    0x2cdb1eb: mov    rdi,rax
-    0x2cdb1ee: call   1e2e8d0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb1f3: xor    edx,edx
-    0x2cdb1f5: mov    rdi,r14
-    0x2cdb1f8: mov    esi,eax
-    0x2cdb1fa: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb1ff: mov    rdi,rbx
-    0x2cdb202: call   1e8f900 <GameCore::Player::Manager::GetWasEverAliveIDs() const@plt>
-    0x2cdb207: mov    r15,rax
-    0x2cdb20a: mov    rdi,r15
-    0x2cdb20d: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb212: mov    rbx,rax
-    0x2cdb215: mov    rdi,r15
-    0x2cdb218: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb21d: mov    r15,rax
-    0x2cdb220: cmp    rbx,r15
-    0x2cdb223: je     2cdb25b
-    0x2cdb225: mov    r12d,0x1
-    0x2cdb22b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb230: mov    esi,DWORD PTR [rbx]
-    0x2cdb232: mov    rdi,r14
-    0x2cdb235: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cdb23a: lea    ebp,[r12+0x1]
-    0x2cdb23f: mov    esi,0xfffffffe
-    0x2cdb244: mov    rdi,r14
-    0x2cdb247: mov    edx,r12d
-    0x2cdb24a: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb24f: add    rbx,0x4
-    0x2cdb253: mov    r12d,ebp
-    0x2cdb256: cmp    r15,rbx
-    0x2cdb259: jne    2cdb230
-    0x2cdb25b: mov    eax,0x1
-    0x2cdb260: pop    rbx
-    0x2cdb261: pop    r12
-    0x2cdb263: pop    r14
-    0x2cdb265: pop    r15
-    0x2cdb267: pop    rbp
-    0x2cdb268: ret
-    */
-    xp2::unimplemented(0x2cdb1d0);
+// Linux XP2 RVA 0x2cdb120
+int32_t IPlayerManager::lGetWasEverAlive(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetWasEverAlive(), true);
 }
 
-// XP2 pending 0x2cdb270
-int32_t IPlayerManager::lGetAliveMajors(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb270: push   rbp
-    0x2cdb271: push   r15
-    0x2cdb273: push   r14
-    0x2cdb275: push   r12
-    0x2cdb277: push   rbx
-    0x2cdb278: mov    r14,rdi
-    0x2cdb27b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb280: mov    rbx,rax
-    0x2cdb283: mov    rdi,rbx
-    0x2cdb286: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x2cdb28b: mov    rdi,rax
-    0x2cdb28e: call   1ec37e0 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb293: xor    edx,edx
-    0x2cdb295: mov    rdi,r14
-    0x2cdb298: mov    esi,eax
-    0x2cdb29a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb29f: mov    rdi,rbx
-    0x2cdb2a2: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x2cdb2a7: mov    r15,rax
-    0x2cdb2aa: mov    rdi,r15
-    0x2cdb2ad: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb2b2: mov    rbx,rax
-    0x2cdb2b5: mov    rdi,r15
-    0x2cdb2b8: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb2bd: mov    r15,rax
-    0x2cdb2c0: cmp    rbx,r15
-    0x2cdb2c3: je     2cdb303
-    0x2cdb2c5: mov    r12d,0x1
-    0x2cdb2cb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb2d0: mov    rdi,QWORD PTR [rbx]
-    0x2cdb2d3: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cdb2d8: mov    rdi,r14
-    0x2cdb2db: mov    esi,eax
-    0x2cdb2dd: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2cdb2e2: lea    ebp,[r12+0x1]
-    0x2cdb2e7: mov    esi,0xfffffffe
-    0x2cdb2ec: mov    rdi,r14
-    0x2cdb2ef: mov    edx,r12d
-    0x2cdb2f2: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb2f7: add    rbx,0x8
-    0x2cdb2fb: mov    r12d,ebp
-    0x2cdb2fe: cmp    r15,rbx
-    0x2cdb301: jne    2cdb2d0
-    0x2cdb303: mov    eax,0x1
-    0x2cdb308: pop    rbx
-    0x2cdb309: pop    r12
-    0x2cdb30b: pop    r14
-    0x2cdb30d: pop    r15
-    0x2cdb30f: pop    rbp
-    0x2cdb310: ret
-    */
-    xp2::unimplemented(0x2cdb270);
+// Linux XP2 RVA 0x2cdb1d0
+int32_t IPlayerManager::lGetWasEverAliveIDs(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetWasEverAliveIDs(), false);
 }
 
-// XP2 pending 0x2cdb320
-int32_t IPlayerManager::lGetAliveMajorIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb320: push   rbp
-    0x2cdb321: push   r15
-    0x2cdb323: push   r14
-    0x2cdb325: push   r12
-    0x2cdb327: push   rbx
-    0x2cdb328: mov    r14,rdi
-    0x2cdb32b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb330: mov    rbx,rax
-    0x2cdb333: mov    rdi,rbx
-    0x2cdb336: call   1f67580 <GameCore::Player::Manager::GetAliveMajorIDs() const@plt>
-    0x2cdb33b: mov    rdi,rax
-    0x2cdb33e: call   1e2e8d0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb343: xor    edx,edx
-    0x2cdb345: mov    rdi,r14
-    0x2cdb348: mov    esi,eax
-    0x2cdb34a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb34f: mov    rdi,rbx
-    0x2cdb352: call   1f67580 <GameCore::Player::Manager::GetAliveMajorIDs() const@plt>
-    0x2cdb357: mov    r15,rax
-    0x2cdb35a: mov    rdi,r15
-    0x2cdb35d: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb362: mov    rbx,rax
-    0x2cdb365: mov    rdi,r15
-    0x2cdb368: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb36d: mov    r15,rax
-    0x2cdb370: cmp    rbx,r15
-    0x2cdb373: je     2cdb3ab
-    0x2cdb375: mov    r12d,0x1
-    0x2cdb37b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb380: mov    esi,DWORD PTR [rbx]
-    0x2cdb382: mov    rdi,r14
-    0x2cdb385: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cdb38a: lea    ebp,[r12+0x1]
-    0x2cdb38f: mov    esi,0xfffffffe
-    0x2cdb394: mov    rdi,r14
-    0x2cdb397: mov    edx,r12d
-    0x2cdb39a: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb39f: add    rbx,0x4
-    0x2cdb3a3: mov    r12d,ebp
-    0x2cdb3a6: cmp    r15,rbx
-    0x2cdb3a9: jne    2cdb380
-    0x2cdb3ab: mov    eax,0x1
-    0x2cdb3b0: pop    rbx
-    0x2cdb3b1: pop    r12
-    0x2cdb3b3: pop    r14
-    0x2cdb3b5: pop    r15
-    0x2cdb3b7: pop    rbp
-    0x2cdb3b8: ret
-    */
-    xp2::unimplemented(0x2cdb320);
+// Linux XP2 RVA 0x2cdb270
+int32_t IPlayerManager::lGetAliveMajors(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAliveMajors(), true);
 }
 
-// XP2 pending 0x2cdb3c0
-int32_t IPlayerManager::lGetWasEverAliveMajors(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb3c0: push   rbp
-    0x2cdb3c1: push   r15
-    0x2cdb3c3: push   r14
-    0x2cdb3c5: push   r12
-    0x2cdb3c7: push   rbx
-    0x2cdb3c8: mov    r14,rdi
-    0x2cdb3cb: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb3d0: mov    rbx,rax
-    0x2cdb3d3: mov    rdi,rbx
-    0x2cdb3d6: call   1e9cab0 <GameCore::Player::Manager::GetWasEverAliveMajors() const@plt>
-    0x2cdb3db: mov    rdi,rax
-    0x2cdb3de: call   1ec37e0 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb3e3: xor    edx,edx
-    0x2cdb3e5: mov    rdi,r14
-    0x2cdb3e8: mov    esi,eax
-    0x2cdb3ea: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb3ef: mov    rdi,rbx
-    0x2cdb3f2: call   1e9cab0 <GameCore::Player::Manager::GetWasEverAliveMajors() const@plt>
-    0x2cdb3f7: mov    r15,rax
-    0x2cdb3fa: mov    rdi,r15
-    0x2cdb3fd: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb402: mov    rbx,rax
-    0x2cdb405: mov    rdi,r15
-    0x2cdb408: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb40d: mov    r15,rax
-    0x2cdb410: cmp    rbx,r15
-    0x2cdb413: je     2cdb453
-    0x2cdb415: mov    r12d,0x1
-    0x2cdb41b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb420: mov    rdi,QWORD PTR [rbx]
-    0x2cdb423: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cdb428: mov    rdi,r14
-    0x2cdb42b: mov    esi,eax
-    0x2cdb42d: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2cdb432: lea    ebp,[r12+0x1]
-    0x2cdb437: mov    esi,0xfffffffe
-    0x2cdb43c: mov    rdi,r14
-    0x2cdb43f: mov    edx,r12d
-    0x2cdb442: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb447: add    rbx,0x8
-    0x2cdb44b: mov    r12d,ebp
-    0x2cdb44e: cmp    r15,rbx
-    0x2cdb451: jne    2cdb420
-    0x2cdb453: mov    eax,0x1
-    0x2cdb458: pop    rbx
-    0x2cdb459: pop    r12
-    0x2cdb45b: pop    r14
-    0x2cdb45d: pop    r15
-    0x2cdb45f: pop    rbp
-    0x2cdb460: ret
-    */
-    xp2::unimplemented(0x2cdb3c0);
+// Linux XP2 RVA 0x2cdb320
+int32_t IPlayerManager::lGetAliveMajorIDs(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAliveMajorIDs(), false);
 }
 
-// XP2 pending 0x2cdb470
-int32_t IPlayerManager::lGetWasEverAliveMajorIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb470: push   rbp
-    0x2cdb471: push   r15
-    0x2cdb473: push   r14
-    0x2cdb475: push   r12
-    0x2cdb477: push   rbx
-    0x2cdb478: mov    r14,rdi
-    0x2cdb47b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb480: mov    rbx,rax
-    0x2cdb483: mov    rdi,rbx
-    0x2cdb486: call   1e4ff40 <GameCore::Player::Manager::GetWasEverAliveMajorIDs() const@plt>
-    0x2cdb48b: mov    rdi,rax
-    0x2cdb48e: call   1e2e8d0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb493: xor    edx,edx
-    0x2cdb495: mov    rdi,r14
-    0x2cdb498: mov    esi,eax
-    0x2cdb49a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb49f: mov    rdi,rbx
-    0x2cdb4a2: call   1e4ff40 <GameCore::Player::Manager::GetWasEverAliveMajorIDs() const@plt>
-    0x2cdb4a7: mov    r15,rax
-    0x2cdb4aa: mov    rdi,r15
-    0x2cdb4ad: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb4b2: mov    rbx,rax
-    0x2cdb4b5: mov    rdi,r15
-    0x2cdb4b8: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb4bd: mov    r15,rax
-    0x2cdb4c0: cmp    rbx,r15
-    0x2cdb4c3: je     2cdb4fb
-    0x2cdb4c5: mov    r12d,0x1
-    0x2cdb4cb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb4d0: mov    esi,DWORD PTR [rbx]
-    0x2cdb4d2: mov    rdi,r14
-    0x2cdb4d5: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cdb4da: lea    ebp,[r12+0x1]
-    0x2cdb4df: mov    esi,0xfffffffe
-    0x2cdb4e4: mov    rdi,r14
-    0x2cdb4e7: mov    edx,r12d
-    0x2cdb4ea: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb4ef: add    rbx,0x4
-    0x2cdb4f3: mov    r12d,ebp
-    0x2cdb4f6: cmp    r15,rbx
-    0x2cdb4f9: jne    2cdb4d0
-    0x2cdb4fb: mov    eax,0x1
-    0x2cdb500: pop    rbx
-    0x2cdb501: pop    r12
-    0x2cdb503: pop    r14
-    0x2cdb505: pop    r15
-    0x2cdb507: pop    rbp
-    0x2cdb508: ret
-    */
-    xp2::unimplemented(0x2cdb470);
+// Linux XP2 RVA 0x2cdb3c0
+int32_t IPlayerManager::lGetWasEverAliveMajors(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetWasEverAliveMajors(), true);
 }
 
-// XP2 pending 0x2cdb510
-int32_t IPlayerManager::lGetAliveMinors(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb510: push   rbp
-    0x2cdb511: push   r15
-    0x2cdb513: push   r14
-    0x2cdb515: push   r12
-    0x2cdb517: push   rbx
-    0x2cdb518: mov    r14,rdi
-    0x2cdb51b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb520: mov    rbx,rax
-    0x2cdb523: mov    rdi,rbx
-    0x2cdb526: call   1f089d0 <GameCore::Player::Manager::GetAliveMinors() const@plt>
-    0x2cdb52b: mov    rdi,rax
-    0x2cdb52e: call   1ec37e0 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb533: xor    edx,edx
-    0x2cdb535: mov    rdi,r14
-    0x2cdb538: mov    esi,eax
-    0x2cdb53a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb53f: mov    rdi,rbx
-    0x2cdb542: call   1f089d0 <GameCore::Player::Manager::GetAliveMinors() const@plt>
-    0x2cdb547: mov    r15,rax
-    0x2cdb54a: mov    rdi,r15
-    0x2cdb54d: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb552: mov    rbx,rax
-    0x2cdb555: mov    rdi,r15
-    0x2cdb558: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb55d: mov    r15,rax
-    0x2cdb560: cmp    rbx,r15
-    0x2cdb563: je     2cdb5a3
-    0x2cdb565: mov    r12d,0x1
-    0x2cdb56b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb570: mov    rdi,QWORD PTR [rbx]
-    0x2cdb573: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cdb578: mov    rdi,r14
-    0x2cdb57b: mov    esi,eax
-    0x2cdb57d: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2cdb582: lea    ebp,[r12+0x1]
-    0x2cdb587: mov    esi,0xfffffffe
-    0x2cdb58c: mov    rdi,r14
-    0x2cdb58f: mov    edx,r12d
-    0x2cdb592: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb597: add    rbx,0x8
-    0x2cdb59b: mov    r12d,ebp
-    0x2cdb59e: cmp    r15,rbx
-    0x2cdb5a1: jne    2cdb570
-    0x2cdb5a3: mov    eax,0x1
-    0x2cdb5a8: pop    rbx
-    0x2cdb5a9: pop    r12
-    0x2cdb5ab: pop    r14
-    0x2cdb5ad: pop    r15
-    0x2cdb5af: pop    rbp
-    0x2cdb5b0: ret
-    */
-    xp2::unimplemented(0x2cdb510);
+// Linux XP2 RVA 0x2cdb470
+int32_t IPlayerManager::lGetWasEverAliveMajorIDs(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetWasEverAliveMajorIDs(), false);
 }
 
-// XP2 pending 0x2cdb5c0
-int32_t IPlayerManager::lGetAliveMinorIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb5c0: push   rbp
-    0x2cdb5c1: push   r15
-    0x2cdb5c3: push   r14
-    0x2cdb5c5: push   r12
-    0x2cdb5c7: push   rbx
-    0x2cdb5c8: mov    r14,rdi
-    0x2cdb5cb: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb5d0: mov    rbx,rax
-    0x2cdb5d3: mov    rdi,rbx
-    0x2cdb5d6: call   1ed2ea0 <GameCore::Player::Manager::GetAliveMinorIDs() const@plt>
-    0x2cdb5db: mov    rdi,rax
-    0x2cdb5de: call   1e2e8d0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb5e3: xor    edx,edx
-    0x2cdb5e5: mov    rdi,r14
-    0x2cdb5e8: mov    esi,eax
-    0x2cdb5ea: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb5ef: mov    rdi,rbx
-    0x2cdb5f2: call   1ed2ea0 <GameCore::Player::Manager::GetAliveMinorIDs() const@plt>
-    0x2cdb5f7: mov    r15,rax
-    0x2cdb5fa: mov    rdi,r15
-    0x2cdb5fd: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb602: mov    rbx,rax
-    0x2cdb605: mov    rdi,r15
-    0x2cdb608: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb60d: mov    r15,rax
-    0x2cdb610: cmp    rbx,r15
-    0x2cdb613: je     2cdb64b
-    0x2cdb615: mov    r12d,0x1
-    0x2cdb61b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb620: mov    esi,DWORD PTR [rbx]
-    0x2cdb622: mov    rdi,r14
-    0x2cdb625: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cdb62a: lea    ebp,[r12+0x1]
-    0x2cdb62f: mov    esi,0xfffffffe
-    0x2cdb634: mov    rdi,r14
-    0x2cdb637: mov    edx,r12d
-    0x2cdb63a: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb63f: add    rbx,0x4
-    0x2cdb643: mov    r12d,ebp
-    0x2cdb646: cmp    r15,rbx
-    0x2cdb649: jne    2cdb620
-    0x2cdb64b: mov    eax,0x1
-    0x2cdb650: pop    rbx
-    0x2cdb651: pop    r12
-    0x2cdb653: pop    r14
-    0x2cdb655: pop    r15
-    0x2cdb657: pop    rbp
-    0x2cdb658: ret
-    */
-    xp2::unimplemented(0x2cdb5c0);
+// Linux XP2 RVA 0x2cdb510
+int32_t IPlayerManager::lGetAliveMinors(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAliveMinors(), true);
 }
 
-// XP2 pending 0x2cdb660
-int32_t IPlayerManager::lGetAliveBarbarians(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb660: push   rbp
-    0x2cdb661: push   r15
-    0x2cdb663: push   r14
-    0x2cdb665: push   r12
-    0x2cdb667: push   rbx
-    0x2cdb668: mov    r14,rdi
-    0x2cdb66b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb670: mov    rbx,rax
-    0x2cdb673: mov    rdi,rbx
-    0x2cdb676: call   1f6f490 <GameCore::Player::Manager::GetAliveBarbarians() const@plt>
-    0x2cdb67b: mov    rdi,rax
-    0x2cdb67e: call   1ec37e0 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb683: xor    edx,edx
-    0x2cdb685: mov    rdi,r14
-    0x2cdb688: mov    esi,eax
-    0x2cdb68a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb68f: mov    rdi,rbx
-    0x2cdb692: call   1f6f490 <GameCore::Player::Manager::GetAliveBarbarians() const@plt>
-    0x2cdb697: mov    r15,rax
-    0x2cdb69a: mov    rdi,r15
-    0x2cdb69d: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb6a2: mov    rbx,rax
-    0x2cdb6a5: mov    rdi,r15
-    0x2cdb6a8: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb6ad: mov    r15,rax
-    0x2cdb6b0: cmp    rbx,r15
-    0x2cdb6b3: je     2cdb6f3
-    0x2cdb6b5: mov    r12d,0x1
-    0x2cdb6bb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb6c0: mov    rdi,QWORD PTR [rbx]
-    0x2cdb6c3: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2cdb6c8: mov    rdi,r14
-    0x2cdb6cb: mov    esi,eax
-    0x2cdb6cd: call   1fabf00 <GameCore::Lua::IPlayer::PushPlayer(lua_State*, GameCore::PlayerTypes)@plt>
-    0x2cdb6d2: lea    ebp,[r12+0x1]
-    0x2cdb6d7: mov    esi,0xfffffffe
-    0x2cdb6dc: mov    rdi,r14
-    0x2cdb6df: mov    edx,r12d
-    0x2cdb6e2: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb6e7: add    rbx,0x8
-    0x2cdb6eb: mov    r12d,ebp
-    0x2cdb6ee: cmp    r15,rbx
-    0x2cdb6f1: jne    2cdb6c0
-    0x2cdb6f3: mov    eax,0x1
-    0x2cdb6f8: pop    rbx
-    0x2cdb6f9: pop    r12
-    0x2cdb6fb: pop    r14
-    0x2cdb6fd: pop    r15
-    0x2cdb6ff: pop    rbp
-    0x2cdb700: ret
-    */
-    xp2::unimplemented(0x2cdb660);
+// Linux XP2 RVA 0x2cdb5c0
+int32_t IPlayerManager::lGetAliveMinorIDs(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAliveMinorIDs(), false);
 }
 
-// XP2 pending 0x2cdb710
-int32_t IPlayerManager::lGetAliveBarbarianIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2cdb710: push   rbp
-    0x2cdb711: push   r15
-    0x2cdb713: push   r14
-    0x2cdb715: push   r12
-    0x2cdb717: push   rbx
-    0x2cdb718: mov    r14,rdi
-    0x2cdb71b: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2cdb720: mov    rbx,rax
-    0x2cdb723: mov    rdi,rbx
-    0x2cdb726: call   1f05ea0 <GameCore::Player::Manager::GetAliveBarbarianIDs() const@plt>
-    0x2cdb72b: mov    rdi,rax
-    0x2cdb72e: call   1e2e8d0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::size() const@plt>
-    0x2cdb733: xor    edx,edx
-    0x2cdb735: mov    rdi,r14
-    0x2cdb738: mov    esi,eax
-    0x2cdb73a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cdb73f: mov    rdi,rbx
-    0x2cdb742: call   1f05ea0 <GameCore::Player::Manager::GetAliveBarbarianIDs() const@plt>
-    0x2cdb747: mov    r15,rax
-    0x2cdb74a: mov    rdi,r15
-    0x2cdb74d: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2cdb752: mov    rbx,rax
-    0x2cdb755: mov    rdi,r15
-    0x2cdb758: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2cdb75d: mov    r15,rax
-    0x2cdb760: cmp    rbx,r15
-    0x2cdb763: je     2cdb79b
-    0x2cdb765: mov    r12d,0x1
-    0x2cdb76b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2cdb770: mov    esi,DWORD PTR [rbx]
-    0x2cdb772: mov    rdi,r14
-    0x2cdb775: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cdb77a: lea    ebp,[r12+0x1]
-    0x2cdb77f: mov    esi,0xfffffffe
-    0x2cdb784: mov    rdi,r14
-    0x2cdb787: mov    edx,r12d
-    0x2cdb78a: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cdb78f: add    rbx,0x4
-    0x2cdb793: mov    r12d,ebp
-    0x2cdb796: cmp    r15,rbx
-    0x2cdb799: jne    2cdb770
-    0x2cdb79b: mov    eax,0x1
-    0x2cdb7a0: pop    rbx
-    0x2cdb7a1: pop    r12
-    0x2cdb7a3: pop    r14
-    0x2cdb7a5: pop    r15
-    0x2cdb7a7: pop    rbp
-    0x2cdb7a8: ret
-    */
-    xp2::unimplemented(0x2cdb710);
+// Linux XP2 RVA 0x2cdb660
+int32_t IPlayerManager::lGetAliveBarbarians(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAliveBarbarians(), true);
+}
+
+// Linux XP2 RVA 0x2cdb710
+int32_t IPlayerManager::lGetAliveBarbarianIDs(lua_State* L) {
+    return pushRoster(L, GetInstance(L, 1)->GetAliveBarbarianIDs(), false);
 }
 
 // XP2 pending 0x2cdb7b0
@@ -1025,54 +285,34 @@ int32_t IPlayerManager::lSetDefaultProperty(lua_State* L) {
 // Linux XP2 RVA 0x2cdbae0
 IPlayerManager::IPlayerManager() = default;
 
-// XP2 pending 0x2cdbb40
-int32_t IPlayerManager::lGetWasEverAliveCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cdbb40: mov    rsi,QWORD PTR [rip+0xe445e1]        # 3b20128 <GameCore::Player::Manager::GetWasEverAliveCount() const+0x1a66328>
-    0x2cdbb47: xor    edx,edx
-    0x2cdbb49: jmp    1e109f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Manager::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cdbb40);
+// Linux XP2 RVA 0x2cdbb40
+int32_t IPlayerManager::lGetWasEverAliveCount(lua_State* L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1)->GetWasEverAliveCount()));
+    return 1;
 }
 
-// XP2 pending 0x2cdbb50
-int32_t IPlayerManager::lGetAliveMajorsCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cdbb50: mov    rsi,QWORD PTR [rip+0xe46141]        # 3b21c98 <GameCore::Player::Manager::GetAliveMajorsCount() const+0x1ab3a98>
-    0x2cdbb57: xor    edx,edx
-    0x2cdbb59: jmp    1e109f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Manager::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cdbb50);
+// Linux XP2 RVA 0x2cdbb50
+int32_t IPlayerManager::lGetAliveMajorsCount(lua_State* L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1)->GetAliveMajorsCount()));
+    return 1;
 }
 
-// XP2 pending 0x2cdbb60
-int32_t IPlayerManager::lGetWasEverAliveMajorsCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cdbb60: mov    rsi,QWORD PTR [rip+0xe42301]        # 3b1de68 <GameCore::Player::Manager::GetWasEverAliveMajorsCount() const+0x1a04f78>
-    0x2cdbb67: xor    edx,edx
-    0x2cdbb69: jmp    1e109f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Manager::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cdbb60);
+// Linux XP2 RVA 0x2cdbb60
+int32_t IPlayerManager::lGetWasEverAliveMajorsCount(lua_State* L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1)->GetWasEverAliveMajorsCount()));
+    return 1;
 }
 
-// XP2 pending 0x2cdbb70
-int32_t IPlayerManager::lGetAliveMinorsCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cdbb70: mov    rsi,QWORD PTR [rip+0xe30891]        # 3b0c408 <GameCore::Player::Manager::GetAliveMinorsCount() const+0x1a2bd88>
-    0x2cdbb77: xor    edx,edx
-    0x2cdbb79: jmp    1e109f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Manager::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cdbb70);
+// Linux XP2 RVA 0x2cdbb70
+int32_t IPlayerManager::lGetAliveMinorsCount(lua_State* L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1)->GetAliveMinorsCount()));
+    return 1;
 }
 
-// XP2 pending 0x2cdbb80
-int32_t IPlayerManager::lGetAliveBarbariansCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cdbb80: mov    rsi,QWORD PTR [rip+0xe341f9]        # 3b0fd80 <GameCore::Player::Manager::GetAliveBarbariansCount() const+0xe34190>
-    0x2cdbb87: xor    edx,edx
-    0x2cdbb89: jmp    1e109f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Manager::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cdbb80);
+// Linux XP2 RVA 0x2cdbb80
+int32_t IPlayerManager::lGetAliveBarbariansCount(lua_State* L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1)->GetAliveBarbariansCount()));
+    return 1;
 }
 
 } // namespace GameCore::Lua

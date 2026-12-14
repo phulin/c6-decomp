@@ -3267,4 +3267,3 @@ int main(int argc, char** argv) {
 // XP2 test 0x2b32b20 Instance::GetEspionageAI
 // XP2 test 0x2b32b60 Instance::GetReligiousAI
 // XP2 test 0x2b32ba0 Instance::GetReligiousAI
-// XP2 test 0x2cd3630 Instance::GetComponentID

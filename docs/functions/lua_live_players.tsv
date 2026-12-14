@@ -1,0 +1,42 @@
+rva	implementation	test	status	limits
+0x2cdab60	GameCore::Lua::IPlayerManager::GetInstance	tests/c6/lua_roster.cpp players	implemented	Uses the state-bound Initializer as the player manager.
+0x2cdade0	GameCore::Lua::IPlayerManager::lIsValid	tests/c6/lua_roster.cpp players	implemented	Uses the manager range through scratch ID 64. Allocation checks read the ID-to-index map.
+0x2cdae40	GameCore::Lua::IPlayerManager::lIsValidID	tests/c6/lua_roster.cpp players	implemented	Uses the manager range through scratch ID 64. Allocation checks read the ID-to-index map.
+0x2cdaea0	GameCore::Lua::IPlayerManager::lIsAlive	tests/c6/lua_roster.cpp players	implemented	Guards manager initialization and range. Checks the occupied slot independently of list membership.
+0x2cdaf00	GameCore::Lua::IPlayerManager::lWasEverAlive	tests/c6/lua_roster.cpp players	implemented	Guards manager initialization and range. Checks the occupied slot independently of list membership.
+0x2cdaf60	GameCore::Lua::IPlayerManager::lGetPlayer	tests/c6/lua_roster.cpp players	implemented	Uses the manager range through scratch ID 64. Allocation checks read the ID-to-index map.
+0x2cdafd0	GameCore::Lua::IPlayerManager::lGetAlive	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdb080	GameCore::Lua::IPlayerManager::lGetAliveIDs	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdb120	GameCore::Lua::IPlayerManager::lGetWasEverAlive	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdb1d0	GameCore::Lua::IPlayerManager::lGetWasEverAliveIDs	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdbb40	GameCore::Lua::IPlayerManager::lGetWasEverAliveCount	tests/c6/lua_roster.cpp players	implemented	Pushes the live manager count directly in place of BasicLuaMethod<int>.
+0x2cdb270	GameCore::Lua::IPlayerManager::lGetAliveMajors	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdb320	GameCore::Lua::IPlayerManager::lGetAliveMajorIDs	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdbb50	GameCore::Lua::IPlayerManager::lGetAliveMajorsCount	tests/c6/lua_roster.cpp players	implemented	Pushes the live manager count directly in place of BasicLuaMethod<int>.
+0x2cdb3c0	GameCore::Lua::IPlayerManager::lGetWasEverAliveMajors	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdb470	GameCore::Lua::IPlayerManager::lGetWasEverAliveMajorIDs	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdbb60	GameCore::Lua::IPlayerManager::lGetWasEverAliveMajorsCount	tests/c6/lua_roster.cpp players	implemented	Pushes the live manager count directly in place of BasicLuaMethod<int>.
+0x2cdb510	GameCore::Lua::IPlayerManager::lGetAliveMinors	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdb5c0	GameCore::Lua::IPlayerManager::lGetAliveMinorIDs	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdbb70	GameCore::Lua::IPlayerManager::lGetAliveMinorsCount	tests/c6/lua_roster.cpp players	implemented	Pushes the live manager count directly in place of BasicLuaMethod<int>.
+0x2cdb660	GameCore::Lua::IPlayerManager::lGetAliveBarbarians	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdb710	GameCore::Lua::IPlayerManager::lGetAliveBarbarianIDs	tests/c6/lua_roster.cpp players	implemented	Ordered manager IDs represent native player lists. One-based Lua table.
+0x2cdbb80	GameCore::Lua::IPlayerManager::lGetAliveBarbariansCount	tests/c6/lua_roster.cpp players	implemented	Pushes the live manager count directly in place of BasicLuaMethod<int>.
+0x2cd2560	GameCore::Lua::IPlayer::lGetComponentID	tests/c6/lua_roster.cpp players	implemented	Lua error for a missing player where XP2 requires a live owner.
+0x2cd2600	GameCore::Lua::IPlayer::lGetDistricts	tests/c6/lua_roster.cpp players	implemented	Borrowed player component. Missing player returns no results. Unbound component pushes nil.
+0x2cd2690	GameCore::Lua::IPlayer::lGetTrade	tests/c6/lua_roster.cpp players	implemented	Borrowed player component. Missing player returns no results. Unbound component pushes nil.
+0x2cd27b0	GameCore::Lua::IPlayer::lGetResources	tests/c6/lua_roster.cpp players	implemented	Borrowed player component. Missing player returns no results. Unbound component pushes nil.
+0x2cd27e0	GameCore::Lua::IPlayer::lGetGreatPeoplePoints	tests/c6/lua_roster.cpp players	implemented	Borrowed player component. Missing player returns no results. Unbound component pushes nil.
+0x2cd2810	GameCore::Lua::IPlayer::lGetInfluence	tests/c6/lua_roster.cpp players	implemented	Borrowed player component. Missing player returns no results. Unbound component pushes nil.
+0x2cd2840	GameCore::Lua::IPlayer::lGetEras	tests/c6/lua_roster.cpp players	implemented	Borrowed player component. Missing player returns no results. Unbound component pushes nil.
+0x2cd29d0	GameCore::Lua::IPlayer::lIsInitialized	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2a00	GameCore::Lua::IPlayer::lIsHuman	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2a30	GameCore::Lua::IPlayer::lIsBarbarian	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2a60	GameCore::Lua::IPlayer::lIsTurnActive	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2a90	GameCore::Lua::IPlayer::lIsTurnActiveComplete	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2ac0	GameCore::Lua::IPlayer::lIsAlive	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2af0	GameCore::Lua::IPlayer::lWasEverAlive	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2b20	GameCore::Lua::IPlayer::lIsMajor	tests/c6/lua_roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
+0x2cd2b80	GameCore::Lua::IPlayer::lGetEra	tests/c6/lua_roster.cpp players	implemented	Reads the live era. Missing player returns -1.
+0x2cd2b50	GameCore::Lua::IPlayer::lGetScore	tests/c6/lua_roster.cpp players	implemented	Current turn and live scoring component. Missing player returns zero. Unbound scoring raises a host error.
+0x2cd3630	c6::initialization::Player::GetComponentID	tests/c6/lua_roster.cpp players	implemented	XP2 constructs a player key from owner, object zero and type 0x12.

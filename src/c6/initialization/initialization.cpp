@@ -3649,20 +3649,9 @@ const GameCore::AI::Religious & Player::GetReligiousAI() const {
     ::xp2::unimplemented(0x2b32ba0);
 }
 
-// XP2 pending 0x2cd3630
+// Linux XP2 RVA 0x2cd3630
 GameCore::Player::PlayerID Player::GetComponentID() const {
-    /* XP2 assembly
-    0x2cd3630: push   rbx
-    0x2cd3631: mov    rbx,rdi
-    0x2cd3634: mov    esi,DWORD PTR [rsi+0xe0]
-    0x2cd363a: xor    edx,edx
-    0x2cd363c: mov    ecx,0x12
-    0x2cd3641: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2cd3646: mov    rax,rbx
-    0x2cd3649: pop    rbx
-    0x2cd364a: ret
-    */
-    ::xp2::unimplemented(0x2cd3630);
+    return {static_cast<std::int16_t>(id), 0x12, 0};
 }
 
 } // namespace c6::initialization

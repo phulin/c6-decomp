@@ -756,7 +756,6 @@ public:
     GameCore::AI::Religious & GetReligiousAI();
     // XP2 declaration 0x2b32ba0
     const GameCore::AI::Religious & GetReligiousAI() const;
-    // XP2 declaration 0x2cd3630
     GameCore::Player::PlayerID GetComponentID() const;
 };
 

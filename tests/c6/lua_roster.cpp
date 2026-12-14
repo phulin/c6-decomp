@@ -1,3 +1,7 @@
+#include "GameCore/Lua/IPlayerManager.hpp"
+#include "c6/eras/eras.hpp"
+#include "c6/player_districts.hpp"
+#include "c6/quests/upkeep.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
@@ -27,6 +31,123 @@ void run(lua_State* L, const char* source) {
     if (luaL_loadstring(L, source) || lua_pcall(L, 0, 0, 0))
         throw std::runtime_error(lua_tolstring(L, -1, nullptr));
     check(lua_gettop(L) == 0, "stack balance");
+}
+
+void players() {
+    Fixture f;
+    f.world.Initialize();
+    map_turn::RiverManager rivers{f.yields};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
+    auto* L = vm.get();
+    luaL_openlibs(L);
+    host.Bind(L);
+    lua::IPlayerManager::Register(L);
+    check(lua::IPlayerManager::GetInstance(L, 9) == &f.game, "manager owner");
+    run(L, R"(
+        m = PlayerManager
+        assert(not m.IsValidID(0) and not m.IsValid(0) and not m.IsAlive(0) and not m.WasEverAlive(0))
+        assert(select('#', m.GetPlayer(0)) == 0 and #m.GetAlive() == 0 and #m.GetAliveIDs() == 0)
+    )");
+    f.game.InitializePlayerManager();
+    f.game.grants = &f.grants;
+    for (int id : {4, 2, 3, 0, 5}) {
+        f.game.AllocateInstance(id)->ever_alive = true;
+        f.game.turn_state(id).alive = id != 3;
+        f.config.slots[id].level = id == 5 ? init::barbarian : id == 2 ? 0 : init::major;
+    }
+    f.config.slots[4].status = 3;
+    auto& p = *f.game.GetPlayer(4);
+    p.initialized = true;
+    p.era = 6;
+    f.game.turn_state(4).active = true;
+    f.game.turn_state(4).needs_activation_event = true;
+    f.game.InitializeLists();
+    lua::IPlayer::Register(L);
+    const auto draws = f.gameplay.calls;
+    run(L, R"(
+        for _,query in ipairs{m.IsValidID, m.IsValid, m.IsAlive, m.WasEverAlive} do
+            assert(query() == false and query(-1) == false and query(65) == false)
+            assert(query('4', 7) == true and query(nil) == true)
+        end
+        assert(m.IsValidID(64) and not m.IsValid(64) and m.IsValidID(1) and not m.IsValid(1))
+        assert(select('#', m.GetPlayer()) == 0 and select('#', m.GetPlayer(1)) == 0)
+        p = m.GetPlayer('4')
+        assert(p == Players[4] and m.GetPlayer({}) == Players[0])
+        assert(not m.IsAlive(3) and m.WasEverAlive(3) and m.GetPlayer(3) == Players[3])
+        function roster(players, ids, expected, count)
+            assert(#players == #expected and #ids == #expected and (not count or count == #expected))
+            for i,id in ipairs(expected) do assert(players[i] == Players[id] and ids[i] == id) end
+            assert(players[0] == nil and ids[0] == nil)
+        end
+        roster(m.GetAlive(), m.GetAliveIDs(), {4,2,0,5})
+        roster(m.GetWasEverAlive(), m.GetWasEverAliveIDs(), {4,2,3,0,5}, m.GetWasEverAliveCount())
+        roster(m.GetAliveMajors(), m.GetAliveMajorIDs(), {4,0}, m.GetAliveMajorsCount())
+        roster(m.GetWasEverAliveMajors(), m.GetWasEverAliveMajorIDs(), {4,3,0}, m.GetWasEverAliveMajorsCount())
+        roster(m.GetAliveMinors(), m.GetAliveMinorIDs(), {2}, m.GetAliveMinorsCount())
+        roster(m.GetAliveBarbarians(), m.GetAliveBarbarianIDs(), {5}, m.GetAliveBarbariansCount())
+        assert(p:IsInitialized() and p:IsMajor() and p:IsHuman() and not p:IsBarbarian())
+        assert(p:IsAlive() and p:WasEverAlive() and p:IsTurnActive() and not p:IsTurnActiveComplete())
+        assert(Players[5]:IsBarbarian() and not Players[5]:IsMajor() and not Players[3]:IsAlive())
+        local key = p:GetComponentID()
+        assert(key.player == 4 and key.id == 0 and key.type == 18)
+        missing = Players[1]
+        for _,name in ipairs{'IsInitialized','IsMajor','IsHuman','IsBarbarian','IsAlive','WasEverAlive',
+                             'IsTurnActive','IsTurnActiveComplete'} do
+            assert(missing[name](missing) == false)
+        end
+        assert(missing:GetEra() == -1 and missing:GetScore() == 0 and not pcall(p.GetComponentID, missing))
+        assert(p:GetEra() == 6 and not pcall(p.GetScore, p))
+        components = {'Districts','Trade','Resources','GreatPeoplePoints','Influence','Eras'}
+        for _,name in ipairs(components) do
+            local get = p['Get'..name]
+            assert(select('#',get(missing)) == 0 and select('#',get(p)) == 1 and get(p) == nil)
+        end
+    )");
+    city_transfer::World transfers{f.cities};
+    city_transfer::Player owner{transfers, 4};
+    city_transfer::Roster roster{owner};
+    auto& state = f.grants.State(4);
+    influence::PlayerInfluence influence;
+    PlayerResources resources{Economic{100}, {}};
+    PlayerUpkeep active{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, resources};
+    roster.manager.upkeep = &active;
+    PlayerDistrictProduction districts{};
+    p.districts = &districts;
+    trade::Manager trade{f.map};
+    trade.players.try_emplace(4);
+    active.trade.emplace(trade, 4);
+    great_people::GreatPeople people;
+    great_people::GreatPeoplePoints points{people, nullptr};
+    active.great_people.emplace(points, py::YieldTypes{0,1,2,3,4,5});
+    score::Eras scores;
+    eras::GameEras ages{f.game, people, f.techs, f.culture, scores};
+    eras::PlayerEras era{ages, 4};
+    roster.manager.player_eras = &era;
+    score::Player score{.id = 4, .categories = {}};
+    score::Scoring scoring{score};
+    active.scoring = &scoring;
+    scoring.cached_turn = f.processor.turn;
+    scoring.cached_score = 77;
+    f.game.turn_state(4).needs_activation_event = false;
+    p.era = 7;
+    run(L, R"(
+        assert(p:GetScore() == 77 and p:IsTurnActiveComplete() and p:GetEra() == 7)
+        for _,name in ipairs(components) do
+            local get = p['Get'..name]
+            local component = get(p)
+            local prefix = name == 'Districts' and 'CachePlayer' or 'Player'
+            assert(component and component == get(p) and component.TypeName == prefix..name)
+        end
+    )");
+    ++f.processor.turn;
+    f.game.AllocateInstance(64);
+    f.game.ClearLists();
+    run(L, R"(
+        assert(p:GetScore() == 0 and m.IsValid(64) and m.GetPlayer(64):GetID() == 64)
+        assert(#m.GetAlive() == 0 and m.GetAliveMajorsCount() == 0 and m.IsAlive(4))
+    )");
+    check(influence.parent == &p && f.gameplay.calls == draws, "live player owner and RNG");
 }
 
 void exercise() {
@@ -226,6 +347,6 @@ void exercise() {
 } // namespace
 
 int main() {
-    try { exercise(); }
+    try { players(); exercise(); }
     catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }
