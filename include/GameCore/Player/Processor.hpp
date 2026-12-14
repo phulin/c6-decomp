@@ -6,6 +6,7 @@
 #include "Platform/JobSet.hpp"
 #include "Simulation/AiIndices.hpp"
 #include "GameCore/AI/BoostSupportFunctions.hpp"
+#include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/DiplomaticSupport.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
@@ -619,6 +620,9 @@ public:
     UnitEfficiencyManager m_unitEfficiencies;
     DiplomaticSupport m_diplomaticSupport; // 0x318
     Operation::OperationConditionFunctions m_operationsSupport;
+private:
+    VictorySupportFunctions m_victorySupport; // 0x3b8
+public:
     GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
     std::atomic<InitializationState> m_eState{InitializationState::UNINITIALIZED};
@@ -809,7 +813,6 @@ public:
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetPolicyModifierAnalyzers() const;
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetUnitAbilityModifierAnalyzers() const;
     const UnitAbilityModifiers& GetUnitAbilityModifierAnalyzers() const;
-    // XP2 declaration 0x21dd450
     GameCore::AI::VictorySupportFunctions & GetVictorySupport();
     Lists::Handler<int>& GetVictoryStrategyHandler();
     Lists::Handler<TriggeredTreeInfo>& GetTriggeredTreesHandler();

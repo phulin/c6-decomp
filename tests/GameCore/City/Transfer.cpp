@@ -420,7 +420,7 @@ void diplomaticValues() {
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
               "diplomatic setup, evaluation and event transitions consume no gameplay RNG");
         observer.Unsubscribe();
-        strategy.pseudoYieldAdjustments() = {FixedPoint::FromRaw(-1)};
+        strategy.pseudoYieldAdjustments().assign(1, FixedPoint::FromRaw(-1));
         check(normalized(free) == 25 && normalized(major) == 339, "strict sign reversal and strategic addition");
         states.m_Definitions[0]->SetDiplomaticYieldBonus(50);
         check(normalized(major) == 339, "active state retains cached bonus");

@@ -3,6 +3,10 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Strategy.hpp"
+#include "GameCore/Definition/StrategyCondition.hpp"
+#include "GameCore/Definition/Strategy_Priority.hpp"
+#include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definition/AiList.hpp"
 #include "GameCore/Definition/BoostHandler.hpp"
 #include "GameCore/Definition/BoostName.hpp"
 #include "AssaultRules.hpp"
@@ -141,6 +145,12 @@ struct MilitaryOffTurnTest {
 };
 
 struct TargetsTest {
+    static void SetAreaRevealed(Targets& targets, unsigned id, unsigned count, unsigned revealed) {
+        ExplorationInfo info(count);
+        info.CellsRevealed = revealed;
+        targets.m_mapAreaVisibility.insert_or_assign(id, info);
+    }
+
     static void SetOrigin(Targets& targets, PlotCoord location) {
         targets.m_operationStartPoints = {location};
     }
@@ -6591,6 +6601,13 @@ struct StrategicLifetimeTest {
             INSERT INTO PlotEvalConditions VALUES ('Nearest Enemy City'),('Nearest Friendly City'),('New Resources'),
                 ('Inner Ring Yield'),('Total Yield'),('Coastal'),('Fresh Water'),('Specific Resource'),
                 ('Specific Feature'),('Resource Class'),('Foreign Continent'),('Cultural Pressure');
+            CREATE TABLE SettlementPreferences(PreferenceType);
+            CREATE TABLE Strategies(StrategyType);
+            CREATE TABLE PseudoYields(PseudoYieldType);
+            CREATE TABLE Technologies(TechnologyType);
+            INSERT INTO SettlementPreferences VALUES ('SETTLEMENT_CITY_MINIMUM_VALUE');
+            INSERT INTO PseudoYields VALUES ('PSEUDOYIELD_UNIT_NAVAL_COMBAT');
+            INSERT INTO Technologies VALUES ('TECH_SAILING');
             INSERT INTO AiLists VALUES ('StandardSettlePlot','TRAIT_LEADER_MAJOR_CIV','PlotEvaluations',NULL,NULL,NULL),
                 ('Minor Civ Homeland','MINOR_CIV_DEFAULT_TRAIT','Homeland',NULL,NULL,NULL);
             INSERT INTO AiFavoredItems VALUES ('Minor Civ Homeland','First Turn Settler',1,0,NULL,NULL);
@@ -6602,13 +6619,15 @@ struct StrategicLifetimeTest {
         )", nullptr, nullptr, nullptr), "seed settlement preferences");
         UnitDefinitions defs;
         defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
-        auto& leader = defs.append(GetLeaderDefinitions());
-        leader.SetLeaderType("LEADER_MINOR_CIV_GENEVA");
-        defs.append(GetCivilizationDefinitions()).SetCivilizationType("CIVILIZATION_GENEVA");
+        auto& leader = defs.append(GetLeaderDefinitions(), [](auto& row) {
+            row.SetLeaderType("LEADER_MINOR_CIV_GENEVA");
+        });
+        defs.append(GetCivilizationDefinitions(), [](auto& row) { row.SetCivilizationType("CIVILIZATION_GENEVA"); });
         defs.append(GetTerrainDefinitions());
-        auto& move = defs.append(GetAllowedMoveDefinitions());
+        auto& move = defs.append(GetAllowedMoveDefinitions(), [](auto& row) {
+            row.SetAllowedMoveType("First Turn Settler");
+        });
         move.SetDatabaseRowId(1);
-        move.SetAllowedMoveType("First Turn Settler");
         move.SetValue(0);
         move.SetIsIsHomeland(true);
         for (auto name : {"Nearest Enemy City", "Nearest Friendly City", "New Resources", "Inner Ring Yield",
@@ -6619,6 +6638,17 @@ struct StrategicLifetimeTest {
                 condition.SetConditionType(name);
             });
         }
+        const auto named = []<class T>(const Definition::DefinitionCollectionWithTypeIndex<T>& rows,
+                                       void (T::*setter)(const char*), const char* name) -> T& {
+            return UnitDefinitions::append(rows, [&](T& row) {
+                row.SetDatabaseRowId(rows.GetCount() + 1);
+                (row.*setter)(name);
+            });
+        };
+        named(GetSettlementPreferenceDefinitions(), &Definition::SettlementPreference::SetPreferenceType,
+              "SETTLEMENT_CITY_MINIMUM_VALUE");
+        defs.addWeight("PSEUDOYIELD_UNIT_NAVAL_COMBAT", 1).SetDatabaseRowId(1);
+        named(GetTechnologyDefinitions(), &Definition::Technology::SetTechnologyType, "TECH_SAILING");
         auto& global = defs.catalog.global_ai;
         global.Initialize();
         Game::GlobalParameters parameters;
@@ -6723,11 +6753,124 @@ struct StrategicLifetimeTest {
               scratch.FullCityYield[1] == 4 && !f.gameplay.calls && !f.gameplay.seed && !f.map_random.calls,
               "scratch copies own their lists and scoring preserves gameplay and map RNG");
 
-        // Stock has a populated strategy repository. Exercise the real bounded control loop
-        // with a settler and no founded cities. Victory analysis is independent of region readiness.
-        defs.append(GetStrategyDefinitions()).SetStrategyType("STRATEGY_NAVAL");
-        auto& settler = defs.append(GetUnitDefinitions());
-        settler.SetUnitType("UNIT_SETTLER");
+        // The ungated naval strategy changes the next pass, after the current sites are scored.
+        check(!sqlite3_exec(raw, R"(
+            INSERT INTO Strategies VALUES ('STRATEGY_NAVAL'), ('STRATEGY_EARLY_EXPLORATION'),
+                ('STRATEGY_WONDER_OBSESSED'), ('TEST_EXTRA');
+            INSERT INTO AiLists VALUES
+                ('NavalSettlementPreferences',NULL,'PlotEvaluations',NULL,NULL,NULL),
+                ('NavalSettlementBoost',NULL,'SettlementPreferences',NULL,NULL,NULL),
+                ('NavalUnitPreferences',NULL,'PseudoYields',NULL,NULL,NULL),
+                ('NavalPreferredTechs',NULL,'Technologies',NULL,NULL,NULL),
+                ('TestExtra','MINOR_CIV_DEFAULT_TRAIT','Strategies',NULL,NULL,NULL);
+            INSERT INTO AiFavoredItems VALUES
+                ('NavalSettlementPreferences','Coastal',0,10,NULL,NULL),
+                ('NavalSettlementPreferences','Nearest Friendly City',0,4,NULL,NULL),
+                ('NavalSettlementBoost','SETTLEMENT_CITY_MINIMUM_VALUE',1,100,NULL,NULL),
+                ('NavalUnitPreferences','PSEUDOYIELD_UNIT_NAVAL_COMBAT',1,150,NULL,NULL),
+                ('NavalPreferredTechs','TECH_SAILING',1,0,NULL,NULL),
+                ('TestExtra','TEST_EXTRA',1,1,NULL,NULL);
+        )", nullptr, nullptr, nullptr), "seed direct strategy and extra condition lists");
+        Definition::StrategyCondition island, minor, industrial, agenda;
+        const auto condition = [](auto& row, const char* name, bool disqualifier = false) {
+            row.SetConditionFunction(name);
+            row.SetThresholdValue(0);
+            row.SetIsExclusive(false);
+            row.SetIsDisqualifier(disqualifier);
+            row.SetIsForbidden(false);
+        };
+        condition(island, "Is On Island");
+        condition(minor, "Is Not Major", true);
+        condition(industrial, "Is Industrial");
+        condition(agenda, "Has Agenda");
+        agenda.SetStringValue("AGENDA_WONDER_OBSESSED");
+        const auto strategy = [&](const char* name, int needed,
+                                  std::initializer_list<const Definition::StrategyCondition*> checks) -> auto& {
+            auto row = std::make_unique<Definition::Strategy>();
+            auto& ref = *row;
+            ref.SetCollectionIndex(GetStrategyDefinitions().GetCount());
+            ref.SetDatabaseRowId(ref.GetCollectionIndex() + 1);
+            ref.SetStrategyType(name);
+            ref.SetVictoryReference(nullptr);
+            ref.SetNumConditionsNeeded(needed);
+            Definition::StrategyConditionReferenceCollection conditions;
+            for (auto* check : checks) conditions.push_back(check);
+            ref.SetConditionCollection(std::move(conditions));
+            const_cast<Definition::StrategyCollection&>(GetStrategyDefinitions()).push_back(std::move(row));
+            return ref;
+        };
+        auto& naval = strategy("STRATEGY_NAVAL", 1, {&island});
+        strategy("STRATEGY_EARLY_EXPLORATION", 1, {&minor, &island});
+        strategy("STRATEGY_WONDER_OBSESSED", 2, {&agenda, &industrial});
+        strategy("TEST_EXTRA", 1, {&island});
+        Definition::Strategy_PriorityReferenceCollection priorities;
+        const auto priority = [&](const char* list, const char* system) {
+            auto type = std::make_unique<Definition::AiList>();
+            type->SetListType(list);
+            type->SetSystem(system);
+            const_cast<Definition::AiListCollection&>(GetAiListDefinitions()).push_back(std::move(type));
+            auto row = std::make_unique<Definition::Strategy_Priority>();
+            row->SetListType(list);
+            priorities.push_back(row.get());
+            const_cast<Definition::Strategy_PriorityCollection&>(GetStrategy_PriorityDefinitions()).push_back(std::move(row));
+        };
+        priority("NavalUnitPreferences", "PseudoYields");
+        priority("NavalSettlementPreferences", "PlotEvaluations");
+        priority("NavalSettlementBoost", "SettlementPreferences");
+        priority("NavalPreferredTechs", "Technologies");
+        naval.SetPriorityCollection(std::move(priorities));
+        auto& victory = ai.victoryStrategy();
+        victory.Initialize(&player);
+        auto& support = global.GetVictorySupport();
+        check(!support.MeetsCondition(0, player, 0, nullptr) &&
+              support.MeetsCondition(Utilities::MakeHash("Fewer Cities"), player, 1, nullptr) &&
+              support.MeetsCondition(Utilities::MakeHash("Handicap at or below"), player, 0, nullptr) &&
+              !support.MeetsCondition(Utilities::MakeHash("Finished Space Project"), player, 1, nullptr),
+              "condition lookup passes player and signed thresholds");
+        f.record.original_capital = true;
+        f.record.identity.original_owner = 1;
+        check(support.MeetsCondition(Utilities::MakeHash("Percentage Diplomatic Victory Points"), player, 1, nullptr),
+              "XP2 binds the diplomatic threshold to the captured capital counter");
+        f.record.original_capital = false;
+        f.record.identity.original_owner = 0;
+        for (const auto level : {init::major, init::barbarian, init::free_cities, Simulation::Religion::minor_level}) {
+            slot.level = level;
+            check(support.MeetsCondition(minor.GetConditionFunctionHash(), player, 0, nullptr) == (level != init::major),
+                  "Is Not Major checks live slot level");
+        }
+        Research research;
+        player.research_ai = &research;
+        research.EditFavoredTechs().assign(1, false);
+        std::vector<int> events;
+        auto subscription = f.game.GetSignals().ai_strategy_change.SubscribeHandle(
+            [&](const Player::Instance& owner, int index, bool started) {
+                check(&owner == &player && ai.IsPursuingStrategy(index) != started,
+                      "signal precedes the pursuit flag update");
+                events.push_back(started ? index + 1 : -index - 1);
+            });
+        Targets targets;
+        targets.EditKnowledgeBase().game = &f.game;
+        player.external_targets = &targets;
+        auto* home = map.areas.Get(area);
+        home->ChangePlotCount(10);
+        home->ChangeCoastalPlotCount(2);
+        center.builder.tiles.at(f.local.center).area = area;
+        TargetsTest::SetAreaRevealed(targets, area, 10, 5);
+        victory.BeginTurn();
+        victory.Execute(3);
+        check(victory.m_isDone && victory.m_forbiddenStrategies[1] && victory.m_mustChangeState[1] &&
+              victory.m_extraStrategyConditions[3] == 1 && victory.m_forbiddenStrategies[3] &&
+              !victory.m_mustChangeState[0] && !victory.m_mustChangeState[2],
+              "disqualification and impossible thresholds are permanent");
+        ai.DoTurnActivate(Priority{4}, true);
+        check(!ai.IsOnIsland() && events.empty(), "half a revealed area does not classify the island");
+        TargetsTest::SetAreaRevealed(targets, area, 10, 6);
+        ai.DoTurnActivate(Priority{4}, true);
+        check(ai.IsOnIsland() && events.empty(), "coast at the integer cutoff affects the next job");
+        victory.BeginTurn();
+        check(!victory.m_isDone, "turn reset clears job completion");
+        f.turns.turn = 8;
+        auto& settler = named(GetUnitDefinitions(), &Definition::Unit::SetUnitType, "UNIT_SETTLER");
         f.unit_defs[0].hash = settler.GetUnitTypeHash();
         f.unit_defs[0].combat = 0;
         f.training.major = false;
@@ -6735,9 +6878,6 @@ struct StrategicLifetimeTest {
         PlayerPromotions promotions{f.gameplay, 1, {}, {}};
         init::UnitManager manager{f.roster.grants, f.training, promotions};
         f.roster.grants.unit_manager = &manager;
-        Targets targets;
-        targets.EditKnowledgeBase().game = &f.game;
-        player.external_targets = &targets;
         auto city = f.cities.players[0].cities.extract(first);
         player.ai_control = &f.control;
         if (!player.player_signals) player.player_signals = std::make_unique<Player::Signals>();
@@ -6762,14 +6902,96 @@ struct StrategicLifetimeTest {
         f.control.BeginTurn();
         f.control.DoTurnActivate(true, f.gameplay);
         check(passes == 2 && polls == 1 && activations == 5 && !global.AreJobsRunning() &&
-              !ai.victoryStrategy().m_isDone && !f.gameplay.calls && !f.map_random.calls,
-              "nonempty strategy definitions preserve pending victory state without delaying activation");
+              victory.m_isDone && !victory.m_mustChangeState[1] && ai.IsPursuingStrategy(0) &&
+              !ai.IsPursuingStrategy(-1) && !ai.IsPursuingStrategy(4) && events == std::vector{1} &&
+              ai.EditSettlementValues()[0] == 100 && victory.m_nextTurnChangeAllowed[0] == 28 &&
+              ai.GetPseudoyieldPriorityBoosts()[0].raw == 384 && research.EditFavoredTechs()[0] &&
+              !f.gameplay.calls && !f.map_random.calls,
+              "joined strategy activates before listeners, retaining the previous regional scores");
         f.control.DoTurn(true, f.gameplay);
         check(f.control.IsDoneTurn() && jobs[0].IsReady() && ai.GetSettleScoreFor({18, 18}) == FixedPoint{27} &&
               homeland.remainingUnits().empty() && !f.gameplay.calls && !f.map_random.calls,
               "Homeland polls with joined sites and no live units or random draws");
         homeland.Uninitialize();
         f.cities.players[0].cities.insert(std::move(city));
+        auto coast = scratch;
+        coast.IsCoastal = true;
+        coast.HasFreshWater = false;
+        coast.MyNearestCity = 3;
+        const auto boosted = planner.ScorePlot(coast, nullptr).Value();
+        home->ChangeCoastalPlotCount(-1);
+        const auto turn = [&](int number) {
+            f.turns.turn = number;
+            ai.BeginTurn(Priority{-1});
+            ai.DoOffTurn([] { return OffTurnProcessingStatus::PROCESSED_STOP; });
+            global.WaitForJobs();
+            check(victory.m_isDone, "off-turn stop retains the submitted job");
+            ai.DoTurnActivate(Priority{4}, true);
+        };
+        turn(26);
+        check(!ai.IsOnIsland() && ai.IsPursuingStrategy(0) &&
+              ai.GetSettleScoreFor({18, 18}) == FixedPoint{27 + 4 * scratch.MyNearestCity},
+              "naval distance weights reach real plots before the mainland recheck");
+        turn(27);
+        check(ai.IsPursuingStrategy(0) && events.size() == 1, "ordinary loss waits for the minimum duration");
+        turn(28);
+        check(!ai.IsPursuingStrategy(0) && events == std::vector{1, -1} &&
+              ai.EditSettlementValues()[0] == 0 && !ai.GetPseudoyieldPriorityBoosts()[0].raw &&
+              research.EditFavoredTechs()[0] && boosted.raw - planner.ScorePlot(coast, nullptr).Value().raw == 22 * 256 &&
+              !f.gameplay.calls && !f.map_random.calls,
+              "end removes numerical preferences, retains the bool list assignment and consumes no RNG");
+        slot.level = init::free_cities;
+        turn(29);
+        slot.level = init::barbarian;
+        turn(30);
+        slot.level = Simulation::Religion::minor_level;
+
+        Definition::Victory enabled, disabled;
+        enabled.SetIsEnabledByDefault(true);
+        disabled.SetIsEnabledByDefault(false);
+        Definition::StrategyCondition exclusive, qualifies, temporary;
+        condition(exclusive, "Is Not Major");
+        exclusive.SetIsExclusive(true);
+        condition(qualifies, "Is Not Major");
+        condition(temporary, "Handicap at or below");
+        temporary.SetIsForbidden(true);
+        strategy("TEST_FIRST", 1, {nullptr, &exclusive, &qualifies, &temporary}).SetVictoryReference(&enabled);
+        strategy("TEST_SECOND", 1, {&exclusive, &qualifies}).SetVictoryReference(&enabled);
+        strategy("TEST_DISABLED", 1, {&qualifies}).SetVictoryReference(&disabled);
+        strategy("TEST_EXCLUSIVE_ONLY", 1, {&exclusive}).SetVictoryReference(&enabled);
+        victory.Initialize(&player);
+        events.clear();
+        player.difficulty = 1;
+        victory.BeginTurn();
+        victory.Execute(0);
+        check(victory.m_mustChangeState[4] && victory.m_mustChangeState[5] &&
+              victory.m_meetsExclusiveCondition[4] && victory.m_meetsExclusiveCondition[5] &&
+              victory.m_forbiddenStrategies[6] && !victory.m_mustChangeState[7],
+              "exclusive conditions do not count toward thresholds and disabled victories are ineligible");
+        victory.DoTurnActivate();
+        check(ai.IsPursuingStrategy(4) && !ai.IsPursuingStrategy(5) && events == std::vector{5},
+              "the first eligible exclusive victory takes precedence");
+        player.difficulty = 0;
+        victory.BeginTurn();
+        victory.Execute(0);
+        victory.DoTurnActivate();
+        check(!ai.IsPursuingStrategy(4) && !ai.IsPursuingStrategy(5) && !victory.m_forbiddenStrategies[4] &&
+              events == std::vector{5, -5} && !f.gameplay.calls && !f.map_random.calls,
+              "temporary exclusion ends pursuit during the lock while retaining exclusive precedence");
+
+        named(GetEraDefinitions(), &Definition::Era::SetEraType, "ERA_INDUSTRIAL").SetChronologyIndex(4);
+        named(GetAgendaDefinitions(), &Definition::Agenda::SetAgendaType, "AGENDA_WONDER_OBSESSED");
+        player.era = 0;
+        player.agendas = {0};
+        victory.BeginTurn();
+        victory.Execute(0);
+        check(victory.m_mustChangeState[2], "agenda and industrial era jointly enable the ungated wonder strategy");
+        victory.Uninitialize();
+        check(victory.m_pursuingStrategies.empty() && victory.m_forbiddenStrategies.empty() &&
+              victory.m_nextTurnChangeAllowed.empty() && victory.m_pseudoYieldPriorities.empty() &&
+              victory.m_yieldPriorities.empty() && !victory.m_mustChangeState.empty(),
+              "teardown releases persistent strategy state and retains evaluation scratch");
+        player.research_ai = nullptr;
         player.external_targets = nullptr;
         f.roster.grants.unit_manager = nullptr;
     }

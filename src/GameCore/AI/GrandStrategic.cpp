@@ -1,4 +1,6 @@
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -85,6 +87,15 @@ void RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>::Execute(std::uin
     });
 }
 
+namespace {
+bool autonomousStrategy(const Player::Instance& owner) {
+    if (!owner.game) return false;
+    const auto& slot = owner.game->config.GetPlayerConfiguration(owner.GetID());
+    return !slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
+                              owner.IsFreeCities(owner.game->config));
+}
+}
+
 void GrandStrategic::bind(Player::Instance& owner) {
     m_pPlayer = &owner;
     owner.grand_strategic_ai = this;
@@ -94,12 +105,28 @@ void GrandStrategic::bind(Player::Instance& owner) {
         m_settlementValues.resize(Definitions::GetSettlementPreferenceDefinitions().GetCount());
     m_unitProduction.Initialize(&owner);
     auto* game = Context::Globals::GetGame();
-    if (owner.game && (owner.game->IsMinor(owner.GetID()) || owner.game->IsBarbarian(owner.GetID())) &&
-        game && game->HasGlobalAi() && game->GetGlobalAi().IsInitialized())
+    m_doneIslandCheck.m_value = m_isOnIsland.m_value = false;
+    if (autonomousStrategy(owner) && game && game->HasGlobalAi() && game->GetGlobalAi().IsInitialized() &&
+        Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
+        auto& global = game->GetGlobalAi();
+        m_pseudoYieldPriorityBoost.Initialize({});
+        if (GlobalAi::HasAiPersonality(&owner)) {
+            const auto leader = GlobalAi::GetLeaderType(&owner);
+            if (leader != LeaderTypes{-1}) {
+                const auto* name = Definitions::GetLeaderDefinitions().At(unsigned(leader))->GetLeaderType();
+                const auto civ = CivilizationTypes{owner.GetCivilizationType(owner.game->config)};
+                const auto level = HandicapTypes{owner.difficulty};
+                global.GetCitySettlementHandler().ExecuteLeaderQuery(m_settlementValues, name, civ, level);
+                global.GetPseudoYieldBonusHandler().ExecuteLeaderQuery(GetPseudoyieldPriorityBoosts(), name, civ, level);
+            }
+        }
+        victoryStrategy().Initialize(&owner);
         GetCityPlanner().Initialize(&owner);
-    else
+        InitializeSignals();
+    } else {
         GetCityPlanner().m_player = &owner;
-    m_unitProduction.Reset();
+        m_unitProduction.Reset();
+    }
 }
 
 // Linux XP2 RVA 0x1fe2950
@@ -148,7 +175,7 @@ std::vector<int> & GrandStrategic::EditFavoredProjects() {
 }
 
 // Linux XP2 RVA 0x210f2a0
-std::vector<FixedPointT<8>> & GrandStrategic::GetPseudoyieldPriorityBoosts() {
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& GrandStrategic::GetPseudoyieldPriorityBoosts() {
     return m_pseudoYieldPriorityBoost.edit();
 }
 
@@ -1428,7 +1455,7 @@ void GrandStrategic::InitArchive() {
     xp2::unimplemented(0x21208b0);
 }
 
-// XP2 pending 0x2120ea0
+// Linux XP2 RVA 0x2120ea0
 void GrandStrategic::InitializeSignals() {
     /* XP2 assembly
     0x2120ea0: push   r15
@@ -1651,7 +1678,25 @@ void GrandStrategic::InitializeSignals() {
     0x2121255: mov    rdi,rbx
     0x2121258: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2120ea0);
+    m_unitProduction.Reset();
+    // CityManager already dispatches all three through its ordered control
+    // listeners. Players without a city manager use the player's own signals.
+    if (m_pPlayer->GetCityManager() || !m_pPlayer->ai_control) return;
+    if (!m_pPlayer->player_signals) m_pPlayer->player_signals = std::make_unique<Player::Signals>();
+    auto& signals = m_pPlayer->GetSignals();
+    m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
+        if (!m_pPlayer->GetCityManager()) DoTurnActivate(Control::ControlPriority{priority}, first);
+    });
+    m_startTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority priority) {
+        return !m_pPlayer->GetCityManager() && autonomousStrategy(*m_pPlayer) && BeginTurn(priority);
+    });
+    m_offTurnSignal = signals.off_turn_processing.Subscribe([this](ShouldContinueFunction poll) {
+        if (m_pPlayer->GetCityManager() || !autonomousStrategy(*m_pPlayer))
+            return OffTurnProcessingStatus::NOT_PROCESSED;
+        const auto result = DoOffTurn(poll);
+        if (result == OffTurnProcessingStatus::PROCESSED_STOP) return result;
+        return m_unitProduction.calculationIncomplete() ? OffTurnProcessingStatus::NOT_PROCESSED : result;
+    });
 }
 
 // Linux XP2 RVA 0x2121260
@@ -1945,13 +1990,9 @@ bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) 
     return true;
 }
 
-// XP2 pending 0x2121790
+// Linux XP2 RVA 0x2121790
 bool GrandStrategic::IsPursuingStrategy(int iStrategyIndex) const {
-    /* XP2 assembly
-    0x2121790: add    rdi,0x290
-    0x2121797: jmp    1f4a710 <GameCore::AI::VictoryStrategy::IsPursuingStrategy(int) const@plt>
-    */
-    xp2::unimplemented(0x2121790);
+    return m_victoryManager.m_value.IsPursuingStrategy(iStrategyIndex);
 }
 
 // Linux XP2 RVA 0x21217a0
@@ -3136,12 +3177,18 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     if (priority != m_priority.m_value || !firstActivation || !m_pPlayer || !m_pPlayer->game) return;
     const auto owner = m_pPlayer->GetID();
     const auto& world = *m_pPlayer->game;
-    if (!world.IsMinor(owner) || world.IsHuman(owner)) return;
+    if (!autonomousStrategy(*m_pPlayer)) return;
     auto* game = Context::Globals::GetGame();
     const auto* map = Context::Globals::GetMap();
-    if (!map || map != world.map_instance || !game || !game->HasGlobalAi() ||
-        !Context::Globals::GetDefinitions() || !Context::Globals::GetParameters() ||
-        !map->GetPlayerVisibility().IsValid(owner) || !m_pPlayer->GetCities()) return;
+    if (!game || !game->HasGlobalAi() || !Context::Globals::GetDefinitions()) return;
+    const auto activate = [&] {
+        if (victoryStrategy().m_player.get() == m_pPlayer) victoryStrategy().DoTurnActivate();
+    };
+    if (!map || map != world.map_instance || !Context::Globals::GetParameters() ||
+        !world.visibility || !map->GetPlayerVisibility().IsValid(owner) || !m_pPlayer->GetCities()) {
+        activate();
+        return;
+    }
     auto& jobs = settleEvaluators();
     if (jobs.empty()) {
         const auto& regions = map->GetRegions();
@@ -3172,7 +3219,22 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
         GetCityPlanner().SetBaseExpansionScore(m_settlementValues[base]);
         GetCityPlanner().DoTurnActivate(m_settlementValues[turns], m_settlementValues[amount]);
     }
-    // Victory strategy, expansion incentives and later priority adjustments remain pending.
+    activate();
+    // 0x2122467. A mainland result is final. Revisit an island after expansion.
+    if ((!m_doneIslandCheck.m_value || m_isOnIsland.m_value) && m_pPlayer->external_targets) {
+        for (const auto& [id, city] : m_pPlayer->GetCities()->GetList()) {
+            const auto* plot = map->grid.GetPlot(city.GetLocation());
+            if (!plot) continue;
+            const auto* area = map->GetAreas().Get(map->build.tiles.at(plot->index).area);
+            if (!area || !(m_pPlayer->GetTargets().GetAreaPercentRevealed(area->GetID()) > 0.5f)) continue;
+            m_doneIslandCheck.m_value = true;
+            const int percent = Context::Globals::GetParameters()->AI_ISLAND_COAST_PERCENTAGE();
+            const int minimum = static_cast<int>(unsigned(area->GetPlotCount()) * percent) / 100;
+            m_isOnIsland.m_value = area->GetCoastalPlotCount() >= minimum;
+            if (!m_isOnIsland.m_value) break;
+        }
+    }
+    // Expansion incentives and later priority adjustments remain pending.
 }
 
 // Linux XP2 RVA 0x2122b50
@@ -3478,15 +3540,16 @@ GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(GameCore::AI::Sh
     if (m_unitProduction.IsReady()) return OffTurnProcessingStatus::NOT_PROCESSED;
     auto* game = Context::Globals::GetGame();
     const auto* map = Context::Globals::GetMap();
-    if (!settleEvaluators().empty() && m_pPlayer && m_pPlayer->game &&
-        game && game->HasGlobalAi() && map && map == m_pPlayer->game->map_instance &&
-        Context::Globals::GetDefinitions() && Context::Globals::GetParameters() &&
-        map->GetPlayerVisibility().IsValid(m_pPlayer->GetID()) && m_pPlayer->GetCities() &&
-        m_pPlayer->game->IsMinor(m_pPlayer->GetID()) && !m_pPlayer->game->IsHuman(m_pPlayer->GetID())) {
+    if (m_pPlayer && autonomousStrategy(*m_pPlayer) && game && game->HasGlobalAi() &&
+        game->GetGlobalAi().IsInitialized() && Context::Globals::GetDefinitions() &&
+        victoryStrategy().m_player.get() == m_pPlayer) {
         auto& ai = game->GetGlobalAi();
         Simulation::JobSubmission pending(ai.m_aiJobList);
         ai.SubmitJob(victoryStrategy(), "Victory Conditions");
-        for (auto& job : settleEvaluators()) ai.SubmitJob(job, "Settle City Evaluation");
+        if (map && map == m_pPlayer->game->map_instance && Context::Globals::GetParameters() &&
+            m_pPlayer->game->visibility && map->GetPlayerVisibility().IsValid(m_pPlayer->GetID()) &&
+            m_pPlayer->GetCities())
+            for (auto& job : settleEvaluators()) ai.SubmitJob(job, "Settle City Evaluation");
         ai.RunJobs();
         // Control::Manager joins the outstanding jobs after dispatch.
     }
@@ -4128,13 +4191,9 @@ const GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() const {
     return m_cityPlanner.m_value;
 }
 
-// XP2 pending 0x21de290
+// Linux XP2 RVA 0x21de290
 bool GrandStrategic::IsOnIsland() const {
-    /* XP2 assembly
-    0x21de290: mov    al,BYTE PTR [rdi+0x260]
-    0x21de296: ret
-    */
-    xp2::unimplemented(0x21de290);
+    return m_isOnIsland.m_value;
 }
 
 // XP2 pending 0x2702e50

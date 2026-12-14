@@ -252,7 +252,7 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
         const auto id = manager.roster.player.owner;
         auto& world = manager.roster.player.world.cities.grants.game;
         if (Simulation::AICities::owner(manager).human ||
-            (!world.IsMinor(id) && !world.IsBarbarian(id))) return nullptr;
+            (!world.IsMinor(id) && !world.IsBarbarian(id) && !world.IsFreeCities(id))) return nullptr;
         auto& player = world.players.at(id);
         auto* ai = player.grand_strategic_ai;
         if (!ai || !player.external_targets || !manager.roster.grants.unit_manager) return nullptr;

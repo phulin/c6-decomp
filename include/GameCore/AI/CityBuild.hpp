@@ -9,7 +9,7 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 #include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/IndexList.hpp"
+#include "GameCore/DefinitionIndexLists.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Trade/City.hpp"

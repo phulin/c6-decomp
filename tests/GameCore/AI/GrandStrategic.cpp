@@ -7,16 +7,13 @@
 // XP2 test 0x211e2b0 GrandStrategic::Read
 // XP2 test 0x2120740 GrandStrategic::Initialize
 // XP2 test 0x21208b0 GrandStrategic::InitArchive
-// XP2 test 0x2120ea0 GrandStrategic::InitializeSignals
 // XP2 test 0x21214c0 GrandStrategic::InitializePostLoad
 // XP2 test 0x2121570 GrandStrategic::Uninitialize
-// XP2 test 0x2121790 GrandStrategic::IsPursuingStrategy
 // XP2 test 0x2122c30 GrandStrategic::CommemorateEraChange
 // XP2 test 0x2123050 GrandStrategic::OnCityConverted
 // XP2 test 0x2123170 GrandStrategic::OnEraChanged
 // XP2 test 0x2123270 GrandStrategic::OnPopulationChanged
 // XP2 test 0x21232e0 GrandStrategic::DesiredYieldBonus
 // XP2 test 0x2123ba0 GrandStrategic::GetBestSettleLocations
-// XP2 test 0x21de290 GrandStrategic::IsOnIsland
 // XP2 test 0x2702e50 GrandStrategic::GetScriptedUnitCommands
 // XP2 test 0x29fbcc0 GrandStrategic::GetAgendaPreference

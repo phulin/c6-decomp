@@ -25,16 +25,12 @@ public:
     // Linux XP2 RVA 0x21011c0 0x2100f10 0x2101090 0x2101040 0x2100de0 0x2101220 0x2100d90 0x2100d40
     Handler() = default;
 
-    // XP2 declaration 0x2102a20
     // XP2 declaration 0x2102da0
     // XP2 declaration 0x2102170
     // XP2 declaration 0x2102340
-    // XP2 declaration 0x21024f0
-    // XP2 declaration 0x2101c40
     // XP2 declaration 0x2101fc0
     // XP2 declaration 0x21026a0
     // XP2 declaration 0x21039b0
-    // XP2 declaration 0x2103b60
     template<class Repository>
     void Initialize(const char* itemTable, const char* itemColumn, const T&& defaultVal,
                     const Repository& repository, LISTFUNC&& list);
@@ -73,11 +69,7 @@ public:
     // XP2 declaration 0x203b170
     void ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap);
     void ExecuteLeaderQuery(LIST& list, const char* leaderName, CivilizationTypes civ, HandicapTypes handicap);
-    // XP2 declaration 0x21dd620
-    // XP2 declaration 0x21dd7b0
     // XP2 declaration 0x21ddae0
-    // XP2 declaration 0x21dd940
-    // XP2 declaration 0x21ddc70
     void AddListDirectly(const char* listName, Player::Instance& player, HandicapTypes handicap, bool removeValue);
 
 private:

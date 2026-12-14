@@ -1,4 +1,8 @@
 #include <exception>
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Definition/Strategy.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
 #include <utility>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/Functions.hpp"
@@ -5013,15 +5017,30 @@ void GlobalAi::Initialize() {
         m_boostSupport.Initialize();
         m_diplomaticSupport.Initialize();
         m_operationsSupport.Initialize();
+        m_victorySupport.Initialize();
         const auto yields = Definitions::GetYieldDefinitions().GetCount();
         m_yieldAdvantage.edit().assign(yields, FixedPoint{});
         m_yieldError.edit().assign(yields, FixedPoint{});
         if (Context::Globals::GetGameplayDatabase()) {
+            m_citySettlementQuery.Initialize("SettlementPreferences", "PreferenceType", 0,
+                Definitions::GetSettlementPreferenceDefinitions(),
+                // Linux XP2 RVA 0x20fb320
+                [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().EditSettlementValues(); });
             m_citySpecializationQuery.Initialize("AiBuildSpecializations", "SpecializationType", 0,
                 Definitions::GetAiBuildSpecializationDefinitions(), {});
             m_cityTriggersQuery.Initialize("CityEvents", "EventType", String::Basic{},
                 Definitions::GetCityEventDefinitions(), {});
 
+            m_favoredTechQuery.Initialize("Technologies", "TechnologyType", false,
+                Definitions::GetTechnologyDefinitions(),
+                // Linux XP2 RVA 0x20fb4a0
+                [](Player::Instance& player) -> auto& { return player.GetResearchAI().EditFavoredTechs(); });
+            m_playerPseudoYieldBonusQuery.Initialize("PseudoYields", "PseudoYieldType", FixedPointT<8>{},
+                Definitions::GetPseudoYieldDefinitions(),
+                // Linux XP2 RVA 0x20fc550
+                [](Player::Instance& player) -> auto& {
+                    return player.GetGrandStrategicAI().GetPseudoyieldPriorityBoosts();
+                });
             m_scoutUseQuery.Initialize("AiScoutUses", "ScoutUseType", FixedPointT<8>{0},
                 Definitions::GetAiScoutUseDefinitions(),
                 // Linux XP2 RVA 0x20fc610
@@ -5130,14 +5149,21 @@ void GlobalAi::Initialize() {
                     const unsigned delta = Lists::GetQueryVal<int>(query);
                     current = static_cast<int>(current + (remove ? -delta : delta));
                 }, {});
+            m_victoryStrategyQuery.Initialize("Strategies", "StrategyType", 0,
+                Definitions::GetStrategyDefinitions(), {});
         }
     } catch (...) {
         m_unitEfficiencies.Uninitialize();
         m_boostSupport.Uninitialize();
         m_techBoostSupportQuery = {};
+        m_victorySupport.Uninitialize();
         m_operationsSupport.Uninitialize();
         m_diplomaticSupport.Uninitialize();
         indices = {};
+        m_citySettlementQuery = {};
+        m_favoredTechQuery = {};
+        m_playerPseudoYieldBonusQuery = {};
+        m_victoryStrategyQuery = {};
         m_citySpecializationQuery = {};
         m_cityTriggersQuery = {};
         m_favoredWonderQuery = {};
@@ -6246,6 +6272,7 @@ void GlobalAi::Uninitialize() {
     m_unitEfficiencies.Uninitialize();
     m_boostSupport.Uninitialize();
     m_operationsSupport.Uninitialize();
+    m_victorySupport.Uninitialize();
     m_diplomaticSupport.Uninitialize();
     job_list.clear();
     // XP2 resets only this subset, leaving list queries alive until destruction.
@@ -6717,13 +6744,9 @@ const GlobalAi::UnitAbilityModifiers& GlobalAi::GetUnitAbilityModifierAnalyzers(
     return *m_unitAbilityModifiers;
 }
 
-// XP2 pending 0x21dd450
+// Linux XP2 RVA 0x21dd450
 GameCore::AI::VictorySupportFunctions & GlobalAi::GetVictorySupport() {
-    /* XP2 assembly
-    0x21dd450: lea    rax,[rdi+0x3b8]
-    0x21dd457: ret
-    */
-    ::xp2::unimplemented(0x21dd450);
+    return m_victorySupport;
 }
 
 // Linux XP2 RVA 0x21dd530

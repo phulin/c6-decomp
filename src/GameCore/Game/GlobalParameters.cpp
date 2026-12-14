@@ -755,13 +755,9 @@ float GlobalParameters::AI_DISCOUNT_RATE() const {
     ::xp2::unimplemented(0x2101ba0);
 }
 
-// XP2 pending 0x2127c50
+// Linux XP2 RVA 0x2127c50
 int GlobalParameters::AI_ISLAND_COAST_PERCENTAGE() const {
-    /* XP2 assembly
-    0x2127c50: mov    eax,DWORD PTR [rdi+0x14]
-    0x2127c53: ret
-    */
-    ::xp2::unimplemented(0x2127c50);
+    return m_AI_ISLAND_COAST_PERCENTAGE;
 }
 
 // XP2 pending 0x29b0e20

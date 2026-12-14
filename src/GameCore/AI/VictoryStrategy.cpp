@@ -1,6 +1,26 @@
 #include "GameCore/AI/VictoryStrategy.hpp"
+#include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/AiList.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Strategy.hpp"
+#include "GameCore/Definition/StrategyCondition.hpp"
+#include "GameCore/Definition/Strategy_Priority.hpp"
+#include "GameCore/Definition/Strategy_YieldPriority.hpp"
+#include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/VictoryManager.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+
+#include <algorithm>
+#include <cstring>
 
 namespace GameCore::AI {
 
@@ -68,161 +88,27 @@ GameCore::AI::VictoryStrategy & VictoryStrategy::operator=(const GameCore::AI::V
     xp2::unimplemented(0x21309b0);
 }
 
-// XP2 pending 0x21d8390
+// Linux XP2 RVA 0x21d8390
 void VictoryStrategy::InitializeLists(const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x21d8390: push   rbp
-    0x21d8391: push   r15
-    0x21d8393: push   r14
-    0x21d8395: push   r13
-    0x21d8397: push   r12
-    0x21d8399: push   rbx
-    0x21d839a: sub    rsp,0x18
-    0x21d839e: mov    r15,rsi
-    0x21d83a1: mov    r13,rdi
-    0x21d83a4: call   1e610c0 <GameCore::Definitions::GetStrategyDefinitions()@plt>
-    0x21d83a9: mov    r14,rax
-    0x21d83ac: mov    rdi,r15
-    0x21d83af: call   1f7cfc0 <GameCore::AI::GlobalAi::HasAiPersonality(GameCore::Player::Instance const*)@plt>
-    0x21d83b4: test   al,al
-    0x21d83b6: je     21d845c
-    0x21d83bc: mov    rdi,r15
-    0x21d83bf: call   1f82820 <GameCore::AI::GlobalAi::GetLeaderType(GameCore::Player::Instance const*)@plt>
-    0x21d83c4: mov    ebp,eax
-    0x21d83c6: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21d83cb: mov    rdi,rax
-    0x21d83ce: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21d83d3: mov    rdi,rax
-    0x21d83d6: call   1f320f0 <GameCore::AI::GlobalAi::GetVictoryStrategyHandler()@plt>
-    0x21d83db: cmp    ebp,0xffffffff
-    0x21d83de: je     21d8431
-    0x21d83e0: mov    QWORD PTR [rsp+0x10],rax
-    0x21d83e5: call   1f50f90 <GameCore::Definitions::GetLeaderDefinitions()@plt>
-    0x21d83ea: mov    rdi,rax
-    0x21d83ed: mov    esi,ebp
-    0x21d83ef: call   1f8e8b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::At(unsigned int) const@plt>
-    0x21d83f4: mov    rdi,rax
-    0x21d83f7: call   1e61160 <GameCore::Definition::Leader::GetLeaderType() const@plt>
-    0x21d83fc: mov    rbx,rax
-    0x21d83ff: lea    rbp,[r13+0xa8]
-    0x21d8406: mov    rdi,r15
-    0x21d8409: call   1f5a0e0 <GameCore::Player::Instance::GetCivilizationType() const@plt>
-    0x21d840e: mov    r12d,eax
-    0x21d8411: mov    rdi,r15
-    0x21d8414: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x21d8419: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d841e: mov    rsi,rbp
-    0x21d8421: mov    rdx,rbx
-    0x21d8424: mov    ecx,r12d
-    0x21d8427: mov    r8d,eax
-    0x21d842a: call   1eb4050 <GameCore::AI::Lists::Handler<int>::ExecuteLeaderQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x21d842f: jmp    21d845c
-    0x21d8431: lea    rbp,[r13+0xa8]
-    0x21d8438: call   1e610c0 <GameCore::Definitions::GetStrategyDefinitions()@plt>
-    0x21d843d: mov    rdi,rax
-    0x21d8440: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d8445: mov    DWORD PTR [rsp+0x8],0x0
-    0x21d844d: lea    rdx,[rsp+0x8]
-    0x21d8452: mov    rdi,rbp
-    0x21d8455: mov    esi,eax
-    0x21d8457: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21d845c: lea    rbp,[r13+0x30]
-    0x21d8460: mov    rdi,r14
-    0x21d8463: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d8468: mov    BYTE PTR [rsp+0x8],0x0
-    0x21d846d: lea    rdx,[rsp+0x8]
-    0x21d8472: mov    rdi,rbp
-    0x21d8475: mov    esi,eax
-    0x21d8477: call   1e30190 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, bool const&)@plt>
-    0x21d847c: lea    rbp,[r13+0x48]
-    0x21d8480: mov    rdi,r14
-    0x21d8483: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d8488: mov    BYTE PTR [rsp+0x8],0x0
-    0x21d848d: lea    rdx,[rsp+0x8]
-    0x21d8492: mov    rdi,rbp
-    0x21d8495: mov    esi,eax
-    0x21d8497: call   1e30190 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, bool const&)@plt>
-    0x21d849c: lea    rbp,[r13+0x60]
-    0x21d84a0: mov    rdi,r14
-    0x21d84a3: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d84a8: mov    BYTE PTR [rsp+0x8],0x0
-    0x21d84ad: lea    rdx,[rsp+0x8]
-    0x21d84b2: mov    rdi,rbp
-    0x21d84b5: mov    esi,eax
-    0x21d84b7: call   1e30190 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, bool const&)@plt>
-    0x21d84bc: lea    rbp,[r13+0x78]
-    0x21d84c0: mov    rdi,r14
-    0x21d84c3: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d84c8: mov    BYTE PTR [rsp+0x8],0x0
-    0x21d84cd: lea    rdx,[rsp+0x8]
-    0x21d84d2: mov    rdi,rbp
-    0x21d84d5: mov    esi,eax
-    0x21d84d7: call   1e30190 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, bool const&)@plt>
-    0x21d84dc: lea    rbp,[r13+0x90]
-    0x21d84e3: mov    rdi,r14
-    0x21d84e6: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d84eb: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x21d84f3: lea    rdx,[rsp+0x8]
-    0x21d84f8: mov    rdi,rbp
-    0x21d84fb: mov    esi,eax
-    0x21d84fd: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x21d8502: lea    rbp,[r13+0xc0]
-    0x21d8509: call   1e3cf10 <GameCore::Definitions::GetPseudoYieldDefinitions()@plt>
-    0x21d850e: mov    rdi,rax
-    0x21d8511: call   1f47810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>::GetCount() const@plt>
-    0x21d8516: mov    ebx,eax
-    0x21d8518: lea    r14,[rsp+0x8]
-    0x21d851d: xor    esi,esi
-    0x21d851f: mov    rdi,r14
-    0x21d8522: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d8527: mov    rdi,rbp
-    0x21d852a: mov    esi,ebx
-    0x21d852c: mov    rdx,r14
-    0x21d852f: call   1f32130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, FixedPointT<8u> const&)@plt>
-    0x21d8534: add    r13,0xd8
-    0x21d853b: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x21d8540: mov    rdi,rax
-    0x21d8543: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
-    0x21d8548: mov    ebx,eax
-    0x21d854a: lea    rbp,[rsp+0x8]
-    0x21d854f: xor    esi,esi
-    0x21d8551: mov    rdi,rbp
-    0x21d8554: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d8559: mov    rdi,r13
-    0x21d855c: mov    esi,ebx
-    0x21d855e: mov    rdx,rbp
-    0x21d8561: call   1f32130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, FixedPointT<8u> const&)@plt>
-    0x21d8566: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x21d856b: mov    rbp,QWORD PTR [rax]
-    0x21d856e: lea    rdx,[rip+0xc5b8b3]        # 2e33e28 <typeinfo name for std::__1::__function::__base<int (int, GameCore::Definition::Project const* const&)>+0x48>
-    0x21d8575: lea    r8,[rip+0xc5b8f0]        # 2e33e6c <typeinfo name for std::__1::__function::__base<int (int, GameCore::Definition::Project const* const&)>+0x8c>
-    0x21d857c: mov    esi,0x1dc59580
-    0x21d8581: xor    ecx,ecx
-    0x21d8583: mov    rdi,rax
-    0x21d8586: call   QWORD PTR [rbp+0x40]
-    0x21d8589: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x21d858e: mov    rbx,rax
-    0x21d8591: mov    rax,QWORD PTR [rbx]
-    0x21d8594: mov    rbp,QWORD PTR [rax+0x28]
-    0x21d8598: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x21d859d: mov    rcx,QWORD PTR [rax]
-    0x21d85a0: mov    esi,0x10b39140
-    0x21d85a5: mov    rdi,rax
-    0x21d85a8: call   QWORD PTR [rcx+0x20]
-    0x21d85ab: movzx  edx,al
-    0x21d85ae: mov    esi,0x1dc59580
-    0x21d85b3: mov    rdi,rbx
-    0x21d85b6: call   rbp
-    0x21d85b8: add    rsp,0x18
-    0x21d85bc: pop    rbx
-    0x21d85bd: pop    r12
-    0x21d85bf: pop    r13
-    0x21d85c1: pop    r14
-    0x21d85c3: pop    r15
-    0x21d85c5: pop    rbp
-    0x21d85c6: ret
-    */
-    xp2::unimplemented(0x21d8390);
+    const auto count = Definitions::GetStrategyDefinitions().GetCount();
+    // Host catalogs may lack a prepared leader query.
+    m_extraStrategyConditions.assign(count, 0);
+    if (GlobalAi::HasAiPersonality(player)) {
+        const auto leader = GlobalAi::GetLeaderType(player);
+        if (leader != LeaderTypes{-1}) {
+            auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
+            const auto* name = Definitions::GetLeaderDefinitions().At(unsigned(leader))->GetLeaderType();
+            handler.ExecuteLeaderQuery(m_extraStrategyConditions, name,
+                CivilizationTypes{player->GetCivilizationType(player->game->config)}, HandicapTypes{player->difficulty});
+        }
+    }
+    m_pursuingStrategies.assign(count, false);
+    m_forbiddenStrategies.assign(count, false);
+    m_mustChangeState.assign(count, false);
+    m_meetsExclusiveCondition.assign(count, false);
+    m_nextTurnChangeAllowed.assign(count, -1);
+    m_pseudoYieldPriorities.assign(Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPointT<8>{});
+    m_yieldPriorities.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>{});
 }
 
 // XP2 pending 0x21d8620
@@ -337,35 +223,10 @@ VictoryStrategy::VictoryStrategy() : m_player(nullptr) {
 // Linux XP2 RVA 0x21d8900
 VictoryStrategy::~VictoryStrategy() = default;
 
-// XP2 pending 0x21d89a0
+// Linux XP2 RVA 0x21d89a0
 void VictoryStrategy::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x21d89a0: push   r15
-    0x21d89a2: push   r14
-    0x21d89a4: push   rbx
-    0x21d89a5: sub    rsp,0x10
-    0x21d89a9: mov    r15,rdi
-    0x21d89ac: lea    r14,[rsp+0x8]
-    0x21d89b1: mov    rdi,r14
-    0x21d89b4: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x21d89b9: lea    rbx,[r15+0x28]
-    0x21d89bd: mov    rdi,rbx
-    0x21d89c0: mov    rsi,r14
-    0x21d89c3: call   1efe620 <GameCore::ParentPtr<GameCore::Player::Instance>::operator=(GameCore::ParentPtr<GameCore::Player::Instance> const&)@plt>
-    0x21d89c8: mov    rdi,r14
-    0x21d89cb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x21d89d0: mov    rdi,rbx
-    0x21d89d3: call   1e2ed00 <GameCore::ParentPtr<GameCore::Player::Instance>::edit()@plt>
-    0x21d89d8: mov    rdi,r15
-    0x21d89db: mov    rsi,rax
-    0x21d89de: call   1eb4260 <GameCore::AI::VictoryStrategy::InitializeLists(GameCore::Player::Instance const*)@plt>
-    0x21d89e3: add    rsp,0x10
-    0x21d89e7: pop    rbx
-    0x21d89e8: pop    r14
-    0x21d89ea: pop    r15
-    0x21d89ec: ret
-    */
-    xp2::unimplemented(0x21d89a0);
+    m_player = player;
+    InitializeLists(m_player.edit());
 }
 
 // XP2 pending 0x21d89f0
@@ -414,7 +275,40 @@ void VictoryStrategy::InitializePostLoad() {
     xp2::unimplemented(0x21d89f0);
 }
 
-// XP2 pending 0x21d8a70
+void VictoryStrategy::applyPriorities(const Definition::Strategy& strategy, bool remove) {
+    for (const auto* row : strategy.GetYieldCollection()) {
+        if (!row) continue;
+        const auto change = [&](auto& value) {
+            const FixedPointT<8> delta(static_cast<float>(row->GetPercentageDelta()) * 0.01f);
+            value.SetRaw(static_cast<int>(unsigned(value.GetRaw()) +
+                (remove ? 0u - delta.GetRaw() : unsigned(delta.GetRaw()))));
+        };
+        if (const auto* yield = row->GetYieldReference())
+            change(m_yieldPriorities[yield->GetCollectionIndex()]);
+        if (const auto* pseudo = row->GetPseudoYieldReference())
+            change(m_pseudoYieldPriorities[pseudo->GetCollectionIndex()]);
+    }
+    const auto& lists = Definitions::GetAiListDefinitions();
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    for (const auto* priority : strategy.GetPriorityCollection()) {
+        if (!priority) continue;
+        const char* name = priority->GetListType();
+        for (const auto& list : lists) {
+            if (std::strcmp(name, list->GetListType())) continue;
+            const auto system = Utilities::MakeHash(list->GetSystem());
+            const auto apply = [&](auto& handler) {
+                handler.AddListDirectly(name, *m_player, HandicapTypes{m_player->difficulty}, remove);
+            };
+            if (system == Utilities::MakeHash("SettlementPreferences")) apply(ai.GetCitySettlementHandler());
+            else if (system == Utilities::MakeHash("PlotEvaluations")) apply(ai.GetCitySiteHandler());
+            else if (system == Utilities::MakeHash("PseudoYields")) apply(ai.GetPseudoYieldBonusHandler());
+            else if (system == Utilities::MakeHash("Technologies") && m_player->research_ai)
+                apply(ai.GetTechsHandler());
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21d8a70
 void VictoryStrategy::StartStrategy(const GameCore::Definition::Strategy & strategy, bool signalStart) {
     /* XP2 assembly
     0x21d8a70: push   rbp
@@ -739,202 +633,48 @@ void VictoryStrategy::StartStrategy(const GameCore::Definition::Strategy & strat
     0x21d8f89: pop    rbp
     0x21d8f8a: ret
     */
-    xp2::unimplemented(0x21d8a70);
+    applyPriorities(strategy, false);
+    if (signalStart) {
+        const unsigned index = strategy.GetCollectionIndex();
+        m_nextTurnChangeAllowed[index] =
+            static_cast<int>(unsigned(m_player->game->GetCurrentGameTurn()) + MIN_TIME_IN_STRATEGY);
+        m_player->game->GetSignals().ai_strategy_change.Emit(*m_player, index, true);
+    }
 }
 
-// XP2 pending 0x21d8f90
+// Linux XP2 RVA 0x21d8f90
 void VictoryStrategy::Uninitialize() {
-    /* XP2 assembly
-    0x21d8f90: push   rbx
-    0x21d8f91: mov    rbx,rdi
-    0x21d8f94: lea    rdi,[rbx+0x30]
-    0x21d8f98: call   1e1d4e0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21d8f9d: lea    rdi,[rbx+0x48]
-    0x21d8fa1: call   1e1d4e0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21d8fa6: lea    rdi,[rbx+0x90]
-    0x21d8fad: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21d8fb2: lea    rdi,[rbx+0xc0]
-    0x21d8fb9: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21d8fbe: add    rbx,0xd8
-    0x21d8fc5: mov    rdi,rbx
-    0x21d8fc8: pop    rbx
-    0x21d8fc9: jmp    1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x21d8f90);
+    m_pursuingStrategies.clear();
+    m_forbiddenStrategies.clear();
+    m_nextTurnChangeAllowed.clear();
+    m_pseudoYieldPriorities.clear();
+    m_yieldPriorities.clear();
 }
 
-// XP2 pending 0x21d8fd0
+// Linux XP2 RVA 0x21d8fd0
 void VictoryStrategy::DoTurnActivate() {
-    /* XP2 assembly
-    0x21d8fd0: push   rbp
-    0x21d8fd1: push   r15
-    0x21d8fd3: push   r14
-    0x21d8fd5: push   r13
-    0x21d8fd7: push   r12
-    0x21d8fd9: push   rbx
-    0x21d8fda: sub    rsp,0x18
-    0x21d8fde: mov    r14,rdi
-    0x21d8fe1: call   1e610c0 <GameCore::Definitions::GetStrategyDefinitions()@plt>
-    0x21d8fe6: mov    r13,rax
-    0x21d8fe9: mov    rdi,r13
-    0x21d8fec: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d8ff1: test   eax,eax
-    0x21d8ff3: je     21d90f1
-    0x21d8ff9: lea    rbp,[r14+0x78]
-    0x21d8ffd: lea    r15,[r14+0x30]
-    0x21d9001: lea    rax,[r14+0x60]
-    0x21d9005: mov    QWORD PTR [rsp+0x10],rax
-    0x21d900a: xor    ebx,ebx
-    0x21d900c: nop    DWORD PTR [rax+0x0]
-    0x21d9010: mov    rdi,r13
-    0x21d9013: mov    esi,ebx
-    0x21d9015: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d901a: mov    rdi,rax
-    0x21d901d: call   1f01cb0 <GameCore::Definition::Strategy::GetVictoryReference() const@plt>
-    0x21d9022: test   rax,rax
-    0x21d9025: je     21d9059
-    0x21d9027: mov    rdi,rbp
-    0x21d902a: mov    rsi,rbx
-    0x21d902d: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9032: cmp    BYTE PTR [rax],0x0
-    0x21d9035: je     21d9059
-    0x21d9037: mov    rdi,r15
-    0x21d903a: mov    rsi,rbx
-    0x21d903d: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9042: cmp    BYTE PTR [rax],0x0
-    0x21d9045: jne    21d9071
-    0x21d9047: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d904c: mov    rsi,rbx
-    0x21d904f: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9054: cmp    BYTE PTR [rax],0x0
-    0x21d9057: jne    21d9071
-    0x21d9059: add    rbx,0x1
-    0x21d905d: mov    rdi,r13
-    0x21d9060: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d9065: mov    eax,eax
-    0x21d9067: cmp    rbx,rax
-    0x21d906a: jb     21d9010
-    0x21d906c: jmp    21d90f1
-    0x21d9071: mov    rdi,r13
-    0x21d9074: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d9079: test   eax,eax
-    0x21d907b: je     21d90f1
-    0x21d907d: xor    ebp,ebp
-    0x21d907f: mov    DWORD PTR [rsp+0xc],0x0
-    0x21d9087: nop    WORD PTR [rax+rax*1+0x0]
-    0x21d9090: mov    rdi,r13
-    0x21d9093: mov    esi,ebp
-    0x21d9095: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d909a: mov    rdi,rax
-    0x21d909d: call   1f01cb0 <GameCore::Definition::Strategy::GetVictoryReference() const@plt>
-    0x21d90a2: cmp    rbx,rbp
-    0x21d90a5: je     21d90dc
-    0x21d90a7: test   rax,rax
-    0x21d90aa: je     21d90dc
-    0x21d90ac: mov    r12,r14
-    0x21d90af: mov    rdi,r15
-    0x21d90b2: mov    rsi,rbp
-    0x21d90b5: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d90ba: movzx  r14d,BYTE PTR [rax]
-    0x21d90be: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d90c3: mov    rsi,rbp
-    0x21d90c6: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d90cb: test   r14b,r14b
-    0x21d90ce: je     21d90d6
-    0x21d90d0: mov    cl,0x1
-    0x21d90d2: mov    DWORD PTR [rsp+0xc],ecx
-    0x21d90d6: mov    BYTE PTR [rax],r14b
-    0x21d90d9: mov    r14,r12
-    0x21d90dc: add    rbp,0x1
-    0x21d90e0: mov    rdi,r13
-    0x21d90e3: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d90e8: mov    eax,eax
-    0x21d90ea: cmp    rbp,rax
-    0x21d90ed: jb     21d9090
-    0x21d90ef: jmp    21d90f9
-    0x21d90f1: mov    DWORD PTR [rsp+0xc],0x0
-    0x21d90f9: mov    rdi,r13
-    0x21d90fc: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d9101: test   eax,eax
-    0x21d9103: je     21d91e7
-    0x21d9109: lea    r15,[r14+0x60]
-    0x21d910d: lea    rbx,[r14+0x30]
-    0x21d9111: lea    r12,[r14+0x48]
-    0x21d9115: xor    ebp,ebp
-    0x21d9117: nop    WORD PTR [rax+rax*1+0x0]
-    0x21d9120: mov    rdi,r15
-    0x21d9123: mov    rsi,rbp
-    0x21d9126: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d912b: cmp    BYTE PTR [rax],0x0
-    0x21d912e: je     21d91d0
-    0x21d9134: mov    rdi,rbx
-    0x21d9137: mov    rsi,rbp
-    0x21d913a: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d913f: cmp    BYTE PTR [rax],0x0
-    0x21d9142: je     21d9180
-    0x21d9144: mov    rdi,r13
-    0x21d9147: mov    esi,ebp
-    0x21d9149: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d914e: test   rax,rax
-    0x21d9151: je     21d916d
-    0x21d9153: mov    rdi,r13
-    0x21d9156: mov    esi,ebp
-    0x21d9158: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d915d: mov    edx,0x1
-    0x21d9162: mov    rdi,r14
-    0x21d9165: mov    rsi,rax
-    0x21d9168: call   1ec3af0 <GameCore::AI::VictoryStrategy::EndStrategy(GameCore::Definition::Strategy const&, bool)@plt>
-    0x21d916d: mov    rdi,rbx
-    0x21d9170: mov    rsi,rbp
-    0x21d9173: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9178: mov    BYTE PTR [rax],0x0
-    0x21d917b: jmp    21d91d0
-    0x21d917d: nop    DWORD PTR [rax]
-    0x21d9180: mov    rdi,r12
-    0x21d9183: mov    rsi,rbp
-    0x21d9186: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d918b: cmp    BYTE PTR [rax],0x0
-    0x21d918e: jne    21d91d0
-    0x21d9190: mov    rdi,r13
-    0x21d9193: mov    esi,ebp
-    0x21d9195: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d919a: test   rax,rax
-    0x21d919d: je     21d91b9
-    0x21d919f: mov    rdi,r13
-    0x21d91a2: mov    esi,ebp
-    0x21d91a4: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d91a9: mov    edx,0x1
-    0x21d91ae: mov    rdi,r14
-    0x21d91b1: mov    rsi,rax
-    0x21d91b4: call   1f46a10 <GameCore::AI::VictoryStrategy::StartStrategy(GameCore::Definition::Strategy const&, bool)@plt>
-    0x21d91b9: mov    rdi,rbx
-    0x21d91bc: mov    rsi,rbp
-    0x21d91bf: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d91c4: mov    BYTE PTR [rax],0x1
-    0x21d91c7: nop    WORD PTR [rax+rax*1+0x0]
-    0x21d91d0: add    rbp,0x1
-    0x21d91d4: mov    rdi,r13
-    0x21d91d7: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d91dc: mov    eax,eax
-    0x21d91de: cmp    rbp,rax
-    0x21d91e1: jb     21d9120
-    0x21d91e7: mov    eax,DWORD PTR [rsp+0xc]
-    0x21d91eb: and    al,0x1
-    0x21d91ed: movzx  esi,al
-    0x21d91f0: mov    rdi,r14
-    0x21d91f3: add    rsp,0x18
-    0x21d91f7: pop    rbx
-    0x21d91f8: pop    r12
-    0x21d91fa: pop    r13
-    0x21d91fc: pop    r14
-    0x21d91fe: pop    r15
-    0x21d9200: pop    rbp
-    0x21d9201: jmp    1facd50 <GameCore::AI::VictoryStrategy::LogVictories(bool) const@plt>
-    */
-    xp2::unimplemented(0x21d8fd0);
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    for (unsigned i = 0; i < strategies.GetCount(); ++i) {
+        if (!strategies.At(i)->GetVictoryReference() || !m_meetsExclusiveCondition[i] ||
+            (!m_pursuingStrategies[i] && !m_mustChangeState[i])) continue;
+        for (unsigned j = 0; j < strategies.GetCount(); ++j)
+            if (i != j && strategies.At(j)->GetVictoryReference())
+                m_mustChangeState[j] = m_pursuingStrategies[j];
+        break;
+    }
+    for (unsigned i = 0; i < strategies.GetCount(); ++i) {
+        if (!m_mustChangeState[i]) continue;
+        if (m_pursuingStrategies[i]) {
+            EndStrategy(*strategies.At(i), true);
+            m_pursuingStrategies[i] = false;
+        } else if (!m_forbiddenStrategies[i]) {
+            StartStrategy(*strategies.At(i), true);
+            m_pursuingStrategies[i] = true;
+        }
+    }
 }
 
-// XP2 pending 0x21d9210
+// Linux XP2 RVA 0x21d9210
 void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strategy, bool signalEnd) {
     /* XP2 assembly
     0x21d9210: push   rbp
@@ -1259,7 +999,9 @@ void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strateg
     0x21d9733: pop    rbp
     0x21d9734: ret
     */
-    xp2::unimplemented(0x21d9210);
+    applyPriorities(strategy, true);
+    if (signalEnd)
+        m_player->game->GetSignals().ai_strategy_change.Emit(*m_player, strategy.GetCollectionIndex(), false);
 }
 
 // XP2 pending 0x21d9740
@@ -1410,293 +1152,45 @@ void VictoryStrategy::LogVictories(bool startedExclusive) const {
 
 // Linux XP2 RVA 0x21d9960
 void VictoryStrategy::Execute(const uint32_t nThreadID) {
-    /* XP2 assembly
-    0x21d9960: push   rbp
-    0x21d9961: push   r15
-    0x21d9963: push   r14
-    0x21d9965: push   r13
-    0x21d9967: push   r12
-    0x21d9969: push   rbx
-    0x21d996a: sub    rsp,0x78
-    0x21d996e: mov    r14,rdi
-    0x21d9971: call   1e610c0 <GameCore::Definitions::GetStrategyDefinitions()@plt>
-    0x21d9976: mov    r12,rax
-    0x21d9979: lea    rbp,[r14+0x60]
-    0x21d997d: mov    rdi,rbp
-    0x21d9980: call   1ea1790 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21d9985: mov    rbx,rax
-    0x21d9988: mov    r15,rbp
-    0x21d998b: mov    rdi,rbp
-    0x21d998e: call   1f56fb0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21d9993: mov    rcx,rax
-    0x21d9996: sub    rcx,rbx
-    0x21d9999: test   rcx,rcx
-    0x21d999c: jle    21d99c8
-    0x21d999e: lea    rcx,[rbx-0x1]
-    0x21d99a2: sub    rcx,rax
-    0x21d99a5: cmp    rcx,0xfffffffffffffffd
-    0x21d99a9: mov    rdx,0xfffffffffffffffe
-    0x21d99b0: cmovg  rdx,rcx
-    0x21d99b4: add    rdx,rax
-    0x21d99b7: add    rdx,0x2
-    0x21d99bb: sub    rdx,rbx
-    0x21d99be: xor    esi,esi
-    0x21d99c0: mov    rdi,rbx
-    0x21d99c3: call   1f59c70 <memset@plt>
-    0x21d99c8: mov    QWORD PTR [rsp+0x38],r14
-    0x21d99cd: lea    rbx,[r14+0x78]
-    0x21d99d1: mov    rdi,rbx
-    0x21d99d4: call   1ea1790 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21d99d9: mov    r14,rax
-    0x21d99dc: mov    QWORD PTR [rsp+0x58],rbx
-    0x21d99e1: mov    rdi,rbx
-    0x21d99e4: call   1f56fb0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21d99e9: mov    rcx,rax
-    0x21d99ec: sub    rcx,r14
-    0x21d99ef: test   rcx,rcx
-    0x21d99f2: jle    21d9a1e
-    0x21d99f4: lea    rcx,[r14-0x1]
-    0x21d99f8: sub    rcx,rax
-    0x21d99fb: cmp    rcx,0xfffffffffffffffd
-    0x21d99ff: mov    rdx,0xfffffffffffffffe
-    0x21d9a06: cmovg  rdx,rcx
-    0x21d9a0a: add    rdx,rax
-    0x21d9a0d: add    rdx,0x2
-    0x21d9a11: sub    rdx,r14
-    0x21d9a14: xor    esi,esi
-    0x21d9a16: mov    rdi,r14
-    0x21d9a19: call   1f59c70 <memset@plt>
-    0x21d9a1e: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21d9a23: mov    rdi,rax
-    0x21d9a26: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21d9a2b: mov    rdi,rax
-    0x21d9a2e: call   1edfc80 <GameCore::AI::GlobalAi::GetVictorySupport()@plt>
-    0x21d9a33: mov    QWORD PTR [rsp+0x68],rax
-    0x21d9a38: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21d9a3d: mov    rdi,rax
-    0x21d9a40: call   1e724c0 <GameCore::Game::Instance::GetVictoryManager()@plt>
-    0x21d9a45: mov    r13,rax
-    0x21d9a48: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21d9a4d: mov    rdi,rax
-    0x21d9a50: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x21d9a55: mov    DWORD PTR [rsp+0x2c],eax
-    0x21d9a59: mov    rdi,r12
-    0x21d9a5c: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d9a61: test   eax,eax
-    0x21d9a63: mov    r14,r15
-    0x21d9a66: je     21d9d86
-    0x21d9a6c: mov    rax,QWORD PTR [rsp+0x38]
-    0x21d9a71: lea    rbx,[rax+0x48]
-    0x21d9a75: lea    rcx,[rax+0xa8]
-    0x21d9a7c: mov    QWORD PTR [rsp+0x48],rcx
-    0x21d9a81: lea    rcx,[rax+0x28]
-    0x21d9a85: mov    QWORD PTR [rsp+0x60],rcx
-    0x21d9a8a: lea    rcx,[rax+0x30]
-    0x21d9a8e: mov    QWORD PTR [rsp+0x30],rcx
-    0x21d9a93: lea    rax,[rax+0x90]
-    0x21d9a9a: mov    QWORD PTR [rsp+0x50],rax
-    0x21d9a9f: xor    r15d,r15d
-    0x21d9aa2: mov    QWORD PTR [rsp+0x40],r12
-    0x21d9aa7: mov    QWORD PTR [rsp+0x18],r14
-    0x21d9aac: mov    QWORD PTR [rsp+0x20],r13
-    0x21d9ab1: mov    QWORD PTR [rsp+0x10],rbx
-    0x21d9ab6: jmp    21d9cd0
-    0x21d9abb: mov    rdi,rbp
-    0x21d9abe: call   1edc5c0 <GameCore::Definition::Strategy::GetConditionCollection() const@plt>
-    0x21d9ac3: mov    rbx,rax
-    0x21d9ac6: mov    rdi,rbx
-    0x21d9ac9: call   1fb6ed0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StrategyCondition>::begin() const@plt>
-    0x21d9ace: mov    r13,rax
-    0x21d9ad1: mov    rdi,rbx
-    0x21d9ad4: call   1f8e790 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StrategyCondition>::end() const@plt>
-    0x21d9ad9: mov    QWORD PTR [rsp+0x70],rax
-    0x21d9ade: cmp    r13,rax
-    0x21d9ae1: je     21d9bc6
-    0x21d9ae7: mov    DWORD PTR [rsp+0xc],0x0
-    0x21d9aef: mov    DWORD PTR [rsp+0x8],0x0
-    0x21d9af7: nop    WORD PTR [rax+rax*1+0x0]
-    0x21d9b00: mov    rdi,QWORD PTR [r13+0x0]
-    0x21d9b04: test   rdi,rdi
-    0x21d9b07: je     21d9bb5
-    0x21d9b0d: mov    rbx,rbp
-    0x21d9b10: call   1e6e480 <GameCore::Definition::StrategyCondition::GetConditionFunctionHash() const@plt>
-    0x21d9b15: mov    ebp,eax
-    0x21d9b17: mov    rdi,QWORD PTR [rsp+0x60]
-    0x21d9b1c: call   1f374d0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator*()@plt>
-    0x21d9b21: mov    r14,rax
-    0x21d9b24: mov    rdi,QWORD PTR [r13+0x0]
-    0x21d9b28: call   1e53950 <GameCore::Definition::StrategyCondition::GetThresholdValue() const@plt>
-    0x21d9b2d: mov    r12d,eax
-    0x21d9b30: mov    rdi,QWORD PTR [r13+0x0]
-    0x21d9b34: call   1e09520 <GameCore::Definition::StrategyCondition::GetStringValue() const@plt>
-    0x21d9b39: mov    rdi,QWORD PTR [rsp+0x68]
-    0x21d9b3e: mov    esi,ebp
-    0x21d9b40: mov    rdx,r14
-    0x21d9b43: mov    ecx,r12d
-    0x21d9b46: mov    r8,rax
-    0x21d9b49: call   1f99ea0 <GameCore::AI::VictorySupportFunctions::MeetsCondition(unsigned int, GameCore::Player::Instance const&, int, char const*)@plt>
-    0x21d9b4e: test   al,al
-    0x21d9b50: je     21d9b80
-    0x21d9b52: mov    rdi,QWORD PTR [r13+0x0]
-    0x21d9b56: call   1f53280 <GameCore::Definition::StrategyCondition::IsExclusive() const@plt>
-    0x21d9b5b: test   al,al
-    0x21d9b5d: je     21d9b85
-    0x21d9b5f: mov    rdi,QWORD PTR [rsp+0x58]
-    0x21d9b64: mov    rsi,r15
-    0x21d9b67: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9b6c: mov    BYTE PTR [rax],0x1
-    0x21d9b6f: jmp    21d9b8a
-    0x21d9b71: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21d9b80: mov    rbp,rbx
-    0x21d9b83: jmp    21d9bb5
-    0x21d9b85: add    DWORD PTR [rsp+0x8],0x1
-    0x21d9b8a: mov    rbp,rbx
-    0x21d9b8d: mov    rdi,QWORD PTR [r13+0x0]
-    0x21d9b91: call   1eb8d50 <GameCore::Definition::StrategyCondition::IsDisqualifier() const@plt>
-    0x21d9b96: test   al,al
-    0x21d9b98: jne    21d9be4
-    0x21d9b9a: mov    rdi,QWORD PTR [r13+0x0]
-    0x21d9b9e: call   1f80440 <GameCore::Definition::StrategyCondition::IsForbidden() const@plt>
-    0x21d9ba3: mov    cl,0x1
-    0x21d9ba5: test   al,al
-    0x21d9ba7: jne    21d9baf
-    0x21d9ba9: mov    eax,DWORD PTR [rsp+0xc]
-    0x21d9bad: mov    ecx,eax
-    0x21d9baf: mov    eax,ecx
-    0x21d9bb1: mov    DWORD PTR [rsp+0xc],eax
-    0x21d9bb5: add    r13,0x8
-    0x21d9bb9: cmp    QWORD PTR [rsp+0x70],r13
-    0x21d9bbe: jne    21d9b00
-    0x21d9bc4: jmp    21d9c0c
-    0x21d9bc6: mov    DWORD PTR [rsp+0x8],0x0
-    0x21d9bce: mov    r12,QWORD PTR [rsp+0x40]
-    0x21d9bd3: mov    r14,QWORD PTR [rsp+0x18]
-    0x21d9bd8: mov    r13,QWORD PTR [rsp+0x20]
-    0x21d9bdd: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21d9be2: jmp    21d9c36
-    0x21d9be4: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d9be9: mov    rsi,r15
-    0x21d9bec: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9bf1: mov    BYTE PTR [rax],0x1
-    0x21d9bf4: mov    rdi,QWORD PTR [rsp+0x18]
-    0x21d9bf9: mov    rsi,r15
-    0x21d9bfc: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9c01: mov    BYTE PTR [rax],0x1
-    0x21d9c04: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x21d9c0c: test   BYTE PTR [rsp+0xc],0x1
-    0x21d9c11: mov    r12,QWORD PTR [rsp+0x40]
-    0x21d9c16: jne    21d9ca0
-    0x21d9c1c: cmp    DWORD PTR [rsp+0x8],0x0
-    0x21d9c21: mov    r14,QWORD PTR [rsp+0x18]
-    0x21d9c26: mov    r13,QWORD PTR [rsp+0x20]
-    0x21d9c2b: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21d9c30: js     21d9d6f
-    0x21d9c36: mov    rdi,QWORD PTR [rsp+0x50]
-    0x21d9c3b: mov    rsi,r15
-    0x21d9c3e: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9c43: mov    ecx,DWORD PTR [rsp+0x2c]
-    0x21d9c47: cmp    ecx,DWORD PTR [rax]
-    0x21d9c49: jl     21d9d6f
-    0x21d9c4f: mov    rdi,rbp
-    0x21d9c52: call   1f1b380 <GameCore::Definition::Strategy::GetNumConditionsNeeded() const@plt>
-    0x21d9c57: mov    ebx,eax
-    0x21d9c59: mov    rdi,QWORD PTR [rsp+0x48]
-    0x21d9c5e: mov    rsi,r15
-    0x21d9c61: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9c66: add    ebx,DWORD PTR [rax]
-    0x21d9c68: mov    rdi,QWORD PTR [rsp+0x30]
-    0x21d9c6d: mov    rsi,r15
-    0x21d9c70: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9c75: mov    rdi,r14
-    0x21d9c78: mov    r14b,BYTE PTR [rax]
-    0x21d9c7b: mov    rbp,rdi
-    0x21d9c7e: mov    rsi,r15
-    0x21d9c81: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9c86: cmp    DWORD PTR [rsp+0x8],ebx
-    0x21d9c8a: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21d9c8f: jl     21d9c95
-    0x21d9c91: xor    r14b,0x1
-    0x21d9c95: mov    BYTE PTR [rax],r14b
-    0x21d9c98: mov    r14,rbp
-    0x21d9c9b: jmp    21d9d6f
-    0x21d9ca0: mov    rdi,QWORD PTR [rsp+0x30]
-    0x21d9ca5: mov    rsi,r15
-    0x21d9ca8: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9cad: mov    bl,BYTE PTR [rax]
-    0x21d9caf: mov    r14,QWORD PTR [rsp+0x18]
-    0x21d9cb4: mov    rdi,r14
-    0x21d9cb7: mov    rsi,r15
-    0x21d9cba: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9cbf: mov    BYTE PTR [rax],bl
-    0x21d9cc1: mov    r13,QWORD PTR [rsp+0x20]
-    0x21d9cc6: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21d9ccb: jmp    21d9d6f
-    0x21d9cd0: mov    rdi,rbx
-    0x21d9cd3: mov    rsi,r15
-    0x21d9cd6: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9cdb: cmp    BYTE PTR [rax],0x0
-    0x21d9cde: jne    21d9d6f
-    0x21d9ce4: mov    rdi,r12
-    0x21d9ce7: mov    esi,r15d
-    0x21d9cea: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d9cef: mov    rbp,rax
-    0x21d9cf2: mov    rdi,rbp
-    0x21d9cf5: call   1f01cb0 <GameCore::Definition::Strategy::GetVictoryReference() const@plt>
-    0x21d9cfa: test   rax,rax
-    0x21d9cfd: je     21d9d1d
-    0x21d9cff: mov    rdi,rbp
-    0x21d9d02: call   1f01cb0 <GameCore::Definition::Strategy::GetVictoryReference() const@plt>
-    0x21d9d07: mov    rdi,rax
-    0x21d9d0a: call   1f5cc60 <GameCore::Definition::Victory::GetCollectionIndex() const@plt>
-    0x21d9d0f: mov    rdi,r13
-    0x21d9d12: mov    esi,eax
-    0x21d9d14: call   1ef1710 <GameCore::Game::VictoryManager::IsVictoryEnabled(GameCore::VictoryTypes) const@plt>
-    0x21d9d19: test   al,al
-    0x21d9d1b: je     21d9d53
-    0x21d9d1d: mov    rdi,rbp
-    0x21d9d20: call   1f1b380 <GameCore::Definition::Strategy::GetNumConditionsNeeded() const@plt>
-    0x21d9d25: mov    ebx,eax
-    0x21d9d27: mov    rdi,QWORD PTR [rsp+0x48]
-    0x21d9d2c: mov    rsi,r15
-    0x21d9d2f: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9d34: add    ebx,DWORD PTR [rax]
-    0x21d9d36: mov    rdi,rbp
-    0x21d9d39: call   1edc5c0 <GameCore::Definition::Strategy::GetConditionCollection() const@plt>
-    0x21d9d3e: mov    rdi,rax
-    0x21d9d41: call   1e61fe0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StrategyCondition>::GetCount() const@plt>
-    0x21d9d46: cmp    ebx,eax
-    0x21d9d48: jle    21d9abb
-    0x21d9d4e: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21d9d53: mov    rdi,rbx
-    0x21d9d56: mov    rsi,r15
-    0x21d9d59: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9d5e: mov    BYTE PTR [rax],0x1
-    0x21d9d61: mov    rdi,r14
-    0x21d9d64: mov    rsi,r15
-    0x21d9d67: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d9d6c: mov    BYTE PTR [rax],0x1
-    0x21d9d6f: add    r15,0x1
-    0x21d9d73: mov    rdi,r12
-    0x21d9d76: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d9d7b: mov    eax,eax
-    0x21d9d7d: cmp    r15,rax
-    0x21d9d80: jb     21d9cd0
-    0x21d9d86: mov    rax,QWORD PTR [rsp+0x38]
-    0x21d9d8b: mov    BYTE PTR [rax+0xf0],0x1
-    0x21d9d92: add    rsp,0x78
-    0x21d9d96: pop    rbx
-    0x21d9d97: pop    r12
-    0x21d9d99: pop    r13
-    0x21d9d9b: pop    r14
-    0x21d9d9d: pop    r15
-    0x21d9d9f: pop    rbp
-    0x21d9da0: ret
-    */
+    const auto& strategies = Definitions::GetStrategyDefinitions();
     std::fill(m_mustChangeState.begin(), m_mustChangeState.end(), false);
     std::fill(m_meetsExclusiveCondition.begin(), m_meetsExclusiveCondition.end(), false);
-    // Per-strategy conditions remain unresolved. Do not publish completion
-    // for a nonempty repository, including the stock minor-player case.
-    if (Definitions::GetStrategyDefinitions().GetCount()) return;
+    auto& support = Context::Globals::GetGame()->GetGlobalAi().GetVictorySupport();
+    const auto* victories = m_player->game->GetVictoryManager();
+    const int turn = m_player->game->GetCurrentGameTurn();
+    for (unsigned i = 0; i < strategies.GetCount(); ++i) {
+        if (m_forbiddenStrategies[i]) continue;
+        const auto& strategy = *strategies.At(i);
+        const auto* victory = strategy.GetVictoryReference();
+        const auto& conditions = strategy.GetConditionCollection();
+        const int needed = static_cast<int>(unsigned(strategy.GetNumConditionsNeeded()) + m_extraStrategyConditions[i]);
+        if ((victory && !(victories ? victories->IsVictoryEnabled(victory->GetCollectionIndex())
+                                    : victory->IsEnabledByDefault())) ||
+            needed > static_cast<int>(conditions.GetCount())) {
+            m_forbiddenStrategies[i] = m_mustChangeState[i] = true;
+            continue;
+        }
+
+        int met = 0;
+        bool forbidden = false;
+        for (const auto* condition : conditions) {
+            if (!condition || !support.MeetsCondition(condition->GetConditionFunctionHash(), *m_player,
+                    condition->GetThresholdValue(), condition->GetStringValue())) continue;
+            if (condition->IsExclusive()) m_meetsExclusiveCondition[i] = true;
+            else ++met;
+            if (condition->IsDisqualifier()) {
+                m_forbiddenStrategies[i] = m_mustChangeState[i] = true;
+                met = -1;
+                break;
+            }
+            if (condition->IsForbidden()) forbidden = true;
+        }
+        // Temporary exclusion overrides the turn lock, including when an
+        // earlier condition was forbidden and a later one disqualified us.
+        if (forbidden) m_mustChangeState[i] = m_pursuingStrategies[i];
+        else if (met >= 0 && turn >= m_nextTurnChangeAllowed[i])
+            m_mustChangeState[i] = m_pursuingStrategies[i] != (met >= needed);
+    }
     m_isDone = true;
 }
 
@@ -1736,35 +1230,11 @@ void VictoryStrategy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     xp2::unimplemented(0x21d9e40);
 }
 
-// XP2 pending 0x21d9ea0
+// Linux XP2 RVA 0x21d9ea0
 bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
-    /* XP2 assembly
-    0x21d9ea0: push   rbp
-    0x21d9ea1: push   rbx
-    0x21d9ea2: push   rax
-    0x21d9ea3: mov    ebp,esi
-    0x21d9ea5: mov    rbx,rdi
-    0x21d9ea8: call   1e610c0 <GameCore::Definitions::GetStrategyDefinitions()@plt>
-    0x21d9ead: test   ebp,ebp
-    0x21d9eaf: js     21d9ed4
-    0x21d9eb1: mov    rdi,rax
-    0x21d9eb4: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d9eb9: cmp    eax,ebp
-    0x21d9ebb: jle    21d9ed4
-    0x21d9ebd: add    rbx,0x30
-    0x21d9ec1: movsxd rsi,ebp
-    0x21d9ec4: mov    rdi,rbx
-    0x21d9ec7: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x21d9ecc: cmp    BYTE PTR [rax],0x0
-    0x21d9ecf: setne  al
-    0x21d9ed2: jmp    21d9ed6
-    0x21d9ed4: xor    eax,eax
-    0x21d9ed6: add    rsp,0x8
-    0x21d9eda: pop    rbx
-    0x21d9edb: pop    rbp
-    0x21d9edc: ret
-    */
-    xp2::unimplemented(0x21d9ea0);
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    return iStrategyIndex >= 0 && unsigned(iStrategyIndex) < strategies.GetCount() &&
+           unsigned(iStrategyIndex) < m_pursuingStrategies.size() && m_pursuingStrategies[iStrategyIndex];
 }
 
 } // namespace GameCore::AI

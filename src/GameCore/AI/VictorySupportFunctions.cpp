@@ -1,89 +1,30 @@
 #include "GameCore/AI/VictorySupportFunctions.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Message/Functions.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x21018a0
-VictorySupportFunctions::~VictorySupportFunctions() {
-    /* XP2 assembly
-    0x21018a0: jmp    1eae8f0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    */
-    xp2::unimplemented(0x21018a0);
-}
+// Linux XP2 RVA 0x21018a0
+VictorySupportFunctions::~VictorySupportFunctions() = default;
 
-// XP2 pending 0x21d9db0
+// Linux XP2 RVA 0x21d9db0
 bool VictorySupportFunctions::MeetsCondition(unsigned int conditionHash, const GameCore::Player::Instance & player, int threshold, const char * stringVal) {
-    /* XP2 assembly
-    0x21d9db0: push   rbp
-    0x21d9db1: push   r15
-    0x21d9db3: push   r14
-    0x21d9db5: push   r13
-    0x21d9db7: push   r12
-    0x21d9db9: push   rbx
-    0x21d9dba: sub    rsp,0x28
-    0x21d9dbe: mov    r14,r8
-    0x21d9dc1: mov    r15d,ecx
-    0x21d9dc4: mov    r12,rdx
-    0x21d9dc7: mov    rbp,rdi
-    0x21d9dca: mov    DWORD PTR [rsp+0x4],esi
-    0x21d9dce: lea    r13,[rsp+0x18]
-    0x21d9dd3: lea    rdx,[rsp+0x4]
-    0x21d9dd8: mov    rdi,r13
-    0x21d9ddb: mov    rsi,rbp
-    0x21d9dde: call   1e52c70 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&)@plt>
-    0x21d9de3: lea    rbx,[rsp+0x8]
-    0x21d9de8: mov    rdi,rbx
-    0x21d9deb: mov    rsi,rbp
-    0x21d9dee: call   1f83780 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::end()@plt>
-    0x21d9df3: mov    rdi,r13
-    0x21d9df6: mov    rsi,rbx
-    0x21d9df9: call   1e77d00 <bool eastl::operator!=<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> >, false>(eastl::hashtable_iterator_base<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> >, false> const&, eastl::hashtable_iterator_base<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> >, false> const&)@plt>
-    0x21d9dfe: test   al,al
-    0x21d9e00: je     21d9e22
-    0x21d9e02: lea    rsi,[rsp+0x4]
-    0x21d9e07: mov    rdi,rbp
-    0x21d9e0a: call   1f48c20 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::operator[](unsigned int const&)@plt>
-    0x21d9e0f: mov    rdi,rax
-    0x21d9e12: mov    rsi,r12
-    0x21d9e15: mov    edx,r15d
-    0x21d9e18: mov    rcx,r14
-    0x21d9e1b: call   1e70e20 <std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)>::operator()(GameCore::Player::Instance const&, int, char const*) const@plt>
-    0x21d9e20: jmp    21d9e24
-    0x21d9e22: xor    eax,eax
-    0x21d9e24: add    rsp,0x28
-    0x21d9e28: pop    rbx
-    0x21d9e29: pop    r12
-    0x21d9e2b: pop    r13
-    0x21d9e2d: pop    r14
-    0x21d9e2f: pop    r15
-    0x21d9e31: pop    rbp
-    0x21d9e32: ret
-    */
-    xp2::unimplemented(0x21d9db0);
+    auto found = m_victoryConditionFunctions.find(conditionHash);
+    return found != m_victoryConditionFunctions.end() && found->second(player, threshold, stringVal);
 }
 
-// XP2 pending 0x21d9ee0
-VictorySupportFunctions::VictorySupportFunctions() {
-    /* XP2 assembly
-    0x21d9ee0: push   r14
-    0x21d9ee2: push   rbx
-    0x21d9ee3: push   rax
-    0x21d9ee4: mov    rbx,rdi
-    0x21d9ee7: lea    rsi,[rip+0xc20d96]        # 2dfac84 <_fini+0xcb0>
-    0x21d9eee: mov    r14,rsp
-    0x21d9ef1: mov    rdi,r14
-    0x21d9ef4: call   1f20bf0 <eastl::allocator::allocator(char const*)@plt>
-    0x21d9ef9: mov    rdi,rbx
-    0x21d9efc: mov    rsi,r14
-    0x21d9eff: call   1e33560 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::hash_map(eastl::allocator const&)@plt>
-    0x21d9f04: add    rsp,0x8
-    0x21d9f08: pop    rbx
-    0x21d9f09: pop    r14
-    0x21d9f0b: ret
-    */
-    xp2::unimplemented(0x21d9ee0);
-}
+// Linux XP2 RVA 0x21d9ee0
+VictorySupportFunctions::VictorySupportFunctions() = default;
 
-// XP2 pending 0x21d9f10
+// Linux XP2 RVA 0x21d9f10
 void VictorySupportFunctions::Initialize() {
     /* XP2 assembly
     0x21d9f10: push   r14
@@ -753,7 +694,35 @@ void VictorySupportFunctions::Initialize() {
     0x21daa5a: mov    rdi,rbx
     0x21daa5d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21d9f10);
+    const auto add = [this](const char* name, auto method) {
+        m_victoryConditionFunctions[Utilities::MakeHash(name)] = Message::Slot(this, method);
+    };
+    add("Has Taken Capital", &VictorySupportFunctions::HasTakenCapital);
+    // Linux XP2 RVA 0x21dc9e0 0x21dcaf0 0x21dcc00 0x21dcd10 0x21dce20 0x21dcf30 0x21dd040 0x21dd150
+    const auto era = [this](const char* name, const char* type) {
+        m_victoryConditionFunctions[Utilities::MakeHash(name)] =
+            [this, type](const Player::Instance& player, int threshold, const char*) {
+                return IsInEra(player, threshold, Utilities::MakeHash(type));
+            };
+    };
+    era("Is Ancient", "ERA_ANCIENT");
+    era("Is Classical", "ERA_CLASSICAL");
+    era("Is Medieval", "ERA_MEDIEVAL");
+    era("Is Renaissance", "ERA_RENAISSANCE");
+    era("Is Industrial", "ERA_INDUSTRIAL");
+    era("Is Modern", "ERA_MODERN");
+    era("Is Atomic", "ERA_ATOMIC");
+    era("Is Information", "ERA_INFORMATION");
+    add("Finished Space Project", &VictorySupportFunctions::FinishedSpaceProject);
+    // XP2 binds these three names to HasTakenCapital too (same GOT entry at 0x3b16608).
+    add("Has Diplomatic Victory Points", &VictorySupportFunctions::HasTakenCapital);
+    add("Leads Diplomatic Victory Points", &VictorySupportFunctions::HasTakenCapital);
+    add("Percentage Diplomatic Victory Points", &VictorySupportFunctions::HasTakenCapital);
+    add("Has Agenda", &VictorySupportFunctions::HasAgenda);
+    add("Fewer Cities", &VictorySupportFunctions::FewCities);
+    add("Is On Island", &VictorySupportFunctions::IsOnIsland);
+    add("Handicap at or below", &VictorySupportFunctions::HandicapBelow);
+    add("Is Not Major", &VictorySupportFunctions::IsNotMajorCiv);
 }
 
 // XP2 pending 0x21daab0
@@ -935,72 +904,15 @@ bool VictorySupportFunctions::TouristsTaken(const GameCore::Player::Instance & p
     xp2::unimplemented(0x21dad10);
 }
 
-// XP2 pending 0x21dadd0
+// Linux XP2 RVA 0x21dadd0
 bool VictorySupportFunctions::HasTakenCapital(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dadd0: push   rbp
-    0x21dadd1: push   r15
-    0x21dadd3: push   r14
-    0x21dadd5: push   r13
-    0x21dadd7: push   r12
-    0x21dadd9: push   rbx
-    0x21dadda: sub    rsp,0x18
-    0x21dadde: mov    r14d,edx
-    0x21dade1: mov    r15,rsi
-    0x21dade4: mov    rdi,r15
-    0x21dade7: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21dadec: mov    rbx,rax
-    0x21dadef: mov    rdi,rbx
-    0x21dadf2: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x21dadf7: mov    QWORD PTR [rsp+0x10],rax
-    0x21dadfc: mov    rdi,rbx
-    0x21dadff: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x21dae04: mov    QWORD PTR [rsp+0x8],rax
-    0x21dae09: lea    rdi,[rsp+0x10]
-    0x21dae0e: lea    rsi,[rsp+0x8]
-    0x21dae13: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21dae18: xor    r13d,r13d
-    0x21dae1b: test   al,al
-    0x21dae1d: je     21dae7a
-    0x21dae1f: xor    r13d,r13d
-    0x21dae22: lea    rbp,[rsp+0x10]
-    0x21dae27: lea    r12,[rsp+0x8]
-    0x21dae2c: nop    DWORD PTR [rax+0x0]
-    0x21dae30: mov    rdi,rbp
-    0x21dae33: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21dae38: mov    rbx,rax
-    0x21dae3b: mov    rdi,rbx
-    0x21dae3e: call   1f0a7c0 <GameCore::City::Instance::IsOriginalCapital() const@plt>
-    0x21dae43: test   al,al
-    0x21dae45: je     21dae63
-    0x21dae47: mov    rdi,rbx
-    0x21dae4a: call   1f5db80 <GameCore::City::IInstance::GetOriginalOwner() const@plt>
-    0x21dae4f: mov    ebx,eax
-    0x21dae51: mov    rdi,r15
-    0x21dae54: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21dae59: xor    ecx,ecx
-    0x21dae5b: cmp    ebx,eax
-    0x21dae5d: setne  cl
-    0x21dae60: add    r13d,ecx
-    0x21dae63: mov    rdi,rbp
-    0x21dae66: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21dae6b: mov    rdi,rbp
-    0x21dae6e: mov    rsi,r12
-    0x21dae71: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21dae76: test   al,al
-    0x21dae78: jne    21dae30
-    0x21dae7a: cmp    r13d,r14d
-    0x21dae7d: setge  al
-    0x21dae80: add    rsp,0x18
-    0x21dae84: pop    rbx
-    0x21dae85: pop    r12
-    0x21dae87: pop    r13
-    0x21dae89: pop    r14
-    0x21dae8b: pop    r15
-    0x21dae8d: pop    rbp
-    0x21dae8e: ret
-    */
-    xp2::unimplemented(0x21dadd0);
+    int taken = 0;
+    if (const auto* cities = player.GetCities()) {
+        for (const auto& [id, city] : cities->GetList())
+            if (Simulation::CityTransfer::IsOriginalCapital(city) &&
+                Simulation::CityTransfer::GetOriginalOwner(city) != player.GetID()) ++taken;
+    }
+    return taken >= threshold;
 }
 
 // XP2 pending 0x21dae90
@@ -1429,56 +1341,15 @@ bool VictorySupportFunctions::HasTechLead(const GameCore::Player::Instance & pla
     xp2::unimplemented(0x21db520);
 }
 
-// XP2 pending 0x21db5f0
+// Linux XP2 RVA 0x21db5f0
 bool VictorySupportFunctions::FinishedSpaceProject(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db5f0: push   rbp
-    0x21db5f1: push   r15
-    0x21db5f3: push   r14
-    0x21db5f5: push   r12
-    0x21db5f7: push   rbx
-    0x21db5f8: mov    r14d,edx
-    0x21db5fb: mov    rdi,rsi
-    0x21db5fe: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21db603: mov    r15,rax
-    0x21db606: call   1fa6760 <GameCore::Definitions::GetProjectDefinitions()@plt>
-    0x21db60b: mov    rbx,rax
-    0x21db60e: mov    rdi,rbx
-    0x21db611: call   1e14930 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::begin() const@plt>
-    0x21db616: mov    rbp,rax
-    0x21db619: mov    rdi,rbx
-    0x21db61c: call   1e2c7e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>::end() const@plt>
-    0x21db621: mov    r12,rax
-    0x21db624: xor    ebx,ebx
-    0x21db626: cmp    rbp,r12
-    0x21db629: je     21db662
-    0x21db62b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21db630: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21db634: call   1e84ee0 <GameCore::Definition::Project::IsSpaceRace() const@plt>
-    0x21db639: test   al,al
-    0x21db63b: je     21db659
-    0x21db63d: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21db641: call   1e54a70 <GameCore::Definition::Project::GetCollectionIndex() const@plt>
-    0x21db646: mov    rdi,r15
-    0x21db649: mov    esi,eax
-    0x21db64b: call   1f46820 <GameCore::Player::Stats::GetNumProjectsAdvanced(GameCore::ProjectTypes) const@plt>
-    0x21db650: xor    ecx,ecx
-    0x21db652: test   eax,eax
-    0x21db654: setg   cl
-    0x21db657: add    ebx,ecx
-    0x21db659: add    rbp,0x8
-    0x21db65d: cmp    r12,rbp
-    0x21db660: jne    21db630
-    0x21db662: cmp    ebx,r14d
-    0x21db665: setge  al
-    0x21db668: pop    rbx
-    0x21db669: pop    r12
-    0x21db66b: pop    r14
-    0x21db66d: pop    r15
-    0x21db66f: pop    rbp
-    0x21db670: ret
-    */
-    xp2::unimplemented(0x21db5f0);
+    const auto* stats = player.GetStats();
+    int finished = 0;
+    for (const auto& project : Definitions::GetProjectDefinitions()) {
+        if (project->IsSpaceRace() && stats &&
+            stats->projects.GetNumProjectsAdvanced(project->GetCollectionIndex()) > 0) ++finished;
+    }
+    return finished >= threshold;
 }
 
 // XP2 pending 0x21db680
@@ -1554,51 +1425,12 @@ bool VictorySupportFunctions::BehindInMilitary(const GameCore::Player::Instance 
     xp2::unimplemented(0x21db680);
 }
 
-// XP2 pending 0x21db770
+// Linux XP2 RVA 0x21db770
 bool VictorySupportFunctions::HasAgenda(const GameCore::Player::Instance & player, int threshold, const char * agendaName) {
-    /* XP2 assembly
-    0x21db770: push   rbp
-    0x21db771: push   r14
-    0x21db773: push   rbx
-    0x21db774: mov    rbp,rcx
-    0x21db777: mov    rbx,rsi
-    0x21db77a: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x21db77f: mov    rdi,rax
-    0x21db782: mov    rsi,rbp
-    0x21db785: call   1f12580 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::Find(char const*) const@plt>
-    0x21db78a: test   rax,rax
-    0x21db78d: je     21db79b
-    0x21db78f: mov    rdi,rax
-    0x21db792: call   1f7d1e0 <GameCore::Definition::Agenda::GetCollectionIndex() const@plt>
-    0x21db797: mov    ebp,eax
-    0x21db799: jmp    21db7a0
-    0x21db79b: mov    ebp,0xffffffff
-    0x21db7a0: mov    rdi,rbx
-    0x21db7a3: call   1edb750 <GameCore::Player::Instance::GetAgendas() const@plt>
-    0x21db7a8: mov    r14,rax
-    0x21db7ab: mov    rdi,r14
-    0x21db7ae: call   1f84c00 <Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21db7b3: mov    rbx,rax
-    0x21db7b6: mov    rdi,r14
-    0x21db7b9: call   1ea9110 <Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21db7be: cmp    rbx,rax
-    0x21db7c1: je     21db7dd
-    0x21db7c3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21db7d0: cmp    DWORD PTR [rbx],ebp
-    0x21db7d2: je     21db7dd
-    0x21db7d4: add    rbx,0x4
-    0x21db7d8: cmp    rax,rbx
-    0x21db7db: jne    21db7d0
-    0x21db7dd: mov    rdi,r14
-    0x21db7e0: call   1ea9110 <Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21db7e5: cmp    rbx,rax
-    0x21db7e8: setne  al
-    0x21db7eb: pop    rbx
-    0x21db7ec: pop    r14
-    0x21db7ee: pop    rbp
-    0x21db7ef: ret
-    */
-    xp2::unimplemented(0x21db770);
+    const auto* agenda = agendaName ? Definitions::GetAgendaDefinitions().Find(agendaName) : nullptr;
+    const int index = agenda ? static_cast<int>(agenda->GetCollectionIndex()) : -1;
+    const auto& agendas = player.GetAgendas();
+    return std::find(agendas.begin(), agendas.end(), index) != agendas.end();
 }
 
 // XP2 pending 0x21db7f0
@@ -1636,21 +1468,9 @@ bool VictorySupportFunctions::CanSeeSettleSpot(const GameCore::Player::Instance 
     xp2::unimplemented(0x21db7f0);
 }
 
-// XP2 pending 0x21db850
+// Linux XP2 RVA 0x21db850
 bool VictorySupportFunctions::FewCities(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21db850: push   rbx
-    0x21db851: mov    ebx,edx
-    0x21db853: mov    rdi,rsi
-    0x21db856: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21db85b: mov    rdi,rax
-    0x21db85e: call   1eed140 <GameCore::Player::Cities::GetCount() const@plt>
-    0x21db863: cmp    eax,ebx
-    0x21db865: setle  al
-    0x21db868: pop    rbx
-    0x21db869: ret
-    */
-    xp2::unimplemented(0x21db850);
+    return player.GetCities() && static_cast<int>(player.GetCities()->Size()) <= threshold;
 }
 
 // XP2 pending 0x21db870
@@ -1820,17 +1640,9 @@ bool VictorySupportFunctions::CallLuaFunction(const GameCore::Player::Instance &
     xp2::unimplemented(0x21db970);
 }
 
-// XP2 pending 0x21dba50
+// Linux XP2 RVA 0x21dba50
 bool VictorySupportFunctions::IsOnIsland(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dba50: push   rax
-    0x21dba51: mov    rdi,rsi
-    0x21dba54: call   1f5d820 <GameCore::Player::Instance::GetGrandStrategicAI() const@plt>
-    0x21dba59: mov    rdi,rax
-    0x21dba5c: pop    rax
-    0x21dba5d: jmp    1f05f00 <GameCore::AI::GrandStrategic::IsOnIsland() const@plt>
-    */
-    xp2::unimplemented(0x21dba50);
+    return player.GetGrandStrategicAI().IsOnIsland();
 }
 
 // XP2 pending 0x21dba70
@@ -1906,19 +1718,9 @@ bool VictorySupportFunctions::CannotFoundReligion(const GameCore::Player::Instan
     xp2::unimplemented(0x21dba70);
 }
 
-// XP2 pending 0x21dbb50
+// Linux XP2 RVA 0x21dbb50
 bool VictorySupportFunctions::HandicapBelow(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dbb50: push   rbx
-    0x21dbb51: mov    ebx,edx
-    0x21dbb53: mov    rdi,rsi
-    0x21dbb56: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x21dbb5b: cmp    eax,ebx
-    0x21dbb5d: setle  al
-    0x21dbb60: pop    rbx
-    0x21dbb61: ret
-    */
-    xp2::unimplemented(0x21dbb50);
+    return player.difficulty <= threshold;
 }
 
 // XP2 pending 0x21dbb70
@@ -2006,25 +1808,14 @@ bool VictorySupportFunctions::ReligionDestroyed(const GameCore::Player::Instance
     xp2::unimplemented(0x21dbb70);
 }
 
-// XP2 pending 0x21dbc90
+// Linux XP2 RVA 0x21dbc90
 bool VictorySupportFunctions::IsNotMajorCiv(const GameCore::Player::Instance & player, int threshold, const char *) {
-    /* XP2 assembly
-    0x21dbc90: push   rax
-    0x21dbc91: mov    rdi,rsi
-    0x21dbc94: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x21dbc99: xor    al,0x1
-    0x21dbc9b: pop    rcx
-    0x21dbc9c: ret
-    */
-    xp2::unimplemented(0x21dbc90);
+    return player.GetLevel(player.game->config) != Simulation::Initialization::major;
 }
 
-// XP2 pending 0x21dbca0
+// Linux XP2 RVA 0x21dbca0
 void VictorySupportFunctions::Uninitialize() {
-    /* XP2 assembly
-    0x21dbca0: jmp    1f48550 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, int, char const*)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
-    */
-    xp2::unimplemented(0x21dbca0);
+    m_victoryConditionFunctions.clear();
 }
 
 // XP2 pending 0x21dbcb0
@@ -2235,52 +2026,13 @@ bool VictorySupportFunctions::HasGreatPerson(const GameCore::Player::Instance & 
     xp2::unimplemented(0x21dbee0);
 }
 
-// XP2 pending 0x21dbf30
+// Linux XP2 RVA 0x21dbf30
 bool VictorySupportFunctions::IsInEra(const GameCore::Player::Instance & player, int, unsigned int eraHash) {
-    /* XP2 assembly
-    0x21dbf30: push   rbp
-    0x21dbf31: push   r15
-    0x21dbf33: push   r14
-    0x21dbf35: push   rbx
-    0x21dbf36: push   rax
-    0x21dbf37: mov    ebx,ecx
-    0x21dbf39: mov    r14,rsi
-    0x21dbf3c: call   1f0c300 <GameCore::Definitions::GetEraDefinitions()@plt>
-    0x21dbf41: mov    rdi,rax
-    0x21dbf44: mov    esi,ebx
-    0x21dbf46: call   1f08c60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::Find(unsigned int) const@plt>
-    0x21dbf4b: mov    rbx,rax
-    0x21dbf4e: test   rbx,rbx
-    0x21dbf51: je     21dbf94
-    0x21dbf53: mov    rdi,r14
-    0x21dbf56: call   1e09b80 <GameCore::Player::Instance::GetEra() const@plt>
-    0x21dbf5b: cmp    eax,0xffffffff
-    0x21dbf5e: je     21dbf94
-    0x21dbf60: call   1f0c300 <GameCore::Definitions::GetEraDefinitions()@plt>
-    0x21dbf65: mov    r15,rax
-    0x21dbf68: mov    rdi,r14
-    0x21dbf6b: call   1e09b80 <GameCore::Player::Instance::GetEra() const@plt>
-    0x21dbf70: mov    rdi,r15
-    0x21dbf73: mov    esi,eax
-    0x21dbf75: call   1e4cae0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::At(unsigned int) const@plt>
-    0x21dbf7a: mov    rdi,rax
-    0x21dbf7d: call   1e563b0 <GameCore::Definition::Era::GetChronologyIndex() const@plt>
-    0x21dbf82: mov    ebp,eax
-    0x21dbf84: mov    rdi,rbx
-    0x21dbf87: call   1e563b0 <GameCore::Definition::Era::GetChronologyIndex() const@plt>
-    0x21dbf8c: mov    ecx,eax
-    0x21dbf8e: mov    al,0x1
-    0x21dbf90: cmp    ebp,ecx
-    0x21dbf92: jge    21dbf96
-    0x21dbf94: xor    eax,eax
-    0x21dbf96: add    rsp,0x8
-    0x21dbf9a: pop    rbx
-    0x21dbf9b: pop    r14
-    0x21dbf9d: pop    r15
-    0x21dbf9f: pop    rbp
-    0x21dbfa0: ret
-    */
-    xp2::unimplemented(0x21dbf30);
+    const auto& eras = Definitions::GetEraDefinitions();
+    const auto* target = eras.Find(eraHash);
+    if (!target || player.GetEra() == -1) return false;
+    const auto* era = eras.At(player.GetEra());
+    return era && era->GetChronologyIndex() >= target->GetChronologyIndex();
 }
 
 // XP2 pending 0x21dbfb0

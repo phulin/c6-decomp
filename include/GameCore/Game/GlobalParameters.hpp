@@ -1434,7 +1434,6 @@ public:
     float AI_ZONE_OF_CONTROL_DISCOUNT() const;
     // XP2 declaration 0x2101ba0
     float AI_DISCOUNT_RATE() const;
-    // XP2 declaration 0x2127c50
     int AI_ISLAND_COAST_PERCENTAGE() const;
     // XP2 declaration 0x29b0e20
     float GetFloat(Database::IDatabaseQuery1 * pQuery, const char * szName) const;

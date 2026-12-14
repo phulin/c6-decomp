@@ -129,8 +129,10 @@ void CheckResourceValues() {
     strategic.bind(minor);
     minor.military_ai = &military;
     military.bind(minor);
-    strategic.GetPseudoyieldPriorityBoosts() = {{}, {}, Q8::FromRaw(64)};
-    strategic.pseudoYieldAdjustments() = {{}, {}, Q8::FromRaw(32)};
+    strategic.GetPseudoyieldPriorityBoosts().assign(3, {});
+    strategic.GetPseudoyieldPriorityBoosts()[2] = Q8::FromRaw(64);
+    strategic.pseudoYieldAdjustments().assign(3, {});
+    strategic.pseudoYieldAdjustments()[2] = Q8::FromRaw(32);
     military.pseudoYieldPreferences() = {{}, {}, Q8::FromRaw(32)};
     Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}).raw == 128 &&
           military.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}).raw == 32, "bound AI priorities");

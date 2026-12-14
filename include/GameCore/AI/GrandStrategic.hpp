@@ -62,8 +62,7 @@ public:
     std::vector<int> & EditFavoredAgendas();
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredProjects();
     std::vector<int> & EditFavoredProjects();
-    // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetPseudoyieldPriorityBoosts();
-    std::vector<FixedPointT<8>> & GetPseudoyieldPriorityBoosts();
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& GetPseudoyieldPriorityBoosts();
     ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& GetYieldPriorityBoosts();
     // XP2 declaration 0x2110eb0
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetYieldSensitivities();
@@ -82,7 +81,7 @@ public:
     bool boundTo(const Player::Instance& player) const { return m_pPlayer == &player; }
     VictoryStrategy& victoryStrategy() { return m_victoryManager.m_value; }
     auto& yieldSensitivityBoosts() { return m_yieldSensitivityBoost.m_value.edit(); }
-    std::vector<FixedPointT<8>>& pseudoYieldAdjustments() { return m_pseudoYieldAdjustments.edit(); }
+    auto& pseudoYieldAdjustments() { return m_pseudoYieldAdjustments.edit(); }
     std::vector<int>& unitPriorityBoosts() { return m_unitPriorityBoost; }
     ~GrandStrategic();
     // XP2 declaration 0x2120740
@@ -90,7 +89,6 @@ public:
 private:
     // XP2 declaration 0x21208b0
     void InitArchive();
-    // XP2 declaration 0x2120ea0
     void InitializeSignals();
 public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
@@ -101,7 +99,6 @@ public:
 private:
     bool BeginTurn(GameCore::AI::Control::ControlPriority priority);
 public:
-    // XP2 declaration 0x2121790
     bool IsPursuingStrategy(int iStrategyIndex) const;
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     int GetBestSettleLocation(GameCore::PlotCoord & location, GameCore::PlotCoord excludeLocation) const;
@@ -141,7 +138,6 @@ public:
     const GameCore::IdList & GetSecondaryRegions() const;
     const GameCore::IdList & GetTertiaryRegions() const;
     const GameCore::AI::CityPlanner & GetCityPlanner() const;
-    // XP2 declaration 0x21de290
     bool IsOnIsland() const;
     // XP2 declaration 0x2702e50
     // DWARF: const Types::Vector<Types::pair<String::BasicT<String::BasicStringAlloc, ASCII>, String::BasicT<String::BasicStringAlloc, ASCII> >, Types::LinearAlloc::Default<1, 0> > & GetScriptedUnitCommands() const;
