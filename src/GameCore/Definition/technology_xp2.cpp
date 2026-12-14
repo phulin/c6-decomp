@@ -28,33 +28,14 @@ void Technology_XP2::Destruct() {
     ::xp2::unimplemented(0x2280c80);
 }
 
-// XP2 pending 0x231e8c0
-void Technology_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e8c0: push   r14
-    0x231e8c2: push   rbx
-    0x231e8c3: push   rax
-    0x231e8c4: mov    r14,rsi
-    0x231e8c7: mov    rbx,rdi
-    0x231e8ca: call   1eafa40 <GameCore::Definition::Technology_XP2::GetTypeName() const@plt>
-    0x231e8cf: mov    rdi,rbx
-    0x231e8d2: mov    rsi,r14
-    0x231e8d5: mov    rdx,rax
-    0x231e8d8: add    rsp,0x8
-    0x231e8dc: pop    rbx
-    0x231e8dd: pop    r14
-    0x231e8df: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e8c0);
+// Linux XP2 RVA 0x231e8c0
+void Technology_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
-// XP2 pending 0x231e8f0
-const char * Technology_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231e8f0: add    rdi,0x20
-    0x231e8f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e8f0);
+// Linux XP2 RVA 0x231e8f0
+const char* Technology_XP2::GetTypeName() const {
+    return m_TechnologyType.c_str();
 }
 
 } // namespace GameCore::Definition

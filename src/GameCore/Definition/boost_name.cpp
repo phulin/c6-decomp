@@ -61,24 +61,9 @@ void BoostName::Destruct() {
     ::xp2::unimplemented(0x2278e40);
 }
 
-// XP2 pending 0x231af60
-void BoostName::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231af60: push   r14
-    0x231af62: push   rbx
-    0x231af63: push   rax
-    0x231af64: mov    r14,rsi
-    0x231af67: mov    rbx,rdi
-    0x231af6a: call   1fa2ae0 <GameCore::Definition::BoostName::GetTypeName() const@plt>
-    0x231af6f: mov    rdi,rbx
-    0x231af72: mov    rsi,r14
-    0x231af75: mov    rdx,rax
-    0x231af78: add    rsp,0x8
-    0x231af7c: pop    rbx
-    0x231af7d: pop    r14
-    0x231af7f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231af60);
+// Linux XP2 RVA 0x231af60
+void BoostName::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231af90

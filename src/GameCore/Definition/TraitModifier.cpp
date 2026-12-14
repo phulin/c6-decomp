@@ -21,12 +21,7 @@ TraitModifier::TraitModifier() = default;
 // Linux XP2 RVA 0x2280fa0
 TraitModifier::~TraitModifier() = default;
 
-// XP2 pending 0x231eac0
-void TraitModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231eac0: ret
-    */
-    xp2::unimplemented(0x231eac0);
-}
+// Linux XP2 RVA 0x231eac0
+void TraitModifier::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

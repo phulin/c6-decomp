@@ -1077,7 +1077,6 @@ int main() {
 // XP2 test 0x22935a0 Feature::SetValidTerrains
 // XP2 test 0x2293890 Feature::SetYieldChanges
 // XP2 test 0x22cac00 Feature::SetCollectionIndex
-// XP2 test 0x231bf00 Feature::ResolveProperties
 // XP2 test 0x285fc90 Feature::GetName
 
 // XP2 test 0x20dff10 Resource::GetStrategicUnitCollection
@@ -1095,7 +1094,6 @@ int main() {
 // XP2 test 0x227fc10 Resource::~Resource
 // XP2 test 0x2283780 Resource::GetDatabaseRowId
 // XP2 test 0x22fccb0 Resource::SetCollectionIndex
-// XP2 test 0x231dd80 Resource::ResolveProperties
 // XP2 test 0x231fb50 Resource::SetHarvests
 // XP2 test 0x231fc10 Resource::SetImprovementAdjacentResourceCollection
 // XP2 test 0x231fc40 Resource::SetImprovementCollection
@@ -1114,7 +1112,6 @@ int main() {
 // XP2 test 0x227ff30 Resource_ValidFeature::~Resource_ValidFeature
 // XP2 test 0x227ff60 Resource_ValidFeature::~Resource_ValidFeature
 // XP2 test 0x22ff3f0 Resource_ValidFeature::SetCollectionIndex
-// XP2 test 0x231df80 Resource_ValidFeature::ResolveProperties
 
 // XP2 test 0x2194cd0 Terrain::GetImprovementCollection
 // XP2 test 0x2219be0 Terrain::SetName
@@ -1135,7 +1132,6 @@ int main() {
 // XP2 test 0x2280d70 Terrain::~Terrain
 // XP2 test 0x22821c0 Terrain::GetDatabaseRowId
 // XP2 test 0x230b4b0 Terrain::SetCollectionIndex
-// XP2 test 0x231e980 Terrain::ResolveProperties
 // XP2 test 0x2322840 Terrain::SetImprovementAdjacentTerrainCollection
 // XP2 test 0x2322b20 Terrain::SetImprovementCollection
 // XP2 test 0x2322be0 Terrain::SetStartBiasTerrainCollection

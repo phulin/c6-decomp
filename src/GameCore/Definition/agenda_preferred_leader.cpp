@@ -73,12 +73,7 @@ void AgendaPreferredLeader::Destruct() {
     ::xp2::unimplemented(0x22782a0);
 }
 
-// XP2 pending 0x231a9d0
-void AgendaPreferredLeader::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231a9d0: ret
-    */
-    ::xp2::unimplemented(0x231a9d0);
-}
+// Linux XP2 RVA 0x231a9d0
+void AgendaPreferredLeader::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

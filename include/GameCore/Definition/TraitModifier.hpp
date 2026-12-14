@@ -22,7 +22,6 @@ public:
     void SetTraitType(const char * traitType);
     TraitModifier();
     virtual ~TraitModifier();
-    // XP2 declaration 0x231eac0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

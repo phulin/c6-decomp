@@ -18,7 +18,6 @@ public:
     void SetTraitType(const char * traitType);
     AgendaTrait();
     virtual ~AgendaTrait();
-    // XP2 declaration 0x231aa40
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

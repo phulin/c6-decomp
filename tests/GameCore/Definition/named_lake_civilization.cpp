@@ -3,4 +3,3 @@
 // XP2 test 0x223fea0 NamedLakeCivilization::NamedLakeCivilization
 // XP2 test 0x227e330 NamedLakeCivilization::~NamedLakeCivilization
 // XP2 test 0x227e360 NamedLakeCivilization::~NamedLakeCivilization
-// XP2 test 0x231d180 NamedLakeCivilization::ResolveProperties

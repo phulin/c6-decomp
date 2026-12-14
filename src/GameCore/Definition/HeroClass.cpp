@@ -64,24 +64,9 @@ HeroClass::HeroClass() = default;
 // Linux XP2 RVA 0x227d210
 HeroClass::~HeroClass() = default;
 
-// XP2 pending 0x231c9e0
-void HeroClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c9e0: push   r14
-    0x231c9e2: push   rbx
-    0x231c9e3: push   rax
-    0x231c9e4: mov    r14,rsi
-    0x231c9e7: mov    rbx,rdi
-    0x231c9ea: call   1ec2300 <GameCore::Definition::HeroClass::GetTypeName() const@plt>
-    0x231c9ef: mov    rdi,rbx
-    0x231c9f2: mov    rsi,r14
-    0x231c9f5: mov    rdx,rax
-    0x231c9f8: add    rsp,0x8
-    0x231c9fc: pop    rbx
-    0x231c9fd: pop    r14
-    0x231c9ff: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231c9e0);
+// Linux XP2 RVA 0x231c9e0
+void HeroClass::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x265a750

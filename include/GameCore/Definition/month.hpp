@@ -20,7 +20,6 @@ public:
     void SetMonthType(const char * monthType);
     Month();
     virtual ~Month();
-    // XP2 declaration 0x231d090
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetDescription() const;

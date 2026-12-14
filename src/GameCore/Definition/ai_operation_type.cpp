@@ -61,24 +61,9 @@ void AiOperationType::Destruct() {
     ::xp2::unimplemented(0x22784c0);
 }
 
-// XP2 pending 0x231aaf0
-void AiOperationType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231aaf0: push   r14
-    0x231aaf2: push   rbx
-    0x231aaf3: push   rax
-    0x231aaf4: mov    r14,rsi
-    0x231aaf7: mov    rbx,rdi
-    0x231aafa: call   1e3df90 <GameCore::Definition::AiOperationType::GetTypeName() const@plt>
-    0x231aaff: mov    rdi,rbx
-    0x231ab02: mov    rsi,r14
-    0x231ab05: mov    rdx,rax
-    0x231ab08: add    rsp,0x8
-    0x231ab0c: pop    rbx
-    0x231ab0d: pop    r14
-    0x231ab0f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231aaf0);
+// Linux XP2 RVA 0x231aaf0
+void AiOperationType::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231ab20

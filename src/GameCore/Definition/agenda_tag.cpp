@@ -65,24 +65,9 @@ void AgendaTag::Destruct() {
     ::xp2::unimplemented(0x22782f0);
 }
 
-// XP2 pending 0x231a9e0
-void AgendaTag::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231a9e0: push   r14
-    0x231a9e2: push   rbx
-    0x231a9e3: push   rax
-    0x231a9e4: mov    r14,rsi
-    0x231a9e7: mov    rbx,rdi
-    0x231a9ea: call   1f3b960 <GameCore::Definition::AgendaTag::GetTypeName() const@plt>
-    0x231a9ef: mov    rdi,rbx
-    0x231a9f2: mov    rsi,r14
-    0x231a9f5: mov    rdx,rax
-    0x231a9f8: add    rsp,0x8
-    0x231a9fc: pop    rbx
-    0x231a9fd: pop    r14
-    0x231a9ff: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231a9e0);
+// Linux XP2 RVA 0x231a9e0
+void AgendaTag::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231aa10

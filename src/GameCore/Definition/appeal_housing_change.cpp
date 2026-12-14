@@ -73,12 +73,7 @@ void AppealHousingChange::Destruct() {
     ::xp2::unimplemented(0x22786a0);
 }
 
-// XP2 pending 0x231acb0
-void AppealHousingChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231acb0: ret
-    */
-    ::xp2::unimplemented(0x231acb0);
-}
+// Linux XP2 RVA 0x231acb0
+void AppealHousingChange::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

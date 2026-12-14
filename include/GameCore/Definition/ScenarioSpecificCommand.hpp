@@ -20,7 +20,6 @@ public:
     void SetTraitName(const char * traitName);
     ScenarioSpecificCommand();
     virtual ~ScenarioSpecificCommand();
-    // XP2 declaration 0x231e220
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

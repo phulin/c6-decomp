@@ -18,7 +18,6 @@ public:
     void SetModifierId(const char * modifierId);
     GovernorModifiers();
     virtual ~GovernorModifiers();
-    // XP2 declaration 0x231c5c0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

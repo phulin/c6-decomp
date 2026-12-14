@@ -20,7 +20,6 @@ public:
     void SetTexture(const char * texture);
     MomentIllustration();
     virtual ~MomentIllustration();
-    // XP2 declaration 0x231d000
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

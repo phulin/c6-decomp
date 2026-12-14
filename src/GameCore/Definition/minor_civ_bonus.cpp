@@ -75,24 +75,9 @@ void MinorCivBonus::Destruct() {
     ::xp2::unimplemented(0x227df30);
 }
 
-// XP2 pending 0x231cf00
-void MinorCivBonus::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231cf00: push   r14
-    0x231cf02: push   rbx
-    0x231cf03: push   rax
-    0x231cf04: mov    r14,rsi
-    0x231cf07: mov    rbx,rdi
-    0x231cf0a: call   1ee2de0 <GameCore::Definition::MinorCivBonus::GetTypeName() const@plt>
-    0x231cf0f: mov    rdi,rbx
-    0x231cf12: mov    rsi,r14
-    0x231cf15: mov    rdx,rax
-    0x231cf18: add    rsp,0x8
-    0x231cf1c: pop    rbx
-    0x231cf1d: pop    r14
-    0x231cf1f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231cf00);
+// Linux XP2 RVA 0x231cf00
+void MinorCivBonus::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x295e370

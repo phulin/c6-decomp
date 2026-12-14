@@ -19,12 +19,7 @@ GreatWorkModifier::GreatWorkModifier() = default;
 // Linux XP2 RVA 0x227ceb0
 GreatWorkModifier::~GreatWorkModifier() = default;
 
-// XP2 pending 0x231c880
-void GreatWorkModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231c880: ret
-    */
-    xp2::unimplemented(0x231c880);
-}
+// Linux XP2 RVA 0x231c880
+void GreatWorkModifier::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

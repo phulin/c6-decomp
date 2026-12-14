@@ -21,12 +21,7 @@ StartBiasFeature::StartBiasFeature() = default;
 // Linux XP2 RVA 0x2280480
 StartBiasFeature::~StartBiasFeature() = default;
 
-// XP2 pending 0x231e450
-void StartBiasFeature::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e450: ret
-    */
-    xp2::unimplemented(0x231e450);
-}
+// Linux XP2 RVA 0x231e450
+void StartBiasFeature::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

@@ -37,7 +37,6 @@ public:
     void SetYieldType(const char * yieldType);
     CongressAiChange();
     virtual ~CongressAiChange();
-    // XP2 declaration 0x231b540
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

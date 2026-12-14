@@ -20,7 +20,6 @@ public:
     void SetTribeType(const char * tribeType);
     BarbarianTribeForce();
     virtual ~BarbarianTribeForce();
-    // XP2 declaration 0x231ae10
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

@@ -28,12 +28,7 @@ void TechnologyRandomCost::Destruct() {
     ::xp2::unimplemented(0x2280c30);
 }
 
-// XP2 pending 0x231e950
-void TechnologyRandomCost::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e950: ret
-    */
-    ::xp2::unimplemented(0x231e950);
-}
+// Linux XP2 RVA 0x231e950
+void TechnologyRandomCost::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

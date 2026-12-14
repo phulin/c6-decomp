@@ -75,24 +75,9 @@ void DistrictReplace::Destruct() {
     ::xp2::unimplemented(0x227b0a0);
 }
 
-// XP2 pending 0x231bb40
-void DistrictReplace::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231bb40: push   r14
-    0x231bb42: push   rbx
-    0x231bb43: push   rax
-    0x231bb44: mov    r14,rsi
-    0x231bb47: mov    rbx,rdi
-    0x231bb4a: call   1f32cd0 <GameCore::Definition::DistrictReplace::GetTypeName() const@plt>
-    0x231bb4f: mov    rdi,rbx
-    0x231bb52: mov    rsi,r14
-    0x231bb55: mov    rdx,rax
-    0x231bb58: add    rsp,0x8
-    0x231bb5c: pop    rbx
-    0x231bb5d: pop    r14
-    0x231bb5f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231bb40);
+// Linux XP2 RVA 0x231bb40
+void DistrictReplace::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231bb70

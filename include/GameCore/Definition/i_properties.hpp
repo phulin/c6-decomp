@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -9,10 +9,12 @@
 namespace GameCore::Definition {
 using Property = ::Data::TypedVariant;
 
-struct PropertyMap {
+struct PropertyMap : Data::TypedVariantVectorMap {
+    explicit PropertyMap(PropertyManager* manager);
+    PropertyManager* manager;
     virtual ~PropertyMap() = default;
-    [[nodiscard]] virtual const Property* FindProperty(std::uint32_t id) const = 0;
-    [[nodiscard]] virtual const Property& GetProperty(std::uint32_t id) const = 0;
+    [[nodiscard]] virtual const Property* FindProperty(std::uint32_t id) const;
+    [[nodiscard]] virtual const Property& GetProperty(std::uint32_t id) const;
 };
 
 class IProperties {
@@ -29,7 +31,9 @@ protected:
     std::unique_ptr<PropertyMap> m_pkProperties;
 
 public:
-    // XP2 declaration 0x2641270
     void _ResolveProperties(Database::IDatabaseQuery1 * pQuery, const char * szKeyName);
 };
-}
+
+// Copyable simulator views share the properties of the definition they reference.
+void ResolveViewProperties(std::shared_ptr<IProperties>&, Database::IDatabaseQuery1*, const char*);
+} // namespace GameCore::Definition

@@ -95,7 +95,6 @@ public:
     // XP2 declaration 0x227cdb0
     // XP2 declaration 0x227ce30
     void Destruct();
-    // XP2 declaration 0x231c740
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetGreatWorkType() const;
 };

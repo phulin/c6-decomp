@@ -29,12 +29,7 @@ MomentIllustration::MomentIllustration() = default;
 // Linux XP2 RVA 0x227e0c0
 MomentIllustration::~MomentIllustration() = default;
 
-// XP2 pending 0x231d000
-void MomentIllustration::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d000: ret
-    */
-    xp2::unimplemented(0x231d000);
-}
+// Linux XP2 RVA 0x231d000
+void MomentIllustration::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

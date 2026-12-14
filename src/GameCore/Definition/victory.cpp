@@ -143,24 +143,9 @@ void Victory::Destruct() {
     ::xp2::unimplemented(0x2281c30);
 }
 
-// XP2 pending 0x231f260
-void Victory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231f260: push   r14
-    0x231f262: push   rbx
-    0x231f263: push   rax
-    0x231f264: mov    r14,rsi
-    0x231f267: mov    rbx,rdi
-    0x231f26a: call   1f94140 <GameCore::Definition::Victory::GetTypeName() const@plt>
-    0x231f26f: mov    rdi,rbx
-    0x231f272: mov    rsi,r14
-    0x231f275: mov    rdx,rax
-    0x231f278: add    rsp,0x8
-    0x231f27c: pop    rbx
-    0x231f27d: pop    r14
-    0x231f27f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231f260);
+// Linux XP2 RVA 0x231f260
+void Victory::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x2907470

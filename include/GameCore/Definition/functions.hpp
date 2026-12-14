@@ -1044,6 +1044,5 @@ void ResolveReferences_YieldImprovementChange_Refs(Database::IDatabaseConnection
 void ResolveReferences_YieldResourceChange_Refs(Database::IDatabaseConnection1 * db, GameCore::Definition::YieldCollection & yield, const GameCore::Definition::Resource_YieldChangeCollection & resource_YieldChangeDefinitions);
 // XP2 declaration 0x2212100
 void ResolveReferences_YieldTerrainChange_Refs(Database::IDatabaseConnection1 * db, GameCore::Definition::YieldCollection & yield, const GameCore::Definition::Terrain_YieldChangeCollection & terrain_YieldChangeDefinitions);
-// XP2 declaration 0x2641480
 bool IsNumber(const char * pszString, bool * pbIsFloat);
 } // namespace GameCore::Definition

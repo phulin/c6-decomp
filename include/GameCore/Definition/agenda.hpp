@@ -66,7 +66,6 @@ public:
     // XP2 declaration 0x22781f0
     void Destruct();
     void SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions);
-    // XP2 declaration 0x231a990
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

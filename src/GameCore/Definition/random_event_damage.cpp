@@ -82,12 +82,7 @@ void RandomEvent_Damage::Destruct() {
     ::xp2::unimplemented(0x227f590);
 }
 
-// XP2 pending 0x231da20
-void RandomEvent_Damage::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231da20: ret
-    */
-    ::xp2::unimplemented(0x231da20);
-}
+// Linux XP2 RVA 0x231da20
+void RandomEvent_Damage::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

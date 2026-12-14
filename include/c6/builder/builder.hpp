@@ -88,7 +88,6 @@ struct Improvement {
     [[nodiscard]] Hash GetImprovementOnRemoveHash() const;
 
 public:
-    // XP2 declaration 0x2200f00
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x223d5a0
     static void Construct();
@@ -107,9 +106,9 @@ public:
     void Destruct();
     // XP2 declaration 0x22e0c10
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231cbb0
+    std::string m_ImprovementType{};
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231cbe0
     const char * GetTypeName() const;
 };
 

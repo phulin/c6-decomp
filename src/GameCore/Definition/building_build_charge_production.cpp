@@ -73,12 +73,7 @@ void Building_BuildChargeProduction::Destruct() {
     ::xp2::unimplemented(0x22794a0);
 }
 
-// XP2 pending 0x231aff0
-void Building_BuildChargeProduction::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231aff0: ret
-    */
-    ::xp2::unimplemented(0x231aff0);
-}
+// Linux XP2 RVA 0x231aff0
+void Building_BuildChargeProduction::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

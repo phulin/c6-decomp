@@ -29,7 +29,6 @@ public:
     void SetAllowedMoveType(const char * allowedMoveType);
     AllowedMove();
     virtual ~AllowedMove();
-    // XP2 declaration 0x231ac50
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

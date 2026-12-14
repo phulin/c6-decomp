@@ -23,7 +23,6 @@ public:
     void SetEventType(const char * eventType);
     CityEvent();
     virtual ~CityEvent();
-    // XP2 declaration 0x231b200
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

@@ -112,12 +112,7 @@ void UnitRetreat_XP1::Destruct() {
     ::xp2::unimplemented(0x22819e0);
 }
 
-// XP2 pending 0x231f200
-void UnitRetreat_XP1::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231f200: ret
-    */
-    ::xp2::unimplemented(0x231f200);
-}
+// Linux XP2 RVA 0x231f200
+void UnitRetreat_XP1::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

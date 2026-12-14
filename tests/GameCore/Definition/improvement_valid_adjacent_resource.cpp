@@ -3,4 +3,3 @@
 // XP2 test 0x223c470 Improvement_ValidAdjacentResource::Improvement_ValidAdjacentResource
 // XP2 test 0x227d7d0 Improvement_ValidAdjacentResource::~Improvement_ValidAdjacentResource
 // XP2 test 0x227d800 Improvement_ValidAdjacentResource::~Improvement_ValidAdjacentResource
-// XP2 test 0x231cb30 Improvement_ValidAdjacentResource::ResolveProperties

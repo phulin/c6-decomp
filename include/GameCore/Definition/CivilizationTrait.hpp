@@ -22,7 +22,6 @@ public:
     void SetTraitType(const char * traitType);
     CivilizationTrait();
     virtual ~CivilizationTrait();
-    // XP2 declaration 0x231b430
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetTraitType() const;
     const char * GetCivilizationType() const;

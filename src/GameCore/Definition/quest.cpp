@@ -172,24 +172,9 @@ void Quest::Destruct() {
     ::xp2::unimplemented(0x227f050);
 }
 
-// XP2 pending 0x231d840
-void Quest::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d840: push   r14
-    0x231d842: push   rbx
-    0x231d843: push   rax
-    0x231d844: mov    r14,rsi
-    0x231d847: mov    rbx,rdi
-    0x231d84a: call   1e1eb00 <GameCore::Definition::Quest::GetTypeName() const@plt>
-    0x231d84f: mov    rdi,rbx
-    0x231d852: mov    rsi,r14
-    0x231d855: mov    rdx,rax
-    0x231d858: add    rsp,0x8
-    0x231d85c: pop    rbx
-    0x231d85d: pop    r14
-    0x231d85f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d840);
+// Linux XP2 RVA 0x231d840
+void Quest::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d870

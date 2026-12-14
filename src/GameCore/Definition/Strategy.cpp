@@ -27,24 +27,9 @@ Strategy::Strategy() = default;
 // Linux XP2 RVA 0x2280850
 Strategy::~Strategy() = default;
 
-// XP2 pending 0x231e710
-void Strategy::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e710: push   r14
-    0x231e712: push   rbx
-    0x231e713: push   rax
-    0x231e714: mov    r14,rsi
-    0x231e717: mov    rbx,rdi
-    0x231e71a: call   1f6db10 <GameCore::Definition::Strategy::GetTypeName() const@plt>
-    0x231e71f: mov    rdi,rbx
-    0x231e722: mov    rsi,r14
-    0x231e725: mov    rdx,rax
-    0x231e728: add    rsp,0x8
-    0x231e72c: pop    rbx
-    0x231e72d: pop    r14
-    0x231e72f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231e710);
+// Linux XP2 RVA 0x231e710
+void Strategy::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e740

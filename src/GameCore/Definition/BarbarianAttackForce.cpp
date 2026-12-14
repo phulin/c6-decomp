@@ -52,24 +52,9 @@ BarbarianAttackForce::BarbarianAttackForce() = default;
 // Linux XP2 RVA 0x2278750
 BarbarianAttackForce::~BarbarianAttackForce() = default;
 
-// XP2 pending 0x231acc0
-void BarbarianAttackForce::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231acc0: push   r14
-    0x231acc2: push   rbx
-    0x231acc3: push   rax
-    0x231acc4: mov    r14,rsi
-    0x231acc7: mov    rbx,rdi
-    0x231acca: call   1e75f50 <GameCore::Definition::BarbarianAttackForce::GetTypeName() const@plt>
-    0x231accf: mov    rdi,rbx
-    0x231acd2: mov    rsi,r14
-    0x231acd5: mov    rdx,rax
-    0x231acd8: add    rsp,0x8
-    0x231acdc: pop    rbx
-    0x231acdd: pop    r14
-    0x231acdf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231acc0);
+// Linux XP2 RVA 0x231acc0
+void BarbarianAttackForce::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231acf0

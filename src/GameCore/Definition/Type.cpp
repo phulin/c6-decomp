@@ -21,24 +21,9 @@ Type::Type() = default;
 // Linux XP2 RVA 0x2281170
 Type::~Type() = default;
 
-// XP2 pending 0x231ec40
-void Type::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231ec40: push   r14
-    0x231ec42: push   rbx
-    0x231ec43: push   rax
-    0x231ec44: mov    r14,rsi
-    0x231ec47: mov    rbx,rdi
-    0x231ec4a: call   1e79b10 <GameCore::Definition::Type::GetTypeName() const@plt>
-    0x231ec4f: mov    rdi,rbx
-    0x231ec52: mov    rsi,r14
-    0x231ec55: mov    rdx,rax
-    0x231ec58: add    rsp,0x8
-    0x231ec5c: pop    rbx
-    0x231ec5d: pop    r14
-    0x231ec5f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231ec40);
+// Linux XP2 RVA 0x231ec40
+void Type::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231ec70

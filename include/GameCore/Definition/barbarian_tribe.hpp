@@ -119,7 +119,6 @@ public:
     // XP2 declaration 0x2278790
     // XP2 declaration 0x2278840
     void Destruct();
-    // XP2 declaration 0x231ad00
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetScoutingBehaviorTree() const;

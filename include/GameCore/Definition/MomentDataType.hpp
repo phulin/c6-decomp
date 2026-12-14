@@ -22,7 +22,6 @@ public:
     void SetMomentDataType(const char * momentDataType);
     MomentDataType();
     virtual ~MomentDataType();
-    // XP2 declaration 0x231cfa0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

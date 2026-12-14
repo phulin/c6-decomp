@@ -51,7 +51,6 @@ public:
     void SetSmallIcon(const char * smallIcon);
     SecretSociety();
     virtual ~SecretSociety();
-    // XP2 declaration 0x231e370
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

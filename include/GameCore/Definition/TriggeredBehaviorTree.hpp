@@ -37,7 +37,6 @@ public:
     void SetTriggerType(const char * triggerType);
     TriggeredBehaviorTree();
     virtual ~TriggeredBehaviorTree();
-    // XP2 declaration 0x231eaf0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

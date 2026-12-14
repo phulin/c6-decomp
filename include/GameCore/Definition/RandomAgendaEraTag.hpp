@@ -18,7 +18,6 @@ public:
     void SetEraType(const char * eraType);
     RandomAgendaEraTag();
     virtual ~RandomAgendaEraTag();
-    // XP2 declaration 0x231d950
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

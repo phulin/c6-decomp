@@ -19,12 +19,7 @@ CommemorationModifiers::CommemorationModifiers() = default;
 // Linux XP2 RVA 0x227a1e0
 CommemorationModifiers::~CommemorationModifiers() = default;
 
-// XP2 pending 0x231b4c0
-void CommemorationModifiers::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b4c0: ret
-    */
-    xp2::unimplemented(0x231b4c0);
-}
+// Linux XP2 RVA 0x231b4c0
+void CommemorationModifiers::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

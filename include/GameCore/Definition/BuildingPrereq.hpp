@@ -24,7 +24,6 @@ public:
     void SetPrereqBuilding(const char * prereqBuilding);
     BuildingPrereq();
     virtual ~BuildingPrereq();
-    // XP2 declaration 0x231b160
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

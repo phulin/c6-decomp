@@ -26,7 +26,6 @@ public:
     void SetFeatureType(const char * featureType);
     StartBiasFeature();
     virtual ~StartBiasFeature();
-    // XP2 declaration 0x231e450
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

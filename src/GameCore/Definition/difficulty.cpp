@@ -75,24 +75,9 @@ void Difficulty::Destruct() {
     ::xp2::unimplemented(0x227a5e0);
 }
 
-// XP2 pending 0x231b780
-void Difficulty::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b780: push   r14
-    0x231b782: push   rbx
-    0x231b783: push   rax
-    0x231b784: mov    r14,rsi
-    0x231b787: mov    rbx,rdi
-    0x231b78a: call   1e39930 <GameCore::Definition::Difficulty::GetTypeName() const@plt>
-    0x231b78f: mov    rdi,rbx
-    0x231b792: mov    rsi,r14
-    0x231b795: mov    rdx,rax
-    0x231b798: add    rsp,0x8
-    0x231b79c: pop    rbx
-    0x231b79d: pop    r14
-    0x231b79f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b780);
+// Linux XP2 RVA 0x231b780
+void Difficulty::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x26db250

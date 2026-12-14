@@ -61,24 +61,9 @@ void Feature_XP2::Destruct() {
     ::xp2::unimplemented(0x227bff0);
 }
 
-// XP2 pending 0x231c030
-void Feature_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c030: push   r14
-    0x231c032: push   rbx
-    0x231c033: push   rax
-    0x231c034: mov    r14,rsi
-    0x231c037: mov    rbx,rdi
-    0x231c03a: call   1e00d10 <GameCore::Definition::Feature_XP2::GetTypeName() const@plt>
-    0x231c03f: mov    rdi,rbx
-    0x231c042: mov    rsi,r14
-    0x231c045: mov    rdx,rax
-    0x231c048: add    rsp,0x8
-    0x231c04c: pop    rbx
-    0x231c04d: pop    r14
-    0x231c04f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c030);
+// Linux XP2 RVA 0x231c030
+void Feature_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231c060

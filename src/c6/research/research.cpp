@@ -1,3 +1,4 @@
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/Types/vector.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "c6/research/research.hpp"
@@ -1839,13 +1840,8 @@ void Boost::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22afba0);
 }
 
-// XP2 pending 0x231af20
-void Boost::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231af20: ret
-    */
-    ::xp2::unimplemented(0x231af20);
-}
+// Linux XP2 RVA 0x231af20
+void Boost::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // XP2 pending 0x2849c60
 const char * Boost::GetGovernmentSlotType() const {
@@ -2012,24 +2008,9 @@ void Technology::Destruct() {
     ::xp2::unimplemented(0x2280a80);
 }
 
-// XP2 pending 0x231e860
-void Technology::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e860: push   r14
-    0x231e862: push   rbx
-    0x231e863: push   rax
-    0x231e864: mov    r14,rsi
-    0x231e867: mov    rbx,rdi
-    0x231e86a: call   1e6a670 <GameCore::Definition::Technology::GetTypeName() const@plt>
-    0x231e86f: mov    rdi,rbx
-    0x231e872: mov    rsi,r14
-    0x231e875: mov    rdx,rax
-    0x231e878: add    rsp,0x8
-    0x231e87c: pop    rbx
-    0x231e87d: pop    r14
-    0x231e87f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e860);
+// Linux XP2 RVA 0x231e860
+void Technology::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x2321ef0

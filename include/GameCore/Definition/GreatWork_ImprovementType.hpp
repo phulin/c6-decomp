@@ -24,7 +24,6 @@ public:
     void SetResourceType(const char * resourceType);
     GreatWork_ImprovementType();
     virtual ~GreatWork_ImprovementType();
-    // XP2 declaration 0x231c7a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

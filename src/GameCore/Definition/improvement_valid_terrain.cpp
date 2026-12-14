@@ -107,12 +107,7 @@ void Improvement_ValidTerrain::Destruct() {
     ::xp2::unimplemented(0x227d970);
 }
 
-// XP2 pending 0x231cb80
-void Improvement_ValidTerrain::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231cb80: ret
-    */
-    ::xp2::unimplemented(0x231cb80);
-}
+// Linux XP2 RVA 0x231cb80
+void Improvement_ValidTerrain::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

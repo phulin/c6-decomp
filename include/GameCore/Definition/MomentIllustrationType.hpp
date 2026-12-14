@@ -19,7 +19,6 @@ public:
     void SetMomentIllustrationType(const char * momentIllustrationType);
     MomentIllustrationType();
     virtual ~MomentIllustrationType();
-    // XP2 declaration 0x231d030
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

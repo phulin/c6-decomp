@@ -28,7 +28,6 @@ public:
     void SetTriggerType(const char * triggerType);
     DiplomaticTrigger();
     virtual ~DiplomaticTrigger();
-    // XP2 declaration 0x231b910
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

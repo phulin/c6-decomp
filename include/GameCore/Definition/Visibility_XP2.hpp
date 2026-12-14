@@ -23,7 +23,6 @@ public:
     void SetVisibilityType(const char * visibilityType);
     Visibility_XP2();
     virtual ~Visibility_XP2();
-    // XP2 declaration 0x231f320
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

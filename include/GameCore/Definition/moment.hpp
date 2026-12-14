@@ -97,7 +97,6 @@ public:
     // XP2 declaration 0x227df80
     // XP2 declaration 0x227e010
     void Destruct();
-    // XP2 declaration 0x231cf40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetCommemorationType() const;

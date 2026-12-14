@@ -73,12 +73,7 @@ void RandomEvent_PillagedImprovement::Destruct() {
     ::xp2::unimplemented(0x227f820);
 }
 
-// XP2 pending 0x231dba0
-void RandomEvent_PillagedImprovement::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231dba0: ret
-    */
-    ::xp2::unimplemented(0x231dba0);
-}
+// Linux XP2 RVA 0x231dba0
+void RandomEvent_PillagedImprovement::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

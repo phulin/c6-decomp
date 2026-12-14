@@ -22,13 +22,8 @@ CivilizationTrait::CivilizationTrait() = default;
 // Linux XP2 RVA 0x227a120
 CivilizationTrait::~CivilizationTrait() = default;
 
-// XP2 pending 0x231b430
-void CivilizationTrait::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b430: ret
-    */
-    xp2::unimplemented(0x231b430);
-}
+// Linux XP2 RVA 0x231b430
+void CivilizationTrait::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x263d5b0
 const char* CivilizationTrait::GetTraitType() const {

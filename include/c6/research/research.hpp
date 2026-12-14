@@ -109,7 +109,7 @@ public:
     // XP2 declaration 0x2280a80
     // XP2 declaration 0x2280b60
     void Destruct();
-    // XP2 declaration 0x231e860
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x2321ef0
     void SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference);
@@ -298,7 +298,6 @@ public:
     void SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference);
     // XP2 declaration 0x22afba0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231af20
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x2849c60
     const char * GetGovernmentSlotType() const;

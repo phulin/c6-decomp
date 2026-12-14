@@ -19,12 +19,7 @@ RandomAgendaEraTag::RandomAgendaEraTag() = default;
 // Linux XP2 RVA 0x227f1f0
 RandomAgendaEraTag::~RandomAgendaEraTag() = default;
 
-// XP2 pending 0x231d950
-void RandomAgendaEraTag::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d950: ret
-    */
-    xp2::unimplemented(0x231d950);
-}
+// Linux XP2 RVA 0x231d950
+void RandomAgendaEraTag::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

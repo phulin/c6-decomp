@@ -19,12 +19,7 @@ GovernorPromotionPrereq::GovernorPromotionPrereq() = default;
 // Linux XP2 RVA 0x227ca70
 GovernorPromotionPrereq::~GovernorPromotionPrereq() = default;
 
-// XP2 pending 0x231c680
-void GovernorPromotionPrereq::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231c680: ret
-    */
-    xp2::unimplemented(0x231c680);
-}
+// Linux XP2 RVA 0x231c680
+void GovernorPromotionPrereq::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

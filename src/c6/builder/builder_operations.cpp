@@ -1,3 +1,5 @@
+#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/builder/builder_operations.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/fortify/fortify.hpp"
@@ -1175,24 +1177,9 @@ void Route::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x2300a70);
 }
 
-// XP2 pending 0x231e0a0
-void Route::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e0a0: push   r14
-    0x231e0a2: push   rbx
-    0x231e0a3: push   rax
-    0x231e0a4: mov    r14,rsi
-    0x231e0a7: mov    rbx,rdi
-    0x231e0aa: call   1e52b20 <GameCore::Definition::Route::GetTypeName() const@plt>
-    0x231e0af: mov    rdi,rbx
-    0x231e0b2: mov    rsi,r14
-    0x231e0b5: mov    rdx,rax
-    0x231e0b8: add    rsp,0x8
-    0x231e0bc: pop    rbx
-    0x231e0bd: pop    r14
-    0x231e0bf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e0a0);
+// Linux XP2 RVA 0x231e0a0
+void Route::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x23205f0
@@ -1347,13 +1334,8 @@ void RouteCost::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x2301280);
 }
 
-// XP2 pending 0x231e100
-void RouteCost::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e100: ret
-    */
-    ::xp2::unimplemented(0x231e100);
-}
+// Linux XP2 RVA 0x231e100
+void RouteCost::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // XP2 pending 0x23209b0
 int32_t RouteCost::GetDatabaseRowId() const {
@@ -1432,31 +1414,10 @@ void RouteXP2::SetPrereqTech(const char * prereqTech) {
     ::xp2::unimplemented(0x2216d00);
 }
 
-// XP2 pending 0x2216d60
-void RouteXP2::SetRouteType(const char * routeType) {
-    /* XP2 assembly
-    0x2216d60: push   r14
-    0x2216d62: push   rbx
-    0x2216d63: push   rax
-    0x2216d64: mov    rbx,rsi
-    0x2216d67: mov    r14,rdi
-    0x2216d6a: lea    rdi,[r14+0x20]
-    0x2216d6e: test   rbx,rbx
-    0x2216d71: je     2216d85
-    0x2216d73: mov    rsi,rbx
-    0x2216d76: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2216d7b: mov    rdi,rbx
-    0x2216d7e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2216d83: jmp    2216d8c
-    0x2216d85: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2216d8a: xor    eax,eax
-    0x2216d8c: mov    DWORD PTR [r14+0x18],eax
-    0x2216d90: add    rsp,0x8
-    0x2216d94: pop    rbx
-    0x2216d95: pop    r14
-    0x2216d97: ret
-    */
-    ::xp2::unimplemented(0x2216d60);
+// Linux XP2 RVA 0x2216d60
+void RouteXP2::SetRouteType(const char* value) {
+    m_RouteType = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(m_RouteType.c_str()) : 0;
 }
 
 // XP2 pending 0x226d930
@@ -1559,33 +1520,14 @@ void RouteXP2::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x23018a0);
 }
 
-// XP2 pending 0x231e160
-void RouteXP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e160: push   r14
-    0x231e162: push   rbx
-    0x231e163: push   rax
-    0x231e164: mov    r14,rsi
-    0x231e167: mov    rbx,rdi
-    0x231e16a: call   1f55c00 <GameCore::Definition::Route_XP2::GetTypeName() const@plt>
-    0x231e16f: mov    rdi,rbx
-    0x231e172: mov    rsi,r14
-    0x231e175: mov    rdx,rax
-    0x231e178: add    rsp,0x8
-    0x231e17c: pop    rbx
-    0x231e17d: pop    r14
-    0x231e17f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e160);
+// Linux XP2 RVA 0x231e160
+void RouteXP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231e190
-const char * RouteXP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231e190: add    rdi,0x20
-    0x231e194: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e190);
+// Linux XP2 RVA 0x231e190
+const char* RouteXP2::GetTypeName() const {
+    return m_RouteType.c_str();
 }
 
 // XP2 pending 0x2320ad0

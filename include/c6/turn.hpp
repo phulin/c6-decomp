@@ -884,7 +884,6 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x221aa30
     void SetSound(const char * sound);
-    // XP2 declaration 0x221aa90
     void SetTurnSegmentType(const char * turnSegmentType);
     // XP2 declaration 0x2273130
     static void Construct();
@@ -907,9 +906,9 @@ public:
     void Destruct();
     // XP2 declaration 0x230de50
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231eb80
+    std::string m_TurnSegmentType{};
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ebb0
     const char * GetTypeName() const;
     // XP2 declaration 0x2323810
     int32_t GetDatabaseRowId() const;
@@ -956,7 +955,6 @@ public:
     void Destruct();
     // XP2 declaration 0x230db30
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231eb50
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x23237a0
     int32_t GetDatabaseRowId() const;

@@ -22,12 +22,7 @@ HeroClassProgression::HeroClassProgression() = default;
 // Linux XP2 RVA 0x227d260
 HeroClassProgression::~HeroClassProgression() = default;
 
-// XP2 pending 0x231ca10
-void HeroClassProgression::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ca10: ret
-    */
-    xp2::unimplemented(0x231ca10);
-}
+// Linux XP2 RVA 0x231ca10
+void HeroClassProgression::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

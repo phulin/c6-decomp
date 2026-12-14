@@ -19,7 +19,6 @@ public:
     void SetKind(const char * kind);
     Kind();
     virtual ~Kind();
-    // XP2 declaration 0x231cc80
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

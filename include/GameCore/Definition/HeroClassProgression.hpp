@@ -39,7 +39,6 @@ public:
     void SetHeroClassType(const char * heroClassType);
     HeroClassProgression();
     virtual ~HeroClassProgression();
-    // XP2 declaration 0x231ca10
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

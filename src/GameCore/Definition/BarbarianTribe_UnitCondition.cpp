@@ -29,13 +29,8 @@ BarbarianTribe_UnitCondition::BarbarianTribe_UnitCondition() = default;
 // Linux XP2 RVA 0x2278b10
 BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;
 
-// XP2 pending 0x231ade0
-void BarbarianTribe_UnitCondition::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ade0: ret
-    */
-    xp2::unimplemented(0x231ade0);
-}
+// Linux XP2 RVA 0x231ade0
+void BarbarianTribe_UnitCondition::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x263d550
 const char* BarbarianTribe_UnitCondition::GetReplacesUnitType() const {

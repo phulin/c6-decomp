@@ -21,24 +21,9 @@ Month::Month() = default;
 // Linux XP2 RVA 0x227e160
 Month::~Month() = default;
 
-// XP2 pending 0x231d090
-void Month::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d090: push   r14
-    0x231d092: push   rbx
-    0x231d093: push   rax
-    0x231d094: mov    r14,rsi
-    0x231d097: mov    rbx,rdi
-    0x231d09a: call   1ee0a40 <GameCore::Definition::Month::GetTypeName() const@plt>
-    0x231d09f: mov    rdi,rbx
-    0x231d0a2: mov    rsi,r14
-    0x231d0a5: mov    rdx,rax
-    0x231d0a8: add    rsp,0x8
-    0x231d0ac: pop    rbx
-    0x231d0ad: pop    r14
-    0x231d0af: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d090);
+// Linux XP2 RVA 0x231d090
+void Month::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d0c0

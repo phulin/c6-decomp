@@ -132,7 +132,6 @@ public:
     // XP2 declaration 0x227b7f0
     // XP2 declaration 0x227b8c0
     void Destruct();
-    // XP2 declaration 0x231bda0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetWarmongerLevelDescription() const;
 };

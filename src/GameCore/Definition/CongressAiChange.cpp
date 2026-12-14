@@ -33,12 +33,7 @@ CongressAiChange::CongressAiChange() = default;
 // Linux XP2 RVA 0x227a3b0
 CongressAiChange::~CongressAiChange() = default;
 
-// XP2 pending 0x231b540
-void CongressAiChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b540: ret
-    */
-    xp2::unimplemented(0x231b540);
-}
+// Linux XP2 RVA 0x231b540
+void CongressAiChange::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

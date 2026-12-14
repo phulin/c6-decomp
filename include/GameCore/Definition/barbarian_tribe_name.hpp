@@ -83,7 +83,6 @@ public:
     // XP2 declaration 0x2278930
     // XP2 declaration 0x2278990
     void Destruct();
-    // XP2 declaration 0x231ae20
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetTribeNameType() const;

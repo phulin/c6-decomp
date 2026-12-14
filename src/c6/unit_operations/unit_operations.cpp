@@ -1,3 +1,4 @@
+#include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/index_list.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
@@ -1478,24 +1479,9 @@ void Definition::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x2313ed0);
 }
 
-// XP2 pending 0x231f010
-void Definition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231f010: push   r14
-    0x231f012: push   rbx
-    0x231f013: push   rax
-    0x231f014: mov    r14,rsi
-    0x231f017: mov    rbx,rdi
-    0x231f01a: call   1ef7370 <GameCore::Definition::UnitOperation::GetTypeName() const@plt>
-    0x231f01f: mov    rdi,rbx
-    0x231f022: mov    rsi,r14
-    0x231f025: mov    rdx,rax
-    0x231f028: add    rsp,0x8
-    0x231f02c: pop    rbx
-    0x231f02d: pop    r14
-    0x231f02f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231f010);
+// Linux XP2 RVA 0x231f010
+void Definition::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x2324e50

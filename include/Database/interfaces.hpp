@@ -21,6 +21,7 @@ class IDatabaseQuery1 : public IDatabaseUnknown {
 public:
     virtual bool Step() = 0;
     virtual bool Reset() = 0;
+    virtual bool Bind(int parameter, const char* value, bool copy) = 0;
     virtual bool Bind(int parameter, int value) = 0;
     virtual int ColumnType(int column) = 0;
     virtual const char* GetText(int column) = 0;

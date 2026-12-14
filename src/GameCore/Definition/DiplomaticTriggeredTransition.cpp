@@ -34,12 +34,7 @@ DiplomaticTriggeredTransition::DiplomaticTriggeredTransition() = default;
 // Linux XP2 RVA 0x227aa70
 DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition() = default;
 
-// XP2 pending 0x231b950
-void DiplomaticTriggeredTransition::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b950: ret
-    */
-    xp2::unimplemented(0x231b950);
-}
+// Linux XP2 RVA 0x231b950
+void DiplomaticTriggeredTransition::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

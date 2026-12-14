@@ -75,12 +75,7 @@ void Policy_GovernmentExclusive_XP2::Destruct() {
     ::xp2::unimplemented(0x227e990);
 }
 
-// XP2 pending 0x231d4b0
-void Policy_GovernmentExclusive_XP2::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d4b0: ret
-    */
-    ::xp2::unimplemented(0x231d4b0);
-}
+// Linux XP2 RVA 0x231d4b0
+void Policy_GovernmentExclusive_XP2::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

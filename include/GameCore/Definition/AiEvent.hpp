@@ -23,7 +23,6 @@ public:
     void SetEventType(const char * eventType);
     AiEvent();
     virtual ~AiEvent();
-    // XP2 declaration 0x231aa80
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetEventType() const;

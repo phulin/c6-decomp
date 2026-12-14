@@ -75,12 +75,7 @@ void Map_GreatPersonClass::Destruct() {
     ::xp2::unimplemented(0x227de90);
 }
 
-// XP2 pending 0x231ce10
-void Map_GreatPersonClass::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ce10: ret
-    */
-    ::xp2::unimplemented(0x231ce10);
-}
+// Linux XP2 RVA 0x231ce10
+void Map_GreatPersonClass::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

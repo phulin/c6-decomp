@@ -34,7 +34,6 @@ public:
     void SetYieldType(const char * yieldType);
     Strategy_YieldPriority();
     virtual ~Strategy_YieldPriority();
-    // XP2 declaration 0x231e7a0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

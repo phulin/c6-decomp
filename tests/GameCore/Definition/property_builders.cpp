@@ -54,6 +54,7 @@ struct Statement final : Database::IDatabaseQuery1 {
         std::destroy_at(this);
         ::operator delete(this);
     }
+    bool Bind(int, const char*, bool) override { std::terminate(); }
     bool Bind(int index, int value) override {
         check(index == 1);
         return sqlite3_bind_int(stmt, index, value) == 0;

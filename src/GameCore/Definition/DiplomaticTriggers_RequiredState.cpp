@@ -19,12 +19,7 @@ DiplomaticTriggers_RequiredState::DiplomaticTriggers_RequiredState() = default;
 // Linux XP2 RVA 0x227aac0
 DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() = default;
 
-// XP2 pending 0x231b960
-void DiplomaticTriggers_RequiredState::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b960: ret
-    */
-    xp2::unimplemented(0x231b960);
-}
+// Linux XP2 RVA 0x231b960
+void DiplomaticTriggers_RequiredState::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

@@ -226,24 +226,9 @@ void Moment::Destruct() {
     ::xp2::unimplemented(0x227df80);
 }
 
-// XP2 pending 0x231cf40
-void Moment::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231cf40: push   r14
-    0x231cf42: push   rbx
-    0x231cf43: push   rax
-    0x231cf44: mov    r14,rsi
-    0x231cf47: mov    rbx,rdi
-    0x231cf4a: call   1eaf450 <GameCore::Definition::Moment::GetTypeName() const@plt>
-    0x231cf4f: mov    rdi,rbx
-    0x231cf52: mov    rsi,r14
-    0x231cf55: mov    rdx,rax
-    0x231cf58: add    rsp,0x8
-    0x231cf5c: pop    rbx
-    0x231cf5d: pop    r14
-    0x231cf5f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231cf40);
+// Linux XP2 RVA 0x231cf40
+void Moment::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231cf70

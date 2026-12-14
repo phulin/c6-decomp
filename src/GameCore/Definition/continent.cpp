@@ -76,24 +76,9 @@ void Continent::Destruct() {
     ::xp2::unimplemented(0x227a3d0);
 }
 
-// XP2 pending 0x231b570
-void Continent::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b570: push   r14
-    0x231b572: push   rbx
-    0x231b573: push   rax
-    0x231b574: mov    r14,rsi
-    0x231b577: mov    rbx,rdi
-    0x231b57a: call   1ed6470 <GameCore::Definition::Continent::GetTypeName() const@plt>
-    0x231b57f: mov    rdi,rbx
-    0x231b582: mov    rsi,r14
-    0x231b585: mov    rdx,rax
-    0x231b588: add    rsp,0x8
-    0x231b58c: pop    rbx
-    0x231b58d: pop    r14
-    0x231b58f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b570);
+// Linux XP2 RVA 0x231b570
+void Continent::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231b5a0

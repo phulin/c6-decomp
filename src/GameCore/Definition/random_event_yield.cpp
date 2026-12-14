@@ -97,12 +97,7 @@ void RandomEvent_Yield::Destruct() {
     ::xp2::unimplemented(0x227f8c0);
 }
 
-// XP2 pending 0x231dc00
-void RandomEvent_Yield::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231dc00: ret
-    */
-    ::xp2::unimplemented(0x231dc00);
-}
+// Linux XP2 RVA 0x231dc00
+void RandomEvent_Yield::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

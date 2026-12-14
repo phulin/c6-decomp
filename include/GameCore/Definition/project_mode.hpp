@@ -39,7 +39,6 @@ public:
     // XP2 declaration 0x227ed50
     // XP2 declaration 0x227ed90
     void Destruct();
-    // XP2 declaration 0x231d5d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 };

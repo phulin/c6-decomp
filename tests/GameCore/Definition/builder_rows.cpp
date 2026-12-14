@@ -653,6 +653,7 @@ struct Statement final : Database::IDatabaseQuery1 {
     ~Statement() { sqlite3_finalize(stmt); }
     void Destroy() override { std::terminate(); }
     bool Reset() override { std::terminate(); }
+    bool Bind(int, const char*, bool) override { std::terminate(); }
     bool Bind(int, int) override { std::terminate(); }
     bool Step() override {
         check(pass == 0 || column == static_cast<int>(reads.size()));

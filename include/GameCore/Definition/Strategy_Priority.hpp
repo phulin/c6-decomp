@@ -21,7 +21,6 @@ public:
     void SetStrategyType(const char * strategyType);
     Strategy_Priority();
     virtual ~Strategy_Priority();
-    // XP2 declaration 0x231e770
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

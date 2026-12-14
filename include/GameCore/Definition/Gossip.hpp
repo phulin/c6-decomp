@@ -43,7 +43,6 @@ public:
     void SetMessage(const char * message);
     Gossip();
     virtual ~Gossip();
-    // XP2 declaration 0x231c2c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetDescription() const;

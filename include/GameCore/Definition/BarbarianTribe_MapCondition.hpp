@@ -41,7 +41,6 @@ public:
     void SetTerrainType(const char * terrainType);
     BarbarianTribe_MapCondition();
     virtual ~BarbarianTribe_MapCondition();
-    // XP2 declaration 0x231ad70
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetTerrainType() const;
     const char * GetFeatureType() const;

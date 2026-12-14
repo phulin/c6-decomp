@@ -1,3 +1,4 @@
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/influence/influence.hpp"
 
 #include <algorithm>
@@ -800,24 +801,9 @@ void Government::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22d14d0);
 }
 
-// XP2 pending 0x231c300
-void Government::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c300: push   r14
-    0x231c302: push   rbx
-    0x231c303: push   rax
-    0x231c304: mov    r14,rsi
-    0x231c307: mov    rbx,rdi
-    0x231c30a: call   1f39c40 <GameCore::Definition::Government::GetTypeName() const@plt>
-    0x231c30f: mov    rdi,rbx
-    0x231c312: mov    rsi,r14
-    0x231c315: mov    rdx,rax
-    0x231c318: add    rsp,0x8
-    0x231c31c: pop    rbx
-    0x231c31d: pop    r14
-    0x231c31f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c300);
+// Linux XP2 RVA 0x231c300
+void Government::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x2645860

@@ -211,24 +211,9 @@ void RandomEvent::Destruct() {
     ::xp2::unimplemented(0x227f3c0);
 }
 
-// XP2 pending 0x231d9e0
-void RandomEvent::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d9e0: push   r14
-    0x231d9e2: push   rbx
-    0x231d9e3: push   rax
-    0x231d9e4: mov    r14,rsi
-    0x231d9e7: mov    rbx,rdi
-    0x231d9ea: call   1f3fe90 <GameCore::Definition::RandomEvent::GetTypeName() const@plt>
-    0x231d9ef: mov    rdi,rbx
-    0x231d9f2: mov    rsi,r14
-    0x231d9f5: mov    rdx,rax
-    0x231d9f8: add    rsp,0x8
-    0x231d9fc: pop    rbx
-    0x231d9fd: pop    r14
-    0x231d9ff: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d9e0);
+// Linux XP2 RVA 0x231d9e0
+void RandomEvent::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 } // namespace GameCore::Definition

@@ -27,12 +27,7 @@ Strategy_YieldPriority::Strategy_YieldPriority() = default;
 // Linux XP2 RVA 0x22809f0
 Strategy_YieldPriority::~Strategy_YieldPriority() = default;
 
-// XP2 pending 0x231e7a0
-void Strategy_YieldPriority::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e7a0: ret
-    */
-    xp2::unimplemented(0x231e7a0);
-}
+// Linux XP2 RVA 0x231e7a0
+void Strategy_YieldPriority::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

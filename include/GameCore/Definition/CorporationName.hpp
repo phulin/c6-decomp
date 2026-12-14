@@ -20,7 +20,6 @@ public:
     void SetTextKey(const char * textKey);
     CorporationName();
     virtual ~CorporationName();
-    // XP2 declaration 0x231b5d0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

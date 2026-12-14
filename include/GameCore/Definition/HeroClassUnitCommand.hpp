@@ -33,7 +33,6 @@ public:
     void SetUnitCommandType(const char * unitCommandType);
     HeroClassUnitCommand();
     virtual ~HeroClassUnitCommand();
-    // XP2 declaration 0x231ca20
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

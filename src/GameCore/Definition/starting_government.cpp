@@ -73,12 +73,7 @@ void StartingGovernment::Destruct() {
     ::xp2::unimplemented(0x2280780);
 }
 
-// XP2 pending 0x231e6e0
-void StartingGovernment::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e6e0: ret
-    */
-    ::xp2::unimplemented(0x231e6e0);
-}
+// Linux XP2 RVA 0x231e6e0
+void StartingGovernment::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

@@ -59,12 +59,7 @@ BoostHandler::BoostHandler() = default;
 // Linux XP2 RVA 0x2278e20
 BoostHandler::~BoostHandler() = default;
 
-// XP2 pending 0x231af30
-void BoostHandler::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231af30: ret
-    */
-    xp2::unimplemented(0x231af30);
-}
+// Linux XP2 RVA 0x231af30
+void BoostHandler::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

@@ -620,7 +620,6 @@ int main() {
 
 // XP2 test 0x21e3cd0 GameSpeed::GetGameSpeedType
 // XP2 test 0x21f9a50 GameSpeed::SetDescription
-// XP2 test 0x21f9ab0 GameSpeed::SetGameSpeedType
 // XP2 test 0x21f9af0 GameSpeed::SetName
 // XP2 test 0x22350a0 GameSpeed::GameSpeed
 // XP2 test 0x2235130 GameSpeed::SetDatabaseRowId
@@ -634,8 +633,6 @@ int main() {
 // XP2 test 0x2293d60 GameSpeed::SetGameSpeedScalingCollection
 // XP2 test 0x22940e0 GameSpeed::SetGameSpeedTurnCollection
 // XP2 test 0x22cddc0 GameSpeed::SetCollectionIndex
-// XP2 test 0x231c0e0 GameSpeed::ResolveProperties
-// XP2 test 0x231c110 GameSpeed::GetTypeName
 // XP2 test 0x295bd70 GameSpeed::GetName
 
 // XP2 test 0x2431dc0 AdjustGovernmentSlotType::~AdjustGovernmentSlotType

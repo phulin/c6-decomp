@@ -73,12 +73,7 @@ void Feature_Remove::Destruct() {
     ::xp2::unimplemented(0x227bf50);
 }
 
-// XP2 pending 0x231bfa0
-void Feature_Remove::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231bfa0: ret
-    */
-    ::xp2::unimplemented(0x231bfa0);
-}
+// Linux XP2 RVA 0x231bfa0
+void Feature_Remove::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

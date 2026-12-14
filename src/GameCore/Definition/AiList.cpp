@@ -53,12 +53,7 @@ AiList::AiList() = default;
 // Linux XP2 RVA 0x22784a0
 AiList::~AiList() = default;
 
-// XP2 pending 0x231aac0
-void AiList::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231aac0: ret
-    */
-    xp2::unimplemented(0x231aac0);
-}
+// Linux XP2 RVA 0x231aac0
+void AiList::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

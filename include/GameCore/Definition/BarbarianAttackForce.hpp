@@ -60,7 +60,6 @@ public:
     void SetSupportTag(const char * supportTag);
     BarbarianAttackForce();
     virtual ~BarbarianAttackForce();
-    // XP2 declaration 0x231acc0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetMeleeTag() const;

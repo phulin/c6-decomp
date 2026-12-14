@@ -3,4 +3,3 @@
 // XP2 test 0x222a420 CivilizationCitizenName::CivilizationCitizenName
 // XP2 test 0x2279fb0 CivilizationCitizenName::~CivilizationCitizenName
 // XP2 test 0x2279fe0 CivilizationCitizenName::~CivilizationCitizenName
-// XP2 test 0x231b390 CivilizationCitizenName::ResolveProperties

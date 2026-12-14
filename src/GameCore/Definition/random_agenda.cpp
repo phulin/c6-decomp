@@ -65,24 +65,9 @@ void RandomAgenda::Destruct() {
     ::xp2::unimplemented(0x227f0f0);
 }
 
-// XP2 pending 0x231d880
-void RandomAgenda::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d880: push   r14
-    0x231d882: push   rbx
-    0x231d883: push   rax
-    0x231d884: mov    r14,rsi
-    0x231d887: mov    rbx,rdi
-    0x231d88a: call   1e95ef0 <GameCore::Definition::RandomAgenda::GetTypeName() const@plt>
-    0x231d88f: mov    rdi,rbx
-    0x231d892: mov    rsi,r14
-    0x231d895: mov    rdx,rax
-    0x231d898: add    rsp,0x8
-    0x231d89c: pop    rbx
-    0x231d89d: pop    r14
-    0x231d89f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d880);
+// Linux XP2 RVA 0x231d880
+void RandomAgenda::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d8b0

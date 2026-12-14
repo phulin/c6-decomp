@@ -86,7 +86,6 @@ public:
     const char * GetGameSpeedType() const;
     // XP2 declaration 0x21f9a50
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f9ab0
     void SetGameSpeedType(const char * gameSpeedType);
     // XP2 declaration 0x21f9af0
     void SetName(const char * name);
@@ -113,9 +112,9 @@ public:
     void SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);
     // XP2 declaration 0x22cddc0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231c0e0
+    std::string m_GameSpeedType{};
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c110
     const char * GetTypeName() const;
     // XP2 declaration 0x295bd70
     const char * GetName() const;

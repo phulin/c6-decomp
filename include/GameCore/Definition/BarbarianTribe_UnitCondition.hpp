@@ -30,7 +30,6 @@ public:
     void SetUnitType(const char * unitType);
     BarbarianTribe_UnitCondition();
     virtual ~BarbarianTribe_UnitCondition();
-    // XP2 declaration 0x231ade0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetReplacesUnitType() const;
 

@@ -95,24 +95,9 @@ void DiplomaticAction_XP1::Destruct() {
     ::xp2::unimplemented(0x227a720);
 }
 
-// XP2 pending 0x231b800
-void DiplomaticAction_XP1::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b800: push   r14
-    0x231b802: push   rbx
-    0x231b803: push   rax
-    0x231b804: mov    r14,rsi
-    0x231b807: mov    rbx,rdi
-    0x231b80a: call   1f69dc0 <GameCore::Definition::DiplomaticAction_XP1::GetTypeName() const@plt>
-    0x231b80f: mov    rdi,rbx
-    0x231b812: mov    rsi,r14
-    0x231b815: mov    rdx,rax
-    0x231b818: add    rsp,0x8
-    0x231b81c: pop    rbx
-    0x231b81d: pop    r14
-    0x231b81f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b800);
+// Linux XP2 RVA 0x231b800
+void DiplomaticAction_XP1::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231b830

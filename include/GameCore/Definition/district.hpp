@@ -309,7 +309,6 @@ public:
     // XP2 declaration 0x227ae70
     void Destruct();
     void SetAdjacencyYieldChanges(GameCore::Definition::District_AdjacencyReferenceCollection && adjacencyYieldChanges);
-    // XP2 declaration 0x231ba30
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
     const char * GetPrereqCivic() const;

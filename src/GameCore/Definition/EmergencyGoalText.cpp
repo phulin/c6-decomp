@@ -52,24 +52,9 @@ EmergencyGoalText::EmergencyGoalText() = default;
 // Linux XP2 RVA 0x227b5f0
 EmergencyGoalText::~EmergencyGoalText() = default;
 
-// XP2 pending 0x231bc50
-void EmergencyGoalText::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231bc50: push   r14
-    0x231bc52: push   rbx
-    0x231bc53: push   rax
-    0x231bc54: mov    r14,rsi
-    0x231bc57: mov    rbx,rdi
-    0x231bc5a: call   1efefc0 <GameCore::Definition::EmergencyGoalText::GetTypeName() const@plt>
-    0x231bc5f: mov    rdi,rbx
-    0x231bc62: mov    rsi,r14
-    0x231bc65: mov    rdx,rax
-    0x231bc68: add    rsp,0x8
-    0x231bc6c: pop    rbx
-    0x231bc6d: pop    r14
-    0x231bc6f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231bc50);
+// Linux XP2 RVA 0x231bc50
+void EmergencyGoalText::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231bc80

@@ -61,7 +61,6 @@ public:
     void SetWeaponType(const char * weaponType);
     WMD();
     virtual ~WMD();
-    // XP2 declaration 0x231f440
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
 

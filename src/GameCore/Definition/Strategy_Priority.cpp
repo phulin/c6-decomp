@@ -24,12 +24,7 @@ Strategy_Priority::Strategy_Priority() = default;
 // Linux XP2 RVA 0x2280990
 Strategy_Priority::~Strategy_Priority() = default;
 
-// XP2 pending 0x231e770
-void Strategy_Priority::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e770: ret
-    */
-    xp2::unimplemented(0x231e770);
-}
+// Linux XP2 RVA 0x231e770
+void Strategy_Priority::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

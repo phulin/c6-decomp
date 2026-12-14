@@ -25,7 +25,6 @@ public:
     void SetCivilizationType(const char * civilizationType);
     StartBiasRiver();
     virtual ~StartBiasRiver();
-    // XP2 declaration 0x231e4b0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

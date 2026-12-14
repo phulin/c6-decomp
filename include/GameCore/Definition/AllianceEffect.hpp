@@ -21,7 +21,6 @@ public:
     void SetModifierID(const char * modifierID);
     AllianceEffect();
     virtual ~AllianceEffect();
-    // XP2 declaration 0x231ac20
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

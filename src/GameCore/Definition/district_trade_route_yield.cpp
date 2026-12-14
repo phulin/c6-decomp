@@ -73,12 +73,7 @@ void District_TradeRouteYield::Destruct() {
     ::xp2::unimplemented(0x227b280);
 }
 
-// XP2 pending 0x231bad0
-void District_TradeRouteYield::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231bad0: ret
-    */
-    ::xp2::unimplemented(0x231bad0);
-}
+// Linux XP2 RVA 0x231bad0
+void District_TradeRouteYield::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

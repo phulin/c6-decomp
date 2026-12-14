@@ -1377,7 +1377,6 @@ int main() {
 // XP2 test 0x2288e20 Civic::SetPolicyCollection
 // XP2 test 0x2289520 Civic::SetStartingCivicCollection
 // XP2 test 0x22895e0 Civic::SetUnitCollection
-// XP2 test 0x231b270 Civic::ResolveProperties
 
 // XP2 test 0x29773f0 CivicNode::CivicNode
 // XP2 test 0x2977420 CivicNode::CivicNode

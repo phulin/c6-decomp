@@ -31,7 +31,6 @@ public:
     void SetPlayerCivLevel(const char * playerCivLevel);
     DiplomaticStartState();
     virtual ~DiplomaticStartState();
-    // XP2 declaration 0x231b8a0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

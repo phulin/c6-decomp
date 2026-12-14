@@ -840,7 +840,7 @@ void CheckHousingSources() {
     housing.has_plot = false;
     Check(CityGrowth::GetHousingFromWater(housing) == 0, "missing plot skips adjustment");
 
-    constexpr c6::GrowthBuilding buildings[] = {
+    const c6::GrowthBuilding buildings[] = {
         {1, 0, true}, {-5, 0, true}, {4, 0, false}, {2, 0, true, true},
     };
     sources.buildings = buildings;
@@ -1481,7 +1481,7 @@ void CheckCityGrowth() {
     using c6::CityGrowth;
     // Neutral modifiers and query values from the archived city production batch.
     c6::City city{1, 0};
-    constexpr c6::GrowthBuilding palace[] = {{1, 2, true}};
+    const c6::GrowthBuilding palace[] = {{1, 2, true}};
     c6::GrowthSources sources{palace};
     sources.housing.fresh_water = true;
     c6::GrowthInputs inputs{1024, CityGrowth::GetHousing(sources),
@@ -1782,7 +1782,6 @@ int main() {
 // XP2 test 0x288c230 Growth::toString
 
 // XP2 test 0x20a12b0 Building_XP2::GetBuildingReference
-// XP2 test 0x21ee370 Building_XP2::SetBuildingType
 // XP2 test 0x21ee3b0 Building_XP2::SetResourceTypeConvertedToPower
 // XP2 test 0x2227980 Building_XP2::Building_XP2
 // XP2 test 0x22279e0 Building_XP2::SetDatabaseRowId
@@ -1803,8 +1802,6 @@ int main() {
 // XP2 test 0x2287b90 Building_XP2::SetBuildingReference
 // XP2 test 0x2287bc0 Building_XP2::SetResourceTypeConvertedToPowerReference
 // XP2 test 0x22b2920 Building_XP2::SetCollectionIndex
-// XP2 test 0x231b080 Building_XP2::ResolveProperties
-// XP2 test 0x231b0b0 Building_XP2::GetTypeName
 
 // XP2 test 0x20a0fa0 Project::IsWMD
 // XP2 test 0x210e3b0 Project::GetDatabaseRowId
@@ -1845,6 +1842,5 @@ int main() {
 // XP2 test 0x229b440 Project::SetVisualBuildingReference
 // XP2 test 0x229b730 Project::SetYieldConversionsCollectionReference
 // XP2 test 0x22f1150 Project::SetCollectionIndex
-// XP2 test 0x231d560 Project::ResolveProperties
 // XP2 test 0x277ea20 Project::GetName
 // XP2 test 0x285f7a0 Project::GetVisualBuildingReference

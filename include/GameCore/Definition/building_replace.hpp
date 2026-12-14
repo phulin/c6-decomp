@@ -50,7 +50,6 @@ public:
     // XP2 declaration 0x2279450
     // XP2 declaration 0x2279480
     void Destruct();
-    // XP2 declaration 0x231b170
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 }

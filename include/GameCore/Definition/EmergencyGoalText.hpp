@@ -28,7 +28,6 @@ public:
     void SetTentativeGoalDescription(const char * tentativeGoalDescription);
     EmergencyGoalText();
     virtual ~EmergencyGoalText();
-    // XP2 declaration 0x231bc50
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetGoalDescription() const;

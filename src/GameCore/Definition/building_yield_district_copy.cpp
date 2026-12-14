@@ -91,12 +91,7 @@ void Building_YieldDistrictCopy::Destruct() {
     ::xp2::unimplemented(0x22797c0);
 }
 
-// XP2 pending 0x231b0e0
-void Building_YieldDistrictCopy::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b0e0: ret
-    */
-    ::xp2::unimplemented(0x231b0e0);
-}
+// Linux XP2 RVA 0x231b0e0
+void Building_YieldDistrictCopy::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

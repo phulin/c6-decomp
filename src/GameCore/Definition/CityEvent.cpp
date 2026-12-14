@@ -16,24 +16,9 @@ CityEvent::CityEvent() = default;
 // Linux XP2 RVA 0x22798f0
 CityEvent::~CityEvent() = default;
 
-// XP2 pending 0x231b200
-void CityEvent::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b200: push   r14
-    0x231b202: push   rbx
-    0x231b203: push   rax
-    0x231b204: mov    r14,rsi
-    0x231b207: mov    rbx,rdi
-    0x231b20a: call   1e8b0c0 <GameCore::Definition::CityEvent::GetTypeName() const@plt>
-    0x231b20f: mov    rdi,rbx
-    0x231b212: mov    rsi,r14
-    0x231b215: mov    rdx,rax
-    0x231b218: add    rsp,0x8
-    0x231b21c: pop    rbx
-    0x231b21d: pop    r14
-    0x231b21f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231b200);
+// Linux XP2 RVA 0x231b200
+void CityEvent::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231b230

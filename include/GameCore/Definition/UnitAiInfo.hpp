@@ -26,7 +26,6 @@ public:
     void SetUnitType(const char * unitType);
     UnitAiInfo();
     virtual ~UnitAiInfo();
-    // XP2 declaration 0x231eef0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetUnitType() const;
 

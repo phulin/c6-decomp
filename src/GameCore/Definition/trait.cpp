@@ -99,24 +99,9 @@ void Trait::Destruct() {
     ::xp2::unimplemented(0x2280ee0);
 }
 
-// XP2 pending 0x231ea60
-void Trait::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231ea60: push   r14
-    0x231ea62: push   rbx
-    0x231ea63: push   rax
-    0x231ea64: mov    r14,rsi
-    0x231ea67: mov    rbx,rdi
-    0x231ea6a: call   1f50c40 <GameCore::Definition::Trait::GetTypeName() const@plt>
-    0x231ea6f: mov    rdi,rbx
-    0x231ea72: mov    rsi,r14
-    0x231ea75: mov    rdx,rax
-    0x231ea78: add    rsp,0x8
-    0x231ea7c: pop    rbx
-    0x231ea7d: pop    r14
-    0x231ea7f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231ea60);
+// Linux XP2 RVA 0x231ea60
+void Trait::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231ea90

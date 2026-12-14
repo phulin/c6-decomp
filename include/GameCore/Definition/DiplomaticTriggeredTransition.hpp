@@ -39,7 +39,6 @@ public:
     void SetTriggerType(const char * triggerType);
     DiplomaticTriggeredTransition();
     virtual ~DiplomaticTriggeredTransition();
-    // XP2 declaration 0x231b950
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

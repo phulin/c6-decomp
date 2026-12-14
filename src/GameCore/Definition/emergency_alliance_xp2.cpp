@@ -105,24 +105,9 @@ void EmergencyAlliance_XP2::Destruct() {
     ::xp2::unimplemented(0x227b460);
 }
 
-// XP2 pending 0x231bbc0
-void EmergencyAlliance_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231bbc0: push   r14
-    0x231bbc2: push   rbx
-    0x231bbc3: push   rax
-    0x231bbc4: mov    r14,rsi
-    0x231bbc7: mov    rbx,rdi
-    0x231bbca: call   1fb3070 <GameCore::Definition::EmergencyAlliance_XP2::GetTypeName() const@plt>
-    0x231bbcf: mov    rdi,rbx
-    0x231bbd2: mov    rsi,r14
-    0x231bbd5: mov    rdx,rax
-    0x231bbd8: add    rsp,0x8
-    0x231bbdc: pop    rbx
-    0x231bbdd: pop    r14
-    0x231bbdf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231bbc0);
+// Linux XP2 RVA 0x231bbc0
+void EmergencyAlliance_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231bbf0

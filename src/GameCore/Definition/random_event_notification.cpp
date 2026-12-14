@@ -114,12 +114,7 @@ void RandomEvent_Notification::Destruct() {
     ::xp2::unimplemented(0x227f720);
 }
 
-// XP2 pending 0x231db10
-void RandomEvent_Notification::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231db10: ret
-    */
-    ::xp2::unimplemented(0x231db10);
-}
+// Linux XP2 RVA 0x231db10
+void RandomEvent_Notification::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

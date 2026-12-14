@@ -134,7 +134,6 @@ struct GrowthBuilding {
 public:
     // XP2 declaration 0x20a12b0
     const GameCore::Definition::Building * GetBuildingReference() const;
-    // XP2 declaration 0x21ee370
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x21ee3b0
     void SetResourceTypeConvertedToPower(const char * resourceTypeConvertedToPower);
@@ -175,9 +174,9 @@ public:
     void SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference);
     // XP2 declaration 0x22b2920
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231b080
+    std::string m_BuildingType{};
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b0b0
     const char * GetTypeName() const;
 };
 
@@ -446,7 +445,7 @@ public:
     void SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference);
     // XP2 declaration 0x22f1150
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231d560
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x277ea20
     const char * GetName() const;

@@ -26,24 +26,9 @@ TurnTimer::TurnTimer() = default;
 // Linux XP2 RVA 0x2281120
 TurnTimer::~TurnTimer() = default;
 
-// XP2 pending 0x231ebe0
-void TurnTimer::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231ebe0: push   r14
-    0x231ebe2: push   rbx
-    0x231ebe3: push   rax
-    0x231ebe4: mov    r14,rsi
-    0x231ebe7: mov    rbx,rdi
-    0x231ebea: call   1ea6920 <GameCore::Definition::TurnTimer::GetTypeName() const@plt>
-    0x231ebef: mov    rdi,rbx
-    0x231ebf2: mov    rsi,r14
-    0x231ebf5: mov    rdx,rax
-    0x231ebf8: add    rsp,0x8
-    0x231ebfc: pop    rbx
-    0x231ebfd: pop    r14
-    0x231ebff: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231ebe0);
+// Linux XP2 RVA 0x231ebe0
+void TurnTimer::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231ec10

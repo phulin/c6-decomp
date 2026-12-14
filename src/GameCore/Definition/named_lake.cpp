@@ -79,24 +79,9 @@ void NamedLake::Destruct() {
     ::xp2::unimplemented(0x227e2d0);
 }
 
-// XP2 pending 0x231d140
-void NamedLake::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d140: push   r14
-    0x231d142: push   rbx
-    0x231d143: push   rax
-    0x231d144: mov    r14,rsi
-    0x231d147: mov    rbx,rdi
-    0x231d14a: call   1f3a910 <GameCore::Definition::NamedLake::GetTypeName() const@plt>
-    0x231d14f: mov    rdi,rbx
-    0x231d152: mov    rsi,r14
-    0x231d155: mov    rdx,rax
-    0x231d158: add    rsp,0x8
-    0x231d15c: pop    rbx
-    0x231d15d: pop    r14
-    0x231d15f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d140);
+// Linux XP2 RVA 0x231d140
+void NamedLake::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d170

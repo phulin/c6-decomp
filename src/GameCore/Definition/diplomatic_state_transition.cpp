@@ -49,12 +49,7 @@ DiplomaticStateTransition::DiplomaticStateTransition() = default;
 // Linux XP2 RVA 0x227a9c0
 DiplomaticStateTransition::~DiplomaticStateTransition() = default;
 
-// XP2 pending 0x231b900
-void DiplomaticStateTransition::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b900: ret
-    */
-    ::xp2::unimplemented(0x231b900);
-}
+// Linux XP2 RVA 0x231b900
+void DiplomaticStateTransition::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

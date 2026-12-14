@@ -1,3 +1,4 @@
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -20156,24 +20157,9 @@ void Feature::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22cac00);
 }
 
-// XP2 pending 0x231bf00
-void Feature::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231bf00: push   r14
-    0x231bf02: push   rbx
-    0x231bf03: push   rax
-    0x231bf04: mov    r14,rsi
-    0x231bf07: mov    rbx,rdi
-    0x231bf0a: call   1e5c220 <GameCore::Definition::Feature::GetTypeName() const@plt>
-    0x231bf0f: mov    rdi,rbx
-    0x231bf12: mov    rsi,r14
-    0x231bf15: mov    rdx,rax
-    0x231bf18: add    rsp,0x8
-    0x231bf1c: pop    rbx
-    0x231bf1d: pop    r14
-    0x231bf1f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231bf00);
+// Linux XP2 RVA 0x231bf00
+void Feature::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x285fc90
@@ -20460,24 +20446,9 @@ void Resource::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22fccb0);
 }
 
-// XP2 pending 0x231dd80
-void Resource::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231dd80: push   r14
-    0x231dd82: push   rbx
-    0x231dd83: push   rax
-    0x231dd84: mov    r14,rsi
-    0x231dd87: mov    rbx,rdi
-    0x231dd8a: call   1eb3140 <GameCore::Definition::Resource::GetTypeName() const@plt>
-    0x231dd8f: mov    rdi,rbx
-    0x231dd92: mov    rsi,r14
-    0x231dd95: mov    rdx,rax
-    0x231dd98: add    rsp,0x8
-    0x231dd9c: pop    rbx
-    0x231dd9d: pop    r14
-    0x231dd9f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231dd80);
+// Linux XP2 RVA 0x231dd80
+void Resource::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x231fb50
@@ -20677,13 +20648,8 @@ void ResourceFeature::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22ff3f0);
 }
 
-// XP2 pending 0x231df80
-void ResourceFeature::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231df80: ret
-    */
-    ::xp2::unimplemented(0x231df80);
-}
+// Linux XP2 RVA 0x231df80
+void ResourceFeature::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace c6::plot_yield
 
@@ -20934,24 +20900,9 @@ void Terrain::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x230b4b0);
 }
 
-// XP2 pending 0x231e980
-void Terrain::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e980: push   r14
-    0x231e982: push   rbx
-    0x231e983: push   rax
-    0x231e984: mov    r14,rsi
-    0x231e987: mov    rbx,rdi
-    0x231e98a: call   1f241c0 <GameCore::Definition::Terrain::GetTypeName() const@plt>
-    0x231e98f: mov    rdi,rbx
-    0x231e992: mov    rsi,r14
-    0x231e995: mov    rdx,rax
-    0x231e998: add    rsp,0x8
-    0x231e99c: pop    rbx
-    0x231e99d: pop    r14
-    0x231e99f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e980);
+// Linux XP2 RVA 0x231e980
+void Terrain::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x2322840

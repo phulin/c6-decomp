@@ -47,7 +47,6 @@ public:
     void SetVictoryType(const char * victoryType);
     Strategy();
     virtual ~Strategy();
-    // XP2 declaration 0x231e710
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

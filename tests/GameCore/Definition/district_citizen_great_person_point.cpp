@@ -3,4 +3,3 @@
 // XP2 test 0x2230410 District_CitizenGreatPersonPoint::District_CitizenGreatPersonPoint
 // XP2 test 0x227b190 District_CitizenGreatPersonPoint::~District_CitizenGreatPersonPoint
 // XP2 test 0x227b1c0 District_CitizenGreatPersonPoint::~District_CitizenGreatPersonPoint
-// XP2 test 0x231baa0 District_CitizenGreatPersonPoint::ResolveProperties

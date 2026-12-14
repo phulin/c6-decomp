@@ -75,12 +75,7 @@ void BuildingReplace::Destruct() {
     ::xp2::unimplemented(0x2279450);
 }
 
-// XP2 pending 0x231b170
-void BuildingReplace::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b170: ret
-    */
-    ::xp2::unimplemented(0x231b170);
-}
+// Linux XP2 RVA 0x231b170
+void BuildingReplace::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

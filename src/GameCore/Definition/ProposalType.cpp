@@ -27,24 +27,9 @@ ProposalType::ProposalType() = default;
 // Linux XP2 RVA 0x227efe0
 ProposalType::~ProposalType() = default;
 
-// XP2 pending 0x231d760
-void ProposalType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d760: push   r14
-    0x231d762: push   rbx
-    0x231d763: push   rax
-    0x231d764: mov    r14,rsi
-    0x231d767: mov    rbx,rdi
-    0x231d76a: call   1e36710 <GameCore::Definition::ProposalType::GetTypeName() const@plt>
-    0x231d76f: mov    rdi,rbx
-    0x231d772: mov    rsi,r14
-    0x231d775: mov    rdx,rax
-    0x231d778: add    rsp,0x8
-    0x231d77c: pop    rbx
-    0x231d77d: pop    r14
-    0x231d77f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231d760);
+// Linux XP2 RVA 0x231d760
+void ProposalType::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d790

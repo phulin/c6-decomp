@@ -83,24 +83,9 @@ void Happiness::Destruct() {
     ::xp2::unimplemented(0x227d0f0);
 }
 
-// XP2 pending 0x231c940
-void Happiness::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c940: push   r14
-    0x231c942: push   rbx
-    0x231c943: push   rax
-    0x231c944: mov    r14,rsi
-    0x231c947: mov    rbx,rdi
-    0x231c94a: call   1e60fa0 <GameCore::Definition::Happiness::GetTypeName() const@plt>
-    0x231c94f: mov    rdi,rbx
-    0x231c952: mov    rsi,r14
-    0x231c955: mov    rdx,rax
-    0x231c958: add    rsp,0x8
-    0x231c95c: pop    rbx
-    0x231c95d: pop    r14
-    0x231c95f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c940);
+// Linux XP2 RVA 0x231c940
+void Happiness::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x2907630

@@ -22,7 +22,6 @@ public:
     void SetTriggerType(const char * triggerType);
     DiplomaticTriggers_RequiredState();
     virtual ~DiplomaticTriggers_RequiredState();
-    // XP2 declaration 0x231b960
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

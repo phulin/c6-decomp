@@ -18,7 +18,6 @@ public:
     void SetTraitType(const char * traitType);
     LeaderTrait();
     virtual ~LeaderTrait();
-    // XP2 declaration 0x231cd50
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

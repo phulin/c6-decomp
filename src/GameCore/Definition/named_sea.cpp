@@ -79,24 +79,9 @@ void NamedSea::Destruct() {
     ::xp2::unimplemented(0x227e590);
 }
 
-// XP2 pending 0x231d280
-void NamedSea::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d280: push   r14
-    0x231d282: push   rbx
-    0x231d283: push   rax
-    0x231d284: mov    r14,rsi
-    0x231d287: mov    rbx,rdi
-    0x231d28a: call   1faff70 <GameCore::Definition::NamedSea::GetTypeName() const@plt>
-    0x231d28f: mov    rdi,rbx
-    0x231d292: mov    rsi,r14
-    0x231d295: mov    rdx,rax
-    0x231d298: add    rsp,0x8
-    0x231d29c: pop    rbx
-    0x231d29d: pop    r14
-    0x231d29f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d280);
+// Linux XP2 RVA 0x231d280
+void NamedSea::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d2b0

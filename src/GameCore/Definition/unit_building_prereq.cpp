@@ -73,12 +73,7 @@ void Unit_BuildingPrereq::Destruct() {
     ::xp2::unimplemented(0x2281a90);
 }
 
-// XP2 pending 0x231ecf0
-void Unit_BuildingPrereq::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ecf0: ret
-    */
-    ::xp2::unimplemented(0x231ecf0);
-}
+// Linux XP2 RVA 0x231ecf0
+void Unit_BuildingPrereq::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

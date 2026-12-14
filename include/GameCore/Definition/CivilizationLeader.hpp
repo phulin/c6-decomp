@@ -19,7 +19,6 @@ public:
     void SetLeaderType(const char * leaderType);
     CivilizationLeader();
     virtual ~CivilizationLeader();
-    // XP2 declaration 0x231b3c0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

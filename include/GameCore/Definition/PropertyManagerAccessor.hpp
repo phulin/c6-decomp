@@ -2,18 +2,25 @@
 
 #include "xp2/types.hpp"
 
+#include <map>
+#include <string>
+
 namespace GameCore::Definition {
+
+// Name registration for the default Data::TypedVariantManager.
+struct PropertyManager {
+    std::map<Data::VariantKey, std::string> names;
+    Data::VariantKey RegisterKey(const char* name);
+};
 
 class PropertyManagerAccessor {
 public:
-    // XP2 declaration 0x2641140
-    ~PropertyManagerAccessor();
-    // XP2 declaration 0x2641150
-    GameCore::Definition::PropertyManager * Get();
-    // XP2 declaration 0x2641510
     PropertyManagerAccessor();
+    ~PropertyManagerAccessor();
+    PropertyManager* Get();
+
 private:
-    GameCore::Definition::PropertyManager * m_pkPropertyManager;  // 0x0
+    std::unique_ptr<PropertyManager> m_pkPropertyManager;
 };
 
 } // namespace GameCore::Definition

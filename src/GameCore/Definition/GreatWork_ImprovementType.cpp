@@ -30,24 +30,9 @@ GreatWork_ImprovementType::GreatWork_ImprovementType() = default;
 // Linux XP2 RVA 0x227cfd0
 GreatWork_ImprovementType::~GreatWork_ImprovementType() = default;
 
-// XP2 pending 0x231c7a0
-void GreatWork_ImprovementType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c7a0: push   r14
-    0x231c7a2: push   rbx
-    0x231c7a3: push   rax
-    0x231c7a4: mov    r14,rsi
-    0x231c7a7: mov    rbx,rdi
-    0x231c7aa: call   1e86a20 <GameCore::Definition::GreatWork_ImprovementType::GetTypeName() const@plt>
-    0x231c7af: mov    rdi,rbx
-    0x231c7b2: mov    rsi,r14
-    0x231c7b5: mov    rdx,rax
-    0x231c7b8: add    rsp,0x8
-    0x231c7bc: pop    rbx
-    0x231c7bd: pop    r14
-    0x231c7bf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231c7a0);
+// Linux XP2 RVA 0x231c7a0
+void GreatWork_ImprovementType::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231c7d0

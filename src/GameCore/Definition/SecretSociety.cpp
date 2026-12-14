@@ -52,24 +52,9 @@ SecretSociety::SecretSociety() = default;
 // Linux XP2 RVA 0x22803e0
 SecretSociety::~SecretSociety() = default;
 
-// XP2 pending 0x231e370
-void SecretSociety::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e370: push   r14
-    0x231e372: push   rbx
-    0x231e373: push   rax
-    0x231e374: mov    r14,rsi
-    0x231e377: mov    rbx,rdi
-    0x231e37a: call   1e52ba0 <GameCore::Definition::SecretSociety::GetTypeName() const@plt>
-    0x231e37f: mov    rdi,rbx
-    0x231e382: mov    rsi,r14
-    0x231e385: mov    rdx,rax
-    0x231e388: add    rsp,0x8
-    0x231e38c: pop    rbx
-    0x231e38d: pop    r14
-    0x231e38f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231e370);
+// Linux XP2 RVA 0x231e370
+void SecretSociety::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e3a0

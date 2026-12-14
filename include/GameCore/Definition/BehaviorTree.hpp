@@ -26,7 +26,6 @@ public:
     void SetTreeName(const char * treeName);
     BehaviorTree();
     virtual ~BehaviorTree();
-    // XP2 declaration 0x231ae60
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetTreeName() const;
 

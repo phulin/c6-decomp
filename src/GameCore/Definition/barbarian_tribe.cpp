@@ -241,24 +241,9 @@ void BarbarianTribe::Destruct() {
     ::xp2::unimplemented(0x2278790);
 }
 
-// XP2 pending 0x231ad00
-void BarbarianTribe::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231ad00: push   r14
-    0x231ad02: push   rbx
-    0x231ad03: push   rax
-    0x231ad04: mov    r14,rsi
-    0x231ad07: mov    rbx,rdi
-    0x231ad0a: call   1f57140 <GameCore::Definition::BarbarianTribe::GetTypeName() const@plt>
-    0x231ad0f: mov    rdi,rbx
-    0x231ad12: mov    rsi,r14
-    0x231ad15: mov    rdx,rax
-    0x231ad18: add    rsp,0x8
-    0x231ad1c: pop    rbx
-    0x231ad1d: pop    r14
-    0x231ad1f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231ad00);
+// Linux XP2 RVA 0x231ad00
+void BarbarianTribe::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231ad30

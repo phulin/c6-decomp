@@ -1,3 +1,4 @@
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/initialization.hpp"
 #include "c6/pillage.hpp"
 #include "c6/message_stream/message_stream.hpp"
@@ -2975,31 +2976,10 @@ bool Slot::IsBarbarian() const {
 
 namespace c6::initialization {
 
-// XP2 pending 0x22180c0
-void StartEra::SetEraType(const char * eraType) {
-    /* XP2 assembly
-    0x22180c0: push   r14
-    0x22180c2: push   rbx
-    0x22180c3: push   rax
-    0x22180c4: mov    rbx,rsi
-    0x22180c7: mov    r14,rdi
-    0x22180ca: lea    rdi,[r14+0x60]
-    0x22180ce: test   rbx,rbx
-    0x22180d1: je     22180e5
-    0x22180d3: mov    rsi,rbx
-    0x22180d6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22180db: mov    rdi,rbx
-    0x22180de: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22180e3: jmp    22180ec
-    0x22180e5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22180ea: xor    eax,eax
-    0x22180ec: mov    DWORD PTR [r14+0x18],eax
-    0x22180f0: add    rsp,0x8
-    0x22180f4: pop    rbx
-    0x22180f5: pop    r14
-    0x22180f7: ret
-    */
-    ::xp2::unimplemented(0x22180c0);
+// Linux XP2 RVA 0x22180c0
+void StartEra::SetEraType(const char* value) {
+    era_type = value ? value : "";
+    type = value ? c6::initialization::MakeHash(era_type.c_str()) : 0;
 }
 
 // XP2 pending 0x226edf0
@@ -3272,33 +3252,14 @@ void StartEra::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x23065f0);
 }
 
-// XP2 pending 0x231e540
-void StartEra::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e540: push   r14
-    0x231e542: push   rbx
-    0x231e543: push   rax
-    0x231e544: mov    r14,rsi
-    0x231e547: mov    rbx,rdi
-    0x231e54a: call   1e3f250 <GameCore::Definition::StartEra::GetTypeName() const@plt>
-    0x231e54f: mov    rdi,rbx
-    0x231e552: mov    rsi,r14
-    0x231e555: mov    rdx,rax
-    0x231e558: add    rsp,0x8
-    0x231e55c: pop    rbx
-    0x231e55d: pop    r14
-    0x231e55f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e540);
+// Linux XP2 RVA 0x231e540
+void StartEra::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231e570
-const char * StartEra::GetTypeName() const {
-    /* XP2 assembly
-    0x231e570: add    rdi,0x60
-    0x231e574: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e570);
+// Linux XP2 RVA 0x231e570
+const char* StartEra::GetTypeName() const {
+    return era_type.c_str();
 }
 
 // XP2 pending 0x23210e0

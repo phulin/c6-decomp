@@ -30,7 +30,6 @@ public:
     void SetName(const char * name);
     BeliefClass();
     virtual ~BeliefClass();
-    // XP2 declaration 0x231aed0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

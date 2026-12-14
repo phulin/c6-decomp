@@ -18,7 +18,6 @@ public:
     void SetCivicType(const char * civicType);
     RandomAgendaCivicTag();
     virtual ~RandomAgendaCivicTag();
-    // XP2 declaration 0x231d920
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

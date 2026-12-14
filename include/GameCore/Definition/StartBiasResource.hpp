@@ -26,7 +26,6 @@ public:
     void SetResourceType(const char * resourceType);
     StartBiasResource();
     virtual ~StartBiasResource();
-    // XP2 declaration 0x231e480
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

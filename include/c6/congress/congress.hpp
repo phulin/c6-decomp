@@ -251,7 +251,7 @@ public:
     void Destruct();
     // XP2 declaration 0x22fc1a0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231dcf0
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231f4e0
     void SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference);

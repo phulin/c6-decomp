@@ -22,7 +22,6 @@ public:
     void SetResourceType(const char * resourceType);
     ResourceCorporation();
     virtual ~ResourceCorporation();
-    // XP2 declaration 0x231dfe0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetResourceEffectTExt() const;

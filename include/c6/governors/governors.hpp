@@ -423,7 +423,7 @@ public:
     void SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection);
     // XP2 declaration 0x22d4070
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231c4a0
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231c4d0
     [[nodiscard]] const char* GetTypeName() const { return governor_type.c_str(); }
@@ -440,7 +440,6 @@ struct GovernorCannotAssign {
 public:
     // XP2 declaration 0x21d7130
     uint32_t GetTypeHash() const;
-    // XP2 declaration 0x21fb740
     void SetGovernorType(const char * governorType);
     // XP2 declaration 0x2236c00
     static void Construct();
@@ -453,9 +452,9 @@ public:
     void Destruct();
     // XP2 declaration 0x22d50b0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231c560
+    std::string m_GovernorType{};
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c590
     const char * GetTypeName() const;
 };
 

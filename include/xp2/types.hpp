@@ -5334,7 +5334,7 @@ struct Project_XP1Collection {};
 struct Project_XP2Collection {};
 struct Project_YieldConversionCollection {};
 using Project_YieldConversionReferenceCollection = DefinitionReferenceCollection<Project_YieldConversion>;
-struct PropertyManager {};
+struct PropertyManager;
 struct PropertyMap;
 struct ProposalBlockerCollection {};
 struct ProposalTypeCollection {};

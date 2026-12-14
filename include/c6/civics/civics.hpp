@@ -131,7 +131,7 @@ public:
     void SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection);
     // XP2 declaration 0x22895e0
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
-    // XP2 declaration 0x231b270
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 

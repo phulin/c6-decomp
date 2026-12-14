@@ -23,7 +23,6 @@ public:
     void SetSavingType(const char * savingType);
     SavingType();
     virtual ~SavingType();
-    // XP2 declaration 0x231e1c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

@@ -76,24 +76,9 @@ void DeforestationEffect::Destruct() {
     ::xp2::unimplemented(0x227a530);
 }
 
-// XP2 pending 0x231b6c0
-void DeforestationEffect::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b6c0: push   r14
-    0x231b6c2: push   rbx
-    0x231b6c3: push   rax
-    0x231b6c4: mov    r14,rsi
-    0x231b6c7: mov    rbx,rdi
-    0x231b6ca: call   1e58870 <GameCore::Definition::DeforestationEffect::GetTypeName() const@plt>
-    0x231b6cf: mov    rdi,rbx
-    0x231b6d2: mov    rsi,r14
-    0x231b6d5: mov    rdx,rax
-    0x231b6d8: add    rsp,0x8
-    0x231b6dc: pop    rbx
-    0x231b6dd: pop    r14
-    0x231b6df: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b6c0);
+// Linux XP2 RVA 0x231b6c0
+void DeforestationEffect::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231b6f0

@@ -79,24 +79,9 @@ void NamedRiver::Destruct() {
     ::xp2::unimplemented(0x227e4e0);
 }
 
-// XP2 pending 0x231d230
-void NamedRiver::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d230: push   r14
-    0x231d232: push   rbx
-    0x231d233: push   rax
-    0x231d234: mov    r14,rsi
-    0x231d237: mov    rbx,rdi
-    0x231d23a: call   1f6d8c0 <GameCore::Definition::NamedRiver::GetTypeName() const@plt>
-    0x231d23f: mov    rdi,rbx
-    0x231d242: mov    rsi,r14
-    0x231d245: mov    rdx,rax
-    0x231d248: add    rsp,0x8
-    0x231d24c: pop    rbx
-    0x231d24d: pop    r14
-    0x231d24f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d230);
+// Linux XP2 RVA 0x231d230
+void NamedRiver::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d260

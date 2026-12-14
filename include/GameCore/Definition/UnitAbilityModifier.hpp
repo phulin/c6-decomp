@@ -21,7 +21,6 @@ public:
     void SetUnitAbilityType(const char * unitAbilityType);
     UnitAbilityModifier();
     virtual ~UnitAbilityModifier();
-    // XP2 declaration 0x231eec0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

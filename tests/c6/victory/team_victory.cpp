@@ -181,7 +181,6 @@ int main() {
 }
 
 // XP2 test 0x22172a0 ScoringLineItem::SetCategory
-// XP2 test 0x22172c0 ScoringLineItem::SetLineItemType
 // XP2 test 0x2217300 ScoringLineItem::SetName
 // XP2 test 0x226de60 ScoringLineItem::ScoringLineItem
 // XP2 test 0x226dee0 ScoringLineItem::SetDatabaseRowId
@@ -209,8 +208,6 @@ int main() {
 // XP2 test 0x2280300 ScoringLineItem::~ScoringLineItem
 // XP2 test 0x2303420 ScoringLineItem::SetCollectionIndex
 // XP2 test 0x2303950 ScoringLineItem::GetTypeHash
-// XP2 test 0x231e2b0 ScoringLineItem::ResolveProperties
-// XP2 test 0x231e2e0 ScoringLineItem::GetTypeName
 // XP2 test 0x2320be0 ScoringLineItem::GetDatabaseRowId
 // XP2 test 0x2320f30 ScoringLineItem::SetCategoryReference
 

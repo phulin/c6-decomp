@@ -294,24 +294,9 @@ void District::SetAdjacencyYieldChanges(District_AdjacencyReferenceCollection&& 
     m_AdjacencyYieldChanges = std::move(values);
 }
 
-// XP2 pending 0x231ba30
-void District::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231ba30: push   r14
-    0x231ba32: push   rbx
-    0x231ba33: push   rax
-    0x231ba34: mov    r14,rsi
-    0x231ba37: mov    rbx,rdi
-    0x231ba3a: call   1efa1c0 <GameCore::Definition::District::GetTypeName() const@plt>
-    0x231ba3f: mov    rdi,rbx
-    0x231ba42: mov    rsi,r14
-    0x231ba45: mov    rdx,rax
-    0x231ba48: add    rsp,0x8
-    0x231ba4c: pop    rbx
-    0x231ba4d: pop    r14
-    0x231ba4f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231ba30);
+// Linux XP2 RVA 0x231ba30
+void District::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x284bfb0

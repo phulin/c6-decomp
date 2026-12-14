@@ -73,12 +73,7 @@ void NamedRiverCivilization::Destruct() {
     ::xp2::unimplemented(0x227e540);
 }
 
-// XP2 pending 0x231d270
-void NamedRiverCivilization::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d270: ret
-    */
-    ::xp2::unimplemented(0x231d270);
-}
+// Linux XP2 RVA 0x231d270
+void NamedRiverCivilization::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

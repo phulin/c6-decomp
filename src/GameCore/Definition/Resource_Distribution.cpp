@@ -8,12 +8,7 @@ Resource_Distribution::Resource_Distribution() = default;
 // Linux XP2 RVA 0x227fe20
 Resource_Distribution::~Resource_Distribution() = default;
 
-// XP2 pending 0x231de90
-void Resource_Distribution::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231de90: ret
-    */
-    xp2::unimplemented(0x231de90);
-}
+// Linux XP2 RVA 0x231de90
+void Resource_Distribution::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

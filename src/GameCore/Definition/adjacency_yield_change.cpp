@@ -253,13 +253,8 @@ void Adjacency_YieldChange::SetDistrictReference(const GameCore::Definition::Dis
     m_DistrictReference = districtReference;
 }
 
-// XP2 pending 0x231a970
-void Adjacency_YieldChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231a970: ret
-    */
-    ::xp2::unimplemented(0x231a970);
-}
+// Linux XP2 RVA 0x231a970
+void Adjacency_YieldChange::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x2a41420
 const char* Adjacency_YieldChange::GetDescription() const {

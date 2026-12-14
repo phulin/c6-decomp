@@ -30,7 +30,6 @@ public:
     void SetProposalType(const char * proposalType);
     ProposalType();
     virtual ~ProposalType();
-    // XP2 declaration 0x231d760
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

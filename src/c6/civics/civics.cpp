@@ -1,3 +1,4 @@
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/Types/vector.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "c6/civics/civics.hpp"
@@ -1881,24 +1882,9 @@ void Civic::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && u
     ::xp2::unimplemented(0x22895e0);
 }
 
-// XP2 pending 0x231b270
-void Civic::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b270: push   r14
-    0x231b272: push   rbx
-    0x231b273: push   rax
-    0x231b274: mov    r14,rsi
-    0x231b277: mov    rbx,rdi
-    0x231b27a: call   1f35d60 <GameCore::Definition::Civic::GetTypeName() const@plt>
-    0x231b27f: mov    rdi,rbx
-    0x231b282: mov    rsi,r14
-    0x231b285: mov    rdx,rax
-    0x231b288: add    rsp,0x8
-    0x231b28c: pop    rbx
-    0x231b28d: pop    r14
-    0x231b28f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b270);
+// Linux XP2 RVA 0x231b270
+void Civic::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 } // namespace c6::civics

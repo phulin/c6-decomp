@@ -520,4 +520,3 @@
 // XP2 test 0x22120e0 ResolveReferences_YieldImprovementChange_Refs
 // XP2 test 0x22120f0 ResolveReferences_YieldResourceChange_Refs
 // XP2 test 0x2212100 ResolveReferences_YieldTerrainChange_Refs
-// XP2 test 0x2641480 IsNumber

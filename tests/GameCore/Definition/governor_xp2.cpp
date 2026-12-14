@@ -3,4 +3,3 @@
 // XP2 test 0x2237640 Governor_XP2::Governor_XP2
 // XP2 test 0x227cb30 Governor_XP2::~Governor_XP2
 // XP2 test 0x227cb60 Governor_XP2::~Governor_XP2
-// XP2 test 0x231c500 Governor_XP2::ResolveProperties

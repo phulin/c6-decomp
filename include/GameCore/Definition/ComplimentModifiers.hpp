@@ -20,7 +20,6 @@ public:
     void SetModifierId(const char * modifierId);
     ComplimentModifiers();
     virtual ~ComplimentModifiers();
-    // XP2 declaration 0x231b530
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

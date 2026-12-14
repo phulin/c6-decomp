@@ -75,24 +75,9 @@ void RealismSetting::Destruct() {
     ::xp2::unimplemented(0x227f920);
 }
 
-// XP2 pending 0x231dc30
-void RealismSetting::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231dc30: push   r14
-    0x231dc32: push   rbx
-    0x231dc33: push   rax
-    0x231dc34: mov    r14,rsi
-    0x231dc37: mov    rbx,rdi
-    0x231dc3a: call   1e5dc00 <GameCore::Definition::RealismSetting::GetTypeName() const@plt>
-    0x231dc3f: mov    rdi,rbx
-    0x231dc42: mov    rsi,r14
-    0x231dc45: mov    rdx,rax
-    0x231dc48: add    rsp,0x8
-    0x231dc4c: pop    rbx
-    0x231dc4d: pop    r14
-    0x231dc4f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231dc30);
+// Linux XP2 RVA 0x231dc30
+void RealismSetting::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x295e100

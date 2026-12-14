@@ -215,7 +215,6 @@ struct StartEra {
     [[nodiscard]] Id GetDistrictProductionRate() const;
 
 public:
-    // XP2 declaration 0x22180c0
     void SetEraType(const char * eraType);
     // XP2 declaration 0x226edf0
     static void Construct();
@@ -268,9 +267,8 @@ public:
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x23065f0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231e540
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e570
     const char * GetTypeName() const;
     // XP2 declaration 0x23210e0
     void SetEraReference(const GameCore::Definition::Era * eraReference);

@@ -38,7 +38,6 @@ public:
     void SetPoorTooltipString(const char * poorTooltipString);
     PlotEvalCondition();
     virtual ~PlotEvalCondition();
-    // XP2 declaration 0x231d410
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

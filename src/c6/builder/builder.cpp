@@ -1,3 +1,5 @@
+#include "GameCore/Definition/i_properties.hpp"
+#include "c6/initialization/starting_grants.hpp"
 #include "c6/builder/builder.hpp"
 #include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
@@ -1321,31 +1323,10 @@ const unit_operations::BuildParameters* builder::BuildImprovement::GetParameters
 
 namespace c6::builder {
 
-// XP2 pending 0x2200f00
-void Improvement::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2200f00: push   r14
-    0x2200f02: push   rbx
-    0x2200f03: push   rax
-    0x2200f04: mov    rbx,rsi
-    0x2200f07: mov    r14,rdi
-    0x2200f0a: lea    rdi,[r14+0x20]
-    0x2200f0e: test   rbx,rbx
-    0x2200f11: je     2200f25
-    0x2200f13: mov    rsi,rbx
-    0x2200f16: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2200f1b: mov    rdi,rbx
-    0x2200f1e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2200f23: jmp    2200f2c
-    0x2200f25: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2200f2a: xor    eax,eax
-    0x2200f2c: mov    DWORD PTR [r14+0x18],eax
-    0x2200f30: add    rsp,0x8
-    0x2200f34: pop    rbx
-    0x2200f35: pop    r14
-    0x2200f37: ret
-    */
-    ::xp2::unimplemented(0x2200f00);
+// Linux XP2 RVA 0x2200f00
+void Improvement::SetImprovementType(const char* value) {
+    m_ImprovementType = value ? value : "";
+    improvement_type_hash = value ? c6::initialization::MakeHash(m_ImprovementType.c_str()) : 0;
 }
 
 // XP2 pending 0x223d5a0
@@ -1469,33 +1450,14 @@ void Improvement::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22e0c10);
 }
 
-// XP2 pending 0x231cbb0
-void Improvement::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231cbb0: push   r14
-    0x231cbb2: push   rbx
-    0x231cbb3: push   rax
-    0x231cbb4: mov    r14,rsi
-    0x231cbb7: mov    rbx,rdi
-    0x231cbba: call   1ee6930 <GameCore::Definition::Improvement_XP2::GetTypeName() const@plt>
-    0x231cbbf: mov    rdi,rbx
-    0x231cbc2: mov    rsi,r14
-    0x231cbc5: mov    rdx,rax
-    0x231cbc8: add    rsp,0x8
-    0x231cbcc: pop    rbx
-    0x231cbcd: pop    r14
-    0x231cbcf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231cbb0);
+// Linux XP2 RVA 0x231cbb0
+void Improvement::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231cbe0
-const char * Improvement::GetTypeName() const {
-    /* XP2 assembly
-    0x231cbe0: add    rdi,0x20
-    0x231cbe4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231cbe0);
+// Linux XP2 RVA 0x231cbe0
+const char* Improvement::GetTypeName() const {
+    return m_ImprovementType.c_str();
 }
 
 } // namespace c6::builder

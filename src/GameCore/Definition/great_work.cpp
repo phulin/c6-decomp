@@ -185,24 +185,9 @@ void GreatWork::Destruct() {
     ::xp2::unimplemented(0x227cdb0);
 }
 
-// XP2 pending 0x231c740
-void GreatWork::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c740: push   r14
-    0x231c742: push   rbx
-    0x231c743: push   rax
-    0x231c744: mov    r14,rsi
-    0x231c747: mov    rbx,rdi
-    0x231c74a: call   1e4ce40 <GameCore::Definition::GreatWork::GetTypeName() const@plt>
-    0x231c74f: mov    rdi,rbx
-    0x231c752: mov    rsi,r14
-    0x231c755: mov    rdx,rax
-    0x231c758: add    rsp,0x8
-    0x231c75c: pop    rbx
-    0x231c75d: pop    r14
-    0x231c75f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c740);
+// Linux XP2 RVA 0x231c740
+void GreatWork::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x242fb70

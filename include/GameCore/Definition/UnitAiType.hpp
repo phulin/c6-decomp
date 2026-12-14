@@ -32,7 +32,6 @@ public:
     void SetAiType(const char * aiType);
     UnitAiType();
     virtual ~UnitAiType();
-    // XP2 declaration 0x231ef20
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

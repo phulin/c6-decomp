@@ -59,12 +59,7 @@ void GameSpeed_Duration::Destruct() {
     ::xp2::unimplemented(0x227c1d0);
 }
 
-// XP2 pending 0x231c140
-void GameSpeed_Duration::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231c140: ret
-    */
-    ::xp2::unimplemented(0x231c140);
-}
+// Linux XP2 RVA 0x231c140
+void GameSpeed_Duration::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

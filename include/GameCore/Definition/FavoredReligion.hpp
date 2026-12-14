@@ -20,7 +20,6 @@ public:
     void SetReligionType(const char * religionType);
     FavoredReligion();
     virtual ~FavoredReligion();
-    // XP2 declaration 0x231bef0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

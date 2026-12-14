@@ -28,24 +28,9 @@ BarbarianTribe_MapConditionSet::BarbarianTribe_MapConditionSet() = default;
 // Linux XP2 RVA 0x2278ab0
 BarbarianTribe_MapConditionSet::~BarbarianTribe_MapConditionSet() = default;
 
-// XP2 pending 0x231ad80
-void BarbarianTribe_MapConditionSet::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231ad80: push   r14
-    0x231ad82: push   rbx
-    0x231ad83: push   rax
-    0x231ad84: mov    r14,rsi
-    0x231ad87: mov    rbx,rdi
-    0x231ad8a: call   1ea34e0 <GameCore::Definition::BarbarianTribe_MapConditionSet::GetTypeName() const@plt>
-    0x231ad8f: mov    rdi,rbx
-    0x231ad92: mov    rsi,r14
-    0x231ad95: mov    rdx,rax
-    0x231ad98: add    rsp,0x8
-    0x231ad9c: pop    rbx
-    0x231ad9d: pop    r14
-    0x231ad9f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231ad80);
+// Linux XP2 RVA 0x231ad80
+void BarbarianTribe_MapConditionSet::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231adb0

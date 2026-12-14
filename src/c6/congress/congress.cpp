@@ -1,3 +1,4 @@
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
 #include "c6/congress/congress.hpp"
 
@@ -3627,24 +3628,9 @@ void ResolutionDefinition::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22fc1a0);
 }
 
-// XP2 pending 0x231dcf0
-void ResolutionDefinition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231dcf0: push   r14
-    0x231dcf2: push   rbx
-    0x231dcf3: push   rax
-    0x231dcf4: mov    r14,rsi
-    0x231dcf7: mov    rbx,rdi
-    0x231dcfa: call   1e223a0 <GameCore::Definition::Resolution::GetTypeName() const@plt>
-    0x231dcff: mov    rdi,rbx
-    0x231dd02: mov    rsi,r14
-    0x231dd05: mov    rdx,rax
-    0x231dd08: add    rsp,0x8
-    0x231dd0c: pop    rbx
-    0x231dd0d: pop    r14
-    0x231dd0f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231dcf0);
+// Linux XP2 RVA 0x231dcf0
+void ResolutionDefinition::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x231f4e0

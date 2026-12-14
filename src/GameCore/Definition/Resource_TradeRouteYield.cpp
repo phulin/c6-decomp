@@ -19,12 +19,7 @@ Resource_TradeRouteYield::Resource_TradeRouteYield() = default;
 // Linux XP2 RVA 0x227ff10
 Resource_TradeRouteYield::~Resource_TradeRouteYield() = default;
 
-// XP2 pending 0x231df50
-void Resource_TradeRouteYield::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231df50: ret
-    */
-    xp2::unimplemented(0x231df50);
-}
+// Linux XP2 RVA 0x231df50
+void Resource_TradeRouteYield::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

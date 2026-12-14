@@ -30,12 +30,7 @@ void CivicPrereq::Destruct() {
     ::xp2::unimplemented(0x2279c30);
 }
 
-// XP2 pending 0x231b310
-void CivicPrereq::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b310: ret
-    */
-    ::xp2::unimplemented(0x231b310);
-}
+// Linux XP2 RVA 0x231b310
+void CivicPrereq::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

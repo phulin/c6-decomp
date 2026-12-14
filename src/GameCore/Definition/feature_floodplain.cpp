@@ -61,24 +61,9 @@ void Feature_Floodplain::Destruct() {
     ::xp2::unimplemented(0x227bf00);
 }
 
-// XP2 pending 0x231bf60
-void Feature_Floodplain::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231bf60: push   r14
-    0x231bf62: push   rbx
-    0x231bf63: push   rax
-    0x231bf64: mov    r14,rsi
-    0x231bf67: mov    rbx,rdi
-    0x231bf6a: call   1ea3e50 <GameCore::Definition::Feature_Floodplain::GetTypeName() const@plt>
-    0x231bf6f: mov    rdi,rbx
-    0x231bf72: mov    rsi,r14
-    0x231bf75: mov    rdx,rax
-    0x231bf78: add    rsp,0x8
-    0x231bf7c: pop    rbx
-    0x231bf7d: pop    r14
-    0x231bf7f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231bf60);
+// Linux XP2 RVA 0x231bf60
+void Feature_Floodplain::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231bf90

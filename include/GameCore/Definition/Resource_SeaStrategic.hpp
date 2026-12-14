@@ -30,7 +30,6 @@ public:
 
     Resource_SeaStrategic();
     virtual ~Resource_SeaStrategic();
-    // XP2 declaration 0x231df20
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

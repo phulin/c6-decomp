@@ -73,12 +73,7 @@ void NamedVolcanoCivilization::Destruct() {
     ::xp2::unimplemented(0x227e6a0);
 }
 
-// XP2 pending 0x231d310
-void NamedVolcanoCivilization::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d310: ret
-    */
-    ::xp2::unimplemented(0x231d310);
-}
+// Linux XP2 RVA 0x231d310
+void NamedVolcanoCivilization::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

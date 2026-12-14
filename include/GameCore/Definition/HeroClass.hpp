@@ -48,7 +48,6 @@ public:
     void SetUnitType(const char * unitType);
     HeroClass();
     virtual ~HeroClass();
-    // XP2 declaration 0x231c9e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetName() const;
     const char * GetEpicGreatWorkType() const;

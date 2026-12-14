@@ -108,12 +108,7 @@ void BonusMinorStartingUnit::Destruct() {
     ::xp2::unimplemented(0x2278c70);
 }
 
-// XP2 pending 0x231af10
-void BonusMinorStartingUnit::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231af10: ret
-    */
-    ::xp2::unimplemented(0x231af10);
-}
+// Linux XP2 RVA 0x231af10
+void BonusMinorStartingUnit::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

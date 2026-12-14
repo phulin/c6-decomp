@@ -33,8 +33,37 @@ The simulator preserves logical values and ownership with C++ strings,
 shared child maps and the pinned EASTL containers. Layout and allocator
 identity differ. Existing save and plot code still represents nested vectors
 and vector maps as indexed or keyed trees. The standalone vector map preserves
-insertion order. Manager registration, parent signal traversal, native
-changed-handler lifetime and non-scalar SetVariant overloads remain outside
-this implementation. Signal dispatch is an overridable boundary. The
+insertion order. General manager registration, parent signal traversal, native
+changed-handler lifetime and other array writes remain outside this implementation. Signal dispatch is an overridable boundary. The
 configuration utility tests use a recording override. These checks use
 assembly-derived expectations without running the original engine.
+
+## Definition properties
+
+XP2 0x2641270 reads Name and Value in the order supplied by the collection
+query. The first non-null pair creates a typed vector map. Reusing the query
+resets and clears its bindings, while resolving the same row again keeps the
+map. The two exact lowercase Boolean spellings precede numeric recognition
+at 0x2641480. A single leading sign and at most one decimal point are legal.
+No digit is required, so empty text loads as integer zero and "." as float
+zero. Integer conversion retains the low 32 bits of Linux strtol.
+
+The Linux Civ6 host supplies query calls through its vtable at 0x53b3440,
+including Bind at 0x58, Reset at 0x38 and GetText at 0xe8. The SQLite
+adapter borrows the database and owns prepared statements. It omits host
+error logging and exposes the subset of methods used by the loaders.
+The default manager registers a name once per key at host 0x396a2b0.
+CreateKey at 0x396a350 calls through 0x54044c8 to 0x3968580, which uses
+CRC polynomial 0xedb88320 and seed 0xffffffff without a final complement.
+The simulator retains the names and assumes the default key creator. It
+omits the host's separate type table for these untyped registrations.
+Vector map string writes at host 0x3965950 include a terminating byte.
+
+Run `python3 tools/definition_properties.py` to check all 324 DWARF row
+methods against their GNU listings and verify the three pinned literals.
+172 forward their own GetTypeName result to IProperties. The other 152
+contain only a return instruction. The 20 copyable simulator views among
+the 172 use a shared IProperties member to keep their aggregate initializers
+and copy semantics. Ordinary rows inherit IProperties and own their maps.
+The direct SQLite tests use synthetic data. They assume the TypeProperties
+query prepares successfully for named rows, as in the native path.

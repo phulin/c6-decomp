@@ -26,7 +26,6 @@ public:
     void SetNodeType(const char * nodeType);
     NodeDefinition();
     virtual ~NodeDefinition();
-    // XP2 declaration 0x231d340
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetNodeType() const;

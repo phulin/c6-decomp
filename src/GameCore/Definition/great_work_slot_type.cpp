@@ -61,24 +61,9 @@ void GreatWorkSlotType::Destruct() {
     ::xp2::unimplemented(0x227cf40);
 }
 
-// XP2 pending 0x231c8e0
-void GreatWorkSlotType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c8e0: push   r14
-    0x231c8e2: push   rbx
-    0x231c8e3: push   rax
-    0x231c8e4: mov    r14,rsi
-    0x231c8e7: mov    rbx,rdi
-    0x231c8ea: call   1e54850 <GameCore::Definition::GreatWorkSlotType::GetTypeName() const@plt>
-    0x231c8ef: mov    rdi,rbx
-    0x231c8f2: mov    rsi,r14
-    0x231c8f5: mov    rdx,rax
-    0x231c8f8: add    rsp,0x8
-    0x231c8fc: pop    rbx
-    0x231c8fd: pop    r14
-    0x231c8ff: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c8e0);
+// Linux XP2 RVA 0x231c8e0
+void GreatWorkSlotType::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231c910

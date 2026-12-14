@@ -93,12 +93,7 @@ void ObsoletePolicy::Destruct() {
     ::xp2::unimplemented(0x227e7c0);
 }
 
-// XP2 pending 0x231d3e0
-void ObsoletePolicy::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d3e0: ret
-    */
-    ::xp2::unimplemented(0x231d3e0);
-}
+// Linux XP2 RVA 0x231d3e0
+void ObsoletePolicy::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

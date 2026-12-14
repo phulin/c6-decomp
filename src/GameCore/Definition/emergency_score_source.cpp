@@ -168,24 +168,9 @@ void EmergencyScoreSource::Destruct() {
     ::xp2::unimplemented(0x227b670);
 }
 
-// XP2 pending 0x231bce0
-void EmergencyScoreSource::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231bce0: push   r14
-    0x231bce2: push   rbx
-    0x231bce3: push   rax
-    0x231bce4: mov    r14,rsi
-    0x231bce7: mov    rbx,rdi
-    0x231bcea: call   1ee37d0 <GameCore::Definition::EmergencyScoreSource::GetTypeName() const@plt>
-    0x231bcef: mov    rdi,rbx
-    0x231bcf2: mov    rsi,r14
-    0x231bcf5: mov    rdx,rax
-    0x231bcf8: add    rsp,0x8
-    0x231bcfc: pop    rbx
-    0x231bcfd: pop    r14
-    0x231bcff: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231bce0);
+// Linux XP2 RVA 0x231bce0
+void EmergencyScoreSource::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231bd10

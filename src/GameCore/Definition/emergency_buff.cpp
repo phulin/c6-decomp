@@ -95,13 +95,8 @@ void EmergencyBuff::Destruct() {
     ::xp2::unimplemented(0x227b530);
 }
 
-// XP2 pending 0x231bc20
-void EmergencyBuff::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231bc20: ret
-    */
-    ::xp2::unimplemented(0x231bc20);
-}
+// Linux XP2 RVA 0x231bc20
+void EmergencyBuff::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x272e920
 const char* EmergencyBuff::GetDescription() const {

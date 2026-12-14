@@ -1,3 +1,5 @@
+#include "GameCore/Definition/i_properties.hpp"
+#include "c6/initialization/starting_grants.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
 #include "c6/turn.hpp"
 #include "c6/calendar.hpp"
@@ -7285,13 +7287,8 @@ void TurnPhase::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x230db30);
 }
 
-// XP2 pending 0x231eb50
-void TurnPhase::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231eb50: ret
-    */
-    ::xp2::unimplemented(0x231eb50);
-}
+// Linux XP2 RVA 0x231eb50
+void TurnPhase::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // XP2 pending 0x23237a0
 int32_t TurnPhase::GetDatabaseRowId() const {
@@ -7398,31 +7395,10 @@ void TurnSegment::SetSound(const char * sound) {
     ::xp2::unimplemented(0x221aa30);
 }
 
-// XP2 pending 0x221aa90
-void TurnSegment::SetTurnSegmentType(const char * turnSegmentType) {
-    /* XP2 assembly
-    0x221aa90: push   r14
-    0x221aa92: push   rbx
-    0x221aa93: push   rax
-    0x221aa94: mov    rbx,rsi
-    0x221aa97: mov    r14,rdi
-    0x221aa9a: lea    rdi,[r14+0x28]
-    0x221aa9e: test   rbx,rbx
-    0x221aaa1: je     221aab5
-    0x221aaa3: mov    rsi,rbx
-    0x221aaa6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221aaab: mov    rdi,rbx
-    0x221aaae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221aab3: jmp    221aabc
-    0x221aab5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221aaba: xor    eax,eax
-    0x221aabc: mov    DWORD PTR [r14+0x18],eax
-    0x221aac0: add    rsp,0x8
-    0x221aac4: pop    rbx
-    0x221aac5: pop    r14
-    0x221aac7: ret
-    */
-    ::xp2::unimplemented(0x221aa90);
+// Linux XP2 RVA 0x221aa90
+void TurnSegment::SetTurnSegmentType(const char* value) {
+    m_TurnSegmentType = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(m_TurnSegmentType.c_str()) : 0;
 }
 
 // XP2 pending 0x2273130
@@ -7582,33 +7558,14 @@ void TurnSegment::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x230de50);
 }
 
-// XP2 pending 0x231eb80
-void TurnSegment::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231eb80: push   r14
-    0x231eb82: push   rbx
-    0x231eb83: push   rax
-    0x231eb84: mov    r14,rsi
-    0x231eb87: mov    rbx,rdi
-    0x231eb8a: call   1f25850 <GameCore::Definition::TurnSegment::GetTypeName() const@plt>
-    0x231eb8f: mov    rdi,rbx
-    0x231eb92: mov    rsi,r14
-    0x231eb95: mov    rdx,rax
-    0x231eb98: add    rsp,0x8
-    0x231eb9c: pop    rbx
-    0x231eb9d: pop    r14
-    0x231eb9f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231eb80);
+// Linux XP2 RVA 0x231eb80
+void TurnSegment::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231ebb0
-const char * TurnSegment::GetTypeName() const {
-    /* XP2 assembly
-    0x231ebb0: add    rdi,0x28
-    0x231ebb4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231ebb0);
+// Linux XP2 RVA 0x231ebb0
+const char* TurnSegment::GetTypeName() const {
+    return m_TurnSegmentType.c_str();
 }
 
 // XP2 pending 0x2323810

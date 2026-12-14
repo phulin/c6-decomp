@@ -107,12 +107,7 @@ void Adjacent_AppealYieldChange::Destruct() {
     ::xp2::unimplemented(0x22780f0);
 }
 
-// XP2 pending 0x231a980
-void Adjacent_AppealYieldChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231a980: ret
-    */
-    ::xp2::unimplemented(0x231a980);
-}
+// Linux XP2 RVA 0x231a980
+void Adjacent_AppealYieldChange::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

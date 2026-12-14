@@ -162,6 +162,8 @@ class TypedVariantVectorMap : public TypedVariantKeyedContainer {
     }
 
 public:
+    using TypedVariantKeyedContainer::SetVariant;
+    TypedVariant* SetVariant(VariantKey, const char*);
     std::uint32_t GetType() const override { return 3; }
     std::uint32_t GetSize() const override;
     const TypedVariant* FindVariant(VariantKey) const override;

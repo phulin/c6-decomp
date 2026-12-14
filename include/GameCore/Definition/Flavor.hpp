@@ -19,7 +19,6 @@ public:
     void SetFlavorType(const char * flavorType);
     Flavor();
     virtual ~Flavor();
-    // XP2 declaration 0x231c0a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

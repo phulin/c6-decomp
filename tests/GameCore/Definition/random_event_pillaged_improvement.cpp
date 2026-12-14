@@ -3,4 +3,3 @@
 // XP2 test 0x22460b0 RandomEvent_PillagedImprovement::RandomEvent_PillagedImprovement
 // XP2 test 0x227f820 RandomEvent_PillagedImprovement::~RandomEvent_PillagedImprovement
 // XP2 test 0x227f850 RandomEvent_PillagedImprovement::~RandomEvent_PillagedImprovement
-// XP2 test 0x231dba0 RandomEvent_PillagedImprovement::ResolveProperties

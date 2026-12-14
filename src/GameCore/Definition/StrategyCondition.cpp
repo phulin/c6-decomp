@@ -34,12 +34,7 @@ StrategyCondition::StrategyCondition() = default;
 // Linux XP2 RVA 0x2280940
 StrategyCondition::~StrategyCondition() = default;
 
-// XP2 pending 0x231e7d0
-void StrategyCondition::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e7d0: ret
-    */
-    xp2::unimplemented(0x231e7d0);
-}
+// Linux XP2 RVA 0x231e7d0
+void StrategyCondition::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

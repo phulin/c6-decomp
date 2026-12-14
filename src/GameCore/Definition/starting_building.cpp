@@ -107,12 +107,7 @@ void StartingBuilding::Destruct() {
     ::xp2::unimplemented(0x22806d0);
 }
 
-// XP2 pending 0x231e680
-void StartingBuilding::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e680: ret
-    */
-    ::xp2::unimplemented(0x231e680);
-}
+// Linux XP2 RVA 0x231e680
+void StartingBuilding::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

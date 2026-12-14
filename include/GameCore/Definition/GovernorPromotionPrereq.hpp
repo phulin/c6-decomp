@@ -18,7 +18,6 @@ public:
     void SetPrereqGovernorPromotion(const char * prereqGovernorPromotion);
     GovernorPromotionPrereq();
     virtual ~GovernorPromotionPrereq();
-    // XP2 declaration 0x231c680
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

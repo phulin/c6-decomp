@@ -76,12 +76,7 @@ void Building_YieldPerEra::Destruct() {
     ::xp2::unimplemented(0x2279820);
 }
 
-// XP2 pending 0x231b110
-void Building_YieldPerEra::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b110: ret
-    */
-    ::xp2::unimplemented(0x231b110);
-}
+// Linux XP2 RVA 0x231b110
+void Building_YieldPerEra::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

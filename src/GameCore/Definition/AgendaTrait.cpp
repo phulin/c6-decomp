@@ -19,12 +19,7 @@ AgendaTrait::AgendaTrait() = default;
 // Linux XP2 RVA 0x2278370
 AgendaTrait::~AgendaTrait() = default;
 
-// XP2 pending 0x231aa40
-void AgendaTrait::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231aa40: ret
-    */
-    xp2::unimplemented(0x231aa40);
-}
+// Linux XP2 RVA 0x231aa40
+void AgendaTrait::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

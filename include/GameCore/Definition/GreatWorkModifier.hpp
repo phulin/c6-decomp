@@ -18,7 +18,6 @@ public:
     void SetModifierID(const char * modifierID);
     GreatWorkModifier();
     virtual ~GreatWorkModifier();
-    // XP2 declaration 0x231c880
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

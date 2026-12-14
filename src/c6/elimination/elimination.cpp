@@ -81,7 +81,7 @@ World::World(city_transfer::World& world, TurnEffects& effects)
     world_builder = game.config.world_builder;
     // Stock ScoringLineItems in definition order. The host can supply a
     // replacement span when it supplies different scoring rules.
-    static constexpr victory::TieBreaker lines[] = {
+    static const victory::TieBreaker lines[] = {
         {{score::civics, 3}, 100}, {{score::cities, 5}, 90}, {{score::districts, 2}, 80},
         {{score::population}, 70}, {{score::great_people, 5}, 60}, {{score::religion, 5}, 50},
         {{score::techs, 2}, 40}, {{score::wonders, 15}, 30}, {{score::buildings}, 1030},

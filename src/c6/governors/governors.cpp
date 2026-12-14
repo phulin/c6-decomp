@@ -1,3 +1,5 @@
+#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Definition/i_properties.hpp"
 #include "c6/recycled_id_container.hpp"
 #include "GameEffects/type_info.hpp"
 #include "c6/governors/governors.hpp"
@@ -1667,24 +1669,9 @@ void Definition::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22d4070);
 }
 
-// XP2 pending 0x231c4a0
-void Definition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c4a0: push   r14
-    0x231c4a2: push   rbx
-    0x231c4a3: push   rax
-    0x231c4a4: mov    r14,rsi
-    0x231c4a7: mov    rbx,rdi
-    0x231c4aa: call   1f26430 <GameCore::Definition::Governor::GetTypeName() const@plt>
-    0x231c4af: mov    rdi,rbx
-    0x231c4b2: mov    rsi,r14
-    0x231c4b5: mov    rdx,rax
-    0x231c4b8: add    rsp,0x8
-    0x231c4bc: pop    rbx
-    0x231c4bd: pop    r14
-    0x231c4bf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c4a0);
+// Linux XP2 RVA 0x231c4a0
+void Definition::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x295d3d0
@@ -1709,31 +1696,10 @@ uint32_t GovernorCannotAssign::GetTypeHash() const {
     ::xp2::unimplemented(0x21d7130);
 }
 
-// XP2 pending 0x21fb740
-void GovernorCannotAssign::SetGovernorType(const char * governorType) {
-    /* XP2 assembly
-    0x21fb740: push   r14
-    0x21fb742: push   rbx
-    0x21fb743: push   rax
-    0x21fb744: mov    rbx,rsi
-    0x21fb747: mov    r14,rdi
-    0x21fb74a: lea    rdi,[r14+0x20]
-    0x21fb74e: test   rbx,rbx
-    0x21fb751: je     21fb765
-    0x21fb753: mov    rsi,rbx
-    0x21fb756: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb75b: mov    rdi,rbx
-    0x21fb75e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fb763: jmp    21fb76c
-    0x21fb765: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fb76a: xor    eax,eax
-    0x21fb76c: mov    DWORD PTR [r14+0x18],eax
-    0x21fb770: add    rsp,0x8
-    0x21fb774: pop    rbx
-    0x21fb775: pop    r14
-    0x21fb777: ret
-    */
-    ::xp2::unimplemented(0x21fb740);
+// Linux XP2 RVA 0x21fb740
+void GovernorCannotAssign::SetGovernorType(const char* value) {
+    m_GovernorType = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(m_GovernorType.c_str()) : 0;
 }
 
 // XP2 pending 0x2236c00
@@ -1818,33 +1784,14 @@ void GovernorCannotAssign::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22d50b0);
 }
 
-// XP2 pending 0x231c560
-void GovernorCannotAssign::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c560: push   r14
-    0x231c562: push   rbx
-    0x231c563: push   rax
-    0x231c564: mov    r14,rsi
-    0x231c567: mov    rbx,rdi
-    0x231c56a: call   1ef1fa0 <GameCore::Definition::GovernorCannotAssign::GetTypeName() const@plt>
-    0x231c56f: mov    rdi,rbx
-    0x231c572: mov    rsi,r14
-    0x231c575: mov    rdx,rax
-    0x231c578: add    rsp,0x8
-    0x231c57c: pop    rbx
-    0x231c57d: pop    r14
-    0x231c57f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c560);
+// Linux XP2 RVA 0x231c560
+void GovernorCannotAssign::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231c590
-const char * GovernorCannotAssign::GetTypeName() const {
-    /* XP2 assembly
-    0x231c590: add    rdi,0x20
-    0x231c594: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c590);
+// Linux XP2 RVA 0x231c590
+const char* GovernorCannotAssign::GetTypeName() const {
+    return m_GovernorType.c_str();
 }
 
 } // namespace c6::governors

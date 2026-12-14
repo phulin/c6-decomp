@@ -75,12 +75,7 @@ void Government_SlotCount::Destruct() {
     ::xp2::unimplemented(0x227c6a0);
 }
 
-// XP2 pending 0x231c340
-void Government_SlotCount::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231c340: ret
-    */
-    ::xp2::unimplemented(0x231c340);
-}
+// Linux XP2 RVA 0x231c340
+void Government_SlotCount::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

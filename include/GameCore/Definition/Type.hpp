@@ -22,7 +22,6 @@ public:
     void SetType(const char * type);
     Type();
     virtual ~Type();
-    // XP2 declaration 0x231ec40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

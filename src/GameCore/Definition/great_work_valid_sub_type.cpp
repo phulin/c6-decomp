@@ -76,12 +76,7 @@ void GreatWork_ValidSubType::Destruct() {
     ::xp2::unimplemented(0x227d040);
 }
 
-// XP2 pending 0x231c840
-void GreatWork_ValidSubType::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231c840: ret
-    */
-    ::xp2::unimplemented(0x231c840);
-}
+// Linux XP2 RVA 0x231c840
+void GreatWork_ValidSubType::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

@@ -62,24 +62,9 @@ void StartEra_XP2::Destruct() {
     ::xp2::unimplemented(0x22805e0);
 }
 
-// XP2 pending 0x231e5a0
-void StartEra_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e5a0: push   r14
-    0x231e5a2: push   rbx
-    0x231e5a3: push   rax
-    0x231e5a4: mov    r14,rsi
-    0x231e5a7: mov    rbx,rdi
-    0x231e5aa: call   1f31640 <GameCore::Definition::StartEra_XP2::GetTypeName() const@plt>
-    0x231e5af: mov    rdi,rbx
-    0x231e5b2: mov    rsi,r14
-    0x231e5b5: mov    rdx,rax
-    0x231e5b8: add    rsp,0x8
-    0x231e5bc: pop    rbx
-    0x231e5bd: pop    r14
-    0x231e5bf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e5a0);
+// Linux XP2 RVA 0x231e5a0
+void StartEra_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e5d0

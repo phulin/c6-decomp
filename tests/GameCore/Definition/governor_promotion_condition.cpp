@@ -3,4 +3,3 @@
 // XP2 test 0x2237000 GovernorPromotionCondition::GovernorPromotionCondition
 // XP2 test 0x227c9a0 GovernorPromotionCondition::~GovernorPromotionCondition
 // XP2 test 0x227c9d0 GovernorPromotionCondition::~GovernorPromotionCondition
-// XP2 test 0x231c610 GovernorPromotionCondition::ResolveProperties

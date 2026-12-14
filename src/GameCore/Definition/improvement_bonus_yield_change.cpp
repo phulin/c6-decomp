@@ -107,12 +107,7 @@ void Improvement_BonusYieldChange::Destruct() {
     ::xp2::unimplemented(0x227d670);
 }
 
-// XP2 pending 0x231ca70
-void Improvement_BonusYieldChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ca70: ret
-    */
-    ::xp2::unimplemented(0x231ca70);
-}
+// Linux XP2 RVA 0x231ca70
+void Improvement_BonusYieldChange::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

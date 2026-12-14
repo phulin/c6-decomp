@@ -254,7 +254,6 @@ public:
     // XP2 declaration 0x227cc60
     // XP2 declaration 0x227cd50
     void Destruct();
-    // XP2 declaration 0x231c700
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231c730
     [[nodiscard]] const char* GetTypeName() const { return m_GreatPersonIndividualType.c_str(); }

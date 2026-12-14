@@ -20,7 +20,6 @@ public:
     void SetSeasonType(const char * seasonType);
     Season();
     virtual ~Season();
-    // XP2 declaration 0x231e310
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetDescription() const;

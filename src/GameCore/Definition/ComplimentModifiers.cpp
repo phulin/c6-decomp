@@ -19,12 +19,7 @@ ComplimentModifiers::ComplimentModifiers() = default;
 // Linux XP2 RVA 0x227a350
 ComplimentModifiers::~ComplimentModifiers() = default;
 
-// XP2 pending 0x231b530
-void ComplimentModifiers::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b530: ret
-    */
-    xp2::unimplemented(0x231b530);
-}
+// Linux XP2 RVA 0x231b530
+void ComplimentModifiers::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

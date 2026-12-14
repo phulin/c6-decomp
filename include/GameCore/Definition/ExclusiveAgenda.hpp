@@ -24,7 +24,6 @@ public:
     void SetAgendaTwo(const char * agendaTwo);
     ExclusiveAgenda();
     virtual ~ExclusiveAgenda();
-    // XP2 declaration 0x231bec0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

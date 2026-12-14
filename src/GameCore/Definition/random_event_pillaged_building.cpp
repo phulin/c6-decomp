@@ -76,12 +76,7 @@ void RandomEvent_PillagedBuilding::Destruct() {
     ::xp2::unimplemented(0x227f780);
 }
 
-// XP2 pending 0x231db40
-void RandomEvent_PillagedBuilding::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231db40: ret
-    */
-    ::xp2::unimplemented(0x231db40);
-}
+// Linux XP2 RVA 0x231db40
+void RandomEvent_PillagedBuilding::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

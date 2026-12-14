@@ -21,7 +21,6 @@ public:
     void SetDescription(const char * description);
     Calendar();
     virtual ~Calendar();
-    // XP2 declaration 0x231b1a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

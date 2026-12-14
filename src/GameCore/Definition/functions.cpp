@@ -1,3 +1,4 @@
+#include <cstring>
 #include "GameCore/Definition/functions.hpp"
 
 namespace GameCore::Definition {
@@ -4162,57 +4163,18 @@ void ResolveReferences_YieldTerrainChange_Refs(Database::IDatabaseConnection1 * 
     xp2::unimplemented(0x2212100);
 }
 
-// XP2 pending 0x2641480
-bool IsNumber(const char * pszString, bool * pbIsFloat) {
-    /* XP2 assembly
-    0x2641480: push   r15
-    0x2641482: push   r14
-    0x2641484: push   rbx
-    0x2641485: mov    r14,rsi
-    0x2641488: mov    r15,rdi
-    0x264148b: call   2641500 <String::Length(char const*)>
-    0x2641490: test   eax,eax
-    0x2641492: je     26414dd
-    0x2641494: mov    eax,eax
-    0x2641496: xor    ecx,ecx
-    0x2641498: xor    edx,edx
-    0x264149a: nop    WORD PTR [rax+rax*1+0x0]
-    0x26414a0: movzx  ebx,BYTE PTR [r15+rcx*1]
-    0x26414a5: test   dl,0x1
-    0x26414a8: jne    26414b2
-    0x26414aa: mov    sil,0x1
-    0x26414ad: cmp    bl,0x2e
-    0x26414b0: je     26414d0
-    0x26414b2: test   rcx,rcx
-    0x26414b5: je     26414c3
-    0x26414b7: add    bl,0xd0
-    0x26414ba: mov    esi,edx
-    0x26414bc: cmp    bl,0x9
-    0x26414bf: jbe    26414d0
-    0x26414c1: jmp    26414ee
-    0x26414c3: cmp    bl,0x2b
-    0x26414c6: je     26414cd
-    0x26414c8: cmp    bl,0x2d
-    0x26414cb: jne    26414b7
-    0x26414cd: mov    esi,edx
-    0x26414cf: nop
-    0x26414d0: add    rcx,0x1
-    0x26414d4: mov    edx,esi
-    0x26414d6: cmp    rcx,rax
-    0x26414d9: jb     26414a0
-    0x26414db: jmp    26414df
-    0x26414dd: xor    esi,esi
-    0x26414df: and    sil,0x1
-    0x26414e3: mov    BYTE PTR [r14],sil
-    0x26414e6: mov    al,0x1
-    0x26414e8: pop    rbx
-    0x26414e9: pop    r14
-    0x26414eb: pop    r15
-    0x26414ed: ret
-    0x26414ee: xor    eax,eax
-    0x26414f0: jmp    26414e8
-    */
-    xp2::unimplemented(0x2641480);
+// Linux XP2 RVA 0x2641480
+bool IsNumber(const char* text, bool* isFloat) {
+    const auto length = static_cast<std::uint32_t>(std::strlen(text));
+    bool point = false;
+    for (std::uint32_t i = 0; i < length; ++i) {
+        const char c = text[i];
+        if (!point && c == '.') point = true;
+        else if (i == 0 && (c == '+' || c == '-')) continue;
+        else if (c < '0' || c > '9') return false;
+    }
+    *isFloat = point;
+    return true;
 }
 
 } // namespace GameCore::Definition

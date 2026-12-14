@@ -4852,14 +4852,12 @@ int main(int argc, char** argv) {
 // XP2 test 0x2281020 TurnPhase::~TurnPhase
 // XP2 test 0x2281060 TurnPhase::~TurnPhase
 // XP2 test 0x230db30 TurnPhase::SetCollectionIndex
-// XP2 test 0x231eb50 TurnPhase::ResolveProperties
 // XP2 test 0x23237a0 TurnPhase::GetDatabaseRowId
 // XP2 test 0x2323820 TurnPhase::SetActiveSegment
 // XP2 test 0x2323850 TurnPhase::SetInactiveSegment
 
 // XP2 test 0x221a9d0 TurnSegment::SetName
 // XP2 test 0x221aa30 TurnSegment::SetSound
-// XP2 test 0x221aa90 TurnSegment::SetTurnSegmentType
 // XP2 test 0x2273130 TurnSegment::TurnSegment
 // XP2 test 0x22731b0 TurnSegment::SetDatabaseRowId
 // XP2 test 0x22731c0 TurnSegment::SetIsAllowStrategicCommands
@@ -4871,8 +4869,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2281080 TurnSegment::~TurnSegment
 // XP2 test 0x22810c0 TurnSegment::~TurnSegment
 // XP2 test 0x230de50 TurnSegment::SetCollectionIndex
-// XP2 test 0x231eb80 TurnSegment::ResolveProperties
-// XP2 test 0x231ebb0 TurnSegment::GetTypeName
 // XP2 test 0x2323810 TurnSegment::GetDatabaseRowId
 // XP2 test 0x2a55bf0 TurnSegment::GetSound
 

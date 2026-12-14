@@ -73,12 +73,7 @@ void Route_ValidBuildUnit::Destruct() {
     ::xp2::unimplemented(0x22800d0);
 }
 
-// XP2 pending 0x231e130
-void Route_ValidBuildUnit::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231e130: ret
-    */
-    ::xp2::unimplemented(0x231e130);
-}
+// Linux XP2 RVA 0x231e130
+void Route_ValidBuildUnit::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

@@ -18,7 +18,6 @@ public:
     void SetGovernorType(const char * governorType);
     GovernorPromotionSet();
     virtual ~GovernorPromotionSet();
-    // XP2 declaration 0x231c6b0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

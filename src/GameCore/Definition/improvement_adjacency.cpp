@@ -73,12 +73,7 @@ void Improvement_Adjacency::Destruct() {
     ::xp2::unimplemented(0x227d620);
 }
 
-// XP2 pending 0x231ca60
-void Improvement_Adjacency::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ca60: ret
-    */
-    ::xp2::unimplemented(0x231ca60);
-}
+// Linux XP2 RVA 0x231ca60
+void Improvement_Adjacency::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

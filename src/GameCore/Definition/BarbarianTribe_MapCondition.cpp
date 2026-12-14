@@ -37,13 +37,8 @@ BarbarianTribe_MapCondition::BarbarianTribe_MapCondition() = default;
 // Linux XP2 RVA 0x2278a50
 BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() = default;
 
-// XP2 pending 0x231ad70
-void BarbarianTribe_MapCondition::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ad70: ret
-    */
-    xp2::unimplemented(0x231ad70);
-}
+// Linux XP2 RVA 0x231ad70
+void BarbarianTribe_MapCondition::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x263d050
 const char* BarbarianTribe_MapCondition::GetTerrainType() const {

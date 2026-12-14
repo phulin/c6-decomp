@@ -192,24 +192,9 @@ void Era::Destruct() {
     ::xp2::unimplemented(0x227b7f0);
 }
 
-// XP2 pending 0x231bda0
-void Era::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231bda0: push   r14
-    0x231bda2: push   rbx
-    0x231bda3: push   rax
-    0x231bda4: mov    r14,rsi
-    0x231bda7: mov    rbx,rdi
-    0x231bdaa: call   1f0a1c0 <GameCore::Definition::Era::GetTypeName() const@plt>
-    0x231bdaf: mov    rdi,rbx
-    0x231bdb2: mov    rsi,r14
-    0x231bdb5: mov    rdx,rax
-    0x231bdb8: add    rsp,0x8
-    0x231bdbc: pop    rbx
-    0x231bdbd: pop    r14
-    0x231bdbf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231bda0);
+// Linux XP2 RVA 0x231bda0
+void Era::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x2bf1ea0

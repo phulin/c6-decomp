@@ -21,24 +21,9 @@ BeliefClass::BeliefClass() = default;
 // Linux XP2 RVA 0x2278c50
 BeliefClass::~BeliefClass() = default;
 
-// XP2 pending 0x231aed0
-void BeliefClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231aed0: push   r14
-    0x231aed2: push   rbx
-    0x231aed3: push   rax
-    0x231aed4: mov    r14,rsi
-    0x231aed7: mov    rbx,rdi
-    0x231aeda: call   1e5b050 <GameCore::Definition::BeliefClass::GetTypeName() const@plt>
-    0x231aedf: mov    rdi,rbx
-    0x231aee2: mov    rsi,r14
-    0x231aee5: mov    rdx,rax
-    0x231aee8: add    rsp,0x8
-    0x231aeec: pop    rbx
-    0x231aeed: pop    r14
-    0x231aeef: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231aed0);
+// Linux XP2 RVA 0x231aed0
+void BeliefClass::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231af00

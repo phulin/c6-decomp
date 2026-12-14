@@ -320,4 +320,18 @@ TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, float value
     return set_scalar(key, value, VariantValueType::dvt_Float);
 }
 
+// Civ6 0x3965950. The string slot dispatches an array write with a terminator.
+TypedVariant* TypedVariantVectorMap::SetVariant(VariantKey key, const char* value) {
+    auto* slot = FindVariant(key);
+    if (!slot) slot = &insert(key);
+    const auto count = value && *value ? std::strlen(value) + 1 : 0;
+    std::string bytes(value ? value : "", count);
+    const bool changed = slot->GetType() != VariantValueType::dvt_char8 || slot->bytes != bytes;
+    slot->type = 5;
+    slot->modifiers = 0;
+    slot->SetValue(1, Hash(count), std::move(bytes), 0x01000000);
+    if (changed) SignalKeyValueChanged(key, slot);
+    return slot;
+}
+
 } // namespace Data

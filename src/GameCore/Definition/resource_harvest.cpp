@@ -94,12 +94,7 @@ void Resource_Harvest::Destruct() {
     ::xp2::unimplemented(0x227fe40);
 }
 
-// XP2 pending 0x231dec0
-void Resource_Harvest::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231dec0: ret
-    */
-    ::xp2::unimplemented(0x231dec0);
-}
+// Linux XP2 RVA 0x231dec0
+void Resource_Harvest::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

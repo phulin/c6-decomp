@@ -28,7 +28,6 @@ public:
     void SetName(const char * name);
     MapTemperature();
     virtual ~MapTemperature();
-    // XP2 declaration 0x231cea0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

@@ -1,3 +1,5 @@
+#include "GameCore/Definition/i_properties.hpp"
+#include "c6/initialization/starting_grants.hpp"
 #include "c6/policies/policies.hpp"
 #include "GameEffects/type_info.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -1023,31 +1025,10 @@ void UnlockSpeed::SetDescription(const char * description) {
     ::xp2::unimplemented(0x21f9a50);
 }
 
-// XP2 pending 0x21f9ab0
-void UnlockSpeed::SetGameSpeedType(const char * gameSpeedType) {
-    /* XP2 assembly
-    0x21f9ab0: push   r14
-    0x21f9ab2: push   rbx
-    0x21f9ab3: push   rax
-    0x21f9ab4: mov    rbx,rsi
-    0x21f9ab7: mov    r14,rdi
-    0x21f9aba: lea    rdi,[r14+0x30]
-    0x21f9abe: test   rbx,rbx
-    0x21f9ac1: je     21f9ad5
-    0x21f9ac3: mov    rsi,rbx
-    0x21f9ac6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f9acb: mov    rdi,rbx
-    0x21f9ace: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f9ad3: jmp    21f9adc
-    0x21f9ad5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f9ada: xor    eax,eax
-    0x21f9adc: mov    DWORD PTR [r14+0x18],eax
-    0x21f9ae0: add    rsp,0x8
-    0x21f9ae4: pop    rbx
-    0x21f9ae5: pop    r14
-    0x21f9ae7: ret
-    */
-    ::xp2::unimplemented(0x21f9ab0);
+// Linux XP2 RVA 0x21f9ab0
+void UnlockSpeed::SetGameSpeedType(const char* value) {
+    m_GameSpeedType = value ? value : "";
+    hash = value ? c6::initialization::MakeHash(m_GameSpeedType.c_str()) : 0;
 }
 
 // XP2 pending 0x21f9af0
@@ -1250,33 +1231,14 @@ void UnlockSpeed::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22cddc0);
 }
 
-// XP2 pending 0x231c0e0
-void UnlockSpeed::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c0e0: push   r14
-    0x231c0e2: push   rbx
-    0x231c0e3: push   rax
-    0x231c0e4: mov    r14,rsi
-    0x231c0e7: mov    rbx,rdi
-    0x231c0ea: call   1f2e000 <GameCore::Definition::GameSpeed::GetTypeName() const@plt>
-    0x231c0ef: mov    rdi,rbx
-    0x231c0f2: mov    rsi,r14
-    0x231c0f5: mov    rdx,rax
-    0x231c0f8: add    rsp,0x8
-    0x231c0fc: pop    rbx
-    0x231c0fd: pop    r14
-    0x231c0ff: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c0e0);
+// Linux XP2 RVA 0x231c0e0
+void UnlockSpeed::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231c110
-const char * UnlockSpeed::GetTypeName() const {
-    /* XP2 assembly
-    0x231c110: add    rdi,0x30
-    0x231c114: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c110);
+// Linux XP2 RVA 0x231c110
+const char* UnlockSpeed::GetTypeName() const {
+    return m_GameSpeedType.c_str();
 }
 
 // XP2 pending 0x295bd70

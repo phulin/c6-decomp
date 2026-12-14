@@ -28,7 +28,6 @@ public:
     void SetType(const char * type);
     EmergencyText();
     virtual ~EmergencyText();
-    // XP2 declaration 0x231bd60
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetDescription() const;

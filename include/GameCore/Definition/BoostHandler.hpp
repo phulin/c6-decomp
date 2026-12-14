@@ -37,7 +37,6 @@ public:
     void SetWinnowFunction(const char * winnowFunction);
     BoostHandler();
     virtual ~BoostHandler();
-    // XP2 declaration 0x231af30
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

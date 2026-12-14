@@ -157,7 +157,7 @@ public:
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x230b4b0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231e980
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x2322840
     void SetImprovementAdjacentTerrainCollection(GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection && improvementAdjacentTerrainCollection);
@@ -347,7 +347,7 @@ public:
     void SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges);
     // XP2 declaration 0x22cac00
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231bf00
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x285fc90
     const char * GetName() const;
@@ -438,7 +438,7 @@ public:
     int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x22fccb0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231dd80
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231fb50
     void SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests);
@@ -482,7 +482,6 @@ public:
     void Destruct();
     // XP2 declaration 0x22ff3f0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231df80
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };
 

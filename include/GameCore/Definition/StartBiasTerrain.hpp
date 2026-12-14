@@ -26,7 +26,6 @@ public:
     void SetTerrainType(const char * terrainType);
     StartBiasTerrain();
     virtual ~StartBiasTerrain();
-    // XP2 declaration 0x231e510
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

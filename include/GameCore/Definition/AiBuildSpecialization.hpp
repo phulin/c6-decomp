@@ -38,7 +38,6 @@ public:
     void SetSpecializationType(const char * specializationType);
     AiBuildSpecialization();
     virtual ~AiBuildSpecialization();
-    // XP2 declaration 0x231aa50
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

@@ -1,3 +1,5 @@
+#include "GameCore/Definition/i_properties.hpp"
+#include "c6/initialization/starting_grants.hpp"
 #include "c6/victory/team_victory.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -262,31 +264,10 @@ void TieBreaker::SetCategory(const char * category) {
     ::xp2::unimplemented(0x22172a0);
 }
 
-// XP2 pending 0x22172c0
-void TieBreaker::SetLineItemType(const char * lineItemType) {
-    /* XP2 assembly
-    0x22172c0: push   r14
-    0x22172c2: push   rbx
-    0x22172c3: push   rax
-    0x22172c4: mov    rbx,rsi
-    0x22172c7: mov    r14,rdi
-    0x22172ca: lea    rdi,[r14+0x30]
-    0x22172ce: test   rbx,rbx
-    0x22172d1: je     22172e5
-    0x22172d3: mov    rsi,rbx
-    0x22172d6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22172db: mov    rdi,rbx
-    0x22172de: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22172e3: jmp    22172ec
-    0x22172e5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22172ea: xor    eax,eax
-    0x22172ec: mov    DWORD PTR [r14+0x18],eax
-    0x22172f0: add    rsp,0x8
-    0x22172f4: pop    rbx
-    0x22172f5: pop    r14
-    0x22172f7: ret
-    */
-    ::xp2::unimplemented(0x22172c0);
+// Linux XP2 RVA 0x22172c0
+void TieBreaker::SetLineItemType(const char* value) {
+    m_LineItemType = value ? value : "";
+    line_item_type_hash = value ? c6::initialization::MakeHash(m_LineItemType.c_str()) : 0;
 }
 
 // XP2 pending 0x2217300
@@ -650,33 +631,14 @@ uint32_t TieBreaker::GetTypeHash() const {
     ::xp2::unimplemented(0x2303950);
 }
 
-// XP2 pending 0x231e2b0
-void TieBreaker::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e2b0: push   r14
-    0x231e2b2: push   rbx
-    0x231e2b3: push   rax
-    0x231e2b4: mov    r14,rsi
-    0x231e2b7: mov    rbx,rdi
-    0x231e2ba: call   1e60150 <GameCore::Definition::ScoringLineItem::GetTypeName() const@plt>
-    0x231e2bf: mov    rdi,rbx
-    0x231e2c2: mov    rsi,r14
-    0x231e2c5: mov    rdx,rax
-    0x231e2c8: add    rsp,0x8
-    0x231e2cc: pop    rbx
-    0x231e2cd: pop    r14
-    0x231e2cf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e2b0);
+// Linux XP2 RVA 0x231e2b0
+void TieBreaker::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231e2e0
-const char * TieBreaker::GetTypeName() const {
-    /* XP2 assembly
-    0x231e2e0: add    rdi,0x30
-    0x231e2e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e2e0);
+// Linux XP2 RVA 0x231e2e0
+const char* TieBreaker::GetTypeName() const {
+    return m_LineItemType.c_str();
 }
 
 // XP2 pending 0x2320be0

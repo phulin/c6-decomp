@@ -3,4 +3,3 @@
 // XP2 test 0x223e990 Map_GreatPersonClass::Map_GreatPersonClass
 // XP2 test 0x227de90 Map_GreatPersonClass::~Map_GreatPersonClass
 // XP2 test 0x227dec0 Map_GreatPersonClass::~Map_GreatPersonClass
-// XP2 test 0x231ce10 Map_GreatPersonClass::ResolveProperties

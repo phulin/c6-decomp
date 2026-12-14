@@ -28,7 +28,6 @@ public:
     void SetVotingBlockerType(const char * votingBlockerType);
     VotingBlocker();
     virtual ~VotingBlocker();
-    // XP2 declaration 0x231f380
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

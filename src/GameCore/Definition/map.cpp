@@ -98,24 +98,9 @@ void Map::Destruct() {
     ::xp2::unimplemented(0x227dda0);
 }
 
-// XP2 pending 0x231cdd0
-void Map::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231cdd0: push   r14
-    0x231cdd2: push   rbx
-    0x231cdd3: push   rax
-    0x231cdd4: mov    r14,rsi
-    0x231cdd7: mov    rbx,rdi
-    0x231cdda: call   1eb5150 <GameCore::Definition::Map::GetTypeName() const@plt>
-    0x231cddf: mov    rdi,rbx
-    0x231cde2: mov    rsi,r14
-    0x231cde5: mov    rdx,rax
-    0x231cde8: add    rsp,0x8
-    0x231cdec: pop    rbx
-    0x231cded: pop    r14
-    0x231cdef: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231cdd0);
+// Linux XP2 RVA 0x231cdd0
+void Map::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231ce00

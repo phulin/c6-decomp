@@ -20,7 +20,6 @@ public:
     void SetModifierId(const char * modifierId);
     CommemorationModifiers();
     virtual ~CommemorationModifiers();
-    // XP2 declaration 0x231b4c0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

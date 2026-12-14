@@ -108,12 +108,7 @@ void MajorStartingUnit::Destruct() {
     ::xp2::unimplemented(0x227dd30);
 }
 
-// XP2 pending 0x231cdc0
-void MajorStartingUnit::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231cdc0: ret
-    */
-    ::xp2::unimplemented(0x231cdc0);
-}
+// Linux XP2 RVA 0x231cdc0
+void MajorStartingUnit::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

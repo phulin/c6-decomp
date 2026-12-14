@@ -105,7 +105,6 @@ public:
     // XP2 declaration 0x227dda0
     // XP2 declaration 0x227dde0
     void Destruct();
-    // XP2 declaration 0x231cdd0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetMapSizeType() const;

@@ -43,24 +43,9 @@ TriggeredBehaviorTree::TriggeredBehaviorTree() = default;
 // Linux XP2 RVA 0x2281000
 TriggeredBehaviorTree::~TriggeredBehaviorTree() = default;
 
-// XP2 pending 0x231eaf0
-void TriggeredBehaviorTree::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231eaf0: push   r14
-    0x231eaf2: push   rbx
-    0x231eaf3: push   rax
-    0x231eaf4: mov    r14,rsi
-    0x231eaf7: mov    rbx,rdi
-    0x231eafa: call   1e03b70 <GameCore::Definition::TriggeredBehaviorTree::GetTypeName() const@plt>
-    0x231eaff: mov    rdi,rbx
-    0x231eb02: mov    rsi,r14
-    0x231eb05: mov    rdx,rax
-    0x231eb08: add    rsp,0x8
-    0x231eb0c: pop    rbx
-    0x231eb0d: pop    r14
-    0x231eb0f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    xp2::unimplemented(0x231eaf0);
+// Linux XP2 RVA 0x231eaf0
+void TriggeredBehaviorTree::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231eb20

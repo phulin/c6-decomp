@@ -1,3 +1,5 @@
+#include "GameCore/Definition/i_properties.hpp"
+#include "c6/initialization/starting_grants.hpp"
 #include "c6/auto_variable.hpp"
 #include "c6/growth.hpp"
 
@@ -1882,31 +1884,10 @@ const GameCore::Definition::Building * GrowthBuilding::GetBuildingReference() co
     ::xp2::unimplemented(0x20a12b0);
 }
 
-// XP2 pending 0x21ee370
-void GrowthBuilding::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21ee370: push   r14
-    0x21ee372: push   rbx
-    0x21ee373: push   rax
-    0x21ee374: mov    rbx,rsi
-    0x21ee377: mov    r14,rdi
-    0x21ee37a: lea    rdi,[r14+0x30]
-    0x21ee37e: test   rbx,rbx
-    0x21ee381: je     21ee395
-    0x21ee383: mov    rsi,rbx
-    0x21ee386: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee38b: mov    rdi,rbx
-    0x21ee38e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ee393: jmp    21ee39c
-    0x21ee395: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ee39a: xor    eax,eax
-    0x21ee39c: mov    DWORD PTR [r14+0x18],eax
-    0x21ee3a0: add    rsp,0x8
-    0x21ee3a4: pop    rbx
-    0x21ee3a5: pop    r14
-    0x21ee3a7: ret
-    */
-    ::xp2::unimplemented(0x21ee370);
+// Linux XP2 RVA 0x21ee370
+void GrowthBuilding::SetBuildingType(const char* value) {
+    m_BuildingType = value ? value : "";
+    building_type_hash = value ? c6::initialization::MakeHash(m_BuildingType.c_str()) : 0;
 }
 
 // XP2 pending 0x21ee3b0
@@ -2178,33 +2159,14 @@ void GrowthBuilding::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22b2920);
 }
 
-// XP2 pending 0x231b080
-void GrowthBuilding::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b080: push   r14
-    0x231b082: push   rbx
-    0x231b083: push   rax
-    0x231b084: mov    r14,rsi
-    0x231b087: mov    rbx,rdi
-    0x231b08a: call   1f05c30 <GameCore::Definition::Building_XP2::GetTypeName() const@plt>
-    0x231b08f: mov    rdi,rbx
-    0x231b092: mov    rsi,r14
-    0x231b095: mov    rdx,rax
-    0x231b098: add    rsp,0x8
-    0x231b09c: pop    rbx
-    0x231b09d: pop    r14
-    0x231b09f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b080);
+// Linux XP2 RVA 0x231b080
+void GrowthBuilding::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231b0b0
-const char * GrowthBuilding::GetTypeName() const {
-    /* XP2 assembly
-    0x231b0b0: add    rdi,0x30
-    0x231b0b4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b0b0);
+// Linux XP2 RVA 0x231b0b0
+const char* GrowthBuilding::GetTypeName() const {
+    return m_BuildingType.c_str();
 }
 
 } // namespace c6
@@ -3040,24 +3002,9 @@ void ProjectAmenities::SetCollectionIndex(uint32_t index) {
     ::xp2::unimplemented(0x22f1150);
 }
 
-// XP2 pending 0x231d560
-void ProjectAmenities::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d560: push   r14
-    0x231d562: push   rbx
-    0x231d563: push   rax
-    0x231d564: mov    r14,rsi
-    0x231d567: mov    rbx,rdi
-    0x231d56a: call   1f625a0 <GameCore::Definition::Project::GetTypeName() const@plt>
-    0x231d56f: mov    rdi,rbx
-    0x231d572: mov    rsi,r14
-    0x231d575: mov    rdx,rax
-    0x231d578: add    rsp,0x8
-    0x231d57c: pop    rbx
-    0x231d57d: pop    r14
-    0x231d57f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d560);
+// Linux XP2 RVA 0x231d560
+void ProjectAmenities::ResolveProperties(Database::IDatabaseQuery1* query) {
+    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // XP2 pending 0x277ea20

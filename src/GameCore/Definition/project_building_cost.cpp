@@ -76,12 +76,7 @@ void Project_BuildingCost::Destruct() {
     ::xp2::unimplemented(0x227eca0);
 }
 
-// XP2 pending 0x231d590
-void Project_BuildingCost::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d590: ret
-    */
-    ::xp2::unimplemented(0x231d590);
-}
+// Linux XP2 RVA 0x231d590
+void Project_BuildingCost::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

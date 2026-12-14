@@ -19,12 +19,7 @@ LeaderTrait::LeaderTrait() = default;
 // Linux XP2 RVA 0x227dc60
 LeaderTrait::~LeaderTrait() = default;
 
-// XP2 pending 0x231cd50
-void LeaderTrait::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231cd50: ret
-    */
-    xp2::unimplemented(0x231cd50);
-}
+// Linux XP2 RVA 0x231cd50
+void LeaderTrait::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

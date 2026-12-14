@@ -58,7 +58,6 @@ public:
     void SetTransitionState(const char * transitionState);
     DiplomaticStateTransition();
     virtual ~DiplomaticStateTransition();
-    // XP2 declaration 0x231b900
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

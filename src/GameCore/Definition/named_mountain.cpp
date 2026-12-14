@@ -79,24 +79,9 @@ void NamedMountain::Destruct() {
     ::xp2::unimplemented(0x227e380);
 }
 
-// XP2 pending 0x231d190
-void NamedMountain::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d190: push   r14
-    0x231d192: push   rbx
-    0x231d193: push   rax
-    0x231d194: mov    r14,rsi
-    0x231d197: mov    rbx,rdi
-    0x231d19a: call   1e1f180 <GameCore::Definition::NamedMountain::GetTypeName() const@plt>
-    0x231d19f: mov    rdi,rbx
-    0x231d1a2: mov    rsi,r14
-    0x231d1a5: mov    rdx,rax
-    0x231d1a8: add    rsp,0x8
-    0x231d1ac: pop    rbx
-    0x231d1ad: pop    r14
-    0x231d1af: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d190);
+// Linux XP2 RVA 0x231d190
+void NamedMountain::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d1c0

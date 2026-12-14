@@ -79,24 +79,9 @@ void GoodyHut::Destruct() {
     ::xp2::unimplemented(0x227c320);
 }
 
-// XP2 pending 0x231c1a0
-void GoodyHut::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c1a0: push   r14
-    0x231c1a2: push   rbx
-    0x231c1a3: push   rax
-    0x231c1a4: mov    r14,rsi
-    0x231c1a7: mov    rbx,rdi
-    0x231c1aa: call   1f74340 <GameCore::Definition::GoodyHut::GetTypeName() const@plt>
-    0x231c1af: mov    rdi,rbx
-    0x231c1b2: mov    rsi,r14
-    0x231c1b5: mov    rdx,rax
-    0x231c1b8: add    rsp,0x8
-    0x231c1bc: pop    rbx
-    0x231c1bd: pop    r14
-    0x231c1bf: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c1a0);
+// Linux XP2 RVA 0x231c1a0
+void GoodyHut::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231c1d0

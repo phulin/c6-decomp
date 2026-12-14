@@ -25,7 +25,6 @@ public:
     void SetFeatureType(const char * featureType);
     Feature_UnitMovement();
     virtual ~Feature_UnitMovement();
-    // XP2 declaration 0x231bfd0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

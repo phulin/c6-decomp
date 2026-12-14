@@ -16,13 +16,8 @@ BehaviorTree::BehaviorTree() = default;
 // Linux XP2 RVA 0x2278b70
 BehaviorTree::~BehaviorTree() = default;
 
-// XP2 pending 0x231ae60
-void BehaviorTree::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ae60: ret
-    */
-    xp2::unimplemented(0x231ae60);
-}
+// Linux XP2 RVA 0x231ae60
+void BehaviorTree::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x26e22b0
 const char* BehaviorTree::GetTreeName() const {

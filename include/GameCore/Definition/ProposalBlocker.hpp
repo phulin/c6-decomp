@@ -20,7 +20,6 @@ public:
     void SetProposalBlockerType(const char * proposalBlockerType);
     ProposalBlocker();
     virtual ~ProposalBlocker();
-    // XP2 declaration 0x231d700
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

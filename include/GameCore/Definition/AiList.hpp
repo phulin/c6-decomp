@@ -31,7 +31,6 @@ public:
     void SetSystem(const char * system);
     AiList();
     virtual ~AiList();
-    // XP2 declaration 0x231aac0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

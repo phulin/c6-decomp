@@ -460,7 +460,6 @@ int main() {
 // XP2 test 0x2294d90 Government::SetPrereqCivicReference
 // XP2 test 0x2294dc0 Government::SetStartingGovernmentCollection
 // XP2 test 0x22d14d0 Government::SetCollectionIndex
-// XP2 test 0x231c300 Government::ResolveProperties
 // XP2 test 0x2645860 Government::GetName
 
 // XP2 test 0x2b20220 Influence::InitializeLogging

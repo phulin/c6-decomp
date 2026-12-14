@@ -73,12 +73,7 @@ void District_GreatPersonPoint::Destruct() {
     ::xp2::unimplemented(0x227b230);
 }
 
-// XP2 pending 0x231bac0
-void District_GreatPersonPoint::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231bac0: ret
-    */
-    ::xp2::unimplemented(0x231bac0);
-}
+// Linux XP2 RVA 0x231bac0
+void District_GreatPersonPoint::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

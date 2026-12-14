@@ -43,7 +43,6 @@ public:
     void SetStringValue(const char * stringValue);
     StrategyCondition();
     virtual ~StrategyCondition();
-    // XP2 declaration 0x231e7d0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

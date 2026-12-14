@@ -75,24 +75,9 @@ void GovernmentSlot::Destruct() {
     ::xp2::unimplemented(0x227c600);
 }
 
-// XP2 pending 0x231c430
-void GovernmentSlot::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231c430: push   r14
-    0x231c432: push   rbx
-    0x231c433: push   rax
-    0x231c434: mov    r14,rsi
-    0x231c437: mov    rbx,rdi
-    0x231c43a: call   1f535f0 <GameCore::Definition::GovernmentSlot::GetTypeName() const@plt>
-    0x231c43f: mov    rdi,rbx
-    0x231c442: mov    rsi,r14
-    0x231c445: mov    rdx,rax
-    0x231c448: add    rsp,0x8
-    0x231c44c: pop    rbx
-    0x231c44d: pop    r14
-    0x231c44f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231c430);
+// Linux XP2 RVA 0x231c430
+void GovernmentSlot::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x29c6000

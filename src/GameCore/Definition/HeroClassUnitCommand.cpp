@@ -22,12 +22,7 @@ HeroClassUnitCommand::HeroClassUnitCommand() = default;
 // Linux XP2 RVA 0x227d2b0
 HeroClassUnitCommand::~HeroClassUnitCommand() = default;
 
-// XP2 pending 0x231ca20
-void HeroClassUnitCommand::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ca20: ret
-    */
-    xp2::unimplemented(0x231ca20);
-}
+// Linux XP2 RVA 0x231ca20
+void HeroClassUnitCommand::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

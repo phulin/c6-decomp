@@ -113,7 +113,7 @@ public:
     // XP2 declaration 0x227fdd0
     // XP2 declaration 0x227fe00
     void Destruct();
-    // XP2 declaration 0x231de30
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 

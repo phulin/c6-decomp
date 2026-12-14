@@ -75,12 +75,7 @@ void District_CitizenYieldChange::Destruct() {
     ::xp2::unimplemented(0x227b1e0);
 }
 
-// XP2 pending 0x231bab0
-void District_CitizenYieldChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231bab0: ret
-    */
-    ::xp2::unimplemented(0x231bab0);
-}
+// Linux XP2 RVA 0x231bab0
+void District_CitizenYieldChange::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

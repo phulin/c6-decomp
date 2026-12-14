@@ -104,6 +104,7 @@ struct Query final : Database::IDatabaseQuery1 {
     int GetInt(int column) override { return -17 - column; }
     bool Step() override { throw 1; }
     bool Reset() override { throw 1; }
+    bool Bind(int, const char*, bool) override { std::terminate(); }
     bool Bind(int, int) override { throw 1; }
     int ColumnType(int) override { throw 1; }
     const char* GetText(int) override { throw 1; }

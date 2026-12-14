@@ -900,7 +900,6 @@ int main() {
 // XP2 test 0x2284520 Boost::SetUnit1Reference
 // XP2 test 0x2284550 Boost::SetUnit2Reference
 // XP2 test 0x22afba0 Boost::SetCollectionIndex
-// XP2 test 0x231af20 Boost::ResolveProperties
 // XP2 test 0x2849c60 Boost::GetGovernmentSlotType
 
 // XP2 test 0x21d6230 Technology::GetEmbarkUnitReference
@@ -914,7 +913,6 @@ int main() {
 // XP2 test 0x21e39f0 Technology::GetName
 // XP2 test 0x2280a80 Technology::~Technology
 // XP2 test 0x2280b60 Technology::~Technology
-// XP2 test 0x231e860 Technology::ResolveProperties
 // XP2 test 0x2321ef0 Technology::SetBoostCollectionReference
 // XP2 test 0x2321f20 Technology::SetBuildingCollectionReference
 // XP2 test 0x2321f50 Technology::SetDistrictCollectionReference

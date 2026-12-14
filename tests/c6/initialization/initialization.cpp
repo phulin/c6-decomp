@@ -3240,7 +3240,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x28ec310 Instance::IsAlive
 // XP2 test 0x28ec340 Instance::IsBarbarian
 
-// XP2 test 0x22180c0 StartEra::SetEraType
 // XP2 test 0x226edf0 StartEra::StartEra
 // XP2 test 0x226ee30 StartEra::SetDatabaseRowId
 // XP2 test 0x226ee40 StartEra::SetDistrictProductionRate
@@ -3267,8 +3266,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x22805c0 StartEra::~StartEra
 // XP2 test 0x2291af0 StartEra::GetDatabaseRowId
 // XP2 test 0x23065f0 StartEra::SetCollectionIndex
-// XP2 test 0x231e540 StartEra::ResolveProperties
-// XP2 test 0x231e570 StartEra::GetTypeName
 // XP2 test 0x23210e0 StartEra::SetEraReference
 
 // XP2 test 0x1fcc8d0 Instance::GetGrandStrategicAI

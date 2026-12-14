@@ -79,24 +79,9 @@ void ScoringCategory::Destruct() {
     ::xp2::unimplemented(0x2280230);
 }
 
-// XP2 pending 0x231e250
-void ScoringCategory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231e250: push   r14
-    0x231e252: push   rbx
-    0x231e253: push   rax
-    0x231e254: mov    r14,rsi
-    0x231e257: mov    rbx,rdi
-    0x231e25a: call   1e2a590 <GameCore::Definition::ScoringCategory::GetTypeName() const@plt>
-    0x231e25f: mov    rdi,rbx
-    0x231e262: mov    rsi,r14
-    0x231e265: mov    rdx,rax
-    0x231e268: add    rsp,0x8
-    0x231e26c: pop    rbx
-    0x231e26d: pop    r14
-    0x231e26f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231e250);
+// Linux XP2 RVA 0x231e250
+void ScoringCategory::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e280

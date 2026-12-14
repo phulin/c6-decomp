@@ -100,7 +100,7 @@ public:
     void SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection);
     // XP2 declaration 0x22d14d0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231c300
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x2645860
     const char * GetName() const;

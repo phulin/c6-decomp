@@ -86,7 +86,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2300a70
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231e0a0
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x23205f0
     int32_t GetDatabaseRowId() const;
@@ -112,7 +112,6 @@ public:
     uint32_t GetCollectionIndex() const;
     // XP2 declaration 0x2216d00
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x2216d60
     void SetRouteType(const char * routeType);
     // XP2 declaration 0x226d930
     static void Construct();
@@ -127,9 +126,9 @@ public:
     void Destruct();
     // XP2 declaration 0x23018a0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231e160
+    std::string m_RouteType{};
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e190
     const char * GetTypeName() const;
     // XP2 declaration 0x2320ad0
     int32_t GetDatabaseRowId() const;
@@ -167,7 +166,6 @@ public:
     void Destruct();
     // XP2 declaration 0x2301280
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231e100
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x23209b0
     int32_t GetDatabaseRowId() const;

@@ -24,12 +24,7 @@ CivilizationLeader::CivilizationLeader() = default;
 // Linux XP2 RVA 0x227a040
 CivilizationLeader::~CivilizationLeader() = default;
 
-// XP2 pending 0x231b3c0
-void CivilizationLeader::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b3c0: ret
-    */
-    xp2::unimplemented(0x231b3c0);
-}
+// Linux XP2 RVA 0x231b3c0
+void CivilizationLeader::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

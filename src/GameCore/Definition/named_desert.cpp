@@ -79,24 +79,9 @@ void NamedDesert::Destruct() {
     ::xp2::unimplemented(0x227e220);
 }
 
-// XP2 pending 0x231d0f0
-void NamedDesert::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231d0f0: push   r14
-    0x231d0f2: push   rbx
-    0x231d0f3: push   rax
-    0x231d0f4: mov    r14,rsi
-    0x231d0f7: mov    rbx,rdi
-    0x231d0fa: call   1f75210 <GameCore::Definition::NamedDesert::GetTypeName() const@plt>
-    0x231d0ff: mov    rdi,rbx
-    0x231d102: mov    rsi,r14
-    0x231d105: mov    rdx,rax
-    0x231d108: add    rsp,0x8
-    0x231d10c: pop    rbx
-    0x231d10d: pop    r14
-    0x231d10f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231d0f0);
+// Linux XP2 RVA 0x231d0f0
+void NamedDesert::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231d120

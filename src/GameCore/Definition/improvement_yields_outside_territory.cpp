@@ -61,24 +61,9 @@ void Improvement_YieldsOutsideTerritory::Destruct() {
     ::xp2::unimplemented(0x227da70);
 }
 
-// XP2 pending 0x231cc20
-void Improvement_YieldsOutsideTerritory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231cc20: push   r14
-    0x231cc22: push   rbx
-    0x231cc23: push   rax
-    0x231cc24: mov    r14,rsi
-    0x231cc27: mov    rbx,rdi
-    0x231cc2a: call   1f0a1e0 <GameCore::Definition::Improvement_YieldsOutsideTerritory::GetTypeName() const@plt>
-    0x231cc2f: mov    rdi,rbx
-    0x231cc32: mov    rsi,r14
-    0x231cc35: mov    rdx,rax
-    0x231cc38: add    rsp,0x8
-    0x231cc3c: pop    rbx
-    0x231cc3d: pop    r14
-    0x231cc3f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231cc20);
+// Linux XP2 RVA 0x231cc20
+void Improvement_YieldsOutsideTerritory::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231cc50

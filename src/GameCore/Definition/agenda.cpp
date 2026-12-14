@@ -144,24 +144,9 @@ void Agenda::SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection 
     m_FirstExclusions = std::move(firstExclusions);
 }
 
-// XP2 pending 0x231a990
-void Agenda::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231a990: push   r14
-    0x231a992: push   rbx
-    0x231a993: push   rax
-    0x231a994: mov    r14,rsi
-    0x231a997: mov    rbx,rdi
-    0x231a99a: call   1fa0130 <GameCore::Definition::Agenda::GetTypeName() const@plt>
-    0x231a99f: mov    rdi,rbx
-    0x231a9a2: mov    rsi,r14
-    0x231a9a5: mov    rdx,rax
-    0x231a9a8: add    rsp,0x8
-    0x231a9ac: pop    rbx
-    0x231a9ad: pop    r14
-    0x231a9af: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231a990);
+// Linux XP2 RVA 0x231a990
+void Agenda::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231a9c0

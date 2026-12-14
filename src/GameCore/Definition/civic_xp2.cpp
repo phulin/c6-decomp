@@ -28,33 +28,14 @@ void Civic_XP2::Destruct() {
     ::xp2::unimplemented(0x2279cd0);
 }
 
-// XP2 pending 0x231b2d0
-void Civic_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b2d0: push   r14
-    0x231b2d2: push   rbx
-    0x231b2d3: push   rax
-    0x231b2d4: mov    r14,rsi
-    0x231b2d7: mov    rbx,rdi
-    0x231b2da: call   1e51e60 <GameCore::Definition::Civic_XP2::GetTypeName() const@plt>
-    0x231b2df: mov    rdi,rbx
-    0x231b2e2: mov    rsi,r14
-    0x231b2e5: mov    rdx,rax
-    0x231b2e8: add    rsp,0x8
-    0x231b2ec: pop    rbx
-    0x231b2ed: pop    r14
-    0x231b2ef: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b2d0);
+// Linux XP2 RVA 0x231b2d0
+void Civic_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
-// XP2 pending 0x231b300
-const char * Civic_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231b300: add    rdi,0x20
-    0x231b304: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b300);
+// Linux XP2 RVA 0x231b300
+const char* Civic_XP2::GetTypeName() const {
+    return m_CivicType.c_str();
 }
 
 } // namespace GameCore::Definition

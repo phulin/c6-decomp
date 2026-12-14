@@ -24,7 +24,6 @@ public:
 
     Resource_Distribution();
     virtual ~Resource_Distribution();
-    // XP2 declaration 0x231de90
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

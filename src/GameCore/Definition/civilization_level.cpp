@@ -65,24 +65,9 @@ void CivilizationLevel::Destruct() {
     ::xp2::unimplemented(0x227a070);
 }
 
-// XP2 pending 0x231b3d0
-void CivilizationLevel::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231b3d0: push   r14
-    0x231b3d2: push   rbx
-    0x231b3d3: push   rax
-    0x231b3d4: mov    r14,rsi
-    0x231b3d7: mov    rbx,rdi
-    0x231b3da: call   1ec7b80 <GameCore::Definition::CivilizationLevel::GetTypeName() const@plt>
-    0x231b3df: mov    rdi,rbx
-    0x231b3e2: mov    rsi,r14
-    0x231b3e5: mov    rdx,rax
-    0x231b3e8: add    rsp,0x8
-    0x231b3ec: pop    rbx
-    0x231b3ed: pop    r14
-    0x231b3ef: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231b3d0);
+// Linux XP2 RVA 0x231b3d0
+void CivilizationLevel::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231b400

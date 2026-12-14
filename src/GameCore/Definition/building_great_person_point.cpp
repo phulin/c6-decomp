@@ -73,12 +73,7 @@ void Building_GreatPersonPoint::Destruct() {
     ::xp2::unimplemented(0x2279540);
 }
 
-// XP2 pending 0x231b010
-void Building_GreatPersonPoint::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231b010: ret
-    */
-    ::xp2::unimplemented(0x231b010);
-}
+// Linux XP2 RVA 0x231b010
+void Building_GreatPersonPoint::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

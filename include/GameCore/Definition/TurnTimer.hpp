@@ -21,7 +21,6 @@ public:
     void SetTurnTimerType(const char * turnTimerType);
     TurnTimer();
     virtual ~TurnTimer();
-    // XP2 declaration 0x231ebe0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
     const char * GetName() const;

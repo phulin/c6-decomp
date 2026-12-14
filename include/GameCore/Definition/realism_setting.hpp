@@ -56,7 +56,6 @@ public:
     // XP2 declaration 0x227f920
     // XP2 declaration 0x227f950
     void Destruct();
-    // XP2 declaration 0x231dc30
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231dc60
     [[nodiscard]] const char* GetTypeName() const { return m_RealismSettingType.c_str(); }

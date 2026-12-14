@@ -80,24 +80,9 @@ void TerrainClass::Destruct() {
     ::xp2::unimplemented(0x2280e20);
 }
 
-// XP2 pending 0x231ea00
-void TerrainClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x231ea00: push   r14
-    0x231ea02: push   rbx
-    0x231ea03: push   rax
-    0x231ea04: mov    r14,rsi
-    0x231ea07: mov    rbx,rdi
-    0x231ea0a: call   1f163c0 <GameCore::Definition::TerrainClass::GetTypeName() const@plt>
-    0x231ea0f: mov    rdi,rbx
-    0x231ea12: mov    rsi,r14
-    0x231ea15: mov    rdx,rax
-    0x231ea18: add    rsp,0x8
-    0x231ea1c: pop    rbx
-    0x231ea1d: pop    r14
-    0x231ea1f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x231ea00);
+// Linux XP2 RVA 0x231ea00
+void TerrainClass::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x295bc90

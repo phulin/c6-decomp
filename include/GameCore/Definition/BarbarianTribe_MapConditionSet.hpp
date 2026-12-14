@@ -33,7 +33,6 @@ public:
     void SetTribeType(const char * tribeType);
     BarbarianTribe_MapConditionSet();
     virtual ~BarbarianTribe_MapConditionSet();
-    // XP2 declaration 0x231ad80
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

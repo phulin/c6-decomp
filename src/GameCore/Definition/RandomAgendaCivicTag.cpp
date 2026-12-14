@@ -19,12 +19,7 @@ RandomAgendaCivicTag::RandomAgendaCivicTag() = default;
 // Linux XP2 RVA 0x227f1a0
 RandomAgendaCivicTag::~RandomAgendaCivicTag() = default;
 
-// XP2 pending 0x231d920
-void RandomAgendaCivicTag::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d920: ret
-    */
-    xp2::unimplemented(0x231d920);
-}
+// Linux XP2 RVA 0x231d920
+void RandomAgendaCivicTag::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

@@ -95,13 +95,8 @@ void EmergencyReward::Destruct() {
     ::xp2::unimplemented(0x227b610);
 }
 
-// XP2 pending 0x231bcb0
-void EmergencyReward::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231bcb0: ret
-    */
-    ::xp2::unimplemented(0x231bcb0);
-}
+// Linux XP2 RVA 0x231bcb0
+void EmergencyReward::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x272e980
 const char* EmergencyReward::GetDescription() const {

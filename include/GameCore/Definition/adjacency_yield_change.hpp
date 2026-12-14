@@ -147,7 +147,6 @@ public:
     void Destruct();
     int32_t GetDatabaseRowId() const;
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x231a970
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetDescription() const;
 };

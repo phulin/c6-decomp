@@ -17,7 +17,6 @@ struct TieBreaker : score::LineItem {
 public:
     // XP2 declaration 0x22172a0
     void SetCategory(const char * category);
-    // XP2 declaration 0x22172c0
     void SetLineItemType(const char * lineItemType);
     // XP2 declaration 0x2217300
     void SetName(const char * name);
@@ -72,9 +71,10 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x2303950
     uint32_t GetTypeHash() const;
-    // XP2 declaration 0x231e2b0
+    std::string m_LineItemType{};
+    std::uint32_t line_item_type_hash{};
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e2e0
     const char * GetTypeName() const;
     // XP2 declaration 0x2320be0
     int32_t GetDatabaseRowId() const;

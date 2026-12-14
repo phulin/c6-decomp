@@ -30,7 +30,6 @@ public:
 
     Resource_SeaLuxury();
     virtual ~Resource_SeaLuxury();
-    // XP2 declaration 0x231def0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

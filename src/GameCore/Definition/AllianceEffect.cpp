@@ -21,12 +21,7 @@ AllianceEffect::AllianceEffect() = default;
 // Linux XP2 RVA 0x2278630
 AllianceEffect::~AllianceEffect() = default;
 
-// XP2 pending 0x231ac20
-void AllianceEffect::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231ac20: ret
-    */
-    xp2::unimplemented(0x231ac20);
-}
+// Linux XP2 RVA 0x231ac20
+void AllianceEffect::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

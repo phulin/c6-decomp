@@ -84,7 +84,6 @@ public:
     // XP2 declaration 0x227e890
     // XP2 declaration 0x227e8f0
     void Destruct();
-    // XP2 declaration 0x231d450
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetGovernmentSlotType() const;
     const char * GetName() const;

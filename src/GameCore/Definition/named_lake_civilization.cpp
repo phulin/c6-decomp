@@ -73,12 +73,7 @@ void NamedLakeCivilization::Destruct() {
     ::xp2::unimplemented(0x227e330);
 }
 
-// XP2 pending 0x231d180
-void NamedLakeCivilization::ResolveProperties(Database::IDatabaseQuery1 * db) {
-    /* XP2 assembly
-    0x231d180: ret
-    */
-    ::xp2::unimplemented(0x231d180);
-}
+// Linux XP2 RVA 0x231d180
+void NamedLakeCivilization::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition

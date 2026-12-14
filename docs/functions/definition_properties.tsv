@@ -1,6 +1,352 @@
 rva	implementation	test	status	limits
-0x26411d0	GameCore::Definition::IProperties::IProperties	tests/GameCore/Definition/i_properties.cpp main	implemented	Supplied property map and standard allocation.
-0x26411f0	GameCore::Definition::IProperties::~IProperties	tests/GameCore/Definition/i_properties.cpp main	implemented	Supplied property map and standard allocation.
-0x2641210	GameCore::Definition::IProperties::operator delete	tests/GameCore/Definition/i_properties.cpp main	implemented	Supplied property map and standard allocation.
-0x2641230	GameCore::Definition::IProperties::GetProperty	tests/GameCore/Definition/i_properties.cpp main	implemented	Supplied property map and standard allocation.
-0x2641250	GameCore::Definition::IProperties::FindProperty	tests/GameCore/Definition/i_properties.cpp main	implemented	Supplied property map and standard allocation.
+0x26411d0	GameCore::Definition::IProperties::IProperties	tests/GameCore/Definition/i_properties.cpp main	implemented	Standard allocation and typed vector map.
+0x26411f0	GameCore::Definition::IProperties::~IProperties	tests/GameCore/Definition/i_properties.cpp main	implemented	Standard allocation and typed vector map.
+0x2641210	GameCore::Definition::IProperties::operator delete	tests/GameCore/Definition/i_properties.cpp main	implemented	Standard allocation and typed vector map.
+0x2641230	GameCore::Definition::IProperties::GetProperty	tests/GameCore/Definition/i_properties.cpp main	implemented	Standard allocation and typed vector map.
+0x2641250	GameCore::Definition::IProperties::FindProperty	tests/GameCore/Definition/i_properties.cpp main	implemented	Standard allocation and typed vector map.
+0x2641140	GameCore::Definition::PropertyManagerAccessor::~PropertyManagerAccessor	tests/GameCore/Definition/i_properties.cpp check_properties	implemented	Standard manager ownership.
+0x2641150	GameCore::Definition::PropertyManagerAccessor::Get	tests/GameCore/Definition/i_properties.cpp check_properties	implemented	Default property key registration only.
+0x2641510	GameCore::Definition::PropertyManagerAccessor::PropertyManagerAccessor	tests/GameCore/Definition/i_properties.cpp check_properties	implemented	Standard manager ownership.
+0x2641480	GameCore::Definition::IsNumber	tests/GameCore/Definition/i_properties.cpp check_numbers	implemented	-
+0x2641270	GameCore::Definition::IProperties::_ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_properties	implemented	Default manager and SQLite adapter. No allocation telemetry.
+0x231a970	GameCore::Definition::Adjacency_YieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231a970	implemented	Native body is a single ret.
+0x231a980	GameCore::Definition::Adjacent_AppealYieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231a980	implemented	Native body is a single ret.
+0x231a990	GameCore::Definition::Agenda::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231a990	implemented	-
+0x231a9d0	GameCore::Definition::AgendaPreferredLeader::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231a9d0	implemented	Native body is a single ret.
+0x231a9e0	GameCore::Definition::AgendaTag::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231a9e0	implemented	-
+0x231aa40	GameCore::Definition::AgendaTrait::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231aa40	implemented	Native body is a single ret.
+0x231aa50	GameCore::Definition::AiBuildSpecialization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231aa50	implemented	Native body is a single ret.
+0x231aa80	GameCore::Definition::AiEvent::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231aa80	implemented	-
+0x231aac0	GameCore::Definition::AiList::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231aac0	implemented	Native body is a single ret.
+0x231aaf0	GameCore::Definition::AiOperationType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231aaf0	implemented	-
+0x231ab50	GameCore::Definition::AiScoutUse::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ab50	implemented	-
+0x231ab90	GameCore::Definition::Alliance::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ab90	implemented	-
+0x231ac20	GameCore::Definition::AllianceEffect::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ac20	implemented	Native body is a single ret.
+0x231ac50	GameCore::Definition::AllowedMove::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ac50	implemented	-
+0x231acb0	GameCore::Definition::AppealHousingChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231acb0	implemented	Native body is a single ret.
+0x231acc0	GameCore::Definition::BarbarianAttackForce::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231acc0	implemented	-
+0x231ad00	GameCore::Definition::BarbarianTribe::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ad00	implemented	-
+0x231ad60	GameCore::Definition::BarbarianTribe_ExtraUnit::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ad60	implemented	Native body is a single ret.
+0x231ad70	GameCore::Definition::BarbarianTribe_MapCondition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ad70	implemented	Native body is a single ret.
+0x231ad80	GameCore::Definition::BarbarianTribe_MapConditionSet::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ad80	implemented	-
+0x231ade0	GameCore::Definition::BarbarianTribe_UnitCondition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ade0	implemented	Native body is a single ret.
+0x231ae10	GameCore::Definition::BarbarianTribeForce::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ae10	implemented	Native body is a single ret.
+0x231ae20	GameCore::Definition::BarbarianTribeName::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ae20	implemented	-
+0x231ae60	GameCore::Definition::BehaviorTree::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ae60	implemented	Native body is a single ret.
+0x231ae70	GameCore::Definition::Belief::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ae70	implemented	-
+0x231aed0	GameCore::Definition::BeliefClass::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231aed0	implemented	-
+0x231af10	GameCore::Definition::BonusMinorStartingUnit::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231af10	implemented	Native body is a single ret.
+0x231af20	GameCore::Definition::Boost::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231af20	implemented	Native body is a single ret.
+0x231af30	GameCore::Definition::BoostHandler::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231af30	implemented	Native body is a single ret.
+0x231af60	GameCore::Definition::BoostName::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231af60	implemented	-
+0x231afa0	GameCore::Definition::Building::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231afa0	implemented	-
+0x231aff0	GameCore::Definition::Building_BuildChargeProduction::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231aff0	implemented	Native body is a single ret.
+0x231b000	GameCore::Definition::Building_CitizenYieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b000	implemented	Native body is a single ret.
+0x231b010	GameCore::Definition::Building_GreatPersonPoint::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b010	implemented	Native body is a single ret.
+0x231b020	GameCore::Definition::Building_GreatWork::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b020	implemented	Native body is a single ret.
+0x231b030	GameCore::Definition::Building_ResourceCost::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b030	implemented	Native body is a single ret.
+0x231b040	GameCore::Definition::Building_TourismBomb_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b040	implemented	-
+0x21ee370	GameCore::Definition::Building_XP2::SetBuildingType	tests/GameCore/Definition/i_properties.cpp check_rows 0x21ee370	implemented	Standard string storage.
+0x231b0b0	GameCore::Definition::Building_XP2::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b0b0	implemented	Standard string storage.
+0x231b080	GameCore::Definition::Building_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b080	implemented	Simulator view shares its definition properties.
+0x231b0c0	GameCore::Definition::Building_YieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b0c0	implemented	Native body is a single ret.
+0x231b0d0	GameCore::Definition::Building_YieldChangeBonusWithPower::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b0d0	implemented	Native body is a single ret.
+0x231b0e0	GameCore::Definition::Building_YieldDistrictCopy::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b0e0	implemented	Native body is a single ret.
+0x231b110	GameCore::Definition::Building_YieldPerEra::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b110	implemented	Native body is a single ret.
+0x231b120	GameCore::Definition::BuildingCondition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b120	implemented	-
+0x231b160	GameCore::Definition::BuildingPrereq::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b160	implemented	Native body is a single ret.
+0x231b170	GameCore::Definition::BuildingReplace::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b170	implemented	Native body is a single ret.
+0x231b1a0	GameCore::Definition::Calendar::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b1a0	implemented	-
+0x231b200	GameCore::Definition::CityEvent::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b200	implemented	-
+0x231b260	GameCore::Definition::CityName::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b260	implemented	Native body is a single ret.
+0x231b270	GameCore::Definition::Civic::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b270	implemented	Simulator view shares its definition properties.
+0x231b300	GameCore::Definition::Civic_XP2::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b300	implemented	Standard string storage.
+0x231b2d0	GameCore::Definition::Civic_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b2d0	implemented	-
+0x231b310	GameCore::Definition::CivicPrereq::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b310	implemented	Native body is a single ret.
+0x231b320	GameCore::Definition::CivicRandomCost::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b320	implemented	Native body is a single ret.
+0x231b330	GameCore::Definition::Civilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b330	implemented	-
+0x231b390	GameCore::Definition::CivilizationCitizenName::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b390	implemented	Native body is a single ret.
+0x231b3c0	GameCore::Definition::CivilizationLeader::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b3c0	implemented	Native body is a single ret.
+0x231b3d0	GameCore::Definition::CivilizationLevel::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b3d0	implemented	-
+0x231b430	GameCore::Definition::CivilizationTrait::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b430	implemented	Native body is a single ret.
+0x231b460	GameCore::Definition::CoastalLowland::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b460	implemented	-
+0x231b4c0	GameCore::Definition::CommemorationModifiers::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b4c0	implemented	Native body is a single ret.
+0x231b4d0	GameCore::Definition::CommemorationType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b4d0	implemented	-
+0x231b530	GameCore::Definition::ComplimentModifiers::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b530	implemented	Native body is a single ret.
+0x231b540	GameCore::Definition::CongressAiChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b540	implemented	Native body is a single ret.
+0x231b570	GameCore::Definition::Continent::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b570	implemented	-
+0x231b5d0	GameCore::Definition::CorporationName::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b5d0	implemented	Native body is a single ret.
+0x231b600	GameCore::Definition::DealItem::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b600	implemented	-
+0x231b660	GameCore::Definition::Defeat::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b660	implemented	-
+0x231b6c0	GameCore::Definition::DeforestationEffect::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b6c0	implemented	-
+0x231b720	GameCore::Definition::DeforestationLevel::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b720	implemented	-
+0x231b780	GameCore::Definition::Difficulty::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b780	implemented	-
+0x231b7c0	GameCore::Definition::DiplomaticAction::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b7c0	implemented	-
+0x231b800	GameCore::Definition::DiplomaticAction_XP1::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b800	implemented	-
+0x231b860	GameCore::Definition::DiplomaticAction_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b860	implemented	-
+0x231b8a0	GameCore::Definition::DiplomaticStartState::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b8a0	implemented	Native body is a single ret.
+0x231b8b0	GameCore::Definition::DiplomaticState::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b8b0	implemented	-
+0x231b8f0	GameCore::Definition::DiplomaticStateAction::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b8f0	implemented	Native body is a single ret.
+0x231b900	GameCore::Definition::DiplomaticStateTransition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b900	implemented	Native body is a single ret.
+0x231b910	GameCore::Definition::DiplomaticTrigger::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b910	implemented	-
+0x231b950	GameCore::Definition::DiplomaticTriggeredTransition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b950	implemented	Native body is a single ret.
+0x231b960	GameCore::Definition::DiplomaticTriggers_RequiredState::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b960	implemented	Native body is a single ret.
+0x231b970	GameCore::Definition::DiplomaticVisibilitySource::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b970	implemented	-
+0x231b9b0	GameCore::Definition::DiplomaticVisibilitySource_XP1::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b9b0	implemented	-
+0x231b9f0	GameCore::Definition::Discussion::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231b9f0	implemented	-
+0x231ba30	GameCore::Definition::District::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ba30	implemented	-
+0x231ba90	GameCore::Definition::District_BuildChargeProduction::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ba90	implemented	Native body is a single ret.
+0x231baa0	GameCore::Definition::District_CitizenGreatPersonPoint::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231baa0	implemented	Native body is a single ret.
+0x231bab0	GameCore::Definition::District_CitizenYieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bab0	implemented	Native body is a single ret.
+0x231bac0	GameCore::Definition::District_GreatPersonPoint::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bac0	implemented	Native body is a single ret.
+0x231bad0	GameCore::Definition::District_TradeRouteYield::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bad0	implemented	Native body is a single ret.
+0x231bb00	GameCore::Definition::District_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bb00	implemented	-
+0x231bb40	GameCore::Definition::DistrictReplace::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bb40	implemented	-
+0x231bb80	GameCore::Definition::EmergencyAlliance::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bb80	implemented	-
+0x231bbc0	GameCore::Definition::EmergencyAlliance_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bbc0	implemented	-
+0x231bc20	GameCore::Definition::EmergencyBuff::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bc20	implemented	Native body is a single ret.
+0x231bc50	GameCore::Definition::EmergencyGoalText::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bc50	implemented	-
+0x231bcb0	GameCore::Definition::EmergencyReward::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bcb0	implemented	Native body is a single ret.
+0x231bce0	GameCore::Definition::EmergencyScoreSource::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bce0	implemented	-
+0x231bd60	GameCore::Definition::EmergencyText::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bd60	implemented	-
+0x231bda0	GameCore::Definition::Era::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bda0	implemented	-
+0x231bdf0	GameCore::Definition::Era_XP1::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bdf0	implemented	-
+0x231be50	GameCore::Definition::Era_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231be50	implemented	-
+0x231be90	GameCore::Definition::ExcludedAdjacency::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231be90	implemented	Native body is a single ret.
+0x231bea0	GameCore::Definition::ExcludedDistrict::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bea0	implemented	Native body is a single ret.
+0x231beb0	GameCore::Definition::ExcludedGreatPersonClass::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231beb0	implemented	Native body is a single ret.
+0x231bec0	GameCore::Definition::ExclusiveAgenda::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bec0	implemented	Native body is a single ret.
+0x231bef0	GameCore::Definition::FavoredReligion::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bef0	implemented	Native body is a single ret.
+0x231bf00	GameCore::Definition::Feature::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bf00	implemented	Simulator view shares its definition properties.
+0x231bf30	GameCore::Definition::Feature_AdjacentYield::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bf30	implemented	Native body is a single ret.
+0x231bf60	GameCore::Definition::Feature_Floodplain::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bf60	implemented	-
+0x231bfa0	GameCore::Definition::Feature_Remove::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bfa0	implemented	Native body is a single ret.
+0x231bfd0	GameCore::Definition::Feature_UnitMovement::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231bfd0	implemented	-
+0x231c030	GameCore::Definition::Feature_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c030	implemented	-
+0x231c070	GameCore::Definition::Feature_YieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c070	implemented	Native body is a single ret.
+0x231c0a0	GameCore::Definition::Flavor::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c0a0	implemented	-
+0x21f9ab0	GameCore::Definition::GameSpeed::SetGameSpeedType	tests/GameCore/Definition/i_properties.cpp check_rows 0x21f9ab0	implemented	Standard string storage.
+0x231c110	GameCore::Definition::GameSpeed::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c110	implemented	Standard string storage.
+0x231c0e0	GameCore::Definition::GameSpeed::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c0e0	implemented	Simulator view shares its definition properties.
+0x231c140	GameCore::Definition::GameSpeed_Duration::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c140	implemented	Native body is a single ret.
+0x231c150	GameCore::Definition::GameSpeed_Scaling::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c150	implemented	-
+0x231c190	GameCore::Definition::GameSpeed_Turn::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c190	implemented	Native body is a single ret.
+0x231c1a0	GameCore::Definition::GoodyHut::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c1a0	implemented	-
+0x231c200	GameCore::Definition::GoodyHutSubType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c200	implemented	-
+0x231c260	GameCore::Definition::GoodyHutSubType_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c260	implemented	-
+0x231c2c0	GameCore::Definition::Gossip::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c2c0	implemented	-
+0x231c300	GameCore::Definition::Government::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c300	implemented	Simulator view shares its definition properties.
+0x231c340	GameCore::Definition::Government_SlotCount::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c340	implemented	Native body is a single ret.
+0x231c370	GameCore::Definition::Government_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c370	implemented	-
+0x231c3d0	GameCore::Definition::GovernmentBonusName::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c3d0	implemented	-
+0x231c430	GameCore::Definition::GovernmentSlot::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c430	implemented	-
+0x231c460	GameCore::Definition::GovernmentTier::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c460	implemented	-
+0x231c4a0	GameCore::Definition::Governor::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c4a0	implemented	Simulator view shares its definition properties.
+0x231c500	GameCore::Definition::Governor_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c500	implemented	-
+0x21fb740	GameCore::Definition::GovernorCannotAssign::SetGovernorType	tests/GameCore/Definition/i_properties.cpp check_rows 0x21fb740	implemented	Standard string storage.
+0x231c590	GameCore::Definition::GovernorCannotAssign::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c590	implemented	Standard string storage.
+0x231c560	GameCore::Definition::GovernorCannotAssign::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c560	implemented	Simulator view shares its definition properties.
+0x231c5c0	GameCore::Definition::GovernorModifiers::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c5c0	implemented	Native body is a single ret.
+0x231c5d0	GameCore::Definition::GovernorPromotion::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c5d0	implemented	-
+0x231c610	GameCore::Definition::GovernorPromotionCondition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c610	implemented	-
+0x231c650	GameCore::Definition::GovernorPromotionModifier::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c650	implemented	Native body is a single ret.
+0x231c680	GameCore::Definition::GovernorPromotionPrereq::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c680	implemented	Native body is a single ret.
+0x231c6b0	GameCore::Definition::GovernorPromotionSet::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c6b0	implemented	Native body is a single ret.
+0x231c6c0	GameCore::Definition::GovernorReplace::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c6c0	implemented	Native body is a single ret.
+0x231c6d0	GameCore::Definition::GreatPersonClass::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c6d0	implemented	-
+0x231c700	GameCore::Definition::GreatPersonIndividual::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c700	implemented	-
+0x231c740	GameCore::Definition::GreatWork::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c740	implemented	-
+0x231c7a0	GameCore::Definition::GreatWork_ImprovementType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c7a0	implemented	-
+0x231c800	GameCore::Definition::GreatWork_MODE::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c800	implemented	-
+0x231c840	GameCore::Definition::GreatWork_ValidSubType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c840	implemented	Native body is a single ret.
+0x231c850	GameCore::Definition::GreatWork_YieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c850	implemented	Native body is a single ret.
+0x231c880	GameCore::Definition::GreatWorkModifier::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c880	implemented	Native body is a single ret.
+0x231c890	GameCore::Definition::GreatWorkObjectType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c890	implemented	-
+0x231c8e0	GameCore::Definition::GreatWorkSlotType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c8e0	implemented	-
+0x231c940	GameCore::Definition::Happiness::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c940	implemented	-
+0x231c9a0	GameCore::Definition::Happiness_XP1::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c9a0	implemented	-
+0x231c9e0	GameCore::Definition::HeroClass::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231c9e0	implemented	-
+0x231ca10	GameCore::Definition::HeroClassProgression::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ca10	implemented	Native body is a single ret.
+0x231ca20	GameCore::Definition::HeroClassUnitCommand::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ca20	implemented	Native body is a single ret.
+0x231ca30	GameCore::Definition::Improvement::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ca30	implemented	-
+0x231ca60	GameCore::Definition::Improvement_Adjacency::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ca60	implemented	Native body is a single ret.
+0x231ca70	GameCore::Definition::Improvement_BonusYieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ca70	implemented	Native body is a single ret.
+0x231ca80	GameCore::Definition::Improvement_InvalidAdjacentFeature::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ca80	implemented	Native body is a single ret.
+0x231cab0	GameCore::Definition::Improvement_MODE::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cab0	implemented	-
+0x231caf0	GameCore::Definition::Improvement_Tourism::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231caf0	implemented	-
+0x231cb30	GameCore::Definition::Improvement_ValidAdjacentResource::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cb30	implemented	Native body is a single ret.
+0x231cb40	GameCore::Definition::Improvement_ValidAdjacentTerrain::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cb40	implemented	Native body is a single ret.
+0x231cb50	GameCore::Definition::Improvement_ValidBuildUnit::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cb50	implemented	Native body is a single ret.
+0x231cb60	GameCore::Definition::Improvement_ValidFeature::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cb60	implemented	Native body is a single ret.
+0x231cb70	GameCore::Definition::Improvement_ValidResource::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cb70	implemented	Native body is a single ret.
+0x231cb80	GameCore::Definition::Improvement_ValidTerrain::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cb80	implemented	Native body is a single ret.
+0x2200f00	GameCore::Definition::Improvement_XP2::SetImprovementType	tests/GameCore/Definition/i_properties.cpp check_rows 0x2200f00	implemented	Standard string storage.
+0x231cbe0	GameCore::Definition::Improvement_XP2::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cbe0	implemented	Standard string storage.
+0x231cbb0	GameCore::Definition::Improvement_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cbb0	implemented	Simulator view shares its definition properties.
+0x231cbf0	GameCore::Definition::Improvement_YieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cbf0	implemented	Native body is a single ret.
+0x231cc20	GameCore::Definition::Improvement_YieldsOutsideTerritory::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cc20	implemented	-
+0x231cc80	GameCore::Definition::Kind::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cc80	implemented	Native body is a single ret.
+0x231cc90	GameCore::Definition::Leader::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cc90	implemented	-
+0x231ccf0	GameCore::Definition::Leader_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ccf0	implemented	-
+0x231cd50	GameCore::Definition::LeaderTrait::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cd50	implemented	Native body is a single ret.
+0x231cd80	GameCore::Definition::LoyaltyLevel::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cd80	implemented	-
+0x231cdc0	GameCore::Definition::MajorStartingUnit::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cdc0	implemented	Native body is a single ret.
+0x231cdd0	GameCore::Definition::Map::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cdd0	implemented	-
+0x231ce10	GameCore::Definition::Map_GreatPersonClass::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ce10	implemented	Native body is a single ret.
+0x231ce40	GameCore::Definition::Map_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ce40	implemented	-
+0x231cea0	GameCore::Definition::MapTemperature::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cea0	implemented	-
+0x231cf00	GameCore::Definition::MinorCivBonus::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cf00	implemented	-
+0x231cf40	GameCore::Definition::Moment::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cf40	implemented	-
+0x231cfa0	GameCore::Definition::MomentDataType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231cfa0	implemented	-
+0x231d000	GameCore::Definition::MomentIllustration::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d000	implemented	Native body is a single ret.
+0x231d030	GameCore::Definition::MomentIllustrationType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d030	implemented	-
+0x231d090	GameCore::Definition::Month::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d090	implemented	-
+0x231d0d0	GameCore::Definition::MutuallyExclusiveBuilding::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d0d0	implemented	Native body is a single ret.
+0x231d0e0	GameCore::Definition::MutuallyExclusiveDistrict::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d0e0	implemented	Native body is a single ret.
+0x231d0f0	GameCore::Definition::NamedDesert::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d0f0	implemented	-
+0x231d130	GameCore::Definition::NamedDesertCivilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d130	implemented	Native body is a single ret.
+0x231d140	GameCore::Definition::NamedLake::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d140	implemented	-
+0x231d180	GameCore::Definition::NamedLakeCivilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d180	implemented	Native body is a single ret.
+0x231d190	GameCore::Definition::NamedMountain::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d190	implemented	-
+0x231d1d0	GameCore::Definition::NamedMountainCivilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d1d0	implemented	Native body is a single ret.
+0x231d1e0	GameCore::Definition::NamedOcean::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d1e0	implemented	-
+0x231d220	GameCore::Definition::NamedOceanCivilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d220	implemented	Native body is a single ret.
+0x231d230	GameCore::Definition::NamedRiver::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d230	implemented	-
+0x231d270	GameCore::Definition::NamedRiverCivilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d270	implemented	Native body is a single ret.
+0x231d280	GameCore::Definition::NamedSea::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d280	implemented	-
+0x231d2c0	GameCore::Definition::NamedSeaCivilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d2c0	implemented	Native body is a single ret.
+0x231d2d0	GameCore::Definition::NamedVolcano::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d2d0	implemented	-
+0x231d310	GameCore::Definition::NamedVolcanoCivilization::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d310	implemented	Native body is a single ret.
+0x231d340	GameCore::Definition::NodeDefinition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d340	implemented	-
+0x231d3a0	GameCore::Definition::Notification::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d3a0	implemented	-
+0x231d3e0	GameCore::Definition::ObsoletePolicy::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d3e0	implemented	Native body is a single ret.
+0x231d410	GameCore::Definition::PlotEvalCondition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d410	implemented	-
+0x231d450	GameCore::Definition::Policy::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d450	implemented	-
+0x231d4b0	GameCore::Definition::Policy_GovernmentExclusive_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d4b0	implemented	Native body is a single ret.
+0x231d4c0	GameCore::Definition::Policy_XP1::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d4c0	implemented	-
+0x231d520	GameCore::Definition::PolicyModifier::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d520	implemented	Native body is a single ret.
+0x231d550	GameCore::Definition::PrevailingWind::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d550	implemented	Native body is a single ret.
+0x231d560	GameCore::Definition::Project::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d560	implemented	Simulator view shares its definition properties.
+0x231d590	GameCore::Definition::Project_BuildingCost::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d590	implemented	Native body is a single ret.
+0x231d5a0	GameCore::Definition::Project_GreatPersonPoint::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d5a0	implemented	Native body is a single ret.
+0x231d5d0	GameCore::Definition::Project_MODE::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d5d0	implemented	-
+0x231d610	GameCore::Definition::Project_ResourceCost::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d610	implemented	Native body is a single ret.
+0x231d640	GameCore::Definition::Project_XP1::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d640	implemented	-
+0x231d680	GameCore::Definition::Project_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d680	implemented	-
+0x231d6c0	GameCore::Definition::Project_YieldConversion::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d6c0	implemented	Native body is a single ret.
+0x231d6d0	GameCore::Definition::ProjectPrereq::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d6d0	implemented	Native body is a single ret.
+0x231d700	GameCore::Definition::ProposalBlocker::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d700	implemented	-
+0x231d760	GameCore::Definition::ProposalType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d760	implemented	-
+0x231d7e0	GameCore::Definition::PseudoYield::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d7e0	implemented	-
+0x231d840	GameCore::Definition::Quest::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d840	implemented	-
+0x231d880	GameCore::Definition::RandomAgenda::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d880	implemented	-
+0x231d8c0	GameCore::Definition::RandomAgenda_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d8c0	implemented	-
+0x231d920	GameCore::Definition::RandomAgendaCivicTag::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d920	implemented	Native body is a single ret.
+0x231d950	GameCore::Definition::RandomAgendaEraTag::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d950	implemented	Native body is a single ret.
+0x231d960	GameCore::Definition::RandomAgendaForCivic::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d960	implemented	-
+0x231d9a0	GameCore::Definition::RandomAgendaInEra::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d9a0	implemented	-
+0x231d9e0	GameCore::Definition::RandomEvent::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231d9e0	implemented	-
+0x231da20	GameCore::Definition::RandomEvent_Damage::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231da20	implemented	Native body is a single ret.
+0x231da50	GameCore::Definition::RandomEvent_DamagedUnit::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231da50	implemented	Native body is a single ret.
+0x231da80	GameCore::Definition::RandomEvent_Feature::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231da80	implemented	Native body is a single ret.
+0x231dab0	GameCore::Definition::RandomEvent_Frequency::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dab0	implemented	Native body is a single ret.
+0x231dae0	GameCore::Definition::RandomEvent_ImprovementPlacement::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dae0	implemented	Native body is a single ret.
+0x231db10	GameCore::Definition::RandomEvent_Notification::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231db10	implemented	Native body is a single ret.
+0x231db40	GameCore::Definition::RandomEvent_PillagedBuilding::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231db40	implemented	Native body is a single ret.
+0x231db70	GameCore::Definition::RandomEvent_PillagedDistrict::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231db70	implemented	Native body is a single ret.
+0x231dba0	GameCore::Definition::RandomEvent_PillagedImprovement::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dba0	implemented	Native body is a single ret.
+0x231dbd0	GameCore::Definition::RandomEvent_Terrain::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dbd0	implemented	Native body is a single ret.
+0x231dc00	GameCore::Definition::RandomEvent_Yield::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dc00	implemented	Native body is a single ret.
+0x231dc30	GameCore::Definition::RealismSetting::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dc30	implemented	-
+0x231dc90	GameCore::Definition::Religion::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dc90	implemented	-
+0x231dcf0	GameCore::Definition::Resolution::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dcf0	implemented	Simulator view shares its definition properties.
+0x231dd50	GameCore::Definition::ResolutionEffect::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dd50	implemented	Native body is a single ret.
+0x231dd80	GameCore::Definition::Resource::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dd80	implemented	Simulator view shares its definition properties.
+0x231ddd0	GameCore::Definition::Resource_Condition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ddd0	implemented	-
+0x231de30	GameCore::Definition::Resource_Consumption::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231de30	implemented	Simulator view shares its definition properties.
+0x231de90	GameCore::Definition::Resource_Distribution::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231de90	implemented	Native body is a single ret.
+0x231dec0	GameCore::Definition::Resource_Harvest::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dec0	implemented	Native body is a single ret.
+0x231def0	GameCore::Definition::Resource_SeaLuxury::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231def0	implemented	Native body is a single ret.
+0x231df20	GameCore::Definition::Resource_SeaStrategic::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231df20	implemented	Native body is a single ret.
+0x231df50	GameCore::Definition::Resource_TradeRouteYield::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231df50	implemented	Native body is a single ret.
+0x231df80	GameCore::Definition::Resource_ValidFeature::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231df80	implemented	Native body is a single ret.
+0x231dfb0	GameCore::Definition::Resource_YieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dfb0	implemented	Native body is a single ret.
+0x231dfe0	GameCore::Definition::ResourceCorporation::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231dfe0	implemented	-
+0x231e040	GameCore::Definition::ResourceIndustry::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e040	implemented	-
+0x231e0a0	GameCore::Definition::Route::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e0a0	implemented	Simulator view shares its definition properties.
+0x231e100	GameCore::Definition::Route_ResourceCost::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e100	implemented	Native body is a single ret.
+0x231e130	GameCore::Definition::Route_ValidBuildUnit::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e130	implemented	Native body is a single ret.
+0x2216d60	GameCore::Definition::Route_XP2::SetRouteType	tests/GameCore/Definition/i_properties.cpp check_rows 0x2216d60	implemented	Standard string storage.
+0x231e190	GameCore::Definition::Route_XP2::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e190	implemented	Standard string storage.
+0x231e160	GameCore::Definition::Route_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e160	implemented	Simulator view shares its definition properties.
+0x231e1c0	GameCore::Definition::SavingType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e1c0	implemented	-
+0x231e220	GameCore::Definition::ScenarioSpecificCommand::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e220	implemented	Native body is a single ret.
+0x231e250	GameCore::Definition::ScoringCategory::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e250	implemented	-
+0x22172c0	GameCore::Definition::ScoringLineItem::SetLineItemType	tests/GameCore/Definition/i_properties.cpp check_rows 0x22172c0	implemented	Standard string storage.
+0x231e2e0	GameCore::Definition::ScoringLineItem::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e2e0	implemented	Standard string storage.
+0x231e2b0	GameCore::Definition::ScoringLineItem::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e2b0	implemented	Simulator view shares its definition properties.
+0x231e310	GameCore::Definition::Season::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e310	implemented	-
+0x231e370	GameCore::Definition::SecretSociety::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e370	implemented	-
+0x231e3d0	GameCore::Definition::SettlementPreference::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e3d0	implemented	-
+0x231e450	GameCore::Definition::StartBiasFeature::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e450	implemented	Native body is a single ret.
+0x231e480	GameCore::Definition::StartBiasResource::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e480	implemented	Native body is a single ret.
+0x231e4b0	GameCore::Definition::StartBiasRiver::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e4b0	implemented	-
+0x231e510	GameCore::Definition::StartBiasTerrain::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e510	implemented	Native body is a single ret.
+0x22180c0	GameCore::Definition::StartEra::SetEraType	tests/GameCore/Definition/i_properties.cpp check_rows 0x22180c0	implemented	Standard string storage.
+0x231e570	GameCore::Definition::StartEra::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e570	implemented	Standard string storage.
+0x231e540	GameCore::Definition::StartEra::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e540	implemented	Simulator view shares its definition properties.
+0x231e5a0	GameCore::Definition::StartEra_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e5a0	implemented	-
+0x231e620	GameCore::Definition::StartingBoostedCivic::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e620	implemented	Native body is a single ret.
+0x231e650	GameCore::Definition::StartingBoostedTechnology::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e650	implemented	Native body is a single ret.
+0x231e680	GameCore::Definition::StartingBuilding::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e680	implemented	Native body is a single ret.
+0x231e6b0	GameCore::Definition::StartingCivic::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e6b0	implemented	Native body is a single ret.
+0x231e6e0	GameCore::Definition::StartingGovernment::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e6e0	implemented	Native body is a single ret.
+0x231e710	GameCore::Definition::Strategy::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e710	implemented	-
+0x231e770	GameCore::Definition::Strategy_Priority::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e770	implemented	Native body is a single ret.
+0x231e7a0	GameCore::Definition::Strategy_YieldPriority::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e7a0	implemented	Native body is a single ret.
+0x231e7d0	GameCore::Definition::StrategyCondition::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e7d0	implemented	Native body is a single ret.
+0x231e800	GameCore::Definition::TargetType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e800	implemented	-
+0x231e860	GameCore::Definition::Technology::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e860	implemented	Simulator view shares its definition properties.
+0x231e8f0	GameCore::Definition::Technology_XP2::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e8f0	implemented	Standard string storage.
+0x231e8c0	GameCore::Definition::Technology_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e8c0	implemented	-
+0x231e920	GameCore::Definition::TechnologyPrereq::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e920	implemented	Native body is a single ret.
+0x231e950	GameCore::Definition::TechnologyRandomCost::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e950	implemented	Native body is a single ret.
+0x231e980	GameCore::Definition::Terrain::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e980	implemented	Simulator view shares its definition properties.
+0x231e9d0	GameCore::Definition::Terrain_YieldChange::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231e9d0	implemented	Native body is a single ret.
+0x231ea00	GameCore::Definition::TerrainClass::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ea00	implemented	-
+0x231ea60	GameCore::Definition::Trait::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ea60	implemented	-
+0x231eac0	GameCore::Definition::TraitModifier::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231eac0	implemented	Native body is a single ret.
+0x231eaf0	GameCore::Definition::TriggeredBehaviorTree::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231eaf0	implemented	-
+0x231eb50	GameCore::Definition::TurnPhase::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231eb50	implemented	Native body is a single ret.
+0x221aa90	GameCore::Definition::TurnSegment::SetTurnSegmentType	tests/GameCore/Definition/i_properties.cpp check_rows 0x221aa90	implemented	Standard string storage.
+0x231ebb0	GameCore::Definition::TurnSegment::GetTypeName	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ebb0	implemented	Standard string storage.
+0x231eb80	GameCore::Definition::TurnSegment::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231eb80	implemented	Simulator view shares its definition properties.
+0x231ebe0	GameCore::Definition::TurnTimer::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ebe0	implemented	-
+0x231ec40	GameCore::Definition::Type::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ec40	implemented	-
+0x231eca0	GameCore::Definition::Unit::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231eca0	implemented	-
+0x231ecf0	GameCore::Definition::Unit_BuildingPrereq::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ecf0	implemented	Native body is a single ret.
+0x231ed20	GameCore::Definition::Unit_MODE::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ed20	implemented	-
+0x231ed80	GameCore::Definition::Unit_RebellionTag::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ed80	implemented	Native body is a single ret.
+0x231edb0	GameCore::Definition::Unit_RockbandResult_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231edb0	implemented	-
+0x231ee10	GameCore::Definition::Unit_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ee10	implemented	-
+0x231ee70	GameCore::Definition::UnitAbility::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ee70	implemented	-
+0x231eec0	GameCore::Definition::UnitAbilityModifier::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231eec0	implemented	Native body is a single ret.
+0x231eef0	GameCore::Definition::UnitAiInfo::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231eef0	implemented	Native body is a single ret.
+0x231ef20	GameCore::Definition::UnitAiType::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ef20	implemented	-
+0x231ef80	GameCore::Definition::UnitCapture::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231ef80	implemented	Native body is a single ret.
+0x231efb0	GameCore::Definition::UnitCommand::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231efb0	implemented	-
+0x231f010	GameCore::Definition::UnitOperation::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f010	implemented	Simulator view shares its definition properties.
+0x231f060	GameCore::Definition::UnitOperation_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f060	implemented	-
+0x231f0c0	GameCore::Definition::UnitPromotion::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f0c0	implemented	-
+0x231f120	GameCore::Definition::UnitPromotionClass::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f120	implemented	-
+0x231f170	GameCore::Definition::UnitPromotionPrereq::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f170	implemented	Native body is a single ret.
+0x231f1a0	GameCore::Definition::UnitReplace::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f1a0	implemented	-
+0x231f200	GameCore::Definition::UnitRetreat_XP1::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f200	implemented	Native body is a single ret.
+0x231f230	GameCore::Definition::UnitUpgrade::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f230	implemented	Native body is a single ret.
+0x231f260	GameCore::Definition::Victory::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f260	implemented	-
+0x231f2c0	GameCore::Definition::Visibility::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f2c0	implemented	-
+0x231f320	GameCore::Definition::Visibility_XP2::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f320	implemented	-
+0x231f380	GameCore::Definition::VotingBlocker::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f380	implemented	-
+0x231f3e0	GameCore::Definition::War::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f3e0	implemented	-
+0x231f440	GameCore::Definition::WMD::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f440	implemented	-
+0x231f490	GameCore::Definition::Yield::ResolveProperties	tests/GameCore/Definition/i_properties.cpp check_rows 0x231f490	implemented	-

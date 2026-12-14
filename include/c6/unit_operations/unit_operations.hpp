@@ -125,7 +125,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2313ed0
     void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x231f010
+    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x2324e50
     int32_t GetDatabaseRowId() const;

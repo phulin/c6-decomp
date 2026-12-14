@@ -27,7 +27,6 @@ public:
     void SetLeaderType(const char * leaderType);
     CityName();
     virtual ~CityName();
-    // XP2 declaration 0x231b260
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:

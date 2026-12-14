@@ -3,4 +3,3 @@
 // XP2 test 0x22398c0 Happiness_XP1::Happiness_XP1
 // XP2 test 0x227d150 Happiness_XP1::~Happiness_XP1
 // XP2 test 0x227d180 Happiness_XP1::~Happiness_XP1
-// XP2 test 0x231c9a0 Happiness_XP1::ResolveProperties

@@ -96,7 +96,6 @@ public:
     // XP2 declaration 0x227cb90
     // XP2 declaration 0x227cc00
     void Destruct();
-    // XP2 declaration 0x231c6d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetIconString() const;
 };

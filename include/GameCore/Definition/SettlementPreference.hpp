@@ -24,7 +24,6 @@ public:
     void SetPreferenceType(const char * preferenceType);
     SettlementPreference();
     virtual ~SettlementPreference();
-    // XP2 declaration 0x231e3d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 

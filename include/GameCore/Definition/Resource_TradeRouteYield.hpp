@@ -24,7 +24,6 @@ public:
     void SetYieldType(const char * yieldType);
     Resource_TradeRouteYield();
     virtual ~Resource_TradeRouteYield();
-    // XP2 declaration 0x231df50
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
 private:
