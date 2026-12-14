@@ -15,7 +15,8 @@ enum class NODE_SHAPE : int { NS_PARENT, NS_LEAF, NS_DECISION, NS_DECORATOR, NS_
 // are local to configured trees, never database row IDs or save values.
 enum class NODE_TYPE : int {
     NT_INVALID_NODE = -1, NT_CONCURRENT, NT_PRIORITY, NT_SEQUENCE, NT_DIFFICULTY_DECORATOR,
-    NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID, Count
+    NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
+    NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, Count
 };
 
 struct DecisionState {
@@ -43,6 +44,14 @@ struct IntervalData {
     int LastGoodUpdate{};
 };
 struct NotifyOwnerData { SharedData<const int> ExtraData; };
+struct BarbarianRecruitData {
+    SharedData<const int> TribeNumber, NumMelee, NumRanged, NumSiege, NumSupport;
+    SharedData<const bool> RaidingParty;
+};
+struct BarbarianSpawnRateData {
+    SharedData<const int> TribeNumber, NewRate;
+    SharedData<const bool> RaidingForce;
+};
 struct BarbarianRaidingScoreData {
     SharedData<const int> TribeNumber, NeededScore;
     SharedData<const bool> SignalAtStart;
@@ -64,7 +73,8 @@ public:
 
     // Checked storage for the native union.
     std::variant<std::monostate, ConcurrentNodeData, SequenceNodeData, InDifficultyData,
-                 TurnLimitData, IntervalData, NotifyOwnerData, BarbarianRaidingScoreData> value;
+                 TurnLimitData, IntervalData, NotifyOwnerData, BarbarianRaidingScoreData,
+                 BarbarianRecruitData, BarbarianSpawnRateData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

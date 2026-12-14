@@ -168,8 +168,10 @@ public:
     bool CheckContract(GameCore::IDType id) const;
     // XP2 declaration 0x201f3a0
     void GetMyCities(GameCore::IDType id, GameCore::IdList & cityList) const;
-    // XP2 declaration 0x201f470
-    void RecruitUnits(GameCore::AI::Control::ControlPriority priority, GameCore::IDType id, GameCore::AI::Control::UnitEvaluator * evaluator, int value, bool overrideLocks) const;
+    void RecruitUnits(const GameCore::Player::Instance& owner, initialization::StartingGrants& grants,
+                      GameCore::AI::Control::ControlPriority priority, std::uint32_t id,
+                      GameCore::AI::Control::UnitEvaluator* evaluator, int value, bool overrideLocks) const;
+    NpcUnit* findUnit(std::uint32_t id) const;
     // XP2 declaration 0x201f930
     void AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const;
 };
@@ -301,6 +303,7 @@ struct TribeType {
     std::int32_t hire_interval = 0, bribe_interval = 0, incite_interval = 0;
     std::int32_t hire_points = 0, bribe_points = 0, incite_points = 0, ransom_points = 0;
     std::string scouting_request{};
+    std::vector<GameCore::Definition::BarbarianAttackForceReference> attacks{};
 };
 
 struct TribeName {
@@ -308,6 +311,7 @@ struct TribeName {
     std::optional<std::int32_t> scouts{}, military{}, interval{}, ranged_percent{}, raid_boldness{};
     std::optional<std::uint32_t> raid_operation{};
     std::optional<std::string> scouting_request{};
+    std::vector<GameCore::Definition::BarbarianAttackForceReference> attacks{};
 };
 
 struct TribeCity {
@@ -452,10 +456,8 @@ public:
     // XP2 declaration 0x2825470
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2827590
-    void AdjustForceNeeded(unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
-    // XP2 declaration 0x28276a0
-    const GameCore::Definition::BarbarianAttackForce * GetAttackForceForTribe(GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
+    void AdjustForceNeeded(const BarbarianManager& manager, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
+    const GameCore::Definition::BarbarianAttackForce * GetAttackForceForTribe(const BarbarianManager& manager, GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
     // XP2 declaration 0x2827970
     const GameCore::City::Instance * GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const;
     // XP2 declaration 0x2838390
@@ -639,9 +641,7 @@ struct BarbarianManager : components::Component {
     void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
 
 public:
-    // XP2 declaration 0x282ea30
     void AdjustForceNeeded(int tribe, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
-    // XP2 declaration 0x282eb00
     GameCore::Definition::BarbarianAttackForceReference GetAttackForceForTribe(int tribe, GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
     // XP2 declaration 0x28332c0
     // XP2 declaration 0x28333e0

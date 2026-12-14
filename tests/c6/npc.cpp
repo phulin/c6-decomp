@@ -1657,7 +1657,6 @@ int main() try {
 // XP2 test 0x201f1e0 Manager::FindContract
 // XP2 test 0x201f250 Manager::CheckContract
 // XP2 test 0x201f3a0 Manager::GetMyCities
-// XP2 test 0x201f470 Manager::RecruitUnits
 // XP2 test 0x201f930 Manager::AssignCity
 
 // XP2 test 0x2833270 CampLocation::toString
@@ -1676,8 +1675,6 @@ int main() try {
 // XP2 test 0x283b160 ClansManager::operator=
 
 // XP2 test 0x2825470 Instance::toString
-// XP2 test 0x2827590 Instance::AdjustForceNeeded
-// XP2 test 0x28276a0 Instance::GetAttackForceForTribe
 // XP2 test 0x2827970 Instance::GetNearestPlayerCity
 // XP2 test 0x2838390 Instance::~Instance
 // XP2 test 0x2829cf0 ClanPlayerStats::toString
@@ -1687,8 +1684,6 @@ int main() try {
 // XP2 test 0x282b140 ClanPlayerStats::ClanPlayerStats
 // XP2 test 0x282b510 ClanPlayerStats::operator=
 
-// XP2 test 0x282ea30 Manager::AdjustForceNeeded
-// XP2 test 0x282eb00 Manager::GetAttackForceForTribe
 // XP2 test 0x28332c0 Manager::~Manager
 // XP2 test 0x28333e0 Manager::~Manager
 

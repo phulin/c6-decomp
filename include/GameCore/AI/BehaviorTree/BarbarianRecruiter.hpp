@@ -1,31 +1,29 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
-#include <vector>
+
+#include <array>
+#include <string>
+
+namespace c6 { struct BarbarianManager; }
 
 namespace GameCore::AI::BehaviorTree {
 
-class BarbarianRecruiter : public GameCore::AI::Control::UnitEvaluator {
+class BarbarianRecruiter : public Control::UnitEvaluator {
 public:
-    // XP2 declaration 0x26b2420
-    // DWARF: virtual bool ChooseUnitsFrom(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & availableUnits);
-    virtual bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits);
-    // XP2 declaration 0x26b3460
-    BarbarianRecruiter(int tribe, unsigned int melee, unsigned int ranged, unsigned int siege, unsigned int support, GameCore::Definition::BarbarianAttackForceReference def);
-    // XP2 declaration 0x26b34d0
-    // DWARF: const GameCore::AI::BehaviorTree::BarbarianRecruiter::TagList & GetNeededUnitTags();
-    const xp2::Type<"GameCore::AI::BehaviorTree::BarbarianRecruiter::TagList"> & GetNeededUnitTags();
-    // XP2 declaration 0x26b34e0
+    using TagList = std::vector<std::string>;
+    BarbarianRecruiter(const c6::BarbarianManager&, int tribe, unsigned melee, unsigned ranged,
+                       unsigned siege, unsigned support, Definition::BarbarianAttackForceReference def);
     ~BarbarianRecruiter();
+    bool ChooseUnitsFrom(std::vector<Unit::Instance*>& availableUnits) override;
+    const TagList& GetNeededUnitTags();
+
 private:
-    int m_tribe;  // 0x8
-    unsigned int m_melee;  // 0xc
-    unsigned int m_ranged;  // 0x10
-    unsigned int m_siege;  // 0x14
-    unsigned int m_support;  // 0x18
-    GameCore::Definition::BarbarianAttackForceReference m_attackDef;  // 0x20
-    xp2::Type<"GameCore::AI::BehaviorTree::BarbarianRecruiter::TagList"> m_neededTags;  // 0x28
+    int m_tribe;
+    std::array<unsigned, 4> m_counts;
+    Definition::BarbarianAttackForceReference m_attackDef;
+    TagList m_neededTags;
+    const c6::BarbarianManager& manager;
 };
 
 } // namespace GameCore::AI::BehaviorTree

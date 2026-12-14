@@ -75,6 +75,27 @@ A due military spawn consumes the first requested tag even on failure. Otherwise
 
 After stale tree cleanup and boldness growth, a pending city attack takes precedence over raiding. A missing target or successful operation pops the last entry. Failed starts retain it. The host supplies operation hashes, target lookup, operation creation, tree lookup and trigger assignment. Operations keep the camp rally point. Only attacks set the enemy explicitly. A started operation can have no matching tree and still signal success.
 
+## Barbarian recruitment and spawn rate
+
+Configured trees use the behavior tree manager's live barbarian manager and
+starting grants. Supply the same ordered roster to AI control, including
+movement links, unit definitions and player signals. Bind attack force
+references on each name and type in definition order. The first match on
+raid status and target difficulty wins, searching names before types.
+A negative or absent spawn rate restores the default interval. Nonnegative
+rates allow the matching force to override the node before speed scaling.
+
+Recruitment checks unclaimed units, then sorted offers from other controllers.
+A failed first pass retains the missing tags even if the second pass also
+fails. With no controlled units, the tribe receives those tags in melee,
+ranged, siege and support order. With controlled units, the node succeeds
+and leaves prior spawn requests intact. Trees with a military operation
+still require the pending operation lookup and team assignment. The
+[computed checks](../tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp)
+cover configured trees without an operation, including controller offers
+and a subsequent due spawn attempt. These paths consume no RNG draws.
+No live or archived output comparison was made.
+
 ## Free Cities
 
 Pass the old city's owner, location, urban defenses and build eligibility to `OnCityTransferred` before ownership changes. Each newly free city appends a slot. Trait-specific trainable units unlock their ordinary replacements. Positive eligible wall definitions are retained. The city attempts two initial melee units within radius three. Leaving Free Cities control marks matching slots dead, destroys their units after gathering pointers and removes retaliation trees. The actual transfer, original build queries and event routing belong to the caller.

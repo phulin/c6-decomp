@@ -1,21 +1,14 @@
 #include "GameCore/AI/BehaviorTree/BarbarianSpawnRateNode.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/Definition/BarbarianAttackForce.hpp"
+#include "c6/npc.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26b3020
-GameCore::AI::BehaviorTree::ACTION_STATE BarbarianSpawnRateNode::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    /* XP2 assembly
-    0x26b3020: push   rax
-    0x26b3021: call   1e2fa30 <GameCore::AI::BehaviorTree::SharedData<int const>::Get()@plt>
-    0x26b3026: xor    ecx,ecx
-    0x26b3028: test   rax,rax
-    0x26b302b: sete   cl
-    0x26b302e: lea    eax,[rcx+rcx*2]
-    0x26b3031: add    eax,0x1
-    0x26b3034: pop    rcx
-    0x26b3035: ret
-    */
-    xp2::unimplemented(0x26b3020);
+// Linux XP2 RVA 0x26b3020
+ACTION_STATE BarbarianSpawnRateNode::Update(NodeData& data, const Player::Instance&, BehaviorTree&) {
+    return data.get<BarbarianSpawnRateData>().TribeNumber.Get()
+        ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_ERROR;
 }
 
 // XP2 pending 0x26b3040
@@ -62,76 +55,18 @@ const char * BarbarianSpawnRateNode::Log(const GameCore::AI::BehaviorTree::NodeD
     xp2::unimplemented(0x26b3040);
 }
 
-// XP2 pending 0x26b30c0
-void BarbarianSpawnRateNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x26b30c0: push   rbp
-    0x26b30c1: push   r15
-    0x26b30c3: push   r14
-    0x26b30c5: push   r13
-    0x26b30c7: push   r12
-    0x26b30c9: push   rbx
-    0x26b30ca: push   rax
-    0x26b30cb: mov    r12,rsi
-    0x26b30ce: mov    rbx,rdi
-    0x26b30d1: lea    rbp,[rbx+0x10]
-    0x26b30d5: mov    rdi,rbp
-    0x26b30d8: call   1f6cfd0 <GameCore::AI::BehaviorTree::SharedData<int const>::Get() const@plt>
-    0x26b30dd: test   rax,rax
-    0x26b30e0: je     26b3132
-    0x26b30e2: mov    rdi,rbp
-    0x26b30e5: call   1f6cfd0 <GameCore::AI::BehaviorTree::SharedData<int const>::Get() const@plt>
-    0x26b30ea: mov    r13d,DWORD PTR [rax]
-    0x26b30ed: call   1ecd3b0 <GameCore::Barbarian::Manager::Edit()@plt>
-    0x26b30f2: mov    r14,rax
-    0x26b30f5: test   r13d,r13d
-    0x26b30f8: js     26b3165
-    0x26b30fa: mov    rdi,rbx
-    0x26b30fd: call   1f6cfd0 <GameCore::AI::BehaviorTree::SharedData<int const>::Get() const@plt>
-    0x26b3102: mov    r15d,DWORD PTR [rax]
-    0x26b3105: mov    rdi,r12
-    0x26b3108: call   1f99070 <GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger() const@plt>
-    0x26b310d: mov    r12d,DWORD PTR [rax+0x34]
-    0x26b3111: lea    rbp,[rbx+0x20]
-    0x26b3115: mov    rdi,rbp
-    0x26b3118: call   1ea6110 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get() const@plt>
-    0x26b311d: test   rax,rax
-    0x26b3120: je     26b3142
-    0x26b3122: mov    rdi,rbp
-    0x26b3125: call   1ea6110 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get() const@plt>
-    0x26b312a: cmp    BYTE PTR [rax],0x0
-    0x26b312d: setne  al
-    0x26b3130: jmp    26b3144
-    0x26b3132: mov    r13d,0xffffffff
-    0x26b3138: call   1ecd3b0 <GameCore::Barbarian::Manager::Edit()@plt>
-    0x26b313d: mov    r14,rax
-    0x26b3140: jmp    26b3165
-    0x26b3142: xor    eax,eax
-    0x26b3144: movzx  ecx,al
-    0x26b3147: mov    rdi,r14
-    0x26b314a: mov    esi,r15d
-    0x26b314d: mov    edx,r12d
-    0x26b3150: call   1eb93c0 <GameCore::Barbarian::Manager::GetAttackForceForTribe(int, GameCore::HandicapTypes, bool) const@plt>
-    0x26b3155: test   rax,rax
-    0x26b3158: je     26b3165
-    0x26b315a: mov    rdi,rax
-    0x26b315d: call   1f96070 <GameCore::Definition::BarbarianAttackForce::GetSpawnRate() const@plt>
-    0x26b3162: mov    r13d,eax
-    0x26b3165: mov    rdi,rbx
-    0x26b3168: call   1f6cfd0 <GameCore::AI::BehaviorTree::SharedData<int const>::Get() const@plt>
-    0x26b316d: mov    esi,DWORD PTR [rax]
-    0x26b316f: mov    rdi,r14
-    0x26b3172: mov    edx,r13d
-    0x26b3175: add    rsp,0x8
-    0x26b3179: pop    rbx
-    0x26b317a: pop    r12
-    0x26b317c: pop    r13
-    0x26b317e: pop    r14
-    0x26b3180: pop    r15
-    0x26b3182: pop    rbp
-    0x26b3183: jmp    1fa9d30 <GameCore::Barbarian::Manager::ChangeSpawnRate(int, int)@plt>
-    */
-    xp2::unimplemented(0x26b30c0);
+// Linux XP2 RVA 0x26b30c0
+void BarbarianSpawnRateNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Player::Instance&) {
+    const auto& spawn = data.get<BarbarianSpawnRateData>();
+    const int tribe = *spawn.TribeNumber.Get();
+    int rate = spawn.NewRate.Get() ? *spawn.NewRate.Get() : -1;
+    auto& manager = *tree.manager().barbarians;
+    if (rate >= 0) {
+        const bool raid = spawn.RaidingForce.Get() && *spawn.RaidingForce.Get();
+        if (auto* force = manager.GetAttackForceForTribe(tribe, tree.GetTrigger().Handicap, raid))
+            rate = force->GetSpawnRate();
+    }
+    manager.ChangeSpawnRate(tribe, rate);
 }
 
 } // namespace GameCore::AI::BehaviorTree

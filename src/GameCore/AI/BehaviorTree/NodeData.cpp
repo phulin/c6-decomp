@@ -3770,6 +3770,21 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         get<ConcurrentNodeData>().ExitOnSuccess.Release();
         break;
     case NT_SEQUENCE: get<SequenceNodeData>().Looping.Release(); break;
+    case NT_BARBARIAN_RECRUIT: {
+        auto& data = get<BarbarianRecruitData>();
+        data.TribeNumber.Release();
+        data.NumMelee.Release();
+        data.NumRanged.Release();
+        data.NumSiege.Release();
+        data.NumSupport.Release();
+        data.RaidingParty.Release();
+        break;
+    }
+    case NT_BARBARIAN_SPAWN:
+        get<BarbarianSpawnRateData>().TribeNumber.Release();
+        get<BarbarianSpawnRateData>().NewRate.Release();
+        get<BarbarianSpawnRateData>().RaidingForce.Release();
+        break;
     case NT_BARBARIAN_RAID:
         get<BarbarianRaidingScoreData>().TribeNumber.Release();
         get<BarbarianRaidingScoreData>().NeededScore.Release();

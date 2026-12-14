@@ -14,6 +14,8 @@
 #include "c6/player_signals.hpp"
 #include "c6/recycled_id_container.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/BehaviorTree/BarbarianRecruitNode.hpp"
+#include "GameCore/AI/BehaviorTree/BarbarianSpawnRateNode.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 using enum ACTION_STATE;
@@ -2087,6 +2089,9 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_INTERVAL_DECORATOR).parent = IntervalDecorator::ParentUpdate;
     slot(NT_TURNLIMIT_DECORATOR).parent = TurnLimitDecorator::ParentUpdate;
     slot(NT_NOTIFY_OWNER).leaf = NotifyOwnerNode::Update;
+    slot(NT_BARBARIAN_SPAWN).leaf = BarbarianSpawnRateNode::Update;
+    slot(NT_BARBARIAN_RECRUIT).decision = BarbarianRecruitNode::Update;
+    slot(NT_BARBARIAN_SPAWN).execute = BarbarianSpawnRateNode::Execute;
     slot(NT_BARBARIAN_RAID).decision = BarbarianRaidingScoreNode::Update;
     slot(NT_NOTIFY_OWNER).execute = NotifyOwnerNode::Execute;
     slot(NT_DIFFICULTY_DECORATOR).next = DifficultyDecorator::Next;
@@ -2620,12 +2625,6 @@ void BehaviorTree::DoGameCoreActions(Control::ControlPriority priority) {
     m_actionsTaken = true;
 }
 
-static c6::NpcUnit* controlledUnit(c6::AIControl& control, unsigned id) {
-    for (auto* unit : control.units)
-        if (unit->record && unit->record->GetID() == id) return unit;
-    return nullptr;
-}
-
 // Linux XP2 RVA 0x26b6c40
 void BehaviorTree::ReleaseUnusedUnits() {
     auto& control = manager().GetOwner()->GetAiControlManager();
@@ -2633,7 +2632,7 @@ void BehaviorTree::ReleaseUnusedUnits() {
     std::vector<unsigned> units;
     control.GetMyUnits(m_controlId, units);
     for (auto id : units) {
-        auto* unit = controlledUnit(control, id);
+        auto* unit = control.findUnit(id);
         if (!unit || unit->record->HasProcessedTurn()) continue;
         if (m_allowRecruiting && m_operationId != UINT32_MAX)
             unit->record->controller = unit->controller = UINT32_MAX;
@@ -2652,7 +2651,7 @@ std::vector<unsigned> BehaviorTree::ReleaseUnits(Control::ControlPriority priori
     std::vector<unsigned> units, available;
     control.GetMyUnits(m_controlId, units);
     for (auto id : units) {
-        auto* unit = controlledUnit(control, id);
+        auto* unit = control.findUnit(id);
         if (!unit || unit->record->operations.IsDelayedDeath()) continue;
         const auto* formation = unit->record->EditFormation(*manager().grants);
         if (formation && formation->members.size() == 1) available.push_back(id);

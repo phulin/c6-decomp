@@ -18,6 +18,10 @@
 // XP2 test 0x26b74f0 BehaviorTree::LogNode
 // XP2 test 0x26b8bb0 BehaviorTree::DefaultLogFunction
 
+#include "GameCore/AI/BehaviorTree/BarbarianRecruitNode.hpp"
+#include "GameCore/AI/BehaviorTree/BarbarianRecruiter.hpp"
+#include "GameCore/AI/BehaviorTree/BarbarianSpawnRateNode.hpp"
+#include "GameCore/Definition/BarbarianAttackForce.hpp"
 #include "GameCore/AI/BehaviorTree/BarbarianRaidingScoreNode.hpp"
 #include "GameCore/AI/BehaviorTree/ConcurrentNode.hpp"
 #include "GameCore/AI/BehaviorTree/DifficultyDecorator.hpp"
@@ -304,6 +308,142 @@ void Execution(World& w) {
     check(!t.CheckForDestroy(high));
 }
 
+void Recruitment(World& w) {
+    using Unit = c6::initialization::StartingUnit;
+    using GameCore::HandicapTypes;
+    using GameCore::Definition::BarbarianAttackForce;
+    static_assert(sizeof(BarbarianRecruitData) == 96 && sizeof(BarbarianSpawnRateData) == 48);
+    BehaviorTree::InitializeUpdateFunctions();
+    auto& m = w.barbarians;
+    const std::vector<c6::NpcUnitDefinition> definitions{
+        {"M", {"M"}, 10}, {"Z", {"M", "R", "CLASS_ZOMBIE"}, 15},
+        {"S", {"S"}, 5}, {"U", {"S", "U"}, 3, 1, false}, {"M2", {"M", "R"}, 11}
+    };
+    c6::NpcPlayer player{0, w.yields, definitions};
+    m.player = &player;
+    m.names = {{0}};
+    auto& type = m.types.emplace_back();
+    type.melee = "M";
+    type.ranged = "R";
+    type.siege = "S";
+    type.support = "U";
+    auto& tribe = m.tribes.front();
+    tribe.name = 0;
+    Unit a{0, 0, 31}, b{0, 0, 30}, c{0, 0, 32}, zombie{0, 1, 33};
+    Unit siege{0, 2, 34}, support{0, 3, 35}, other{0, 0, 36}, multi{0, 4, 37};
+    std::vector<Unit*> units{&other, &a, &b, &c, &zombie, &support, &siege, &multi};
+    std::vector<c6::NpcUnit> views(units.size());
+    auto& roster = w.grants.State(0).movement;
+    for (unsigned i = 0; i < units.size(); ++i) {
+        auto& view = views[i];
+        view.record = units[i];
+        view.SetBarbarianTribeIndex(i == 0 ? 1 : 0);
+        const auto id = view.record->GetID();
+        roster.units[id].formation = id;
+        roster.formations[id].members = {id};
+        w.control.units.push_back(&view);
+    }
+    a.health.damage = 30;
+    b.health.damage = 50;
+    c.health.damage = 10;
+    multi.health.damage = 50;
+    BarbarianRecruiter choose(m, 0, 2, 1, 1, 1, nullptr);
+    auto pool = units;
+    check(!choose.IsDoneRecruiting() && choose.ChooseUnitsFrom(pool));
+    check(pool == std::vector<Unit*>{&c, &b, &zombie, &siege, &support});
+    BarbarianRecruiter shortfall(m, 0, 0, 2, 1, 1, nullptr);
+    pool = {&multi, &zombie};
+    check(!shortfall.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&multi, &zombie});
+    pool = {&support};
+    check(!shortfall.ChooseUnitsFrom(pool));
+    check(shortfall.GetNeededUnitTags() == std::vector<std::string>{"R", "S", "U"});
+
+    GameCore::Definition::Difficulty min, max;
+    min.SetCollectionIndex(2);
+    max.SetCollectionIndex(4);
+    BarbarianAttackForce raid{}, fallback{};
+    raid.SetIsRaidingForce(true);
+    raid.SetMinDifficultyReference(&min);
+    raid.SetMaxDifficultyReference(&max);
+    raid.SetSpawnRate(6);
+    raid.SetNumMeleeUnits(1);
+    raid.SetMeleeTag("M");
+    raid.SetNumRangeUnits(2);
+    raid.SetRangeTag("missing");
+    raid.SetNumSiegeUnits(1);
+    raid.SetNumSupportUnits(0);
+    fallback.SetIsRaidingForce(true);
+    fallback.SetMinDifficultyReference(nullptr);
+    fallback.SetMaxDifficultyReference(nullptr);
+    fallback.SetSpawnRate(8);
+    type.attacks = {&fallback};
+    m.names[0].attacks = {nullptr, &raid};
+    for (int level : {-1, 2, 4})
+        check(tribe.GetAttackForceForTribe(m, HandicapTypes(level), true) == &raid);
+    for (int level : {1, 5})
+        check(m.GetAttackForceForTribe(0, HandicapTypes(level), true) == &fallback);
+    check(!m.GetAttackForceForTribe(0, HandicapTypes{3}, false));
+    check(!m.GetAttackForceForTribe(-1, HandicapTypes{3}, true));
+    unsigned x = 9, y = 8, z = 7, u = 6;
+    m.AdjustForceNeeded(1, x, y, z, u, HandicapTypes{3}, true);
+    check(x == 9 && y == 8 && z == 7 && u == 6);
+    tribe.AdjustForceNeeded(m, x, y, z, u, HandicapTypes{3}, true);
+    check(x == 1 && y == 0 && z == 0 && u == 0);
+
+    auto& tree = w.trees.install(24, "Raid", 2, high);
+    tree.m_trigger.Handicap = HandicapTypes{3};
+    auto& rate = tree.m_definitions[0];
+    rate = {NS_LEAF, NT_BARBARIAN_SPAWN, {BarbarianSpawnRateData{}}};
+    auto& spawn = rate.Data.get<BarbarianSpawnRateData>();
+    auto& recruit = tree.m_definitions[1];
+    recruit = {NS_DECISION, NT_BARBARIAN_RECRUIT, {BarbarianRecruitData{}}};
+    auto& request = recruit.Data.get<BarbarianRecruitData>();
+    auto update = [&](unsigned i) {
+        return tree.UpdateNode(i, w.player, tree.m_definitions[i], tree.m_decisionStates[i]);
+    };
+    check(update(0) == BT_ERROR && update(1) == BT_ERROR);
+    w.bind(spawn.TribeNumber, INT_DATA, 0);
+    w.bind(spawn.RaidingForce, BOOL_DATA, true);
+    m.names[0].interval = 12;
+    m.economic = c6::Economic{150};
+    check(update(0) == BT_SUCCESS && tribe.interval == 15);
+    BarbarianSpawnRateNode::Execute(rate.Data, tree, w.trees, w.player);
+    check(tribe.interval == 18);
+    w.bind(spawn.NewRate, INT_DATA, 0);
+    tree.m_actionStates[0] = BT_SUCCESS;
+    tree.DoGameCoreActions(high);
+    check(tribe.interval == 9);
+    w.bind(request.TribeNumber, INT_DATA, 0);
+    w.bind(request.NumMelee, INT_DATA, 2);
+    w.bind(request.NumSupport, INT_DATA, 1);
+    c.processed_turn = true;
+    support.operations.delayed_death = true;
+    check(update(1) == BT_RUNNING && tribe.needed == std::vector<std::string>{"U"});
+    check(a.controller == UINT32_MAX && other.controller == UINT32_MAX);
+    w.bind(request.RaidingParty, BOOL_DATA, true);
+    auto& donor = w.trees.install(25, "Donor", 0, normal);
+    for (auto* unit : {&a, &b}) {
+        unit->health.damage = 0;
+        w.control.findUnit(unit->id)->controller = unit->controller = donor.GetControlId();
+    }
+    check(update(1) == BT_SUCCESS);
+    // First pass takes multi. The lower-priority tree offers 31 then 30.
+    check(multi.controller == tree.GetControlId() && b.controller == tree.GetControlId());
+    check(a.controller == donor.GetControlId() && c.controller == UINT32_MAX);
+    check(w.control.findUnit(30)->controller == b.controller && tribe.needed.size() == 1);
+    // A due activation consumes the outstanding request even if no unit can train.
+    tribe.SetAlive(true);
+    tribe.camp = {4, 4};
+    tribe.index = 0;
+    tribe.turns_since_spawn = 8;
+    tribe.OnTurnActivate(m, w.gameplay);
+    check(tribe.turns_since_spawn == 0 && tribe.needed.empty());
+    check(w.gameplay.GetCallCount() == 0 && w.gameplay.GetSeed() == 321);
+    w.trees.Uninitialize();
+    w.control.units.clear();
+    m.player = nullptr;
+}
+
 void Turns(World& w) {
     auto& m = w.trees;
     check(m.GetOwner() == &w.player && &m.GetBlackboard() == &m.EditBlackboard());
@@ -353,4 +493,5 @@ int main() {
     Nodes(*world);
     Execution(*world);
     Turns(*world);
+    Recruitment(*std::make_unique<World>());
 }

@@ -15,6 +15,12 @@
 #include "c6/visibility/visibility.hpp"
 #include "c6/initialization/player_events.hpp"
 
+#include "GameCore/Definition/BarbarianAttackForce.hpp"
+#include "GameCore/Definition/difficulty.hpp"
+#include "GameCore/AI/Control/UnitEvaluator.hpp"
+#include "c6/formation_commands/formation_commands.hpp"
+#include "c6/player_signals.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -3378,327 +3384,61 @@ void AIControl::GetMyCities(GameCore::IDType id, GameCore::IdList & cityList) co
     ::xp2::unimplemented(0x201f3a0);
 }
 
-// XP2 pending 0x201f470
-void AIControl::RecruitUnits(GameCore::AI::Control::ControlPriority priority, GameCore::IDType id, GameCore::AI::Control::UnitEvaluator * evaluator, int value, bool overrideLocks) const {
-    /* XP2 assembly
-    0x201f470: push   rbp
-    0x201f471: push   r15
-    0x201f473: push   r14
-    0x201f475: push   r13
-    0x201f477: push   r12
-    0x201f479: push   rbx
-    0x201f47a: sub    rsp,0x98
-    0x201f481: mov    r12,rcx
-    0x201f484: mov    r13d,edx
-    0x201f487: mov    rbx,rdi
-    0x201f48a: test   r12,r12
-    0x201f48d: je     201f8ba
-    0x201f493: mov    DWORD PTR [rsp+0xc],r9d
-    0x201f498: mov    DWORD PTR [rsp+0x10],esi
-    0x201f49c: mov    DWORD PTR [rsp+0x14],r8d
-    0x201f4a1: lea    rdi,[rsp+0x30]
-    0x201f4a6: call   1e5a050 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x201f4ab: mov    QWORD PTR [rsp+0x48],rbx
-    0x201f4b0: mov    rdi,QWORD PTR [rbx+0x98]
-    0x201f4b7: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
-    0x201f4bc: mov    r14,rax
-    0x201f4bf: mov    rdi,r14
-    0x201f4c2: call   1f84760 <GameCore::Player::Units::Begin()@plt>
-    0x201f4c7: mov    QWORD PTR [rsp+0x68],rax
-    0x201f4cc: lea    rbp,[rsp+0x68]
-    0x201f4d1: lea    rbx,[rsp+0x18]
-    0x201f4d6: lea    r15,[rsp+0x30]
-    0x201f4db: jmp    201f4e8
-    0x201f4dd: nop    DWORD PTR [rax]
-    0x201f4e0: mov    rdi,rbp
-    0x201f4e3: call   1e055c0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x201f4e8: mov    rdi,r14
-    0x201f4eb: call   1e9f1d0 <GameCore::Player::Units::End()@plt>
-    0x201f4f0: mov    QWORD PTR [rsp+0x18],rax
-    0x201f4f5: mov    rdi,rbp
-    0x201f4f8: mov    rsi,rbx
-    0x201f4fb: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
-    0x201f500: test   al,al
-    0x201f502: je     201f55b
-    0x201f504: mov    rdi,rbp
-    0x201f507: call   1f46460 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x201f50c: mov    rdi,rax
-    0x201f50f: call   1e0b440 <GameCore::Unit::Instance::GetAiController() const@plt>
-    0x201f514: cmp    eax,0xffffffff
-    0x201f517: jne    201f4e0
-    0x201f519: mov    rdi,rbp
-    0x201f51c: call   1f46460 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x201f521: mov    rdi,rax
-    0x201f524: call   1e07700 <GameCore::Unit::IInstance::HasProcessedTurn() const@plt>
-    0x201f529: test   al,al
-    0x201f52b: jne    201f4e0
-    0x201f52d: mov    rdi,rbp
-    0x201f530: call   1f46460 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x201f535: mov    rdi,rax
-    0x201f538: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x201f53d: test   al,al
-    0x201f53f: jne    201f4e0
-    0x201f541: mov    rdi,rbp
-    0x201f544: call   1e522b0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x201f549: mov    QWORD PTR [rsp+0x18],rax
-    0x201f54e: mov    rdi,r15
-    0x201f551: mov    rsi,rbx
-    0x201f554: call   1f56bb0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::Unit::Instance*&&)@plt>
-    0x201f559: jmp    201f4e0
-    0x201f55b: lea    rdi,[rsp+0x68]
-    0x201f560: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x201f565: lea    rdi,[rsp+0x68]
-    0x201f56a: call   1ebccf0 <GameCore::Unit::Commands::ExitFormation::MakeRequests(GameCore::Unit::Commands::Request*)@plt>
-    0x201f56f: mov    rax,QWORD PTR [r12]
-    0x201f573: lea    rsi,[rsp+0x30]
-    0x201f578: mov    rdi,r12
-    0x201f57b: call   QWORD PTR [rax]
-    0x201f57d: mov    QWORD PTR [rsp+0x90],r12
-    0x201f585: test   al,al
-    0x201f587: je     201f6b0
-    0x201f58d: lea    rbx,[rsp+0x30]
-    0x201f592: mov    rdi,rbx
-    0x201f595: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x201f59a: mov    r15,rax
-    0x201f59d: mov    rdi,rbx
-    0x201f5a0: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201f5a5: mov    QWORD PTR [rsp+0x88],rax
-    0x201f5ad: cmp    r15,rax
-    0x201f5b0: je     201f6b0
-    0x201f5b6: mov    DWORD PTR [rsp+0x8],r13d
-    0x201f5bb: mov    r12,QWORD PTR [r15]
-    0x201f5be: mov    rdi,r12
-    0x201f5c1: mov    esi,r13d
-    0x201f5c4: call   1e67db0 <GameCore::Unit::Instance::SetAiController(unsigned int)@plt>
-    0x201f5c9: mov    rdi,r12
-    0x201f5cc: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x201f5d1: mov    rdi,rax
-    0x201f5d4: call   1f05c80 <GameCore::Formation::Instance::GetUnitCount() const@plt>
-    0x201f5d9: cmp    eax,0x2
-    0x201f5dc: jb     201f699
-    0x201f5e2: mov    rdi,r12
-    0x201f5e5: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x201f5ea: mov    rdi,rax
-    0x201f5ed: call   1f1a390 <GameCore::Formation::Instance::GetUnits() const@plt>
-    0x201f5f2: mov    rbx,rax
-    0x201f5f5: mov    rdi,rbx
-    0x201f5f8: call   1fb20f0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::begin() const@plt>
-    0x201f5fd: mov    r13,rax
-    0x201f600: mov    rdi,rbx
-    0x201f603: call   1e4bad0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::end() const@plt>
-    0x201f608: mov    rbp,rax
-    0x201f60b: cmp    r13,rbp
-    0x201f60e: je     201f699
-    0x201f614: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x201f620: mov    ebx,DWORD PTR [r13+0x0]
-    0x201f624: mov    rdi,r12
-    0x201f627: call   1e42f80 <GameCore::Unit::IInstance::GetID() const@plt>
-    0x201f62c: cmp    ebx,eax
-    0x201f62e: je     201f690
-    0x201f630: mov    rdi,r14
-    0x201f633: mov    esi,ebx
-    0x201f635: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x201f63a: test   rax,rax
-    0x201f63d: je     201f690
-    0x201f63f: mov    rdi,rax
-    0x201f642: call   1e0b440 <GameCore::Unit::Instance::GetAiController() const@plt>
-    0x201f647: cmp    eax,0xffffffff
-    0x201f64a: je     201f690
-    0x201f64c: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x201f651: mov    rbx,QWORD PTR [rax]
-    0x201f654: xor    ecx,ecx
-    0x201f656: xor    r8d,r8d
-    0x201f659: mov    rdi,rax
-    0x201f65c: mov    rsi,r12
-    0x201f65f: lea    rdx,[rsp+0x68]
-    0x201f664: call   QWORD PTR [rbx+0x50]
-    0x201f667: test   al,al
-    0x201f669: je     201f690
-    0x201f66b: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x201f670: mov    rcx,QWORD PTR [rax]
-    0x201f673: mov    rdi,rax
-    0x201f676: mov    rsi,r12
-    0x201f679: lea    rdx,[rsp+0x68]
-    0x201f67e: call   QWORD PTR [rcx+0x60]
-    0x201f681: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x201f690: add    r13,0x4
-    0x201f694: cmp    rbp,r13
-    0x201f697: jne    201f620
-    0x201f699: add    r15,0x8
-    0x201f69d: cmp    r15,QWORD PTR [rsp+0x88]
-    0x201f6a5: mov    r13d,DWORD PTR [rsp+0x8]
-    0x201f6aa: jne    201f5bb
-    0x201f6b0: mov    r12,QWORD PTR [rsp+0x90]
-    0x201f6b8: mov    rax,QWORD PTR [r12]
-    0x201f6bc: mov    rdi,r12
-    0x201f6bf: call   QWORD PTR [rax+0x8]
-    0x201f6c2: test   al,al
-    0x201f6c4: jne    201f8a6
-    0x201f6ca: lea    rdi,[rsp+0x18]
-    0x201f6cf: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x201f6d4: lea    rdi,[rsp+0x18]
-    0x201f6d9: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x201f6de: lea    rdi,[rsp+0x30]
-    0x201f6e3: call   1ed3450 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x201f6e8: mov    rax,QWORD PTR [rsp+0x48]
-    0x201f6ed: mov    rdi,QWORD PTR [rax+0x98]
-    0x201f6f4: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x201f6f9: lea    rsi,[rax+0x1c8]
-    0x201f700: movzx  r8d,BYTE PTR [rsp+0xc]
-    0x201f706: lea    rdi,[rsp+0x50]
-    0x201f70b: mov    edx,DWORD PTR [rsp+0x10]
-    0x201f70f: mov    ecx,DWORD PTR [rsp+0x14]
-    0x201f713: mov    r9d,r13d
-    0x201f716: call   1f7e3d0 <GameCore::Message::SignalBase::ProtoSignal<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::Control::ControlPriority, int, bool, unsigned int), GameCore::Player::Signals::CollectorVector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > > >::Dispatch(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)@plt>
-    0x201f71b: lea    rdi,[rsp+0x18]
-    0x201f720: lea    rsi,[rsp+0x50]
-    0x201f725: call   1e97d60 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x201f72a: lea    rdi,[rsp+0x50]
-    0x201f72f: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201f734: lea    rbx,[rsp+0x18]
-    0x201f739: mov    rdi,rbx
-    0x201f73c: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x201f741: mov    rbp,rax
-    0x201f744: mov    rdi,rbx
-    0x201f747: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201f74c: mov    rdi,rbp
-    0x201f74f: mov    rsi,rax
-    0x201f752: call   1ed6f90 <void ASL::StdLib::Sort::sort<unsigned int*>(unsigned int*, unsigned int*)@plt>
-    0x201f757: lea    rbp,[rsp+0x18]
-    0x201f75c: mov    rdi,rbp
-    0x201f75f: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x201f764: mov    rbx,rax
-    0x201f767: mov    rdi,rbp
-    0x201f76a: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201f76f: cmp    rbx,rax
-    0x201f772: je     201f7f1
-    0x201f774: lea    rbp,[rsp+0x18]
-    0x201f779: lea    r14,[rsp+0x30]
-    0x201f77e: lea    r15,[rsp+0x50]
-    0x201f783: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x201f790: mov    rax,QWORD PTR [rsp+0x48]
-    0x201f795: mov    rdi,QWORD PTR [rax+0x98]
-    0x201f79c: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x201f7a1: mov    esi,DWORD PTR [rbx]
-    0x201f7a3: mov    rdi,rax
-    0x201f7a6: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x201f7ab: mov    QWORD PTR [rsp+0x50],rax
-    0x201f7b0: test   rax,rax
-    0x201f7b3: je     201f7e0
-    0x201f7b5: mov    rdi,rax
-    0x201f7b8: call   1e07700 <GameCore::Unit::IInstance::HasProcessedTurn() const@plt>
-    0x201f7bd: test   al,al
-    0x201f7bf: jne    201f7e0
-    0x201f7c1: mov    rdi,QWORD PTR [rsp+0x50]
-    0x201f7c6: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x201f7cb: test   al,al
-    0x201f7cd: jne    201f7e0
-    0x201f7cf: mov    rdi,r14
-    0x201f7d2: mov    rsi,r15
-    0x201f7d5: call   1e244b0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::Unit::Instance* const&)@plt>
-    0x201f7da: nop    WORD PTR [rax+rax*1+0x0]
-    0x201f7e0: add    rbx,0x4
-    0x201f7e4: mov    rdi,rbp
-    0x201f7e7: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201f7ec: cmp    rbx,rax
-    0x201f7ef: jne    201f790
-    0x201f7f1: lea    rdi,[rsp+0x30]
-    0x201f7f6: call   1eaaaf0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x201f7fb: test   eax,eax
-    0x201f7fd: je     201f89c
-    0x201f803: mov    rax,QWORD PTR [r12]
-    0x201f807: lea    rsi,[rsp+0x30]
-    0x201f80c: mov    rdi,r12
-    0x201f80f: call   QWORD PTR [rax]
-    0x201f811: test   al,al
-    0x201f813: je     201f89c
-    0x201f819: lea    rbp,[rsp+0x30]
-    0x201f81e: mov    rdi,rbp
-    0x201f821: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x201f826: mov    rbx,rax
-    0x201f829: mov    rdi,rbp
-    0x201f82c: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201f831: mov    r15,rax
-    0x201f834: cmp    rbx,r15
-    0x201f837: je     201f89c
-    0x201f839: lea    r14,[rsp+0x68]
-    0x201f83e: mov    rbp,QWORD PTR [rbx]
-    0x201f841: mov    rdi,rbp
-    0x201f844: mov    esi,r13d
-    0x201f847: call   1e67db0 <GameCore::Unit::Instance::SetAiController(unsigned int)@plt>
-    0x201f84c: mov    rdi,rbp
-    0x201f84f: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x201f854: mov    rdi,rax
-    0x201f857: call   1f05c80 <GameCore::Formation::Instance::GetUnitCount() const@plt>
-    0x201f85c: cmp    eax,0x2
-    0x201f85f: jb     201f893
-    0x201f861: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x201f866: mov    r9,QWORD PTR [rax]
-    0x201f869: xor    ecx,ecx
-    0x201f86b: xor    r8d,r8d
-    0x201f86e: mov    rdi,rax
-    0x201f871: mov    rsi,rbp
-    0x201f874: mov    rdx,r14
-    0x201f877: call   QWORD PTR [r9+0x50]
-    0x201f87b: test   al,al
-    0x201f87d: je     201f893
-    0x201f87f: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x201f884: mov    rcx,QWORD PTR [rax]
-    0x201f887: mov    rdi,rax
-    0x201f88a: mov    rsi,rbp
-    0x201f88d: mov    rdx,r14
-    0x201f890: call   QWORD PTR [rcx+0x60]
-    0x201f893: add    rbx,0x8
-    0x201f897: cmp    r15,rbx
-    0x201f89a: jne    201f83e
-    0x201f89c: lea    rdi,[rsp+0x18]
-    0x201f8a1: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201f8a6: lea    rdi,[rsp+0x68]
-    0x201f8ab: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x201f8b0: lea    rdi,[rsp+0x30]
-    0x201f8b5: call   1f35550 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201f8ba: add    rsp,0x98
-    0x201f8c1: pop    rbx
-    0x201f8c2: pop    r12
-    0x201f8c4: pop    r13
-    0x201f8c6: pop    r14
-    0x201f8c8: pop    r15
-    0x201f8ca: pop    rbp
-    0x201f8cb: ret
-    0x201f8cc: mov    rbx,rax
-    0x201f8cf: lea    rdi,[rsp+0x50]
-    0x201f8d4: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201f8d9: jmp    201f903
-    0x201f8db: jmp    201f900
-    0x201f8dd: mov    rbx,rax
-    0x201f8e0: jmp    201f90d
-    0x201f8e2: jmp    201f900
-    0x201f8e4: jmp    201f91b
-    0x201f8e6: mov    rbx,rax
-    0x201f8e9: jmp    201f90d
-    0x201f8eb: jmp    201f91b
-    0x201f8ed: jmp    201f900
-    0x201f8ef: mov    rbx,rax
-    0x201f8f2: jmp    201f90d
-    0x201f8f4: jmp    201f91b
-    0x201f8f6: mov    rbx,rax
-    0x201f8f9: jmp    201f90d
-    0x201f8fb: mov    rbx,rax
-    0x201f8fe: jmp    201f90d
-    0x201f900: mov    rbx,rax
-    0x201f903: lea    rdi,[rsp+0x18]
-    0x201f908: call   1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201f90d: lea    rdi,[rsp+0x68]
-    0x201f912: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x201f917: jmp    201f91e
-    0x201f919: jmp    201f91b
-    0x201f91b: mov    rbx,rax
-    0x201f91e: lea    rdi,[rsp+0x30]
-    0x201f923: call   1f35550 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201f928: mov    rdi,rbx
-    0x201f92b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x201f470);
+NpcUnit* AIControl::findUnit(UInt id) const {
+    for (auto* unit : units)
+        if (unit->record && unit->record->GetID() == id) return unit;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x201f470
+void AIControl::RecruitUnits(const GameCore::Player::Instance& owner, initialization::StartingGrants& grants,
+    GameCore::AI::Control::ControlPriority priority, UInt id, GameCore::AI::Control::UnitEvaluator* evaluator,
+    int value, bool overrideLocks) const {
+    if (!evaluator) return;
+    std::vector<initialization::StartingUnit*> available;
+    auto consider = [&](NpcUnit* view) {
+        auto* unit = view->record;
+        if (!unit) throw std::logic_error("recruitment needs a live unit");
+        if (!unit->HasProcessedTurn() && !unit->operations.IsDelayedDeath()) available.push_back(unit);
+    };
+    for (auto* unit : units)
+        if (unit->controller == none) consider(unit);
+
+    unit_commands::Request request;
+    auto* commands = owner.game->commands;
+    if (commands) formation_commands::ExitFormation::MakeRequests(*commands, request);
+    auto assign = [&](bool released) {
+        for (auto* unit : available) {
+            findUnit(unit->GetID())->controller = unit->controller = id;
+            const auto* formation = unit->EditFormation(grants);
+            if (!formation || formation_commands::GetUnitCount(*formation) < 2) continue;
+            auto leave = [&] {
+                if (!commands || !grants.formations)
+                    throw std::logic_error("formation recruitment needs live command services");
+                unit_commands::Actor actor{grants.formations->operations(*unit), *unit};
+                if (commands->CanStart(actor, request)) commands->Start(actor, request);
+            };
+            if (released) leave();
+            else {
+                // ExitFormation mutates the member list.
+                const auto members = formation->members;
+                for (auto member : members) {
+                    if (member == unit->GetID()) continue;
+                    const auto* other = findUnit(member);
+                    if (other && other->controller != none) leave();
+                }
+            }
+        }
+    };
+    if (evaluator->ChooseUnitsFrom(available)) assign(false);
+    if (evaluator->IsDoneRecruiting()) return;
+
+    available.clear();
+    auto offered = owner.player_signals->request_units.Dispatch(priority, value, overrideLocks, id);
+    std::ranges::sort(offered);
+    for (auto candidate : offered)
+        if (auto* unit = findUnit(candidate)) consider(unit);
+    if (!available.empty() && evaluator->ChooseUnitsFrom(available)) assign(true);
 }
 
 // XP2 pending 0x201f930
@@ -4685,214 +4425,41 @@ AutoVariableString BarbarianTribe::toString() const {
     ::xp2::unimplemented(0x2825470);
 }
 
-// XP2 pending 0x2827590
-void BarbarianTribe::AdjustForceNeeded(unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const {
-    /* XP2 assembly
-    0x2827590: push   rbp
-    0x2827591: push   r15
-    0x2827593: push   r14
-    0x2827595: push   r13
-    0x2827597: push   r12
-    0x2827599: push   rbx
-    0x282759a: push   rax
-    0x282759b: mov    r14,r8
-    0x282759e: mov    r15,rcx
-    0x28275a1: mov    r13,rdx
-    0x28275a4: mov    rbp,rsi
-    0x28275a7: mov    r12,rdi
-    0x28275aa: movzx  edx,BYTE PTR [rsp+0x40]
-    0x28275af: mov    esi,r9d
-    0x28275b2: call   1f8be50 <GameCore::Barbarian::Instance::GetAttackForceForTribe(GameCore::HandicapTypes, bool) const@plt>
-    0x28275b7: mov    rbx,rax
-    0x28275ba: test   rbx,rbx
-    0x28275bd: je     2827682
-    0x28275c3: mov    rdi,rbx
-    0x28275c6: call   1e05780 <GameCore::Definition::BarbarianAttackForce::GetNumMeleeUnits() const@plt>
-    0x28275cb: mov    DWORD PTR [rbp+0x0],eax
-    0x28275ce: mov    rdi,rbx
-    0x28275d1: call   1faf880 <GameCore::Definition::BarbarianAttackForce::GetNumRangeUnits() const@plt>
-    0x28275d6: mov    DWORD PTR [r13+0x0],eax
-    0x28275da: mov    rdi,rbx
-    0x28275dd: call   1e68de0 <GameCore::Definition::BarbarianAttackForce::GetNumSiegeUnits() const@plt>
-    0x28275e2: mov    DWORD PTR [r15],eax
-    0x28275e5: mov    rdi,rbx
-    0x28275e8: call   1fb7f50 <GameCore::Definition::BarbarianAttackForce::GetNumSupportUnits() const@plt>
-    0x28275ed: mov    DWORD PTR [r14],eax
-    0x28275f0: cmp    DWORD PTR [rbp+0x0],0x0
-    0x28275f4: je     2827614
-    0x28275f6: mov    rdi,rbx
-    0x28275f9: call   1f4fc10 <GameCore::Definition::BarbarianAttackForce::GetMeleeTag() const@plt>
-    0x28275fe: mov    rdi,r12
-    0x2827601: mov    rsi,rax
-    0x2827604: call   1f3b750 <GameCore::Barbarian::Instance::HasUnit(char const*) const@plt>
-    0x2827609: test   al,al
-    0x282760b: jne    2827614
-    0x282760d: mov    DWORD PTR [rbp+0x0],0x0
-    0x2827614: cmp    DWORD PTR [r13+0x0],0x0
-    0x2827619: je     282763a
-    0x282761b: mov    rdi,rbx
-    0x282761e: call   1e30430 <GameCore::Definition::BarbarianAttackForce::GetRangeTag() const@plt>
-    0x2827623: mov    rdi,r12
-    0x2827626: mov    rsi,rax
-    0x2827629: call   1f3b750 <GameCore::Barbarian::Instance::HasUnit(char const*) const@plt>
-    0x282762e: test   al,al
-    0x2827630: jne    282763a
-    0x2827632: mov    DWORD PTR [r13+0x0],0x0
-    0x282763a: cmp    DWORD PTR [r15],0x0
-    0x282763e: je     282765e
-    0x2827640: mov    rdi,rbx
-    0x2827643: call   1f74810 <GameCore::Definition::BarbarianAttackForce::GetSiegeTag() const@plt>
-    0x2827648: mov    rdi,r12
-    0x282764b: mov    rsi,rax
-    0x282764e: call   1f3b750 <GameCore::Barbarian::Instance::HasUnit(char const*) const@plt>
-    0x2827653: test   al,al
-    0x2827655: jne    282765e
-    0x2827657: mov    DWORD PTR [r15],0x0
-    0x282765e: cmp    DWORD PTR [r14],0x0
-    0x2827662: je     2827682
-    0x2827664: mov    rdi,rbx
-    0x2827667: call   1e91a20 <GameCore::Definition::BarbarianAttackForce::GetSupportTag() const@plt>
-    0x282766c: mov    rdi,r12
-    0x282766f: mov    rsi,rax
-    0x2827672: call   1f3b750 <GameCore::Barbarian::Instance::HasUnit(char const*) const@plt>
-    0x2827677: test   al,al
-    0x2827679: jne    2827682
-    0x282767b: mov    DWORD PTR [r14],0x0
-    0x2827682: add    rsp,0x8
-    0x2827686: pop    rbx
-    0x2827687: pop    r12
-    0x2827689: pop    r13
-    0x282768b: pop    r14
-    0x282768d: pop    r15
-    0x282768f: pop    rbp
-    0x2827690: ret
-    */
-    ::xp2::unimplemented(0x2827590);
+// Linux XP2 RVA 0x2827590
+void BarbarianTribe::AdjustForceNeeded(const BarbarianManager& manager, UInt& melee, UInt& ranged,
+    UInt& siege, UInt& support, GameCore::HandicapTypes handicap, bool raid) const {
+    const auto* force = GetAttackForceForTribe(manager, handicap, raid);
+    if (!force) return;
+    melee = force->GetNumMeleeUnits();
+    ranged = force->GetNumRangeUnits();
+    siege = force->GetNumSiegeUnits();
+    support = force->GetNumSupportUnits();
+    auto require = [&](const char* tag, UInt& count) {
+        if (!tag || !HasUnit(manager, tag)) count = 0;
+    };
+    if (melee) require(force->GetMeleeTag(), melee);
+    if (ranged) require(force->GetRangeTag(), ranged);
+    if (siege) require(force->GetSiegeTag(), siege);
+    if (support) require(force->GetSupportTag(), support);
 }
 
-// XP2 pending 0x28276a0
-const GameCore::Definition::BarbarianAttackForce * BarbarianTribe::GetAttackForceForTribe(GameCore::HandicapTypes targetHandicap, bool raidingForce) const {
-    /* XP2 assembly
-    0x28276a0: push   rbp
-    0x28276a1: push   r15
-    0x28276a3: push   r14
-    0x28276a5: push   r12
-    0x28276a7: push   rbx
-    0x28276a8: mov    r15d,edx
-    0x28276ab: mov    r12d,esi
-    0x28276ae: mov    r14,rdi
-    0x28276b1: call   1e476f0 <GameCore::Definitions::GetBarbarianTribeNameDefinitions()@plt>
-    0x28276b6: mov    esi,DWORD PTR [r14+0x8]
-    0x28276ba: mov    rdi,rax
-    0x28276bd: call   1f2dcc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribeName>::At(unsigned int) const@plt>
-    0x28276c2: mov    rdi,rax
-    0x28276c5: call   1fb71e0 <GameCore::Definition::BarbarianTribeName::GetAttackCollection() const@plt>
-    0x28276ca: mov    rbp,rax
-    0x28276cd: mov    rdi,rbp
-    0x28276d0: call   1f028b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce>::begin() const@plt>
-    0x28276d5: mov    rbx,rax
-    0x28276d8: mov    rdi,rbp
-    0x28276db: call   1e767c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce>::end() const@plt>
-    0x28276e0: mov    rbp,rax
-    0x28276e3: cmp    rbx,rbp
-    0x28276e6: je     2827769
-    0x28276ec: nop    DWORD PTR [rax+0x0]
-    0x28276f0: mov    rdi,QWORD PTR [rbx]
-    0x28276f3: test   rdi,rdi
-    0x28276f6: je     2827760
-    0x28276f8: call   1e42ff0 <GameCore::Definition::BarbarianAttackForce::IsRaidingForce() const@plt>
-    0x28276fd: cmp    al,r15b
-    0x2827700: jne    2827760
-    0x2827702: cmp    r12d,0xffffffff
-    0x2827706: je     282781b
-    0x282770c: mov    rdi,QWORD PTR [rbx]
-    0x282770f: call   1f501e0 <GameCore::Definition::BarbarianAttackForce::GetMinDifficultyReference() const@plt>
-    0x2827714: test   rax,rax
-    0x2827717: je     282772e
-    0x2827719: mov    rdi,QWORD PTR [rbx]
-    0x282771c: call   1f501e0 <GameCore::Definition::BarbarianAttackForce::GetMinDifficultyReference() const@plt>
-    0x2827721: mov    rdi,rax
-    0x2827724: call   1e411d0 <GameCore::Definition::Difficulty::GetCollectionIndex() const@plt>
-    0x2827729: cmp    eax,r12d
-    0x282772c: jg     2827760
-    0x282772e: mov    rdi,QWORD PTR [rbx]
-    0x2827731: call   1f6c360 <GameCore::Definition::BarbarianAttackForce::GetMaxDifficultyReference() const@plt>
-    0x2827736: test   rax,rax
-    0x2827739: je     282781b
-    0x282773f: mov    rdi,QWORD PTR [rbx]
-    0x2827742: call   1f6c360 <GameCore::Definition::BarbarianAttackForce::GetMaxDifficultyReference() const@plt>
-    0x2827747: mov    rdi,rax
-    0x282774a: call   1e411d0 <GameCore::Definition::Difficulty::GetCollectionIndex() const@plt>
-    0x282774f: cmp    eax,r12d
-    0x2827752: jge    282781b
-    0x2827758: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2827760: add    rbx,0x8
-    0x2827764: cmp    rbp,rbx
-    0x2827767: jne    28276f0
-    0x2827769: call   1e476f0 <GameCore::Definitions::GetBarbarianTribeNameDefinitions()@plt>
-    0x282776e: mov    esi,DWORD PTR [r14+0x8]
-    0x2827772: mov    rdi,rax
-    0x2827775: call   1f2dcc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribeName>::At(unsigned int) const@plt>
-    0x282777a: mov    rdi,rax
-    0x282777d: call   1e1b4d0 <GameCore::Definition::BarbarianTribeName::GetTribeTypeReference() const@plt>
-    0x2827782: mov    rdi,rax
-    0x2827785: call   1f63480 <GameCore::Definition::BarbarianTribe::GetAttackCollection() const@plt>
-    0x282778a: mov    rbp,rax
-    0x282778d: mov    rdi,rbp
-    0x2827790: call   1f028b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce>::begin() const@plt>
-    0x2827795: mov    rbx,rax
-    0x2827798: mov    rdi,rbp
-    0x282779b: call   1e767c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce>::end() const@plt>
-    0x28277a0: mov    rbp,rax
-    0x28277a3: xor    r14d,r14d
-    0x28277a6: cmp    rbx,rbp
-    0x28277a9: je     2827823
-    0x28277ab: nop    DWORD PTR [rax+rax*1+0x0]
-    0x28277b0: mov    rdi,QWORD PTR [rbx]
-    0x28277b3: test   rdi,rdi
-    0x28277b6: je     2827810
-    0x28277b8: call   1e42ff0 <GameCore::Definition::BarbarianAttackForce::IsRaidingForce() const@plt>
-    0x28277bd: cmp    al,r15b
-    0x28277c0: jne    2827810
-    0x28277c2: cmp    r12d,0xffffffff
-    0x28277c6: je     2827820
-    0x28277c8: mov    rdi,QWORD PTR [rbx]
-    0x28277cb: call   1f501e0 <GameCore::Definition::BarbarianAttackForce::GetMinDifficultyReference() const@plt>
-    0x28277d0: test   rax,rax
-    0x28277d3: je     28277ea
-    0x28277d5: mov    rdi,QWORD PTR [rbx]
-    0x28277d8: call   1f501e0 <GameCore::Definition::BarbarianAttackForce::GetMinDifficultyReference() const@plt>
-    0x28277dd: mov    rdi,rax
-    0x28277e0: call   1e411d0 <GameCore::Definition::Difficulty::GetCollectionIndex() const@plt>
-    0x28277e5: cmp    eax,r12d
-    0x28277e8: jg     2827810
-    0x28277ea: mov    rdi,QWORD PTR [rbx]
-    0x28277ed: call   1f6c360 <GameCore::Definition::BarbarianAttackForce::GetMaxDifficultyReference() const@plt>
-    0x28277f2: test   rax,rax
-    0x28277f5: je     2827820
-    0x28277f7: mov    rdi,QWORD PTR [rbx]
-    0x28277fa: call   1f6c360 <GameCore::Definition::BarbarianAttackForce::GetMaxDifficultyReference() const@plt>
-    0x28277ff: mov    rdi,rax
-    0x2827802: call   1e411d0 <GameCore::Definition::Difficulty::GetCollectionIndex() const@plt>
-    0x2827807: cmp    eax,r12d
-    0x282780a: jge    2827820
-    0x282780c: nop    DWORD PTR [rax+0x0]
-    0x2827810: add    rbx,0x8
-    0x2827814: cmp    rbp,rbx
-    0x2827817: jne    28277b0
-    0x2827819: jmp    2827823
-    0x282781b: mov    rax,QWORD PTR [rbx]
-    0x282781e: jmp    2827826
-    0x2827820: mov    r14,QWORD PTR [rbx]
-    0x2827823: mov    rax,r14
-    0x2827826: pop    rbx
-    0x2827827: pop    r12
-    0x2827829: pop    r14
-    0x282782b: pop    r15
-    0x282782d: pop    rbp
-    0x282782e: ret
-    */
-    ::xp2::unimplemented(0x28276a0);
+// Linux XP2 RVA 0x28276a0
+const GameCore::Definition::BarbarianAttackForce* BarbarianTribe::GetAttackForceForTribe(
+    const BarbarianManager& manager, GameCore::HandicapTypes targetHandicap, bool raidingForce) const {
+    const auto level = static_cast<Int>(targetHandicap);
+    auto matches = [=](const auto* force) {
+        if (!force || force->IsRaidingForce() != raidingForce) return false;
+        if (level == -1) return true;
+        const auto* low = force->GetMinDifficultyReference();
+        if (low && static_cast<Int>(low->GetCollectionIndex()) > level) return false;
+        const auto* high = force->GetMaxDifficultyReference();
+        return !high || static_cast<Int>(high->GetCollectionIndex()) >= level;
+    };
+    for (const auto* force : manager.names.at(name).attacks)
+        if (matches(force)) return force;
+    for (const auto* force : type_of(manager, name).attacks)
+        if (matches(force)) return force;
+    return nullptr;
 }
 
 // XP2 pending 0x2827970
@@ -5229,93 +4796,18 @@ ClanPlayerStats & ClanPlayerStats::Assign(ClanPlayerStats &&) {
 
 namespace c6 {
 
-// XP2 pending 0x282ea30
-void BarbarianManager::AdjustForceNeeded(int tribe, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const {
-    /* XP2 assembly
-    0x282ea30: push   rbp
-    0x282ea31: push   r15
-    0x282ea33: push   r14
-    0x282ea35: push   r13
-    0x282ea37: push   r12
-    0x282ea39: push   rbx
-    0x282ea3a: push   rax
-    0x282ea3b: mov    r14,r9
-    0x282ea3e: mov    r15,r8
-    0x282ea41: mov    r12,rcx
-    0x282ea44: mov    r13,rdx
-    0x282ea47: mov    ebp,esi
-    0x282ea49: mov    rbx,rdi
-    0x282ea4c: test   ebp,ebp
-    0x282ea4e: js     282ea8f
-    0x282ea50: add    rbx,0x180
-    0x282ea57: mov    rdi,rbx
-    0x282ea5a: call   1ee6ed0 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x282ea5f: cmp    eax,ebp
-    0x282ea61: jle    282ea8f
-    0x282ea63: movsxd rsi,ebp
-    0x282ea66: mov    rdi,rbx
-    0x282ea69: call   1eea3b0 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x282ea6e: movzx  ecx,BYTE PTR [rsp+0x48]
-    0x282ea73: mov    DWORD PTR [rsp],ecx
-    0x282ea76: mov    rdi,rax
-    0x282ea79: mov    rsi,r13
-    0x282ea7c: mov    rdx,r12
-    0x282ea7f: mov    rcx,r15
-    0x282ea82: mov    r8,r14
-    0x282ea85: mov    r9d,DWORD PTR [rsp+0x40]
-    0x282ea8a: call   1f31b90 <GameCore::Barbarian::Instance::AdjustForceNeeded(unsigned int&, unsigned int&, unsigned int&, unsigned int&, GameCore::HandicapTypes, bool) const@plt>
-    0x282ea8f: add    rsp,0x8
-    0x282ea93: pop    rbx
-    0x282ea94: pop    r12
-    0x282ea96: pop    r13
-    0x282ea98: pop    r14
-    0x282ea9a: pop    r15
-    0x282ea9c: pop    rbp
-    0x282ea9d: ret
-    */
-    ::xp2::unimplemented(0x282ea30);
+// Linux XP2 RVA 0x282ea30
+void BarbarianManager::AdjustForceNeeded(Int tribe, UInt& melee, UInt& ranged, UInt& siege,
+    UInt& support, GameCore::HandicapTypes handicap, bool raid) const {
+    if (tribe >= 0 && tribe < std::ssize(tribes))
+        tribes[tribe].AdjustForceNeeded(*this, melee, ranged, siege, support, handicap, raid);
 }
 
-// XP2 pending 0x282eb00
-GameCore::Definition::BarbarianAttackForceReference BarbarianManager::GetAttackForceForTribe(int tribe, GameCore::HandicapTypes targetHandicap, bool raidingForce) const {
-    /* XP2 assembly
-    0x282eb00: push   rbp
-    0x282eb01: push   r15
-    0x282eb03: push   r14
-    0x282eb05: push   rbx
-    0x282eb06: push   rax
-    0x282eb07: mov    r15d,ecx
-    0x282eb0a: mov    r14d,edx
-    0x282eb0d: mov    ebp,esi
-    0x282eb0f: mov    rbx,rdi
-    0x282eb12: test   ebp,ebp
-    0x282eb14: js     282eb4d
-    0x282eb16: add    rbx,0x180
-    0x282eb1d: mov    rdi,rbx
-    0x282eb20: call   1ee6ed0 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x282eb25: cmp    eax,ebp
-    0x282eb27: jle    282eb4d
-    0x282eb29: movsxd rsi,ebp
-    0x282eb2c: mov    rdi,rbx
-    0x282eb2f: call   1eea3b0 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x282eb34: movzx  edx,r15b
-    0x282eb38: mov    rdi,rax
-    0x282eb3b: mov    esi,r14d
-    0x282eb3e: add    rsp,0x8
-    0x282eb42: pop    rbx
-    0x282eb43: pop    r14
-    0x282eb45: pop    r15
-    0x282eb47: pop    rbp
-    0x282eb48: jmp    1f8be50 <GameCore::Barbarian::Instance::GetAttackForceForTribe(GameCore::HandicapTypes, bool) const@plt>
-    0x282eb4d: xor    eax,eax
-    0x282eb4f: add    rsp,0x8
-    0x282eb53: pop    rbx
-    0x282eb54: pop    r14
-    0x282eb56: pop    r15
-    0x282eb58: pop    rbp
-    0x282eb59: ret
-    */
-    ::xp2::unimplemented(0x282eb00);
+// Linux XP2 RVA 0x282eb00
+GameCore::Definition::BarbarianAttackForceReference BarbarianManager::GetAttackForceForTribe(
+    Int tribe, GameCore::HandicapTypes handicap, bool raid) const {
+    if (tribe < 0 || tribe >= std::ssize(tribes)) return nullptr;
+    return tribes[tribe].GetAttackForceForTribe(*this, handicap, raid);
 }
 
 // XP2 pending 0x28332c0

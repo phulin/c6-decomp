@@ -5080,7 +5080,7 @@ using AllowedMoveCollection = DefinitionCollectionWithTypeIndex<AllowedMove>;
 using AppealHousingChangeCollection = DefinitionCollection<AppealHousingChange>;
 using AppealHousingChangeReferenceCollection = DefinitionReferenceCollection<AppealHousingChange>;
 using BarbarianAttackForceCollection = DefinitionCollectionWithTypeIndex<BarbarianAttackForce>;
-struct BarbarianAttackForceReference {};
+using BarbarianAttackForceReference = const BarbarianAttackForce*;
 using BarbarianAttackForceReferenceCollection = DefinitionReferenceCollection<BarbarianAttackForce>;
 using BarbarianTribeCollection = DefinitionCollectionWithTypeIndex<BarbarianTribe>;
 using BarbarianTribeForceCollection = DefinitionCollection<BarbarianTribeForce>;

@@ -20,7 +20,7 @@ rva	implementation	test	status	limits	assembly
 0x20dd370	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
 0x20e7cc0	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
 0x26c0880	GameCore::AI::GameModifierAnalysis::operator=	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
-0x26ed440	GameCore::AI::BehaviorTree::NodeData::UninitializeData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	partial	Only the supported selectors, decorators, notify and raid data.	inline
+0x26ed440	GameCore::AI::BehaviorTree::NodeData::UninitializeData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	partial	Supported selectors, decorators, notify, raid, spawn and recruitment data.	inline
 0x26d5150	GameCore::AI::BehaviorTree::ConcurrentNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
 0x26d5160	GameCore::AI::BehaviorTree::ConcurrentNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
 0x26dcc60	GameCore::AI::BehaviorTree::SequenceNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
@@ -43,7 +43,7 @@ rva	implementation	test	status	limits	assembly
 0x26b2e20	GameCore::AI::BehaviorTree::BarbarianRaidingScoreNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Live game signal before score query. Presentation report omitted.	-
 0x26b3d60	GameCore::AI::BehaviorTree::BehaviorTree::BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Logical archive registration without network desync delegate.	inline
 0x26b5c90	GameCore::AI::BehaviorTree::BehaviorTree::~BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Members destroyed in reverse order.	-
-0x26b4600	GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Nine configured node classes, no diagnostics or unrelated nodes. Local dense NT indices.	inline
+0x26b4600	GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Eleven configured node classes, no diagnostics or unrelated nodes. Local dense NT indices.	inline
 0x26b61d0	GameCore::AI::BehaviorTree::BehaviorTree::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Invalid type sentinel until a typed definition is installed.	-
 0x26b6300	GameCore::AI::BehaviorTree::BehaviorTree::InitializeSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26b63f0	GameCore::AI::BehaviorTree::BehaviorTree::InitializeTreeId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
@@ -97,3 +97,17 @@ rva	implementation	test	status	limits	assembly
 0x26e4e00	GameCore::AI::BehaviorTree::Manager::DoTurnActivate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e4ea0	GameCore::AI::BehaviorTree::Manager::DoTurn	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e53a0	GameCore::AI::BehaviorTree::Manager::DoTurnEnd	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
+0x26b2ac0	GameCore::AI::BehaviorTree::BarbarianRecruitNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Live AI control, ordered spawn requests and existing-unit query. Valid operation IDs call the pending EditOperation and AssignToTeam boundaries.	-
+0x26b3020	GameCore::AI::BehaviorTree::BarbarianSpawnRateNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Only the tribe handle is required.	-
+0x26b30c0	GameCore::AI::BehaviorTree::BarbarianSpawnRateNode::Execute	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Negative or absent rates bypass attack force lookup. Uses the current tree manager and speed scaling.	-
+0x26b2420	GameCore::AI::BehaviorTree::BarbarianRecruiter::ChooseUnitsFrom	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Ordered NPC definition tags, live affiliation and damage. CLASS_ZOMBIE at 0x2f03c8f blocks melee only. Requires valid tribe, definitions and ordinary unsigned counts.	-
+0x26b3460	GameCore::AI::BehaviorTree::BarbarianRecruiter::BarbarianRecruiter	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Borrow the game manager in place of global lookups.	-
+0x26b34d0	GameCore::AI::BehaviorTree::BarbarianRecruiter::GetNeededUnitTags	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Borrowed ordered list retained across both passes.	-
+0x26b34e0	GameCore::AI::BehaviorTree::BarbarianRecruiter::~BarbarianRecruiter	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Standard tag list destruction.	-
+0x213d500	GameCore::AI::Control::UnitEvaluator::UnitEvaluator	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Virtual base interface constructed by the recruiter.	-
+0x213d5d0	GameCore::AI::Control::UnitEvaluator::IsDoneRecruiting	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Base returns false even on a successful first pass.	-
+0x201f470	c6::AIControl::RecruitUnits	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Supply live views in owner roster order, movement records and player signals. Multi-unit exit uses bound command and formation services. Command execution not exercised here.	-
+0x2827590	c6::BarbarianTribe::AdjustForceNeeded	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Loaded force counts filtered through tribe HasUnit. Requires bound prerequisites for technology or civic tags.	-
+0x28276a0	c6::BarbarianTribe::GetAttackForceForTribe	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Borrow force references in definition order, name before type. Signed inclusive difficulty range, -1 wildcard.	-
+0x282ea30	c6::BarbarianManager::AdjustForceNeeded	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Out-of-range slots leave the counts unchanged.	-
+0x282eb00	c6::BarbarianManager::GetAttackForceForTribe	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Null for invalid slot. No alive check.	-
