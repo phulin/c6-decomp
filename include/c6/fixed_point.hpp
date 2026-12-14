@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <type_traits>
 
 namespace c6 {
 template<unsigned Bits>
@@ -14,6 +15,16 @@ struct FixedPointT {
 
     Raw raw = 0;
     constexpr bool operator==(const FixedPointT&) const = default;
+    // Linux XP2 RVA 0x2c9b110
+    constexpr Raw GetRaw() const { return raw; }
+    // Linux XP2 RVA 0x21c1020
+    constexpr void SetRaw(Raw value) { raw = value; }
+    // Linux XP2 RVA 0x1fcdc10
+    template<class I> requires (Bits == 8 && std::is_same_v<I, int>)
+    constexpr FixedPointT& operator=(I value) {
+        raw = static_cast<Raw>(static_cast<std::uint32_t>(value) << Bits);
+        return *this;
+    }
     constexpr Raw AsInt() const { return AsInt(raw); }
     constexpr Raw Round() const { return Round(raw); }
     FixedPointT& operator=(float value) {

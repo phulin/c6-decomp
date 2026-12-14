@@ -11,7 +11,8 @@ The initial 18 families cover 7,346 RVAs in 749 concrete outer types. There were
 existing implementations and 6,771 pending addresses. The eight external library
 families are outside this set. The forwarding Signal constructor adds 189 addresses,
 bringing the total to 7,535 across 19 families. Optional, ParentPtr, StaticRegistry and
-AutoRegister add 197 addresses, for 7,732 across 23 families.
+AutoRegister add 197 addresses, for 7,732 across 23 families. Q8 raw field access and integer
+assignment bring the total to 7,735.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -21,9 +22,9 @@ AutoRegister add 197 addresses, for 7,732 across 23 families.
   signature, instruction, owner and address under that operation. Re-run with
   `--write` only after reviewing changes. `inline_assembly.py` checks these digests even
   when refreshing pending blocks.
-* `target/templates/assembly.txt` gives a parameterized example for each of the 236
+* `target/templates/assembly.txt` gives a parameterized example for each of the 238
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 491 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 494 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
@@ -56,7 +57,7 @@ in the variant index. No class needed an explicit specialization in this set.
 | CoreComponent | 2 | 2 | Existing parent attachment and destruction paths retain their own markers. |
 | CoreComponentContainer | 10 | 7 | Count, index lookup and editing differ by owner type. Registration and name lookup use the existing component adapters. |
 | FAutoVariable | 14 | 8 | Reset and discard temporaries call type-specific construction and destruction. Stream operators differ by argument type. Delta forwarding stays with each existing owner. |
-| FixedPointT | 4 | 4 | Existing typed arithmetic preserves signed shifts, rounding, float conversion and sticky overflow. |
+| FixedPointT | 7 | 6 | Raw field access and wrapping integer assignment complement signed shifts, rounding, float conversion and sticky overflow. |
 | RecycledIDContainer | 48 | 20 | Shared slot masking, capacity and free-slot order. Existing owner adapters retain object allocation, destruction, generation and iterator behavior. |
 | SparseAttributeTable | 21 | 18 | Existing typed table keeps index and coordinate overloads distinct. Const and mutable views share the same range. |
 | Vector | 2 | 1 | Existing erase adapters return the successor. |

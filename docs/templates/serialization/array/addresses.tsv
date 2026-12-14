@@ -1,0 +1,211 @@
+rva	operation	archetype
+0x20b3a70		Serialization.ReadArrayVersioned
+0x2a7f040		Serialization.ReadArrayVersioned
+0x1ff7160	-	Serialization.ReadIndexHashArray
+0x1ff80d0		Serialization.ReadIndexHashArray
+0x1ffb890		Serialization.ReadIndexHashArray
+0x1ffbb30		Serialization.ReadIndexHashArray
+0x1ffbdd0		Serialization.ReadIndexHashArray
+0x1ffc080		Serialization.ReadIndexHashArray
+0x1ffc320		Serialization.ReadIndexHashArray
+0x1ffc600	-	Serialization.ReadIndexHashArray
+0x2002680		Serialization.ReadIndexHashArray
+0x2002e80		Serialization.ReadIndexHashArray
+0x2002f30		Serialization.ReadIndexHashArray
+0x2006b20		Serialization.ReadIndexHashArray
+0x2008df0	-	Serialization.ReadIndexHashArray
+0x2009350		Serialization.ReadIndexHashArray
+0x203c0d0		Serialization.ReadIndexHashArray
+0x203c7b0		Serialization.ReadIndexHashArray
+0x203c8b0		Serialization.ReadIndexHashArray
+0x203cf40		Serialization.ReadIndexHashArray
+0x203d6a0		Serialization.ReadIndexHashArray
+0x203d740		Serialization.ReadIndexHashArray
+0x2070570		Serialization.ReadIndexHashArray
+0x20708b0		Serialization.ReadIndexHashArray
+0x2070ca0		Serialization.ReadIndexHashArray
+0x2071070		Serialization.ReadIndexHashArray
+0x211c2f0		Serialization.ReadIndexHashArray
+0x211d580		Serialization.ReadIndexHashArray
+0x2129a70	-	Serialization.ReadIndexHashArray
+0x214dbf0		Serialization.ReadIndexHashArray
+0x21511d0		Serialization.ReadIndexHashArray
+0x217aa20		Serialization.ReadIndexHashArray
+0x218a310		Serialization.ReadIndexHashArray
+0x218fd60	-	Serialization.ReadIndexHashArray
+0x21950e0		Serialization.ReadIndexHashArray
+0x21ad370		Serialization.ReadIndexHashArray
+0x21dd290		Serialization.ReadIndexHashArray
+0x21de4b0		Serialization.ReadIndexHashArray
+0x265b660		Serialization.ReadIndexHashArray
+0x265b900	-	Serialization.ReadIndexHashArray
+0x285ed70		Serialization.ReadIndexHashArray
+0x285ee10		Serialization.ReadIndexHashArray
+0x285eec0		Serialization.ReadIndexHashArray
+0x285ef60		Serialization.ReadIndexHashArray
+0x2870ec0		Serialization.ReadIndexHashArray
+0x2886f80		Serialization.ReadIndexHashArray
+0x2889830		Serialization.ReadIndexHashArray
+0x28898d0		Serialization.ReadIndexHashArray
+0x28c6eb0		Serialization.ReadIndexHashArray
+0x2921ba0		Serialization.ReadIndexHashArray
+0x29d36f0		Serialization.ReadIndexHashArray
+0x2a38670	-	Serialization.ReadIndexHashArray
+0x2a55dc0	-	Serialization.ReadIndexHashArray
+0x2a56a40		Serialization.ReadIndexHashArray
+0x2a678a0	-	Serialization.ReadIndexHashArray
+0x2a7e5d0		Serialization.ReadIndexHashArray
+0x2a7e6b0		Serialization.ReadIndexHashArray
+0x2a7e790		Serialization.ReadIndexHashArray
+0x2a7e880		Serialization.ReadIndexHashArray
+0x2a7ead0	-	Serialization.ReadIndexHashArray
+0x2a7eb70	-	Serialization.ReadIndexHashArray
+0x2abe570		Serialization.ReadIndexHashArray
+0x2abe9c0		Serialization.ReadIndexHashArray
+0x2b07820		Serialization.ReadIndexHashArray
+0x2b13a80		Serialization.ReadIndexHashArray
+0x2b43db0		Serialization.ReadIndexHashArray
+0x2b4a770	-	Serialization.ReadIndexHashArray
+0x2b50650		Serialization.ReadIndexHashArray
+0x2b62cd0		Serialization.ReadIndexHashArray
+0x2b74fc0		Serialization.ReadIndexHashArray
+0x2b75250		Serialization.ReadIndexHashArray
+0x2b8de60	-	Serialization.ReadIndexHashArray
+0x2b98ba0	-	Serialization.ReadIndexHashArray
+0x2b98c60	-	Serialization.ReadIndexHashArray
+0x2bc6510		Serialization.ReadIndexHashArray
+0x2c19010		Serialization.ReadIndexHashArray
+0x2c2a7a0		Serialization.ReadIndexHashArray
+0x2c2a840		Serialization.ReadIndexHashArray
+0x2c2a8e0		Serialization.ReadIndexHashArray
+0x2c3fb20		Serialization.ReadIndexHashArray
+0x2c45840		Serialization.ReadIndexHashArray
+0x2c501a0		Serialization.ReadIndexHashArray
+0x2c50f40		Serialization.ReadIndexHashArray
+0x1fe6090		Serialization.ReadIndexHashArrayVersioned
+0x1fe6130		Serialization.ReadIndexHashArrayVersioned
+0x1fe61c0		Serialization.ReadIndexHashArrayVersioned
+0x1fe6250		Serialization.ReadIndexHashArrayVersioned
+0x1fe62e0		Serialization.ReadIndexHashArrayVersioned
+0x1fe63a0		Serialization.ReadIndexHashArrayVersioned
+0x2002fe0		Serialization.ReadIndexHashArrayVersioned
+0x2004ae0		Serialization.ReadIndexHashArrayVersioned
+0x2004ba0	-	Serialization.ReadIndexHashArrayVersioned
+0x20355a0		Serialization.ReadIndexHashArrayVersioned
+0x2035c40		Serialization.ReadIndexHashArrayVersioned
+0x2035d10		Serialization.ReadIndexHashArrayVersioned
+0x2035da0		Serialization.ReadIndexHashArrayVersioned
+0x2035e80		Serialization.ReadIndexHashArrayVersioned
+0x2035ff0		Serialization.ReadIndexHashArrayVersioned
+0x20360d0		Serialization.ReadIndexHashArrayVersioned
+0x206bf70		Serialization.ReadIndexHashArrayVersioned
+0x208c300		Serialization.ReadIndexHashArrayVersioned
+0x2126420		Serialization.ReadIndexHashArrayVersioned
+0x214dc90		Serialization.ReadIndexHashArrayVersioned
+0x2179470		Serialization.ReadIndexHashArrayVersioned
+0x21dd330		Serialization.ReadIndexHashArrayVersioned
+0x21dd3b0		Serialization.ReadIndexHashArrayVersioned
+0x265a2a0		Serialization.ReadIndexHashArrayVersioned
+0x265a370		Serialization.ReadIndexHashArrayVersioned
+0x2886d40		Serialization.ReadIndexHashArrayVersioned
+0x2889430		Serialization.ReadIndexHashArrayVersioned
+0x28894b0		Serialization.ReadIndexHashArrayVersioned
+0x2889530		Serialization.ReadIndexHashArrayVersioned
+0x28895e0		Serialization.ReadIndexHashArrayVersioned
+0x2889660		Serialization.ReadIndexHashArrayVersioned
+0x28c8980	-	Serialization.ReadIndexHashArrayVersioned
+0x2920ed0		Serialization.ReadIndexHashArrayVersioned
+0x2a37b50	-	Serialization.ReadIndexHashArrayVersioned
+0x2a67360	-	Serialization.ReadIndexHashArrayVersioned
+0x2a7e920		Serialization.ReadIndexHashArrayVersioned
+0x2ab4e50		Serialization.ReadIndexHashArrayVersioned
+0x2b13b60		Serialization.ReadIndexHashArrayVersioned
+0x2b13ca0		Serialization.ReadIndexHashArrayVersioned
+0x2b13d60		Serialization.ReadIndexHashArrayVersioned
+0x2b61bc0		Serialization.ReadIndexHashArrayVersioned
+0x2b73dd0		Serialization.ReadIndexHashArrayVersioned
+0x2b73f00		Serialization.ReadIndexHashArrayVersioned
+0x2b74170		Serialization.ReadIndexHashArrayVersioned
+0x2b84dc0	-	Serialization.ReadIndexHashArrayVersioned
+0x2b982b0	-	Serialization.ReadIndexHashArrayVersioned
+0x2b98340	-	Serialization.ReadIndexHashArrayVersioned
+0x2c2a980		Serialization.ReadIndexHashArrayVersioned
+0x2c2aa00		Serialization.ReadIndexHashArrayVersioned
+0x2c45730		Serialization.ReadIndexHashArrayVersioned
+0x2c457b0		Serialization.ReadIndexHashArrayVersioned
+0x1fe6700		Serialization.WriteIndexHashArray
+0x1fe6790		Serialization.WriteIndexHashArray
+0x1fe6820		Serialization.WriteIndexHashArray
+0x1fe68b0		Serialization.WriteIndexHashArray
+0x1fe6950		Serialization.WriteIndexHashArray
+0x1fe6a00	-	Serialization.WriteIndexHashArray
+0x1ff74c0	-	Serialization.WriteIndexHashArray
+0x1ff8450		Serialization.WriteIndexHashArray
+0x2002530		Serialization.WriteIndexHashArray
+0x2003140		Serialization.WriteIndexHashArray
+0x20031e0		Serialization.WriteIndexHashArray
+0x2003280		Serialization.WriteIndexHashArray
+0x2009620	-	Serialization.WriteIndexHashArray
+0x20354c0		Serialization.WriteIndexHashArray
+0x2035820		Serialization.WriteIndexHashArray
+0x20358b0		Serialization.WriteIndexHashArray
+0x2035950		Serialization.WriteIndexHashArray
+0x20359f0		Serialization.WriteIndexHashArray
+0x2035a90		Serialization.WriteIndexHashArray
+0x206fde0		Serialization.WriteIndexHashArray
+0x206fe90		Serialization.WriteIndexHashArray
+0x206ff40		Serialization.WriteIndexHashArray
+0x211c420		Serialization.WriteIndexHashArray
+0x211d6b0		Serialization.WriteIndexHashArray
+0x2126370	-	Serialization.WriteIndexHashArray
+0x214d7b0		Serialization.WriteIndexHashArray
+0x214d9d0		Serialization.WriteIndexHashArray
+0x2156bd0		Serialization.WriteIndexHashArray
+0x2179310		Serialization.WriteIndexHashArray
+0x218a4d0		Serialization.WriteIndexHashArray
+0x218fe50	-	Serialization.WriteIndexHashArray
+0x2194ef0		Serialization.WriteIndexHashArray
+0x21ad160		Serialization.WriteIndexHashArray
+0x21dd170		Serialization.WriteIndexHashArray
+0x21dd200		Serialization.WriteIndexHashArray
+0x265a160		Serialization.WriteIndexHashArray
+0x265a200	-	Serialization.WriteIndexHashArray
+0x285e9f0		Serialization.WriteIndexHashArray
+0x285ea80		Serialization.WriteIndexHashArray
+0x285eb20		Serialization.WriteIndexHashArray
+0x285ebb0		Serialization.WriteIndexHashArray
+0x2870e30		Serialization.WriteIndexHashArray
+0x28893a0		Serialization.WriteIndexHashArray
+0x2920ce0		Serialization.WriteIndexHashArray
+0x294d310		Serialization.WriteIndexHashArray
+0x29d35e0		Serialization.WriteIndexHashArray
+0x2a37990	-	Serialization.WriteIndexHashArray
+0x2a55ee0	-	Serialization.WriteIndexHashArray
+0x2a56950		Serialization.WriteIndexHashArray
+0x2a67220	-	Serialization.WriteIndexHashArray
+0x2a7df10		Serialization.WriteIndexHashArray
+0x2a7dfa0		Serialization.WriteIndexHashArray
+0x2a7e030		Serialization.WriteIndexHashArray
+0x2a7e0d0		Serialization.WriteIndexHashArray
+0x2a7e1d0	-	Serialization.WriteIndexHashArray
+0x2a7e260	-	Serialization.WriteIndexHashArray
+0x2ad6180		Serialization.WriteIndexHashArray
+0x2b07790		Serialization.WriteIndexHashArray
+0x2b13990		Serialization.WriteIndexHashArray
+0x2b43ec0		Serialization.WriteIndexHashArray
+0x2b4a870	-	Serialization.WriteIndexHashArray
+0x2b50310		Serialization.WriteIndexHashArray
+0x2b61950		Serialization.WriteIndexHashArray
+0x2b73b80		Serialization.WriteIndexHashArray
+0x2b73c50		Serialization.WriteIndexHashArray
+0x2b73d30		Serialization.WriteIndexHashArray
+0x2b8dd50	-	Serialization.WriteIndexHashArray
+0x2b97fb0	-	Serialization.WriteIndexHashArray
+0x2b98040	-	Serialization.WriteIndexHashArray
+0x2bc6480		Serialization.WriteIndexHashArray
+0x2c18f80		Serialization.WriteIndexHashArray
+0x2c2a070		Serialization.WriteIndexHashArray
+0x2c2a100		Serialization.WriteIndexHashArray
+0x2c3fc60		Serialization.WriteIndexHashArray
+0x2c456a0		Serialization.WriteIndexHashArray
+0x2c500e0		Serialization.WriteIndexHashArray

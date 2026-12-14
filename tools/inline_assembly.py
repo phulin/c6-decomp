@@ -111,6 +111,8 @@ def main():
     import signal_assembly
     signals = signal_assembly.review(evidence(), listings)
     print(f"{sum(map(len, signals.values())):,} signal listings verified")
+    import array_assembly
+    array_assembly.review(evidence(), listings)
     partials, seen = inline_partials(), set()
     total = files = changed = 0
     for path in sorted((ROOT / "src").rglob("*.cpp")):

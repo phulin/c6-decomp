@@ -145,6 +145,7 @@ cpp_checks!(map_instance);
 cpp_checks!(configuration_map, configuration_utility);
 cpp_checks!(territory_builder);
 cpp_checks!(map_stream);
+cpp_checks!(serialization_array);
 cpp_checks!(player_property_stream);
 cpp_checks!(fractal);
 cpp_checks!(plot_effects);
