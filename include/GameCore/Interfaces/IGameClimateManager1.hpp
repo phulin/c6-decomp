@@ -9,7 +9,6 @@ class IGameClimateManager1 : public GameCore::Interfaces::ICvUnknown {
 public:
     // XP2 declaration 0x2c86b60
     static ::Types::GUID GetInterfaceId();
-    // XP2 declaration 0x2c87af0
     IGameClimateManager1();
 };
 

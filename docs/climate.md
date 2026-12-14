@@ -21,6 +21,12 @@ For a new game with [weather](weather.md), construct the event and weather compo
 
 For restored weather histories, bind `climate.weather` and call `InitializeLists(turn)`. This preserves climate snapshots, resource rows and weather records. It clears all four emissions usage counters and rebuilds active IDs and the map's drought projection. The current game turn is supplied by the host. These operations use no gameplay RNG.
 
+The archive overload of `ClimateData` at `0x2967d70` binds 24 fields to a supplied parent in declaration order. The parent and fuel storage must outlive the data. The active lists and pending notifications are unregistered. Construction zeroes the owned scalar payloads. Call `Initialize` to set gameplay sentinels. The ordinary game handler at `0x2974190` calls the separate default path at `0x2967940`. The archive overload has no direct caller in the pinned call index.
+
+The history edit methods use signed positions. Active edits resolve a position in the active list to a history ID, so a stale ID returns null. Drought visibility by ID requires an active record. One-off visibility searches the entire history. Both copy the footprint before testing player visibility in stored order.
+
+`GameClimateManager` exposes forest and drought counts from a borrowed live manager pointer or a read-only snapshot reference. A null pointer yields zero. As with Lua, supply a manager with weather bound for drought queries. The [weather checks](../tests/c6/weather/weather.cpp) exercise both export paths, stale IDs, visibility and feature joins. The [archive checks](../tests/c6/climate/climate.cpp) cover registration, failure rollback and reverse release. These are computed C++ checks.
+
 ## Lua queries
 
 For `GameClimate` and `TerrainManager`, bind the map's terrain manager to the same climate manager as the weather and random event components. Bind the weather visibility callback for storm queries and the damage manager for possible event locations. Non-gameplay states borrow a read-only `ScriptMapBindings::cachedClimate` from the host. XP2 reads chance fields and possible event locations from live random events even in those states. The simulator does not populate a UI cache.

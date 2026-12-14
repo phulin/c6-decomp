@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
 
@@ -132,6 +133,7 @@ struct MapEffects {
 
 struct ClimateData {
     explicit ClimateData(ResourceClimate&);
+    ClimateData(ResourceClimate&, FAutoArchive& parent);
     ~ClimateData();
     ClimateData(const ClimateData&) = delete;
     ClimateData& operator=(const ClimateData&) = delete;
@@ -183,6 +185,7 @@ struct ClimateData {
     [[nodiscard]] Int GetClimateChangeLevel() const;
     [[nodiscard]] Int GetCO2FootprintModifier() const;
     [[nodiscard]] Int GetTotalForestedTiles() const;
+    [[nodiscard]] Int GetCumulativeDeforestationPoints() const;
     // Linux XP2 RVA 0x2c87e30
     [[nodiscard]] Int GetTilesFlooded() const { return tiles_flooded; }
     // Linux XP2 RVA 0x2c87e40
@@ -203,6 +206,9 @@ struct ClimateData {
     [[nodiscard]] const std::array<Int, 4>& GetCO2ByUsageTypeList() const {
         return resources.co2_by_usage;
     }
+
+private:
+    FAutoArchive* parent_archive = nullptr;
 };
 
 // Non-owning model views share the manager's single set of climate values.
@@ -270,10 +276,8 @@ public:
     // XP2 declaration 0x2730dd0
     void Destruct();
     FixedPointT<8> GetCurrentAverageTemperature() const;
-    // XP2 declaration 0x2c87be0
-    int GetTotalForestedTiles() const;
-    // XP2 declaration 0x2c87bf0
-    int GetCumulativeDeforestationPoints() const;
+    [[nodiscard]] Int GetTotalForestedTiles() const;
+    [[nodiscard]] Int GetCumulativeDeforestationPoints() const;
     Int GetDeforestationType() const;
     Int GetNextIceLossTurns() const;
     Int GetNextSeaLevelRiseTurns() const;
@@ -335,14 +339,10 @@ struct ClimateDataHandler : ClimateData {
     void ChangeTilesSubmerged(Int delta);
 
 public:
-    // XP2 declaration 0x296a9a0
-    GameCore::Game::Climate::Storm * EditStormByIndex(int iStormIndex);
-    // XP2 declaration 0x296aa00
-    GameCore::Game::Climate::Storm * EditActiveStormByIndex(int iStormIndex);
-    // XP2 declaration 0x296ab80
-    GameCore::Game::Climate::Drought * EditDroughtByIndex(int iDroughtIndex);
-    // XP2 declaration 0x296abe0
-    GameCore::Game::Climate::Drought * EditActiveDroughtByIndex(int iDroughtIndex);
+    [[nodiscard]] weather::Storm* EditStormByIndex(Int index);
+    [[nodiscard]] weather::Storm* EditActiveStormByIndex(Int index);
+    [[nodiscard]] weather::Drought* EditDroughtByIndex(Int index);
+    [[nodiscard]] weather::Drought* EditActiveDroughtByIndex(Int index);
     // XP2 declaration 0x2974280
     // XP2 declaration 0x29752b0
     void Destruct();
@@ -527,8 +527,6 @@ struct Manager final : components::Component, ClimateDataHandler, CoastalLowland
 public:
     // XP2 declaration 0x296b120
     bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
-    // XP2 declaration 0x29718e0
-    bool IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const;
     // XP2 declaration 0x29719e0
     String::Basic GetDirectionString(GameCore::DirectionTypes eDirection);
 };

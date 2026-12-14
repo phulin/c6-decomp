@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x2730900	c6::climate::Manager::GetClimateModel	tests/c6/climate/climate.cpp models	implemented	-
 0x2730910	c6::climate::ClimateDataModel::GetValues	tests/c6/climate/climate.cpp models	implemented	-
 0x2730cc0	c6::climate::Manager::GetValues	tests/c6/climate/climate.cpp models	implemented	-
-0x2730df0	c6::climate::ClimateData::~ClimateData	tests/c6/climate/climate.cpp climate_storage	implemented	Standard storage destruction. Fuel rows belong to the shared ResourceClimate.
+0x2730df0	c6::climate::ClimateData::~ClimateData	tests/c6/climate/climate.cpp climate_storage	implemented	Release parent registrations in reverse before storage destruction. Fuel rows belong to the shared ResourceClimate.
 0x2939330	c6::climate::Manager::GetPlayerThisTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
 0x2939350	c6::climate::Manager::GetPlayerLastTurnCO2	tests/c6/climate/climate.cpp models	implemented	-
 0x2939370	c6::climate::Manager::GetLastTurnWorstCO2	tests/c6/climate/climate.cpp models	implemented	-

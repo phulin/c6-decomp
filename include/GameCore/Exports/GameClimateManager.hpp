@@ -11,10 +11,8 @@ public:
     static void operator delete(void * p);
     // XP2 declaration 0x2c86ef0
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c86f00
-    GameClimateManager(const GameCore::Game::Climate::Manager * pkInstance);
-    // XP2 declaration 0x2c86f40
-    GameClimateManager(const GameCore::Cache::Game::Climate::Manager * pkCacheInstance);
+    explicit GameClimateManager(const c6::climate::Manager* live);
+    explicit GameClimateManager(const c6::climate::Manager& snapshot);
     ~GameClimateManager();
     // XP2 declaration 0x2c86f90
     virtual void * QueryInterface(::Types::GUID guidInterface);
@@ -42,11 +40,9 @@ public:
     virtual int GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x2c871f0
     virtual int GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2c87230
     virtual int GetTotalForestedTiles() const;
     // XP2 declaration 0x2c87260
     virtual int GetTurnFirstResourceConsumed() const;
-    // XP2 declaration 0x2c87290
     virtual int GetCumulativeDeforestationPoints() const;
     // XP2 declaration 0x2c872c0
     virtual int GetCO2FootprintModifier() const;
@@ -87,13 +83,9 @@ public:
     virtual int GetPreviousStormDistanceFromPlot(int iPlotIndex) const;
     // XP2 declaration 0x2c877c0
     virtual bool IsStormRevealed(const GameCore::StormID kStorm, GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2c87830
     virtual int GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
-    // XP2 declaration 0x2c87880
     virtual int GetNumDroughts() const;
-    // XP2 declaration 0x2c878b0
     virtual int GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
-    // XP2 declaration 0x2c87900
     virtual int GetNumActiveDroughts() const;
     // XP2 declaration 0x2c87930
     virtual GameCore::RandomEventTypes GetActiveDroughtTypeAtPlot(int iPlotIndex) const;
@@ -115,8 +107,8 @@ protected:
     unsigned int DecrementReference();
 private:
     const GameCore::Game::Climate::Manager * m_pkInstance;  // 0x8
-    const GameCore::Cache::Game::Climate::Manager * m_pkCacheInstance;  // 0x10
-    unsigned int m_uiRefCount;  // 0x18
+    const c6::climate::Manager* m_pkCacheInstance;  // 0x10
+    unsigned int m_uiRefCount = 0;  // 0x18
 };
 
 } // namespace GameCore::Exports

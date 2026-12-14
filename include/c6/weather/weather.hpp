@@ -1,6 +1,5 @@
 #pragma once
 
-#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/random_events/random_events.hpp"
@@ -226,6 +225,10 @@ struct Manager {
     [[nodiscard]] Id GetPreviousDroughtDistanceFromPlot(Id plot) const;
     [[nodiscard]] bool IsStormRevealed(const Storm&, Id player) const;
     [[nodiscard]] bool IsDroughtRevealed(const Drought&, Id player) const;
+    bool IsStormRevealed(Id id, Id player) const;
+    [[nodiscard]] bool IsDroughtRevealed(Id id, Id player) const;
+    [[nodiscard]] bool IsOneOffRevealed(Id id, Id player) const;
+    [[nodiscard]] bool IsOneOffRevealed(const OneOff& site, Id player) const;
     [[nodiscard]] bool HasHexSufferedStorm(Id plot) const;
     void SetStormInactive(Id id);
     void SetDroughtInactive(Id id);
@@ -237,6 +240,10 @@ struct Manager {
         return IsTerrainValid(event.type, terrain);
     }
     [[nodiscard]] bool IsFeatureValid(Id type, Id feature) const;
+    // Linux XP2 RVA 0x29718e0
+    [[nodiscard]] bool IsFeatureValid(PossibleEvent& event, Id feature) const {
+        return IsFeatureValid(event.type, feature);
+    }
     [[nodiscard]] bool IsValidDroughtTile(Id type, Id plot) const;
     [[nodiscard]] bool IsValidOneOffTile(Id type, Id plot) const;
     bool FindRequiredTilesAroundPlot(Id plot, Hash count, const std::function<bool(Id)>& valid,
@@ -271,19 +278,6 @@ struct Manager {
     void DoActiveOneOffs(Id turn, Random&);
     void ContinueEvents(Id turn, Random&);
 
-public:
-    // XP2 declaration 0x2967d70
-    // DWARF: ClimateData(FAutoArchive & kParentArchive);
-    static void Construct(::c6::FAutoArchive & kParentArchive);
-    bool IsStormRevealed(Id id, Id player) const;
-    // XP2 declaration 0x296a5f0
-    bool IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x296a8a0
-    bool IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x296a8f0
-    bool IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2c87e50
-    int GetCumulativeDeforestationPoints() const;
 };
 
 // Tile predicates and visitors retained by the footprint search.
@@ -424,12 +418,9 @@ public:
     static void Construct();
     // XP2 declaration 0x2730da0
     void Destruct();
-    // XP2 declaration 0x2c87d80
-    int GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
-    // XP2 declaration 0x2c87da0
-    int GetNumDroughts() const;
-    // XP2 declaration 0x2c87db0
-    int GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const;
+    [[nodiscard]] Int GetNumDroughts(Int type, Int severity) const;
+    [[nodiscard]] Int GetNumDroughts() const;
+    [[nodiscard]] Int GetNumActiveDroughts(Int type, Int severity) const;
     Int GetNumActiveDroughts() const;
     // XP2 declaration 0x2c87dd0
     unsigned int GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const;

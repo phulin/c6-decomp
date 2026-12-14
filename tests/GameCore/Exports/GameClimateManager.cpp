@@ -2,8 +2,6 @@
 
 // XP2 test 0x2c86ee0 GameClimateManager::operator delete
 // XP2 test 0x2c86ef0 GameClimateManager::operator new
-// XP2 test 0x2c86f00 GameClimateManager::GameClimateManager
-// XP2 test 0x2c86f40 GameClimateManager::GameClimateManager
 // XP2 test 0x2c86f90 GameClimateManager::QueryInterface
 // XP2 test 0x2c86ff0 GameClimateManager::Destroy
 // XP2 test 0x2c87000 GameClimateManager::GetClimateChangeForLastSeaLevelEvent
@@ -16,9 +14,7 @@
 // XP2 test 0x2c87160 GameClimateManager::GetPlayerCO2Footprint
 // XP2 test 0x2c871b0 GameClimateManager::GetPlayerThisTurnCO2
 // XP2 test 0x2c871f0 GameClimateManager::GetPlayerLastTurnCO2
-// XP2 test 0x2c87230 GameClimateManager::GetTotalForestedTiles
 // XP2 test 0x2c87260 GameClimateManager::GetTurnFirstResourceConsumed
-// XP2 test 0x2c87290 GameClimateManager::GetCumulativeDeforestationPoints
 // XP2 test 0x2c872c0 GameClimateManager::GetCO2FootprintModifier
 // XP2 test 0x2c872f0 GameClimateManager::GetDeforestationType
 // XP2 test 0x2c87330 GameClimateManager::GetNextIceLossTurns
@@ -38,10 +34,6 @@
 // XP2 test 0x2c87710 GameClimateManager::GetStormPlots
 // XP2 test 0x2c87780 GameClimateManager::GetPreviousStormDistanceFromPlot
 // XP2 test 0x2c877c0 GameClimateManager::IsStormRevealed
-// XP2 test 0x2c87830 GameClimateManager::GetNumDroughts
-// XP2 test 0x2c87880 GameClimateManager::GetNumDroughts
-// XP2 test 0x2c878b0 GameClimateManager::GetNumActiveDroughts
-// XP2 test 0x2c87900 GameClimateManager::GetNumActiveDroughts
 // XP2 test 0x2c87930 GameClimateManager::GetActiveDroughtTypeAtPlot
 // XP2 test 0x2c87970 GameClimateManager::GetDroughtPlots
 // XP2 test 0x2c879e0 GameClimateManager::GetStormDataByID

@@ -58,8 +58,59 @@ plot_yield::Plot& map_tile(Manager& climate, Int index) {
 // Linux XP2 RVA 0x2967940
 ClimateData::ClimateData(ResourceClimate& fuel) : resources(fuel) {}
 
+// Linux XP2 RVA 0x2967d70
+ClimateData::ClimateData(ResourceClimate& fuel, FAutoArchive& parent)
+    : resources(fuel), forested_tiles(0), first_resource_turn(0), deforestation_type(0),
+      next_ice_loss_turns(0), next_sea_level_turns(0), last_sea_level_points(0) {
+    // Variable construction precedes Initialize(), which supplies the -1 sentinels.
+    const auto start = parent.variables.size();
+    try {
+        parent.Register("m_aResourcesExpended", &resources.consumed);
+        parent.Register("m_aCO2ByUsageType", &resources.co2_by_usage);
+        parent.Register("m_aCarbonSequestered", &sequestered);
+        parent.Register("m_iClimateChangeForLastSeaLevelEvent", &last_sea_level_points);
+        parent.Register("m_iSeverityForLastSeaLevelEvent", &last_severity);
+        parent.Register("m_iTilesFlooded", &tiles_flooded);
+        parent.Register("m_iTilesSubmerged", &tiles_submerged);
+        parent.Register("m_iTotalForestedTiles", &forested_tiles);
+        parent.Register("m_iTurnFirstResourceConsumed", &first_resource_turn);
+        parent.Register("m_iCumulativeDeforestationPoints", &cumulative_points);
+        parent.Register("m_iCO2FootprintModifier", &co2_modifier);
+        parent.Register("m_eDeforestationType", &deforestation_type);
+        parent.Register("m_iNextIceLossTurns", &next_ice_loss_turns);
+        parent.Register("m_iNextSeaLevelRiseTurns", &next_sea_level_turns);
+        parent.Register("m_bHaltFloodFertility", &halt_flood_fertility);
+        parent.Register("m_bHaltStormFertility", &halt_storm_fertility);
+        parent.Register("m_iFertilityRemovalChance", &fertility_removal_chance);
+        parent.Register("m_aThisTurnCO2Footprint", &this_co2);
+        parent.Register("m_aLastTurnCO2Footprint", &last_co2);
+        parent.Register("m_iLastTurnWorstCO2Footprint", &worst_last_co2);
+        parent.Register("m_iLastTurnAverageCO2Footprint", &average_last_co2);
+        parent.Register("m_aStorms", &storms);
+        parent.Register("m_aDroughts", &droughts);
+        parent.Register("m_aOneOffs", &one_offs);
+    } catch (...) {
+        while (parent.variables.size() > start) parent.ReleaseLast();
+        throw;
+    }
+    parent_archive = &parent;
+}
+
 // Linux XP2 RVA 0x2730df0
-ClimateData::~ClimateData() = default;
+ClimateData::~ClimateData() {
+    if (!parent_archive) return;
+    // Other components may have registered fields after this group.
+    auto& vars = parent_archive->variables;
+    auto last = std::ranges::find(vars, &one_offs, &AutoArchive::Variable::value);
+    if (last == vars.end()) return;  // Parent already closed.
+    auto first = last;
+    while (first->value != &resources.consumed) --first;
+    for (auto it = last + 1; it != first;) {
+        --it;
+        if (parent_archive->sync) parent_archive->sync->Release(*parent_archive, *it);
+    }
+    vars.erase(first, last + 1);
+}
 
 // Linux XP2 RVA 0x2974190
 ClimateDataHandler::ClimateDataHandler(ResourceClimate& fuel) : ClimateData(fuel) {}
@@ -337,6 +388,11 @@ Int ClimateData::GetClimateChangeLevel() const {
 // Linux XP2 RVA 0x2974390
 Int ClimateData::GetTotalForestedTiles() const {
     return forested_tiles;
+}
+
+// Linux XP2 RVA 0x2c87e50
+Int ClimateData::GetCumulativeDeforestationPoints() const {
+    return cumulative_points;
 }
 
 // Linux XP2 RVA 0x296bc30
@@ -983,24 +1039,14 @@ FixedPointT<8> AtmosphereModel::GetCurrentAverageTemperature() const {
     return values.GetCurrentAverageTemperature();
 }
 
-// XP2 pending 0x2c87be0
-int AtmosphereModel::GetTotalForestedTiles() const {
-    /* XP2 assembly
-    0x2c87be0: mov    rax,QWORD PTR [rdi]
-    0x2c87be3: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87be7: jmp    1eaa130 <GameCore::Game::Climate::ClimateData::GetTotalForestedTiles() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87be0);
+// Linux XP2 RVA 0x2c87be0
+Int AtmosphereModel::GetTotalForestedTiles() const {
+    return values.GetTotalForestedTiles();
 }
 
-// XP2 pending 0x2c87bf0
-int AtmosphereModel::GetCumulativeDeforestationPoints() const {
-    /* XP2 assembly
-    0x2c87bf0: mov    rax,QWORD PTR [rdi]
-    0x2c87bf3: add    rdi,QWORD PTR [rax-0x18]
-    0x2c87bf7: jmp    1e209f0 <GameCore::Game::Climate::ClimateData::GetCumulativeDeforestationPoints() const@plt>
-    */
-    ::xp2::unimplemented(0x2c87bf0);
+// Linux XP2 RVA 0x2c87bf0
+Int AtmosphereModel::GetCumulativeDeforestationPoints() const {
+    return values.GetCumulativeDeforestationPoints();
 }
 
 // Linux XP2 RVA 0x2c87c00
@@ -1022,150 +1068,26 @@ Int AtmosphereModel::GetNextSeaLevelRiseTurns() const {
 
 namespace c6::climate {
 
-// XP2 pending 0x296a9a0
-GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByIndex(int iStormIndex) {
-    /* XP2 assembly
-    0x296a9a0: push   rbp
-    0x296a9a1: push   rbx
-    0x296a9a2: push   rax
-    0x296a9a3: mov    ebp,esi
-    0x296a9a5: mov    rbx,rdi
-    0x296a9a8: test   ebp,ebp
-    0x296a9aa: js     296a9ea
-    0x296a9ac: mov    rax,QWORD PTR [rbx]
-    0x296a9af: mov    rax,QWORD PTR [rax-0x18]
-    0x296a9b3: lea    rdi,[rbx+rax*1]
-    0x296a9b7: add    rdi,0x280
-    0x296a9be: call   1e5f5b0 <eastl::vector<GameCore::Game::Climate::Storm, eastl::allocator>::size() const@plt>
-    0x296a9c3: cmp    eax,ebp
-    0x296a9c5: jle    296a9ea
-    0x296a9c7: mov    rax,QWORD PTR [rbx]
-    0x296a9ca: mov    rax,QWORD PTR [rax-0x18]
-    0x296a9ce: lea    rdi,[rbx+rax*1]
-    0x296a9d2: add    rdi,0x270
-    0x296a9d9: call   1fae0f0 <FAutoVariable<eastl::vector<GameCore::Game::Climate::Storm, eastl::allocator>, GameCore::Game::Climate::ClimateData>::edit()@plt>
-    0x296a9de: mov    rdi,rax
-    0x296a9e1: mov    esi,ebp
-    0x296a9e3: call   1e1ceb0 <eastl::vector<GameCore::Game::Climate::Storm, eastl::allocator>::operator[](unsigned int)@plt>
-    0x296a9e8: jmp    296a9ec
-    0x296a9ea: xor    eax,eax
-    0x296a9ec: add    rsp,0x8
-    0x296a9f0: pop    rbx
-    0x296a9f1: pop    rbp
-    0x296a9f2: ret
-    */
-    ::xp2::unimplemented(0x296a9a0);
+// Linux XP2 RVA 0x296a9a0
+weather::Storm* ClimateDataHandler::EditStormByIndex(Int index) {
+    return index >= 0 && index < static_cast<Int>(storms.size()) ? &storms[index] : nullptr;
 }
 
-// XP2 pending 0x296aa00
-GameCore::Game::Climate::Storm * ClimateDataHandler::EditActiveStormByIndex(int iStormIndex) {
-    /* XP2 assembly
-    0x296aa00: push   rbp
-    0x296aa01: push   rbx
-    0x296aa02: push   rax
-    0x296aa03: mov    ebp,esi
-    0x296aa05: mov    rbx,rdi
-    0x296aa08: mov    rax,QWORD PTR [rbx]
-    0x296aa0b: mov    rax,QWORD PTR [rax-0x18]
-    0x296aa0f: lea    rdi,[rbx+rax*1]
-    0x296aa13: add    rdi,0x2a0
-    0x296aa1a: call   1fb79b0 <eastl::vector<GameCore::StormID, eastl::allocator>::size() const@plt>
-    0x296aa1f: cmp    eax,ebp
-    0x296aa21: jbe    296aa57
-    0x296aa23: mov    rax,QWORD PTR [rbx]
-    0x296aa26: mov    rax,QWORD PTR [rax-0x18]
-    0x296aa2a: lea    rdi,[rbx+rax*1]
-    0x296aa2e: add    rdi,0x2a0
-    0x296aa35: mov    esi,ebp
-    0x296aa37: call   1f81980 <eastl::vector<GameCore::StormID, eastl::allocator>::operator[](unsigned int)@plt>
-    0x296aa3c: mov    rbp,rsp
-    0x296aa3f: mov    rdi,rbp
-    0x296aa42: mov    rsi,rax
-    0x296aa45: call   1f48000 <GameCore::StormID::StormID(GameCore::StormID const&)@plt>
-    0x296aa4a: mov    rdi,rbx
-    0x296aa4d: mov    rsi,rbp
-    0x296aa50: call   1e5dac0 <GameCore::Game::Climate::ClimateDataHandler::EditStormByID(GameCore::StormID)@plt>
-    0x296aa55: jmp    296aa59
-    0x296aa57: xor    eax,eax
-    0x296aa59: add    rsp,0x8
-    0x296aa5d: pop    rbx
-    0x296aa5e: pop    rbp
-    0x296aa5f: ret
-    */
-    ::xp2::unimplemented(0x296aa00);
+// Linux XP2 RVA 0x296aa00
+weather::Storm* ClimateDataHandler::EditActiveStormByIndex(Int index) {
+    if (static_cast<Hash>(index) >= active_storms.size()) return nullptr;
+    return EditStormByID(active_storms[index]);
 }
 
-// XP2 pending 0x296ab80
-GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByIndex(int iDroughtIndex) {
-    /* XP2 assembly
-    0x296ab80: push   rbp
-    0x296ab81: push   rbx
-    0x296ab82: push   rax
-    0x296ab83: mov    ebp,esi
-    0x296ab85: mov    rbx,rdi
-    0x296ab88: test   ebp,ebp
-    0x296ab8a: js     296abca
-    0x296ab8c: mov    rax,QWORD PTR [rbx]
-    0x296ab8f: mov    rax,QWORD PTR [rax-0x18]
-    0x296ab93: lea    rdi,[rbx+rax*1]
-    0x296ab97: add    rdi,0x2d0
-    0x296ab9e: call   1eefe40 <eastl::vector<GameCore::Game::Climate::Drought, eastl::allocator>::size() const@plt>
-    0x296aba3: cmp    eax,ebp
-    0x296aba5: jle    296abca
-    0x296aba7: mov    rax,QWORD PTR [rbx]
-    0x296abaa: mov    rax,QWORD PTR [rax-0x18]
-    0x296abae: lea    rdi,[rbx+rax*1]
-    0x296abb2: add    rdi,0x2c0
-    0x296abb9: call   1f314e0 <FAutoVariable<eastl::vector<GameCore::Game::Climate::Drought, eastl::allocator>, GameCore::Game::Climate::ClimateData>::edit()@plt>
-    0x296abbe: mov    rdi,rax
-    0x296abc1: mov    esi,ebp
-    0x296abc3: call   1f22120 <eastl::vector<GameCore::Game::Climate::Drought, eastl::allocator>::operator[](unsigned int)@plt>
-    0x296abc8: jmp    296abcc
-    0x296abca: xor    eax,eax
-    0x296abcc: add    rsp,0x8
-    0x296abd0: pop    rbx
-    0x296abd1: pop    rbp
-    0x296abd2: ret
-    */
-    ::xp2::unimplemented(0x296ab80);
+// Linux XP2 RVA 0x296ab80
+weather::Drought* ClimateDataHandler::EditDroughtByIndex(Int index) {
+    return index >= 0 && index < static_cast<Int>(droughts.size()) ? &droughts[index] : nullptr;
 }
 
-// XP2 pending 0x296abe0
-GameCore::Game::Climate::Drought * ClimateDataHandler::EditActiveDroughtByIndex(int iDroughtIndex) {
-    /* XP2 assembly
-    0x296abe0: push   rbp
-    0x296abe1: push   rbx
-    0x296abe2: push   rax
-    0x296abe3: mov    ebp,esi
-    0x296abe5: mov    rbx,rdi
-    0x296abe8: mov    rax,QWORD PTR [rbx]
-    0x296abeb: mov    rax,QWORD PTR [rax-0x18]
-    0x296abef: lea    rdi,[rbx+rax*1]
-    0x296abf3: add    rdi,0x2f0
-    0x296abfa: call   1e42ea0 <eastl::vector<GameCore::DroughtID, eastl::allocator>::size() const@plt>
-    0x296abff: cmp    eax,ebp
-    0x296ac01: jbe    296ac37
-    0x296ac03: mov    rax,QWORD PTR [rbx]
-    0x296ac06: mov    rax,QWORD PTR [rax-0x18]
-    0x296ac0a: lea    rdi,[rbx+rax*1]
-    0x296ac0e: add    rdi,0x2f0
-    0x296ac15: mov    esi,ebp
-    0x296ac17: call   1ec12a0 <eastl::vector<GameCore::DroughtID, eastl::allocator>::operator[](unsigned int)@plt>
-    0x296ac1c: mov    rbp,rsp
-    0x296ac1f: mov    rdi,rbp
-    0x296ac22: mov    rsi,rax
-    0x296ac25: call   1f74e00 <GameCore::DroughtID::DroughtID(GameCore::DroughtID const&)@plt>
-    0x296ac2a: mov    rdi,rbx
-    0x296ac2d: mov    rsi,rbp
-    0x296ac30: call   1e0f550 <GameCore::Game::Climate::ClimateDataHandler::EditDroughtByID(GameCore::DroughtID)@plt>
-    0x296ac35: jmp    296ac39
-    0x296ac37: xor    eax,eax
-    0x296ac39: add    rsp,0x8
-    0x296ac3d: pop    rbx
-    0x296ac3e: pop    rbp
-    0x296ac3f: ret
-    */
-    ::xp2::unimplemented(0x296abe0);
+// Linux XP2 RVA 0x296abe0
+weather::Drought* ClimateDataHandler::EditActiveDroughtByIndex(Int index) {
+    if (static_cast<Hash>(index) >= active_droughts.size()) return nullptr;
+    return EditDroughtByID(active_droughts[index]);
 }
 
 // XP2 pending 0x2974280
@@ -1482,15 +1404,6 @@ bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence 
     0x296b465: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x296b120);
-}
-
-// XP2 pending 0x29718e0
-bool Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
-    /* XP2 assembly
-    0x29718e0: mov    esi,DWORD PTR [rsi]
-    0x29718e2: jmp    1ee74b0 <GameCore::Game::Climate::Manager::IsFeatureValid(GameCore::RandomEventTypes, GameCore::FeatureTypes) const@plt>
-    */
-    ::xp2::unimplemented(0x29718e0);
 }
 
 // XP2 pending 0x29719e0

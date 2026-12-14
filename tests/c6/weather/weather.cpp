@@ -1,3 +1,4 @@
+#include "GameCore/Exports/GameClimateManager.hpp"
 #include "c6/weather/weather.hpp"
 
 #include <algorithm>
@@ -119,6 +120,69 @@ void edit_history() {
     c.Reset();
     check(w.storms.empty() && w.droughts.empty() && w.one_offs.empty() && w.active_storms.empty(),
           "climate owns histories before binding weather services");
+}
+
+void climate_queries() {
+    Fixture f;
+    auto& w = f.w;
+    auto& c = f.atmosphere;
+    c.Initialize(&w);
+    const auto model = c.GetDroughtModel();
+    using GameCore::Exports::GameClimateManager;
+    const GameClimateManager live{&c}, cached{c}, empty{nullptr};
+    constexpr auto type = static_cast<GameCore::RandomEventTypes>(1);
+    constexpr auto severity = static_cast<GameCore::RandomEventSeverityTypes>(2);
+    check(!empty.GetTotalForestedTiles() && !empty.GetCumulativeDeforestationPoints() &&
+          !empty.GetNumDroughts() && !empty.GetNumDroughts(type, severity) &&
+          !empty.GetNumActiveDroughts() && !empty.GetNumActiveDroughts(type, severity),
+          "null climate export defaults");
+    w.storms = {{0, 1, 3, 3, 0, 1}, {0, 2, 7, 7, 1, 2}};
+    w.droughts = {{1, 1, 2, 5, 2, 2, {2, 2, 5, 6}}, {1, 2, 7, 8, 7, 2, {5}},
+                  {1, 3, 8, 9, 8, 3}};
+    w.one_offs = {{2, 1, 7, 1, {7, 5, 8}}, {2, 2, 8, 2}};
+    w.active_storms = {1, -1};
+    w.active_droughts = {2, 9, 0};
+    check(c.EditStormByIndex(0) == &w.storms[0] && c.EditActiveStormByIndex(0) == &w.storms[1] &&
+          c.EditDroughtByIndex(1) == &w.droughts[1] && c.EditActiveDroughtByIndex(2) == &w.droughts[0] &&
+          !c.EditActiveStormByIndex(1) && !c.EditActiveDroughtByIndex(1),
+          "active positions resolve through IDs, history positions are direct");
+    for (Id bad : {-1, std::numeric_limits<Id>::min(), 3}) {
+        check(!c.EditStormByIndex(bad) && !c.EditActiveStormByIndex(bad) &&
+              !c.EditDroughtByIndex(bad) && !c.EditActiveDroughtByIndex(bad),
+              "invalid history and list positions");
+    }
+    c.EditActiveStormByIndex(0)->current_plot = 9;
+    c.EditDroughtByIndex(1)->active = false;
+    c.forested_tiles = 17;
+    c.cumulative_points = -4;
+    check(w.GetStormByID(1)->current_plot == 9 && model.GetNumDroughts() == 3 &&
+          model.GetNumDroughts(1, 2) == 2 && model.GetNumActiveDroughts(1, 2) == 1 &&
+          !model.GetNumActiveDroughts(1, -1), "edits reach live counts");
+    for (auto* api : {&live, &cached}) {
+        check(api->GetTotalForestedTiles() == 17 && api->GetCumulativeDeforestationPoints() == -4 &&
+              api->GetNumDroughts() == 3 && api->GetNumDroughts(type, severity) == 2 &&
+              api->GetNumActiveDroughts() == 3 && api->GetNumActiveDroughts(type, severity) == 1,
+              "export resolves borrowed atmosphere and drought models");
+    }
+    Plots visits;
+    w.effects.revealed = [&](Id player, Id plot) {
+        visits.push_back(plot);
+        return player == 4 && plot == 5;
+    };
+    check(!w.IsDroughtRevealed(-1, 4) && !w.IsDroughtRevealed(1, 4) &&
+          !w.IsDroughtRevealed(2, 4) && !w.IsOneOffRevealed(2, 4) &&
+          !w.IsOneOffRevealed(1, 4) && visits.empty(), "no visibility reads for invalid or empty sites");
+    check(w.IsDroughtRevealed(0, 4) && visits == Plots{2, 2, 5}, "drought reveal stops at first hit");
+    visits.clear();
+    check(w.IsOneOffRevealed(0, 4) && visits == Plots{7, 5}, "expired one-off still queries history");
+    visits.clear();
+    check(!w.IsOneOffRevealed(w.one_offs.front(), 2) && visits == Plots{7, 5, 8},
+          "different player sees no footprint");
+    PossibleEvent event{2};
+    f.events.definitions[2].features = {1};
+    check(w.IsFeatureValid(event, 1) && !w.IsFeatureValid(event, 0), "possible event feature join");
+    event.type = 99;
+    check(!w.IsFeatureValid(event, 1) && !f.rng.calls, "missing feature join and no RNG");
 }
 
 void rebuild() {
@@ -647,6 +711,7 @@ int main() {
     try {
         weather_records();
         edit_history();
+        climate_queries();
         rebuild();
         weather_queries();
         tile_visitors();
@@ -666,11 +731,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2967d70 ClimateData::ClimateData
-// XP2 test 0x296a5f0 ClimateData::IsDroughtRevealed
-// XP2 test 0x296a8a0 ClimateData::IsOneOffRevealed
-// XP2 test 0x296a8f0 ClimateData::IsOneOffRevealed
-// XP2 test 0x2c87e50 ClimateData::GetCumulativeDeforestationPoints
 
 // XP2 test 0x2730720 Drought::operator=
 // XP2 test 0x2730790 Drought::operator=
@@ -679,9 +739,6 @@ int main() {
 
 // XP2 test 0x2730d10 DroughtModel::DroughtModel
 // XP2 test 0x2730da0 DroughtModel::~DroughtModel
-// XP2 test 0x2c87d80 DroughtModel::GetNumDroughts
-// XP2 test 0x2c87da0 DroughtModel::GetNumDroughts
-// XP2 test 0x2c87db0 DroughtModel::GetNumActiveDroughts
 // XP2 test 0x2c87dd0 DroughtModel::GetDroughtPlots
 
 // XP2 test 0x2730a40 OneOff::operator=

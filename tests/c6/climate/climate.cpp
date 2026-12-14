@@ -63,6 +63,55 @@ void climate_storage() {
     check(model.GetValues().last_severity == 9, "model observes subsequent handler writes");
 }
 
+void climate_archive() {
+    struct Trace : ArchiveSync {
+        std::array<std::string_view, 24> released{};
+        std::size_t count = 0;
+        bool fail = false;
+        void Register(AutoArchive&, const AutoArchive::Variable& v) override {
+            if (fail && v.name == "m_aDroughts") throw std::runtime_error("drought registration");
+        }
+        void Release(AutoArchive&, const AutoArchive::Variable& v) noexcept override {
+            if (count < released.size()) released[count++] = v.name;
+        }
+    } trace;
+    ResourceClimate fuel;
+    AutoArchive parent{&fuel, "parent", &trace};
+    parent.Register("before", &fuel);
+    {
+        climate::ClimateData data{fuel, parent};
+        const auto& rows = parent.variables;
+        check(rows.size() == 25 && rows[1].value == &fuel.consumed &&
+              rows[2].value == &fuel.co2_by_usage && rows[10].value == &data.cumulative_points &&
+              rows[18].value == &data.this_co2 && rows[22].value == &data.storms &&
+              rows[23].value == &data.droughts && rows[24].value == &data.one_offs,
+              "archive points to the shared fuel, values and histories");
+        check(!data.forested_tiles && !data.first_resource_turn && !data.deforestation_type &&
+              !data.next_ice_loss_turns && !data.next_sea_level_turns && !data.last_sea_level_points &&
+              data.pending.empty() && data.active_storms.empty() && data.active_droughts.empty() &&
+              data.active_one_offs.empty(), "registered defaults precede gameplay initialization");
+        data.Initialize(nullptr);
+        check(data.forested_tiles == -1 && data.next_ice_loss_turns == -1 && rows.size() == 25,
+              "initialize sets sentinels without rebinding the archive");
+        parent.Register("after", &trace);
+    }
+    check(trace.count == 24 && trace.released.front() == "m_aOneOffs" &&
+          trace.released.back() == "m_aResourcesExpended" && parent.variables.size() == 2 &&
+          parent.variables.front().name == "before" && parent.variables.back().name == "after",
+          "reverse release preserves adjacent parent fields");
+    trace.fail = true;
+    trace.count = 0;
+    try {
+        climate::ClimateData failed{fuel, parent};
+    } catch (const std::runtime_error&) {
+        check(trace.count == 22 && trace.released.front() == "m_aStorms" &&
+              trace.released[21] == "m_aResourcesExpended" && parent.variables.size() == 2,
+              "failed registration unwinds the completed fields only");
+        return;
+    }
+    check(false, "registration failure did not propagate");
+}
+
 void lifecycle() {
     ResourceClimate resources;
     std::weak_ptr<int> listener;
@@ -677,6 +726,7 @@ void sea_level() {
 int main() {
     try {
         climate_storage();
+        climate_archive();
         lifecycle();
         models();
         initialize();
@@ -699,13 +749,7 @@ int main() {
 
 // XP2 test 0x2730ce0 AtmosphereModel::AtmosphereModel
 // XP2 test 0x2730dd0 AtmosphereModel::~AtmosphereModel
-// XP2 test 0x2c87be0 AtmosphereModel::GetTotalForestedTiles
-// XP2 test 0x2c87bf0 AtmosphereModel::GetCumulativeDeforestationPoints
 
-// XP2 test 0x296a9a0 ClimateDataHandler::EditStormByIndex
-// XP2 test 0x296aa00 ClimateDataHandler::EditActiveStormByIndex
-// XP2 test 0x296ab80 ClimateDataHandler::EditDroughtByIndex
-// XP2 test 0x296abe0 ClimateDataHandler::EditActiveDroughtByIndex
 // XP2 test 0x2974280 ClimateDataHandler::~ClimateDataHandler
 // XP2 test 0x29752b0 ClimateDataHandler::~ClimateDataHandler
 
@@ -713,7 +757,6 @@ int main() {
 // XP2 test 0x273a880 ClimateDataModel::~ClimateDataModel
 
 // XP2 test 0x296b120 Manager::RestoreVisualState
-// XP2 test 0x29718e0 Manager::IsFeatureValid
 // XP2 test 0x29719e0 Manager::GetDirectionString
 
 // XP2 test 0x2730cf0 ResourceModel::ResourceModel

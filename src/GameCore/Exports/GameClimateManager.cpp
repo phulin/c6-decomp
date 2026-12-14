@@ -1,6 +1,7 @@
 #include "GameCore/Exports/GameClimateManager.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/StormID.hpp"
+#include "c6/weather/weather.hpp"
 
 namespace GameCore::Exports {
 
@@ -25,49 +26,13 @@ void* GameClimateManager::operator new(size_t bytes) {
     xp2::unimplemented(0x2c86ef0);
 }
 
-// XP2 pending 0x2c86f00
-GameClimateManager::GameClimateManager(const GameCore::Game::Climate::Manager * pkInstance) {
-    /* XP2 assembly
-    0x2c86f00: push   r14
-    0x2c86f02: push   rbx
-    0x2c86f03: push   rax
-    0x2c86f04: mov    r14,rsi
-    0x2c86f07: mov    rbx,rdi
-    0x2c86f0a: call   1eecc20 <GameCore::Interfaces::IGameClimateManager1::IGameClimateManager1()@plt>
-    0x2c86f0f: mov    rax,QWORD PTR [rip+0xe951ca]        # 3b1c0e0 <vtable for GameCore::Exports::GameClimateManager+0x2ed40>
-    0x2c86f16: add    rax,0x10
-    0x2c86f1a: mov    QWORD PTR [rbx],rax
-    0x2c86f1d: mov    QWORD PTR [rbx+0x8],r14
-    0x2c86f21: mov    QWORD PTR [rbx+0x10],0x0
-    0x2c86f29: add    rsp,0x8
-    0x2c86f2d: pop    rbx
-    0x2c86f2e: pop    r14
-    0x2c86f30: ret
-    */
-    xp2::unimplemented(0x2c86f00);
-}
+// Linux XP2 RVA 0x2c86f00
+GameClimateManager::GameClimateManager(const c6::climate::Manager* live)
+    : m_pkInstance(live), m_pkCacheInstance(nullptr) {}
 
-// XP2 pending 0x2c86f40
-GameClimateManager::GameClimateManager(const GameCore::Cache::Game::Climate::Manager * pkCacheInstance) {
-    /* XP2 assembly
-    0x2c86f40: push   r14
-    0x2c86f42: push   rbx
-    0x2c86f43: push   rax
-    0x2c86f44: mov    r14,rsi
-    0x2c86f47: mov    rbx,rdi
-    0x2c86f4a: call   1eecc20 <GameCore::Interfaces::IGameClimateManager1::IGameClimateManager1()@plt>
-    0x2c86f4f: mov    rax,QWORD PTR [rip+0xe9518a]        # 3b1c0e0 <vtable for GameCore::Exports::GameClimateManager+0x2ed40>
-    0x2c86f56: add    rax,0x10
-    0x2c86f5a: mov    QWORD PTR [rbx],rax
-    0x2c86f5d: mov    QWORD PTR [rbx+0x8],0x0
-    0x2c86f65: mov    QWORD PTR [rbx+0x10],r14
-    0x2c86f69: add    rsp,0x8
-    0x2c86f6d: pop    rbx
-    0x2c86f6e: pop    r14
-    0x2c86f70: ret
-    */
-    xp2::unimplemented(0x2c86f40);
-}
+// Linux XP2 RVA 0x2c86f40
+GameClimateManager::GameClimateManager(const c6::climate::Manager& snapshot)
+    : m_pkInstance(nullptr), m_pkCacheInstance(&snapshot) {}
 
 // Linux XP2 RVA 0x2c86f80
 GameClimateManager::~GameClimateManager() = default;
@@ -376,28 +341,10 @@ int GameClimateManager::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) cons
     xp2::unimplemented(0x2c871f0);
 }
 
-// XP2 pending 0x2c87230
+// Linux XP2 RVA 0x2c87230
 int GameClimateManager::GetTotalForestedTiles() const {
-    /* XP2 assembly
-    0x2c87230: push   rax
-    0x2c87231: mov    rax,rdi
-    0x2c87234: mov    rdi,QWORD PTR [rax+0x8]
-    0x2c87238: test   rdi,rdi
-    0x2c8723b: je     2c87244
-    0x2c8723d: call   1e72bf0 <GameCore::Game::Climate::Manager::GetAtmosphereModel() const@plt>
-    0x2c87242: jmp    2c87252
-    0x2c87244: mov    rdi,QWORD PTR [rax+0x10]
-    0x2c87248: test   rdi,rdi
-    0x2c8724b: je     2c8725b
-    0x2c8724d: call   1f9caa0 <GameCore::Cache::Game::Climate::Manager::GetAtmosphereModel() const@plt>
-    0x2c87252: mov    rdi,rax
-    0x2c87255: pop    rax
-    0x2c87256: jmp    1f57eb0 <GameCore::Game::Climate::AtmosphereModel::GetTotalForestedTiles() const@plt>
-    0x2c8725b: xor    eax,eax
-    0x2c8725d: pop    rcx
-    0x2c8725e: ret
-    */
-    xp2::unimplemented(0x2c87230);
+    const auto* manager = m_pkInstance ? m_pkInstance : m_pkCacheInstance;
+    return manager ? manager->GetAtmosphereModel().GetTotalForestedTiles() : 0;
 }
 
 // XP2 pending 0x2c87260
@@ -424,28 +371,10 @@ int GameClimateManager::GetTurnFirstResourceConsumed() const {
     xp2::unimplemented(0x2c87260);
 }
 
-// XP2 pending 0x2c87290
+// Linux XP2 RVA 0x2c87290
 int GameClimateManager::GetCumulativeDeforestationPoints() const {
-    /* XP2 assembly
-    0x2c87290: push   rax
-    0x2c87291: mov    rax,rdi
-    0x2c87294: mov    rdi,QWORD PTR [rax+0x8]
-    0x2c87298: test   rdi,rdi
-    0x2c8729b: je     2c872a4
-    0x2c8729d: call   1e72bf0 <GameCore::Game::Climate::Manager::GetAtmosphereModel() const@plt>
-    0x2c872a2: jmp    2c872b2
-    0x2c872a4: mov    rdi,QWORD PTR [rax+0x10]
-    0x2c872a8: test   rdi,rdi
-    0x2c872ab: je     2c872bb
-    0x2c872ad: call   1f9caa0 <GameCore::Cache::Game::Climate::Manager::GetAtmosphereModel() const@plt>
-    0x2c872b2: mov    rdi,rax
-    0x2c872b5: pop    rax
-    0x2c872b6: jmp    1e30b40 <GameCore::Game::Climate::AtmosphereModel::GetCumulativeDeforestationPoints() const@plt>
-    0x2c872bb: xor    eax,eax
-    0x2c872bd: pop    rcx
-    0x2c872be: ret
-    */
-    xp2::unimplemented(0x2c87290);
+    const auto* manager = m_pkInstance ? m_pkInstance : m_pkCacheInstance;
+    return manager ? manager->GetAtmosphereModel().GetCumulativeDeforestationPoints() : 0;
 }
 
 // XP2 pending 0x2c872c0
@@ -1025,120 +954,30 @@ bool GameClimateManager::IsStormRevealed(const GameCore::StormID kStorm, GameCor
     xp2::unimplemented(0x2c877c0);
 }
 
-// XP2 pending 0x2c87830
+// Linux XP2 RVA 0x2c87830
 int GameClimateManager::GetNumDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
-    /* XP2 assembly
-    0x2c87830: push   rbp
-    0x2c87831: push   rbx
-    0x2c87832: push   rax
-    0x2c87833: mov    ebx,edx
-    0x2c87835: mov    ebp,esi
-    0x2c87837: mov    rax,rdi
-    0x2c8783a: mov    rdi,QWORD PTR [rax+0x8]
-    0x2c8783e: test   rdi,rdi
-    0x2c87841: je     2c8784a
-    0x2c87843: call   1e88c60 <GameCore::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c87848: jmp    2c87858
-    0x2c8784a: mov    rdi,QWORD PTR [rax+0x10]
-    0x2c8784e: test   rdi,rdi
-    0x2c87851: je     2c8786a
-    0x2c87853: call   1ef6490 <GameCore::Cache::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c87858: mov    rdi,rax
-    0x2c8785b: mov    esi,ebp
-    0x2c8785d: mov    edx,ebx
-    0x2c8785f: add    rsp,0x8
-    0x2c87863: pop    rbx
-    0x2c87864: pop    rbp
-    0x2c87865: jmp    1f96d20 <GameCore::Game::Climate::DroughtModel::GetNumDroughts(GameCore::RandomEventTypes, GameCore::RandomEventSeverityTypes) const@plt>
-    0x2c8786a: xor    eax,eax
-    0x2c8786c: add    rsp,0x8
-    0x2c87870: pop    rbx
-    0x2c87871: pop    rbp
-    0x2c87872: ret
-    */
-    xp2::unimplemented(0x2c87830);
+    const auto* manager = m_pkInstance ? m_pkInstance : m_pkCacheInstance;
+    if (!manager) return 0;
+    return manager->GetDroughtModel().GetNumDroughts(static_cast<int>(eEvent), static_cast<int>(eSeverity));
 }
 
-// XP2 pending 0x2c87880
+// Linux XP2 RVA 0x2c87880
 int GameClimateManager::GetNumDroughts() const {
-    /* XP2 assembly
-    0x2c87880: push   rax
-    0x2c87881: mov    rax,rdi
-    0x2c87884: mov    rdi,QWORD PTR [rax+0x8]
-    0x2c87888: test   rdi,rdi
-    0x2c8788b: je     2c87894
-    0x2c8788d: call   1e88c60 <GameCore::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c87892: jmp    2c878a2
-    0x2c87894: mov    rdi,QWORD PTR [rax+0x10]
-    0x2c87898: test   rdi,rdi
-    0x2c8789b: je     2c878ab
-    0x2c8789d: call   1ef6490 <GameCore::Cache::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c878a2: mov    rdi,rax
-    0x2c878a5: pop    rax
-    0x2c878a6: jmp    1e41290 <GameCore::Game::Climate::DroughtModel::GetNumDroughts() const@plt>
-    0x2c878ab: xor    eax,eax
-    0x2c878ad: pop    rcx
-    0x2c878ae: ret
-    */
-    xp2::unimplemented(0x2c87880);
+    const auto* manager = m_pkInstance ? m_pkInstance : m_pkCacheInstance;
+    return manager ? manager->GetDroughtModel().GetNumDroughts() : 0;
 }
 
-// XP2 pending 0x2c878b0
+// Linux XP2 RVA 0x2c878b0
 int GameClimateManager::GetNumActiveDroughts(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
-    /* XP2 assembly
-    0x2c878b0: push   rbp
-    0x2c878b1: push   rbx
-    0x2c878b2: push   rax
-    0x2c878b3: mov    ebx,edx
-    0x2c878b5: mov    ebp,esi
-    0x2c878b7: mov    rax,rdi
-    0x2c878ba: mov    rdi,QWORD PTR [rax+0x8]
-    0x2c878be: test   rdi,rdi
-    0x2c878c1: je     2c878ca
-    0x2c878c3: call   1e88c60 <GameCore::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c878c8: jmp    2c878d8
-    0x2c878ca: mov    rdi,QWORD PTR [rax+0x10]
-    0x2c878ce: test   rdi,rdi
-    0x2c878d1: je     2c878ea
-    0x2c878d3: call   1ef6490 <GameCore::Cache::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c878d8: mov    rdi,rax
-    0x2c878db: mov    esi,ebp
-    0x2c878dd: mov    edx,ebx
-    0x2c878df: add    rsp,0x8
-    0x2c878e3: pop    rbx
-    0x2c878e4: pop    rbp
-    0x2c878e5: jmp    1e31a40 <GameCore::Game::Climate::DroughtModel::GetNumActiveDroughts(GameCore::RandomEventTypes, GameCore::RandomEventSeverityTypes) const@plt>
-    0x2c878ea: xor    eax,eax
-    0x2c878ec: add    rsp,0x8
-    0x2c878f0: pop    rbx
-    0x2c878f1: pop    rbp
-    0x2c878f2: ret
-    */
-    xp2::unimplemented(0x2c878b0);
+    const auto* manager = m_pkInstance ? m_pkInstance : m_pkCacheInstance;
+    if (!manager) return 0;
+    return manager->GetDroughtModel().GetNumActiveDroughts(static_cast<int>(eEvent), static_cast<int>(eSeverity));
 }
 
-// XP2 pending 0x2c87900
+// Linux XP2 RVA 0x2c87900
 int GameClimateManager::GetNumActiveDroughts() const {
-    /* XP2 assembly
-    0x2c87900: push   rax
-    0x2c87901: mov    rax,rdi
-    0x2c87904: mov    rdi,QWORD PTR [rax+0x8]
-    0x2c87908: test   rdi,rdi
-    0x2c8790b: je     2c87914
-    0x2c8790d: call   1e88c60 <GameCore::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c87912: jmp    2c87922
-    0x2c87914: mov    rdi,QWORD PTR [rax+0x10]
-    0x2c87918: test   rdi,rdi
-    0x2c8791b: je     2c8792b
-    0x2c8791d: call   1ef6490 <GameCore::Cache::Game::Climate::Manager::GetDroughtModel() const@plt>
-    0x2c87922: mov    rdi,rax
-    0x2c87925: pop    rax
-    0x2c87926: jmp    1eac240 <GameCore::Game::Climate::DroughtModel::GetNumActiveDroughts() const@plt>
-    0x2c8792b: xor    eax,eax
-    0x2c8792d: pop    rcx
-    0x2c8792e: ret
-    */
-    xp2::unimplemented(0x2c87900);
+    const auto* manager = m_pkInstance ? m_pkInstance : m_pkCacheInstance;
+    return manager ? manager->GetDroughtModel().GetNumActiveDroughts() : 0;
 }
 
 // XP2 pending 0x2c87930
