@@ -197,6 +197,10 @@ void streams() {
     OccurrenceInstance<AnarchyData, GOSSIP_ANARCHY_BEGINS> event;
     if (event.toString() != "m_eType = 1878998816, m_iGameTurn = -1, m_eViewedPlayer = -1")
         throw std::logic_error("default occurrence text");
+    AutoVariableString archive("event: ");
+    if (&(archive << event) != &archive ||
+        archive != "event: m_eType = 1878998816, m_iGameTurn = -1, m_eViewedPlayer = -1")
+        throw std::logic_error("occurrence append");
     event.data.iTurns = 91;
     std::istringstream truncated(words({0x8061f96e, 8, 2, 6, 1, 999}));
     Input in{truncated, f.rules};

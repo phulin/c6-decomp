@@ -39,6 +39,7 @@ cpp_checks!(definition_exports, definition_links, definition_repository, definit
 cpp_checks!(definition_accessors);
 cpp_checks!(definition_scalars, definition_properties, definition_values);
 cpp_checks!(definition_collections);
+cpp_checks!(serialization_enums);
 cpp_checks!(serialization_hash);
 cpp_checks!(definition_builder_rows);
 cpp_checks!(definition_builder_sql);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Game/Gossip/GossipTypes.hpp"
+#include "Serialization/enums.hpp"
 #include "c6/message_stream/message_stream.hpp"
 #include "c6/message_stream/string_stream.hpp"
 
@@ -31,6 +32,7 @@ struct Input {
         if (version != payloadVersion) throw std::runtime_error("unsupported gossip version");
     }
 
+    void operator()(GossipTypes& type) { Serialization::operator>>(in, type); }
     void operator()(auto& field) { c6::message_stream::Read(in, field); }
     void operator()(std::string& text) { c6::message_stream::ReadString(in, text); }
 
@@ -52,6 +54,7 @@ struct Output {
     const OccurrenceRules& rules;
 
     void Version() { c6::message_stream::Write(out, payloadVersion); }
+    void operator()(const GossipTypes& type) { Serialization::operator<<(out, type); }
     void operator()(const auto& field) { c6::message_stream::Write(out, field); }
     void operator()(const std::string& text) { c6::message_stream::WriteString(out, text); }
 
@@ -104,3 +107,5 @@ public:
 };
 
 } // namespace GameCore::Game::Gossip
+
+AutoVariableString& operator<<(AutoVariableString&, const GameCore::Game::Gossip::Occurrence&);

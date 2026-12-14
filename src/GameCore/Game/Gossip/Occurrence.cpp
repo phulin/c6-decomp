@@ -13,3 +13,10 @@ std::string Occurrence::toString() const {
 }
 
 } // namespace GameCore::Game::Gossip
+
+// Linux XP2 RVA 0x29b2cd0
+AutoVariableString& operator<<(AutoVariableString& out, const GameCore::Game::Gossip::Occurrence& event) {
+    const auto text = event.toString();
+    out.append(text.data(), text.size());
+    return out;
+}

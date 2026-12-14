@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x29b2cd0	operator<<(AutoVariableString&, const GameCore::Game::Gossip::Occurrence&)	tests/GameCore/Game/Gossip/OccurrenceInstance.cpp streams	implemented	Appends Occurrence::toString() via its host std::string storage.
 0x29b3850	GameCore::Game::Gossip::Occurrence::toString	tests/GameCore/Game/Gossip/OccurrenceInstance.cpp streams	implemented	std::string storage
 0x29b5d30	GameCore::Game::Gossip::AgendaData::Serialize	tests/GameCore/Game/Gossip/OccurrenceInstance.cpp streams	implemented	Version 6 only
 0x29b5da0	GameCore::Game::Gossip::AgendaData::Serialize	tests/GameCore/Game/Gossip/OccurrenceInstance.cpp streams	implemented	Version 6 only
