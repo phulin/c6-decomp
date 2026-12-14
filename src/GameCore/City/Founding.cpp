@@ -1821,7 +1821,10 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
     else Signal(Simulation::FoundCity::Step::activate_improvement, &city, nullptr, center);
     if (districts) RecomputeAllCosts(districts->player);
     Signal(Simulation::FoundCity::Step::district_costs, &city);
-    if (grants.game.effects.AIActive() && city.has_city_build_ai) Signal(Simulation::FoundCity::Step::city_ai, &city);
+    if (grants.game.effects.AIActive() && city.has_city_build_ai) {
+        if (city.HasCityBuildAI()) city.EditCityBuildAI().DoFoundCity();
+        Signal(Simulation::FoundCity::Step::city_ai, &city);
+    }
     if (!loading && !transfer) {
         StartingBuildings(city, p->location, center_district);
         Signal(Simulation::FoundCity::Step::starting_buildings, &city, nullptr, center);

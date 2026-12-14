@@ -1,5 +1,6 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -1202,6 +1203,7 @@ GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int tar
     if (game.operation_worlds && game.operation_worlds->spies)
         game.operation_worlds->spies->DisplaceSpiesOnCityCapture(city);
     Signal(Step::spies, *city);
+    if (city->HasCityBuildAI()) city->EditCityBuildAI().DoFoundCity();
     if (city->has_city_build_ai) Signal(Step::city_ai, *city);
     auto* economy = game.components ? GameCore::Game::Economic::Manager::Edit(*game.components) : nullptr;
     if (!economy && build && build->economy) economy = &build->economy->manager;

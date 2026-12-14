@@ -7,6 +7,9 @@
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -50,6 +53,11 @@ namespace GameCore::AI {
 void GrandStrategic::bind(Player::Instance& owner) {
     m_pPlayer = &owner;
     owner.grand_strategic_ai = this;
+    GetCityPlanner().m_player = &owner;
+    // InitArchive 0x2120c67 seeds one zero per settlement preference before leader lists.
+    m_settlementValues.clear();
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        m_settlementValues.resize(Definitions::GetSettlementPreferenceDefinitions().GetCount());
     m_unitProduction.Initialize(&owner);
     m_unitProduction.Reset();
 }
@@ -80,13 +88,9 @@ const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
     return m_unitProduction;
 }
 
-// XP2 pending 0x210a6c0
-std::vector<int> & GrandStrategic::EditSettlementValues() {
-    /* XP2 assembly
-    0x210a6c0: lea    rax,[rdi+0x3e8]
-    0x210a6c7: ret
-    */
-    xp2::unimplemented(0x210a6c0);
+// Linux XP2 RVA 0x210a6c0
+GrandStrategic::SettlementValues& GrandStrategic::EditSettlementValues() {
+    return m_settlementValues;
 }
 
 // XP2 pending 0x210b410
@@ -3640,94 +3644,37 @@ GameCore::FixedPoint GrandStrategic::DesiredYieldBonus(GameCore::YieldTypes yiel
     xp2::unimplemented(0x21232e0);
 }
 
-// XP2 pending 0x21232f0
+// Linux XP2 RVA 0x21232f0
 void GrandStrategic::OnFoundCity(const GameCore::City::Instance * city) {
-    /* XP2 assembly
-    0x21232f0: push   rbp
-    0x21232f1: push   r15
-    0x21232f3: push   r14
-    0x21232f5: push   r13
-    0x21232f7: push   r12
-    0x21232f9: push   rbx
-    0x21232fa: push   rax
-    0x21232fb: mov    r15,rsi
-    0x21232fe: mov    r14,rdi
-    0x2123301: lea    rdi,[r14+0x110]
-    0x2123308: call   1fa2590 <FAutoVariable<GameCore::AI::CityPlanner, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x212330d: mov    r12,rax
-    0x2123310: lea    rbp,[r14+0x3e8]
-    0x2123317: mov    rax,QWORD PTR [rip+0x19f82c2]        # 3b1b5e0 <GameCore::AI::SETTLEMENT_MIN_VALUE_NEEDED-0xe51f8>
-    0x212331e: movsxd rsi,DWORD PTR [rax]
-    0x2123321: mov    rdi,rbp
-    0x2123324: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2123329: mov    ebx,DWORD PTR [rax]
-    0x212332b: mov    rax,QWORD PTR [rip+0x19e926e]        # 3b0c5a0 <GameCore::AI::SETTLEMENT_ADDITIONAL_VALUE_PER_CITY-0xf423c>
-    0x2123332: movsxd rsi,DWORD PTR [rax]
-    0x2123335: mov    rdi,rbp
-    0x2123338: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x212333d: mov    edx,DWORD PTR [rax]
-    0x212333f: mov    rdi,r12
-    0x2123342: mov    esi,ebx
-    0x2123344: call   1e5ecd0 <GameCore::AI::CityPlanner::ResetExpansionScore(int, int)@plt>
-    0x2123349: mov    rdi,r15
-    0x212334c: call   1f8bf40 <GameCore::City::IInstance::GetPlot() const@plt>
-    0x2123351: mov    rbx,rax
-    0x2123354: mov    rdi,rbx
-    0x2123357: call   1f3a0b0 <GameCore::Map::Plot::Instance::GetArea() const@plt>
-    0x212335c: mov    rdi,rbx
-    0x212335f: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x2123364: mov    r12,rax
-    0x2123367: test   r12,r12
-    0x212336a: je     21233e0
-    0x212336c: mov    rdi,r12
-    0x212336f: call   1f82030 <GameCore::Map::Region::Instance::GetID() const@plt>
-    0x2123374: mov    rdi,r14
-    0x2123377: mov    esi,eax
-    0x2123379: call   1f3c080 <GameCore::AI::GrandStrategic::AddPrimaryRegion(unsigned int)@plt>
-    0x212337e: call   1f67cc0 <GameCore::City::CityHexspace::GetNumPlots()@plt>
-    0x2123383: mov    r13d,eax
-    0x2123386: test   r13d,r13d
-    0x2123389: jle    21233ed
-    0x212338b: xor    ebx,ebx
-    0x212338d: nop    DWORD PTR [rax]
-    0x2123390: mov    rdi,r15
-    0x2123393: mov    esi,ebx
-    0x2123395: call   1f0bc30 <GameCore::City::CityHexspace::GetPlotFromCityIndex(GameCore::City::Instance const*, int)@plt>
-    0x212339a: mov    rbp,rax
-    0x212339d: test   rbp,rbp
-    0x21233a0: je     21233d6
-    0x21233a2: mov    rdi,rbp
-    0x21233a5: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x21233aa: cmp    rax,r12
-    0x21233ad: je     21233d6
-    0x21233af: mov    rdi,rbp
-    0x21233b2: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x21233b7: test   rax,rax
-    0x21233ba: je     21233d6
-    0x21233bc: mov    rdi,rbp
-    0x21233bf: call   1f20b50 <GameCore::Map::Plot::Instance::GetRegion() const@plt>
-    0x21233c4: mov    rdi,rax
-    0x21233c7: call   1f82030 <GameCore::Map::Region::Instance::GetID() const@plt>
-    0x21233cc: mov    rdi,r14
-    0x21233cf: mov    esi,eax
-    0x21233d1: call   1f3c080 <GameCore::AI::GrandStrategic::AddPrimaryRegion(unsigned int)@plt>
-    0x21233d6: add    ebx,0x1
-    0x21233d9: cmp    r13d,ebx
-    0x21233dc: jne    2123390
-    0x21233de: jmp    21233ed
-    0x21233e0: mov    esi,0xffffffff
-    0x21233e5: mov    rdi,r14
-    0x21233e8: call   1f3c080 <GameCore::AI::GrandStrategic::AddPrimaryRegion(unsigned int)@plt>
-    0x21233ed: add    rsp,0x8
-    0x21233f1: pop    rbx
-    0x21233f2: pop    r12
-    0x21233f4: pop    r13
-    0x21233f6: pop    r14
-    0x21233f8: pop    r15
-    0x21233fa: pop    rbp
-    0x21233fb: ret
-    */
-    xp2::unimplemented(0x21232f0);
+    if (!m_pPlayer || !m_pPlayer->GetCities() || !city || city->GetOwner() != m_pPlayer->GetID())
+        throw std::logic_error("city founding requires the owner and city roster");
+    const auto preference = [&](const char* name) {
+        const auto index = Types::GetIndex(CitySettlementPreferences(Utilities::MakeHash(name)));
+        if (unsigned(index) >= m_settlementValues.size())
+            throw std::logic_error("founding requires settlement preferences in definition order");
+        return m_settlementValues[unsigned(index)];
+    };
+    const int base = preference("SETTLEMENT_MIN_VALUE_NEEDED");
+    const int perCity = preference("SETTLEMENT_ADDITIONAL_VALUE_PER_CITY");
+    GetCityPlanner().ResetExpansionScore(base, perCity);
+
+    const auto& map = *Context::Globals::GetMap();
+    const auto center = map.View(city->GetPlot(map.grid)->index);
+    const auto* home = center.GetRegion();
+    if (!home) {
+        AddPrimaryRegion(UINT32_MAX);
+        return;
+    }
+    AddPrimaryRegion(home->GetID());
+    using Hex = Simulation::FoundCity::CityHexspace;
+    const auto count = Hex::GetNumPlots();
+    for (unsigned i = 0; i < count; ++i) {
+        const auto* cell = Hex::GetPlotFromCityIndex(map.grid, *city, i);
+        if (!cell) continue;
+        const auto plot = map.View(cell->index);
+        const auto* region = plot.GetRegion();
+        if (region && region != home) AddPrimaryRegion(region->GetID());
+    }
 }
 
 // Linux XP2 RVA 0x2123400

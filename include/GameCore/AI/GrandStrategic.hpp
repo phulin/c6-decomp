@@ -46,9 +46,8 @@ public:
     GameCore::AI::UnitProduction & GetUnitProduction();
     int GetUnitPriorityBoost(GameCore::UnitTypes unit) const;
     const GameCore::AI::UnitProduction & GetUnitProduction() const;
-    // XP2 declaration 0x210a6c0
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditSettlementValues();
-    std::vector<int> & EditSettlementValues();
+    using SettlementValues = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    SettlementValues& EditSettlementValues();
     // XP2 declaration 0x210b410
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredAgendas();
     std::vector<int> & EditFavoredAgendas();
@@ -112,7 +111,6 @@ private:
     // XP2 declaration 0x21232e0
     GameCore::FixedPoint DesiredYieldBonus(GameCore::YieldTypes yield);
 public:
-    // XP2 declaration 0x21232f0
     void OnFoundCity(const GameCore::City::Instance * city);
 private:
     friend struct GrandStrategicTest;
@@ -165,7 +163,7 @@ private:
     FAutoVariable<YieldIndexList<FixedPointT<8>>, GrandStrategic> m_yieldSensitivityBoost;  // 0x388
     std::vector<int> m_favoredAgendas;  // 0x3b8
     std::vector<int> m_favoredProjects;  // 0x3d0
-    std::vector<int> m_settlementValues;  // 0x3e8
+    SettlementValues m_settlementValues;  // 0x3e8
     std::vector<int> m_unitPriorityBoost;  // 0x400
     std::vector<int> m_favoredCommemorations;  // 0x418
     GameCore::PseudoYieldIndexList<FixedPointT<8>> m_pseudoYieldPriorityBoost;  // 0x430

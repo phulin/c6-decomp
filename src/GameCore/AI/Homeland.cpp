@@ -6273,6 +6273,8 @@ GameCore::PlotCoord Homeland::FindExplorationPoint(const GameCore::Unit::Instanc
     const auto& primary = strategy.GetPrimaryRegions();
     const auto& secondary = strategy.GetSecondaryRegions();
     const auto& tertiary = strategy.GetTertiaryRegions();
+    // Each tier chooses a single nearest candidate before checking reservations and the path.
+    // A rejected candidate advances to the next tier, even if there was a distance tie.
     const auto usable = [&](const Map::Plot::Instance* plot) {
         if (!plot || forbidden(plot->plot.GetLocation())) return false;
         auto* live = unitOwner.roster->grants.FindByID(unit->GetID());

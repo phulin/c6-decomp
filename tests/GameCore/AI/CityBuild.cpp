@@ -4607,7 +4607,6 @@ int main() {
 // XP2 test 0x1fd80b0 CityBuild::InitializeLists
 // XP2 test 0x1fd81c0 CityBuild::AddPlayerAgenda
 // XP2 test 0x1fd8240 CityBuild::InitializePostLoad
-// XP2 test 0x1fd82e0 CityBuild::DoFoundCity
 // XP2 test 0x1fd8a70 CityBuild::YieldAdvantage
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate

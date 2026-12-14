@@ -17,6 +17,7 @@
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/SettlementPreference.hpp"
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -1796,7 +1797,6 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     forbidden.clear();
     check(find(true) == nearest->plot.GetLocation() && forbidden.size() == 1,
           "first pass tests the closest unrevealed area destination");
-    danger[cell->index] = 0;
     GameCore::Definition::AllowedMoveCollection moves;
     auto row = std::make_unique<GameCore::Definition::AllowedMove>();
     row->SetAllowedMoveType("Explore Land");
@@ -1805,6 +1805,128 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     AI::Homeland homeland;
     homeland.bindTurn(player, 27, moves, std::array{1});
     const auto run = [&] { return homeland.DoTurn(AI::Control::ControlPriority{0}); };
+    {
+        // A city four steps west reaches the western neighbor of the scout on its third ring.
+        auto& preferences = const_cast<GameCore::Definition::SettlementPreferenceCollection&>(
+            GameCore::Definitions::GetSettlementPreferenceDefinitions());
+        for (auto name : {"SETTLEMENT_ADDITIONAL_VALUE_PER_CITY", "SETTLEMENT_MIN_VALUE_NEEDED"}) {
+            auto entry = std::make_unique<GameCore::Definition::SettlementPreference>();
+            entry->SetPreferenceType(name);
+            entry->SetCollectionIndex(preferences.GetCount());
+            preferences.push_back(std::move(entry));
+        }
+        AI::GrandStrategic regional;
+        regional.bind(player);
+        auto& values = regional.EditSettlementValues();
+        check(values.size() == 2 && !values[0] && !values[1], "empty settlement list starts at zero");
+        values[0] = 7;
+        values[1] = 40;
+        auto& expansion = regional.GetCityPlanner();
+        expansion.ResetExpansionScore(INT32_MAX, 1);
+        check(expansion.GetExpansionScore() == INT32_MIN && !expansion.GetTurnsSinceLastCityFounding(),
+              "expansion uses the live city count and wraps at 32 bits");
+
+        auto& regions = map.EditRegions();
+        auto* center = regions.Add();
+        auto* primary = regions.Add();
+        auto* secondary = regions.Add();
+        auto* current = regions.Add();
+        auto* tertiary = regions.Add();
+        auto* edge = regions.AddChokepoint();
+        check(edge->JoinRegion(primary->GetID()) && edge->JoinRegion(secondary->GetID()), "frontier link");
+        primary->JoinTo(edge->GetID());
+        secondary->JoinTo(edge->GetID());
+        const auto assign = [&](const auto* tile, auto* region) {
+            map.regions.owners.at(tile->index) = region;
+            region->ChangePlotCount(1);
+        };
+        const auto oldCity = std::exchange(f.city.identity.location, PlotCoord{2, 6});
+        assign(f.city.GetPlot(f.map), center);
+        assign(f.neighbor(4), primary);
+        assign(f.neighbor(1), secondary);
+        assign(f.p, current);
+        assign(f.neighbor(2), current);
+        assign(f.neighbor(3), current);
+        assign(cell, tertiary);
+        assign(f.neighbor(5), tertiary);
+        AI::CityManager citiesAI{roster};
+        auto& build = citiesAI.state(f.city.GetID());
+        build.DoFoundCity();
+        using IDs = GameCore::IdList;
+        check(expansion.GetExpansionScore() == 47 &&
+              regional.GetPrimaryRegions() == IDs{center->GetID(), primary->GetID()} &&
+              regional.GetSecondaryRegions() == IDs{secondary->GetID()},
+              "city founding resets expansion and promotes the center then the third ring and its neighbor");
+
+        AI::Targets observed;
+        observed.relations = &rules.relations;
+        player.external_targets = &observed;
+        DistrictConstruction::World sites{f.world, {}};
+        CityRangeAttack::DistrictStrength strength{f.grants, rules};
+        observed.UpdateKnowledgeBase(AI::Control::ControlPriority{4}, player, sites, strength);
+        observed.CollectTargets();
+        check(regional.GetTertiaryRegions() == IDs{current->GetID(), tertiary->GetID()} &&
+              observed.GetRegionPercentRevealed(current->GetID()) == 1.f / 3.f,
+              "target observation discovers both regions from the live map");
+        const auto choose = [&](std::initializer_list<int> blocked) {
+            forbidden.clear();
+            for (int direction : blocked) forbidden.push_back(f.neighbor(direction)->location);
+            const auto result = find(true);
+            check(forbidden.size() == blocked.size() + 1 && forbidden.back() == origin,
+                  "one origin reservation per first pass");
+            return result;
+        };
+        check(choose({}) == f.neighbor(3)->location, "current region wins and map order breaks distance ties");
+        check(choose({3}) == f.neighbor(4)->location, "blocked nearest skips the rest of its tier for primary");
+        check(choose({3, 4}) == f.neighbor(1)->location, "blocked primary falls through to the chokepoint neighbor");
+        for (int d : {2, 3}) {
+            const auto index = f.neighbor(d)->index;
+            view.SetGroupRevealed(Visibility::combined, index, true);
+            danger[index] = 1;
+        }
+        observed.CollectTargets();
+        check(observed.GetRegionPercentRevealed(current->GetID()) == 1.f &&
+              choose({4, 1}) == f.neighbor(5)->location, "fully explored current region yields to known territory");
+        unit.ai_type = 2;
+        unit.operations.timer = 1;
+        f.processor.turn = observed.GetReleaseTurn();
+        check(run() && unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x40 &&
+              unit.operations.queue.front().parameters->target == f.neighbor(4)->location &&
+              unit.GetLocation() == origin && !unit.HasProcessedTurn() && !f.gameplay.calls,
+              "homeland queues the newly primary region ahead of an equally distant known region without taking a step");
+        a.operations.Clear();
+        unit.sight = 0;
+        danger[cell->index] = 0;
+        view.SetGroupVisibilityCount(Visibility::combined, cell->index, 0);
+        check(choose({4, 1, 5}) == destination && !find(false).IsValid() &&
+              !view.IsRevealed(f.neighbor(5)->index) && !f.gameplay.calls,
+              "unseen fallback is first-pass only and neither reveals plots nor consumes RNG");
+        view.SetGroupVisibilityCount(Visibility::combined, cell->index, 1);
+        unit.sight = 1;
+        for (int d : {2, 3}) {
+            view.SetGroupRevealed(Visibility::combined, f.neighbor(d)->index, false);
+            danger[f.neighbor(d)->index] = 0;
+        }
+        auto& cities = f.cities.players.at(0).cities;
+        auto& second = cities.try_emplace(43, WorkerCityID{0, 43}, f.player.religion).first->second;
+        second.identity.location = oldCity;
+        regional.OnFoundCity(&second);
+        check(expansion.GetExpansionScore() == 54 &&
+              regional.GetPrimaryRegions() == IDs{center->GetID(), primary->GetID(), tertiary->GetID(),
+                  current->GetID(), secondary->GetID()} && regional.GetSecondaryRegions() == IDs{primary->GetID()},
+              "a second center resets the score by definition index and promotes adjacent regions once");
+        map.regions.owners.at(second.GetPlot(f.map)->index) = nullptr;
+        assign(f.map.GetPlot(4, 6), regions.Add());
+        regional.OnFoundCity(&second);
+        check(regional.GetPrimaryRegions().size() == 6 && regional.GetPrimaryRegions().back() == UINT32_MAX,
+              "regionless center adds only the sentinel and skips nearby regions");
+        cities.erase(43);
+        f.city.identity.location = oldCity;
+        std::fill(map.regions.owners.begin(), map.regions.owners.end(), nullptr);
+        player.external_targets = &targets;
+        player.grand_strategic_ai = &strategy;
+        preferences.clear();
+    }
     unit.ai_type = 3;
     check(run() && homeland.remainingUnits() == GameCore::IdList{id} && unit.operations.queue.empty(),
           "other unit roles are left for later moves");

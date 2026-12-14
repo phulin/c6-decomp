@@ -1,4 +1,6 @@
 #include "GameCore/AI/CityPlanner.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/City/Founding.hpp"
 
 namespace GameCore::AI {
 
@@ -957,29 +959,11 @@ bool CityPlanner::DesiresTradeUnit() const {
     xp2::unimplemented(0x211fab0);
 }
 
-// XP2 pending 0x211fdf0
+// Linux XP2 RVA 0x211fdf0
 void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
-    /* XP2 assembly
-    0x211fdf0: push   rbp
-    0x211fdf1: push   r14
-    0x211fdf3: push   rbx
-    0x211fdf4: mov    ebx,edx
-    0x211fdf6: mov    r14d,esi
-    0x211fdf9: mov    rbp,rdi
-    0x211fdfc: mov    rdi,QWORD PTR [rbp+0x0]
-    0x211fe00: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x211fe05: mov    rdi,rax
-    0x211fe08: call   1eed140 <GameCore::Player::Cities::GetCount() const@plt>
-    0x211fe0d: imul   eax,ebx
-    0x211fe10: add    eax,r14d
-    0x211fe13: mov    DWORD PTR [rbp+0x8],eax
-    0x211fe16: mov    DWORD PTR [rbp+0xc],0x0
-    0x211fe1d: pop    rbx
-    0x211fe1e: pop    r14
-    0x211fe20: pop    rbp
-    0x211fe21: ret
-    */
-    xp2::unimplemented(0x211fdf0);
+    const unsigned count = m_player->GetCities()->Size();
+    m_expansionScore = static_cast<int>(static_cast<unsigned>(baseScore) + count * static_cast<unsigned>(perCity));
+    m_turnsSinceCityFounding = 0;
 }
 
 // XP2 pending 0x2127bc0

@@ -409,7 +409,6 @@ public:
     // XP2 declaration 0x1fd8240
     void InitializePostLoad();
     GameCore::Player::ComponentID GetComponentID() const;
-    // XP2 declaration 0x1fd82e0
     void DoFoundCity();
     // XP2 declaration 0x1fd8a70
     GameCore::FixedPoint YieldAdvantage(GameCore::YieldTypes yield, bool fullPotential) const;

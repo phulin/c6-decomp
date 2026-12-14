@@ -44,7 +44,6 @@ public:
     ::GameAttribute ScorePlot(const GameCore::AI::PlotEvaluation & plotEval, GameCore::AI::SettleScoreInformation * info) const;
     // XP2 declaration 0x211fab0
     bool DesiresTradeUnit() const;
-    // XP2 declaration 0x211fdf0
     void ResetExpansionScore(int baseScore, int perCity);
     // XP2 declaration 0x2127bc0
     void SetBaseExpansionScore(int baseScore);
@@ -56,6 +55,7 @@ public:
     int GetTurnsSinceLastCityFounding() const;
 private:
     friend struct StrategicLifetimeTest;
+    friend class GrandStrategic;
     GameCore::Player::Instance * m_player;  // 0x0
     int m_expansionScore;  // 0x8
     int m_turnsSinceCityFounding;  // 0xc

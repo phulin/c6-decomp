@@ -3773,7 +3773,7 @@ GameCore::Player::ComponentID CityBuild::GetComponentID() const {
     return {static_cast<std::int16_t>(m_playerOwner.m_value), 0x43, m_cityAiID.m_value};
 }
 
-// XP2 pending 0x1fd82e0
+// Linux XP2 RVA 0x1fd82e0
 void CityBuild::DoFoundCity() {
     /* XP2 assembly
     0x1fd82e0: push   rbp
@@ -4091,7 +4091,19 @@ void CityBuild::DoFoundCity() {
     0x1fd87b1: mov    rdi,rbx
     0x1fd87b4: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x1fd82e0);
+    auto& game = manager.roster.player.world.cities.grants.game;
+    const int id = city().GetOwner();
+    auto& owner = game.players.at(id);
+    if ((!game.IsMinor(id) && !game.IsBarbarian(id)) || Simulation::AICities::owner(manager).human ||
+        !owner.grand_strategic_ai) return;
+    if (!game.map_instance || !Context::Globals::GetContext() || Context::Globals::GetMap() != game.map_instance)
+        throw std::logic_error("NPC city founding requires its live map");
+    InitializePlotAnalyzers();
+    if (yields) CalculateYields();
+    // YieldAdvantage and the subsequent specialization and job passes remain pending.
+    auto& strategy = owner.GetGrandStrategicAI();
+    strategy.OnFoundCity(&city());
+    strategy.GetUnitProduction().CalculateBestUnitsInCity(&city(), m_cityUnitEfficiencies);
 }
 
 // XP2 pending 0x1fd8a70

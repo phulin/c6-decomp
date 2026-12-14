@@ -1,6 +1,5 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 
-// XP2 test 0x210a6c0 GrandStrategic::EditSettlementValues
 // XP2 test 0x210b410 GrandStrategic::EditFavoredAgendas
 // XP2 test 0x2110eb0 GrandStrategic::GetYieldSensitivities
 // XP2 test 0x2112870 GrandStrategic::EditFavoredCommemorations
@@ -20,7 +19,6 @@
 // XP2 test 0x2123170 GrandStrategic::OnEraChanged
 // XP2 test 0x2123270 GrandStrategic::OnPopulationChanged
 // XP2 test 0x21232e0 GrandStrategic::DesiredYieldBonus
-// XP2 test 0x21232f0 GrandStrategic::OnFoundCity
 // XP2 test 0x21235f0 GrandStrategic::IsDoneOffTurn
 // XP2 test 0x2123670 GrandStrategic::GetBestSettleLocationInArea
 // XP2 test 0x2123770 GrandStrategic::GetSettleScoreFor
