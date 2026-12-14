@@ -1,8 +1,4 @@
 #include "GameCore/AI/Control/PurchasePlotContract.hpp"
 
-// XP2 test 0x200ce00 PurchasePlotContract::Initialize
-// XP2 test 0x200ce50 PurchasePlotContract::Execute
-// XP2 test 0x200ce70 PurchasePlotContract::Update
-// XP2 test 0x200cea0 PurchasePlotContract::Validate
 // XP2 test 0x200cec0 PurchasePlotContract::Read
 // XP2 test 0x200cf00 PurchasePlotContract::Write

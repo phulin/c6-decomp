@@ -7548,227 +7548,45 @@ void Economic::AnalyzeIncome() {
     bonuses.raw /= 100;
 }
 
-// XP2 pending 0x20a47a0
+namespace {
+bool startPlotPurchase(Economic& economy, const CityBuild& build, const PlotCoord& location, FixedPoint cost) {
+    auto& manager = build.manager();
+    Simulation::CityCommandManager commands{manager.operations.Turns(), build.purchase, manager.roster.player.world.paused};
+    Simulation::PurchaseRequest request;
+    if (!commands.MakePlot(location, request) || !commands.CanStart(request)) return false;
+    // Native Start is void. Once validated, the accounts are charged even if annexation fails.
+    commands.Start(request);
+    economy.Spend(cost, Economic::SAVINGS_TYPE::EXPANSION_SAVING);
+    return true;
+}
+}
+
+// Linux XP2 RVA 0x20a47a0
 bool Economic::TryPurchasePlot(const GameCore::PlotCoord & location) {
-    /* XP2 assembly
-    0x20a47a0: push   rbp
-    0x20a47a1: push   r15
-    0x20a47a3: push   r14
-    0x20a47a5: push   r13
-    0x20a47a7: push   r12
-    0x20a47a9: push   rbx
-    0x20a47aa: sub    rsp,0x88
-    0x20a47b1: mov    QWORD PTR [rsp+0x40],rsi
-    0x20a47b6: mov    r14,rdi
-    0x20a47b9: lea    rbp,[r14+0x228]
-    0x20a47c0: mov    rdi,rbp
-    0x20a47c3: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a47c8: mov    esi,0x2
-    0x20a47cd: mov    rdi,rax
-    0x20a47d0: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a47d5: mov    r15,rax
-    0x20a47d8: mov    rdi,rbp
-    0x20a47db: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a47e0: xor    esi,esi
-    0x20a47e2: mov    rdi,rax
-    0x20a47e5: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a47ea: mov    r12,rax
-    0x20a47ed: lea    rdi,[rsp+0x38]
-    0x20a47f2: movss  xmm0,DWORD PTR [rip+0xd5646a]        # 2dfac64 <_fini+0xc90>
-    0x20a47fa: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x20a47ff: mov    rdi,QWORD PTR [r14+0xa0]
-    0x20a4806: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x20a480b: mov    rbp,rax
-    0x20a480e: mov    rdi,rbp
-    0x20a4811: call   1f11760 <GameCore::Player::Cities::begin()@plt>
-    0x20a4816: mov    QWORD PTR [rsp+0x48],rax
-    0x20a481b: mov    rdi,rbp
-    0x20a481e: call   1e8e6c0 <GameCore::Player::Cities::end()@plt>
-    0x20a4823: mov    QWORD PTR [rsp+0x10],rax
-    0x20a4828: lea    rdi,[rsp+0x48]
-    0x20a482d: lea    rsi,[rsp+0x10]
-    0x20a4832: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x20a4837: test   al,al
-    0x20a4839: je     20a4a09
-    0x20a483f: mov    QWORD PTR [rsp+0x70],r12
-    0x20a4844: mov    QWORD PTR [rsp+0x78],r15
-    0x20a4849: mov    QWORD PTR [rsp+0x68],r14
-    0x20a484e: mov    ebx,0xffffffff
-    0x20a4853: xor    eax,eax
-    0x20a4855: mov    QWORD PTR [rsp+0x20],rax
-    0x20a485a: lea    r15,[rsp+0x48]
-    0x20a485f: lea    r14,[rsp+0x80]
-    0x20a4867: lea    r12,[rsp+0x10]
-    0x20a486c: nop    DWORD PTR [rax+0x0]
-    0x20a4870: mov    rdi,r15
-    0x20a4873: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x20a4878: mov    r13,rax
-    0x20a487b: mov    rdi,r13
-    0x20a487e: call   1e8c9b0 <GameCore::City::Instance::GetGold() const@plt>
-    0x20a4883: mov    rbp,rax
-    0x20a4886: mov    rdi,r14
-    0x20a4889: mov    rsi,QWORD PTR [rsp+0x40]
-    0x20a488e: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x20a4893: xor    edx,edx
-    0x20a4895: mov    rdi,rbp
-    0x20a4898: mov    rsi,r14
-    0x20a489b: call   1fb1780 <GameCore::City::Gold::GetPlotPurchaseCost(GameCore::PlotCoord, bool) const@plt>
-    0x20a48a0: test   eax,eax
-    0x20a48a2: jle    20a48bd
-    0x20a48a4: cmp    QWORD PTR [rsp+0x20],0x0
-    0x20a48aa: sete   cl
-    0x20a48ad: cmp    eax,ebx
-    0x20a48af: setl   dl
-    0x20a48b2: or     dl,cl
-    0x20a48b4: je     20a48bd
-    0x20a48b6: mov    ebx,eax
-    0x20a48b8: mov    QWORD PTR [rsp+0x20],r13
-    0x20a48bd: mov    rdi,r15
-    0x20a48c0: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x20a48c5: mov    rdi,r15
-    0x20a48c8: mov    rsi,r12
-    0x20a48cb: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x20a48d0: test   al,al
-    0x20a48d2: jne    20a4870
-    0x20a48d4: cmp    QWORD PTR [rsp+0x20],0x0
-    0x20a48da: je     20a4a09
-    0x20a48e0: lea    r14,[rsp+0x10]
-    0x20a48e5: mov    rdi,r14
-    0x20a48e8: mov    r12d,ebx
-    0x20a48eb: mov    esi,r12d
-    0x20a48ee: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a48f3: lea    rbp,[rsp+0x48]
-    0x20a48f8: lea    rsi,[rsp+0x38]
-    0x20a48fd: mov    rdi,rbp
-    0x20a4900: mov    rdx,r14
-    0x20a4903: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x20a4908: mov    r14,QWORD PTR [rsp+0x78]
-    0x20a490d: mov    rdi,r14
-    0x20a4910: mov    rsi,rbp
-    0x20a4913: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x20a4918: test   al,al
-    0x20a491a: je     20a4a09
-    0x20a4920: lea    rbp,[rsp+0x8]
-    0x20a4925: mov    rdi,rbp
-    0x20a4928: mov    rsi,r14
-    0x20a492b: mov    r15,QWORD PTR [rsp+0x70]
-    0x20a4930: mov    rdx,r15
-    0x20a4933: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x20a4938: mov    rdi,rbp
-    0x20a493b: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x20a4940: cmp    eax,r12d
-    0x20a4943: jl     20a4a09
-    0x20a4949: lea    rbp,[rsp+0x48]
-    0x20a494e: mov    rdi,rbp
-    0x20a4951: call   1eeea20 <GameCore::City::Commands::Request::Request()@plt>
-    0x20a4956: mov    rdi,QWORD PTR [rsp+0x40]
-    0x20a495b: mov    rsi,rbp
-    0x20a495e: call   1e405c0 <GameCore::City::Commands::Purchase::MakeRequest(GameCore::PlotCoord const&, GameCore::City::Commands::Request*)@plt>
-    0x20a4963: mov    r12,QWORD PTR [rsp+0x68]
-    0x20a4968: test   al,al
-    0x20a496a: je     20a49ff
-    0x20a4970: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x20a4975: mov    rbp,QWORD PTR [rax]
-    0x20a4978: lea    rcx,[rsp+0x48]
-    0x20a497d: xor    edx,edx
-    0x20a497f: xor    r8d,r8d
-    0x20a4982: xor    r9d,r9d
-    0x20a4985: mov    rdi,rax
-    0x20a4988: mov    rsi,QWORD PTR [rsp+0x20]
-    0x20a498d: call   QWORD PTR [rbp+0x50]
-    0x20a4990: test   al,al
-    0x20a4992: je     20a49ff
-    0x20a4994: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x20a4999: mov    rbp,QWORD PTR [rax]
-    0x20a499c: lea    rcx,[rsp+0x48]
-    0x20a49a1: xor    edx,edx
-    0x20a49a3: mov    rdi,rax
-    0x20a49a6: mov    rsi,QWORD PTR [rsp+0x20]
-    0x20a49ab: call   QWORD PTR [rbp+0x58]
-    0x20a49ae: lea    rdi,[rsp+0x8]
-    0x20a49b3: mov    esi,ebx
-    0x20a49b5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a49ba: lea    rdi,[rsp+0x30]
-    0x20a49bf: lea    rsi,[rsp+0x8]
-    0x20a49c4: mov    rdx,r14
-    0x20a49c7: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a49cc: lea    rdi,[rsp+0x18]
-    0x20a49d1: xor    esi,esi
-    0x20a49d3: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a49d8: lea    rdi,[rsp+0x30]
-    0x20a49dd: lea    rsi,[rsp+0x18]
-    0x20a49e2: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a49e7: test   al,al
-    0x20a49e9: je     20a4a1d
-    0x20a49eb: lea    rdi,[rsp+0x10]
-    0x20a49f0: lea    rsi,[rsp+0x8]
-    0x20a49f5: mov    rdx,r14
-    0x20a49f8: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a49fd: jmp    20a4a29
-    0x20a49ff: lea    rdi,[rsp+0x48]
-    0x20a4a04: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x20a4a09: xor    eax,eax
-    0x20a4a0b: add    rsp,0x88
-    0x20a4a12: pop    rbx
-    0x20a4a13: pop    r12
-    0x20a4a15: pop    r13
-    0x20a4a17: pop    r14
-    0x20a4a19: pop    r15
-    0x20a4a1b: pop    rbp
-    0x20a4a1c: ret
-    0x20a4a1d: lea    rdi,[rsp+0x10]
-    0x20a4a22: xor    esi,esi
-    0x20a4a24: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a4a29: lea    rsi,[rsp+0x10]
-    0x20a4a2e: mov    rdi,r15
-    0x20a4a31: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a4a36: lea    rdi,[rsp+0x28]
-    0x20a4a3b: lea    rdx,[rsp+0x8]
-    0x20a4a40: mov    rsi,r14
-    0x20a4a43: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a4a48: lea    rdi,[rsp+0x18]
-    0x20a4a4d: xor    esi,esi
-    0x20a4a4f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a4a54: lea    rdi,[rsp+0x28]
-    0x20a4a59: lea    rsi,[rsp+0x18]
-    0x20a4a5e: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a4a63: test   al,al
-    0x20a4a65: je     20a4a7b
-    0x20a4a67: lea    rdi,[rsp+0x10]
-    0x20a4a6c: lea    rdx,[rsp+0x8]
-    0x20a4a71: mov    rsi,r14
-    0x20a4a74: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a4a79: jmp    20a4a87
-    0x20a4a7b: lea    rdi,[rsp+0x10]
-    0x20a4a80: xor    esi,esi
-    0x20a4a82: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a4a87: lea    rsi,[rsp+0x10]
-    0x20a4a8c: mov    rdi,r14
-    0x20a4a8f: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20a4a94: lea    rsi,[r12+0x128]
-    0x20a4a9c: lea    rdi,[rsp+0x10]
-    0x20a4aa1: lea    rdx,[rsp+0x8]
-    0x20a4aa6: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a4aab: add    r12,0x118
-    0x20a4ab2: lea    rsi,[rsp+0x10]
-    0x20a4ab7: mov    rdi,r12
-    0x20a4aba: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a4abf: lea    rdi,[rsp+0x48]
-    0x20a4ac4: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x20a4ac9: mov    al,0x1
-    0x20a4acb: jmp    20a4a0b
-    0x20a4ad0: jmp    20a4ada
-    0x20a4ad2: jmp    20a4ada
-    0x20a4ad4: jmp    20a4ada
-    0x20a4ad6: jmp    20a4ada
-    0x20a4ad8: jmp    20a4ada
-    0x20a4ada: mov    rbx,rax
-    0x20a4add: lea    rdi,[rsp+0x48]
-    0x20a4ae2: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x20a4ae7: mov    rdi,rbx
-    0x20a4aea: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x20a47a0);
+    auto* cities = m_player->EditCities();
+    if (!cities) return false;
+    const CityBuild* best = nullptr;
+    int quote = -1;
+    for (auto it = cities->Begin(); it != cities->End(); ++it) {
+        const auto& city = it->second;
+        if (!city.HasCityBuildAI()) continue;
+        const auto& build = city.GetCityBuildAI();
+        if (!build.purchase) continue;
+        const int price = build.purchase->GetPlotPurchaseCost(location, false);
+        if (price > 0 && (!best || price < quote)) {
+            best = &build;
+            quote = price;
+        }
+    }
+    if (!best) return false;
+    const FixedPoint cost{quote};
+    auto minimum = FixedPoint{0.25f};
+    minimum *= cost;
+    auto available = savings()[unsigned(SAVINGS_TYPE::EXPANSION_SAVING)];
+    if (available < minimum) return false;
+    available += savings()[unsigned(SAVINGS_TYPE::SLUSH_FUND)];
+    if (available.AsInt() < quote) return false;
+    return startPlotPurchase(*this, *best, location, cost);
 }
 
 // XP2 pending 0x20a5050
@@ -8064,74 +7882,17 @@ bool Economic::TryUpgradeUnit(GameCore::Unit::Instance* unit) {
     return Simulation::UnitCommands::TryUpgradeCommand(upgrades, *unit, request);
 }
 
-// XP2 pending 0x20a5770
+// Linux XP2 RVA 0x20a5770
 bool Economic::CanPurchasePlot(const GameCore::PlotCoord & location) const {
-    /* XP2 assembly
-    0x20a5770: push   r15
-    0x20a5772: push   r14
-    0x20a5774: push   r13
-    0x20a5776: push   r12
-    0x20a5778: push   rbx
-    0x20a5779: sub    rsp,0x20
-    0x20a577d: mov    r14,rsi
-    0x20a5780: mov    rbx,rdi
-    0x20a5783: mov    rdi,r14
-    0x20a5786: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x20a578b: test   al,al
-    0x20a578d: je     20a5836
-    0x20a5793: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a579a: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x20a579f: mov    rdi,rax
-    0x20a57a2: call   1e17130 <GameCore::Player::Cities::GetList() const@plt>
-    0x20a57a7: mov    rbx,rax
-    0x20a57aa: mov    rdi,rbx
-    0x20a57ad: call   1f56590 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin() const@plt>
-    0x20a57b2: mov    QWORD PTR [rsp+0x10],rax
-    0x20a57b7: mov    rdi,rbx
-    0x20a57ba: call   1f3a150 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end() const@plt>
-    0x20a57bf: mov    QWORD PTR [rsp+0x8],rax
-    0x20a57c4: lea    rdi,[rsp+0x10]
-    0x20a57c9: lea    rsi,[rsp+0x8]
-    0x20a57ce: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x20a57d3: test   al,al
-    0x20a57d5: je     20a5836
-    0x20a57d7: lea    r13,[rsp+0x10]
-    0x20a57dc: lea    r15,[rsp+0x18]
-    0x20a57e1: lea    r12,[rsp+0x8]
-    0x20a57e6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x20a57f0: mov    rdi,r13
-    0x20a57f3: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x20a57f8: mov    rdi,rax
-    0x20a57fb: call   1e8c9b0 <GameCore::City::Instance::GetGold() const@plt>
-    0x20a5800: mov    rbx,rax
-    0x20a5803: mov    rdi,r15
-    0x20a5806: mov    rsi,r14
-    0x20a5809: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x20a580e: xor    edx,edx
-    0x20a5810: mov    rdi,rbx
-    0x20a5813: mov    rsi,r15
-    0x20a5816: call   1fb1780 <GameCore::City::Gold::GetPlotPurchaseCost(GameCore::PlotCoord, bool) const@plt>
-    0x20a581b: test   eax,eax
-    0x20a581d: jg     20a5846
-    0x20a581f: mov    rdi,r13
-    0x20a5822: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x20a5827: mov    rdi,r13
-    0x20a582a: mov    rsi,r12
-    0x20a582d: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x20a5832: test   al,al
-    0x20a5834: jne    20a57f0
-    0x20a5836: xor    eax,eax
-    0x20a5838: add    rsp,0x20
-    0x20a583c: pop    rbx
-    0x20a583d: pop    r12
-    0x20a583f: pop    r13
-    0x20a5841: pop    r14
-    0x20a5843: pop    r15
-    0x20a5845: ret
-    0x20a5846: mov    al,0x1
-    0x20a5848: jmp    20a5838
-    */
-    ::xp2::unimplemented(0x20a5770);
+    if (!location.IsValid()) return false;
+    const auto* cities = m_player->GetCities();
+    if (!cities) return false;
+    for (const auto& [id, city] : cities->GetList()) {
+        if (!city.HasCityBuildAI()) continue;
+        const auto* purchase = city.GetCityBuildAI().purchase;
+        if (purchase && purchase->GetPlotPurchaseCost(location, false) > 0) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20a5850
@@ -8838,7 +8599,7 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     }
     balance() = FixedPoint::FromRaw(treasury.GetGoldBalance());
 
-    // Contract processing and discretionary purchases precede maintenance in XP2.
+    if (!config.IsHuman()) PurchasePlots();
     if (!config.IsHuman() && delta.raw < 0) {
         FixedPoint needed;
         auto threshold = delta;
@@ -9187,241 +8948,27 @@ void Economic::PurchaseGreatPeople() {
     ::xp2::unimplemented(0x20a6470);
 }
 
-// XP2 pending 0x20a69f0
+// Linux XP2 RVA 0x20a69f0
 void Economic::PurchasePlots() {
-    /* XP2 assembly
-    0x20a69f0: push   rbp
-    0x20a69f1: push   r15
-    0x20a69f3: push   r14
-    0x20a69f5: push   r13
-    0x20a69f7: push   r12
-    0x20a69f9: push   rbx
-    0x20a69fa: sub    rsp,0x88
-    0x20a6a01: mov    rbp,rdi
-    0x20a6a04: lea    rbx,[rbp+0x228]
-    0x20a6a0b: mov    rdi,rbx
-    0x20a6a0e: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a6a13: mov    esi,0x2
-    0x20a6a18: mov    rdi,rax
-    0x20a6a1b: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a6a20: mov    QWORD PTR [rsp+0x8],rax
-    0x20a6a25: mov    rdi,rbx
-    0x20a6a28: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a6a2d: xor    esi,esi
-    0x20a6a2f: mov    rdi,rax
-    0x20a6a32: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a6a37: mov    QWORD PTR [rsp+0x20],rax
-    0x20a6a3c: lea    rdi,[rsp+0x18]
-    0x20a6a41: movss  xmm0,DWORD PTR [rip+0xd5590b]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x20a6a49: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x20a6a4e: mov    rbx,rbp
-    0x20a6a51: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x20a6a58: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x20a6a5d: mov    r15,rax
-    0x20a6a60: mov    rdi,r15
-    0x20a6a63: call   1fa1310 <GameCore::Player::Cities::Begin()@plt>
-    0x20a6a68: mov    QWORD PTR [rsp+0x28],rax
-    0x20a6a6d: mov    rdi,r15
-    0x20a6a70: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
-    0x20a6a75: mov    QWORD PTR [rsp+0x30],rax
-    0x20a6a7a: lea    rdi,[rsp+0x28]
-    0x20a6a7f: lea    rsi,[rsp+0x30]
-    0x20a6a84: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x20a6a89: test   al,al
-    0x20a6a8b: je     20a6d4b
-    0x20a6a91: lea    rax,[rbx+0x128]
-    0x20a6a98: mov    QWORD PTR [rsp+0x58],rax
-    0x20a6a9d: add    rbx,0x118
-    0x20a6aa4: mov    QWORD PTR [rsp+0x50],rbx
-    0x20a6aa9: lea    rbp,[rsp+0x28]
-    0x20a6aae: lea    r14,[rsp+0x78]
-    0x20a6ab3: lea    rbx,[rsp+0x30]
-    0x20a6ab8: jmp    20a6b70
-    0x20a6abd: xor    esi,esi
-    0x20a6abf: mov    rdi,rsp
-    0x20a6ac2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a6ac7: mov    rdi,QWORD PTR [rsp+0x20]
-    0x20a6acc: mov    rsi,rsp
-    0x20a6acf: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a6ad4: lea    rbx,[rsp+0x60]
-    0x20a6ad9: mov    rdi,rbx
-    0x20a6adc: mov    rsi,QWORD PTR [rsp+0x8]
-    0x20a6ae1: mov    rdx,r14
-    0x20a6ae4: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a6ae9: xor    esi,esi
-    0x20a6aeb: lea    rdi,[rsp+0x10]
-    0x20a6af0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a6af5: mov    rdi,rbx
-    0x20a6af8: lea    rsi,[rsp+0x10]
-    0x20a6afd: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a6b02: test   al,al
-    0x20a6b04: je     20a6b18
-    0x20a6b06: mov    rdi,rsp
-    0x20a6b09: mov    rsi,QWORD PTR [rsp+0x8]
-    0x20a6b0e: mov    rdx,r14
-    0x20a6b11: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a6b16: jmp    20a6b22
-    0x20a6b18: xor    esi,esi
-    0x20a6b1a: mov    rdi,rsp
-    0x20a6b1d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a6b22: mov    rdi,QWORD PTR [rsp+0x8]
-    0x20a6b27: mov    rbx,rsp
-    0x20a6b2a: mov    rsi,rbx
-    0x20a6b2d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20a6b32: mov    rdi,rbx
-    0x20a6b35: mov    rsi,QWORD PTR [rsp+0x58]
-    0x20a6b3a: mov    rdx,r14
-    0x20a6b3d: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a6b42: mov    rdi,QWORD PTR [rsp+0x50]
-    0x20a6b47: mov    rsi,rsp
-    0x20a6b4a: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a6b4f: lea    rbx,[rsp+0x30]
-    0x20a6b54: mov    rdi,rbx
-    0x20a6b57: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x20a6b5c: jmp    20a6d23
-    0x20a6b61: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20a6b70: mov    rdi,rbp
-    0x20a6b73: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x20a6b78: mov    rdi,rax
-    0x20a6b7b: call   1fb6920 <GameCore::City::Instance::GetCityBuildAI() const@plt>
-    0x20a6b80: mov    rdi,rax
-    0x20a6b83: call   1f1e560 <GameCore::AI::CityBuild::GetBestPlotToBuy() const@plt>
-    0x20a6b88: mov    r12,rax
-    0x20a6b8b: mov    rdi,r12
-    0x20a6b8e: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x20a6b93: test   al,al
-    0x20a6b95: je     20a6d23
-    0x20a6b9b: mov    r13,rbp
-    0x20a6b9e: mov    rdi,rbp
-    0x20a6ba1: call   1fa9010 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x20a6ba6: mov    rdi,rax
-    0x20a6ba9: call   1e8c9b0 <GameCore::City::Instance::GetGold() const@plt>
-    0x20a6bae: mov    rbx,rax
-    0x20a6bb1: mov    rbp,r14
-    0x20a6bb4: lea    r14,[rsp+0x80]
-    0x20a6bbc: mov    rdi,r14
-    0x20a6bbf: mov    rsi,r12
-    0x20a6bc2: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x20a6bc7: xor    edx,edx
-    0x20a6bc9: mov    rdi,rbx
-    0x20a6bcc: lea    rbx,[rsp+0x30]
-    0x20a6bd1: mov    rsi,r14
-    0x20a6bd4: mov    r14,rbp
-    0x20a6bd7: call   1fb1780 <GameCore::City::Gold::GetPlotPurchaseCost(GameCore::PlotCoord, bool) const@plt>
-    0x20a6bdc: mov    rdi,r14
-    0x20a6bdf: mov    esi,eax
-    0x20a6be1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a6be6: xor    esi,esi
-    0x20a6be8: mov    rdi,rbx
-    0x20a6beb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a6bf0: mov    rdi,r14
-    0x20a6bf3: mov    rsi,rbx
-    0x20a6bf6: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x20a6bfb: test   al,al
-    0x20a6bfd: je     20a6d20
-    0x20a6c03: lea    rbp,[rsp+0x70]
-    0x20a6c08: mov    rdi,rbp
-    0x20a6c0b: mov    rsi,QWORD PTR [rsp+0x8]
-    0x20a6c10: mov    rdx,QWORD PTR [rsp+0x20]
-    0x20a6c15: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x20a6c1a: mov    rdi,rbp
-    0x20a6c1d: mov    rsi,r14
-    0x20a6c20: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a6c25: test   al,al
-    0x20a6c27: je     20a6d20
-    0x20a6c2d: mov    rbp,rsp
-    0x20a6c30: mov    rdi,rbp
-    0x20a6c33: lea    rsi,[rsp+0x18]
-    0x20a6c38: mov    rdx,r14
-    0x20a6c3b: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x20a6c40: mov    rdi,QWORD PTR [rsp+0x8]
-    0x20a6c45: mov    rsi,rbp
-    0x20a6c48: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a6c4d: test   al,al
-    0x20a6c4f: mov    rbp,r13
-    0x20a6c52: je     20a6d23
-    0x20a6c58: mov    rdi,rbx
-    0x20a6c5b: call   1eeea20 <GameCore::City::Commands::Request::Request()@plt>
-    0x20a6c60: mov    rdi,r12
-    0x20a6c63: mov    rsi,rbx
-    0x20a6c66: call   1e405c0 <GameCore::City::Commands::Purchase::MakeRequest(GameCore::PlotCoord const&, GameCore::City::Commands::Request*)@plt>
-    0x20a6c6b: test   al,al
-    0x20a6c6d: je     20a6b4f
-    0x20a6c73: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x20a6c78: mov    rbx,rax
-    0x20a6c7b: mov    rax,QWORD PTR [rbx]
-    0x20a6c7e: mov    r12,QWORD PTR [rax+0x50]
-    0x20a6c82: mov    rdi,rbp
-    0x20a6c85: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x20a6c8a: xor    edx,edx
-    0x20a6c8c: xor    r8d,r8d
-    0x20a6c8f: xor    r9d,r9d
-    0x20a6c92: mov    rdi,rbx
-    0x20a6c95: mov    rsi,rax
-    0x20a6c98: lea    rcx,[rsp+0x30]
-    0x20a6c9d: call   r12
-    0x20a6ca0: test   al,al
-    0x20a6ca2: je     20a6b4f
-    0x20a6ca8: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
-    0x20a6cad: mov    rbx,rax
-    0x20a6cb0: mov    rax,QWORD PTR [rbx]
-    0x20a6cb3: mov    r12,QWORD PTR [rax+0x58]
-    0x20a6cb7: mov    rdi,rbp
-    0x20a6cba: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x20a6cbf: xor    edx,edx
-    0x20a6cc1: mov    rdi,rbx
-    0x20a6cc4: mov    rsi,rax
-    0x20a6cc7: lea    rcx,[rsp+0x30]
-    0x20a6ccc: call   r12
-    0x20a6ccf: lea    rbx,[rsp+0x68]
-    0x20a6cd4: mov    rdi,rbx
-    0x20a6cd7: mov    rsi,r14
-    0x20a6cda: mov    rdx,QWORD PTR [rsp+0x8]
-    0x20a6cdf: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a6ce4: xor    esi,esi
-    0x20a6ce6: lea    rdi,[rsp+0x10]
-    0x20a6ceb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a6cf0: mov    rdi,rbx
-    0x20a6cf3: lea    rsi,[rsp+0x10]
-    0x20a6cf8: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a6cfd: test   al,al
-    0x20a6cff: je     20a6abd
-    0x20a6d05: mov    rdi,rsp
-    0x20a6d08: mov    rsi,r14
-    0x20a6d0b: mov    rdx,QWORD PTR [rsp+0x8]
-    0x20a6d10: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a6d15: jmp    20a6ac7
-    0x20a6d1a: nop    WORD PTR [rax+rax*1+0x0]
-    0x20a6d20: mov    rbp,r13
-    0x20a6d23: mov    rdi,rbp
-    0x20a6d26: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x20a6d2b: mov    rdi,r15
-    0x20a6d2e: call   1ed11e0 <GameCore::Player::Cities::End()@plt>
-    0x20a6d33: mov    QWORD PTR [rsp+0x30],rax
-    0x20a6d38: mov    rdi,rbp
-    0x20a6d3b: mov    rsi,rbx
-    0x20a6d3e: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x20a6d43: test   al,al
-    0x20a6d45: jne    20a6b70
-    0x20a6d4b: add    rsp,0x88
-    0x20a6d52: pop    rbx
-    0x20a6d53: pop    r12
-    0x20a6d55: pop    r13
-    0x20a6d57: pop    r14
-    0x20a6d59: pop    r15
-    0x20a6d5b: pop    rbp
-    0x20a6d5c: ret
-    0x20a6d5d: jmp    20a6d65
-    0x20a6d5f: jmp    20a6d65
-    0x20a6d61: jmp    20a6d65
-    0x20a6d63: jmp    20a6d65
-    0x20a6d65: mov    rbx,rax
-    0x20a6d68: lea    rdi,[rsp+0x30]
-    0x20a6d6d: call   1e6e6c0 <GameCore::City::Commands::Command::~Command()@plt>
-    0x20a6d72: mov    rdi,rbx
-    0x20a6d75: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x20a69f0);
+    auto* cities = m_player->EditCities();
+    if (!cities) return;
+    const auto& expansion = savings()[unsigned(SAVINGS_TYPE::EXPANSION_SAVING)];
+    const auto& slush = savings()[unsigned(SAVINGS_TYPE::SLUSH_FUND)];
+    for (auto it = cities->Begin(); it != cities->End(); ++it) {
+        const auto& city = it->second;
+        if (!city.HasCityBuildAI()) continue;
+        const auto& build = city.GetCityBuildAI();
+        const auto& location = build.GetBestPlotToBuy();
+        if (!location.IsValid() || !build.purchase) continue;
+        const FixedPoint cost{build.purchase->GetPlotPurchaseCost(location, false)};
+        if (cost.raw < 0) continue;
+        auto available = expansion;
+        available += slush;
+        if (!(cost < available)) continue;
+        auto minimum = FixedPoint{0.5f};
+        minimum *= cost;
+        if (minimum < expansion) startPlotPurchase(*this, build, location, cost);
+    }
 }
 
 // XP2 pending 0x20a6d80

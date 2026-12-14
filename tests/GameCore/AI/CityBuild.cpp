@@ -3508,6 +3508,81 @@ void recommendationOrder(Fixture& f) {
     f.queue.effects.delayed_death = false;
 }
 
+void plotContracts() {
+    using namespace GameCore::AI::Control;
+    using GameCore::FixedPoint;
+    struct RestoreContext {
+        GameCore::Context::Instance* saved = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = saved; }
+    } restore;
+    Fixture f;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    f.game.player_to_index[0] = 0;
+    f.game.grants = &f.grants;
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    Wonders::World land{builder};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    auto& economy = f.manager.economy;
+    f.ai();
+    f.record.EditCulture().Initialize(f.record);
+    f.purchase.territory = &f.cities;
+    f.purchase.plot_purchase_enabled = true;
+    f.cities.EditCityAttributes(*f.map.GetPlot(center)).SetOwningCity(f.record.key);
+    auto& other = f.add(first + 1, {14, 8});
+    CityPurchase second{other.queue, first + 1, f.purchase.treasury, f.roster.grants.religion, f.faith_inputs, f};
+    second.territory = &f.cities;
+    second.plot_purchase_enabled = true;
+    f.manager.state(first + 1).purchase = &second;
+    f.cities.EditCityAttributes(*f.map.GetPlot(other.GetLocation())).SetOwningCity(other.key);
+    Test::DefinitionContext context{f.game};
+    const PlotCoord target{13, 8};
+    const int cost = f.purchase.GetPlotPurchaseCost(target);
+    check(cost > 0 && second.GetPlotPurchaseCost(target) == cost && !economy.CanPurchasePlot(center) &&
+          !economy.CanPurchasePlot(PlotCoord::Default()), "equal live city quotes and rejected locations");
+    Factory factory;
+    auto raw = factory.CreateContract(ContractType::PurchasePlot);
+    auto* plot = raw.As<PurchasePlotContract>();
+    plot->instance = &player;
+    auto handle = plot->Initialize(target, GameCore::PlayerTypes{0}, 19, 4);
+    check(handle->GetOwner() == 19 && handle->GetPriority() == 4 && handle->GetProgress() == Progress::claimed &&
+          handle->Update(economy) && handle->Validate(economy), "plot contract validates without consulting savings");
+
+    const int quarter = cost * gold / 4;
+    economy.balance() = 600;
+    economy.setSavings({FixedPoint::FromRaw(3 * quarter), 600 - cost, FixedPoint::FromRaw(quarter)});
+    check(!handle->Execute(economy) && economy.balance() == 600 && f.purchase.treasury.GetGoldBalance() == 600 * gold,
+          "the stock minor level cannot annex with gold even with sufficient savings");
+    f.cities.annex_with_gold.insert(Religion::minor_level);
+    --economy.savings()[2].raw;
+    ++economy.savings()[0].raw;
+    check(!economy.TryPurchasePlot(target), "one Q8 step below a quarter fails at full combined cost");
+    ++economy.savings()[2].raw;
+    economy.savings()[0].raw -= 2;
+    check(!economy.TryPurchasePlot(target), "fractional shortfall fails the integer combined test");
+    ++economy.savings()[0].raw;
+    int reports = 0;
+    f.purchase.plot_report = [&](PlotCoord location) {
+        ++reports;
+        check(location == target && economy.balance() == 600 &&
+              f.purchase.treasury.GetGoldBalance() == (600 - cost) * gold,
+              "first equal quote wins and treasury is debited before AI accounting");
+    };
+    check(handle->Execute(economy) && reports == 1 && economy.balance() == 600 - cost &&
+          economy.savings()[2] == 0 && economy.savings()[0] == 0 &&
+          f.cities.GetCityAttributes(*f.map.GetPlot(target)).purchased == f.record.key &&
+          !handle->Update(economy) && !handle->Validate(economy) && !handle->Execute(economy) &&
+          handle->GetProgress() == Progress::claimed && !f.gameplay.calls && !f.map_random.calls,
+          "inclusive contract limits buy once without changing progress or drawing RNG");
+}
+
 void plotEvaluations() {
     using namespace GameCore::Definitions;
     using Hex = FoundCity::CityHexspace;
@@ -3793,6 +3868,29 @@ void plotEvaluations() {
     f.turns.players[0].human = false;
     check(ai.GetBestPlotToBuy() == second->location && !ai.NumUnimprovedResources(resource),
           "a featureless purchasable resource replaces a featured one even without a positive bid");
+    // Reuse the live resource selected by the city evaluator.
+    f.record.EditCulture().Initialize(f.record);
+    f.purchase.territory = &f.cities;
+    f.purchase.plot_purchase_enabled = true;
+    f.cities.EditCityAttributes(*f.map.GetPlot(center)).SetOwningCity(f.record.key);
+    auto& economy = f.manager.economy;
+    const int quote = f.purchase.GetPlotPurchaseCost(second->location);
+    check(quote > 0 && economy.CanPurchasePlot(second->location), "the revealed frontier resource has a legal quote");
+    const auto half = GameCore::FixedPoint::FromRaw(quote * gold / 2);
+    economy.balance() = 600;
+    economy.setSavings({half, 600 - quote, half});
+    f.cities.annex_with_gold.insert(Religion::minor_level);
+    ++economy.savings()[0].raw;
+    economy.PurchasePlots();
+    economy.savings()[0].raw -= 2;
+    ++economy.savings()[2].raw;
+    economy.PurchasePlots();
+    check(economy.balance() == 600, "automatic expansion requires strictly more than half and more than the total");
+    ++economy.savings()[0].raw;
+    economy.PurchasePlots();
+    check(economy.balance() == 600 - quote && economy.savings()[0].raw == 1 && economy.savings()[2] == 0 &&
+          f.purchase.treasury.GetGoldBalance() == (600 - quote) * gold && !economy.CanPurchasePlot(second->location),
+          "automatic purchase uses the analyzed resource and preserves fractional surplus");
     tile.feature = -1;
     evaluator.Execute(0);
     ai.AnalyzeCityPlots();
@@ -7358,6 +7456,7 @@ int main() {
     registration();
     cityBuildArchive();
     jobs();
+    plotContracts();
     plotEvaluations();
     traderValues();
     unitValues();
@@ -7429,10 +7528,7 @@ int main() {
 // XP2 test 0x20a3f70 Economic::InitArchive
 // XP2 test 0x20a4280 Economic::InitializePostLoad
 // XP2 test 0x20a42d0 Economic::AddPlayerAgenda
-// XP2 test 0x20a47a0 Economic::TryPurchasePlot
 // XP2 test 0x20a5050 Economic::TryPurchaseBuilding
-// XP2 test 0x20a5770 Economic::CanPurchasePlot
 // XP2 test 0x20a6470 Economic::PurchaseGreatPeople
-// XP2 test 0x20a69f0 Economic::PurchasePlots
 // XP2 test 0x20a6d80 Economic::PayOffTribes
 // XP2 test 0x20a7470 Economic::ReceiveContract

@@ -1,3 +1,5 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/AI/Control/PurchasePlotContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 
@@ -7,79 +9,26 @@ namespace GameCore::AI::Control {
 PurchasePlotContract::PurchasePlotContract()
     : m_purchasePlot("m_purchasePlot", archive, PlotCoord::Default()) {}
 
-// XP2 pending 0x200ce00
+// Linux XP2 RVA 0x200ce00
 GameCore::AI::Control::Handle PurchasePlotContract::Initialize(const GameCore::PlotCoord & location, GameCore::PlayerTypes player, GameCore::IDType owner, int priority) {
-    /* XP2 assembly
-    0x200ce00: push   rbp
-    0x200ce01: push   r15
-    0x200ce03: push   r14
-    0x200ce05: push   r12
-    0x200ce07: push   rbx
-    0x200ce08: mov    r14d,r9d
-    0x200ce0b: mov    r15d,r8d
-    0x200ce0e: mov    r12d,ecx
-    0x200ce11: mov    rbp,rsi
-    0x200ce14: mov    rbx,rdi
-    0x200ce17: lea    rdi,[rbp+0x170]
-    0x200ce1e: mov    rsi,rdx
-    0x200ce21: call   1ec4810 <void CopyAssignment<GameCore::PlotCoord, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract> >(FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract>&, GameCore::PlotCoord const&)@plt>
-    0x200ce26: mov    rdi,rbx
-    0x200ce29: mov    rsi,rbp
-    0x200ce2c: mov    edx,r12d
-    0x200ce2f: mov    ecx,r15d
-    0x200ce32: mov    r8d,r14d
-    0x200ce35: call   1f262b0 <GameCore::AI::Control::Contract::InitializeBase(GameCore::PlayerTypes, unsigned int, int)@plt>
-    0x200ce3a: mov    rax,rbx
-    0x200ce3d: pop    rbx
-    0x200ce3e: pop    r12
-    0x200ce40: pop    r14
-    0x200ce42: pop    r15
-    0x200ce44: pop    rbp
-    0x200ce45: ret
-    */
-    xp2::unimplemented(0x200ce00);
+    m_purchasePlot.edit() = location;
+    return InitializeBase(player, owner, priority);
 }
 
-// XP2 pending 0x200ce50
+// Linux XP2 RVA 0x200ce50
 bool PurchasePlotContract::Execute(GameCore::AI::Economic & controller) {
-    /* XP2 assembly
-    0x200ce50: lea    rax,[rdi+0x180]
-    0x200ce57: mov    rdi,rsi
-    0x200ce5a: mov    rsi,rax
-    0x200ce5d: jmp    1f75930 <GameCore::AI::Economic::TryPurchasePlot(GameCore::PlotCoord const&)@plt>
-    */
-    xp2::unimplemented(0x200ce50);
+    return controller.TryPurchasePlot(m_purchasePlot.m_value);
 }
 
-// XP2 pending 0x200ce70
+// Linux XP2 RVA 0x200ce70
 bool PurchasePlotContract::Update(const GameCore::AI::Economic & controller) {
-    /* XP2 assembly
-    0x200ce70: push   rbx
-    0x200ce71: mov    rbx,rdi
-    0x200ce74: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x200ce79: mov    rcx,QWORD PTR [rax]
-    0x200ce7c: lea    rsi,[rbx+0x180]
-    0x200ce83: mov    rdi,rax
-    0x200ce86: call   QWORD PTR [rcx+0x78]
-    0x200ce89: mov    rdi,rax
-    0x200ce8c: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x200ce91: cmp    eax,0xffffffff
-    0x200ce94: sete   al
-    0x200ce97: pop    rbx
-    0x200ce98: ret
-    */
-    xp2::unimplemented(0x200ce70);
+    const auto* map = Context::Globals::GetMap();
+    return map && map->GetCityAttributes(m_purchasePlot.m_value).GetPlayer() == -1;
 }
 
-// XP2 pending 0x200cea0
+// Linux XP2 RVA 0x200cea0
 bool PurchasePlotContract::Validate(const GameCore::AI::Economic & controller) const {
-    /* XP2 assembly
-    0x200cea0: lea    rax,[rdi+0x180]
-    0x200cea7: mov    rdi,rsi
-    0x200ceaa: mov    rsi,rax
-    0x200cead: jmp    1f9e8e0 <GameCore::AI::Economic::CanPurchasePlot(GameCore::PlotCoord const&) const@plt>
-    */
-    xp2::unimplemented(0x200cea0);
+    return controller.CanPurchasePlot(m_purchasePlot.m_value);
 }
 
 // XP2 pending 0x200cec0

@@ -529,12 +529,10 @@ public:
     bool IsInitialized() const;
     void Uninitialize();
     void AnalyzeIncome();
-    // XP2 declaration 0x20a47a0
     bool TryPurchasePlot(const GameCore::PlotCoord & location);
     // XP2 declaration 0x20a5050
     bool TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building);
     bool TryUpgradeUnit(GameCore::Unit::Instance * unit);
-    // XP2 declaration 0x20a5770
     bool CanPurchasePlot(const GameCore::PlotCoord & location) const;
     // DWARF: bool CanAfford(GameCore::FixedPoint cost, GameCore::AI::Economic::SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
     bool CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
@@ -545,7 +543,6 @@ public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     // XP2 declaration 0x20a6470
     void PurchaseGreatPeople();
-    // XP2 declaration 0x20a69f0
     void PurchasePlots();
     // XP2 declaration 0x20a6d80
     void PayOffTribes();
