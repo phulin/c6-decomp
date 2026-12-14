@@ -9,19 +9,15 @@ class Diplomacy {
 public:
     using Values = GameCore::PlayerDiplomacy::Reflection::Variants1;
 
-    // XP2 declaration 0x27cde40
     Diplomacy(GameCore::Cache::Player::Instance * pkPlayer);
-    // XP2 declaration 0x27cde50
     ~Diplomacy();
     // XP2 declaration 0x27cde60
     void Initialize(const GameCore::Player::Diplomacy * pkDiplomacy, bool bInitailizeChildObjects);
     // XP2 declaration 0x27cde70
     void Update(const GameCore::Player::Diplomacy * pkDiplomacy, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27cdee0
     void Uninitialize();
     // XP2 declaration 0x27ce210
     static void Fill(const GameCore::Player::Diplomacy * pkDiplomacy, GameCore::PlayerDiplomacy::Reflection::Variants1 * pkVariants);
-    // XP2 declaration 0x27ce620
     void Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27ce630
     // DWARF: static void Fill(const GameCore::Player::Diplomacy * pkDiplomacy, GameCore::Cache::Player::Diplomacy::Values & kValues);
@@ -99,7 +95,6 @@ public:
     const GameCore::Player::OffMapSpy * GetNthOffMapSpy(int iIndex);
     // XP2 declaration 0x27cef00
     int GetSourceTurnsRemaining(GameCore::City::Instance * pkCity);
-    // XP2 declaration 0x27cef30
     int GetSpyCapacity() const;
     // XP2 declaration 0x27cef40
     int GetCountSpyMissions() const;
@@ -117,7 +112,7 @@ public:
     int ComputeDOWWarmongerPoints(GameCore::PlayerTypes eWarRecipient, GameCore::WarTypes warType);
     // XP2 declaration 0x27cf0e0
     bool IsPromiseMade(GameCore::PlayerTypes eOtherPlayer, GameCore::PromiseTypes ePromiseType);
-private:
+protected:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
     Values m_kValues;  // 0x8
     int m_iSpyMissionIndex;  // 0xd50

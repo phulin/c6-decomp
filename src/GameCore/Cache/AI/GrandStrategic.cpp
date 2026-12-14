@@ -1,25 +1,14 @@
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
+#include "GameCore/Cache/AiGrandStrategic/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::AI {
 
-// XP2 pending 0x2706410
-GrandStrategic::GrandStrategic(GameCore::Cache::Player::Instance * pkParent) {
-    /* XP2 assembly
-    0x2706410: mov    QWORD PTR [rdi],rsi
-    0x2706413: add    rdi,0x8
-    0x2706417: jmp    1ee21f0 <GameCore::Cache::AI::GrandStrategic::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x2706410);
-}
+// Linux XP2 RVA 0x2706410
+GrandStrategic::GrandStrategic(GameCore::Cache::Player::Instance* pkParent)
+    : m_pkParent(pkParent) {}
 
-// XP2 pending 0x2706420
-GrandStrategic::~GrandStrategic() {
-    /* XP2 assembly
-    0x2706420: add    rdi,0x8
-    0x2706424: jmp    1fa9ff0 <GameCore::Cache::AI::GrandStrategic::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x2706420);
-}
+// Linux XP2 RVA 0x2706420
+GrandStrategic::~GrandStrategic() = default;
 
 // XP2 pending 0x2706430
 void GrandStrategic::Initialize(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, bool bInitializeChildObjects) {
@@ -129,13 +118,8 @@ void GrandStrategic::Update(const GameCore::AI::Research * pkResearchAI, bool bU
     xp2::unimplemented(0x27064e0);
 }
 
-// XP2 pending 0x2706520
-void GrandStrategic::Uninitialize() {
-    /* XP2 assembly
-    0x2706520: ret
-    */
-    xp2::unimplemented(0x2706520);
-}
+// Linux XP2 RVA 0x2706520
+void GrandStrategic::Uninitialize() {}
 
 // XP2 pending 0x2706530
 void GrandStrategic::Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, GrandStrategic::Values & kValues) {
@@ -221,122 +205,42 @@ void GrandStrategic::Fill(const GameCore::AI::Research * pkResearchAI, GrandStra
     xp2::unimplemented(0x27065b0);
 }
 
-// XP2 pending 0x27065f0
-void GrandStrategic::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27065f0: ret
-    */
-    xp2::unimplemented(0x27065f0);
+// Linux XP2 RVA 0x27065f0
+void GrandStrategic::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry&, bool) {}
+
+// Linux XP2 RVA 0x2706600
+void GrandStrategic::Update(const GameCore::Cache::AiGrandStrategic::EventStream::Entry& kEventData, bool) {
+    m_kValues = kEventData.m_kValues;
 }
 
-// XP2 pending 0x2706600
-void GrandStrategic::Update(const GameCore::Cache::AiGrandStrategic::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2706600: add    rsi,0x8
-    0x2706604: add    rdi,0x8
-    0x2706608: jmp    1e26c60 <GameCore::Cache::AI::GrandStrategic::Values::operator=(GameCore::Cache::AI::GrandStrategic::Values const&)@plt>
-    */
-    xp2::unimplemented(0x2706600);
+// Linux XP2 RVA 0x276eed0
+const ::Types::Vector<GameCore::AI::SettleScoreInformation, ::Types::LinearAlloc::Default<1, 0>> & GrandStrategic::GetRecommendedSettlingScores() const {
+    return m_kValues.m_kVariants.BestSettlingScores;
 }
 
-// XP2 pending 0x276eed0
-const std::vector<GameCore::AI::SettleScoreInformation> & GrandStrategic::GetRecommendedSettlingScores() const {
-    /* XP2 assembly
-    0x276eed0: lea    rax,[rdi+0x20]
-    0x276eed4: ret
-    */
-    xp2::unimplemented(0x276eed0);
+// Linux XP2 RVA 0x276eee0
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & GrandStrategic::GetRecommendedSettlingSpots() const {
+    return m_kValues.m_kVariants.BestSettlingSpots;
 }
 
-// XP2 pending 0x276eee0
-const std::vector<int> & GrandStrategic::GetRecommendedSettlingSpots() const {
-    /* XP2 assembly
-    0x276eee0: lea    rax,[rdi+0x8]
-    0x276eee4: ret
-    */
-    xp2::unimplemented(0x276eee0);
+// Linux XP2 RVA 0x276ef20
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & GrandStrategic::GetRecommendedCivicScores() const {
+    return m_kValues.m_kVariants.BestCivicsScores;
 }
 
-// XP2 pending 0x276ef20
-const std::vector<int> & GrandStrategic::GetRecommendedCivicScores() const {
-    /* XP2 assembly
-    0x276ef20: sub    rdi,0xffffffffffffff80
-    0x276ef24: mov    rax,rdi
-    0x276ef27: ret
-    */
-    xp2::unimplemented(0x276ef20);
+// Linux XP2 RVA 0x276ef30
+const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> & GrandStrategic::GetRecommendedCivics() const {
+    return m_kValues.m_kVariants.BestCivicsToResearch;
 }
 
-// XP2 pending 0x276ef30
-const std::vector<unsigned int> & GrandStrategic::GetRecommendedCivics() const {
-    /* XP2 assembly
-    0x276ef30: lea    rax,[rdi+0x68]
-    0x276ef34: ret
-    */
-    xp2::unimplemented(0x276ef30);
+// Linux XP2 RVA 0x276ef40
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & GrandStrategic::GetRecommendedTechScores() const {
+    return m_kValues.m_kVariants.BestTechScores;
 }
 
-// XP2 pending 0x276ef40
-const std::vector<int> & GrandStrategic::GetRecommendedTechScores() const {
-    /* XP2 assembly
-    0x276ef40: lea    rax,[rdi+0x50]
-    0x276ef44: ret
-    */
-    xp2::unimplemented(0x276ef40);
-}
-
-// XP2 pending 0x276ef50
-const std::vector<unsigned int> & GrandStrategic::GetRecommendedTechs() const {
-    /* XP2 assembly
-    0x276ef50: lea    rax,[rdi+0x38]
-    0x276ef54: ret
-    */
-    xp2::unimplemented(0x276ef50);
-}
-
-// XP2 pending 0x2706610
-GrandStrategic::Values::Values() {
-    /* XP2 assembly
-    0x2706610: jmp    1eb8aa0 <GameCore::AiGrandStrategic::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x2706610);
-}
-
-// XP2 pending 0x2706620
-GrandStrategic::Values::~Values() {
-    /* XP2 assembly
-    0x2706620: jmp    1f4b3f0 <GameCore::AiGrandStrategic::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x2706620);
-}
-
-// XP2 pending 0x2706630
-GrandStrategic::Values & GrandStrategic::Values::operator=(const GrandStrategic::Values &) {
-    /* XP2 assembly
-    0x2706630: push   rbx
-    0x2706631: mov    rbx,rdi
-    0x2706634: call   1f18920 <GameCore::AiGrandStrategic::Reflection::Variants1::operator=(GameCore::AiGrandStrategic::Reflection::Variants1 const&)@plt>
-    0x2706639: mov    rax,rbx
-    0x270663c: pop    rbx
-    0x270663d: ret
-    */
-    xp2::unimplemented(0x2706630);
-}
-
-// XP2 pending 0x27c7720
-GrandStrategic::Values::Values(GrandStrategic::Values &&) {
-    /* XP2 assembly
-    0x27c7720: jmp    1f30630 <GameCore::AiGrandStrategic::Reflection::Variants1::Variants1(GameCore::AiGrandStrategic::Reflection::Variants1&&)@plt>
-    */
-    xp2::unimplemented(0x27c7720);
-}
-
-// XP2 pending 0x27c81d0
-GrandStrategic::Values::Values(const GrandStrategic::Values &) {
-    /* XP2 assembly
-    0x27c81d0: jmp    1e0e020 <GameCore::AiGrandStrategic::Reflection::Variants1::Variants1(GameCore::AiGrandStrategic::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27c81d0);
+// Linux XP2 RVA 0x276ef50
+const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> & GrandStrategic::GetRecommendedTechs() const {
+    return m_kValues.m_kVariants.BestTechsToResearch;
 }
 
 } // namespace GameCore::Cache::AI

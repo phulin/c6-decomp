@@ -1,31 +1,20 @@
 #pragma once
 
 #include "xp2/types.hpp"
-#include <vector>
+#include "GameCore/AiGrandStrategic/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::AI {
 
 class GrandStrategic {
 public:
+    // Implicit special members.
+    // Linux XP2 RVA 0x2706610 0x2706620 0x2706630 0x27c7720 0x27c81d0
     class Values {
     public:
-        // XP2 declaration 0x2706610
-        Values();
-        // XP2 declaration 0x2706620
-        ~Values();
-        // XP2 declaration 0x2706630
-        GrandStrategic::Values & operator=(const GrandStrategic::Values &);
-        // XP2 declaration 0x27c7720
-        Values(GrandStrategic::Values &&);
-        // XP2 declaration 0x27c81d0
-        Values(const GrandStrategic::Values &);
-    private:
-        xp2::Type<"GameCore::AiGrandStrategic::Reflection::Variants1"> m_kVariants;  // 0x0
+        GameCore::AiGrandStrategic::Reflection::Variants1 m_kVariants;  // 0x0
     };
 
-    // XP2 declaration 0x2706410
     GrandStrategic(GameCore::Cache::Player::Instance * pkParent);
-    // XP2 declaration 0x2706420
     ~GrandStrategic();
     // XP2 declaration 0x2706430
     void Initialize(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, bool bInitializeChildObjects);
@@ -39,7 +28,6 @@ public:
     void Initialize(const GameCore::AI::Research * pkResearchAI, bool bInitializeChildObjects);
     // XP2 declaration 0x27064e0
     void Update(const GameCore::AI::Research * pkResearchAI, bool bUpdateChildObjects);
-    // XP2 declaration 0x2706520
     void Uninitialize();
     // XP2 declaration 0x2706530
     // DWARF: static void Fill(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, GameCore::Cache::AI::GrandStrategic::Values & kValues);
@@ -50,28 +38,20 @@ public:
     // XP2 declaration 0x27065b0
     // DWARF: static void Fill(const GameCore::AI::Research * pkResearchAI, GameCore::Cache::AI::GrandStrategic::Values & kValues);
     static void Fill(const GameCore::AI::Research * pkResearchAI, Values & kValues);
-    // XP2 declaration 0x27065f0
     void Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x2706600
     void Update(const GameCore::Cache::AiGrandStrategic::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x276eed0
     // DWARF: const Types::Vector<GameCore::AI::SettleScoreInformation, Types::LinearAlloc::Default<1, 0> > & GetRecommendedSettlingScores() const;
-    const std::vector<GameCore::AI::SettleScoreInformation> & GetRecommendedSettlingScores() const;
-    // XP2 declaration 0x276eee0
+    const ::Types::Vector<GameCore::AI::SettleScoreInformation, ::Types::LinearAlloc::Default<1, 0>> & GetRecommendedSettlingScores() const;
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedSettlingSpots() const;
-    const std::vector<int> & GetRecommendedSettlingSpots() const;
-    // XP2 declaration 0x276ef20
+    const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & GetRecommendedSettlingSpots() const;
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedCivicScores() const;
-    const std::vector<int> & GetRecommendedCivicScores() const;
-    // XP2 declaration 0x276ef30
+    const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & GetRecommendedCivicScores() const;
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedCivics() const;
-    const std::vector<unsigned int> & GetRecommendedCivics() const;
-    // XP2 declaration 0x276ef40
+    const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> & GetRecommendedCivics() const;
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedTechScores() const;
-    const std::vector<int> & GetRecommendedTechScores() const;
-    // XP2 declaration 0x276ef50
+    const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & GetRecommendedTechScores() const;
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedTechs() const;
-    const std::vector<unsigned int> & GetRecommendedTechs() const;
+    const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> & GetRecommendedTechs() const;
 private:
     GameCore::Cache::Player::Instance * m_pkParent;  // 0x0
     Values m_kValues;  // 0x8

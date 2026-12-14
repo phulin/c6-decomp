@@ -68,6 +68,12 @@ struct DefaultInline : DefaultInlineStatic<T, BUFFER_ELEMENTS, Platform::StaticH
 template<class T, class LINEAR_ALLOCATOR>
 class Vector : public LINEAR_ALLOCATOR {
     using LINEAR_BLOCK = LinearAlloc::LinearBlock<T>;
+    void take_block(Vector& other) noexcept {
+        m_kBlock.pBlock = static_cast<T*>(other.m_kBlock.pBlock);
+        other.m_kBlock.pBlock = nullptr;
+        m_kBlock.nElements = std::exchange(other.m_kBlock.nElements, 0);
+        m_nCurrSize = std::exchange(other.m_nCurrSize, 0);
+    }
 protected:
     LINEAR_BLOCK m_kBlock;
     unsigned int m_nCurrSize = 0;
@@ -80,10 +86,7 @@ public:
     }
     Vector(Vector&& other) noexcept requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
         // Both cache blocks use the same stateless host allocator.
-        m_kBlock.pBlock = static_cast<T*>(other.m_kBlock.pBlock);
-        other.m_kBlock.pBlock = nullptr;
-        m_kBlock.nElements = std::exchange(other.m_kBlock.nElements, 0);
-        m_nCurrSize = std::exchange(other.m_nCurrSize, 0);
+        take_block(other);
     }
     void clear() requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
         if (T* data = m_kBlock.pBlock) std::destroy_n(data, m_nCurrSize);
@@ -100,27 +103,33 @@ public:
         }
         return *this;
     }
+    Vector& operator=(Vector&& other) noexcept requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        if (this != &other) {
+            Vector old(std::move(*this));
+            take_block(other);
+        }
+        return *this;
+    }
     void push_back(const T* values, unsigned int count)
         requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
-        // Cache flags, Q8 progress and government slots have nonthrowing copies.
-        static_assert(std::is_nothrow_copy_constructible_v<T>);
         if (!count) return;
         if (count > UINT32_MAX - m_nCurrSize) throw std::length_error("cache array overflow");
         const unsigned int size = m_nCurrSize + count;
         T* data = m_kBlock.pBlock;
         if (size > m_kBlock.nElements) {
-            auto* next = std::allocator<T>{}.allocate(size);
-            if (data) std::uninitialized_copy_n(data, m_nCurrSize, next);
-            std::uninitialized_copy_n(values, count, next + m_nCurrSize);
-            if (data) {
-                std::destroy_n(data, m_nCurrSize);
-                std::allocator<T>{}.deallocate(data, m_kBlock.nElements);
-            }
-            m_kBlock.pBlock = next;
-            m_kBlock.nElements = size;
-        } else {
-            std::uninitialized_copy_n(values, count, data + m_nCurrSize);
+            // Keep the previous allocation alive through aliased or throwing copies.
+            Vector next;
+            auto* block = std::allocator<T>{}.allocate(size);
+            next.m_kBlock.pBlock = block;
+            next.m_kBlock.nElements = size;
+            if (data) std::uninitialized_copy_n(data, m_nCurrSize, block);
+            next.m_nCurrSize = m_nCurrSize;
+            std::uninitialized_copy_n(values, count, block + m_nCurrSize);
+            next.m_nCurrSize = size;
+            *this = std::move(next);
+            return;
         }
+        std::uninitialized_copy_n(values, count, data + m_nCurrSize);
         m_nCurrSize = size;
     }
     ~Vector() = default;

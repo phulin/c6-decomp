@@ -1,26 +1,15 @@
 #include "GameCore/Cache/Player/Diplomacy.hpp"
+#include "GameCore/Cache/PlayerDiplomacy/EventStream/Entry.hpp"
 #include "c6/blocking.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27cde40
-Diplomacy::Diplomacy(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27cde40: mov    QWORD PTR [rdi],rsi
-    0x27cde43: add    rdi,0x8
-    0x27cde47: jmp    1e5cec0 <GameCore::PlayerDiplomacy::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x27cde40);
-}
+// Linux XP2 RVA 0x27cde40
+Diplomacy::Diplomacy(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27cde50
-Diplomacy::~Diplomacy() {
-    /* XP2 assembly
-    0x27cde50: add    rdi,0x8
-    0x27cde54: jmp    1f5d340 <GameCore::PlayerDiplomacy::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x27cde50);
-}
+// Linux XP2 RVA 0x27cde50
+Diplomacy::~Diplomacy() = default;
 
 // XP2 pending 0x27cde60
 void Diplomacy::Initialize(const GameCore::Player::Diplomacy * pkDiplomacy, bool bInitailizeChildObjects) {
@@ -69,13 +58,8 @@ void Diplomacy::Update(const GameCore::Player::Diplomacy * pkDiplomacy, bool bUp
     xp2::unimplemented(0x27cde70);
 }
 
-// XP2 pending 0x27cdee0
-void Diplomacy::Uninitialize() {
-    /* XP2 assembly
-    0x27cdee0: ret
-    */
-    xp2::unimplemented(0x27cdee0);
-}
+// Linux XP2 RVA 0x27cdee0
+void Diplomacy::Uninitialize() {}
 
 // XP2 pending 0x27ce210
 void Diplomacy::Fill(const GameCore::Player::Diplomacy * pkDiplomacy, GameCore::PlayerDiplomacy::Reflection::Variants1 * pkVariants) {
@@ -348,14 +332,9 @@ void Diplomacy::Fill(const GameCore::Player::Diplomacy * pkDiplomacy, GameCore::
     xp2::unimplemented(0x27ce210);
 }
 
-// XP2 pending 0x27ce620
-void Diplomacy::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27ce620: add    rsi,0x8
-    0x27ce624: add    rdi,0x8
-    0x27ce628: jmp    1f381d0 <GameCore::PlayerDiplomacy::Reflection::Variants1::operator=(GameCore::PlayerDiplomacy::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27ce620);
+// Linux XP2 RVA 0x27ce620
+void Diplomacy::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry& kEventData, bool) {
+    m_kValues = kEventData.m_kValues;
 }
 
 // XP2 pending 0x27ce630
@@ -1329,13 +1308,9 @@ int Diplomacy::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) {
     xp2::unimplemented(0x27cef00);
 }
 
-// XP2 pending 0x27cef30
+// Linux XP2 RVA 0x27cef30
 int Diplomacy::GetSpyCapacity() const {
-    /* XP2 assembly
-    0x27cef30: mov    eax,DWORD PTR [rdi+0xd48]
-    0x27cef36: ret
-    */
-    xp2::unimplemented(0x27cef30);
+    return m_kValues.m_iSpyCapacity;
 }
 
 // XP2 pending 0x27cef40

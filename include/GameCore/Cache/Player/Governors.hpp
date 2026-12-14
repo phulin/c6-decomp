@@ -11,18 +11,10 @@ class Governors {
 public:
     using CacheGovernorList = eastl::vector<GameCore::Cache::Governor::Instance>;
 
+    // Implicit special members.
+    // Linux XP2 RVA 0x27d8010 0x27d8020 0x27d8050 0x27d99a0 0x27da230
     class Values {
     public:
-        // XP2 declaration 0x27d8010
-        Values();
-        // XP2 declaration 0x27d8020
-        ~Values();
-        // XP2 declaration 0x27d8050
-        Governors::Values & operator=(const Governors::Values &);
-        // XP2 declaration 0x27d99a0
-        Values(Governors::Values &&);
-        // XP2 declaration 0x27da230
-        Values(const Governors::Values &);
         CacheGovernorList m_aPlayerGovernors;  // 0x0
         int m_iGovernorPoints;  // 0x20
         int m_iGovernorPointsSpent;  // 0x24
@@ -36,15 +28,12 @@ public:
     bool CanPromote() const;
     int GetGovernorPointsSpent() const;
     const int GetBaseTurnsUntilEstablished() const;
-    // XP2 declaration 0x27d7800
     Governors(GameCore::Cache::Player::Instance * pkPlayer);
-    // XP2 declaration 0x27d7810
     ~Governors();
     // XP2 declaration 0x27d7820
     void Initialize(const GameCore::Player::Governors * pkGovernors, bool bInitailizeChildObjects);
     // XP2 declaration 0x27d7830
     void Update(const GameCore::Player::Governors * pkGovernors, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27d7850
     void Uninitialize();
     // XP2 declaration 0x27d7880
     // DWARF: static void Check(const GameCore::Player::Governors * pkGovernors, const GameCore::Cache::Player::Governors::Values & kValues);
@@ -52,7 +41,6 @@ public:
     // XP2 declaration 0x27d7890
     // DWARF: static void Fill(const GameCore::Player::Governors * pkGovernors, GameCore::Cache::Player::Governors::Values & kValues, bool bUpdateChildObjects);
     static void Fill(const GameCore::Player::Governors * pkGovernors, Values & kValues, bool bUpdateChildObjects);
-    // XP2 declaration 0x27d79b0
     void Update(const GameCore::Cache::PlayerGovernors::EventStream::Entry & kEventData);
     // XP2 declaration 0x27d79c0
     bool HasGovernor(GameCore::HashID eGovernorHash) const;
@@ -76,7 +64,6 @@ public:
     bool CanAssignGovernor(GameCore::HashID eGovernorHash, GameCore::Cache::City::Instance * pkCity, GameCore::Player::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x27d7e20
     const GameCore::Cache::Governor::Instance * GetGovernor(GameCore::HashID eGovernorHash) const;
-    // XP2 declaration 0x27d7e80
     // DWARF: bool GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *, eastl::allocator> * pGovernorList) const;
     bool GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *> * pGovernorList) const;
     // XP2 declaration 0x27d7f00

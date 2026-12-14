@@ -3,26 +3,17 @@
 #include "xp2/types.hpp"
 #include "GameCore/Player/CityID.hpp"
 
+#include <string>
+
 namespace GameCore::Governor::Reflection {
 
+// Implicit special members.
+// Linux XP2 RVA 0x276d020 0x276d060 0x27d8520 0x27d86d0 0x27d8940 0x27d8a40
 class Variants1 {
 public:
-    // XP2 declaration 0x276d020
-    Variants1();
-    // XP2 declaration 0x276d060
-    ~Variants1();
-    // XP2 declaration 0x27d8520
-    GameCore::Governor::Reflection::Variants1 & operator=(const GameCore::Governor::Reflection::Variants1 &);
-    // XP2 declaration 0x27d86d0
-    Variants1(const GameCore::Governor::Reflection::Variants1 &);
-    // XP2 declaration 0x27d8940
-    Variants1(GameCore::Governor::Reflection::Variants1 &&);
-    // XP2 declaration 0x27d8a40
-    GameCore::Governor::Reflection::Variants1 & operator=(GameCore::Governor::Reflection::Variants1 &&);
-private:
     int m_iGovernorID;  // 0x0
     GameCore::GovernorTypes m_eGovernorType;  // 0x4
-    String::Basic m_sGovernorName;  // 0x8
+    std::string m_sGovernorName;  // 0x8
     GameCore::Player::CityID m_AssignedCityID;  // 0x10
     GameCore::PlayerTypes m_eOwningPlayer;  // 0x18
     int m_iTurnsOnSite;  // 0x1c

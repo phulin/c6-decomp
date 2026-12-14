@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Player/Governors.hpp"
+#include "GameCore/Cache/PlayerGovernors/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::Player {
 
@@ -27,24 +28,12 @@ const int Governors::GetBaseTurnsUntilEstablished() const {
     return m_kValues.m_iBaseTurnsToEstablish;
 }
 
-// XP2 pending 0x27d7800
-Governors::Governors(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27d7800: mov    QWORD PTR [rdi],rsi
-    0x27d7803: add    rdi,0x8
-    0x27d7807: jmp    1e0bf50 <GameCore::Cache::Player::Governors::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x27d7800);
-}
+// Linux XP2 RVA 0x27d7800
+Governors::Governors(GameCore::Cache::Player::Instance* pkPlayer)
+    : m_pkPlayer(pkPlayer) {}
 
-// XP2 pending 0x27d7810
-Governors::~Governors() {
-    /* XP2 assembly
-    0x27d7810: add    rdi,0x8
-    0x27d7814: jmp    1f341a0 <GameCore::Cache::Player::Governors::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x27d7810);
-}
+// Linux XP2 RVA 0x27d7810
+Governors::~Governors() = default;
 
 // XP2 pending 0x27d7820
 void Governors::Initialize(const GameCore::Player::Governors * pkGovernors, bool bInitailizeChildObjects) {
@@ -67,20 +56,14 @@ void Governors::Update(const GameCore::Player::Governors * pkGovernors, bool bUp
     xp2::unimplemented(0x27d7830);
 }
 
-// XP2 pending 0x27d7850
+// Linux XP2 RVA 0x27d7850
 void Governors::Uninitialize() {
-    /* XP2 assembly
-    0x27d7850: push   rbx
-    0x27d7851: mov    rbx,rdi
-    0x27d7854: lea    rdi,[rbx+0x8]
-    0x27d7858: call   1e881d0 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::clear()@plt>
-    0x27d785d: mov    QWORD PTR [rbx+0x28],0x0
-    0x27d7865: mov    DWORD PTR [rbx+0x30],0xffffffff
-    0x27d786c: mov    WORD PTR [rbx+0x34],0x0
-    0x27d7872: pop    rbx
-    0x27d7873: ret
-    */
-    xp2::unimplemented(0x27d7850);
+    m_kValues.m_aPlayerGovernors.clear();
+    m_kValues.m_iGovernorPoints = 0;
+    m_kValues.m_iGovernorPointsSpent = 0;
+    m_kValues.m_iBaseTurnsToEstablish = -1;
+    m_kValues.m_bCanAppoint = false;
+    m_kValues.m_bCanPromote = false;
 }
 
 // XP2 pending 0x27d7880
@@ -174,14 +157,9 @@ void Governors::Fill(const GameCore::Player::Governors * pkGovernors, GameCore::
     xp2::unimplemented(0x27d7890);
 }
 
-// XP2 pending 0x27d79b0
-void Governors::Update(const GameCore::Cache::PlayerGovernors::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x27d79b0: add    rsi,0x8
-    0x27d79b4: add    rdi,0x8
-    0x27d79b8: jmp    1e66940 <GameCore::Cache::Player::Governors::Values::operator=(GameCore::Cache::Player::Governors::Values const&)@plt>
-    */
-    xp2::unimplemented(0x27d79b0);
+// Linux XP2 RVA 0x27d79b0
+void Governors::Update(const GameCore::Cache::PlayerGovernors::EventStream::Entry& kEventData) {
+    m_kValues = kEventData.m_kValues;
 }
 
 // XP2 pending 0x27d79c0
@@ -640,49 +618,11 @@ const GameCore::Cache::Governor::Instance * Governors::GetGovernor(GameCore::Has
     xp2::unimplemented(0x27d7e20);
 }
 
-// XP2 pending 0x27d7e80
+// Linux XP2 RVA 0x27d7e80
 bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *> * pGovernorList) const {
-    /* XP2 assembly
-    0x27d7e80: push   r15
-    0x27d7e82: push   r14
-    0x27d7e84: push   r12
-    0x27d7e86: push   rbx
-    0x27d7e87: push   rax
-    0x27d7e88: mov    r14,rsi
-    0x27d7e8b: mov    r12,rdi
-    0x27d7e8e: add    r12,0x8
-    0x27d7e92: mov    rdi,r12
-    0x27d7e95: call   1f51710 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::begin() const@plt>
-    0x27d7e9a: mov    r15,rax
-    0x27d7e9d: mov    QWORD PTR [rsp],r15
-    0x27d7ea1: mov    rdi,r12
-    0x27d7ea4: call   1f079d0 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::end() const@plt>
-    0x27d7ea9: cmp    r15,rax
-    0x27d7eac: je     27d7ee4
-    0x27d7eae: mov    r15,rsp
-    0x27d7eb1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x27d7ec0: mov    rdi,r14
-    0x27d7ec3: mov    rsi,r15
-    0x27d7ec6: call   1e01e20 <eastl::vector<GameCore::Cache::Governor::Instance const*, eastl::allocator>::push_back(GameCore::Cache::Governor::Instance const* const&)@plt>
-    0x27d7ecb: mov    rbx,QWORD PTR [rsp]
-    0x27d7ecf: add    rbx,0x58
-    0x27d7ed3: mov    QWORD PTR [rsp],rbx
-    0x27d7ed7: mov    rdi,r12
-    0x27d7eda: call   1f079d0 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::end() const@plt>
-    0x27d7edf: cmp    rbx,rax
-    0x27d7ee2: jne    27d7ec0
-    0x27d7ee4: mov    rdi,r14
-    0x27d7ee7: call   1e293c0 <eastl::vector<GameCore::Cache::Governor::Instance const*, eastl::allocator>::size() const@plt>
-    0x27d7eec: test   eax,eax
-    0x27d7eee: setne  al
-    0x27d7ef1: add    rsp,0x8
-    0x27d7ef5: pop    rbx
-    0x27d7ef6: pop    r12
-    0x27d7ef8: pop    r14
-    0x27d7efa: pop    r15
-    0x27d7efc: ret
-    */
-    xp2::unimplemented(0x27d7e80);
+    for (const auto& governor : m_kValues.m_aPlayerGovernors)
+        pGovernorList->push_back(&governor);
+    return !pGovernorList->empty();
 }
 
 // XP2 pending 0x27d7f00
@@ -787,86 +727,6 @@ bool Governors::IsAwareOfSecretSociety(GameCore::HashID eSecretSocietyHash) cons
     0x27d8002: ret
     */
     xp2::unimplemented(0x27d7fb0);
-}
-
-// XP2 pending 0x27d8010
-Governors::Values::Values() {
-    /* XP2 assembly
-    0x27d8010: jmp    1f6bca0 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::vector()@plt>
-    */
-    xp2::unimplemented(0x27d8010);
-}
-
-// XP2 pending 0x27d8020
-Governors::Values::~Values() {
-    /* XP2 assembly
-    0x27d8020: jmp    1f7eec0 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x27d8020);
-}
-
-// XP2 pending 0x27d8050
-Governors::Values & Governors::Values::operator=(const Governors::Values &) {
-    /* XP2 assembly
-    0x27d8050: push   r14
-    0x27d8052: push   rbx
-    0x27d8053: push   rax
-    0x27d8054: mov    r14,rsi
-    0x27d8057: mov    rbx,rdi
-    0x27d805a: call   1e65ff0 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::operator=(eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator> const&)@plt>
-    0x27d805f: mov    rax,QWORD PTR [r14+0x20]
-    0x27d8063: mov    rcx,QWORD PTR [r14+0x26]
-    0x27d8067: mov    QWORD PTR [rbx+0x20],rax
-    0x27d806b: mov    QWORD PTR [rbx+0x26],rcx
-    0x27d806f: mov    rax,rbx
-    0x27d8072: add    rsp,0x8
-    0x27d8076: pop    rbx
-    0x27d8077: pop    r14
-    0x27d8079: ret
-    */
-    xp2::unimplemented(0x27d8050);
-}
-
-// XP2 pending 0x27d99a0
-Governors::Values::Values(Governors::Values &&) {
-    /* XP2 assembly
-    0x27d99a0: push   r14
-    0x27d99a2: push   rbx
-    0x27d99a3: push   rax
-    0x27d99a4: mov    rbx,rsi
-    0x27d99a7: mov    r14,rdi
-    0x27d99aa: call   1ecd520 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::vector(eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>&&)@plt>
-    0x27d99af: mov    rax,QWORD PTR [rbx+0x20]
-    0x27d99b3: mov    rcx,QWORD PTR [rbx+0x26]
-    0x27d99b7: mov    QWORD PTR [r14+0x26],rcx
-    0x27d99bb: mov    QWORD PTR [r14+0x20],rax
-    0x27d99bf: add    rsp,0x8
-    0x27d99c3: pop    rbx
-    0x27d99c4: pop    r14
-    0x27d99c6: ret
-    */
-    xp2::unimplemented(0x27d99a0);
-}
-
-// XP2 pending 0x27da230
-Governors::Values::Values(const Governors::Values &) {
-    /* XP2 assembly
-    0x27da230: push   r14
-    0x27da232: push   rbx
-    0x27da233: push   rax
-    0x27da234: mov    rbx,rsi
-    0x27da237: mov    r14,rdi
-    0x27da23a: call   1effef0 <eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator>::vector(eastl::vector<GameCore::Cache::Governor::Instance, eastl::allocator> const&)@plt>
-    0x27da23f: mov    rax,QWORD PTR [rbx+0x20]
-    0x27da243: mov    rcx,QWORD PTR [rbx+0x26]
-    0x27da247: mov    QWORD PTR [r14+0x26],rcx
-    0x27da24b: mov    QWORD PTR [r14+0x20],rax
-    0x27da24f: add    rsp,0x8
-    0x27da253: pop    rbx
-    0x27da254: pop    r14
-    0x27da256: ret
-    */
-    xp2::unimplemented(0x27da230);
 }
 
 } // namespace GameCore::Cache::Player

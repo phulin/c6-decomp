@@ -6097,7 +6097,7 @@ struct GrievenceScoreModifierList;
 
 namespace GameCore::Governor::Reflection {
 class Variants1;
-struct Constants1 {};
+struct Constants1;
 }
 
 namespace GameCore::Heroes {

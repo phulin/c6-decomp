@@ -1,15 +1,11 @@
 #include "GameCore/Cache/AI/Diplomatic.hpp"
+#include "GameCore/Cache/PlayerDiplomacy/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::AI {
 
-// XP2 pending 0x2706050
-Diplomatic::Diplomatic(GameCore::Cache::Player::Instance * pkParent) {
-    /* XP2 assembly
-    0x2706050: mov    QWORD PTR [rdi],rsi
-    0x2706053: ret
-    */
-    xp2::unimplemented(0x2706050);
-}
+// Linux XP2 RVA 0x2706050
+Diplomatic::Diplomatic(GameCore::Cache::Player::Instance* pkParent)
+    : m_pkParent(pkParent) {}
 
 // XP2 pending 0x2706060
 void Diplomatic::Initialize(const GameCore::AI::Diplomatic * pkDiplomaticAI, bool bInitializeChildObjects) {
@@ -47,13 +43,8 @@ void Diplomatic::Update(const GameCore::AI::Diplomatic * pkDiplomaticAI, bool bU
     xp2::unimplemented(0x2706070);
 }
 
-// XP2 pending 0x27060b0
-void Diplomatic::Uninitialize() {
-    /* XP2 assembly
-    0x27060b0: ret
-    */
-    xp2::unimplemented(0x27060b0);
-}
+// Linux XP2 RVA 0x27060b0
+void Diplomatic::Uninitialize() {}
 
 // XP2 pending 0x27060c0
 void Diplomatic::Fill(const GameCore::AI::Diplomatic * pkDiplomaticAI, Diplomatic::Values & kValues) {
@@ -133,43 +124,19 @@ void Diplomatic::Fill(const GameCore::AI::Diplomatic * pkDiplomaticAI, Diplomati
     xp2::unimplemented(0x27060c0);
 }
 
-// XP2 pending 0x27061b0
-void Diplomatic::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27061b0: add    rsi,0xd50
-    0x27061b7: add    rdi,0x8
-    0x27061bb: mov    edx,0x400
-    0x27061c0: jmp    1e25e30 <memcpy@plt>
-    */
-    xp2::unimplemented(0x27061b0);
+// Linux XP2 RVA 0x27061b0
+void Diplomatic::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Entry& kEventData, bool) {
+    m_kValues = kEventData.m_kAIValues;
 }
 
-// XP2 pending 0x27061d0
+// Linux XP2 RVA 0x27061d0
 int Diplomatic::GetDiplomaticStateIndex(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x27061d0: push   rax
-    0x27061d1: add    rdi,0x8
-    0x27061d5: movsxd rsi,esi
-    0x27061d8: call   1fad260 <Types::StaticArray<int, 64ul>::operator[](unsigned long) const@plt>
-    0x27061dd: mov    eax,DWORD PTR [rax]
-    0x27061df: pop    rcx
-    0x27061e0: ret
-    */
-    xp2::unimplemented(0x27061d0);
+    return m_kValues.m_kVariants.m_iDiplomaticStateIndex[static_cast<unsigned int>(ePlayer)];
 }
 
-// XP2 pending 0x27061f0
+// Linux XP2 RVA 0x27061f0
 int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x27061f0: push   rax
-    0x27061f1: add    rdi,0x108
-    0x27061f8: movsxd rsi,esi
-    0x27061fb: call   1fad260 <Types::StaticArray<int, 64ul>::operator[](unsigned long) const@plt>
-    0x2706200: mov    eax,DWORD PTR [rax]
-    0x2706202: pop    rcx
-    0x2706203: ret
-    */
-    xp2::unimplemented(0x27061f0);
+    return m_kValues.m_kVariants.m_iDiplomaticScore[static_cast<unsigned int>(ePlayer)];
 }
 
 // XP2 pending 0x2706210
@@ -214,32 +181,14 @@ std::vector<std::pair<c6::FixedPointT<8>, Localization::String>> Diplomatic::Get
     xp2::unimplemented(0x2706210);
 }
 
-// XP2 pending 0x2706280
+// Linux XP2 RVA 0x2706280
 GameCore::AI::DiplomaticThreat Diplomatic::GetThreatFrom(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2706280: push   rax
-    0x2706281: add    rdi,0x208
-    0x2706288: movsxd rsi,esi
-    0x270628b: call   1f840b0 <Types::StaticArray<GameCore::AI::DiplomaticThreat, 64ul>::operator[](unsigned long) const@plt>
-    0x2706290: mov    eax,DWORD PTR [rax]
-    0x2706292: pop    rcx
-    0x2706293: ret
-    */
-    xp2::unimplemented(0x2706280);
+    return m_kValues.m_kVariants.m_iKnownThreat[static_cast<unsigned int>(ePlayer)];
 }
 
-// XP2 pending 0x27062a0
+// Linux XP2 RVA 0x27062a0
 GameCore::AI::DiplomaticTrust Diplomatic::GetTrustFrom(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x27062a0: push   rax
-    0x27062a1: add    rdi,0x308
-    0x27062a8: movsxd rsi,esi
-    0x27062ab: call   1e2e910 <Types::StaticArray<GameCore::AI::DiplomaticTrust, 64ul>::operator[](unsigned long) const@plt>
-    0x27062b0: mov    eax,DWORD PTR [rax]
-    0x27062b2: pop    rcx
-    0x27062b3: ret
-    */
-    xp2::unimplemented(0x27062a0);
+    return m_kValues.m_kVariants.m_iKnownTrust[static_cast<unsigned int>(ePlayer)];
 }
 
 // XP2 pending 0x27062c0

@@ -1,12 +1,8 @@
 #include "GameCore/Cache/Player/Diplomacy.hpp"
 
-// XP2 test 0x27cde40 Diplomacy::Diplomacy
-// XP2 test 0x27cde50 Diplomacy::~Diplomacy
 // XP2 test 0x27cde60 Diplomacy::Initialize
 // XP2 test 0x27cde70 Diplomacy::Update
-// XP2 test 0x27cdee0 Diplomacy::Uninitialize
 // XP2 test 0x27ce210 Diplomacy::Fill
-// XP2 test 0x27ce620 Diplomacy::Update
 // XP2 test 0x27ce630 Diplomacy::Fill
 // XP2 test 0x27ce640 Diplomacy::IsAtWarWithHumans
 // XP2 test 0x27ce6e0 Diplomacy::IsAtWarWith
@@ -44,7 +40,6 @@
 // XP2 test 0x27ceea0 Diplomacy::GetNumSpiesOffMap
 // XP2 test 0x27ceed0 Diplomacy::GetNthOffMapSpy
 // XP2 test 0x27cef00 Diplomacy::GetSourceTurnsRemaining
-// XP2 test 0x27cef30 Diplomacy::GetSpyCapacity
 // XP2 test 0x27cef40 Diplomacy::GetCountSpyMissions
 // XP2 test 0x27cef70 Diplomacy::GetNthSpyMission
 // XP2 test 0x27cefc0 Diplomacy::GetResearchAgreementTech

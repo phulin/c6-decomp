@@ -5,13 +5,10 @@
 
 namespace GameCore::Cache::AiGrandStrategic::EventStream {
 
+// Implicit special members.
+// Linux XP2 RVA 0x2707460 0x2707e20
 class Entry {
 public:
-    // XP2 declaration 0x2707460
-    Entry();
-    // XP2 declaration 0x2707e20
-    ~Entry();
-private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
     GameCore::Cache::AI::GrandStrategic::Values m_kValues;  // 0x8
 };

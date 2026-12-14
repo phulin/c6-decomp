@@ -6,19 +6,10 @@
 
 namespace GameCore::PlayerDiplomacy::Reflection {
 
+// Implicit special members.
+// Linux XP2 RVA 0x27cf120 0x27cf130 0x27cf150 0x27d0180 0x27d0850
 class Variants1 {
 public:
-    // XP2 declaration 0x27cf120
-    Variants1();
-    // XP2 declaration 0x27cf130
-    ~Variants1();
-    // XP2 declaration 0x27cf150
-    GameCore::PlayerDiplomacy::Reflection::Variants1 & operator=(const GameCore::PlayerDiplomacy::Reflection::Variants1 &);
-    // XP2 declaration 0x27d0180
-    Variants1(GameCore::PlayerDiplomacy::Reflection::Variants1 &&);
-    // XP2 declaration 0x27d0850
-    Variants1(const GameCore::PlayerDiplomacy::Reflection::Variants1 &);
-private:
     std::array<bool, 64> m_bAtWarWith;  // 0x0
     std::array<int, 64> m_iMetTurn;  // 0x40
     std::array<bool, 64> m_bCanDeclareWarOn;  // 0x140
