@@ -77,6 +77,8 @@ The regional exploration query scans unrevealed plots in map order. It requires 
 
 [Enemy refresh](functions/operation_initialization.tsv) uses observations within three tiles. Armies include sightings up to two turns old. Unit counts merge by type across eligible opponents. Each nearby city contributes its highest outer defense or garrison strength reduced by ten, with a floor of zero. For a specified major or an unspecified enemy, the first defended city can also add the difference between its owner's maximum trained melee strength and the specified enemy's observed army strength. The latter is zero for an unspecified enemy.
 
+[Operation teams](functions/operation_teams.tsv) keep saved unit lists and their locations in matching slots. Call `AddUnitList` before reading a saved list. It reserves slot zero for out-of-range requests. Releasing a unit clears its controller and the bound view. XP2 removes the ID from a copy of each team, so live membership changes on a subsequent controlled update. Camp and enemy district operations finish when the target location disappears from the corresponding knowledge list.
+
 The [computed checks](../tests/GameCore/AI/Operation/Operation.cpp) exercise a city order with no teams, controller registration, a missing tree, trigger fields, supplied army and city observations, and forced backup switching. They check gameplay RNG consumption. Conditional team creation, parts of target validation and the team update callees remain pending. The probe `python3 -B tools/operation_initialization.py` checks native callers, DWARF owners, GNU listings and emitted C++ lifetime and call order. These checks do not establish live XP2 parity.
 
 For [planner movement](functions/planner_movement.tsv), bind placement to
