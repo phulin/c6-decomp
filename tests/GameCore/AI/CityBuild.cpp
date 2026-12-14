@@ -5093,12 +5093,25 @@ void archivedOpeningProduction() {
         scores(city.unitValues(), {bids[0], bids[1], bids[2]});
         scores(city.buildingValues(), {bids[3]});
         scores(city.projectValues(), {0});
+        // The founding check precedes the first city turn. The activation
+        // sweep already ran before Homeland placed this city.
+        f.queue.CheckProduction();
+        expect(f.queue.IsEmpty() && city.priority() == 2, "empty queue after founding check");
         int score = 0;
+        expect(city.GetBestBuilding(score, true, false) == 0 && score == row.values[3], "best building");
+        expect(city.GetBestProject(score) == 0 && !score, "best project");
         expect(city.GetBestUnit(score, true, false) == row.bestUnit - 20 && score == row.bestScore,
                "best ordinary unit");
-        expect(city.DoTurn(2) && f.queue.GetSize() == 1 && f.queue.Front()->item == row.order &&
+
+        // stock-city-state-opening-production.qldSl5 first sees this city
+        // at 0x1fcfaf2 with priority 2, then priority 1 and 0.
+        const auto seed = f.gameplay.GetSeed();
+        f.control.priority = 2;
+        f.control.DoTurn(true, f.gameplay);
+        expect(f.control.IsDoneTurn() && f.queue.GetSize() == 1 && f.queue.Front()->item == row.order &&
                city.defaultBuildValue().raw == row.orderScore, "queue order and score");
-        expect(!f.gameplay.calls, "unexpected gameplay draw");
+        expect(!f.queue.GetCurrentBuildProgress() && f.steps.empty(), "no production credit or city activation");
+        expect(!f.gameplay.calls && f.gameplay.GetSeed() == seed, "unexpected gameplay draw");
     }
     global.m_buildingModifiers = nullptr;
     defs.active.effects = nullptr;

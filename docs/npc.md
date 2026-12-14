@@ -388,11 +388,22 @@ compare both `modifier_factor` records, including the Culture amounts
 6, 22, 28, 16 and 16, then the Q8 modifiers subtotal and final
 `value_end.score_q8`. No modifier output is supplied to the scorer.
 
-The fixture passes the computed bids and the observed zero project score into the
-priority-two city turn with an empty queue. The checks compare `best_unit`,
-the order and score from `build_unit` or `build_building`, and one `queue_add`.
-DWARF locates `CityBuild::QueueNextBuild` at `0x1fd9590`. The GNU listing
-shows the corresponding return sites at `0x1fd98ff`, `0x1fd9b24` and `0x1fd9a52`.
+The second witness, `stock-city-state-opening-production.qldSl5/events.jsonl`
+(SHA-256 `eb0827a9e92d16889bdb0a93c4b9797aecd86446fd79fb08ec21c34591068a76`),
+records the five founding turns on lines 1–15, 16–30, 31–45, 76–90 and
+403–417 respectively. Homeland runs after activation. The new city's
+`CheckProduction` leaves the queue empty. Its first `CityManager::DoTurn`
+dispatch at return site `0x1fcfaf2` has priority two. The city chooses
+production at `0x1fde534`, then receives priorities one and zero.
+
+The fixture supplies the computed bids and observed zero project score,
+checks the empty queue and resumes `Control::Manager::DoTurn` at priority
+two with the registered city manager. It compares the best building,
+project and ordinary unit, the order and score from `build_unit` or
+`build_building`, and one queue entry with zero progress after the remaining
+priorities. DWARF locates `CityBuild::QueueNextBuild` at `0x1fd9590`.
+The GNU listing shows the unit query and order return sites at
+`0x1fd98ff`, `0x1fd9b24` and `0x1fd9a52`.
 
 The fixture represents one minor at a time with compact legal candidate slots.
 It omits founding, eligibility discovery, the unit calculations preceding
