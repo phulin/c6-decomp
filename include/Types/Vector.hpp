@@ -302,6 +302,10 @@ public:
         if (i >= size()) throw std::out_of_range("vector index");
         return data()[i];
     }
+    const T& at(std::size_t i) const {
+        if (i >= size()) throw std::out_of_range("vector index");
+        return data()[i];
+    }
     T& operator[](std::size_t i) { return m_kBlock.pBlock[i]; }
     const T& operator[](std::size_t i) const { return m_kBlock.pBlock[i]; }
 };

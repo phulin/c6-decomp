@@ -35,6 +35,11 @@ struct FixedPointT {
         raw = static_cast<Raw>(static_cast<std::uint32_t>(raw) + other.raw);
         return *this;
     }
+    // Linux XP2 RVA 0x20037f0
+    constexpr FixedPointT& operator-=(const FixedPointT& other) {
+        raw = static_cast<Raw>(static_cast<std::uint32_t>(raw) - other.raw);
+        return *this;
+    }
     // Linux XP2 RVA 0x1fe2590
     constexpr FixedPointT& operator*=(const FixedPointT& other) {
         const auto product = static_cast<std::int64_t>(raw) * other.raw;
